@@ -79,7 +79,7 @@ theorem exists_rounded_U5_pair_normalized_density_reserve
       _ ≤ loss * H0 := mul_le_mul_of_nonneg_left (hmass N hNm) hloss
       _ = _ := by
         dsimp only [loss]
-        field_simp [hH0.ne', hlog.ne'] <;> ring
+        field_simp [hH0.ne', hlog.ne']
   refine ⟨?_, fun t ht => (hrow N hNr hEven R bank t ht tau htau hsmall).2⟩
   calc
     _ ≤ (∑ t ∈ pairSupport N, fullDensity N (keep t) / d t) -
