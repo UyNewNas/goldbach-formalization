@@ -19,6 +19,10 @@ parser.add_argument("--project", type=Path, required=True)
 parser.add_argument("--source-commit", required=True)
 parser.add_argument("--reference-report", type=Path, required=True)
 parser.add_argument("--output", type=Path, required=True)
+parser.add_argument("--modules", nargs="+", choices=("P3OriginalU5RootVInputs", "P3OriginalU5CoarseRootV",
+                    "P3OriginalU5RoughEndpoints", "P3OriginalU5FullWLayer"),
+                    default=("P3OriginalU5RootVInputs", "P3OriginalU5CoarseRootV",
+                             "P3OriginalU5RoughEndpoints", "P3OriginalU5FullWLayer"))
 args = parser.parse_args()
 project = args.project.resolve(strict=True)
 head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=project, text=True).strip()
@@ -33,8 +37,7 @@ if digest(lean) != "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d
     raise RuntimeError("Diagnostic compiler differs")
 args.output.mkdir(parents=True, exist_ok=False)
 objroot = args.output / "lib/lean"
-targets = ("P3OriginalU5RootVInputs", "P3OriginalU5CoarseRootV",
-           "P3OriginalU5RoughEndpoints", "P3OriginalU5FullWLayer")
+targets = tuple(args.modules)
 # Lean selects a namespace directory as a unit. Mirror the existing first
 # search root by file symlinks; an empty ImbalancedChen directory shadows it.
 # Exclude every target facet so compilation cannot overwrite the original cache.
@@ -49,7 +52,9 @@ env = {**os.environ, "LEAN_PATH": os.pathsep.join([str(objroot), *reference["lea
 records = []
 coarse_failed = False
 prerequisite = "P2OriginalU5PlateauRectangle"
-stems = targets if (objroot / "ImbalancedChen" / (prerequisite + ".olean")).exists() else (prerequisite, *targets)
+needs_prerequisite = ("P3OriginalU5FullWLayer" in targets and
+                      not (objroot / "ImbalancedChen" / (prerequisite + ".olean")).exists())
+stems = (prerequisite, *targets) if needs_prerequisite else targets
 for stem in stems:
     module = "ImbalancedChen." + stem
     if stem == "P3OriginalU5RoughEndpoints" and coarse_failed:
