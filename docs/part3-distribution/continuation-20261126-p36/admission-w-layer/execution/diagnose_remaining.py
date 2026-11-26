@@ -33,12 +33,24 @@ if digest(lean) != "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d
     raise RuntimeError("Diagnostic compiler differs")
 args.output.mkdir(parents=True, exist_ok=False)
 objroot = args.output / "lib/lean"
+targets = ("P3OriginalU5RootVInputs", "P3OriginalU5CoarseRootV",
+           "P3OriginalU5RoughEndpoints", "P3OriginalU5FullWLayer")
+# Lean selects a namespace directory as a unit. Mirror the existing first
+# search root by file symlinks; an empty ImbalancedChen directory shadows it.
+# Exclude every target facet so compilation cannot overwrite the original cache.
+original_objects = Path(reference["lean_path"][0])
+for cached in original_objects.rglob("*"):
+    if cached.is_file() and cached.name.split(".", 1)[0] not in targets:
+        mirrored = objroot / cached.relative_to(original_objects)
+        mirrored.parent.mkdir(parents=True, exist_ok=True)
+        mirrored.symlink_to(cached)
 env = {**os.environ, "LEAN_PATH": os.pathsep.join([str(objroot), *reference["lean_path"]]),
        "LEAN_SYSROOT": str(lean.parent.parent), "LEAN_NUM_THREADS": "1"}
 records = []
 coarse_failed = False
-for stem in ("P3OriginalU5RootVInputs", "P3OriginalU5CoarseRootV",
-             "P3OriginalU5RoughEndpoints", "P3OriginalU5FullWLayer"):
+prerequisite = "P2OriginalU5PlateauRectangle"
+stems = targets if (objroot / "ImbalancedChen" / (prerequisite + ".olean")).exists() else (prerequisite, *targets)
+for stem in stems:
     module = "ImbalancedChen." + stem
     if stem == "P3OriginalU5RoughEndpoints" and coarse_failed:
         records.append({"module": module, "status": "BLOCKED_BY_COARSE_DIAGNOSTIC"})
