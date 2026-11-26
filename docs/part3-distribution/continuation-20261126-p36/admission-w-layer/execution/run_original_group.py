@@ -82,6 +82,13 @@ def main() -> int:
     report = json.loads(report_path.read_bytes())
     if report["targets"] != owners or report["source_manifest"] != manifest_binding:
         raise RuntimeError("Original report does not match ordered owner manifest")
+    if code:
+        for stage in report["commands"]:
+            if stage["exit_code"]:
+                failed = Path(stage["log"])
+                print("P36_FAILED_STAGE_LOG " + json.dumps({"path": str(failed),
+                      "sha256": digest(failed)}), flush=True)
+                print(failed.read_text(), end="", flush=True)
     after = {path: digest(Path(path)) for path in expected}
     binding = {"owners": owners, "source_commit": head, "status": report["status"],
                "exit_code": code, "report": str(report_path), "report_sha256": digest(report_path),
