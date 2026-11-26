@@ -146,16 +146,22 @@ theorem exists_rounded_U5_normalized_density_reserve
   have hbetaPaid : betaGap N epsilon tau keep ≤
       (kappa / 2) * singularSeries N / Real.log (N : ℝ) := by
     have h := (hbeta N hNb hEven cap hcap keep tau).2
-    dsimp only at h
     rw [hproduct] at h
-    simpa only [betaGap, roundedSupport, roundedRho, smallCutoff, smallLevel, cutoff, cap] using h
+    exact h
   refine ⟨?_, hsupport tau htau (hsmall.trans (min_le_right _ _)) R mesh bank N hN2 t ht⟩
   have hledger : fullDensity N keep - V * loss - betaGap N epsilon tau keep ≤
       physicalDensitySum (roundedSupport N epsilon) (roundedRho N epsilon tau keep) :=
     fullDensity_sub_roundingLoss_sub_betaGap_le N epsilon tau keep hwz
   change fullDensity N keep - kappa * singularSeries N / Real.log (N : ℝ) ≤
     physicalDensitySum (roundedSupport N epsilon) (roundedRho N epsilon tau keep)
-  linarith only [hledger, hboxPaid, hbetaPaid]
+  have hpaid : V * loss + betaGap N epsilon tau keep ≤
+      kappa * singularSeries N / Real.log (N : ℝ) := by
+    calc
+      _ ≤ (kappa / 2) * singularSeries N / Real.log (N : ℝ) +
+          (kappa / 2) * singularSeries N / Real.log (N : ℝ) := add_le_add hboxPaid hbetaPaid
+      _ = _ := by ring
+  rw [sub_sub] at hledger
+  exact (sub_le_sub_left hpaid (fullDensity N keep)).trans hledger
 
 end
 end ImbalancedChen.P3OriginalU5NormalizedDensityReserve
