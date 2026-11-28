@@ -52,7 +52,10 @@ def upperAmplitude (s : ℝ) : ℝ :=
 
 theorem continuousOn_upperAmplitude : ContinuousOn upperAmplitude (Icc (2 : ℝ) 6) := by
   exact (continuousOn_id.mul (continuousOn_currentChen_upperFactor.mono
-    (fun _ hs => by linarith [hs.1]))).div_const _
+    (fun x hx => by
+      change (2 : ℝ) ≤ x ∧ x ≤ 6 at hx
+      change (3 / 2 : ℝ) ≤ x
+      linarith only [hx.1]))).div_const _
 
 def rootArgument (r : ℝ → ℝ) (t : ℝ) : ℝ := max 2 (r t / a)
 def branchWeight (r : ℝ → ℝ) (t : ℝ) : ℝ := 4 / (r t * t)
@@ -64,6 +67,8 @@ section Branch
 
 variable {r : ℝ → ℝ} (hr : Continuous r)
   (hR : ∀ t ∈ coordinateInterval, (11 / 192 : ℝ) ≤ r t ∧ r t ≤ 1 / 2)
+
+include hR
 
 theorem branch_denominator_pos {t : ℝ} (ht : t ∈ coordinateInterval) :
     0 < r t ∧ 0 < t := by
@@ -78,6 +83,8 @@ theorem rootArgument_mem {t : ℝ} (ht : t ∈ coordinateInterval) :
   have hh := (hR t ht).2
   dsimp [a]
   linarith
+
+include hr hR
 
 theorem continuousOn_branchWeight : ContinuousOn (branchWeight r) coordinateInterval := by
   apply continuousOn_const.div (hr.continuousOn.mul continuousOn_id)
@@ -98,8 +105,14 @@ theorem continuousOn_branchOrdinary :
 /-- The actual finite table is measurable; no continuity premise on it is needed. -/
 theorem integrableOn_branchCoefficient (nums : Fin 200 → ℤ) :
     IntegrableOn (branchCoefficient nums r) coordinateInterval := by
-  have hordinary := (continuousOn_branchOrdinary hr hR).integrableOn_compact isCompact_Icc
-  have hc := integrableOn_upperRoot_mul nums (hr.div_const a).measurable
+  have hordinary : IntegrableOn
+      (fun t : ℝ => upperAmplitude (rootArgument r t) * branchWeight r t)
+      coordinateInterval :=
+    (continuousOn_branchOrdinary hr hR).integrableOn_compact isCompact_Icc
+  have hc : IntegrableOn
+      (fun t : ℝ => upperRoot nums (r t / a) * branchWeight r t)
+      coordinateInterval :=
+    integrableOn_upperRoot_mul nums (hr.div_const a).measurable
     measurableSet_Icc (integrableOn_branchWeight hr hR)
   apply (hordinary.sub hc).congr_fun ?_ measurableSet_Icc
   intro t _
@@ -113,8 +126,14 @@ theorem branchCoefficient_integral_finite_fubini (nums : Fin 200 → ℤ) :
         upperAmplitude (rootArgument r t) * branchWeight r t) -
       ∑ b : FloorAtom, floorAtomValue nums b *
         ∫ t in coordinateInterval ∩ rootAtom (fun t => r t / a) b, branchWeight r t := by
-  have ho := (continuousOn_branchOrdinary hr hR).integrableOn_compact isCompact_Icc
-  have hc := integrableOn_upperRoot_mul nums (hr.div_const a).measurable
+  have ho : IntegrableOn
+      (fun t : ℝ => upperAmplitude (rootArgument r t) * branchWeight r t)
+      coordinateInterval :=
+    (continuousOn_branchOrdinary hr hR).integrableOn_compact isCompact_Icc
+  have hc : IntegrableOn
+      (fun t : ℝ => upperRoot nums (r t / a) * branchWeight r t)
+      coordinateInterval :=
+    integrableOn_upperRoot_mul nums (hr.div_const a).measurable
     measurableSet_Icc (integrableOn_branchWeight hr hR)
   calc
     _ = ∫ t in coordinateInterval,
@@ -125,7 +144,9 @@ theorem branchCoefficient_integral_finite_fubini (nums : Fin 200 → ℤ) :
       dsimp [branchCoefficient]
       ring
     _ = _ := by
-      rw [integral_sub ho hc, upperRoot_integral_finite_fubini nums
+      rw [integral_sub ho hc]
+      simp only [coordinateInterval]
+      rw [upperRoot_integral_finite_fubini nums
         (hr.div_const a).measurable measurableSet_Icc (integrableOn_branchWeight hr hR)]
 
 end Branch
