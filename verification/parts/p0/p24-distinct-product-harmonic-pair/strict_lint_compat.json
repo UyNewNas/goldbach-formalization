@@ -1,7 +1,7 @@
 {
-  "head": "f9a189de58639e033b5ef54c5d6a1e9c4fd5e21a",
-  "failed_run": 46189818272,
-  "failed_job": 141117824049,
+  "head": "5d79b752a0f957aa751265a13c97fe4dba68063b",
+  "failed_run": 46194851484,
+  "failed_job": 141133619815,
   "source": "b55fa93d39e6a4ddf2abd37b9b8481078e329f70",
   "rows": [
     {
@@ -98,16 +98,16 @@
       "path": "ImbalancedChen/ChenPrimeHarmonicFinite.lean",
       "base_blob": "0b6647f3d06ade05ee4b89866fe7e81ba733486b",
       "base_sha256": "8b7b1d6d7b7b9847ade96917beac79be4d695c2444a27c38b3f9e1b878174f38",
-      "post_blob": "080786de3a0f0fb8db39d11485cae935b2beadb6",
-      "post_sha256": "e586f5c5557a678ae0184f7c56a32d55b68002407c21ee1e58f781efebc66f01",
+      "post_blob": "47a96a2d91e80654d539d2b48ebe5ce2789311d8",
+      "post_sha256": "63e2099d8079536495b4cc8c19e519855351cab09d106802bd6c8573a7e911e7",
       "edits": {
         "249": [
           "    have hpA : A \u2264 (p : \u211d) := by rcases hboundary with h | h <;> rw [h] <;> linarith",
-          "    have hpA : A \u2264 (p : \u211d) := by rcases hboundary with h | h <;> (rw [h]; linarith)"
+          "    have hpA : A \u2264 (p : \u211d) := hboundary.elim (fun h => le_of_eq h.symm) (fun h => hAU.le.trans (le_of_eq h.symm))"
         ],
         "250": [
           "    have hpU : (p : \u211d) \u2264 U := by rcases hboundary with h | h <;> rw [h] <;> linarith",
-          "    have hpU : (p : \u211d) \u2264 U := by rcases hboundary with h | h <;> (rw [h]; linarith)"
+          "    have hpU : (p : \u211d) \u2264 U := hboundary.elim (fun h => (le_of_eq h).trans hAU.le) (fun h => le_of_eq h)"
         ]
       }
     },
@@ -140,6 +140,11 @@
       "head": "4924a2c76834b924c335d5552fcdad5b89d88271",
       "failed_run": 46183923624,
       "failed_job": 141099468195
+    },
+    {
+      "head": "f9a189de58639e033b5ef54c5d6a1e9c4fd5e21a",
+      "failed_run": 46189818272,
+      "failed_job": 141117824049
     }
   ]
 }
