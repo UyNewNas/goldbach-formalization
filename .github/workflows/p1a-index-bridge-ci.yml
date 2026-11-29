@@ -17,6 +17,8 @@ on:
       - ImbalancedChen/P1HistoricalFifthSourceArchiveMembership.lean
       - ImbalancedChen/P1HistoricalFifthActualOwnerArchiveBridge.lean
       - ImbalancedChen/P1HistoricalFifthCommonExponentAdmission.lean
+      - ImbalancedChen/P1HistoricalFifthParentExcessControl.lean
+      - ImbalancedChen/P1HistoricalFifthChangedParentSignedCapBound.lean
       - ImbalancedChen/P5OriginalHistoryGapCornerFiniteCore.lean
       - ImbalancedChen/P1HistoricalFifthHistoryAdmissionBlock000.lean
   workflow_dispatch:
@@ -60,13 +62,13 @@ jobs:
         timeout-minutes: 45
         run: |
           set -euo pipefail
-          lake build ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition ImbalancedChen.P1HistoricalFifthDecodedIndexBridge ImbalancedChen.P1OpaqueRowBoundary ImbalancedChen.P1AdoptedOwnerMaskedIndex ImbalancedChen.P1HistoricalFifthLicensedOwnerGate ImbalancedChen.P1HistoricalFifthGlobalOwnerGate ImbalancedChen.P1HistoricalFifthBaseGeometryClosure ImbalancedChen.P1HistoricalFifthCommonSourceData ImbalancedChen.P1HistoricalFifthCommonSourceEligibility ImbalancedChen.P1HistoricalFifthSourceArchiveMembership ImbalancedChen.P1HistoricalFifthActualOwnerArchiveBridge ImbalancedChen.P1HistoricalFifthCommonExponentAdmission ImbalancedChen.P5OriginalHistoryGapCornerFiniteCore ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock000
+          lake build ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition ImbalancedChen.P1HistoricalFifthDecodedIndexBridge ImbalancedChen.P1OpaqueRowBoundary ImbalancedChen.P1AdoptedOwnerMaskedIndex ImbalancedChen.P1HistoricalFifthLicensedOwnerGate ImbalancedChen.P1HistoricalFifthGlobalOwnerGate ImbalancedChen.P1HistoricalFifthBaseGeometryClosure ImbalancedChen.P1HistoricalFifthCommonSourceData ImbalancedChen.P1HistoricalFifthCommonSourceEligibility ImbalancedChen.P1HistoricalFifthSourceArchiveMembership ImbalancedChen.P1HistoricalFifthActualOwnerArchiveBridge ImbalancedChen.P1HistoricalFifthCommonExponentAdmission ImbalancedChen.P1HistoricalFifthParentExcessControl ImbalancedChen.P1HistoricalFifthChangedParentSignedCapBound ImbalancedChen.P5OriginalHistoryGapCornerFiniteCore ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock000
       - name: Recheck indexed archive bridges with bundled Lean checker
         shell: bash
         timeout-minutes: 10
         run: |
           set -euo pipefail
-          for module in ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition ImbalancedChen.P1HistoricalFifthDecodedIndexBridge ImbalancedChen.P1OpaqueRowBoundary ImbalancedChen.P1AdoptedOwnerMaskedIndex ImbalancedChen.P1HistoricalFifthLicensedOwnerGate ImbalancedChen.P1HistoricalFifthGlobalOwnerGate ImbalancedChen.P1HistoricalFifthBaseGeometryClosure ImbalancedChen.P1HistoricalFifthCommonSourceData ImbalancedChen.P1HistoricalFifthCommonSourceEligibility ImbalancedChen.P1HistoricalFifthSourceArchiveMembership ImbalancedChen.P1HistoricalFifthActualOwnerArchiveBridge ImbalancedChen.P1HistoricalFifthCommonExponentAdmission ImbalancedChen.P5OriginalHistoryGapCornerFiniteCore ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock000; do
+          for module in ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition ImbalancedChen.P1HistoricalFifthDecodedIndexBridge ImbalancedChen.P1OpaqueRowBoundary ImbalancedChen.P1AdoptedOwnerMaskedIndex ImbalancedChen.P1HistoricalFifthLicensedOwnerGate ImbalancedChen.P1HistoricalFifthGlobalOwnerGate ImbalancedChen.P1HistoricalFifthBaseGeometryClosure ImbalancedChen.P1HistoricalFifthCommonSourceData ImbalancedChen.P1HistoricalFifthCommonSourceEligibility ImbalancedChen.P1HistoricalFifthSourceArchiveMembership ImbalancedChen.P1HistoricalFifthActualOwnerArchiveBridge ImbalancedChen.P1HistoricalFifthCommonExponentAdmission ImbalancedChen.P1HistoricalFifthParentExcessControl ImbalancedChen.P1HistoricalFifthChangedParentSignedCapBound ImbalancedChen.P5OriginalHistoryGapCornerFiniteCore ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock000; do
             lake env leanchecker "$module"
           done
       - name: Audit all bridge declarations and axioms
@@ -83,6 +85,8 @@ jobs:
           import ImbalancedChen.P1HistoricalFifthSourceArchiveMembership
           import ImbalancedChen.P1HistoricalFifthActualOwnerArchiveBridge
           import ImbalancedChen.P1HistoricalFifthCommonExponentAdmission
+          import ImbalancedChen.P1HistoricalFifthParentExcessControl
+          import ImbalancedChen.P1HistoricalFifthChangedParentSignedCapBound
           import ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock000
           #check ImbalancedChen.P1HistoricalFifthIndexBridge.archiveIndex_card
           #check ImbalancedChen.P1HistoricalFifthIndexBridge.archiveRow_source_member
@@ -156,6 +160,16 @@ jobs:
           #print axioms ImbalancedChen.P1HistoricalFifthCommonExponentAdmission.actual_archive_common_fifth_test
           #check ImbalancedChen.P1HistoricalFifthCommonExponentAdmission.common_exponent5_eq_original_off_changed_parent
           #print axioms ImbalancedChen.P1HistoricalFifthCommonExponentAdmission.common_exponent5_eq_original_off_changed_parent
+          #check ImbalancedChen.P1HistoricalFifthParentExcessControl.parentExcess_nonneg
+          #check ImbalancedChen.P1HistoricalFifthParentExcessControl.changedParent_iff_positive_excess
+          #check ImbalancedChen.P1HistoricalFifthParentExcessControl.common_fifth_excess_nonneg
+          #check ImbalancedChen.P1HistoricalFifthParentExcessControl.common_fifth_excess_le_parentExcess
+          #check ImbalancedChen.P1HistoricalFifthChangedParentSignedCapBound.signed_fifth_cap_shift_le_changed_parent_excess
+          #print axioms ImbalancedChen.P1HistoricalFifthParentExcessControl.parentExcess_nonneg
+          #print axioms ImbalancedChen.P1HistoricalFifthParentExcessControl.changedParent_iff_positive_excess
+          #print axioms ImbalancedChen.P1HistoricalFifthParentExcessControl.common_fifth_excess_nonneg
+          #print axioms ImbalancedChen.P1HistoricalFifthParentExcessControl.common_fifth_excess_le_parentExcess
+          #print axioms ImbalancedChen.P1HistoricalFifthChangedParentSignedCapBound.signed_fifth_cap_shift_le_changed_parent_excess
           #check ImbalancedChen.P1HistoricalFifthHistoryAdmission.block000_original_history_admission
           #print axioms ImbalancedChen.P1HistoricalFifthHistoryAdmission.block000_original_history_admission
           LEAN
@@ -165,4 +179,4 @@ jobs:
         run: |
           printf '## P1.4 positional index bridge\n' >> "$GITHUB_STEP_SUMMARY"
           printf -- '- Source: %s\n' "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          printf -- '- Verified original 143-block LowerKeyBounds aggregation, base geometry licensedIndices=univ and residualIndices=empty, indexed owner bank and P1.5 OriginalData rows5 interface. Dynamic Full87 owner/action, raw NPY byte identity as a Lean theorem, actual fourth source certification, signed gain and reserves remain OPEN.\n' >> "$GITHUB_STEP_SUMMARY"
+          printf -- '- Verified 143-block base geometry, original actual owners, P1.5 common seed cap, and changed-parent fifth-cap gap <= fourth-cap gap with a signed finite-prefix CAP-shift bound. Full87 dynamic policy/source authentication, signed PP density transfer, actual numerical gain and separate reserves remain OPEN.\n' >> "$GITHUB_STEP_SUMMARY"
