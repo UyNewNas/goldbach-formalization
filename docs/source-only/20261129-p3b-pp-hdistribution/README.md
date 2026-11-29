@@ -196,3 +196,48 @@ were also checked explicitly in the independent source-only scratch
 run `9b80594de33547988360299d5af0932c`. This does not
 establish the remaining strip **mass asymptotics**, signed smooth
 PP, density, or final unconditional theorem.
+
+## 2026-11-29: localized ordering wall (i=0) is now unconditionally paid
+
+Five **actual Lean-verified** modules form the new source-mass route:
+
+1. `P3BOrderStripSource` proves a literal local wall-0 tuple maps
+   *injectively* under complete product to the original
+   `realHalfProductSource beta Y 0` whenever `Y >= exp(width)*N`
+   and `beta*width < (1-beta)*theta`, where theta is the
+   established roughness exponent. No factor two or lost prime square.
+2. `P3BOrderStripMass` proves from the pinned PNT/Mertens supplier
+   that, for every real `beta in (0,1)` and accuracy `eps>0`,
+   `#realHalfProductSource beta (2*N) 0 ≤
+   2*(log(1/beta)+eps)*N/log N` eventually. The original
+   manuscript's nonzero cutoff is removed by its proved small-prefix
+   `ceil(cutoff)` bound; `2*N` is an actual integer cap.
+3. `P3BOrderStripEstimate` applies this **unconditional** source
+   asymptotic to bound localized wall 0 for any fixed width obeying
+   explicit scalar inequalities.
+4. `P3BOrderStripUniform` constructs `beta=exp(-delta/8)` and a
+   **positive width ceiling independent of N**, such that every
+   smaller width pays wall 0 by `delta*N/logN` on large even N.
+5. `P3BTwoWallReduction` spends one eighth of the requested
+   strip budget on wall 0, reducing the remaining three-wall
+   analytic obligation to the **localized walls 1 and 3 only**.
+
+**P3 private compiler job** `63e24c259209471288dc0ed65525c2f8`
+successfully generated all five `.olean` files against pinned
+Lean 4.33.0-rc1 and existing project imports; independent
+`leanchecker ImbalancedChen.P3BTwoWallReduction` passed.
+All `#print axioms` results contain only
+`propext`, `Classical.choice`, `Quot.sound`.
+
+The existing P3B terminal currently still accepts `hThreeStrips`
+for localized walls 0/1/3; a downstream supplier can obtain it
+from the just-proved two-wall reduction by choosing width below
+the new ceiling. Updating that terminal's policy-selection interface
+should be done only with a legal single choice of width shared
+by P3.5/P3.6, P4A and all residual budgets.
+
+**Still genuinely open**: quantitative count of LOCAL wall 1
+(strict imbalance boundary) and LOCAL wall 3 (upper product shell),
+the original licensed smooth signed PP at the same Q/rho,
+and the real original P4A numerical density. No board green
+or unconditional `hUpper` is claimed.

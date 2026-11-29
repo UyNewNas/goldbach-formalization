@@ -121,3 +121,25 @@ jobs:
           test "$(grep -c 'depends on axioms:' /tmp/p3b-smooth-terminal-check.log)" -eq 7
           ! grep -F 'sorryAx' /tmp/p3b-smooth-terminal-check.log
           lake env leanchecker ImbalancedChen.P3BSmoothOuterTerminal
+      - name: Verify ordering wall is unconditionally negligible
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BOrderStripSource P3BOrderStripMass P3BOrderStripEstimate P3BOrderStripUniform P3BTwoWallReduction; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BTwoWallReduction
+          cat > /tmp/P3BOrderWallAxioms.lean <<'LEAN'
+          import ImbalancedChen.P3BTwoWallReduction
+          #print axioms ImbalancedChen.P3BOrderStripSource.local_order_strip_card_le_relaxed_source
+          #print axioms ImbalancedChen.P3BOrderStripMass.eventually_realHalfProductSource_twiceN_zero_mass_upper
+          #print axioms ImbalancedChen.P3BOrderStripMass.eventually_local_order_strip_card_le_massScale
+          #print axioms ImbalancedChen.P3BOrderStripMass.exists_uniform_order_strip_width_budget
+          #print axioms ImbalancedChen.P3BTwoWallReduction.exists_uniform_three_wall_budget_of_two_walls
+          LEAN
+          lake env lean /tmp/P3BOrderWallAxioms.lean 2>&1 | tee /tmp/p3b-order-wall-check.log
+          test "$(grep -c 'depends on axioms:' /tmp/p3b-order-wall-check.log)" -eq 5
+          ! grep -F 'sorryAx' /tmp/p3b-order-wall-check.log
+          lake env leanchecker ImbalancedChen.P3BTwoWallReduction
