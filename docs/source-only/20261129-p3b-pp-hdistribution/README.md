@@ -46,3 +46,43 @@ The next production provider should instantiate **the existing** smooth outer V,
 5. Combine the numerical `hdensity`, smooth `hPP`, and outer mass; only then close `hUpper`.
 
 All P1–P5 production source trees remain unchanged; this PR is an independently reviewable set of source-only candidate bridges and verification evidence.
+
+## Continuation: actual smooth attached upper + four physical boundary strips
+
+**Independent P3 compiler verification, Lean 4.33.0-rc1.** The five
+finite smooth-coprime declarations in `P3BSmoothOuterCoprime.lean`
+(including `smooth_outer_labelled_coprime_sum_eq_zero`) have now passed
+Lean checking with only `propext`, `Classical.choice`, `Quot.sound`.
+
+The additional source-only `P3BSmoothOuterUpper.lean` proves
+`RealB_cast_le_actual_smooth_outer_density_add_PP` from the exact source
+of the two already checked finite providers. Its combined isolated
+check succeeded after fixing the explicit `{N : ℕ}` binder and the
+association of the primitive correction via `mul_div_assoc`.
+
+The source-only `P3BSmoothOuterBoundary.lean` independently checked:
+
+- `smoothPhysicalPairOuterRamp_sub_W_le_arithmetic_strips` — true
+  smooth weight surplus paid by four physical arithmetic strips;
+- `sum_smoothPhysicalPairOuterRamp_le_source_card_add_strip_cards` —
+  all smooth labelled mass bounded by the original ordered-pair source
+  cardinality and exact strip cardinalities.
+
+Both have only the three permitted logical axioms. The original
+upper-product wall remains physical: nonzero smooth support satisfies
+`product < exp(width) * N`, and the boundary count retains both
+closed and strict endpoints. No asymptotic strip cardinality estimate
+has been proved by these finite inequalities.
+
+**CI status:** the dedicated GitHub Actions workflow now copies the
+three P3B source-only bridge modules *only inside its ephemeral runner*,
+runs a real Lake build, checks the six declared axioms, and also builds
+the two physical boundary lemmas. Separate same-commit CI success and
+independent replay are required before applying any production green.
+
+**Mathematical remaining gates:** (1) true P3.5/P3.6 smooth PP on the
+licensed attached coefficient and admitted geometric family, with
+one threshold; (2) actual strip-card and smooth outer mass asymptotics
+with the manuscript's parameter order; (3) P4A physical density. The
+finite combined theorem explicitly exposes signed PP, density,
+`ceil(N^(nu*r))` and `T+1`; no unconditional `hUpper` is claimed.
