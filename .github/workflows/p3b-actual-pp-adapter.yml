@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: p3b-actual-adapter-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   p3b-adapter:
     runs-on: ubuntu-latest
