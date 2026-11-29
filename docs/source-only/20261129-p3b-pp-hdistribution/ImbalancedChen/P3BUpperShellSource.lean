@@ -53,6 +53,7 @@ private theorem local_upper_shell_data
   obtain ⟨hr, hq⟩ := labelled_prime_pair_pos htPrime
   have hN1 : (1 : ℝ) < N := by
     exact_mod_cast (show 1 < N by omega)
+  have hNpos : (0 : ℝ) < N := zero_lt_one.trans hN1
   have hsupport : ∀ j : Fin 4,
       -width < physicalPairMargins b N T t j :=
     (Finset.mem_filter.mp ht3).2.2
@@ -88,7 +89,7 @@ private theorem local_upper_shell_data
     linarith only [hwall3]
   have hprodReal : (N : ℝ) ≤
       (((tuplePair t).1 * (tuplePair t).2 : ℕ) : ℝ) :=
-    (Real.log_le_log_iff (by positivity) (mul_pos hr hq)).mp hlogProd
+    (Real.log_le_log_iff hNpos (mul_pos hr hq)).mp hlogProd
   have hprod : N ≤ labelledProduct t := by
     rw [labelledProduct_eq_pairProduct]
     exact_mod_cast hprodReal
