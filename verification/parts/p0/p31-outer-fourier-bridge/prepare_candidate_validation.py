@@ -87,6 +87,14 @@ if mode=='stage':
             assert blob(b)==p['original_blob'] and b.count(o)==1 and b.count(n)==0
             b=b.replace(o,n,1); assert blob(b)==p['effective_blob']
             assert hashlib.sha256(b.replace(n,o,1)).hexdigest()==rec['sha256']
+            q=p['diagnosed_lint']
+            lines=b.decode().split('\n')
+            i=q['line']-1
+            assert lines[i]==q['before'] and q['before']!=q['after']
+            lines[i]=q['after']
+            b='\n'.join(lines).encode()
+            assert blob(b)==q['effective_blob'] and hashlib.sha256(b).hexdigest()==q['effective_sha256']
+            assert imports(b.decode())==rec['imports']
         row=lint.get(str(rel))
         if row:
             assert m not in targets
