@@ -12,7 +12,7 @@ prime-counting or sieve input occurs here.
 namespace ImbalancedChen.P3BTargetScale
 
 noncomputable section
-open Filter
+open Filter Topology
 
 private theorem tendsto_natural_log :
     Tendsto (fun N : ℕ => Real.log (N : ℝ)) atTop atTop :=
@@ -72,7 +72,7 @@ theorem tendsto_log_ceil_const_mul_div_log {c : ℝ} (hc : 0 < c) :
 natural mass scale at N. -/
 theorem tendsto_massScale_ceil_const_mul_ratio {c : ℝ} (hc : 0 < c) :
     Tendsto (fun N : ℕ =>
-      (((Nat.ceil (c * (N : ℝ)) : ℝ) /
+      ((Nat.ceil (c * (N : ℝ)) : ℝ) /
           Real.log (Nat.ceil (c * (N : ℝ)) : ℝ)) /
         ((N : ℝ) / Real.log (N : ℝ))) atTop (𝓝 c) := by
   have hnum := tendsto_ceil_const_mul_div_natCast hc
