@@ -1,0 +1,46 @@
+name: P3B signed PP adapter source check
+on:
+  push:
+    branches:
+      - audit/p3b-pp-to-distribution-20261129
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  p3b-adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: leanprover/lean-action
+          ref: f061402b660e0c34644504b324e830f2991d4865
+          path: .ci-lean-action
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.0-rc1
+          test "$(git -C .ci-lean-action rev-parse HEAD)" = f061402b660e0c34644504b324e830f2991d4865
+          .ci-lean-action/scripts/install_elan.sh
+      - name: Fetch cached Mathlib dependencies
+        run: lake exe cache get
+      - name: Build actual dictionary and main upper endpoint
+        timeout-minutes: 70
+        run: |
+          set -euo pipefail
+          lake build ImbalancedChen.P4BLabelledPairDictionary ImbalancedChen.RealUpperCountingAssembly
+      - name: Compile standalone adapter and audit axioms
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          input=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BActualDistributionTransfer.lean
+          cp "$input" /tmp/P3BChecked.lean
+          printf '\n#print axioms ImbalancedChen.eventually_realPhysicalDistributionError_le_of_actual_PP\n' >> /tmp/P3BChecked.lean
+          lake env lean /tmp/P3BChecked.lean 2>&1 | tee /tmp/p3b-check.log
+          grep -F 'depends on axioms' /tmp/p3b-check.log
