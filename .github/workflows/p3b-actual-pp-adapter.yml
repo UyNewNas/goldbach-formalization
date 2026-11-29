@@ -47,13 +47,11 @@ jobs:
           printf '\n#print axioms ImbalancedChen.eventually_realPhysicalDistributionError_le_of_actual_PP\n#print axioms ImbalancedChen.eventually_RealB_le_currentK_log_of_actual_rankTwo_PP\n' >> /tmp/P3BChecked.lean
           lake env lean /tmp/P3BChecked.lean 2>&1 | tee /tmp/p3b-check.log
           grep -F 'depends on axioms' /tmp/p3b-check.log
-          # Verify exact actual rank-two physical mass and signed chart budget.
           chart=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BActualRankTwoChart.lean
           cp "$chart" /tmp/P3BChartChecked.lean
           printf '\n#print axioms ImbalancedChen.P3BActualRankTwoChart.actual_W_product_mem_range\n#print axioms ImbalancedChen.P3BActualRankTwoChart.actual_rankTwo_productMass_eq_source_indicator\n#print axioms ImbalancedChen.P3BActualRankTwoChart.realPhysicalDistributionError_eq_actual_chart_sum_of_source_mass\n#print axioms ImbalancedChen.P3BActualRankTwoChart.abs_realPhysicalDistributionError_le_actual_chart_budget\n#print axioms ImbalancedChen.P3BActualRankTwoChart.abs_realPhysicalDistributionError_le_actual_chart_explicitResidual\n' >> /tmp/P3BChartChecked.lean
           lake env lean /tmp/P3BChartChecked.lean 2>&1 | tee /tmp/p3b-chart-check.log
           grep -F 'depends on axioms' /tmp/p3b-chart-check.log
-          # Verify the manuscript-calibrated positive smooth-outer finite path.
           outer=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BActualOuterIntegerShift.lean
           cp "$outer" /tmp/P3BOuterChecked.lean
           printf '\n#print axioms ImbalancedChen.P3BIntegerShift.modEq_iff_dvd_dist\n#print axioms ImbalancedChen.P3BIntegerShift.sum_weighted_divisorSum_dist_eq_modEq\n#print axioms ImbalancedChen.P3BIntegerShift.RealB_cast_le_labelled_outer_congruence_mass\n#print axioms ImbalancedChen.P3BIntegerShift.labelled_outer_congruence_eq_density_coprime_signed_PP\n#print axioms ImbalancedChen.P3BIntegerShift.RealB_cast_le_labelled_outer_density_plus_PP\n' >> /tmp/P3BOuterChecked.lean
@@ -64,7 +62,6 @@ jobs:
         run: |
           set -euo pipefail
           src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
-          # CI runner files only; no production source edits are committed.
           for name in P3BActualOuterIntegerShift P3BSmoothOuterCoprime P3BSmoothOuterUpper; do
             test ! -e "ImbalancedChen/$name.lean"
             cp "$src/$name.lean" "ImbalancedChen/$name.lean"
@@ -143,7 +140,6 @@ jobs:
           test "$(grep -c 'depends on axioms:' /tmp/p3b-order-wall-check.log)" -eq 5
           ! grep -F 'sorryAx' /tmp/p3b-order-wall-check.log
           lake env leanchecker ImbalancedChen.P3BTwoWallReduction
-
       - name: Verify badness wall and one-wall hUpper terminal
         timeout-minutes: 32
         run: |
@@ -166,3 +162,7 @@ jobs:
           test "$(grep -c 'depends on axioms:' /tmp/p3b-badness-upper-check.log)" -eq 5
           ! grep -F 'sorryAx' /tmp/p3b-badness-upper-check.log
           lake env leanchecker ImbalancedChen.P3BUpperWallTerminal
+      - name: RED — localized upper-product shell contract must exist
+        run: |
+          set -euo pipefail
+          lake env lean docs/source-only/20261129-p3b-pp-hdistribution/tests/P3BUpperShellContract.lean
