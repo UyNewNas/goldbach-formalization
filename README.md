@@ -1,6 +1,6 @@
 # short — 1106 公式锁与快速形式化
 
-**本分支为文档空代码基线**：没有复制 `dev`、`master`、P1–P5 工作分支中的 Lean 源码、脚本、证书数据、构建文件或 .olean。本阶段也不运行 Lean 编译。
+**阶段转换**：`short` 仍为零代码文档基线；`dev-short` 自该基线出发，第一批仅接入已有编译凭据的 **P6 条件化终端及其最小 81-module 闭包**。不引入整套 `dev`、P1/P2 的待编译证书或 P3 的未闭合解析命题。
 
 - 数学唯一权威：`UyNewNas/chen-imbalanced-semiprimes` 的 `release/20261106-aixiv@b09e5791235ea2249ebc100db9d728251b276efa`（英文 1106 TeX）
 - 证明供应者只读定位：`UyNewNas/goldbach-formalization/dev@477b2a329d47e33a0e38a986e229fecb5cbf68fc`
@@ -18,4 +18,4 @@
 2. `limsup B_b(N)/H_N ≤ K log(1/b)`，`K=8452171/1250000`，`1/2<b<1`。
 3. 以 `D_b(N)=D₁,₂(N)−B_b(N)` 导出冻结稿一般结论及显式端点。
 
-**本分支当前状态为 DOCUMENTED / NOT FORMALIZED；任何条件化适配器、SOURCE_ONLY 状态或 copied certificate 都不得写作已证明。**
+**当前状态为 PARTIALLY FORMALIZED / CONDITIONAL**：只迁入已有核验记录的精确源码，主定理仍有真实解析条件。参见 [第一批源码锁](docs/dev-short/IMPORT_AUDIT.md) 与 [编译要求](docs/dev-short/BUILD.md)。

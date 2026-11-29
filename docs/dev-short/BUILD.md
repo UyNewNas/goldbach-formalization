@@ -1,0 +1,14 @@
+# Minimal build / certificate policy
+
+Imported modules: 81 (strict transitive closure of `ImbalancedChen.P6ActualP4BP5Endpoint`), plus 1 lightweight `ImbalancedChen.lean` root. This is **not** a 3,821-module migration.
+
+Pinned compiler: Lean `v4.33.0-rc1`; Mathlib `e4c91783ca8e6a7c693ae624ade32fd22d4e43c1`; goldbach-lean `09b97db5764ade1246bfb77206baa1b124760958`.
+
+```bash
+lake update
+lake build ImbalancedChen
+```
+
+The root runs `#check` and `#print axioms` on the P6 conditional terminal. The list `[propext, Classical.choice, Quot.sound]` is compatible with a conditional theorem: it **does not mean that the analytic hypotheses were proved**.
+
+Next: first reproduce this build, then prove missing supplier conditions **only** from 1106 manuscript formulas. Do not add SOURCE_ONLY candidate paths to this core until successful kernel compilation and source/TeX matching.
