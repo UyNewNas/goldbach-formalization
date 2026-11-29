@@ -29,12 +29,15 @@ theorem tendsto_ceil_const_mul_div_natCast {c : ℝ} (hc : 0 < c) :
       (Nat.ceil (c * (N : ℝ)) : ℝ) / (N : ℝ)) atTop (𝓝 c) := by
   have hceil := tendsto_nat_ceil_div_atTop.comp
     (tendsto_linear_argument hc)
-  have hlim := hceil.const_mul c
+  have hlimRaw := hceil.const_mul c
+  have hlim : Tendsto (fun N : ℕ =>
+      c * (((Nat.ceil (c * (N : ℝ)) : ℝ) /
+        (c * (N : ℝ))))) atTop (𝓝 c) := by
+    simpa only [mul_one, Function.comp_apply] using hlimRaw
   apply hlim.congr'
   filter_upwards [eventually_gt_atTop (0 : ℕ)] with N hN
   have hNR : (N : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hN)
   have hc0 : c ≠ 0 := hc.ne'
-  dsimp only [Function.comp_apply]
   field_simp [hNR, hc0]
 
 /-- Logarithms of N and ceil(c*N) have the same scale. -/
@@ -77,7 +80,12 @@ theorem tendsto_massScale_ceil_const_mul_ratio {c : ℝ} (hc : 0 < c) :
         ((N : ℝ) / Real.log (N : ℝ))) atTop (𝓝 c) := by
   have hnum := tendsto_ceil_const_mul_div_natCast hc
   have hden := tendsto_log_ceil_const_mul_div_log hc
-  have hlim := hnum.div hden (by norm_num : (1 : ℝ) ≠ 0)
+  have hlimRaw := hnum.div hden (by norm_num : (1 : ℝ) ≠ 0)
+  have hlim : Tendsto (fun N : ℕ =>
+      ((Nat.ceil (c * (N : ℝ)) : ℝ) / (N : ℝ)) /
+        (Real.log (Nat.ceil (c * (N : ℝ)) : ℝ) /
+          Real.log (N : ℝ))) atTop (𝓝 c) := by
+    simpa only [div_one] using hlimRaw
   apply hlim.congr'
   have hceilAtTop : Tendsto (fun N : ℕ => Nat.ceil (c * (N : ℝ)))
       atTop atTop := tendsto_nat_ceil_atTop.comp (tendsto_linear_argument hc)
