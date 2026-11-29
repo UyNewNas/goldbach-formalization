@@ -44,19 +44,22 @@ jobs:
         run: |
           set -euo pipefail
           src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
-          for name in P3BSmoothOuterBoundary P3BLocalizedSmoothBoundary P3BUpperShellSource; do
+          for name in P3BSmoothOuterBoundary P3BLocalizedSmoothBoundary P3BUpperShellSource P3BUpperShellTighten; do
             test ! -e "ImbalancedChen/$name.lean"
             cp "$src/$name.lean" "ImbalancedChen/$name.lean"
           done
-          lake build ImbalancedChen.P3BUpperShellSource
+          lake build ImbalancedChen.P3BUpperShellTighten
           lake env lean docs/source-only/20261129-p3b-pp-hdistribution/tests/P3BUpperShellContract.lean
+          lake env lean docs/source-only/20261129-p3b-pp-hdistribution/tests/P3BUpperShellTighten.lean
           cat > /tmp/P3BUpperShellAxioms.lean <<'LEAN'
-          import ImbalancedChen.P3BUpperShellSource
+          import ImbalancedChen.P3BUpperShellTighten
           #print axioms ImbalancedChen.P3BUpperShell.local_upper_shell_mem_source_shell
           #print axioms ImbalancedChen.P3BUpperShell.local_upper_shell_product_injective
           #print axioms ImbalancedChen.P3BUpperShell.local_upper_shell_card_le_source_shell
+          #print axioms ImbalancedChen.P3BUpperShell.source_shell_pred_card_le_source_shell_add_one
+          #print axioms ImbalancedChen.P3BUpperShell.local_upper_shell_card_le_source_shell_at_N_add_one
           LEAN
           lake env lean /tmp/P3BUpperShellAxioms.lean 2>&1 | tee /tmp/p3b-upper-shell-check.log
-          test "$(grep -c 'depends on axioms:' /tmp/p3b-upper-shell-check.log)" -eq 3
+          test "$(grep -c 'depends on axioms:' /tmp/p3b-upper-shell-check.log)" -eq 5
           ! grep -F 'sorryAx' /tmp/p3b-upper-shell-check.log
-          lake env leanchecker ImbalancedChen.P3BUpperShellSource
+          lake env leanchecker ImbalancedChen.P3BUpperShellTighten
