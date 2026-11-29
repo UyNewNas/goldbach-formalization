@@ -53,3 +53,9 @@ jobs:
           printf '\n#print axioms ImbalancedChen.P3BActualRankTwoChart.actual_W_product_mem_range\n#print axioms ImbalancedChen.P3BActualRankTwoChart.actual_rankTwo_productMass_eq_source_indicator\n#print axioms ImbalancedChen.P3BActualRankTwoChart.realPhysicalDistributionError_eq_actual_chart_sum_of_source_mass\n#print axioms ImbalancedChen.P3BActualRankTwoChart.abs_realPhysicalDistributionError_le_actual_chart_budget\n#print axioms ImbalancedChen.P3BActualRankTwoChart.abs_realPhysicalDistributionError_le_actual_chart_explicitResidual\n' >> /tmp/P3BChartChecked.lean
           lake env lean /tmp/P3BChartChecked.lean 2>&1 | tee /tmp/p3b-chart-check.log
           grep -F 'depends on axioms' /tmp/p3b-chart-check.log
+          # Verify the manuscript-calibrated positive smooth-outer finite path.
+          outer=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BActualOuterIntegerShift.lean
+          cp "$outer" /tmp/P3BOuterChecked.lean
+          printf '\n#print axioms ImbalancedChen.P3BIntegerShift.modEq_iff_dvd_dist\n#print axioms ImbalancedChen.P3BIntegerShift.sum_weighted_divisorSum_dist_eq_modEq\n#print axioms ImbalancedChen.P3BIntegerShift.RealB_cast_le_labelled_outer_congruence_mass\n#print axioms ImbalancedChen.P3BIntegerShift.labelled_outer_congruence_eq_density_coprime_signed_PP\n#print axioms ImbalancedChen.P3BIntegerShift.RealB_cast_le_labelled_outer_density_plus_PP\n' >> /tmp/P3BOuterChecked.lean
+          lake env lean /tmp/P3BOuterChecked.lean 2>&1 | tee /tmp/p3b-outer-check.log
+          grep -F 'depends on axioms' /tmp/p3b-outer-check.log

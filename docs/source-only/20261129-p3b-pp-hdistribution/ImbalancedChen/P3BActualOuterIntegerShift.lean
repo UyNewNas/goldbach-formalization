@@ -142,6 +142,95 @@ theorem RealB_cast_le_labelled_outer_congruence_mass
       rw [sum_weighted_divisorSum_dist_eq_modEq
         (labelledPrimeTuples 2 N) labelledProduct V Q rho N]
 
+/-- Exact physical density + coprime correction + signed PP of any outer labelled weight. -/
+theorem labelled_outer_congruence_eq_density_coprime_signed_PP
+    (N : ℕ) (Q : Finset ℕ) (rho : ℕ → ℝ)
+    (V : (Fin 2 → Fin (N + 1)) → ℝ) :
+    (∑ q ∈ Q, rho q *
+      ∑ t ∈ labelledPrimeTuples 2 N,
+        if Nat.ModEq q (labelledProduct t) N then V t else 0) =
+      (∑ t ∈ labelledPrimeTuples 2 N, V t) * physicalDensitySum Q rho +
+      (∑ q ∈ Q, rho q *
+        ((∑ t ∈ labelledPrimeTuples 2 N,
+            if Nat.Coprime (labelledProduct t) q then V t else 0) -
+          (∑ t ∈ labelledPrimeTuples 2 N, V t)) /
+            (Nat.totient q : ℝ)) +
+      primeProductSignedError 2 N N Q rho V := by
+  classical
+  have hErr (q : ℕ) :
+      (∑ t ∈ labelledPrimeTuples 2 N,
+        V t * ((if Nat.ModEq q (labelledProduct t) N then (1 : ℝ) else 0) -
+          (if Nat.Coprime (labelledProduct t) q then (1 : ℝ) else 0) /
+            (Nat.totient q : ℝ))) =
+      (∑ t ∈ labelledPrimeTuples 2 N,
+        if Nat.ModEq q (labelledProduct t) N then V t else 0) -
+      (∑ t ∈ labelledPrimeTuples 2 N,
+        if Nat.Coprime (labelledProduct t) q then V t else 0) /
+          (Nat.totient q : ℝ) := by
+    simp only [mul_sub, Finset.sum_sub_distrib]
+    have hprog :
+        (∑ t ∈ labelledPrimeTuples 2 N,
+          V t * (if Nat.ModEq q (labelledProduct t) N then (1 : ℝ) else 0)) =
+        ∑ t ∈ labelledPrimeTuples 2 N,
+          if Nat.ModEq q (labelledProduct t) N then V t else 0 := by
+      apply sum_congr rfl
+      intro t ht
+      split_ifs <;> simp
+    have hcop :
+        (∑ t ∈ labelledPrimeTuples 2 N,
+          V t * ((if Nat.Coprime (labelledProduct t) q then (1 : ℝ) else 0) /
+            (Nat.totient q : ℝ))) =
+        (∑ t ∈ labelledPrimeTuples 2 N,
+          if Nat.Coprime (labelledProduct t) q then V t else 0) /
+            (Nat.totient q : ℝ) := by
+      calc
+        _ = ∑ t ∈ labelledPrimeTuples 2 N,
+              (V t * (if Nat.Coprime (labelledProduct t) q then (1 : ℝ) else 0)) /
+                (Nat.totient q : ℝ) := by
+                  apply sum_congr rfl
+                  intro t ht
+                  ring
+        _ = (∑ t ∈ labelledPrimeTuples 2 N,
+              V t * (if Nat.Coprime (labelledProduct t) q then (1 : ℝ) else 0)) /
+                (Nat.totient q : ℝ) := by rw [← Finset.sum_div]
+        _ = _ := by
+          apply congrArg (fun x : ℝ => x / (Nat.totient q : ℝ))
+          apply sum_congr rfl
+          intro t ht
+          split_ifs <;> simp
+    rw [hprog, hcop]
+  unfold physicalDensitySum primeProductSignedError
+  rw [Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro q hq
+  rw [hErr q]
+  ring
+
+/-- The exact outer-weight finite upper inequality prescribed by the
+manuscript: one physical density, one genuinely signed PP error, and
+a visible coprime correction. Products above N were already handled
+by Nat.dist; the two localization losses stay explicit. -/
+theorem RealB_cast_le_labelled_outer_density_plus_PP
+    {b T : ℝ} (N z : ℕ) (Q : Finset ℕ) (rho : ℕ → ℝ)
+    (V : (Fin 2 → Fin (N + 1)) → ℝ)
+    (hb : b < 1) (hT : 0 ≤ T)
+    (hWV : ∀ t ∈ labelledPrimeTuples 2 N, W b N T t ≤ V t)
+    (hmajor : ∀ n : ℕ,
+      (if Nat.Coprime n (sieveProduct N z) then (1 : ℝ) else 0) ≤
+        physicalDivisorSum Q rho n) :
+    (RealB b N : ℝ) ≤
+      (∑ t ∈ labelledPrimeTuples 2 N, V t) * physicalDensitySum Q rho +
+      (∑ q ∈ Q, rho q *
+        ((∑ t ∈ labelledPrimeTuples 2 N,
+            if Nat.Coprime (labelledProduct t) q then V t else 0) -
+          (∑ t ∈ labelledPrimeTuples 2 N, V t)) /
+            (Nat.totient q : ℝ)) +
+      primeProductSignedError 2 N N Q rho V + (z : ℝ) + (T + 1) := by
+  have hbound := RealB_cast_le_labelled_outer_congruence_mass
+    N z Q rho V hb hT hWV hmajor
+  rw [labelled_outer_congruence_eq_density_coprime_signed_PP] at hbound
+  exact hbound
+
 end
 
 end ImbalancedChen.P3BIntegerShift
