@@ -42,6 +42,38 @@ theorem actual_W_product_mem_range
     simpa only [labelledProduct_eq_pairProduct] using hgeometry.2.2.2
   exact Finset.mem_range.mpr (Nat.lt_succ_iff.mpr hprod)
 
+/-- The actual labelled rank-two prime-product coefficient at a given
+complete product is EXACTLY the indicator of the physical ordered source.
+This uses the existing ordered-prime-factor dictionary, so a prime square
+has multiplicity one; no unproved sieve estimate is used. -/
+theorem actual_rankTwo_productMass_eq_source_indicator
+    (b : ℝ) (N : ℕ) (T : ℝ) (m : ℕ) :
+    labelledPrimeProductMass 2 N (W b N T) m =
+      (if m ∈ realHalfProductSource b N T then (1 : ℂ) else 0) := by
+  classical
+  have hreal :
+      (∑ t ∈ labelledPrimeTuples 2 N,
+        if labelledProduct t = m then W b N T t else (0 : ℝ)) =
+        if m ∈ realHalfProductSource b N T then (1 : ℝ) else 0 := by
+    calc
+      (∑ t ∈ labelledPrimeTuples 2 N,
+          if labelledProduct t = m then W b N T t else (0 : ℝ)) =
+          ∑ t ∈ labelledPrimeTuples 2 N,
+            W b N T t *
+              (if labelledProduct t = m then (1 : ℝ) else 0) := by
+                apply Finset.sum_congr rfl
+                intro t _
+                split_ifs <;> simp
+      _ = ∑ u ∈ realHalfProductSource b N T,
+            if u = m then (1 : ℝ) else 0 :=
+          sum_labelled_W_eq_source b N T
+            (fun u => if u = m then (1 : ℝ) else 0)
+      _ = _ := by simp
+  have hcast := congrArg (fun x : ℝ => (x : ℂ)) hreal
+  simpa only [labelledPrimeProductMass, finiteProductMass,
+    Complex.ofReal_sum, apply_ite Complex.ofReal,
+    Complex.ofReal_zero, Complex.ofReal_one] using hcast
+
 /-- Exact signed physical distribution of the genuine W decomposes into
 the residual complete-product mass plus signed charts. The only unproved
 input is the explicit coefficient identity hMass on the physical carrier. -/
