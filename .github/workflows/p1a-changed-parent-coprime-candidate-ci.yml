@@ -53,11 +53,29 @@ jobs:
           lake exe cache get
 
       - name: Build changed-parent coprime module
+        id: lean-build
         shell: bash
         timeout-minutes: 45
         run: |
-          set -euo pipefail
-          lake build ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination
+          set +e
+          lake build ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination 2>&1 | tee p1a-coprime-build.log
+          status=${PIPESTATUS[0]}
+          {
+            echo '## Lean build diagnostics'
+            echo '```text'
+            grep -n -C 5 -E 'error:|unsolved goals|unknown constant|application type mismatch|type mismatch|declaration uses' p1a-coprime-build.log || tail -n 240 p1a-coprime-build.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
+      - name: Upload Lean build log
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p1a-coprime-build-log
+          path: p1a-coprime-build.log
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Kernel replay
         shell: bash
