@@ -1,0 +1,97 @@
+name: P1A changed-parent coprime candidate Lean check
+
+on:
+  push:
+    branches: [source/p1a-changed-parent-coprime-20261129]
+    paths:
+      - .github/workflows/p1a-changed-parent-coprime-candidate-ci.yml
+      - ImbalancedChen/P1HistoricalFifthChangedParentCoprimeElimination.lean
+  workflow_dispatch:
+
+concurrency:
+  group: p1a-changed-parent-coprime-candidate-20261129
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify-coprime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      LEAN_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Checkout pinned Lean installer script
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: leanprover/lean-action
+          ref: f061402b660e0c34644504b324e830f2991d4865
+          path: .ci-lean-action
+          persist-credentials: false
+
+      - name: Install locked Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          .ci-lean-action/scripts/install_elan.sh
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.0-rc1
+          lean --version
+
+      - name: Restore pinned Mathlib cache
+        shell: bash
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          lake exe cache get
+
+      - name: Build changed-parent coprime module
+        shell: bash
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          lake build ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination
+
+      - name: Kernel replay
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          lake env leanchecker ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination
+
+      - name: Audit declarations and axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > P1AChangedParentCoprimeAudit.lean <<'LEAN'
+          import ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination
+          #check ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination.changedParentRoughUnionModuli_dvd_sieveProduct_ceil
+          #check ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination.changedParentPhysicalModuli_dvd_sieveProduct_ceil
+          #check ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination.changedParentCoprimeError_realHalfProductSource_eq_zero
+          #check ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination.changedParent_outerCountDifference_realHalfProductSource_eq_main_add_primitive
+          #check ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination.abs_changedParent_outerCountDifference_realHalfProductSource_le_density_add_primitive
+          #print axioms ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination.changedParentRoughUnionModuli_dvd_sieveProduct_ceil
+          #print axioms ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination.changedParentPhysicalModuli_dvd_sieveProduct_ceil
+          #print axioms ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination.changedParentCoprimeError_realHalfProductSource_eq_zero
+          #print axioms ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination.changedParent_outerCountDifference_realHalfProductSource_eq_main_add_primitive
+          #print axioms ImbalancedChen.P1HistoricalFifthChangedParentCoprimeElimination.abs_changedParent_outerCountDifference_realHalfProductSource_le_density_add_primitive
+          LEAN
+          lake env lean P1AChangedParentCoprimeAudit.lean | tee P1AChangedParentCoprimeAudit.log
+          if grep -q 'sorryAx' P1AChangedParentCoprimeAudit.log; then
+            echo 'unexpected sorryAx dependency' >&2
+            exit 1
+          fi
+
+      - name: Reject forbidden proof shortcuts
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -nE '(^|[[:space:]])(sorry|admit|axiom|unsafe|native_decide)([[:space:]]|$)' \
+            ImbalancedChen/P1HistoricalFifthChangedParentCoprimeElimination.lean; then
+            echo 'forbidden proof shortcut found' >&2
+            exit 1
+          fi
