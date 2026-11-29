@@ -5,13 +5,17 @@ on:
       - ".github/workflows/p5-h34-table-order-lean.yml"
       - "verification/parts/p5/h430_kernel_modules.txt"
       - "verification/parts/p5/Part5OriginalU34H430FullIntegralCertificateTest.lean"
+      - "verification/parts/p5/Part5OriginalH430IntegerItinerariesTest.lean"
       - "ImbalancedChen/Part5OriginalU34H430*.lean"
+      - "ImbalancedChen/Part5OriginalH430IntegerItineraries.lean"
   pull_request:
     paths:
       - ".github/workflows/p5-h34-table-order-lean.yml"
       - "verification/parts/p5/h430_kernel_modules.txt"
       - "verification/parts/p5/Part5OriginalU34H430FullIntegralCertificateTest.lean"
+      - "verification/parts/p5/Part5OriginalH430IntegerItinerariesTest.lean"
       - "ImbalancedChen/Part5OriginalU34H430*.lean"
+      - "ImbalancedChen/Part5OriginalH430IntegerItineraries.lean"
   workflow_dispatch:
 permissions:
   contents: read
@@ -48,6 +52,10 @@ jobs:
         run: |
           set -euo pipefail
           lake env lean verification/parts/p5/Part5OriginalU34H430FullIntegralCertificateTest.lean
+      - name: Check the production integer-history interface
+        run: |
+          set -euo pipefail
+          lake env lean verification/parts/p5/Part5OriginalH430IntegerItinerariesTest.lean
       - name: Independently replay every targeted H430 proof object
         run: |
           set -euo pipefail
