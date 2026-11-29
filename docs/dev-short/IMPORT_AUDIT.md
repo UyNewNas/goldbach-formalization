@@ -102,3 +102,6 @@
 | `ImbalancedChen/SmallRoughMainTerm.lean` | `dbdededd1e3d8f3f7cea9018d625d68a3ad824b2` |
 | `ImbalancedChen/UniformPrimeTail.lean` | `2e35378c300cabea81e0f1f692a6e5fe97235fd4` |
 | `ImbalancedChen/UpperCoefficientPerturbation.lean` | `7b024033e58e19c0dcf94de322d6cb7d6815d987` |
+
+## Second incremental import — P3 E1
+The additional 29 source blobs are listed in [P3_E1_IMPORT.md](P3_E1_IMPORT.md). They are compiled E1 local inputs, **not** the complete signed PP estimate. Import remains bounded to 110 existing modules and one thin root.

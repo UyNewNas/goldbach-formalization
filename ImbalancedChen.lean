@@ -1,13 +1,16 @@
 import ImbalancedChen.P6ActualP4BP5Endpoint
+import ImbalancedChen.Part3E1CompletedAggregate
 
 /-!
 # dev-short: minimal kernel import root
 
-This imports the source-matched, previously compiled P6 conditional terminal
-(and its 80-module static Lean dependency closure).  It is NOT an
-unconditional proof of the 2026-11-06 manuscript.  Analytic suppliers in the
-P6 theorem parameters remain unproved and must be discharged individually.
+P6: previously compiled conditional Chen/bad upper endpoint.
+P3: existing compiled E1 finite/dyadic estimate (a PARTIAL analytic supplier).
+NEITHER provides the unconditional November 6 theorem or complete signed
+UniformPrimeProductTarget; do not remove required analytic assumptions.
 -/
 
 #check ImbalancedChen.P6.current_theorem_1_1_of_actual_P4B_outer_P5_eleven
 #print axioms ImbalancedChen.P6.current_theorem_1_1_of_actual_P4B_outer_P5_eleven
+#check ImbalancedChen.Part3.e1_scale_budget_le
+#print axioms ImbalancedChen.Part3.e1_scale_budget_le

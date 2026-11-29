@@ -1,6 +1,6 @@
 # short — 1106 公式锁与快速形式化
 
-**阶段转换**：`short` 仍为零代码文档基线；`dev-short` 自该基线出发，第一批仅接入已有编译凭据的 **P6 条件化终端及其最小 81-module 闭包**。不引入整套 `dev`、P1/P2 的待编译证书或 P3 的未闭合解析命题。
+**阶段转换**：`short` 仍为零代码文档基线；`dev-short` 自该基线出发，逐批接入已有编译证据的 **P6 条件化终端 81-module 闭包**与 **P3 E1 局部已编译供应者 29 个增量模块**（共 110 个原有 Lean 模块）。不引入整套 `dev`、P1/P2 的待编译证书或 P3 的未闭合解析命题。
 
 - 数学唯一权威：`UyNewNas/chen-imbalanced-semiprimes` 的 `release/20261106-aixiv@b09e5791235ea2249ebc100db9d728251b276efa`（英文 1106 TeX）
 - 证明供应者只读定位：`UyNewNas/goldbach-formalization/dev@477b2a329d47e33a0e38a986e229fecb5cbf68fc`
@@ -18,4 +18,4 @@
 2. `limsup B_b(N)/H_N ≤ K log(1/b)`，`K=8452171/1250000`，`1/2<b<1`。
 3. 以 `D_b(N)=D₁,₂(N)−B_b(N)` 导出冻结稿一般结论及显式端点。
 
-**当前状态为 PARTIALLY FORMALIZED / CONDITIONAL**：只迁入已有核验记录的精确源码，主定理仍有真实解析条件。参见 [第一批源码锁](docs/dev-short/IMPORT_AUDIT.md) 与 [编译要求](docs/dev-short/BUILD.md)。
+**当前状态为 PARTIALLY FORMALIZED / CONDITIONAL**：只迁入已有核验记录的精确源码，主定理仍有真实解析条件。参见 [第一批源码锁](docs/dev-short/IMPORT_AUDIT.md)、[P3 E1 增量源码锁](docs/dev-short/P3_E1_IMPORT.md) 与 [编译要求](docs/dev-short/BUILD.md)。

@@ -1,6 +1,6 @@
 # Minimal build / certificate policy
 
-Imported modules: 81 (strict transitive closure of `ImbalancedChen.P6ActualP4BP5Endpoint`), plus 1 lightweight `ImbalancedChen.lean` root. This is **not** a 3,821-module migration.
+Imported modules: **110** source-matched modules (P6 conditional terminal closure **81**; separately compiled P3 E1 closure adds **29**), plus 1 lightweight `ImbalancedChen.lean` root. This is **not** a 3,821-module migration.
 
 Pinned compiler: Lean `v4.33.0-rc1`; Mathlib `e4c91783ca8e6a7c693ae624ade32fd22d4e43c1`; goldbach-lean `09b97db5764ade1246bfb77206baa1b124760958`.
 
