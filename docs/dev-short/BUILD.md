@@ -12,3 +12,6 @@ lake build ImbalancedChen
 The root runs `#check` and `#print axioms` on the P6 conditional terminal. The list `[propext, Classical.choice, Quot.sound]` is compatible with a conditional theorem: it **does not mean that the analytic hypotheses were proved**.
 
 Next: first reproduce this build, then prove missing supplier conditions **only** from 1106 manuscript formulas. Do not add SOURCE_ONLY candidate paths to this core until successful kernel compilation and source/TeX matching.
+
+## Fresh 1106 endpoint F106
+`ImbalancedChen.Short1106Endpoints` contains the freshly Lean-verified 3/4 scalar margin and its conditional eventual transfer. Build the whole updated root with `lake build ImbalancedChen` to verify its integration into this exact branch; never treat the conditional conclusion as the full 1106 theorem.
