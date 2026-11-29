@@ -103,6 +103,29 @@ theorem realPhysicalDistributionError_eq_actual_chart_sum
       primeProductSignedError_eq_sum_chartErrors J 2 N N Q
         (Finset.range (N + 1)) rho (W b N T) s c e hsupport hMass
 
+/-- Reduce the physical chart identity to an entirely arithmetic identity
+for the indicator of the original ordered half-product source. This is
+the explicit output needed from a genuine chart compiler; it does not
+assume that a different smooth source has identical coefficients. -/
+theorem realPhysicalDistributionError_eq_actual_chart_sum_of_source_mass
+    {ι : Type*} (J : Finset ι) (b : ℝ) (N : ℕ) (T : ℝ)
+    (Q : Finset ℕ) (rho : ℕ → ℝ)
+    (s : ι → ℂ) (c : ι → ℕ → ℂ) (e : ℕ → ℂ)
+    (hSourceMass : ∀ m ∈ Finset.range (N + 1),
+      (if m ∈ realHalfProductSource b N T then (1 : ℂ) else 0) =
+        e m + ∑ j ∈ J, s j * c j m) :
+    (realPhysicalDistributionError b N T Q rho : ℂ) =
+      finiteProductSignedError (Finset.range (N + 1)) Q N
+        (fun q => (rho q : ℂ)) e +
+        ∑ j ∈ J, s j *
+          finiteProductSignedError (Finset.range (N + 1)) Q N
+            (fun q => (rho q : ℂ)) (c j) := by
+  apply realPhysicalDistributionError_eq_actual_chart_sum
+    J b N T Q rho s c e
+  intro m hm
+  rw [actual_rankTwo_productMass_eq_source_indicator]
+  exact hSourceMass m hm
+
 /-- A sign-safe actual source budget. The residual and chart contributions
 are bounded after retaining the same signed modulus weights. -/
 theorem abs_realPhysicalDistributionError_le_actual_chart_budget
