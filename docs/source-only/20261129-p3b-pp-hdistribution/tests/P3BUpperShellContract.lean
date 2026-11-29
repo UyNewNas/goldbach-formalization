@@ -1,6 +1,4 @@
-import ImbalancedChen.P3BLocalizedSmoothBoundary
-
 /-- RED contract for the final physical upper-product shell.
-The implementation must preserve the actual localized wall, exact ordered
-prime-product multiplicity, and source-shell endpoints. -/
+No project import is needed for the expected failure: the target declaration
+must not exist before the implementation commit. -/
 #check ImbalancedChen.P3BUpperShell.local_upper_shell_card_le_source_shell
