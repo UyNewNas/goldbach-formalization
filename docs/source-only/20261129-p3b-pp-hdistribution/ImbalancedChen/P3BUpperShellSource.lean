@@ -87,9 +87,12 @@ private theorem local_upper_shell_data
       Real.log ((((tuplePair t).1 * (tuplePair t).2 : ℕ) : ℝ)) := by
     rw [Nat.cast_mul, Real.log_mul hr.ne' hq.ne']
     linarith only [hwall3]
+  have hlogProd' : Real.log (N : ℝ) ≤
+      Real.log (((tuplePair t).1 : ℝ) * ((tuplePair t).2 : ℝ)) := by
+    simpa only [Nat.cast_mul] using hlogProd
   have hprodReal : (N : ℝ) ≤
-      (((tuplePair t).1 * (tuplePair t).2 : ℕ) : ℝ) :=
-    (Real.log_le_log_iff hNpos (mul_pos hr hq)).mp hlogProd
+      ((tuplePair t).1 : ℝ) * ((tuplePair t).2 : ℝ) :=
+    (Real.log_le_log_iff hNpos (mul_pos hr hq)).mp hlogProd'
   have hprod : N ≤ labelledProduct t := by
     rw [labelledProduct_eq_pairProduct]
     exact_mod_cast hprodReal
