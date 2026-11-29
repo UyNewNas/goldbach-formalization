@@ -1,0 +1,104 @@
+name: P1A changed-parent primitive selector candidate Lean check
+
+on:
+  push:
+    branches: [source/p1a-changed-parent-primitive-20261129]
+    paths:
+      - .github/workflows/p1a-changed-parent-primitive-candidate-ci.yml
+      - ImbalancedChen/P1HistoricalFifthChangedParentCoprimeElimination.lean
+      - ImbalancedChen/P1HistoricalFifthChangedParentPrimitiveSelector.lean
+  workflow_dispatch:
+
+concurrency:
+  group: p1a-changed-parent-primitive-candidate-20261129
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify-primitive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      LEAN_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Checkout pinned Lean installer script
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: leanprover/lean-action
+          ref: f061402b660e0c34644504b324e830f2991d4865
+          path: .ci-lean-action
+          persist-credentials: false
+
+      - name: Install locked Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          .ci-lean-action/scripts/install_elan.sh
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.0-rc1
+          lean --version
+          lake --version
+
+      - name: Restore pinned Mathlib cache
+        shell: bash
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          lake exe cache get
+
+      - name: Build changed-parent primitive selector module
+        shell: bash
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          lake build ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector
+
+      - name: Kernel replay
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          lake env leanchecker ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector
+
+      - name: Audit declarations and axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > P1AChangedParentPrimitiveAudit.lean <<'LEAN'
+          import ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector
+          #check ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector.changedParentPhysicalModuli_pos
+          #check ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector.changedParentPhysicalModuli_coprime_target
+          #check ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector.changedParentPhysicalRho_difference_abs_le_one
+          #check ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector.abs_changedParentPrimitiveError_le_sum_abs_discrepancy
+          #check ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector.abs_changedParentPrimitiveError_le_two_mul_of_uniform_selector
+          #check ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector.abs_changedParent_outerCountDifference_realHalfProductSource_le_density_add_two_selector
+          #print axioms ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector.changedParentPhysicalModuli_pos
+          #print axioms ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector.changedParentPhysicalModuli_coprime_target
+          #print axioms ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector.changedParentPhysicalRho_difference_abs_le_one
+          #print axioms ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector.abs_changedParentPrimitiveError_le_sum_abs_discrepancy
+          #print axioms ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector.abs_changedParentPrimitiveError_le_two_mul_of_uniform_selector
+          #print axioms ImbalancedChen.P1HistoricalFifthChangedParentPrimitiveSelector.abs_changedParent_outerCountDifference_realHalfProductSource_le_density_add_two_selector
+          LEAN
+          lake env lean P1AChangedParentPrimitiveAudit.lean | tee P1AChangedParentPrimitiveAudit.log
+          if grep -q 'sorryAx' P1AChangedParentPrimitiveAudit.log; then
+            echo 'unexpected sorryAx dependency' >&2
+            exit 1
+          fi
+
+      - name: Reject forbidden proof shortcuts
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -nE '(^|[[:space:]])(sorry|admit|axiom|unsafe|native_decide)([[:space:]]|$)' \
+            ImbalancedChen/P1HistoricalFifthChangedParentCoprimeElimination.lean \
+            ImbalancedChen/P1HistoricalFifthChangedParentPrimitiveSelector.lean; then
+            echo 'forbidden proof shortcut found' >&2
+            exit 1
+          fi
