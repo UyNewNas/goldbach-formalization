@@ -75,7 +75,6 @@ theorem eventually_realPhysicalDistributionError_le_of_actual_PP
     _ = (C / Real.log (N : ℝ)) *
         ((N : ℝ) / (Real.log (N : ℝ)) ^ (2 : ℕ)) := by
           field_simp [ne_of_gt hL]
-          ring
     _ ≤ (δ * twinPrimeConstant) *
         ((N : ℝ) / (Real.log (N : ℝ)) ^ (2 : ℕ)) :=
           mul_le_mul_of_nonneg_right hcoef hfrac
