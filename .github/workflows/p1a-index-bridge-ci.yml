@@ -9,6 +9,8 @@ on:
       - ImbalancedChen/P1HistoricalFifthDecodedIndexBridge.lean
       - ImbalancedChen/P1OpaqueRowBoundary.lean
       - ImbalancedChen/P1AdoptedOwnerMaskedIndex.lean
+      - ImbalancedChen/P1HistoricalFifthLicensedOwnerGate.lean
+      - ImbalancedChen/P1HistoricalFifthGlobalOwnerGate.lean
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,13 +49,13 @@ jobs:
         timeout-minutes: 45
         run: |
           set -euo pipefail
-          lake build ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition ImbalancedChen.P1HistoricalFifthDecodedIndexBridge ImbalancedChen.P1OpaqueRowBoundary ImbalancedChen.P1AdoptedOwnerMaskedIndex
+          lake build ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition ImbalancedChen.P1HistoricalFifthDecodedIndexBridge ImbalancedChen.P1OpaqueRowBoundary ImbalancedChen.P1AdoptedOwnerMaskedIndex ImbalancedChen.P1HistoricalFifthLicensedOwnerGate ImbalancedChen.P1HistoricalFifthGlobalOwnerGate
       - name: Recheck index bridge with bundled Lean checker
         shell: bash
         timeout-minutes: 10
         run: |
           set -euo pipefail
-          lake env leanchecker ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition ImbalancedChen.P1HistoricalFifthDecodedIndexBridge ImbalancedChen.P1OpaqueRowBoundary ImbalancedChen.P1AdoptedOwnerMaskedIndex
+          lake env leanchecker ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition ImbalancedChen.P1HistoricalFifthDecodedIndexBridge ImbalancedChen.P1OpaqueRowBoundary ImbalancedChen.P1AdoptedOwnerMaskedIndex ImbalancedChen.P1HistoricalFifthLicensedOwnerGate ImbalancedChen.P1HistoricalFifthGlobalOwnerGate
       - name: Audit all bridge declarations and axioms
         shell: bash
         run: |
@@ -62,6 +64,7 @@ jobs:
           import ImbalancedChen.P1HistoricalFifthIndexPartition
           import ImbalancedChen.P1HistoricalFifthDecodedIndexBridge
           import ImbalancedChen.P1AdoptedOwnerMaskedIndex
+          import ImbalancedChen.P1HistoricalFifthGlobalOwnerGate
           #check ImbalancedChen.P1HistoricalFifthIndexBridge.archiveIndex_card
           #check ImbalancedChen.P1HistoricalFifthIndexBridge.archiveRow_source_member
           #check ImbalancedChen.P1HistoricalFifthIndexBridge.source_member_iff_index
@@ -84,6 +87,22 @@ jobs:
           #print axioms ImbalancedChen.P1OpaqueRowBoundary.sourceRow_eq
           #print axioms ImbalancedChen.P1AdoptedOwnerMaskedIndex.adopted_owner_retains_original_mask
           #print axioms ImbalancedChen.P1AdoptedOwnerMaskedIndex.adopted_owner_mask_and_firstStop
+          #check ImbalancedChen.P1HistoricalFifthLicensedOwnerGate.licensedOwner_adopted
+          #check ImbalancedChen.P1HistoricalFifthLicensedOwnerGate.licensedOwner_gate_zero
+          #check ImbalancedChen.P1HistoricalFifthLicensedOwnerGate.licensedOwner_gate_buffer
+          #check ImbalancedChen.P1HistoricalFifthLicensedOwnerGate.licensedOwner_decoded
+          #check ImbalancedChen.P1HistoricalFifthLicensedOwnerGate.licensedOwner_same_row_both_gates
+          #check ImbalancedChen.P1HistoricalFifthGlobalOwnerGate.indexedLicensed_eq
+          #check ImbalancedChen.P1HistoricalFifthGlobalOwnerGate.globalOwner_source_and_gates
+          #check ImbalancedChen.P1HistoricalFifthGlobalOwnerGate.licensedRows_source_index
+          #print axioms ImbalancedChen.P1HistoricalFifthLicensedOwnerGate.licensedOwner_adopted
+          #print axioms ImbalancedChen.P1HistoricalFifthLicensedOwnerGate.licensedOwner_gate_zero
+          #print axioms ImbalancedChen.P1HistoricalFifthLicensedOwnerGate.licensedOwner_gate_buffer
+          #print axioms ImbalancedChen.P1HistoricalFifthLicensedOwnerGate.licensedOwner_decoded
+          #print axioms ImbalancedChen.P1HistoricalFifthLicensedOwnerGate.licensedOwner_same_row_both_gates
+          #print axioms ImbalancedChen.P1HistoricalFifthGlobalOwnerGate.indexedLicensed_eq
+          #print axioms ImbalancedChen.P1HistoricalFifthGlobalOwnerGate.globalOwner_source_and_gates
+          #print axioms ImbalancedChen.P1HistoricalFifthGlobalOwnerGate.licensedRows_source_index
           LEAN
           lake env lean P1AIndexBridgeAudit.lean
       - name: Record exact scope and status
@@ -91,4 +110,4 @@ jobs:
         run: |
           printf '## P1.4 positional index bridge\n' >> "$GITHUB_STEP_SUMMARY"
           printf -- '- Source: %s\n' "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          printf -- '- Verified positional typed-source mapping, licensed/residual index partition, exact decoded-source index equivalence, and opaque indexed owner's original mask plus first-stop witnesses; original NPY byte equality as a Lean theorem, complete dynamic Full87 owner/action, all gate licences, and actual signed gain remain OPEN.\n' >> "$GITHUB_STEP_SUMMARY"
+          printf -- '- Verified positional typed-source mapping, licensed/residual index partition, typed decoder source-index equivalence, original mask/first-stop witnesses and conditional adopted-owner gate/source-index preservation; nonemptiness, full dynamic Full87 action, original NPY bytes as a Lean theorem, and signed gain remain OPEN.\n' >> "$GITHUB_STEP_SUMMARY"
