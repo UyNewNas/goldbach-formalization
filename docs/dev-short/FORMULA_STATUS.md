@@ -32,3 +32,6 @@ Version: `dev-short` rooted at `short@e139be5`; dev upstream pinned `477b2a3` (P
 2. Supply actual Full87/mesh/density (E_{up}+2u<K) (F011–F037, F103) and reuse the already imported P4 conditional count bridge.
 3. Supply P5 actual 11-term means/10-supplier joint (U10+U11) and numerical ledger (F052–F102); verify the P2 17,572-row certificate kernel before importing.
 4. Rebuild final root and audit theorem type; no analytic hypotheses allowed in a claimed final theorem.
+
+## Newly proved scalar leaf — F036 / F102 / F103
+`Short1106Scalars.lean` supplies two Lean-verified **pure arithmetic** strict margins. This does not supply the real certificate interpretation, P1/P2/P5 analytic supplier, or a physically realized `rho_N`. See [NUMERIC_SCALARS.md](NUMERIC_SCALARS.md).

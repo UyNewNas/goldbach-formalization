@@ -1,6 +1,7 @@
 import ImbalancedChen.P6ActualP4BP5Endpoint
 import ImbalancedChen.Part3E1CompletedAggregate
 import ImbalancedChen.Short1106Endpoints
+import ImbalancedChen.Short1106Scalars
 
 /-!
 # dev-short: minimal kernel import root
@@ -18,3 +19,6 @@ UniformPrimeProductTarget; do not remove required analytic assumptions.
 
 #check ImbalancedChen.short_1106_gap_075
 #check ImbalancedChen.short_1106_eventually_RealDb_075_of_count_bounds
+
+#check ImbalancedChen.short_1106_upper_strict_scalar_margin
+#check ImbalancedChen.short_1106_lower_strict_scalar_margin

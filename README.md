@@ -11,6 +11,8 @@
 
 已在 Lean 4.33.0-rc1 下单独编译 `Short1106Endpoints.lean`，补上 1106 冻结稿 `b=3/4` 的严格 `0.0165H_N` 数值余量及**条件化**终端；详见 [108 公式迁移状态](docs/dev-short/FORMULA_STATUS.md)。真实上下界分析条件仍未消去。
 
+数值附录 F036/F102/F103 的两份**精确有理数严格余量**也已单独通过 Lean 编译，但还没有把数值端点与真实积分/物理系数全部接通；详见 [数字标量验收](docs/dev-short/NUMERIC_SCALARS.md)。
+
 ## 文档索引
 - [F001–F108 公式锁](docs/FORMULA_LOCK_1106.md)：固定手稿的量词、几何、符号、增益、误差与最终陈述
 - [唯一证明供应者锁](docs/PROOF_SUPPLIERS.md)：列出候选供应者路径、固定 blob、剩余数学义务和实际状态
