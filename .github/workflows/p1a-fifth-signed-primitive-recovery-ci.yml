@@ -1,0 +1,109 @@
+name: P1A fifth signed primitive source recovery
+
+on:
+  push:
+    branches: [audit/p1a-fifth-signed-primitive-compile-20261129]
+    paths:
+      - .github/workflows/p1a-fifth-signed-primitive-recovery-ci.yml
+      - docs/source-only/20261118-full87-fifth-signed-primitive/P4AOriginalFull87FifthSignedPrimitive.lean
+  workflow_dispatch:
+
+concurrency:
+  group: p1a-fifth-signed-primitive-recovery-20261129
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify-existing-source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      LEAN_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Checkout pinned Lean installer script
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: leanprover/lean-action
+          ref: f061402b660e0c34644504b324e830f2991d4865
+          path: .ci-lean-action
+          persist-credentials: false
+
+      - name: Install locked Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          .ci-lean-action/scripts/install_elan.sh
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.0-rc1
+          lean --version
+          lake --version
+
+      - name: Restore pinned Mathlib cache
+        shell: bash
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          lake exe cache get
+
+      - name: Stage exact registered source blob
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261118-full87-fifth-signed-primitive/P4AOriginalFull87FifthSignedPrimitive.lean
+          test "$(git hash-object "$src")" = c8fd463f380c8c5d54fca691d74311f19b671ac8
+          cp "$src" ImbalancedChen/P4AOriginalFull87FifthSignedPrimitive.lean
+          cmp -s "$src" ImbalancedChen/P4AOriginalFull87FifthSignedPrimitive.lean
+
+      - name: Build exact recovered module
+        shell: bash
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          lake build ImbalancedChen.P4AOriginalFull87FifthSignedPrimitive
+
+      - name: Kernel replay
+        shell: bash
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          lake env leanchecker ImbalancedChen.P4AOriginalFull87FifthSignedPrimitive
+
+      - name: Audit declarations and axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > P1AFifthSignedPrimitiveAudit.lean <<'LEAN'
+          import ImbalancedChen.P4AOriginalFull87FifthSignedPrimitive
+          #check ImbalancedChen.P4AOriginalFull87FifthSignedPrimitive.actual_receiver_four_source
+          #check ImbalancedChen.P4AOriginalFull87FifthSignedPrimitive.actual_fixed_fifth_tail_linear
+          #check ImbalancedChen.P4AOriginalFull87FifthSignedPrimitive.actual_fixed_fifth_receiver_decomposition
+          #check ImbalancedChen.P4AOriginalFull87FifthSignedPrimitive.actual_stopped_delta_four_sources
+          #check ImbalancedChen.P4AOriginalFull87FifthSignedPrimitive.actual_stopped_primitive_density_gap_bound
+          #print axioms ImbalancedChen.P4AOriginalFull87FifthSignedPrimitive.actual_receiver_four_source
+          #print axioms ImbalancedChen.P4AOriginalFull87FifthSignedPrimitive.actual_fixed_fifth_tail_linear
+          #print axioms ImbalancedChen.P4AOriginalFull87FifthSignedPrimitive.actual_fixed_fifth_receiver_decomposition
+          #print axioms ImbalancedChen.P4AOriginalFull87FifthSignedPrimitive.actual_stopped_delta_four_sources
+          #print axioms ImbalancedChen.P4AOriginalFull87FifthSignedPrimitive.actual_stopped_primitive_density_gap_bound
+          LEAN
+          lake env lean P1AFifthSignedPrimitiveAudit.lean | tee P1AFifthSignedPrimitiveAudit.log
+          if grep -q 'sorryAx' P1AFifthSignedPrimitiveAudit.log; then
+            echo 'unexpected sorryAx dependency' >&2
+            exit 1
+          fi
+
+      - name: Reject forbidden proof shortcuts
+        shell: bash
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261118-full87-fifth-signed-primitive/P4AOriginalFull87FifthSignedPrimitive.lean
+          if grep -nE '(^|[[:space:]])(sorry|admit|axiom|unsafe|native_decide)([[:space:]]|$)' "$src"; then
+            echo 'forbidden proof shortcut found' >&2
+            exit 1
+          fi
