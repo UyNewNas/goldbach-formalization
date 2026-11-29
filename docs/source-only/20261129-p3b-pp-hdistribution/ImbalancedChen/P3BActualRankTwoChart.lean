@@ -164,7 +164,7 @@ theorem abs_realPhysicalDistributionError_le_actual_chart_budget
           ∑ j ∈ J, ‖s j *
             finiteProductSignedError (Finset.range (N + 1)) Q N
               (fun q => (rho q : ℂ)) (c j)‖ :=
-        add_le_add_left (norm_sum_le _ _) _
+        add_le_add_right (norm_sum_le _ _) _
     _ ≤ E + ∑ j ∈ J, ‖s j‖ * D j := by
       apply add_le_add hE
       apply Finset.sum_le_sum
