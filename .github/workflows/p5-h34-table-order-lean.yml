@@ -40,7 +40,7 @@ jobs:
           while IFS= read -r module; do
             case "$module" in ''|'#'*) continue;; esac
             echo "Building $module"
-            lake -j 1 build "$module"
+            lake build "$module"
           done < verification/parts/p5/h430_kernel_modules.txt
       - name: Independently replay every targeted H430 proof object
         run: |
