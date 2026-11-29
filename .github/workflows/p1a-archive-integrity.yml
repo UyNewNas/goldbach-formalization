@@ -1,0 +1,155 @@
+name: P1A full original fifth archive integrity (external check)
+on:
+  push:
+    branches:
+      - audit/p1a-archive-integrity-20261129
+    paths:
+      - .github/workflows/p1a-archive-integrity.yml
+      - ImbalancedChen/Data/P1HistoricalFifthSavedDataBlock*.lean
+      - proof-continuation-data/fifth-original/**
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare-original-to-lean-literals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Compare every signed64 field in every archive row
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import ast, hashlib, json, os, re, struct
+          from collections import Counter
+          from pathlib import Path
+
+          cell_path = Path("proof-continuation-data/fifth-original/cells.npy")
+          column_path = Path("proof-continuation-data/fifth-original/columns.npy")
+          data_dir = Path("ImbalancedChen/Data")
+          expected_hash = "d6c59992f3f89d7ff30ad5b02e3f95f0d15205ed3446961862c0f126298f17b7"
+          expected_col_hash = "a8fc698c2e186ad4da7c757902cb286551aaa97266a03321ebb054368659381e"
+          expected_count = 292633
+          signed64 = struct.Struct("<10q")
+          num = r"([+-]?\d+)"
+          row_re = re.compile(
+              r"^\s*⟨\s*" + num + r"\s*,\s*!\[\s*"
+              + r"\s*,\s*".join([num] * 5)
+              + r"\s*\]\s*,\s*" + r"\s*,\s*".join([num] * 4)
+              + r"\s*⟩\s*,?\s*$"
+          )
+          start_re = re.compile(r"^\s*def\s+rows\s*:\s*Array\s+FifthWireRow\s*:=\s*#\[\s*$")
+
+          def sha256(path):
+              h = hashlib.sha256()
+              with path.open("rb") as f:
+                  for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          assert sha256(cell_path) == expected_hash, "Original NPY SHA256 mismatch"
+          assert sha256(column_path) == expected_col_hash, "Column NPY SHA256 mismatch"
+          with cell_path.open("rb") as f:
+              assert f.read(6) == b"\x93NUMPY", "Bad NPY magic"
+              major, minor = struct.unpack("BB", f.read(2))
+              assert (major, minor) == (1, 0), "Unsupported source NPY version"
+              header_len = struct.unpack("<H", f.read(2))[0]
+              meta = ast.literal_eval(f.read(header_len).decode("latin1"))
+              assert meta == {
+                  "descr": "<i8", "fortran_order": False, "shape": (expected_count, 10)
+              }, f"NPY metadata mismatch: {meta}"
+              assert f.tell() == 128, "Original payload offset differs"
+              assert cell_path.stat().st_size == 128 + expected_count * signed64.size
+              blocks = []
+              masks = Counter()
+              bad_geometry = 0
+              repeated_rows = 0
+              unique_rows = set()
+              overall_count = 0
+              for i in range(143):
+                  path = data_dir / f"P1HistoricalFifthSavedDataBlock{i:03d}.lean"
+                  lines = path.read_text(encoding="utf-8").splitlines()
+                  starts = [j for j, s in enumerate(lines) if start_re.fullmatch(s)]
+                  assert len(starts) == 1, f"Block {i}: missing/duplicate rows declaration"
+                  rows = []
+                  closed = False
+                  for j in range(starts[0] + 1, len(lines)):
+                      line = lines[j]
+                      if line.strip() == "]":
+                          closed = True
+                          break
+                      if not line.strip() or line.lstrip().startswith("--"):
+                          continue
+                      match = row_re.fullmatch(line)
+                      assert match, f"Block {i}, source line {j+1}: unsupported row literal"
+                      rows.append(tuple(int(x) for x in match.groups()))
+                  assert closed, f"Block {i}: unterminated literal list"
+                  expected_n = min(2048, expected_count - i * 2048)
+                  assert len(rows) == expected_n, f"Block {i}: {len(rows)} rows, expected {expected_n}"
+                  sha_block = hashlib.sha256()
+                  for local, row in enumerate(rows):
+                      number = i * 2048 + local
+                      actual_bytes = f.read(signed64.size)
+                      assert len(actual_bytes) == signed64.size, f"Truncated NPY at row {number}"
+                      actual = signed64.unpack(actual_bytes)
+                      assert actual == row, (
+                          f"Different original source row {number}, block {i}, local {local}: "
+                          f"NPY={actual}, Lean={row}"
+                      )
+                      assert signed64.pack(*row) == actual_bytes, "Signed64 encoding mismatch"
+                      sha_block.update(actual_bytes)
+                      masks[row[6]] += 1
+                      if row[0] != 400 or row[6] < 0 or any(x < 1 for x in row[1:6]) or row[1] > 77:
+                          bad_geometry += 1
+                      if row in unique_rows:
+                          repeated_rows += 1
+                      else:
+                          unique_rows.add(row)
+                      overall_count += 1
+                  blocks.append({
+                      "block": i, "first_row": i * 2048, "count": len(rows),
+                      "payload_sha256": sha_block.hexdigest()
+                  })
+              assert overall_count == expected_count, "Total row count mismatch"
+              assert f.read(1) == b"", "Trailing NPY payload"
+          report = {
+              "result": "EXTERNAL_RAW_BYTES_EQUAL_ALL_LEAN_LITERAL_ROWS",
+              "scope": "Original fifth source archive identity only",
+              "source_sha256": expected_hash,
+              "columns_sha256": expected_col_hash,
+              "row_count": overall_count,
+              "column_count": 10,
+              "blocks": blocks,
+              "mask_histogram": dict(sorted(masks.items())),
+              "base_geometry_failure_count": bad_geometry,
+              "duplicate_value_rows_preserved": repeated_rows,
+              "distinct_value_rows": len(unique_rows),
+              "lean_kernel_verified": False,
+              "original_owner_verified": False,
+              "Full87_policy_verified": False,
+              "signed_gain_verified": False,
+              "proof_credit": 0
+          }
+          report_path = Path("p1a-original-archive-integrity.json")
+          report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False)+"\n")
+          print(f"PASS: {overall_count} exact source rows, {len(blocks)} blocks, 10 signed64 fields")
+          print(f"EXTERNAL ONLY: geometric failures={bad_geometry}; duplicates preserved={repeated_rows}")
+          if os.environ.get("GITHUB_STEP_SUMMARY"):
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+                  summary.write(
+                      "## P1.4 source identity (external, not a Lean proof)\n"
+                      f"**PASS:** {overall_count} original rows, 143 typed blocks; "
+                      f"base geometry failures: {bad_geometry}. "
+                      "**No Full87 owner, policy or signed gain proof credit.**\n"
+                  )
+          PY
+      - name: Upload exact per-block integrity report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p1a-original-archive-integrity
+          path: p1a-original-archive-integrity.json
+          if-no-files-found: error
+          retention-days: 30
