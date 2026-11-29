@@ -59,3 +59,26 @@ jobs:
           printf '\n#print axioms ImbalancedChen.P3BIntegerShift.modEq_iff_dvd_dist\n#print axioms ImbalancedChen.P3BIntegerShift.sum_weighted_divisorSum_dist_eq_modEq\n#print axioms ImbalancedChen.P3BIntegerShift.RealB_cast_le_labelled_outer_congruence_mass\n#print axioms ImbalancedChen.P3BIntegerShift.labelled_outer_congruence_eq_density_coprime_signed_PP\n#print axioms ImbalancedChen.P3BIntegerShift.RealB_cast_le_labelled_outer_density_plus_PP\n' >> /tmp/P3BOuterChecked.lean
           lake env lean /tmp/P3BOuterChecked.lean 2>&1 | tee /tmp/p3b-outer-check.log
           grep -F 'depends on axioms' /tmp/p3b-outer-check.log
+      - name: Compile actual smooth-outer support and P4 terminal (ephemeral source)
+        timeout-minutes: 24
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          # CI runner files only; no production source edits are committed.
+          for name in P3BActualOuterIntegerShift P3BSmoothOuterCoprime P3BSmoothOuterUpper; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BSmoothOuterUpper
+          cat > /tmp/P3BSmoothUpperAxioms.lean <<'LEAN'
+          import ImbalancedChen.P3BSmoothOuterUpper
+          #print axioms ImbalancedChen.P3BIntegerShift.RealB_cast_le_labelled_outer_density_plus_PP
+          #print axioms ImbalancedChen.P3BSmoothOuter.smooth_outer_nonzero_prime_divisor_rough
+          #print axioms ImbalancedChen.P3BSmoothOuter.smooth_outer_productWeight_coprime_attachedModulus
+          #print axioms ImbalancedChen.P3BSmoothOuter.smooth_outer_signed_coprime_sum_eq_zero
+          #print axioms ImbalancedChen.P3BSmoothOuter.smooth_outer_labelled_coprime_sum_eq_zero
+          #print axioms ImbalancedChen.P3BSmoothOuterUpper.RealB_cast_le_actual_smooth_outer_density_add_PP
+          LEAN
+          lake env lean /tmp/P3BSmoothUpperAxioms.lean 2>&1 | tee /tmp/p3b-smooth-upper-check.log
+          test "$(grep -c 'depends on axioms:' /tmp/p3b-smooth-upper-check.log)" -eq 6
+          ! grep -F 'sorryAx' /tmp/p3b-smooth-upper-check.log
