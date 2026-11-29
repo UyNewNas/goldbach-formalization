@@ -1,0 +1,34 @@
+name: P3B upper-shell RED contract
+on:
+  push:
+    branches:
+      - audit/p3b-pp-to-distribution-20261129
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: p3b-upper-shell-contract-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  red-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: leanprover/lean-action
+          ref: f061402b660e0c34644504b324e830f2991d4865
+          path: .ci-lean-action
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.0-rc1
+          .ci-lean-action/scripts/install_elan.sh
+      - name: RED — declaration must still be absent
+        run: |
+          set -euo pipefail
+          lean docs/source-only/20261129-p3b-pp-hdistribution/tests/P3BUpperShellContract.lean
