@@ -14,6 +14,9 @@ on:
       - ImbalancedChen/P1HistoricalFifthBaseGeometryClosure.lean
       - ImbalancedChen/P1HistoricalFifthCommonSourceData.lean
       - ImbalancedChen/P1HistoricalFifthCommonSourceEligibility.lean
+      - ImbalancedChen/P1HistoricalFifthSourceArchiveMembership.lean
+      - ImbalancedChen/P1HistoricalFifthActualOwnerArchiveBridge.lean
+      - ImbalancedChen/P1HistoricalFifthCommonExponentAdmission.lean
       - ImbalancedChen/P5OriginalHistoryGapCornerFiniteCore.lean
       - ImbalancedChen/P1HistoricalFifthHistoryAdmissionBlock000.lean
   workflow_dispatch:
@@ -52,18 +55,18 @@ jobs:
           set -euo pipefail
           lean --version
           lake exe cache get
-      - name: Build only the positional index bridge
+      - name: Build indexed archive and original common fifth policy bridge
         shell: bash
         timeout-minutes: 45
         run: |
           set -euo pipefail
-          lake build ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition ImbalancedChen.P1HistoricalFifthDecodedIndexBridge ImbalancedChen.P1OpaqueRowBoundary ImbalancedChen.P1AdoptedOwnerMaskedIndex ImbalancedChen.P1HistoricalFifthLicensedOwnerGate ImbalancedChen.P1HistoricalFifthGlobalOwnerGate ImbalancedChen.P1HistoricalFifthBaseGeometryClosure ImbalancedChen.P1HistoricalFifthCommonSourceData ImbalancedChen.P1HistoricalFifthCommonSourceEligibility ImbalancedChen.P5OriginalHistoryGapCornerFiniteCore ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock000
-      - name: Recheck index bridge with bundled Lean checker
+          lake build ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition ImbalancedChen.P1HistoricalFifthDecodedIndexBridge ImbalancedChen.P1OpaqueRowBoundary ImbalancedChen.P1AdoptedOwnerMaskedIndex ImbalancedChen.P1HistoricalFifthLicensedOwnerGate ImbalancedChen.P1HistoricalFifthGlobalOwnerGate ImbalancedChen.P1HistoricalFifthBaseGeometryClosure ImbalancedChen.P1HistoricalFifthCommonSourceData ImbalancedChen.P1HistoricalFifthCommonSourceEligibility ImbalancedChen.P1HistoricalFifthSourceArchiveMembership ImbalancedChen.P1HistoricalFifthActualOwnerArchiveBridge ImbalancedChen.P1HistoricalFifthCommonExponentAdmission ImbalancedChen.P5OriginalHistoryGapCornerFiniteCore ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock000
+      - name: Recheck indexed archive bridges with bundled Lean checker
         shell: bash
         timeout-minutes: 10
         run: |
           set -euo pipefail
-          for module in ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition ImbalancedChen.P1HistoricalFifthDecodedIndexBridge ImbalancedChen.P1OpaqueRowBoundary ImbalancedChen.P1AdoptedOwnerMaskedIndex ImbalancedChen.P1HistoricalFifthLicensedOwnerGate ImbalancedChen.P1HistoricalFifthGlobalOwnerGate ImbalancedChen.P1HistoricalFifthBaseGeometryClosure ImbalancedChen.P1HistoricalFifthCommonSourceData ImbalancedChen.P1HistoricalFifthCommonSourceEligibility ImbalancedChen.P5OriginalHistoryGapCornerFiniteCore ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock000; do
+          for module in ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition ImbalancedChen.P1HistoricalFifthDecodedIndexBridge ImbalancedChen.P1OpaqueRowBoundary ImbalancedChen.P1AdoptedOwnerMaskedIndex ImbalancedChen.P1HistoricalFifthLicensedOwnerGate ImbalancedChen.P1HistoricalFifthGlobalOwnerGate ImbalancedChen.P1HistoricalFifthBaseGeometryClosure ImbalancedChen.P1HistoricalFifthCommonSourceData ImbalancedChen.P1HistoricalFifthCommonSourceEligibility ImbalancedChen.P1HistoricalFifthSourceArchiveMembership ImbalancedChen.P1HistoricalFifthActualOwnerArchiveBridge ImbalancedChen.P1HistoricalFifthCommonExponentAdmission ImbalancedChen.P5OriginalHistoryGapCornerFiniteCore ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock000; do
             lake env leanchecker "$module"
           done
       - name: Audit all bridge declarations and axioms
@@ -77,6 +80,9 @@ jobs:
           import ImbalancedChen.P1HistoricalFifthGlobalOwnerGate
           import ImbalancedChen.P1HistoricalFifthCommonSourceData
           import ImbalancedChen.P1HistoricalFifthCommonSourceEligibility
+          import ImbalancedChen.P1HistoricalFifthSourceArchiveMembership
+          import ImbalancedChen.P1HistoricalFifthActualOwnerArchiveBridge
+          import ImbalancedChen.P1HistoricalFifthCommonExponentAdmission
           import ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock000
           #check ImbalancedChen.P1HistoricalFifthIndexBridge.archiveIndex_card
           #check ImbalancedChen.P1HistoricalFifthIndexBridge.archiveRow_source_member
@@ -132,6 +138,22 @@ jobs:
           #print axioms ImbalancedChen.P1HistoricalFifthCommonSourceData.common_rows5_source_index
           #check ImbalancedChen.P1HistoricalFifthCommonSourceEligibility.archive_candidate_eligible
           #print axioms ImbalancedChen.P1HistoricalFifthCommonSourceEligibility.archive_candidate_eligible
+          #check ImbalancedChen.P1HistoricalFifthSourceArchiveMembership.sourceDecoded_in_actualArchive
+          #print axioms ImbalancedChen.P1HistoricalFifthSourceArchiveMembership.sourceDecoded_in_actualArchive
+          #check ImbalancedChen.P1HistoricalFifthActualOwnerArchiveBridge.licensedRows_in_actual_archive
+          #check ImbalancedChen.P1HistoricalFifthActualOwnerArchiveBridge.licensedRows_real_source_and_gates
+          #check ImbalancedChen.P1HistoricalFifthActualOwnerArchiveBridge.globalOwner_actual_archive_gate_witness
+          #print axioms ImbalancedChen.P1HistoricalFifthActualOwnerArchiveBridge.licensedRows_in_actual_archive
+          #print axioms ImbalancedChen.P1HistoricalFifthActualOwnerArchiveBridge.licensedRows_real_source_and_gates
+          #print axioms ImbalancedChen.P1HistoricalFifthActualOwnerArchiveBridge.globalOwner_actual_archive_gate_witness
+          #check ImbalancedChen.P1HistoricalFifthCommonExponentAdmission.actual_archive_owner_le_common_exponent5
+          #check ImbalancedChen.P1HistoricalFifthCommonExponentAdmission.original_saved_rawCandidate_le_common_exponent5
+          #check ImbalancedChen.P1HistoricalFifthCommonExponentAdmission.actual_archive_policy8_through_sixth
+          #check ImbalancedChen.P1HistoricalFifthCommonExponentAdmission.actual_archive_common_fifth_test
+          #print axioms ImbalancedChen.P1HistoricalFifthCommonExponentAdmission.actual_archive_owner_le_common_exponent5
+          #print axioms ImbalancedChen.P1HistoricalFifthCommonExponentAdmission.original_saved_rawCandidate_le_common_exponent5
+          #print axioms ImbalancedChen.P1HistoricalFifthCommonExponentAdmission.actual_archive_policy8_through_sixth
+          #print axioms ImbalancedChen.P1HistoricalFifthCommonExponentAdmission.actual_archive_common_fifth_test
           #check ImbalancedChen.P1HistoricalFifthHistoryAdmission.block000_original_history_admission
           #print axioms ImbalancedChen.P1HistoricalFifthHistoryAdmission.block000_original_history_admission
           LEAN
