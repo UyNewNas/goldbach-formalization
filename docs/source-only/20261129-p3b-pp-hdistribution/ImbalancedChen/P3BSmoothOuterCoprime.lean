@@ -111,7 +111,29 @@ theorem smooth_outer_signed_coprime_sum_eq_zero
   exact smooth_outer_productWeight_coprime_attachedModulus
     hb hnu hN hepsilonR hwidth hgap retain cap hweight hd
 
+/-- The same zero correction, now written in the actual labelled
+smooth outer source used by Part3's signed prime-product error. -/
+theorem smooth_outer_labelled_coprime_sum_eq_zero
+    {b kappa nu r epsilon width : ℝ} {N : ℕ}
+    (hb : 0 < b) (hnu : 0 < nu) (hN : 2 ≤ N)
+    (hepsilonR : epsilon ^ 2 ≤ r) (hwidth : 0 < width)
+    (hgap : 2 * width ≤ baseline b kappa - nu * r)
+    (retain : ℕ → List ℕ → Bool) (cap : ℕ → ℕ) :
+    (∑ d ∈ attachedUpperModuli nu r epsilon retain cap N,
+      attachedUpperCoefficient nu r epsilon retain cap N d *
+        (((∑ t ∈ labelledPrimeTuples 2 N,
+            if Nat.Coprime (labelledProduct t) d
+              then smoothPhysicalPairOuterRamp b N
+                (manuscriptHalfProductCutoff kappa N) width t else 0) -
+          (∑ t ∈ labelledPrimeTuples 2 N,
+            smoothPhysicalPairOuterRamp b N
+              (manuscriptHalfProductCutoff kappa N) width t)) /
+          (Nat.totient d : ℝ))) = 0 := by
+  have hzero := smooth_outer_signed_coprime_sum_eq_zero
+    hb hnu hN hepsilonR hwidth hgap retain cap
+  simpa only [finiteCoprimeMass_eq_labelled,
+    finiteSourceMass_eq_labelled] using hzero
+
 end
 
 end ImbalancedChen.P3BSmoothOuter
-
