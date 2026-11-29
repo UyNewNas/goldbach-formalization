@@ -34,13 +34,13 @@ jobs:
         timeout-minutes: 70
         run: |
           set -euo pipefail
-          lake build ImbalancedChen.P4BLabelledPairDictionary ImbalancedChen.RealUpperCountingAssembly
+          lake build ImbalancedChen.P4BLabelledPairDictionary ImbalancedChen.RealUpperCountingAssembly ImbalancedChen.ActualUpperCountingInputs
       - name: Compile standalone adapter and audit axioms
         timeout-minutes: 12
         run: |
           set -euo pipefail
           input=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BActualDistributionTransfer.lean
           cp "$input" /tmp/P3BChecked.lean
-          printf '\n#print axioms ImbalancedChen.eventually_realPhysicalDistributionError_le_of_actual_PP\n' >> /tmp/P3BChecked.lean
+          printf '\n#print axioms ImbalancedChen.eventually_realPhysicalDistributionError_le_of_actual_PP\n#print axioms ImbalancedChen.eventually_RealB_le_currentK_log_of_actual_rankTwo_PP\n' >> /tmp/P3BChecked.lean
           lake env lean /tmp/P3BChecked.lean 2>&1 | tee /tmp/p3b-check.log
           grep -F 'depends on axioms' /tmp/p3b-check.log
