@@ -135,5 +135,47 @@ theorem actual_archive_common_fifth_test
     ancestorFrozenPolicy, ordinaryParityRosserPolicy, oddFirstExitPolicy,
     rosserAncestor, ImbalancedChen.P5OriginalCommonRefinedConstructor.level5]
 
+
+/-- Precisely the depth-five historical prefixes whose actual newly shared
+fourth ancestor differs from the old inherited fourth seed. This is a
+remainder set, not a claim that it is empty or negligible. -/
+def changedParentPrefixes
+    (rows4 : Finset ProducerRow) (licensed4 : ProducerRow → Prop)
+    (e : ℚ) (q : ℕ) (chi omega N : ℝ) : Set (List ℕ) :=
+  {pre | pre.length = 5 ∧
+    ImbalancedChen.P5OriginalCommonRefinedConstructor.exponent4
+      (sourceData rows4 licensed4 e q chi omega) N (rosserAncestor 4 pre) ≠
+        inherited4 e chi (refinedMesh q) omega N rows4 licensed4 pre}
+
+/-- Outside the exact changed-parent remainder, the actual common fifth
+finite maximum equals the original fifth finite maximum on the SAME rows,
+the SAME selected original mask, and the SAME pointwise eligibility tests.
+No changed-parent mass or gain is discarded by this equality. -/
+theorem common_exponent5_eq_original_off_changed_parent
+    (rows4 : Finset ProducerRow) (licensed4 : ProducerRow → Prop)
+    (e : ℚ) (q : ℕ) (chi omega N : ℝ)
+    (pre : List ℕ) (hlen : pre.length = 5)
+    (hnot : pre ∉ changedParentPrefixes rows4 licensed4 e q chi omega N) :
+    ImbalancedChen.P5OriginalCommonRefinedConstructor.exponent5
+      (sourceData rows4 licensed4 e q chi omega) N pre =
+        ImbalancedChen.P1OriginalVariableFifthContinuation.exponent5
+          e chi (refinedMesh q) omega N rows4 licensed4
+          (globalOwners e q chi omega) (licensedRows e q chi omega) pre := by
+  have hseed :
+      ImbalancedChen.P5OriginalCommonRefinedConstructor.exponent4
+        (sourceData rows4 licensed4 e q chi omega) N (rosserAncestor 4 pre) =
+          inherited4 e chi (refinedMesh q) omega N rows4 licensed4 pre := by
+    by_contra h
+    exact hnot ⟨hlen, h⟩
+  simp only [ImbalancedChen.P5OriginalCommonRefinedConstructor.exponent5,
+    sourceData, ImbalancedChen.P1OriginalVariableFifthContinuation.exponent5,
+    if_pos hlen]
+  exact congrArg (fun seed : ℝ =>
+    finiteMax (licensedRows e q chi omega)
+      (fun r => eligible e chi (refinedMesh q) omega
+        (globalOwners e q chi omega) r (primeHistoryLogCoordinates N 5 pre))
+      (fun r => candidate (e : ℝ) r.selected (primeHistoryLogCoordinates N 5 pre))
+      seed) hseed
+
 end
 end ImbalancedChen.P1HistoricalFifthCommonExponentAdmission
