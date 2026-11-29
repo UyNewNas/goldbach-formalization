@@ -43,8 +43,8 @@ theorem source_member_iff_index (row : FifthWireRow) :
     obtain ⟨j, hj⟩ := List.mem_iff_get.mp hr
     let i : ArchiveIndex := ⟨j.val, by simpa only [rows_toList_length] using j.isLt⟩
     refine ⟨i, ?_⟩
-    change ImbalancedChen.Data.P1HistoricalFifthSavedTableData.rows.toList[j.val] = row
-    exact hj
+    have hij : sourceIndex i = j := Fin.ext rfl
+    simpa only [archiveRow, hij, List.get_eq_getElem] using hj
   · rintro ⟨i, hi⟩
     exact hi ▸ archiveRow_source_member i
 
