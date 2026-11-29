@@ -51,3 +51,14 @@ Highest-priority unresolved requirements:
 5. P2: finish actual certificate/integral compiler checks, and link certified gain to genuine arithmetic source/parent injection.
 
 **The manuscript's unconditional 2026-11-06 theorem is not kernel-closed yet.** Compile success of a conditional wrapper cannot be used as evidence that the assumed estimates hold.
+
+## Minimal joint import closure (static count)
+
+The new `ImbalancedChen.DevAssembly` imports only the selected P1/P2/P3/P4/P5/P6 terminal paths. In the frozen validated source snapshot:
+
+- **3,821** Lean modules exist under `ImbalancedChen/`, including the dev entry.
+- **462** modules are statically reachable from `DevAssembly`.
+- **3,359** are outside this candidate root's import closure. They are **not automatically deletable**: some may be suppliers not yet connected.
+- **91** reachable files contain source-only/uncompiled status markers in their headers. Those markers are not kernel verdicts, but identify proof pathways needing true validation.
+
+Practical consequence: focus compilation and missing-supplier closure on these **462 modules**, and only pull other modules into the chain when they discharge an explicit manuscript obligation. Do not rebuild or refactor all 3,821 files.
