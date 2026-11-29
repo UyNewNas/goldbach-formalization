@@ -10,7 +10,7 @@ assert targets==['ImbalancedChen.Part3ActualOuterFourierTail']
 mods={x['module']:x for x in manifest['project_sources']}
 assert len(mods)==len(manifest['project_sources'])==88
 lint={x['path']:x for x in manifest['dependency_lint_overlay']['rows']}
-assert set(lint)=={'ImbalancedChen/OrderedBad.lean','ImbalancedChen/PowerErrorBudget.lean','ImbalancedChen/HalfProductGeometry.lean'}
+assert set(lint)=={'ImbalancedChen/OrderedBad.lean','ImbalancedChen/PowerErrorBudget.lean','ImbalancedChen/HalfProductGeometry.lean','ImbalancedChen/LogCutoffError.lean','ImbalancedChen/FiniteSieveModel.lean','ImbalancedChen/HalfProductMassSplit.lean','ImbalancedChen/MassLogIntegral.lean'}
 assert set(lint)<={r['path'] for r in mods.values()}
 mode=sys.argv[1]
 project_limits=('warningAsError=true','maxRecDepth=50000','maxHeartbeats=40000000')
