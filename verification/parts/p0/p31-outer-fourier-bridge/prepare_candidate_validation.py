@@ -9,6 +9,9 @@ targets=manifest['targets']
 assert targets==['ImbalancedChen.Part3ActualOuterFourierTail']
 mods={x['module']:x for x in manifest['project_sources']}
 assert len(mods)==len(manifest['project_sources'])==88
+lint={x['path']:x for x in manifest['dependency_lint_overlay']['rows']}
+assert set(lint)=={'ImbalancedChen/OrderedBad.lean','ImbalancedChen/PowerErrorBudget.lean'}
+assert set(lint)<={r['path'] for r in mods.values()}
 mode=sys.argv[1]
 project_limits=('warningAsError=true','maxRecDepth=50000','maxHeartbeats=40000000')
 def blob(b): return hashlib.sha1(f'blob {len(b)}\0'.encode()+b).hexdigest()
@@ -84,6 +87,24 @@ if mode=='stage':
             assert blob(b)==p['original_blob'] and b.count(o)==1 and b.count(n)==0
             b=b.replace(o,n,1); assert blob(b)==p['effective_blob']
             assert hashlib.sha256(b.replace(n,o,1)).hexdigest()==rec['sha256']
+        row=lint.get(str(rel))
+        if row:
+            assert m not in targets
+            assert blob(b)==row['base_blob'] and hashlib.sha256(b).hexdigest()==row['base_sha256']
+            lines=b.decode().split('\n')
+            for ix,(old,new) in row['edits'].items():
+                i=int(ix)-1
+                assert lines[i]==old and old!=new
+                lines[i]=new
+            effective='\n'.join(lines).encode()
+            assert blob(effective)==row['post_blob'] and hashlib.sha256(effective).hexdigest()==row['post_sha256']
+            assert imports(effective.decode())==rec['imports']
+            for ix,(old,new) in row['edits'].items():
+                i=int(ix)-1
+                assert lines[i]==new
+                lines[i]=old
+            assert '\n'.join(lines).encode()==b
+            b=effective
         f=root/rel; f.parent.mkdir(parents=True,exist_ok=True); f.write_bytes(b)
     (logs/'SOURCE_BINDING.json').write_bytes(pathlib.Path(__file__).with_name('candidate.json').read_bytes())
 elif mode=='bind_project_runtime':
