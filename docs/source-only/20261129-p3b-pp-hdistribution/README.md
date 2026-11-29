@@ -241,3 +241,43 @@ by P3.5/P3.6, P4A and all residual budgets.
 the original licensed smooth signed PP at the same Q/rho,
 and the real original P4A numerical density. No board green
 or unconditional `hUpper` is claimed.
+
+## 2026-11-29: localized badness wall is paid; only upper-product wall remains
+
+The localized badness transition (physical wall `i=1`) is now handled
+without a new prime-distribution assumption:
+
+1. `P3BBadnessStripSource` removes the already-paid order wall and maps
+   the remaining wall-1 tuples injectively into the true source difference
+   `realHalfProductSource beta (2*N) 0 \
+    realHalfProductSource b (2*N) 0`.
+2. `P3BBadnessStripMass` proves upper and lower zero-cutoff source bounds
+   on the **same** `2*N/log(2*N)` scale. The common main term is cancelled
+   before comparing with `N/log N`; no fixed spurious main term remains.
+3. `P3BBadnessStripEstimate` converts the exact source difference into a
+   quantitative local wall budget.
+4. `P3BBadnessStripUniform` chooses `beta=b*exp(-delta/24)` and a positive
+   width ceiling independent of `N`, paying the complete localized wall 1,
+   including its overlap with wall 0.
+5. `P3BOneWallReduction` combines the unconditional walls 0 and 1; with
+   wall 2 already paid, the strip analysis is reduced to the localized
+   physical upper-product shell wall 3 alone.
+6. `P3BUpperWallTerminal` chooses one width below all established ceilings
+   and requires wall 3 and the smooth signed PP on that **same width** and
+   same attached `Q/rho`. Together with actual P4A density/cap it gives the
+   exact conditional `hUpper` statement.
+
+**Fresh verification evidence:** P3 compiler job
+`dae2a653debd40d994d261e8853868ba` rebuilt all six modules from current
+source, checked five representative transitive axiom closures (only
+`propext`, `Classical.choice`, `Quot.sound`, no `sorryAx`), and independent
+`leanchecker ImbalancedChen.P3BUpperWallTerminal` succeeded. The earlier
+TDD RED checks confirmed the new public declarations did not exist before
+these implementations.
+
+**Still genuinely open:** the localized physical upper-product shell
+wall 3 estimate for a width compatible with the licensed smooth family;
+the P3.5/P3.6 signed smooth prime-product distribution estimate on the
+same attached coefficient and width; P4A `hdensity`; and certified
+P1/P2 policy/cap inputs. This source-only Draft does not justify a green
+P3.5/P3.6/P4B.4 node or an unconditional `hUpper`.

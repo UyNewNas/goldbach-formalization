@@ -143,3 +143,26 @@ jobs:
           test "$(grep -c 'depends on axioms:' /tmp/p3b-order-wall-check.log)" -eq 5
           ! grep -F 'sorryAx' /tmp/p3b-order-wall-check.log
           lake env leanchecker ImbalancedChen.P3BTwoWallReduction
+
+      - name: Verify badness wall and one-wall hUpper terminal
+        timeout-minutes: 32
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BBadnessStripSource P3BBadnessStripMass P3BBadnessStripEstimate P3BBadnessStripUniform P3BOneWallReduction P3BUpperWallTerminal; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BUpperWallTerminal
+          cat > /tmp/P3BBadnessUpperAxioms.lean <<'LEAN'
+          import ImbalancedChen.P3BUpperWallTerminal
+          #print axioms ImbalancedChen.P3BBadnessStrip.local_badness_strip_card_le_source_diff
+          #print axioms ImbalancedChen.P3BBadnessStripMass.eventually_source_diff_twiceN_mass_upper
+          #print axioms ImbalancedChen.P3BBadnessStripMass.exists_uniform_badness_strip_width_budget
+          #print axioms ImbalancedChen.P3BOneWallReduction.exists_uniform_three_wall_budget_of_upper_wall
+          #print axioms ImbalancedChen.P3BUpperWallTerminal.eventually_RealB_le_currentK_log_of_actual_smooth_upperWall_suppliers
+          LEAN
+          lake env lean /tmp/P3BBadnessUpperAxioms.lean 2>&1 | tee /tmp/p3b-badness-upper-check.log
+          test "$(grep -c 'depends on axioms:' /tmp/p3b-badness-upper-check.log)" -eq 5
+          ! grep -F 'sorryAx' /tmp/p3b-badness-upper-check.log
+          lake env leanchecker ImbalancedChen.P3BUpperWallTerminal
