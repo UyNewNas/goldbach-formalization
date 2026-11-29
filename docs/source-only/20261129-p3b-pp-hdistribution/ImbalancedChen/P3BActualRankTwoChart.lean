@@ -172,6 +172,43 @@ theorem abs_realPhysicalDistributionError_le_actual_chart_budget
       rw [norm_mul]
       exact mul_le_mul_of_nonneg_left (hChart j hj) (norm_nonneg _)
 
+
+/-- The same true signed physical error with its residual term paid
+explicitly by the existing complete-product kernel bound, rather than
+postulating a new residual norm estimate. The physical chart mass and
+the genuinely analytic chart bounds remain visible inputs.
+
+Both the progression indicator and the primitive coprime mean appear in
+the residual kernel; neither the diagonal m=N nor a zero modulus is
+silently discarded. -/
+theorem abs_realPhysicalDistributionError_le_actual_chart_explicitResidual
+    {ι : Type*} (J : Finset ι) (b : ℝ) (N : ℕ) (T : ℝ)
+    (Q : Finset ℕ) (rho : ℕ → ℝ)
+    (s : ι → ℂ) (c : ι → ℕ → ℂ) (e : ℕ → ℂ)
+    (D : ι → ℝ)
+    (hMass : ∀ m ∈ Finset.range (N + 1),
+      labelledPrimeProductMass 2 N (W b N T) m =
+        e m + ∑ j ∈ J, s j * c j m)
+    (hChart : ∀ j ∈ J,
+      ‖finiteProductSignedError (Finset.range (N + 1)) Q N
+        (fun q => (rho q : ℂ)) (c j)‖ ≤ D j) :
+    |realPhysicalDistributionError b N T Q rho| ≤
+      (∑ m ∈ Finset.range (N + 1), ‖e m‖ *
+        ∑ q ∈ Q, ‖(rho q : ℂ)‖ *
+          ((if m ≡ N [MOD q] then (1 : ℝ) else 0) +
+            (if m.Coprime q then (1 : ℝ) / q.totient else 0))) +
+        ∑ j ∈ J, ‖s j‖ * D j := by
+  exact abs_realPhysicalDistributionError_le_actual_chart_budget
+    J b N T Q rho s c e
+    (∑ m ∈ Finset.range (N + 1), ‖e m‖ *
+      ∑ q ∈ Q, ‖(rho q : ℂ)‖ *
+        ((if m ≡ N [MOD q] then (1 : ℝ) else 0) +
+          (if m.Coprime q then (1 : ℝ) / q.totient else 0)))
+    D hMass
+    (finiteProductSignedError_norm_le_residual
+      (Finset.range (N + 1)) Q N (fun q => (rho q : ℂ)) e)
+    hChart
+
 end
 
 end ImbalancedChen.P3BActualRankTwoChart
