@@ -4,10 +4,12 @@ on:
     paths:
       - ".github/workflows/p5-h34-table-order-lean.yml"
       - "ImbalancedChen/Part5OriginalU34H430TableOrder.lean"
+      - "ImbalancedChen/Part5OriginalU34H430IntegralOrder.lean"
   pull_request:
     paths:
       - ".github/workflows/p5-h34-table-order-lean.yml"
       - "ImbalancedChen/Part5OriginalU34H430TableOrder.lean"
+      - "ImbalancedChen/Part5OriginalU34H430IntegralOrder.lean"
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,8 +34,8 @@ jobs:
       - name: Compile original H248 H430 pointwise order
         run: |
           set -euo pipefail
-          lake build ImbalancedChen.Part5OriginalU34H430TableOrder
+          lake build ImbalancedChen.Part5OriginalU34H430TableOrder ImbalancedChen.Part5OriginalU34H430IntegralOrder
       - name: Independently check H248 H430 proof object
         run: |
           set -euo pipefail
-          lake env leanchecker ImbalancedChen.Part5OriginalU34H430TableOrder
+          lake env leanchecker ImbalancedChen.Part5OriginalU34H430TableOrder ImbalancedChen.Part5OriginalU34H430IntegralOrder
