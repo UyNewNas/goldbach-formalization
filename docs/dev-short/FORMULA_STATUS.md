@@ -9,23 +9,24 @@ Version: `dev-short` rooted at `short@e139be5`; dev upstream pinned `477b2a3` (P
 - First full fresh build of root (P6) separately started from commit `044e628`; root with P3 and new F106 must pass its own build. Do not mark full root green before that.
 
 ## State breakdown (108 formulas)
-- `COMPILED-FINITE-UPSTREAM`: 7
-- `OPEN-ANALYTIC`: 2
-- `COMPILED-CONDITIONAL`: 2
 - `PARTIAL-IMPORTED-SIEVE-CORE`: 20
-- `NOT-IMPORTED-P1-NUMERIC`: 7
-- `COMPILED-P3-E1-PARTIAL`: 5
-- `UNPROVED-SIGNED-PP-TARGET`: 1
-- `CONDITIONAL-P4-ALTERNATE`: 8
 - `COMPILED-FINITE-CHEN-CANDIDATE`: 18
 - `PARTIAL-P5-NUMERIC`: 14
-- `CONDITIONAL-P5`: 9
-- `NOT-IMPORTED-P2-CERT`: 7
-- `OPEN-P5-NUMERIC`: 3
-- `OPEN-P1-NUMERIC`: 1
+- `CONDITIONAL-P4-ALTERNATE`: 8
+- `COMPILED-FINITE-UPSTREAM`: 7
+- `CONDITIONAL-P5`: 7
+- `NOT-IMPORTED-P2-CERT`: 6
+- `EXACT-RATIONAL-DEFINITION-ONLY`: 5
+- `COMPILED-P3-E1-PARTIAL`: 5
+- `NOT-IMPORTED-P1-NUMERIC`: 4
+- `LEAN-VERIFIED-SCALAR-ONLY`: 3
+- `OPEN-ANALYTIC`: 2
+- `COMPILED-CONDITIONAL`: 2
+- `OPEN-P5-NUMERIC`: 2
+- `COMPILED-CONDITIONAL-NUMERIC`: 2
+- `UNPROVED-SIGNED-PP-TARGET`: 1
 - `PARTIAL-ALT-LOG-BOUND`: 1
 - `LEAN-VERIFIED-075-CONDITIONAL`: 1
-- `COMPILED-CONDITIONAL-NUMERIC`: 2
 
 ## Fast next obligations
 1. Eliminate the actual signed `UniformPrimeProductTarget` for matching (\rho_N), rank and positive margins (F038–F043).

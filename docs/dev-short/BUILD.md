@@ -1,6 +1,6 @@
 # Minimal build / certificate policy
 
-Imported modules: **110** source-matched modules (P6 conditional terminal closure **81**; separately compiled P3 E1 closure adds **29**), plus 1 lightweight `ImbalancedChen.lean` root. This is **not** a 3,821-module migration.
+Imported modules: **110** source-matched upstream modules (P6 conditional terminal closure **81**; P3 E1 adds **29**), plus **3 newly authored Lean files**: `ImbalancedChen.lean`, `Short1106Endpoints.lean` and `Short1106Scalars.lean` (**113 Lean files total**). This is **not** a 3,821-module migration.
 
 Pinned compiler: Lean `v4.33.0-rc1`; Mathlib `e4c91783ca8e6a7c693ae624ade32fd22d4e43c1`; goldbach-lean `09b97db5764ade1246bfb77206baa1b124760958`.
 
