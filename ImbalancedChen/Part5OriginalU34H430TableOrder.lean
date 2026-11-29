@@ -63,7 +63,7 @@ theorem upperFloor_mono_of_numerators_le
   intro atom _
   by_cases hs : s ∈ upperAtomSet atom
   · simpa only [indicator_of_mem hs] using floorAtomValue_mono h atom
-  · simp only [indicator_of_not_mem hs]
+  · simp [hs]
 
 /-- Exact monotonicity of the two original H tables on all real arguments. -/
 theorem H248_le_H430 (s : ℝ) : H248 s ≤ H430 s := by
