@@ -86,3 +86,17 @@ one threshold; (2) actual strip-card and smooth outer mass asymptotics
 with the manuscript's parameter order; (3) P4A physical density. The
 finite combined theorem explicitly exposes signed PP, density,
 `ceil(N^(nu*r))` and `T+1`; no unconditional `hUpper` is claimed.
+
+## 2026-11-29: asymptotic smooth outer closure with explicit analytic inputs
+
+The frozen original source-mass theorem `tendsto_realHalfProductSource_manuscriptCutoff_mass_of_suppliers` is unconditional (pinned PNT + weighted Mertens). Three **new conditional but Lean-verified** declarations now use it:
+
+1. `P3BSmoothOuterMass.eventually_smoothPhysicalPairOuterRamp_mass_le_of_strips`: the true four-strip bound `≤ (delta/2) * N/log N` implies the fixed-width actual smooth mass `≤ (log(1/b)+delta)*N/log N` on large even N. The actual strip estimate is a hypothesis, not a proved theorem.
+2. `P3BSmoothOuterBudget.eventually_RealB_le_actual_smooth_budget_of_analytic_inputs`: the same actual attached `Q/rho` combines the smooth mass, `hdensity`, signed smooth PP and **already-proved** cap/cutoff absorption into the coefficient `(log(1/b)+delta)*(currentK+delta)+3*delta` times `singularNormalization`.
+3. `P3BSmoothOuterTerminal.eventually_RealB_le_currentK_log_of_actual_smooth_suppliers`: for each requested tolerance a single `delta` is chosen, followed by one smoothing width, one original policy, coefficient and cap, **before** taking the eventual N threshold. Under explicit family-wide strip/density/PP inputs it yields the exact conditional `hUpper`: `RealB ≤ (currentK * log(1/b)+tolerance) * H_N`.
+
+**Verified locally** in isolated P3 workspace `/workspace/p3b-smooth-outer-audit-20261129`: pinned Lean 4.33.0-rc1 with exact existing project imports, generated `.olean` for all three modules, independent `leanchecker ImbalancedChen.P3BSmoothOuterTerminal` succeeded (P3 compiler job `afbfc4c02a5348b091018e5b93fae2a2`); the source-mass and budget modules also compiled with `#print axioms` showing only `propext`, `Classical.choice`, `Quot.sound`.
+
+**Not yet proved:** the actual four-strip arithmetic bound for a width fixed ahead of N, the smooth prime-product signed distribution theorem of P3.5/P3.6 for that precise V and Q/rho, or the P4A numerical `hdensity` bound. The attached cap/policy inputs must also be supplied from the certified original P1/P4A scheme. No green status and no unconditional main theorem should be claimed.
+
+The dedicated CI now requests same-head dependency compilation, transitive axiom inspection and `leanchecker` for the new terminal. Its result must be independently checked and is not implied by the local P3 workspace verification.

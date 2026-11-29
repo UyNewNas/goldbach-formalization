@@ -91,3 +91,23 @@ jobs:
           lake env lean /tmp/P3BSmoothBoundaryAxioms.lean 2>&1 | tee /tmp/p3b-smooth-boundary-check.log
           test "$(grep -c 'depends on axioms:' /tmp/p3b-smooth-boundary-check.log)" -eq 2
           ! grep -F 'sorryAx' /tmp/p3b-smooth-boundary-check.log
+      - name: Verify the original smooth-outer hUpper terminal
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BSmoothOuterMass P3BSmoothOuterBudget P3BSmoothOuterTerminal; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BSmoothOuterTerminal
+          cat > /tmp/P3BSmoothTerminalAxioms.lean <<'LEAN'
+          import ImbalancedChen.P3BSmoothOuterTerminal
+          #print axioms ImbalancedChen.P3BSmoothOuterMass.eventually_smoothPhysicalPairOuterRamp_mass_le_of_strips
+          #print axioms ImbalancedChen.P3BSmoothOuterBudget.eventually_RealB_le_actual_smooth_budget_of_analytic_inputs
+          #print axioms ImbalancedChen.P3BSmoothOuterTerminal.eventually_RealB_le_currentK_log_of_actual_smooth_suppliers
+          LEAN
+          lake env lean /tmp/P3BSmoothTerminalAxioms.lean 2>&1 | tee /tmp/p3b-smooth-terminal-check.log
+          test "$(grep -c 'depends on axioms:' /tmp/p3b-smooth-terminal-check.log)" -eq 3
+          ! grep -F 'sorryAx' /tmp/p3b-smooth-terminal-check.log
+          lake env leanchecker ImbalancedChen.P3BSmoothOuterTerminal
