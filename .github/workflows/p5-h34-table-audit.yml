@@ -1,0 +1,40 @@
+name: P5 h34 exact finite-table audit (external)
+on:
+  push:
+    paths:
+      - '.github/workflows/p5-h34-table-audit.yml'
+      - 'verification/parts/p5/verify_h430_u34_table_gain.mjs'
+      - 'ImbalancedChen/Part5AdoptedUpperTableData.lean'
+      - 'ImbalancedChen/P5OriginalCoefficientArithmetic.lean'
+      - 'ImbalancedChen/Part5UpperTableLookup.lean'
+      - 'ImbalancedChen/Part5OriginalUpsilon5FloorKernel.lean'
+      - 'ImbalancedChen/VariableEnvelope.lean'
+      - 'ImbalancedChen/Part5OriginalUpsilon5CausalDictionary.lean'
+      - 'ImbalancedChen/Part5OriginalU34H430Integrable.lean'
+  pull_request:
+    paths:
+      - '.github/workflows/p5-h34-table-audit.yml'
+      - 'verification/parts/p5/verify_h430_u34_table_gain.mjs'
+      - 'ImbalancedChen/Part5AdoptedUpperTableData.lean'
+      - 'ImbalancedChen/P5OriginalCoefficientArithmetic.lean'
+      - 'ImbalancedChen/Part5UpperTableLookup.lean'
+      - 'ImbalancedChen/Part5OriginalUpsilon5FloorKernel.lean'
+      - 'ImbalancedChen/VariableEnvelope.lean'
+      - 'ImbalancedChen/Part5OriginalUpsilon5CausalDictionary.lean'
+      - 'ImbalancedChen/Part5OriginalU34H430Integrable.lean'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-rational-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Audit original H248 to H430 U3/U4 gain (not a Lean proof)
+        run: |
+          set -euo pipefail
+          node --version
+          node verification/parts/p5/verify_h430_u34_table_gain.mjs
