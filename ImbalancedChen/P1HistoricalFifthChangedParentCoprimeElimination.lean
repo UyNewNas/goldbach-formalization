@@ -92,8 +92,7 @@ theorem changedParentCoprimeError_realHalfProductSource_eq_zero
     changedParentCoprimeError (realHalfProductSource b N T) weight
       rows4 licensed4 e q chi omega N cap w z L = 0 := by
   unfold changedParentCoprimeError
-  apply ImbalancedChen.P4BOuterCoprimeElimination.
-    signed_coprime_sum_eq_zero_of_active_weight_support
+  apply ImbalancedChen.P4BOuterCoprimeElimination.signed_coprime_sum_eq_zero_of_active_weight_support
   intro d hd _hdifference m hm _hweight
   have hbuffer : Nat.ceil z ≤
       Nat.floor (T ^ (b / (1 + b))) + 1 :=
