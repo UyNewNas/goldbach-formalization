@@ -1,4 +1,4 @@
-import ImbalancedChen.P3BSmoothOuterBoundary
+import ImbalancedChen.P3BLocalizedSmoothBoundary
 import ImbalancedChen.RealHalfProductMassSuppliers
 import Mathlib.Tactic
 
@@ -24,7 +24,7 @@ open Filter
 open scoped BigOperators
 open ImbalancedChen.Part3
 open ImbalancedChen.P4B
-open ImbalancedChen.P3BSmoothOuterBoundary
+open ImbalancedChen.P3BLocalizedSmoothBoundary
 
 /-- The exact true mass asymptotic and the already-proved finite
 boundary inequality pay the complete smooth upper mass, provided the
@@ -35,7 +35,7 @@ theorem eventually_smoothPhysicalPairOuterRamp_mass_le_of_strips
     (hwidth : 0 < width) (hdelta : 0 < delta)
     (hStrips : ∀ᶠ N : ℕ in atTop, Even N →
       (∑ i : Fin 4,
-        ((physicalPairArithmeticStrip b N
+        ((localizedPhysicalStrip b N
           (manuscriptHalfProductCutoff kappa N) width i).card : ℝ)) ≤
         (delta / 2) * ((N : ℝ) / Real.log (N : ℝ))) :
     ∀ᶠ N : ℕ in atTop, Even N →
@@ -74,9 +74,9 @@ theorem eventually_smoothPhysicalPairOuterRamp_mass_le_of_strips
         ((realHalfProductSource b N
           (manuscriptHalfProductCutoff kappa N)).card : ℝ) +
           ∑ i : Fin 4,
-            ((physicalPairArithmeticStrip b N
+            ((localizedPhysicalStrip b N
               (manuscriptHalfProductCutoff kappa N) width i).card : ℝ) :=
-      sum_smoothPhysicalPairOuterRamp_le_source_card_add_strip_cards
+      sum_smoothPhysicalPairOuterRamp_le_source_card_add_localized_strips
         hN1 hT hwidth
     _ ≤ (J + delta / 2) * ((N : ℝ) / Real.log (N : ℝ)) +
           (delta / 2) * ((N : ℝ) / Real.log (N : ℝ)) :=

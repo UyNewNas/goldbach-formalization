@@ -29,6 +29,7 @@ open ImbalancedChen.P4B
 open ImbalancedChen.P4BOuterRampRoughness
 open ImbalancedChen.P3BSmoothOuterBudget
 open ImbalancedChen.P3BThreeStripReduction
+open ImbalancedChen.P3BLocalizedSmoothBoundary
 
 /-- The real-exponent hUpper statement, reduced to the original
 licensed smooth weights, four genuine boundary strips and the real
@@ -52,7 +53,7 @@ theorem eventually_RealB_le_currentK_log_of_actual_smooth_suppliers
       (N : ℝ) ^ (nu * r) ≤ (cap delta N : ℝ))
     (hThreeStrips : ∀ delta : ℝ, 0 < delta → ∀ᶠ N : ℕ in atTop, Even N →
       (∑ i ∈ (Finset.univ : Finset (Fin 4)).erase (2 : Fin 4),
-        ((physicalPairArithmeticStrip b N
+        ((localizedPhysicalStrip b N
           (manuscriptHalfProductCutoff kappa N) (width delta) i).card : ℝ)) ≤
         (delta / 4) * ((N : ℝ) / Real.log (N : ℝ)))
     (hDensity : ∀ delta : ℝ, 0 < delta → ∀ᶠ N : ℕ in atTop, Even N →

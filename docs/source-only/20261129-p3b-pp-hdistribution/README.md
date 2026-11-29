@@ -143,3 +143,37 @@ P3.5/P3.6 signed PP on licensed charts and complete P1 policy/cap
 validation are **not** inferred from these results and remain open.
 The dedicated CI still must validate the exact same commit/dependency
 closure. Do not mark P3.5/P3.6/P4B.4 or `hUpper` unconditional/green.
+
+## Correction accepted in isolated P3 compiler: physical common-support localized strips
+
+**2026-11-29, latest draft head:** the previous global-wall `hThreeStrips`
+hypothesis is superseded. Unrestricted one-wall sets can have large
+products and cannot supply the manuscript's true outer strip budget.
+The exact source `P3BLocalizedSmoothBoundary` now proves both (i)
+`smoothV - sharpW ≤ ∑ localizedStripIndicator_i` pointwise and
+(ii) `smooth outer mass ≤ original source.card + ∑ localizedStrip.card`.
+
+The localized strip definition includes its own transition interval
+`-width < physicalMargin_i ≤ 0` **and every other strict expanded
+gate** `∀j, -width < physicalMargin_j`. In particular it retains
+the literal physical upper-product range `product < exp(width)*N`.
+
+`P3BThreeStripReduction` has been changed to count the LOCALIZED
+strips. Since local wall 2 is contained in the previous global
+lower-product wall 2, the earlier unconditional `o(N/log N)` estimate
+applies verbatim. The only remaining strip hypothesis is the combined
+LOCAL 0/1/3 count. `P3BSmoothOuterMass`, `P3BSmoothOuterBudget`
+and the actual `P3BSmoothOuterTerminal` now consume the localized
+family, preserving one fixed width and attached `Q,rho`.
+
+**Verification:** P3 scratch build under exact pinned Lean 4.33.0-rc1,
+original project OLeans, passes all five corrected files; the
+terminal `#print axioms` reports only `propext`,
+`Classical.choice`, `Quot.sound`; independent
+`leanchecker ImbalancedChen.P3BSmoothOuterTerminal` succeeded
+(job `a4add92e488147faa5f403571bb915b5`).
+Complete corresponding GitHub head CI remains a separate check.
+
+**Not closed:** analytic mass for localized walls 0/1/3, the actual
+same-attached smooth signed PP estimate of P3.5/P3.6, P4A density,
+and certified policy/cap interfaces. `hUpper` is conditional.

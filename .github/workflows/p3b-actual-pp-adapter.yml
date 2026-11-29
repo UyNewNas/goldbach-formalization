@@ -70,7 +70,8 @@ jobs:
             cp "$src/$name.lean" "ImbalancedChen/$name.lean"
           done
           cp "$src/P3BSmoothOuterBoundary.lean" ImbalancedChen/P3BSmoothOuterBoundary.lean
-          lake build ImbalancedChen.P3BSmoothOuterUpper ImbalancedChen.P3BSmoothOuterBoundary
+          cp "$src/P3BLocalizedSmoothBoundary.lean" ImbalancedChen/P3BLocalizedSmoothBoundary.lean
+          lake build ImbalancedChen.P3BSmoothOuterUpper ImbalancedChen.P3BLocalizedSmoothBoundary
           cat > /tmp/P3BSmoothUpperAxioms.lean <<'LEAN'
           import ImbalancedChen.P3BSmoothOuterUpper
           #print axioms ImbalancedChen.P3BIntegerShift.RealB_cast_le_labelled_outer_density_plus_PP
@@ -87,9 +88,11 @@ jobs:
           import ImbalancedChen.P3BSmoothOuterBoundary
           #print axioms ImbalancedChen.P3BSmoothOuterBoundary.smoothPhysicalPairOuterRamp_sub_W_le_arithmetic_strips
           #print axioms ImbalancedChen.P3BSmoothOuterBoundary.sum_smoothPhysicalPairOuterRamp_le_source_card_add_strip_cards
+          #print axioms ImbalancedChen.P3BLocalizedSmoothBoundary.smoothPhysicalPairOuterRamp_sub_W_le_localized_strips
+          #print axioms ImbalancedChen.P3BLocalizedSmoothBoundary.sum_smoothPhysicalPairOuterRamp_le_source_card_add_localized_strips
           LEAN
           lake env lean /tmp/P3BSmoothBoundaryAxioms.lean 2>&1 | tee /tmp/p3b-smooth-boundary-check.log
-          test "$(grep -c 'depends on axioms:' /tmp/p3b-smooth-boundary-check.log)" -eq 2
+          test "$(grep -c 'depends on axioms:' /tmp/p3b-smooth-boundary-check.log)" -eq 4
           ! grep -F 'sorryAx' /tmp/p3b-smooth-boundary-check.log
       - name: Verify the original smooth-outer hUpper terminal
         timeout-minutes: 25

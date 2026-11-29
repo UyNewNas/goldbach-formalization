@@ -27,6 +27,7 @@ open ImbalancedChen.P4B
 open ImbalancedChen.P4BOuterRampRoughness
 open ImbalancedChen.P3BSmoothOuter
 open ImbalancedChen.P3BSmoothOuterMass
+open ImbalancedChen.P3BLocalizedSmoothBoundary
 open ImbalancedChen.P3BSmoothOuterUpper
 
 theorem eventually_RealB_le_actual_smooth_budget_of_analytic_inputs
@@ -43,7 +44,7 @@ theorem eventually_RealB_le_actual_smooth_budget_of_analytic_inputs
       (N : ℝ) ^ (nu * r) ≤ (cap N : ℝ))
     (hStrips : ∀ᶠ N : ℕ in atTop, Even N →
       (∑ i : Fin 4,
-        ((physicalPairArithmeticStrip b N
+        ((localizedPhysicalStrip b N
           (manuscriptHalfProductCutoff kappa N) width i).card : ℝ)) ≤
         (delta / 2) * ((N : ℝ) / Real.log (N : ℝ)))
     (hDensity : ∀ᶠ N : ℕ in atTop, Even N →
