@@ -47,6 +47,6 @@ jobs:
           # Verify exact actual rank-two physical mass and signed chart budget.
           chart=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BActualRankTwoChart.lean
           cp "$chart" /tmp/P3BChartChecked.lean
-          printf '\n#print axioms ImbalancedChen.P3BActualRankTwoChart.actual_W_product_mem_range\n#print axioms ImbalancedChen.P3BActualRankTwoChart.actual_rankTwo_productMass_eq_source_indicator\n#print axioms ImbalancedChen.P3BActualRankTwoChart.realPhysicalDistributionError_eq_actual_chart_sum_of_source_mass\n#print axioms ImbalancedChen.P3BActualRankTwoChart.abs_realPhysicalDistributionError_le_actual_chart_budget\n' >> /tmp/P3BChartChecked.lean
+          printf '\n#print axioms ImbalancedChen.P3BActualRankTwoChart.actual_W_product_mem_range\n#print axioms ImbalancedChen.P3BActualRankTwoChart.actual_rankTwo_productMass_eq_source_indicator\n#print axioms ImbalancedChen.P3BActualRankTwoChart.realPhysicalDistributionError_eq_actual_chart_sum_of_source_mass\n#print axioms ImbalancedChen.P3BActualRankTwoChart.abs_realPhysicalDistributionError_le_actual_chart_budget\n#print axioms ImbalancedChen.P3BActualRankTwoChart.abs_realPhysicalDistributionError_le_actual_chart_explicitResidual\n' >> /tmp/P3BChartChecked.lean
           lake env lean /tmp/P3BChartChecked.lean 2>&1 | tee /tmp/p3b-chart-check.log
           grep -F 'depends on axioms' /tmp/p3b-chart-check.log
