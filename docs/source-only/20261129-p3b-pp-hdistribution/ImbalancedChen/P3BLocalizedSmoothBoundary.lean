@@ -118,6 +118,37 @@ theorem sum_smoothPhysicalPairOuterRamp_le_source_card_add_localized_strips
       intro i hi
       exact hsum i
 
+theorem localizedPhysicalStrip_weight_ne_zero
+    {b T width : ℝ} {N : ℕ} (hwidth : 0 < width)
+    {i : Fin 4} {t : Fin 2 → Fin (N + 1)}
+    (ht : t ∈ localizedPhysicalStrip b N T width i) :
+    smoothPhysicalPairOuterRamp b N T width t ≠ 0 := by
+  have hAll : ∀ j : Fin 4,
+      -width < physicalPairMargins b N T t j :=
+    (Finset.mem_filter.mp ht).2.2
+  have hpos (j : Fin 4) :
+      0 < smoothGateUpperStep width (physicalPairMargins b N T t j) := by
+    have hnonneg := smoothGateUpperStep_nonneg width (physicalPairMargins b N T t j)
+    have hne : smoothGateUpperStep width (physicalPairMargins b N T t j) ≠ 0 := by
+      intro hzero
+      have hle := (smoothGateUpperStep_eq_zero_iff hwidth).mp hzero
+      exact (not_le_of_gt (hAll j)) hle
+    exact lt_of_le_of_ne hnonneg hne.symm
+  unfold smoothPhysicalPairOuterRamp
+  exact ne_of_gt (Finset.prod_pos (fun j hj => hpos j))
+
+theorem localizedPhysicalStrip_product_lt_exp_mul_N
+    {b T width : ℝ} {N : ℕ}
+    (hN : (1 : ℝ) < N) (hwidth : 0 < width)
+    {i : Fin 4} {t : Fin 2 → Fin (N + 1)}
+    (ht : t ∈ localizedPhysicalStrip b N T width i) :
+    (((tuplePair t).1 * (tuplePair t).2 : ℕ) : ℝ) <
+      Real.exp width * (N : ℝ) := by
+  have htPrime : t ∈ labelledPrimeTuples 2 N :=
+    (Finset.mem_filter.mp ht).1
+  exact smoothPhysicalPairOuterRamp_nonzero_product_lt_exp_mul_N
+    hN hwidth htPrime (localizedPhysicalStrip_weight_ne_zero hwidth ht)
+
 end
 end ImbalancedChen.P3BLocalizedSmoothBoundary
 

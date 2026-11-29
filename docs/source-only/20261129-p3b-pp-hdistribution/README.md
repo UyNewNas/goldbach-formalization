@@ -177,3 +177,22 @@ Complete corresponding GitHub head CI remains a separate check.
 **Not closed:** analytic mass for localized walls 0/1/3, the actual
 same-attached smooth signed PP estimate of P3.5/P3.6, P4A density,
 and certified policy/cap interfaces. `hUpper` is conditional.
+
+### Exact support check for localized strips
+
+Two additional declarations in `P3BLocalizedSmoothBoundary`
+were independently Lean-checked and replayed with `leanchecker`:
+
+- `localizedPhysicalStrip_weight_ne_zero`: every localized strip
+  element satisfies **all four expanded smooth gates** and hence
+  has **nonzero actual smooth outer weight**.
+- `localizedPhysicalStrip_product_lt_exp_mul_N`: consequently
+  every localized wall element has literal complete product
+  `r*q < exp(width)*N`, not an auxiliary `N^(1+width)` bound.
+
+P3 fixed compiler task `3cec321121ea4946bbbc323c8a5b465d`
+succeeded with standard logical axioms only. The two statements
+were also checked explicitly in the independent source-only scratch
+run `9b80594de33547988360299d5af0932c`. This does not
+establish the remaining strip **mass asymptotics**, signed smooth
+PP, density, or final unconditional theorem.

@@ -90,9 +90,11 @@ jobs:
           #print axioms ImbalancedChen.P3BSmoothOuterBoundary.sum_smoothPhysicalPairOuterRamp_le_source_card_add_strip_cards
           #print axioms ImbalancedChen.P3BLocalizedSmoothBoundary.smoothPhysicalPairOuterRamp_sub_W_le_localized_strips
           #print axioms ImbalancedChen.P3BLocalizedSmoothBoundary.sum_smoothPhysicalPairOuterRamp_le_source_card_add_localized_strips
+          #print axioms ImbalancedChen.P3BLocalizedSmoothBoundary.localizedPhysicalStrip_weight_ne_zero
+          #print axioms ImbalancedChen.P3BLocalizedSmoothBoundary.localizedPhysicalStrip_product_lt_exp_mul_N
           LEAN
           lake env lean /tmp/P3BSmoothBoundaryAxioms.lean 2>&1 | tee /tmp/p3b-smooth-boundary-check.log
-          test "$(grep -c 'depends on axioms:' /tmp/p3b-smooth-boundary-check.log)" -eq 4
+          test "$(grep -c 'depends on axioms:' /tmp/p3b-smooth-boundary-check.log)" -eq 6
           ! grep -F 'sorryAx' /tmp/p3b-smooth-boundary-check.log
       - name: Verify the original smooth-outer hUpper terminal
         timeout-minutes: 25
