@@ -100,3 +100,46 @@ The frozen original source-mass theorem `tendsto_realHalfProductSource_manuscrip
 **Not yet proved:** the actual four-strip arithmetic bound for a width fixed ahead of N, the smooth prime-product signed distribution theorem of P3.5/P3.6 for that precise V and Q/rho, or the P4A numerical `hdensity` bound. The attached cap/policy inputs must also be supplied from the certified original P1/P4A scheme. No green status and no unconditional main theorem should be claimed.
 
 The dedicated CI now requests same-head dependency compilation, transitive axiom inspection and `leanchecker` for the new terminal. Its result must be independently checked and is not implied by the local P3 workspace verification.
+
+## 2026-11-29 second closure: the physical lower-product strip is unconditionally paid
+
+**Correction of the final hUpper proof obligation:** the original P3B
+terminal now takes `hThreeStrips`, not a bound on all four strips.
+The three still-open strips are the **original physical walls 0, 1, 3**
+(ordering, exponent badness and upper-product shell), with **one fixed
+width** selected before the growing even N. The physical lower-product
+strip **index 2** is now proved `o(N/log N)` without P3 spectral input.
+
+New exact theorems:
+
+- `P3BLowerProductStrip.lower_product_strip_product_le_cutoff`:
+  any tuple in the lower physical strip has full product
+  `≤ manuscriptHalfProductCutoff kappa N`.
+- `P3BLowerProductStrip.lower_product_strip_card_le_two_ceil`:
+  every product has at most **two ordered prime pair** preimages,
+  including the repeated-prime diagonal (one preimage); the entire
+  strip has cardinality at most `2*(ceil T+1)`.
+- `P3BLowerProductStrip.eventually_lower_product_strip_card_le_massScale`:
+  uses the already-proved cutoff `2 N^(1-kappa)` power saving
+  to obtain `∀ ε>0, eventually strip(2) ≤ ε * N/log N`.
+- `P3BThreeStripReduction.eventually_four_strips_le_of_three_strips`:
+  explicit erasure of index 2 from the finite sum and allocation
+  of one quarter of delta to the lower strip; the remaining three
+  strips have the other quarter, yielding the previous four-strip
+  `delta/2` budget.
+
+The existing terminal
+`eventually_RealB_le_currentK_log_of_actual_smooth_suppliers`
+was updated to consume the three-strip supplier via this proved
+reduction. Its full source aggregation with the original same-rho
+finite upper, PNT/Mertens mass, signed PP and all four-strip lemmas
+successfully compiled under pinned Lean 4.33.0-rc1, and independent
+`leanchecker ImbalancedChen.P3BAggregateThreeStripAudit` passed
+(P3 task `3923e1cf10d04cd18a7c0a12ae51e0ea`). All new declarations
+show only `propext`, `Classical.choice`, `Quot.sound`.
+
+The original three physical strips, actual P4A `hdensity`, smooth
+P3.5/P3.6 signed PP on licensed charts and complete P1 policy/cap
+validation are **not** inferred from these results and remain open.
+The dedicated CI still must validate the exact same commit/dependency
+closure. Do not mark P3.5/P3.6/P4B.4 or `hUpper` unconditional/green.

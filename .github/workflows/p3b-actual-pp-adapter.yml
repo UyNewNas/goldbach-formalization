@@ -96,7 +96,7 @@ jobs:
         run: |
           set -euo pipefail
           src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
-          for name in P3BSmoothOuterMass P3BSmoothOuterBudget P3BSmoothOuterTerminal; do
+          for name in P3BSmoothOuterMass P3BSmoothOuterBudget P3BLowerProductStrip P3BLowerStripAsymptotic P3BThreeStripReduction P3BSmoothOuterTerminal; do
             test ! -e "ImbalancedChen/$name.lean"
             cp "$src/$name.lean" "ImbalancedChen/$name.lean"
           done
@@ -105,9 +105,13 @@ jobs:
           import ImbalancedChen.P3BSmoothOuterTerminal
           #print axioms ImbalancedChen.P3BSmoothOuterMass.eventually_smoothPhysicalPairOuterRamp_mass_le_of_strips
           #print axioms ImbalancedChen.P3BSmoothOuterBudget.eventually_RealB_le_actual_smooth_budget_of_analytic_inputs
+          #print axioms ImbalancedChen.P3BLowerProductStrip.lower_product_strip_product_le_cutoff
+          #print axioms ImbalancedChen.P3BLowerProductStrip.lower_product_strip_card_le_two_ceil
+          #print axioms ImbalancedChen.P3BLowerProductStrip.eventually_lower_product_strip_card_le_massScale
+          #print axioms ImbalancedChen.P3BThreeStripReduction.eventually_four_strips_le_of_three_strips
           #print axioms ImbalancedChen.P3BSmoothOuterTerminal.eventually_RealB_le_currentK_log_of_actual_smooth_suppliers
           LEAN
           lake env lean /tmp/P3BSmoothTerminalAxioms.lean 2>&1 | tee /tmp/p3b-smooth-terminal-check.log
-          test "$(grep -c 'depends on axioms:' /tmp/p3b-smooth-terminal-check.log)" -eq 3
+          test "$(grep -c 'depends on axioms:' /tmp/p3b-smooth-terminal-check.log)" -eq 7
           ! grep -F 'sorryAx' /tmp/p3b-smooth-terminal-check.log
           lake env leanchecker ImbalancedChen.P3BSmoothOuterTerminal

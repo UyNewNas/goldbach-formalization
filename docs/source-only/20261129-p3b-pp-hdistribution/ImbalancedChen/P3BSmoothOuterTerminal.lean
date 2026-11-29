@@ -1,4 +1,5 @@
 import ImbalancedChen.P3BSmoothOuterBudget
+import ImbalancedChen.P3BThreeStripReduction
 import Mathlib.Tactic
 
 /-!
@@ -27,6 +28,7 @@ open ImbalancedChen.Part3
 open ImbalancedChen.P4B
 open ImbalancedChen.P4BOuterRampRoughness
 open ImbalancedChen.P3BSmoothOuterBudget
+open ImbalancedChen.P3BThreeStripReduction
 
 /-- The real-exponent hUpper statement, reduced to the original
 licensed smooth weights, four genuine boundary strips and the real
@@ -48,11 +50,11 @@ theorem eventually_RealB_le_currentK_log_of_actual_smooth_suppliers
         2 * width delta ≤ baseline b kappa - nu * r)
     (hcap : ∀ delta : ℝ, 0 < delta → ∀ᶠ N : ℕ in atTop, Even N →
       (N : ℝ) ^ (nu * r) ≤ (cap delta N : ℝ))
-    (hStrips : ∀ delta : ℝ, 0 < delta → ∀ᶠ N : ℕ in atTop, Even N →
-      (∑ i : Fin 4,
+    (hThreeStrips : ∀ delta : ℝ, 0 < delta → ∀ᶠ N : ℕ in atTop, Even N →
+      (∑ i ∈ (Finset.univ : Finset (Fin 4)).erase (2 : Fin 4),
         ((physicalPairArithmeticStrip b N
           (manuscriptHalfProductCutoff kappa N) (width delta) i).card : ℝ)) ≤
-        (delta / 2) * ((N : ℝ) / Real.log (N : ℝ)))
+        (delta / 4) * ((N : ℝ) / Real.log (N : ℝ)))
     (hDensity : ∀ delta : ℝ, 0 < delta → ∀ᶠ N : ℕ in atTop, Even N →
       physicalDensitySum
         (attachedUpperModuli nu r (epsilon delta) (retain delta) (cap delta) N)
@@ -108,7 +110,9 @@ theorem eventually_RealB_le_currentK_log_of_actual_smooth_suppliers
         hb hb1 hkappa hnu hsieve
         hEP hEone hER hWpos hWgap hdelta
         (retain delta) (cap delta)
-        (hcap delta hdelta) (hStrips delta hdelta)
+        (hcap delta hdelta)
+        (eventually_four_strips_le_of_three_strips hkappa hdelta
+          (hThreeStrips delta hdelta))
         (hDensity delta hdelta) (hPP delta hdelta))
   filter_upwards [hStep, eventually_singularNormalization_pos] with
     N hStepN hPos
