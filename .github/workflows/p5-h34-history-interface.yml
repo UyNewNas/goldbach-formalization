@@ -34,7 +34,23 @@ jobs:
           lint: 'false'
           use-mathlib-cache: 'true'
           use-github-cache: 'true'
+      - name: Reject prohibited proof placeholders
+        run: |
+          set -euo pipefail
+          if grep -nE '(^|[^[:alnum:]_])(sorry|admit|unsafe|native_decide)([^[:alnum:]_]|$)' \
+              ImbalancedChen/Part5OriginalH430IntegerItineraries.lean; then
+            echo "prohibited proof placeholder found" >&2
+            exit 1
+          fi
+      - name: Build integer-history production module
+        run: |
+          set -euo pipefail
+          lake build ImbalancedChen.Part5OriginalH430IntegerItineraries
       - name: Check integer-history production interface
         run: |
           set -euo pipefail
           lake env lean verification/parts/p5/Part5OriginalH430IntegerItinerariesTest.lean
+      - name: Independently replay integer-history proof object
+        run: |
+          set -euo pipefail
+          lake env leanchecker ImbalancedChen.Part5OriginalH430IntegerItineraries
