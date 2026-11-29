@@ -1,1 +1,0 @@
-../docs/source-only/20261123-p2-winner9/ImbalancedChen/P2Winner9MixedKOneFiniteCollapse.lean

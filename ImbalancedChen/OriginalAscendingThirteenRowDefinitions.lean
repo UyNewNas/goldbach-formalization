@@ -1,1 +1,0 @@
-../docs/source-only/20261124-p2-winner9-original-full87/ImbalancedChen/OriginalAscendingThirteenRowDefinitions.lean
