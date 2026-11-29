@@ -12,6 +12,15 @@ Lean: **4.33.0-rc1**; Mathlib: `e4c91783ca8e6a7c693ae624ade32fd22d4e43c1`.
 - The local compiler used existing pinned `.olean` dependencies via a scratch overlay; these receipts are **local-scope module verification** and not combined P1 integration acceptance.
 - CI on this branch separately builds/checks both modules; the result must be inspected before promoting any production claim.
 
+## Indexed typed decoder bridge
+
+- `P1HistoricalFifthDecodedIndexBridge.decoded_actual_iff_source_index` states that a row is in the **actual typed archive decoder** iff it comes from a decoded row attached to some original `ArchiveIndex`.
+- The proof uses a generic positional-witness implication and instantiates it with the already checked `source_member_iff_index` result. It does **not** evaluate the 292,633 literal rows or assert any Full87 owner/gate acceptance.
+- Isolated Lean 4.33.0-rc1 elaboration, `.olean` generation, `leanchecker`, `#check` and `#print axioms` all succeeded.
+- Source SHA-256: `e77f9247c72dcdab9a051064a32fabf89678cee2f07765cb04f165f816c457e0`.
+- OLean SHA-256: `4233939bfe94e048425a5ced46bc3e3a5d255d97e4f415e99954d605120a603d`.
+- Transitive axioms: `propext`, `Classical.choice`, `Quot.sound`. Local module proof verification only; full combined PR CI still required.
+
 ## Scope
 
 The compiled index bridge establishes `Fin 292633` ↔ ordered typed row positions (including duplicates, if any). The partition module defines `licensedIndices = univ.filter baseGeometry` and `residualIndices = univ \\ licensedIndices`, proves membership, total partition, and disjointness for all indices.

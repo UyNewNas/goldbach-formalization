@@ -6,6 +6,7 @@ on:
       - .github/workflows/p1a-index-bridge-ci.yml
       - ImbalancedChen/P1HistoricalFifthIndexBridge.lean
       - ImbalancedChen/P1HistoricalFifthIndexPartition.lean
+      - ImbalancedChen/P1HistoricalFifthDecodedIndexBridge.lean
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,19 +45,20 @@ jobs:
         timeout-minutes: 45
         run: |
           set -euo pipefail
-          lake build ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition
+          lake build ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition ImbalancedChen.P1HistoricalFifthDecodedIndexBridge
       - name: Recheck index bridge with bundled Lean checker
         shell: bash
         timeout-minutes: 10
         run: |
           set -euo pipefail
-          lake env leanchecker ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition
+          lake env leanchecker ImbalancedChen.P1HistoricalFifthIndexBridge ImbalancedChen.P1HistoricalFifthIndexPartition ImbalancedChen.P1HistoricalFifthDecodedIndexBridge
       - name: Audit all bridge declarations and axioms
         shell: bash
         run: |
           set -euo pipefail
           cat > P1AIndexBridgeAudit.lean <<'LEAN'
           import ImbalancedChen.P1HistoricalFifthIndexPartition
+          import ImbalancedChen.P1HistoricalFifthDecodedIndexBridge
           #check ImbalancedChen.P1HistoricalFifthIndexBridge.archiveIndex_card
           #check ImbalancedChen.P1HistoricalFifthIndexBridge.archiveRow_source_member
           #check ImbalancedChen.P1HistoricalFifthIndexBridge.source_member_iff_index
@@ -71,6 +73,8 @@ jobs:
           #print axioms ImbalancedChen.P1HistoricalFifthIndexPartition.residualIndex_iff
           #print axioms ImbalancedChen.P1HistoricalFifthIndexPartition.full_source_index_partition
           #print axioms ImbalancedChen.P1HistoricalFifthIndexPartition.source_index_partition_disjoint
+          #check ImbalancedChen.P1HistoricalFifthDecodedIndexBridge.decoded_actual_iff_source_index
+          #print axioms ImbalancedChen.P1HistoricalFifthDecodedIndexBridge.decoded_actual_iff_source_index
           LEAN
           lake env lean P1AIndexBridgeAudit.lean
       - name: Record exact scope and status
@@ -78,4 +82,4 @@ jobs:
         run: |
           printf '## P1.4 positional index bridge\n' >> "$GITHUB_STEP_SUMMARY"
           printf -- '- Source: %s\n' "$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
-          printf -- '- Verified typed archive positional lookup and exact licensed/residual finite index partition; raw NPY authentication as a Lean theorem and dynamic Full87/signed gain remain OPEN.\n' >> "$GITHUB_STEP_SUMMARY"
+          printf -- '- Verified typed archive positional lookup, licensed/residual partition, and actual typed decoder source-index equivalence; raw NPY authentication as a Lean theorem and dynamic Full87/signed gain remain OPEN.\n' >> "$GITHUB_STEP_SUMMARY"
