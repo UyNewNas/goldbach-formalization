@@ -31,12 +31,12 @@ jobs:
           set -euo pipefail
           .ci-lean-action/scripts/install_elan.sh
           test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.0-rc1
-          lean --version
       - name: Use pinned Mathlib precompiled cache
         shell: bash
         timeout-minutes: 45
         run: |
           set -euo pipefail
+          lean --version
           lake exe cache get
       - name: Build only the positional index bridge
         shell: bash
