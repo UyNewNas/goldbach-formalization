@@ -719,3 +719,46 @@ leanchecker passed in P3 workspace task
 Source blob `36922ef5a20571d1d99912d1f8a8c9fa00d42aa4`,
 SHA-256 `ebc213947160c36712c5e9b27283d94bd59c688d1997199f95dbfa9853b47801`.
 Only propext, Classical.choice, Quot.sound. No production status changes.
+
+## 2026-11-30: strict medium endpoint conversion and actual uniform SW family
+
+`P3BActualMediumModulusMargins` proves the four strict size tests
+of MediumAdmissible from the manuscript's endpoint monomial budgets,
+with A=U*x^(-zeta), B1<=A, residue <=x^alpha and each actual dyadic
+endpoint Qi<=Bi*x^(zeta/32). The source monomial margins are
+3*zeta, 3*zeta and 2*zeta, and sigma<=zeta/2000. This pays the
+combined endpoint enlargement (including small-beta attachment if
+within that allowance). It also directly reuses selectedPair_monomials
+for the selected-pair capacity case. It does NOT assert that all
+actual modulus boxes have those source margins or that the attached
+coefficient has already been decomposed.
+
+`P3BActualMediumFamily.Row` records the actual occupied original HB
+pair, first medium position, selected dyadic slot, complementary owner
+with a genuine original-slot assignment, and retained mode. The
+left/right complementary words erase exactly that position from both
+the combined block list and the combined role list, with at most 11
+remaining factors. The atom is attachRole(attachMediumOwner(...)):
+it retains the original signed normalized factors and both group
+frequencies, with residue N and complete scale UV. Only Q1,Q2,Q3 and
+the three gamma coefficients of the seed survive. The pointwise beta
+bound is tau(m)^11. The theorem
+`exists_actual_medium_family_nonmodulus_licences` proves the uniform
+auxiliary SW property with C0=1 and every non-modulus MediumAdmissible
+gate on the SAME family, after one global N threshold. It includes
+the strict lower-wall width reserve from P3BActualMediumScale.
+
+Pinned Lean, named axiom checks and independent leanchecker passed:
+- modulus margins: task `87307c4c224f409ab4bc0684d5066b57` exit 0;
+  source blob `0f43f0f919fa296684a3f63dedcf9cf2d622277d`,
+  SHA-256 `3ec7d74260880de13792cc6e361665bcc24699084cb965c151a79c9994fa7831`.
+- actual family: task `92216dd0b492456a8025d9166fd50169` exit 0;
+  source blob `37fffe6781cf1340b3cc64312ffa935a0fcc8afa`,
+  SHA-256 `01a5bad702c2b02b8be6d4c446c587734a2a8aa6b740a6fa642a2a7f074cbcea`.
+All nine named results use only propext, Classical.choice, Quot.sound.
+
+Remaining: exact finite medium atom sum (actual scalar and occupied-owner
+mass), same-policy whole-box three-factor coefficient expansion and
+its endpoint/gamma licences, squarefree collision and low-rank
+treatment, then the genuinely signed spectral return. No new spectral
+assumption or production status change.
