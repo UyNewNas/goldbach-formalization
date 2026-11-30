@@ -85,7 +85,7 @@ theorem tendsto_massScale_ceil_const_mul_ratio {c : ℝ} (hc : 0 < c) :
       ((Nat.ceil (c * (N : ℝ)) : ℝ) / (N : ℝ)) /
         (Real.log (Nat.ceil (c * (N : ℝ)) : ℝ) /
           Real.log (N : ℝ))) atTop (𝓝 c) := by
-    simpa only [div_one] using hlimRaw
+    simpa only [Pi.div_apply, div_one] using hlimRaw
   apply hlim.congr'
   have hceilAtTop : Tendsto (fun N : ℕ => Nat.ceil (c * (N : ℝ)))
       atTop atTop := tendsto_nat_ceil_atTop.comp (tendsto_linear_argument hc)
@@ -99,7 +99,6 @@ theorem tendsto_massScale_ceil_const_mul_ratio {c : ℝ} (hc : 0 < c) :
     (Real.log_pos hC1).ne'
   have hNR : (N : ℝ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
   field_simp [hlogN, hlogC, hNR]
-  ring
 
 end
 end ImbalancedChen.P3BTargetScale
