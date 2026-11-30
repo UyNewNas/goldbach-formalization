@@ -62,7 +62,11 @@ theorem p5z_marked_noncoprime_totient_sum_le {rank N : ℕ}
     apply (currentChenUpsilon9_dvd_reciprocalTotient_sum_le D Q (t i).val (hp i) hD).trans
     have hinv := p5z_marked_prime_inverse_le (hp i) hH (hrough i)
     have hm := mul_le_mul_of_nonneg_right hinv hL
-    nlinarith only [hm]
+    calc
+      _ = 4 * (1 / (((t i).val : ℝ) - 1) * (1 + Real.log (max 1 (Q : ℝ)))) := by ring
+      _ ≤ 4 * (2 / H * (1 + Real.log (max 1 (Q : ℝ)))) :=
+        mul_le_mul_of_nonneg_left hm (by norm_num)
+      _ = _ := by ring
   calc
     _ ≤ ∑ i : Fin rank, ∑ d ∈ D,
         if (t i).val ∣ d then 1 / (Nat.totient d : ℝ) else 0 := hsum
@@ -87,8 +91,10 @@ theorem p5z_markedCoprimeCorrection_eq_neg_sum {rank N : ℕ}
       intro t ht
       apply Finset.sum_congr rfl
       intro d hd
-      by_cases hc : Nat.Coprime (Part3.labelledProduct t) d <;>
-        simp only [hc, if_true, if_false] <;> ring
+      by_cases hc : Nat.Coprime (Part3.labelledProduct t) d
+      · simp only [if_pos hc, sub_self, zero_div, mul_zero, neg_zero]
+      · simp only [hc, if_false]
+        ring
     _ = _ := by simp only [Finset.sum_neg_distrib]
 
 /-- Finite weighted correction cost, with an arbitrary fixed coefficient
@@ -178,7 +184,7 @@ theorem p5z_eventually_marked_correction_le {rank : ℕ}
       ((J + 1) * ((N : ℝ) / Real.log (N : ℝ))) = c * (N : ℝ) ^ (1 - a) := by
     dsimp only [c]
     rw [Real.rpow_sub hNp, Real.rpow_one]
-    field_simp [hHp.ne', hlogp.ne'] <;> ring
+    field_simp [hHp.ne', hlogp.ne']
   rw [heq] at hpaid
   exact (hfinite.trans hpaid).trans (by simpa only [pow_zero, mul_one] using hpowerN)
 
