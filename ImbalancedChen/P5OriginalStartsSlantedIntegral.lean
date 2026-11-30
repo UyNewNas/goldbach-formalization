@@ -1,6 +1,7 @@
 import ImbalancedChen.P5OriginalStartsSlantedRestore
 import ImbalancedChen.FirstExitFrontierTupleReindex
 import ImbalancedChen.ActualPrimeOwnCubeAffineIntegral
+import ImbalancedChen.ActualRosserLowerLimit
 
 /-! F073: exact actual restored-start sum on a fixed positive slanted
 region. The source's geometric checks replace the old free frontier
@@ -207,6 +208,49 @@ theorem tendsto_rawFullStart_restored_slab {depth m rdim : ℕ} (P : CapPlan dep
     hr hrh L v hL commonCap hcap).congr'
   filter_upwards [hOld,(eventually_gt_atTop (1:ℕ)).filter_mono inf_le_left] with N hO hN
   exact (rawFullStart_restored_slab_eq P a b seed r c N hN _ hR hO).symm
+
+/-- Exact F073 integrand on the manuscript's clipped first-interval
+slab; the Mertens and Rosser amplitudes cancel, and there is no extra
+old residual or factorial. -/
+theorem slanted_integral_source_formula {rdim : ℕ}
+    (r c : ℝ) (hr : 0 < r)
+    (L : Fin rdim → (Fin 4 → ℝ) →L[ℝ] ℝ) (v : Fin rdim → ℝ)
+    (hR : ∀ t ∈ primeAffineGateRegion L v,
+      t ∈ logPrimeBox (fun _ => r) (fun _ => (19/125:ℝ)) ∧
+        2 < (c-∑ i,t i)/t 3 ∧ (c-∑ i,t i)/t 3 < 3) :
+    primeOwnCubeAffineIntegral r (19/125) c L v =
+      ∫ t in primeAffineGateRegion L v,
+        4*(Real.log ((c-∑ i,t i)/t 3-1)/((c-∑ i,t i)/t 3)) /
+          (t 0*t 1*t 2*t 3^2) := by
+  have hpos (t : Fin 4 → ℝ) (ht : t ∈ primeAffineGateRegion L v) (i : Fin 4) :
+      0<t i := hr.trans_le (mem_logPrimeBox.mp (hR t ht).1 i).1
+  have hgate (t : Fin 4 → ℝ) (ht : t ∈ primeAffineGateRegion L v) :
+      primeTupleOwnCubeForm (k:=3) t < c := by
+    have hh := (lt_div_iff₀ (hpos t ht 3)).mp (hR t ht).2.1
+    change (∑ i,t i)+2*t 3<c
+    linarith
+  unfold primeOwnCubeAffineIntegral
+  have he : logPrimeBox (fun _ : Fin 4 => r) (fun _ => (19/125:ℝ)) ∩
+      primeAffineGateRegion (primeOwnCubeGateForms L) (primeOwnCubeGateBounds c v) =
+        primeAffineGateRegion L v := by
+    ext t
+    rw [Set.mem_inter_iff,mem_primeOwnCubeGateRegion]
+    exact ⟨fun ht => ht.2.2,fun ht => ⟨(hR t ht).1,hgate t ht,ht⟩⟩
+  rw [he]
+  apply MeasureTheory.setIntegral_congr_fun (measurableSet_primeAffineGateRegion L v)
+  intro t ht
+  have hs := (hR t ht).2
+  dsimp only
+  rw [primeTupleMinusProfile_of_ownCube (k:=3) (hpos t ht 3) (hgate t ht).le]
+  change (2*Real.exp (-Real.eulerMascheroniConstant)/t 3) *
+    MathlibNt.SieveTheory.suzukiContinuousLowerFactor ((c-∑ i,t i)/t 3) *
+      (∏ i,1/t i) = _
+  rw [suzukiContinuousLowerFactor_firstInterval_eq _ hs.1.le (by linarith [hs.2]),
+    Real.exp_neg,Fin.prod_univ_four]
+  field_simp [ne_of_gt (hpos t ht 0),ne_of_gt (hpos t ht 1),
+    ne_of_gt (hpos t ht 2),ne_of_gt (hpos t ht 3)]
+  ring
+
 
 end
 end ImbalancedChen.P5OriginalStartsCommonBetaCount
