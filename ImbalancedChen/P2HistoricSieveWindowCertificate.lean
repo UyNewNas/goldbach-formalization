@@ -107,4 +107,47 @@ theorem checkBlock_of_firstStrip {g b : ℕ} {bank : ℕ → Array HistoricNode}
   rw [← blockNode_at (g := g) bank hk', hprev, hr] at hs
   exact decide_eq_true (by rw [update_eq_step, hx, hy]; exact hs)
 
+/-- Local proof of a consecutive run of literal nodes. The starting
+node and both delayed windows refer directly to the original table,
+not to a large global bank that must be re-evaluated for each row. -/
+theorem checkedRows_table {g maximum start : ℕ} {p : HistoricNode}
+    {vs xs ys : List HistoricNode} (hg : 0 < g) (hstart : 0 < start)
+    (hmax : start + vs.length ≤ maximum*g + 1)
+    (hseed : p = table g maximum (start-1))
+    (hx : ∀ k < vs.length, readNode xs k = table g maximum (start+k-g-1))
+    (hy : ∀ k < vs.length, readNode ys k = table g maximum (start+k-g))
+    (hcheck : checkRows g start p vs xs ys = true) :
+    ∀ k < vs.length, readNode vs k = table g maximum (start+k) := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+    intro hk
+    have hp : readNode (p::vs) k = table g maximum (start+k-1) := by
+      cases k with
+      | zero => simpa [readNode] using hseed
+      | succ j =>
+        have he : start+(j+1)-1 = start+j := by omega
+        rw [he]
+        exact ih j (by omega) (by omega)
+    rw [checkRows_step hcheck hk, hp, hx k hk, hy k hk, ← update_eq_step,
+      ← P2HistoricSieveCertifiedPrefix.table_eq_update hg (by omega) (by omega)]
+
+/-- On the first nonconstant strip the delay windows are initial.
+Only the immediately preceding certified boundary is needed. -/
+theorem firstStripRows_table {g maximum start : ℕ} {p : HistoricNode}
+    {vs : List HistoricNode} (hg : 0 < g) (hstart : 0 < start)
+    (hmax : start + vs.length ≤ maximum*g + 1)
+    (hstrip : start + vs.length ≤ 3*g + 1)
+    (hseed : p = table g maximum (start-1))
+    (hcheck : checkRows g start p vs (List.replicate vs.length initial)
+      (List.replicate vs.length initial) = true) :
+    ∀ k < vs.length, readNode vs k = table g maximum (start+k) := by
+  apply checkedRows_table hg hstart hmax hseed _ _ hcheck
+  · intro k hk
+    simp only [readNode, List.getElem?_replicate, if_pos hk, Option.getD_some]
+    exact (P2HistoricSieveCertifiedPrefix.table_eq_initial hg (by omega) (by omega)).symm
+  · intro k hk
+    simp only [readNode, List.getElem?_replicate, if_pos hk, Option.getD_some]
+    exact (P2HistoricSieveCertifiedPrefix.table_eq_initial hg (by omega) (by omega)).symm
+
 end ImbalancedChen.P2HistoricSieveWindowCertificate
