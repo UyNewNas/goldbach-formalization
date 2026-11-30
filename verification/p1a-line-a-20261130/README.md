@@ -65,3 +65,9 @@
 复用现有实际第四 PLUS 与第五双 own-cube 门控 MINUS 字典，在真实有限／理想 common-third 父树上分别证明实际第四节点完整准入及升 cap 后的准入、实际有限／理想 policy5 身份、第四层 charge4 和第五层 charge5 的精确元组重索引，以及 (D3-D5)log N/singularSeries N=charge4+charge5 的联合有限恒等式。无需调用方提供第四前缀准入，且第五候选保留原来被拒绝的节点；不宣称两个 signed gain 的逐项非负性。26 个公开声明通过普通编译、内核复核和标准公理审计。原行库在 mu 以下的完整分离及 finite/ideal gain 相等仍是剩余义务：本轮尝试实际索引档案分离遇 12GB 内存上限，增至22GB 后100秒超时；未验收源码未计入清单。下一步避免全档案定义展开，沿已验收 opaque sourceRow 证明实际行资格；第四真实二进制银行仍需完整绑定。F037/All22 未闭合，F043 继续由 B 供应。
 
 [源码](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackLateLedger.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackLateLedger/VALIDATION_RESULTS.json)
+
+## F026–F027、F035：真实档案分离、第四第五有符号增益保持与第五层有限化密度支付
+
+将上一轮档案定义展开失败的证明分为单行 wire 几何与 opaque 索引边界，不再计算整份 292633 行档案。实际 indexed licensed fifth row 由已验收的原 source index 见证及 cell containment 给出 t1<39/200<mu。证明真实有限／理想策略在 mu 以下的所有续树一致，而 mu 以上第四及第五新增动作分别为零（第四行合法几何由原 integerGeometryAccept 推出，第五行直接由实际档案边界推出）。保留共同 rank-one 准入和真实符号质量，不使用逐行正性，故实际 charge4、charge5 分别完全一致，raw5 ideal-minus-finite 恰等于 raw3 的 ideal-minus-finite。对实际第五索引库及原第四 wire record image/integer admission 构造，原 0<e<3/25600、chi<e/10 下存在预 N 有限网格，完整 raw5 归一化密度差 < densityReserve/8；复用已支付第三层同一预算，不重复扣除。三个模块共35个公开声明经普通编译、leanchecker、标准公理审计通过。仍未认证完整第四 3699127 行原始二进制 payload 的解析绑定，不把任意 records 误报为已绑定实际文件。结论限于 raw reciprocal-totient density（w=0、cap=N、z=N^(19/96)），尚未接通真实 small-prime presieve、rank6/8/Full87、All22/F037；完整新鲜根构建未做。
+
+[档案几何](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackArchiveGeometry.lean) · [增益保持](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackArchivePreservation.lean) · [实际档案支付](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackArchivePayment.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackArchivePayment/VALIDATION_RESULTS.json)
