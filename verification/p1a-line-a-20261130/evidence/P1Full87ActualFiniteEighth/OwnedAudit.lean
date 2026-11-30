@@ -1,0 +1,13 @@
+import ImbalancedChen.P1Full87ActualFiniteEighth
+#print axioms ImbalancedChen.P1Full87ActualFiniteEighth.sourceOwner_sound
+#print axioms ImbalancedChen.P1Full87ActualFiniteEighth.ownerAtPrefix_sound
+#print axioms ImbalancedChen.P1Full87ActualFiniteEighth.selectedCap
+#print axioms ImbalancedChen.P1Full87ActualFiniteEighth.selectedCap_some_spec
+#print axioms ImbalancedChen.P1Full87ActualFiniteEighth.selectedCap_append
+#print axioms ImbalancedChen.P1Full87ActualFiniteEighth.selectedCap_licensed
+#print axioms ImbalancedChen.P1Full87ActualFiniteEighth.parent6
+#print axioms ImbalancedChen.P1Full87ActualFiniteEighth.policy
+#print axioms ImbalancedChen.P1Full87ActualFiniteEighth.through_eight
+#print axioms ImbalancedChen.P1Full87ActualFiniteEighth.no_action_inherits
+#print axioms ImbalancedChen.P1Full87ActualFiniteEighth.policy_even
+#print axioms ImbalancedChen.P1Full87ActualFiniteEighth.frozen_descendants

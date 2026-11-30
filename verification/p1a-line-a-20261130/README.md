@@ -89,3 +89,9 @@
 从此前已验收的 c9d46395 原始六层档案六段 Git 证据 zip 恢复 P4AOriginalSavedSixthArchive.olean（591578344 bytes，sha256 与原 OUTPUTS_AFTER_NORMAL.json 完全一致）。直接在原 55625280-byte NPY literal 上认证 136+88*i 的八字节字段，不新建 typed data。检查器正确性、54个原始分段的普通 kernel decide、原长度精确拼接全部通过；forall i:Fin632104, word i 1<=77，因此实际 Source i t 的 denominator=400 与 InBox 推出 t0<78/400<mu。实际 SavedSixthInput = 原 Source/oldUpper/endpoint，消去上一轮完整第六层和原87域直接续树的保存行边界前提，继承同一 u/8 raw defect 与任意 eta 的实际附着单侧物理密度上界。70公开声明 transitive 标准公理审计通过；检查器、最终绑定模块独立 leanchecker 通过，六个计算段普通编译的内核已检查，但本轮未逐段第二遍独立 leanchecker，区别记录于凭证。仍不宣称全部保存行几何/数值收益、原始第四字节认证、Full87 唯一 owner/有限盒 compiled policy、selected-tail、PP、All22/F037 或完整根构建。
 
 [全表绑定](sources/ImbalancedChen/P1SavedSixthFirstKeyBinding.lean) · [验收](evidence/P1SavedSixthFirstKeyBinding/VALIDATION_RESULTS.json)
+
+## F035/F037：Full87 原始严格内区与真实有限第八续树
+
+复用原 StrictActionTrim 与 FiniteEighthCap 证明，在最小依赖环境修复仿射连续性、有限有理字母表的整型强制转换。87 个原始源域各自是原严格内区的递增并；同一预 N 分辨率的 downward cap 舍入误差小于两个步长、保留至少一个步长，保留 comparison/完整平方/选中补集平方正余量及原选中 tent 与终端门限。实际 chosen owner 读取具有原 Source 见证，cap 属固定有理字母表；在已绑定实际 saved-sixth 的父树上冻结第八祖先，有 cap 则执行原普通续树，未读到则继承父树，前八层不变、偶层保留。44 个公开声明经普通编译、leanchecker 和标准公理审计通过。原 ownership 完整证明第一次超时、符号掩码重写后仍有实际源行及 elaboration 错误；未验收、不计为全局互斥或唯一 owner。此处仍缺实际第六父级与 comparison 的联合上界、每源覆盖、有限盒动态 owner 与严格预算支付、All22/F037/PP；未认证完整根构建。
+
+[实际有限第八策略](sources/ImbalancedChen/P1Full87ActualFiniteEighth.lean) · [验收](evidence/P1Full87ActualFiniteEighth/VALIDATION_RESULTS.json) · [唯一 owner 未闭合记录](evidence/P1Full87ActualFiniteEighth/OWNERSHIP_OPEN.json)
