@@ -1,0 +1,11 @@
+# 主线 A 验证存档 · 2026-11-30
+
+本存档保存 1106 稿对应的 Lean 源码和本地验收记录。工具链固定为 Lean `v4.33.0-rc1`、Mathlib `e4c91783ca8e6a7c693ae624ade32fd22d4e43c1`，以及原 `lake-manifest.json` 锁定的依赖。清单以仓库根目录为基准记录文件路径，同时保留源码 SHA-256、声明审计和选用的导入记录。收据中的绝对路径描述原验证环境。大文本记录以 gzip 保存，清单记录解压后的哈希。 [源码与验收清单](MANIFEST.json)
+
+- P1.4 原历史准入已验证 143 个有序源块及 292,633 条原记录。全表分派和三个索引推论位于主源码目录。零缓冲门限另有块 `001` 与 `142` 的原命题证书，共 3,865 条记录。块 `001` 使用已验证的整数等价定理和 128 行分段，块 `142` 保留两个原名辅助模块。 [全表源码](../../ImbalancedChen/P1HistoricalFifthHistoryAdmissionClosure.lean) · [累计块收据](../../automation/p1a/P1AHistoryAdmission000142VerifiedReceipt.json) · [全表验收](history/AGGREGATE_ACCEPTANCE.json) · [门限块 001](evidence/P5HistoricalTypedGateAdmissibilityBlock001/VALIDATION_RESULTS.json) · [门限块 142](evidence/P5HistoricalTypedGateAdmissibilityBlock142/ACCEPTANCE.json)
+- P1.5 保存了实际互素消去、primitive 选择器、有理格点桥接、14 源全族下界及共同档案日程。实际胞体所有权、单形 Jensen 下界及 Q96 取整也已验收。仍须把 39,741 个原单形的档案绑定到同一积分，并把 1106 稿的带符号光滑估计接到实际合法系数与锐截断比较。 [14 源验收](evidence/P2OriginalFourteenWholeFamilyLower/VALIDATION_RESULTS.json) · [共同档案日程](evidence/P4AOriginalCommonArchiveSchedule/VALIDATION_RESULTS.json) · [Jensen 和 Q96 验收](evidence/P2OriginalSaving16JensenFloor/VALIDATION_RESULTS.json)
+- P2.9 的实际素数子载体、几何与标记源码在主源码目录。三个模块的验证使用已记录的 166 个项目依赖源码。原根胞体的历史、算术接收者以及 P4A.4/5 的实际密度仍在继续。 [子载体验收](evidence/P2EnhancedLowerPrimeChildCarriers/receipt.json.gz) · [几何验收](evidence/P2EnhancedLowerPrimeChildGeometry/receipt.json.gz) · [标记验收](evidence/P2EnhancedLowerPrimeChildMarks/receipt.json.gz)
+
+`sources/` 保留需要定位到指定导入上下文的验收版本。复现这些模块时，按相应收据选择 `ImbalancedChen/` 下的文件和依赖版本。门限块 `142` 的 `CheckGateChunk` 和 `CheckGateNext` 保持在该源码根目录。依赖可从本发布分支、已发布的 P1.4 基线 `1e37fa5d196d85bdfcac8aa62c61709ca1ebbca3` 和 P1.5 基线 `0200275a95f85631b5570a341b80af33c4eb090d` 按哈希复用。变更父项的有理格点上下文另需使用 `contexts/rational-source-overrides/` 中的三个精确源码版本。共同档案日程 `INPUT_PINS.json.gz` 列出 754 个选定项目导入及其实际源文件。 [依赖选择](contexts) · [共同档案日程导入记录](evidence/P4AOriginalCommonArchiveSchedule/INPUT_PINS.json.gz)
+
+本次发布复核了源码和归档收据的哈希。Lean 编译和独立内核结果来自收据中的本地依赖闭包，发布分支的全新检出构建仍待验证。编译缓存由工具链和导入哈希标识。

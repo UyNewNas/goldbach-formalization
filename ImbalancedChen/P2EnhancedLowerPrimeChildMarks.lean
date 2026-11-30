@@ -121,7 +121,7 @@ def pairSigma {r : ℕ} (c : ℝ) (bank : Fin 36) (piece : Fin 4) (N : ℕ) (Q :
   p5z_markedProductWeight (pairFamily bank piece N Q old chi) (fun _ => c/5)
 
 theorem singleSigma_nonneg {r N : ℕ} (c : ℝ) (hc : 0≤c) (rule : SingleRule)
-    (Q chi : ℝ) (old : Fin r → Fin (N+1)) (m : ℕ) : 0≤singleSigma c rule N Q old chi m :=
+    (Q chi : ℝ) (old : Fin r → Fin (N+1)) (m : ℕ) : 0 ≤ singleSigma c rule N Q old chi m :=
   p5z_markedProductWeight_nonneg _ _ (fun _ _ => mul_nonneg hc (singleEdgeScalar_nonneg rule)) m
 
 theorem pairSigma_nonneg {r N : ℕ} (c : ℝ) (hc : 0≤c) (bank : Fin 36) (piece : Fin 4)
