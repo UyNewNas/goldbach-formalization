@@ -1,0 +1,60 @@
+name: P5 h34 table order Lean verification
+on:
+  push:
+    paths:
+      - ".github/workflows/p5-h34-table-order-lean.yml"
+      - "verification/parts/p5/h430_kernel_modules.txt"
+      - "verification/parts/p5/Part5OriginalU34H430FullIntegralCertificateTest.lean"
+      - "ImbalancedChen/Part5OriginalU34H430*.lean"
+      - "ImbalancedChen/P5OriginalCoefficientArithmetic.lean"
+  pull_request:
+    paths:
+      - ".github/workflows/p5-h34-table-order-lean.yml"
+      - "verification/parts/p5/h430_kernel_modules.txt"
+      - "verification/parts/p5/Part5OriginalU34H430FullIntegralCertificateTest.lean"
+      - "ImbalancedChen/Part5OriginalU34H430*.lean"
+      - "ImbalancedChen/P5OriginalCoefficientArithmetic.lean"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: p5-h34-table-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+jobs:
+  lean-h34-table-order:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    env:
+      LEAN_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865
+        with:
+          auto-config: 'false'
+          build: 'false'
+          test: 'false'
+          lint: 'false'
+          use-mathlib-cache: 'true'
+          use-github-cache: 'true'
+      - name: Compile original H248 H430 modules sequentially
+        run: |
+          set -euo pipefail
+          while IFS= read -r module; do
+            case "$module" in ''|'#'*) continue;; esac
+            echo "Building $module"
+            lake build "$module"
+          done < verification/parts/p5/h430_kernel_modules.txt
+      - name: Check the full U3/U4 integral certificate interface
+        run: |
+          set -euo pipefail
+          lake env lean verification/parts/p5/Part5OriginalU34H430FullIntegralCertificateTest.lean
+      - name: Independently replay every targeted H430 proof object
+        run: |
+          set -euo pipefail
+          while IFS= read -r module; do
+            case "$module" in ''|'#'*) continue;; esac
+            echo "Kernel replay $module"
+            lake env leanchecker "$module"
+          done < verification/parts/p5/h430_kernel_modules.txt
