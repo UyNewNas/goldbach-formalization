@@ -35,3 +35,9 @@
 ## P1.5 实际有限回退银行与第五层策略接线
 
 复用原 P4A 有理网格、原 table2/table3、good2/good3 与原选中掩码，修复 source-only 证明的显式类型、闭盒坐标和转型问题。在独立备用 P3 编译目录验收实际有限银行和第五层构造；同一有限 base 上保留 old/finite 两个第五级别，有限级别恰是 oldFive 与实际有限读取值的最大值。严格增长必取得原有限表项，且全/选中前缀平方与统一正上端点余量 sigma=min(buffer,0.001) 成立；实际有限策略的批准包含在理想 common 策略中，旧有限批准包含在新有限批准中。定义实际附着 finiteRho/finiteModuli，不将其等同理想系数。两个模块 58 个公开声明通过普通编译、leanchecker、公理审计。备用上下文复用了同版 Mathlib/goldbach，重编 5 个完整必要供应者，并精确抽取 common 构造至 policy5 及上一轮通用 cap 恒等式，不宣称晚期/完整档案依赖或全新根构建已验收。原命名空间声明的所有权需要在根整合时拆分，避免重复定义。有限盒覆盖和理想→有限密度损失、真实后代选中补集及 PP 解析供应仍待证明。 [有限银行](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackBank.lean) · [实际有限策略](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackPolicy.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackPolicy/VALIDATION_RESULTS.json)
+
+## F019、F026–F027：同一有限回退网格与实际紧内区 cap 支付
+
+复用原 P4AFallbackCompactEndpointCover、P4AFallbackOriginalCompactTrims 和 P4AFallbackJointFiniteCover 的几何供应者，沿用原 bank，修复源级 Lean 编译错误。证明两个严格紧内区共同网格的真实 half-open owner 存在，实际读出的 cap 与理想 v 的误差在 3*step+1/(m+1) 内。复用 P4AActualOwnCubeCapPayment 的实际素数三元组 residual supplier，同一预 N 网格的两项绝对带权 cap defect 合计 < eta，特别 < 原 densityReserve/8。该结论仅覆盖紧内区 cap 舍入分量；具体原始 trim 的边界损失、完整 ideal→finite 系数/密度差分、实际 Full87、All22 和 F037 尚未闭合。两项新模块经普通编译、leanchecker、44 公开声明公理审计；上一轮 finite policy 在 P1 完整 overlay 下再次验收，22 声明通过，不再依赖备用环境截取版本。原 source-only 声明仍需在 canonical 整合中避免重复定义。本轮未新建 P3 分布理论，F043 继续由 B 唯一供应。
+
+[覆盖](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackCoverage.lean) · [支付](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackPayment.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackPayment/VALIDATION_RESULTS.json)
