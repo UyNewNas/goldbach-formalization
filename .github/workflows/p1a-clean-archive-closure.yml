@@ -66,7 +66,7 @@ jobs:
           set -euo pipefail
           lake exe cache get 2>&1 | tee "$RUNNER_TEMP/p1a-clean-archive-evidence/cache.log"
 
-      - name: Build full indexed archive, changed-parent bridge, and history block 022
+      - name: Build full indexed archive, changed-parent bridge, and history blocks 022-027
         timeout-minutes: 220
         run: |
           set -euo pipefail
@@ -74,6 +74,11 @@ jobs:
             ImbalancedChen.P1HistoricalFifthIndexBridge \
             ImbalancedChen.P1HistoricalFifthChangedParentDistributionDecomposition \
             ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock022 \
+            ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock023 \
+            ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock024 \
+            ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock025 \
+            ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock026 \
+            ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock027 \
             2>&1 | tee "$RUNNER_TEMP/p1a-clean-archive-evidence/build.log"
 
       - name: Replay key modules with bundled kernel checker
@@ -83,7 +88,12 @@ jobs:
           for module in \
             ImbalancedChen.P1HistoricalFifthIndexBridge \
             ImbalancedChen.P1HistoricalFifthChangedParentDistributionDecomposition \
-            ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock022; do
+            ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock022 \
+            ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock023 \
+            ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock024 \
+            ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock025 \
+            ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock026 \
+            ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock027; do
             lake env leanchecker "$module"
           done 2>&1 | tee "$RUNNER_TEMP/p1a-clean-archive-evidence/leanchecker.log"
 
@@ -95,17 +105,32 @@ jobs:
           import ImbalancedChen.P1HistoricalFifthIndexBridge
           import ImbalancedChen.P1HistoricalFifthChangedParentDistributionDecomposition
           import ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock022
+          import ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock023
+          import ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock024
+          import ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock025
+          import ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock026
+          import ImbalancedChen.P1HistoricalFifthHistoryAdmissionBlock027
           #check ImbalancedChen.P1HistoricalFifthIndexBridge.source_member_iff_index
           #check ImbalancedChen.P1HistoricalFifthChangedParentDistributionDecomposition.changedParent_distribution_decomposition
           #check ImbalancedChen.P1HistoricalFifthHistoryAdmission.block022_original_history_admission
+          #check ImbalancedChen.P1HistoricalFifthHistoryAdmission.block023_original_history_admission
+          #check ImbalancedChen.P1HistoricalFifthHistoryAdmission.block024_original_history_admission
+          #check ImbalancedChen.P1HistoricalFifthHistoryAdmission.block025_original_history_admission
+          #check ImbalancedChen.P1HistoricalFifthHistoryAdmission.block026_original_history_admission
+          #check ImbalancedChen.P1HistoricalFifthHistoryAdmission.block027_original_history_admission
           #print axioms ImbalancedChen.P1HistoricalFifthIndexBridge.source_member_iff_index
           #print axioms ImbalancedChen.P1HistoricalFifthChangedParentDistributionDecomposition.changedParent_distribution_decomposition
           #print axioms ImbalancedChen.P1HistoricalFifthHistoryAdmission.block022_original_history_admission
+          #print axioms ImbalancedChen.P1HistoricalFifthHistoryAdmission.block023_original_history_admission
+          #print axioms ImbalancedChen.P1HistoricalFifthHistoryAdmission.block024_original_history_admission
+          #print axioms ImbalancedChen.P1HistoricalFifthHistoryAdmission.block025_original_history_admission
+          #print axioms ImbalancedChen.P1HistoricalFifthHistoryAdmission.block026_original_history_admission
+          #print axioms ImbalancedChen.P1HistoricalFifthHistoryAdmission.block027_original_history_admission
           LEAN
           lake env lean P1ACleanArchiveAudit.lean 2>&1 | tee "$RUNNER_TEMP/p1a-clean-archive-evidence/axioms.log"
           if grep -nE '(^|[^[:alnum:]_])(sorry|admit|axiom|unsafe|native_decide)([^[:alnum:]_]|$)' \
-              ImbalancedChen/P1HistoricalFifthHistoryAdmissionBlock022.lean; then
-            echo 'forbidden declaration or proof escape found in block 022' >&2
+              ImbalancedChen/P1HistoricalFifthHistoryAdmissionBlock0{22..27}.lean; then
+            echo 'forbidden declaration or proof escape found in blocks 022-027' >&2
             exit 1
           fi
 
@@ -118,12 +143,12 @@ jobs:
           git rev-parse HEAD > "$evidence/commit.txt"
           sha256sum \
             lakefile.toml \
-            ImbalancedChen/Data/P1HistoricalFifthSavedDataBlock022.lean \
-            ImbalancedChen/P1HistoricalFifthHistoryAdmissionBlock022.lean \
+            ImbalancedChen/Data/P1HistoricalFifthSavedDataBlock0{22..27}.lean \
+            ImbalancedChen/P1HistoricalFifthHistoryAdmissionBlock0{22..27}.lean \
             > "$evidence/source-sha256.txt"
-          olean=.lake/build/lib/lean/ImbalancedChen/P1HistoricalFifthHistoryAdmissionBlock022.olean
-          if test -f "$olean"; then
-            sha256sum "$olean" > "$evidence/olean-sha256.txt"
+          oleans=(.lake/build/lib/lean/ImbalancedChen/P1HistoricalFifthHistoryAdmissionBlock0{22..27}.olean)
+          if test -f "${oleans[0]}"; then
+            sha256sum "${oleans[@]}" > "$evidence/olean-sha256.txt"
           fi
 
       - name: Retain clean archive verification evidence
