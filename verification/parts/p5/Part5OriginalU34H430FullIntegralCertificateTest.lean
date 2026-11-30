@@ -1,4 +1,4 @@
-import ImbalancedChen.Part5OriginalU34H430FullIntegralCertificate
+import ImbalancedChen.Part5OriginalU34H430TypedSourceBridge
 
 namespace ImbalancedChen.Part5UpperTables.OriginalU34
 
@@ -26,5 +26,23 @@ example :
       (∫ t in Ico a (1 / 3 : ℝ), U3H248Coefficient t) +
         (∫ t in Ico a (59 / 250 : ℝ), U4H248Coefficient t) :=
   U34H430_original_saved_cost
+
+example :
+    (4 : ℝ) *
+        (_root_.ImbalancedChen.P5OriginalCoefficientArithmetic.table248to312 +
+          _root_.ImbalancedChen.P5OriginalCoefficientArithmetic.table312to430) <
+      (∫ t in Ico a (1 / 3 : ℝ), U3H430TableGain t) +
+        (∫ t in Ico a (59 / 250 : ℝ), U4H430TableGain t) :=
+  U34H430_full_table_gain_gt_typed_original_saving
+
+example :
+    (∫ t in Ico a (1 / 3 : ℝ), U3H430Coefficient t) +
+        (∫ t in Ico a (59 / 250 : ℝ), U4H430Coefficient t) +
+        (4 : ℝ) *
+          (_root_.ImbalancedChen.P5OriginalCoefficientArithmetic.table248to312 +
+            _root_.ImbalancedChen.P5OriginalCoefficientArithmetic.table312to430) <
+      (∫ t in Ico a (1 / 3 : ℝ), U3H248Coefficient t) +
+        (∫ t in Ico a (59 / 250 : ℝ), U4H248Coefficient t) :=
+  U34H430_original_saved_cost_typed_tables
 
 end ImbalancedChen.Part5UpperTables.OriginalU34
