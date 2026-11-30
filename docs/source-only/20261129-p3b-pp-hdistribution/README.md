@@ -352,3 +352,34 @@ roughness and wall ceilings, instantiates the literal rank-two projection,
 and supplies the signed PP premise of the paid-wall terminal directly from
 the projected-order estimate. The actual modulus support, certified cap
 and P4A density are still hypotheses on that same attached policy.
+
+## 2026-11-30: the actual medium and no-medium occurrence banks
+
+`P3BActualSmoothBlockOrders` fixes both right-closed block banks from
+`N` before expanding the two original group products. The first-medium
+predicate acts on their concatenation and gives an exact signed partition
+with the same carrier, shift, moduli and coprime mean. The block-pair count
+is at most `(Nat.log2 (N - 1) + 2)^12`. A uniform
+`C * N / log(N)^17` block-pair bound therefore implies the projected
+`O(N/log(N)^5)` order bound.
+
+`P3BActualSmoothNoMediumGeometry` counts the long occurrences on the
+complete product. `P3BActualSmoothNoMediumReserves` obtains its finite
+scale inequalities uniformly on the live smooth chart, with the fixed
+roughness gap and exponent reserves. Each active no-medium pair has
+exactly one long occurrence in each group. The long roles are one or
+logarithm factors.
+
+`P3BActualHBSelectedOccurrence` isolates a fixed occurrence by its
+position in the original convolution and identifies the exact complementary
+divisor coefficient. `P3BActualMediumRoleProfile` supplies the actual
+role on its original half-open interval, including the real Möbius cutoff.
+It controls the normalized coefficient and the profile's total variation
+by one.
+
+The block-pair signed estimates still require the coupled smooth weight
+to be separated with its two group logarithms and its exact arithmetic
+kernel. In the medium branch the separated profiles must enter the
+physical spectral estimate. In the no-medium branch the two selected
+occurrences must enter the long-slot estimate with its short-coefficient
+and endpoint budgets.

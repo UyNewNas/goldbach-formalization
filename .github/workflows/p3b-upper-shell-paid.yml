@@ -211,3 +211,55 @@ jobs:
           PY
           lake env leanchecker ImbalancedChen.P3BActualSmoothProjectedOrderWords
           lake env leanchecker ImbalancedChen.P3BProjectedUpperTerminal
+      - name: Check fixed occurrence banks and medium and no-medium branches
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in \
+            P3BActualSmoothBlockOrders P3BActualSmoothNoMediumGeometry \
+            P3BActualSmoothNoMediumReserves P3BActualHBSelectedOccurrence \
+            P3BActualMediumRoleProfile; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualSmoothNoMediumReserves \
+            ImbalancedChen.P3BActualHBSelectedOccurrence ImbalancedChen.P3BActualMediumRoleProfile
+          audit=$(mktemp --suffix=.lean)
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualSmoothNoMediumReserves
+          import ImbalancedChen.P3BActualHBSelectedOccurrence
+          import ImbalancedChen.P3BActualMediumRoleProfile
+          #print axioms ImbalancedChen.P3BActualSmoothBlockOrders.projectedChartOrderMass_eq_sum_fixedBlocks
+          #print axioms ImbalancedChen.P3BActualSmoothBlockOrders.blockPairBank_card_le_log
+          #print axioms ImbalancedChen.P3BActualSmoothBlockOrders.projectedChartSignedError_eq_medium_add_noMedium
+          #print axioms ImbalancedChen.P3BActualSmoothBlockOrders.projectedChartSignedError_le_logFifth_of_blocks
+          #print axioms ImbalancedChen.P3BActualSmoothNoMediumGeometry.active_projected_noMedium_has_one_long_in_each_group
+          #print axioms ImbalancedChen.P3BActualSmoothNoMediumReserves.eventually_actual_smooth_chart_noMedium_reserves
+          #print axioms ImbalancedChen.P3BActualSmoothNoMediumReserves.eventually_active_noMedium_blockPair_has_two_long
+          #print axioms ImbalancedChen.P3BActualHBSelectedOccurrence.blockCoefficient_eq_occurrenceProduct
+          #print axioms ImbalancedChen.P3BActualHBSelectedOccurrence.blockCoefficient_eq_selectedOccurrence
+          #print axioms ImbalancedChen.P3BActualMediumRoleProfile.blockValue_eq_roleCarrier_mul_coefficient
+          #print axioms ImbalancedChen.P3BActualMediumRoleProfile.roleCoefficient_norm_le
+          #print axioms ImbalancedChen.P3BActualMediumRoleProfile.roleProfile_variation_le
+          LEAN
+          audit_log=$(mktemp)
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert len(expected) == 12
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
+          assert "sorryAx" not in report
+          PY
+          lake env leanchecker ImbalancedChen.P3BActualSmoothNoMediumReserves
+          lake env leanchecker ImbalancedChen.P3BActualHBSelectedOccurrence
+          lake env leanchecker ImbalancedChen.P3BActualMediumRoleProfile
