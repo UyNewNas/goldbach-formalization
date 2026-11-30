@@ -70,4 +70,27 @@ theorem prefixPoint_eq_point {g maximum n : ℕ} (hg : 0 < g) (hn : n ≤ maximu
     have hs := table_matches_prefix hg hn cert hzero hstep hi
     simp only [prefixPoint, point, if_neg hzeroQuery, not_lt.mpr hmax, if_false, numerator, hq, hs]
 
+/-- A table entry obeys the original recurrence using the very same
+completed table for all earlier reads. -/
+theorem table_eq_update {g maximum i : ℕ} (hg : 0 < g)
+    (hi : 0 < i) (hmax : i ≤ maximum * g) :
+    table g maximum i = update g i (table g maximum) := by
+  cases i with
+  | zero => omega
+  | succ k =>
+    change state g (maximum * g) (k+1) = _
+    rw [state_stable hmax, state_succ, if_pos rfl]
+    apply update_congr_before hg
+    intro j hj
+    exact (state_stable (by omega : j ≤ k)).trans
+      (state_stable (by omega : j ≤ maximum * g)).symm
+
+theorem table_eq_initial {g maximum i : ℕ} (hg : 0 < g)
+    (hmax : i ≤ maximum * g) (hi : i ≤ 2*g) :
+    table g maximum i = initial := by
+  by_cases hzero : i = 0
+  · subst i
+    exact state_stable (Nat.zero_le _)
+  · rw [table_eq_update hg (Nat.pos_of_ne_zero hzero) hmax, update, if_pos hi]
+
 end ImbalancedChen.P2HistoricSieveCertifiedPrefix
