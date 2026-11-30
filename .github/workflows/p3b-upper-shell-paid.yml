@@ -1233,3 +1233,49 @@ jobs:
           for name in P3BSubhalfHighGlobal P3BSubhalfExactCharacter P3BSubhalfPrimeIntervalBV; do
             lake env leanchecker "ImbalancedChen.$name"
           done
+      - name: Verify F042 actual sub-half signed payment and aligned remaining frontier
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BSubhalfLowBox P3BSubhalfLowGlobal P3BCausalTailSignedPayment P3BCausalRemainingFrontier; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+            lake build "ImbalancedChen.$name"
+          done
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BCausalRemainingFrontier
+          import ImbalancedChen.P3BCausalTailDensityReserve
+          #print axioms ImbalancedChen.P3BSubhalfLowBox.maskedInterval_norm_le
+          #print axioms ImbalancedChen.P3BSubhalfLowBox.actual_box_low_character_le
+          #print axioms ImbalancedChen.P3BSubhalfLowBox.low_char_card_le
+          #print axioms ImbalancedChen.P3BSubhalfLowGlobal.exists_lowMoment_le
+          #print axioms ImbalancedChen.P3BSubhalfLowGlobal.exists_actual_subhalf_PP
+          #print axioms ImbalancedChen.P3BCausalTailBV.physicalError_eq_paid_add_remaining
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_paid_signed_PP
+          #print axioms ImbalancedChen.P3BCausalTailBV.eventually_paid_error_le_normalization
+          #print axioms ImbalancedChen.P3BCausalTailBV.remaining_not_tail
+          #print axioms ImbalancedChen.P3BCausalTailBV.remaining_original_selection
+          #print axioms ImbalancedChen.P3BCausalTailBV.remaining_attached_full_squares
+          #print axioms ImbalancedChen.P3BCausalTailBV.remaining_compact_owner
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_corrected_rho_density_le_old_raw_reserve_dyadic
+          #print axioms ImbalancedChen.P3BCausalTailBV.dyadic_tail_alignment
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          expected = set(re.findall(r"^#print axioms (\S+)$", Path(sys.argv[1]).read_text(), re.M))
+          report = Path(sys.argv[2]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          assert len(expected) == 14
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'} for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BSubhalfLowBox P3BSubhalfLowGlobal P3BCausalTailSignedPayment P3BCausalRemainingFrontier P3BCausalTailDensityReserve; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
