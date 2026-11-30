@@ -401,8 +401,33 @@ theorem p5U7Arithmetic_weighted_prime_gate_eq_labelled (N : ℕ) (G : ℕ → Pr
         (if Nat.Prime (N - m) ∧ G m then (1 : ℝ) else 0) := by
     apply Finset.sum_congr rfl
     intro m hm
-    by_cases hg : Nat.Prime (N - m) ∧ G m <;> simp only [hg, if_true, if_false, mul_one, mul_zero]
-  rw [hgate, hF, p5U7Arithmetic_real_indicator_count, p5U7Arithmetic_real_indicator_count]
+    by_cases hg : Nat.Prime (N - m) ∧ G m
+    · simp only [if_pos hg, mul_one]
+    · simp only [if_neg hg, mul_zero]
+  rw [hgate, hF]
+  have hcount3 :
+      (∑ x ∈ p5U7ArithmeticThree N, if Nat.Prime (N - p5U7ThreeProduct x) ∧ G (p5U7ThreeProduct x) then (1 : ℝ) else 0) =
+        (((p5U7ArithmeticThree N).filter (fun x => Nat.Prime (N - p5U7ThreeProduct x) ∧ G (p5U7ThreeProduct x))).card : ℝ) := by
+    convert p5U7Arithmetic_real_indicator_count (p5U7ArithmeticThree N)
+      (fun x => Nat.Prime (N - p5U7ThreeProduct x) ∧ G (p5U7ThreeProduct x)) using 1
+    · apply Finset.sum_congr rfl
+      intro x hx
+      by_cases hp : Nat.Prime (N - p5U7ThreeProduct x) ∧ G (p5U7ThreeProduct x)
+      · simp only [if_pos hp]
+      · simp only [if_neg hp]
+    · exact congrArg (fun T : Finset _ => (T.card : ℝ)) (by ext x; simp only [Finset.mem_filter])
+  have hcount4 :
+      (∑ x ∈ p5U7ArithmeticFour N, if Nat.Prime (N - p5U7FourProduct x) ∧ G (p5U7FourProduct x) then (1 : ℝ) else 0) =
+        (((p5U7ArithmeticFour N).filter (fun x => Nat.Prime (N - p5U7FourProduct x) ∧ G (p5U7FourProduct x))).card : ℝ) := by
+    convert p5U7Arithmetic_real_indicator_count (p5U7ArithmeticFour N)
+      (fun x => Nat.Prime (N - p5U7FourProduct x) ∧ G (p5U7FourProduct x)) using 1
+    · apply Finset.sum_congr rfl
+      intro x hx
+      by_cases hp : Nat.Prime (N - p5U7FourProduct x) ∧ G (p5U7FourProduct x)
+      · simp only [if_pos hp]
+      · simp only [if_neg hp]
+    · exact congrArg (fun T : Finset _ => (T.card : ℝ)) (by ext x; simp only [Finset.mem_filter])
+  rw [hcount3, hcount4]
   rw [p5U7_originalPrimeTriples_eq_gated_arithmetic,
     p5U7_originalSemiprimeQuadruples_eq_gated_arithmetic]
   have hthree : ((p5U7ArithmeticThree N).filter

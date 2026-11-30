@@ -73,7 +73,7 @@ open Filter
 open P5U7OriginalPhysicalPP
 
 /-- Source-supplied original h7 slot. The original upper and lower Omega
-endpoint certificates remain independent inputs. Actual policy limits,
+endpoint certificates are supplied by the original slot. Actual policy limits,
 strict density gap, same-e licensing and physical PP also remain explicit;
 the former hmass input has been proved and substituted. -/
 theorem p5z_original_h7_of_actual_full_policy_source_supplied
@@ -82,8 +82,6 @@ theorem p5z_original_h7_of_actual_full_policy_source_supplied
     (hepsilonMax : 0 < epsilonMax) (hscopeNu : 0 ≤ scopeNu)
     (retainOdd : ℝ → ℕ → List ℕ → Bool) (cap : ℕ → ℕ)
     (integral : ℝ → ℝ) (Licensed : ℝ → ℕ → Prop)
-    (hUpper : p5z_originalU7LiteralJ ≤ p5z_originalU7UpperIntegralEndpoint)
-    (hLower : p5z_originalU7LowerIntegralEndpoint ≤ p5z_originalU7LiteralJ)
     (hcap : ∀ᶠ N : ℕ in atTop, Even N →
       (N : ℝ) ^ (nu * r) ≤ (cap N : ℝ))
     (hIntegral : ∀ e : ℝ, 0 < e → e < epsilonMax →
@@ -122,7 +120,7 @@ theorem p5z_original_h7_of_actual_full_policy_source_supplied
     simpa only [p5z_originalU7LiteralJ] using hN
   exact p5z_original_h7_of_actual_full_policy nu r epsilonMax rawBound scopeNu
     hnu hr hnur hepsilonMax hscopeNu retainOdd cap integral Licensed
-    hUpper hLower hmass hcap hIntegral hCertificate hgap hlicensed hscope hPP
+    hmass hcap hIntegral hCertificate hgap hlicensed hscope hPP
 
 end
 

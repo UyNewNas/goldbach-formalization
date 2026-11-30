@@ -2,6 +2,7 @@ import ImbalancedChen.P5zMixedMarkedPrimeFamilyActualBridge
 import ImbalancedChen.P5U7OriginalPhysicalPP
 import ImbalancedChen.P5U7OriginalOmegaIntegral
 import ImbalancedChen.P5OriginalFixedDensitySupplierAssembly
+import ImbalancedChen.P5OriginalU7IntegralCertificate
 
 /-! SOURCE ONLY / UNCOMPILED. Original U7 uses TWO physical ranks and ONE
 combined normal mass, at the SAME literal actual rho. No U7 mean is a
@@ -244,8 +245,6 @@ theorem p5z_original_h7_of_actual_full_policy
     (hepsilonMax : 0 < epsilonMax) (hscopeNu : 0 ≤ scopeNu)
     (retainOdd : ℝ → ℕ → List ℕ → Bool) (cap : ℕ → ℕ)
     (integral : ℝ → ℝ) (Licensed : ℝ → ℕ → Prop)
-    (hUpper : p5z_originalU7LiteralJ ≤ p5z_originalU7UpperIntegralEndpoint)
-    (hLower : p5z_originalU7LowerIntegralEndpoint ≤ p5z_originalU7LiteralJ)
     (hmass : ∀ eta : ℝ, 0 < eta → ∀ᶠ N : ℕ in atTop, Even N →
       ((p5U7ArithmeticThree N).card : ℝ) + ((p5U7ArithmeticFour N).card : ℝ) ≤
         (p5z_originalU7LiteralJ + eta) * ((N : ℝ) / Real.log (N : ℝ)))
@@ -295,20 +294,21 @@ theorem p5z_original_h7_of_actual_full_policy
     exact fun hEven _ => hdensity N hN hEven
   have hk : 0 ≤ fixedProductDensityCoefficient := by
     norm_num [fixedProductDensityCoefficient, currentK, allowedDensityDelta]
+  have hEndpoints := P5OriginalU7IntegralCertificate.original_integral_endpoints
   have hJ : 0 ≤ p5z_originalU7LiteralJ :=
     (show 0 ≤ p5z_originalU7LowerIntegralEndpoint by
-      norm_num [p5z_originalU7LowerIntegralEndpoint, lowerU7AtK0, K0]).trans hLower
+      norm_num [p5z_originalU7LowerIntegralEndpoint, lowerU7AtK0, K0]).trans hEndpoints.2
   have hraw := p5z_eventually_u7_le_kJ_of_fixed_actual_rho p5z_originalU7LiteralJ
     fixedProductDensityCoefficient nu r e scopeNu hJ hk hnu he he8 heR hnur hscopeNu
     (retainOdd e) cap (Licensed e) hmass (hlicensed e he he8 heMax heR) hcapFixed
     (hscope e he he8 heMax heR) hdensityFixed (hPP e he he8 heMax heR)
-  have hcoef := p5z_originalU7_envelope_of_integral_certificates hUpper hLower
+  have hcoef := p5z_originalU7_envelope_of_integral_certificates hEndpoints.1 hEndpoints.2
   intro delta hdelta
   filter_upwards [hraw delta hdelta] with N hN
   intro hEven
   have hH : 0 ≤ singularNormalization N :=
     div_nonneg (mul_nonneg (singularSeries_pos N).le (Nat.cast_nonneg N)) (sq_nonneg _)
-  exact (hN hEven).trans (mul_le_mul_of_nonneg_right (add_le_add_right hcoef delta) hH)
+  exact (hN hEven).trans (mul_le_mul_of_nonneg_right (add_le_add_left hcoef delta) hH)
 
 end
 end ImbalancedChen.P5OriginalCoefficientArithmetic

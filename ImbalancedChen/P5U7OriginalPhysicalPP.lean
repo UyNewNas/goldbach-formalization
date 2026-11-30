@@ -350,4 +350,6 @@ theorem abs_two_source_error_eq_combined_PP_norm (N : ℕ) (Q : Finset ℕ) (rho
         Part3.primeProductSignedError 4 N N Q rho (weight4 N))| := by
   rw [total_source_error_eq_PP3_add_PP4]
 
+end
+
 end ImbalancedChen.P5U7OriginalPhysicalPP
