@@ -317,25 +317,29 @@ def blockPairAbsoluteKernelMass (K N : ℕ) (j : Fin 2 → ℕ) (order : Fin 2 �
   ∑ q ∈ Q, ‖rho q‖ *
     ∑ m ∈ B, blockPairAbsoluteMass K N j order pair m * ‖finiteProductKernel q N m‖
 
+theorem norm_modeBlockMass_le_absoluteMass
+    (K N : ℕ) (j : Fin 2 → ℕ) (order : Fin 2 → Fin 3) (pair : List Block × List Block)
+    (xi : Plane) (m : ℕ) :
+    ‖modeBlockMass K N j order pair xi m‖ ≤ blockPairAbsoluteMass K N j order pair m := by
+  classical
+  unfold modeBlockMass finiteProductMass blockPairAbsoluteMass
+  refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun t _ => ?_)
+  by_cases ht : labelledProduct t = m <;>
+    simp only [ht, if_true, if_false, norm_mul, modePhase_norm, mul_one, norm_zero, le_rfl]
+
 theorem norm_modeBlockError_le_absoluteKernelMass
     (K N : ℕ) (j : Fin 2 → ℕ) (order : Fin 2 → Fin 3) (pair : List Block × List Block)
     (B Q : Finset ℕ) (rho : ℕ → ℂ) (xi : Plane) :
     ‖finiteProductSignedError B Q N rho (modeBlockMass K N j order pair xi)‖ ≤
       blockPairAbsoluteKernelMass K N j order pair B Q rho := by
   classical
-  have hMass (m : ℕ) : ‖modeBlockMass K N j order pair xi m‖ ≤
-      blockPairAbsoluteMass K N j order pair m := by
-    unfold modeBlockMass finiteProductMass blockPairAbsoluteMass
-    refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun t _ => ?_)
-    by_cases ht : labelledProduct t = m <;>
-      simp only [ht, if_true, if_false, norm_mul, modePhase_norm, mul_one, norm_zero, le_rfl]
   unfold finiteProductSignedError blockPairAbsoluteKernelMass
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun q _ => ?_)
   rw [norm_mul]
   apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun m _ => ?_)
   rw [norm_mul]
-  exact mul_le_mul_of_nonneg_right (hMass m) (norm_nonneg _)
+  exact mul_le_mul_of_nonneg_right (norm_modeBlockMass_le_absoluteMass K N j order pair xi m) (norm_nonneg _)
 
 end
 end ImbalancedChen.P3BActualSmoothFourierInsertion

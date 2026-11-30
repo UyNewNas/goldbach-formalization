@@ -416,10 +416,7 @@ order `r`. The constants precede the target, active original chart labels,
 and Fourier cutoff.
 
 The Fourier estimates apply to the geometric weight with both
-denominators. The arithmetic tail still needs the bound for the same
-finite signed congruence-minus-mean functional. Medium spectral and
-two-long signed estimates also still need their actual low-frequency
-instances.
+denominators.
 
 `P3BActualSmoothFourierInsertion` applies the exact Fourier integral
 to each signed block-pair discrepancy on the original finite carrier.
@@ -429,5 +426,33 @@ a unit phase. For a cutoff `H`, the theorem charges the low-frequency
 bound `L` and the all-frequency envelope `M` by
 `C1 * L + (C2 / H^r) * M`.
 The original absolute fibre mass against the original kernel supplies
-an explicit envelope for every frequency. Its required divisor-moment
-bound remains an arithmetic task.
+an explicit finite envelope for every frequency.
+
+## 2026-11-30: arithmetic tail and retained modes
+
+`P3BActualHBFactorTupleCard`, `P3BActualHBBlockNorm`, and
+`P3BActualBlockFibreDivisorMass` bound the actual ordered two-group
+coefficients by `9 * (1 + log N)^2 * d_k(m)` for `m > 0`, where `k ≤ 12`.
+`P3BActualModeMassNorm` transfers the bound to every Fourier mode and
+proves the zero fibre vanishes.
+
+`P3BShiftedAbsoluteMoment` pays the off-diagonal distances by applying
+the ordinary divisor moment on each side of `m = N`.
+`P3BSignedDivisorMomentBudget` and `P3BActualFourierArithmeticEnvelope`
+combine this with the reciprocal totient moment for the exact coprime
+mean and a separate `d_k(N)` diagonal. With a linear product cap and a
+sublinear modulus cap, `P3BActualFourierEnvelopeAsymptotic` gives a uniform
+all-frequency bound `O(N * (1 + log N)^145)` for the same signed sum.
+
+`P3BActualSmoothCarrierWidening` extends an occupied block pair to
+`[1, ceil(4096 * exp(width) * N)]`. The original weighted fibre vanishes
+outside its physical carrier. Within the same right-closed pair, any
+nonzero mode coefficient has its product in the enlarged interval.
+The roughness gap makes each original group cap `N` automatic eventually.
+
+`P3BActualFourierLowModeReduction` uses cutoff `H = 1 + log N` and Fourier
+tail order 162. On the enlarged carrier, a uniform `N / log^17 N` bound
+for all `‖xi‖ ≤ H` supplies the same bound on the original smooth block.
+The medium and two-long cases still require their signed low-mode
+estimates on the actual attached moduli. The P4A density and cap for the
+same policy are separate inputs to the terminal upper bound.

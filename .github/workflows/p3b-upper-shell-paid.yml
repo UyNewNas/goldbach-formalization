@@ -330,3 +330,61 @@ jobs:
           PY
           lake env leanchecker ImbalancedChen.P3BActualNoMediumSelectedSupport
           lake env leanchecker ImbalancedChen.P3BActualSmoothFourierInsertion
+      - name: Check the same-kernel arithmetic tail and retained-mode reduction
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in \
+            P3BShiftedAbsoluteMoment P3BActualHBFactorTupleCard P3BActualHBBlockNorm \
+            P3BActualBlockFibreDivisorMass P3BActualModeMassNorm P3BSignedDivisorMomentBudget \
+            P3BActualFourierArithmeticEnvelope P3BActualFourierEnvelopeAsymptotic \
+            P3BActualSmoothCarrierWidening P3BActualFourierLowModeReduction; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualFourierLowModeReduction
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualFourierLowModeReduction
+          #print axioms ImbalancedChen.P3BShiftedAbsoluteMoment.sum_dist_le_two_unshifted
+          #print axioms ImbalancedChen.P3BShiftedAbsoluteMoment.sum_dist_divisor_pow_le
+          #print axioms ImbalancedChen.P3BActualHBFactorTupleCard.card_factorTuples_eq_fouvryTau
+          #print axioms ImbalancedChen.P3BActualHBBlockNorm.norm_blockCoefficient_le_log_mul_card
+          #print axioms ImbalancedChen.P3BActualBlockFibreDivisorMass.blockPairAbsoluteMass_le_fouvryTau
+          #print axioms ImbalancedChen.P3BActualSmoothFourierInsertion.norm_modeBlockMass_le_absoluteMass
+          #print axioms ImbalancedChen.P3BActualModeMassNorm.modeBlockMass_zero
+          #print axioms ImbalancedChen.P3BActualModeMassNorm.norm_modeBlockMass_le_fouvryTau
+          #print axioms ImbalancedChen.P3BSignedDivisorMomentBudget.finiteProductSignedError_le_divisor_moments
+          #print axioms ImbalancedChen.P3BActualFourierArithmeticEnvelope.signedModeError_le_divisor_moments
+          #print axioms ImbalancedChen.P3BActualFourierEnvelopeAsymptotic.eventually_signedModeError_le_linear_log_power
+          #print axioms ImbalancedChen.P3BActualSmoothCarrierWidening.blockPairSignedError_eq_widened
+          #print axioms ImbalancedChen.P3BActualSmoothCarrierWidening.owned_complete_product_mem_widenedCarrier
+          #print axioms ImbalancedChen.P3BActualSmoothCarrierWidening.eventually_owned_group_products_le_target
+          #print axioms ImbalancedChen.P3BActualSmoothCarrierWidening.modeBlockMass_eq_zero_of_notMem_widenedCarrier
+          #print axioms ImbalancedChen.P3BActualSmoothCarrierWidening.blockPairAbsoluteMass_eq_zero_of_notMem_widenedCarrier
+          #print axioms ImbalancedChen.P3BActualFourierLowModeReduction.eventually_signedBlock_of_retained_modes
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert len(expected) == 17
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
+          assert "sorryAx" not in report
+          PY
+          for name in \
+            P3BSignedDivisorMomentBudget P3BActualFourierEnvelopeAsymptotic \
+            P3BActualSmoothCarrierWidening P3BActualFourierLowModeReduction; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
