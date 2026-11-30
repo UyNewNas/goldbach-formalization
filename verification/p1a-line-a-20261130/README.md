@@ -53,3 +53,9 @@
 复用 P4ACatalogFiveSmallThirdMass 和 P4AOriginalFiniteFallbackSmallThird 原有 source-only 供应者，修复 Lean 索引、类型、求和和依赖接线错误，保留原 target-deleted 素数三元组和真实 residual。实际二阶矩 O(h²)、移动微小及中间尾项均已验证；任意两个 >= floorLevel 的实际 cap 在整个小第三素数子集中带权绝对残余差 < D*h。证明实际 oldSeed 在 0<=e<=1/2048 的原参数范围满足 floorLevel，故 finite/ideal max caps 同样成立。原第二 guard 前两坐标 >3/16，第三 guard 全坐标 >=5/96；精确拆出第二 guard 的零端点尾项，其余由上一轮完整正截断定理支付。一个预 N 有限网格和阈值使完整零截断两项 guardedDefect (cap=N) 合计 < eta，特别 < densityReserve/8。此项替代前两轮同一误差分量，不重复支付。三个模块均通过普通编译、独立内核复核及公理审计，34 个公开声明通过。尚未绑定完整 signed before-third/fifth 树差分，尚未支付第五层后代完整密度误差或闭合 All22/F037；F043 仍由 B 供应。
 
 [零截断支付](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackUntruncatedPayment.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackUntruncatedPayment/VALIDATION_RESULTS.json)
+
+## F026–F027、F035：真实 common-third 有符号树与零截断密度支付
+
+在原 finiteBase 和 common3 上证明两策略通过 rank two 相同，rank three 使用第二级别测试，后续冻结第三级别；第三 guard 保留原 rank-three 准入，第二 guard 使用自身新旧门限，包含被旧策略拒绝但恢复的候选。真实 before-third frontier 差分、继承第一立方门限、实际 residual 字典及 target-deleted tuple 重索引全部通过。对实际 raw reciprocal-totient 密度差乘 log N / singularSeries N 的绝对值，以此前两个完整零截断 guardedDefect 支付，故同一预 N 网格使误差 < densityReserve/8（原参数 0<e<3/25600, chi<e/10，cap=N，z=N^(19/96)）。不重复计入预算。34 个公开声明通过普通编译、leanchecker 及标准公理审计。共享缓存曾缺 10 个依赖，已从原 selected-sources 重建并记录源码/对象哈希；未计为新数学成果。仍未证明完整 rank-five 后续增益及 All22/F037；F043 继续由 B 供应。
+
+[源码](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackSignedTree.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackSignedTree/VALIDATION_RESULTS.json)
