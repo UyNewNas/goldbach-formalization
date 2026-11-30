@@ -183,4 +183,6 @@ theorem same_rho_physical_sum_eq_main_errors (N : ℕ) (Q : Finset ℕ) (rho : �
   p5z_labelled_physical_sum_eq_main_add_errors (Finset.range N) id (productWeight N)
     N Q rho (fun m hm => (Finset.mem_range.mp hm).le)
 
+end
+
 end ImbalancedChen.P5U8SharpKSource
