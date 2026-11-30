@@ -86,3 +86,42 @@ jobs:
           assert "sorryAx" not in text
           PY
           lake env leanchecker ImbalancedChen.P3BUpperShellPaid
+      - name: Check the actual smooth PP chart identity and P4B terminal
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in \
+            P3BActualOuterIntegerShift P3BSmoothOuterCoprime P3BSmoothOuterUpper \
+            P3BSmoothOuterMass P3BSmoothOuterBudget P3BLowerProductStrip \
+            P3BLowerStripAsymptotic P3BThreeStripReduction P3BUpperWallTerminal \
+            P3BActualSmoothChartPartition P3BWallPaidTerminal; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualSmoothChartPartition ImbalancedChen.P3BWallPaidTerminal
+          audit=$(mktemp --suffix=.lean)
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualSmoothChartPartition
+          import ImbalancedChen.P3BWallPaidTerminal
+          #print axioms ImbalancedChen.P3BActualSmoothChartPartition.chartWeight_coordinate_lt_twice_scale
+          #print axioms ImbalancedChen.P3BActualSmoothChartPartition.primeProductSignedError_eq_actual_smooth_heathBrown_charts
+          #print axioms ImbalancedChen.P3BWallPaidTerminal.eventually_le_singularNormalization_of_logCube
+          #print axioms ImbalancedChen.P3BWallPaidTerminal.eventually_RealB_le_currentK_log_of_actual_smooth_logCube
+          LEAN
+          audit_log=$(mktemp)
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          report = Path(sys.argv[1]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          assert len(rows) == 4 and len({name for name, _ in rows}) == 4
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
+          assert "sorryAx" not in report
+          PY
+          lake env leanchecker ImbalancedChen.P3BActualSmoothChartPartition
+          lake env leanchecker ImbalancedChen.P3BWallPaidTerminal
