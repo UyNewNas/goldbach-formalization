@@ -51,12 +51,13 @@ theorem p5U7_pair_weight_correction_bound {D a b : ℝ}
     nlinarith
   have hinva : 1 / a ≤ 1 / D := one_div_le_one_div_of_le hD hDa
   have hinvb : 1 / b ≤ 1 / D := one_div_le_one_div_of_le hD hDb
-  have hlow : 0 ≤ 1 / a + 1 / b - 1 / (a * b) := by linarith
+  have hlow : 0 ≤ 1 / a + 1 / b - 1 / (a * b) := by
+    linarith only [hraw_a, one_div_nonneg.mpr hb0.le]
   have hupp : 1 / a + 1 / b - 1 / (a * b) ≤ 2 / D := by
     have htwo : 1 / D + 1 / D = 2 / D := by ring
     linarith
   rw [p5U7_pair_weight_identity ha hb]
-  exact ⟨mul_nonneg hs hlow, mul_le_mul_of_nonneg_left hupp hs⟩
+  exact ⟨mul_nonneg hs hlow, by simpa only [mul_comm (2 / D)] using mul_le_mul_of_nonneg_left hupp hs⟩
 
 /-- A bound directly in terms of the original unshifted source weight. -/
 theorem p5U7_pair_weight_correction_le_raw {D a b : ℝ}

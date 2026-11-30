@@ -79,10 +79,11 @@ theorem p5U7Interior_power_wall {N : ℕ} {eta : ℝ} {t : ℕ × ℕ}
       (t.1 : ℝ)*(t.2 : ℝ)^(2+eta) := by
     rw [Nat.cast_mul]
     calc
-      _ = (t.1 : ℝ)*((t.2 : ℝ)^(1+eta)*(t.2 : ℝ)^1) := by rw [Real.rpow_one]; ring
+      _ = (t.1 : ℝ)*((t.2 : ℝ)^(1+eta)*(t.2 : ℝ)^(1 : ℝ)) := by rw [Real.rpow_one]; ring
       _ = _ := by
         rw [← Real.rpow_add hqR]
-        congr 1 <;> ring
+        congr 1
+        ring
   simpa only [hidentity] using hmul
 
 /-- The troublesome native z/log z term is smaller than the usual row
@@ -247,8 +248,12 @@ theorem p5U7Interior_error_coefficient_tendsto_zero (eta : ℝ) (heta : 0<eta) :
   have hp : Tendsto (fun N : ℕ => (N : ℝ)^(-(59/250 : ℝ)*eta)) atTop (𝓝 0) := by
     have h := (tendsto_rpow_neg_atTop (show 0 < (59/250 : ℝ)*eta by positivity)).comp
       tendsto_natCast_atTop_atTop
-    simpa only [neg_mul] using h
-  simpa only [p5U7InteriorErrorCoefficient,zero_add,mul_zero,zero_mul] using
+    convert h using 1
+    funext N
+    simp only [Function.comp_apply]
+    congr 1
+    ring
+  simpa only [p5U7InteriorErrorCoefficient,Function.comp_apply,zero_add,mul_zero,zero_mul] using
     ((hR.add hp).const_mul (buchstabBandConstant 3)).mul_const (6250/59 : ℝ)
 
 /-- Fixed eta is chosen first. The complete actual interior band error is
@@ -284,7 +289,7 @@ theorem p5U7Interior_band_error_normalized_tendsto_zero (eta : ℝ) (heta : 0<et
       hgrowth.eventually (eventually_ge_atTop primeErrorStart),eventually_ge_atTop (2 : ℕ)]
       with N houter hstart hN
     have hNr : (1 : ℝ)<N := by exact_mod_cast (by omega : 1<N)
-    have hscale : 0 < (N : ℝ)/Real.log (N : ℝ) := by positivity
+    have hscale : 0 < (N : ℝ)/Real.log (N : ℝ) := div_pos (zero_lt_one.trans hNr) (Real.log_pos hNr)
     exact (div_le_iff₀ hscale).mpr (p5U7Interior_band_error_le_coefficient hN heta.le hstart houter)
 
 /-- This is the original native finite-band estimate summed on precisely
@@ -314,16 +319,17 @@ theorem p5U7Interior_eventually_arithmetic_rows_le_main (eta : ℝ) (heta : 0<et
     (epsilon : ℝ) (hepsilon : 0<epsilon) :
     ∀ᶠ N : ℕ in atTop,
       (∑ t ∈ p5U7InteriorPairs N eta,
-        ((p5U7MassPrimeFibre N (t.1*t.2) t.2).card : ℝ) +
-          ((p5U7MassSemiprimePairs N t).card : ℝ)) ≤
+        (((p5U7MassPrimeFibre N (t.1*t.2) t.2).card : ℝ) +
+          ((p5U7MassSemiprimePairs N t).card : ℝ))) ≤
         p5U7InteriorBandMain N eta + epsilon*((N : ℝ)/Real.log (N : ℝ)) := by
   have hgrowth : Tendsto (fun N : ℕ => (N : ℝ)^(59/250 : ℝ)) atTop atTop :=
     (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
   filter_upwards [p5U7Interior_eventually_band_error_le eta heta epsilon hepsilon,
     hgrowth.eventually (eventually_ge_atTop primeErrorStart)] with N hsmall hstart
   have hsource : (∑ t ∈ p5U7InteriorPairs N eta,
-      ((p5U7MassPrimeFibre N (t.1*t.2) t.2).card : ℝ) +
-        ((p5U7MassSemiprimePairs N t).card : ℝ)) ≤ p5U7InteriorRoughMass N eta := by
+      (((p5U7MassPrimeFibre N (t.1*t.2) t.2).card : ℝ) +
+        ((p5U7MassSemiprimePairs N t).card : ℝ))) ≤ p5U7InteriorRoughMass N eta := by
+    unfold p5U7InteriorRoughMass
     apply Finset.sum_le_sum
     intro t ht
     exact p5U7Mass_row_le_roughCount (Finset.mem_filter.mp ht).1

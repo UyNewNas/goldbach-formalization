@@ -29,7 +29,7 @@ private theorem p5U7Original_walls_ae :
       (isClosed_eq continuous_snd
         ((continuous_const.sub continuous_fst).div_const 2)).measurableSet.compl
   rw [Measure.volume_eq_prod]
-  apply (ae_prod_iff_ae_ae hm).mpr
+  apply (Measure.ae_prod_iff_ae_ae hm).mpr
   filter_upwards [] with t
   filter_upwards [volume.ae_ne t, volume.ae_ne ((1 - t) / 2)] with u htu hcap
   exact ⟨htu, hcap⟩

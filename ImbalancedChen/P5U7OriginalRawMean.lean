@@ -36,7 +36,7 @@ theorem tendsto_p5U7Interior_denominator_difference {eta : ℝ}
       2 / (N : ℝ) ^ (59 / 250 : ℝ)) atTop (𝓝 0) := by
     have h := (tendsto_nat_log_pow_div_rpow 0
       (by norm_num : (0 : ℝ) < 59 / 250)).const_mul (2 : ℝ)
-    simpa only [pow_zero, mul_div_assoc, mul_one, mul_zero] using h
+    simpa only [pow_zero, div_eq_mul_inv, one_mul, mul_zero] using h
   have hmajor := hpower.mul (tendsto_p5U7InteriorLabelledTestSum_nonneg heta)
   apply squeeze_zero' ?_ ?_ (by simpa only [zero_mul] using hmajor)
   · filter_upwards [eventually_ge_atTop 2] with N hN
@@ -72,7 +72,9 @@ theorem p5U7InteriorSelector_zero {N : ℕ} (hN : 2 ≤ N) :
       Real.log (t.2 : ℝ) / Real.log (N : ℝ)
     apply (div_lt_div_iff_of_pos_right hNlog).mpr
     exact Real.log_lt_log hpR (by exact_mod_cast horder)
-  · have h := (currentChenUpsilon9_sqrt_log_iff hN hp.pos hq.pos).mp hcap
+  · change Real.log (t.1 : ℝ) / Real.log (N : ℝ) +
+        (2 + 0) * (Real.log (t.2 : ℝ) / Real.log (N : ℝ)) < 1
+    have h := (currentChenUpsilon9_sqrt_log_iff hN hp.pos hq.pos).mp hcap
     simpa only [add_zero] using h
 
 theorem p5U7MassRawFullTestSum_eq_zero_interior {N : ℕ} (hN : 2 ≤ N) :

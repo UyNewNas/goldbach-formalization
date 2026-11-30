@@ -20,8 +20,8 @@ open scoped BigOperators
 open Classical
 
 def p5U7InteriorForms (eta : ℝ) : Fin 2 → (Fin 2 → ℝ) →L[ℝ] ℝ :=
-  ![ContinuousLinearMap.proj 0 - ContinuousLinearMap.proj 1,
-    ContinuousLinearMap.proj 0 + (2 + eta) • ContinuousLinearMap.proj 1]
+  ![(ContinuousLinearMap.proj (0 : Fin 2) : (Fin 2 → ℝ) →L[ℝ] ℝ) - ContinuousLinearMap.proj 1,
+    (ContinuousLinearMap.proj (0 : Fin 2) : (Fin 2 → ℝ) →L[ℝ] ℝ) + (2 + eta) • ContinuousLinearMap.proj 1]
 
 def p5U7InteriorBounds : Fin 2 → ℝ := ![0, 1]
 
@@ -203,7 +203,6 @@ theorem p5U7InteriorLabelledTestSum_eq_box {N : ℕ} (hN : 2 ≤ N)
       fin_cases i <;> rfl
     · intro t _
       simp only [Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
-      ring
   rw [heq]
   unfold p5U7InteriorDoubleTestSum actualPrimeBoxTestSum T
   rw [Finset.sum_filter]
@@ -236,9 +235,8 @@ theorem p5U7Interior_test_density_eq_omega (eta : ℝ) :
     have h := (mem_logPrimeBox.mp hx.1) 1
     linarith [h.1]
   simp only [p5U7InteriorTest, p5U7OmegaKernel, p5U7OmegaArgument,
-    Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, one_mul]
+    Fin.prod_univ_two, one_mul]
   field_simp [h0.ne', h1.ne']
-  <;> ring
 
 /-- The fixed-eta interior double test has a genuine original Omega
 integral limit. The arithmetic object is an actual two-prime sum, not a

@@ -32,10 +32,15 @@ def p5U7OmegaPositiveExtension (K t u : ℝ) : ℝ :=
 
 theorem p5U7Omega_extension_continuous (K : ℝ) :
     Continuous (fun x : ℝ × ℝ => p5U7OmegaPositiveExtension K x.1 x.2) := by
-  exact (p5U7Omega_kernel_continuousOn_positive K).comp_continuous
+  let F : ℝ × ℝ → ℝ × ℝ := fun x => (max (59/250) x.1, max (59/250) x.2)
+  have hF : Continuous F :=
     ((continuous_const.max continuous_fst).prodMk (continuous_const.max continuous_snd))
-    (fun x => ⟨lt_of_lt_of_le (by norm_num : (0 : ℝ) < 59 / 250) (le_max_left _ _),
-      lt_of_lt_of_le (by norm_num : (0 : ℝ) < 59 / 250) (le_max_left _ _)⟩)
+  have hm : ∀ x : ℝ × ℝ, F x ∈ {y : ℝ × ℝ | 0 < y.1 ∧ 0 < y.2} := by
+    intro x
+    exact ⟨lt_of_lt_of_le (by norm_num : (0 : ℝ) < 59/250) (le_max_left _ _),
+      lt_of_lt_of_le (by norm_num : (0 : ℝ) < 59/250) (le_max_left _ _)⟩
+  change Continuous ((fun y : ℝ × ℝ => p5U7OmegaKernel K y.1 y.2) ∘ F)
+  exact (p5U7Omega_kernel_continuousOn_positive K).comp_continuous hF hm
 
 theorem p5U7Omega_extension_eq {K t u : ℝ} (ht : (59 / 250 : ℝ) ≤ t)
     (hu : (59 / 250 : ℝ) ≤ u) :
