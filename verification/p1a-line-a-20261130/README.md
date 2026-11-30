@@ -47,3 +47,9 @@
 对原始 rank-two 与 rank-three 回退的实际 target-deleted prime triples，使用原 5/11 个角点 slack 的仿射壁面；弱比例等号也计入壁面。证明固定 a>0 后存在同一有限网格，在原始完整正截断 guard 内遗漏表项的倒数素数质量小于任意 eta，同时满足指定的 cap 舍入精度。复用实际 residual 的 uniform-level 估计和原始 seed 字母表：命中时级别为 max(oldSeed,c)，未命中保留 oldSeed；理想比较级别为 max(oldSeed,v)。对完整 guard 的两项实际带权归一化 own-cube residual cap defect（含全部未命中项）合计 < eta，特别 < densityReserve/8。此项取代上一轮仅紧内区的同一个 u/8 分量，不重复支出。普通编译、内核复核和公理审计通过。注意：固定正截断的小末素数尾、before-third 真正有符号树与该残余表达的绑定、后续第五层改变的完整密度差分、F037 仍待证明；不将此 cap 比较冒充 full87 或 hdensity。F043 继续由 B 唯一供应。
 
 [边界](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackBoundaryPayment.lean) · [完整正截断支付](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackGuardPayment.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackGuardPayment/VALIDATION_RESULTS.json)
+
+## F026–F027、F035：完整零截断 guard 残余 cap 支付
+
+复用 P4ACatalogFiveSmallThirdMass 和 P4AOriginalFiniteFallbackSmallThird 原有 source-only 供应者，修复 Lean 索引、类型、求和和依赖接线错误，保留原 target-deleted 素数三元组和真实 residual。实际二阶矩 O(h²)、移动微小及中间尾项均已验证；任意两个 >= floorLevel 的实际 cap 在整个小第三素数子集中带权绝对残余差 < D*h。证明实际 oldSeed 在 0<=e<=1/2048 的原参数范围满足 floorLevel，故 finite/ideal max caps 同样成立。原第二 guard 前两坐标 >3/16，第三 guard 全坐标 >=5/96；精确拆出第二 guard 的零端点尾项，其余由上一轮完整正截断定理支付。一个预 N 有限网格和阈值使完整零截断两项 guardedDefect (cap=N) 合计 < eta，特别 < densityReserve/8。此项替代前两轮同一误差分量，不重复支付。三个模块均通过普通编译、独立内核复核及公理审计，34 个公开声明通过。尚未绑定完整 signed before-third/fifth 树差分，尚未支付第五层后代完整密度误差或闭合 All22/F037；F043 仍由 B 供应。
+
+[零截断支付](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackUntruncatedPayment.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackUntruncatedPayment/VALIDATION_RESULTS.json)
