@@ -8,7 +8,7 @@ all earlier decisions. Reuse the old frontier and full-square proof
 instead of building new coefficient factorization machinery. -/
 namespace ImbalancedChen.P3BCausalTailBV
 noncomputable section
-open Classical Finset
+open Classical Finset Set
 open scoped BigOperators List
 open Part3 Part3.ActualAttachedRoughFrontier Part3.ActualCompactAllRankSupport
 
@@ -192,6 +192,144 @@ theorem remaining_attached_full_squares
   exact ⟨s,chosen,hs,hsL,hprod,hsub,hlen,hnt,
     Part3.ActualSmallAttachmentSupport.dwell_prepend_small_power hn s chosen hsL.le
       (heps.trans hlam) hfull,hsame⟩
+
+/-- An actual admitted first stop, not a hypothetical wall clearance,
+forces the owner of the third prefix to be retained. Alignment of the
+tail threshold with the same mesh makes every non-tail owner compact. -/
+private theorem compact_owner_of_selection
+    (e h : ℝ) (mesh N cap : ℕ) (w : ℝ)
+    (hN : 1 < N) (k : ℕ) (halign : h=(k:ℝ)*actualExtendedThirdDyadicStep mesh)
+    (chosen : List ℕ)
+    (hsub : chosen <+ roughPrimeUniverse N cap w ((N:ℝ)^thirdPrefixRho))
+    (hlen : 3 ≤ chosen.length)
+    (hnt : ¬isTail h N chosen.reverse)
+    (hvalid : FirstExitValidSelection (actualExtendedThirdCompactUpperPolicy e h mesh N) [] true chosen) :
+    actualExtendedThirdCompactActive e h mesh N (rosserAncestor 3 chosen.reverse) := by
+  cases chosen with
+  | nil => simp at hlen
+  | cons p0 rest =>
+    cases rest with
+    | nil => simp at hlen
+    | cons p1 rest =>
+      cases rest with
+      | nil => simp at hlen
+      | cons p2 tail =>
+        let H := [p2,p1,p0]
+        have hanc : rosserAncestor 3 (p0::p1::p2::tail).reverse=H := by
+          simp only [List.reverse_cons,List.append_assoc,List.singleton_append]
+          change rosserAncestor 3 (tail.reverse++H)=H
+          rw [rosserAncestor_append 3 tail.reverse H (by simp [H]),
+            rosserAncestor_self_of_length 3 H (by rfl)]
+        have hfirst := hvalid.1
+        simp only [Bool.not_true] at hfirst
+        rw [actualExtendedThirdCompactUpperPolicy_through_two e h mesh N false [p0] (by simp)] at hfirst
+        have hp0 : p0.Prime := mem_roughPrimeUniverse_prime (hsub.subset (by simp))
+        have hp1 : p1.Prime := mem_roughPrimeUniverse_prime (hsub.subset (by simp))
+        have hp2 : p2.Prime := mem_roughPrimeUniverse_prime (hsub.subset (by simp))
+        have hstop := ((actualExtendedThirdCompactInitialPolicy_first_iff e mesh N p0 hp0.pos).mp hfirst).2
+        obtain ⟨i,hiLo,hiHi,hiStop⟩ := hstop
+        let t := primeHistoryLogCoordinates (N:ℝ) 3 H
+        have hlog0 : t 0=primeHistoryLogCoordinates (N:ℝ) 1 [p0] 0 := rfl
+        have hn : (1:ℝ)<N := by exact_mod_cast hN
+        have hprime : ∀ p∈H,p.Prime := by
+          intro p hp
+          simp only [H,List.mem_cons,List.not_mem_nil,or_false] at hp
+          rcases hp with rfl|rfl|rfl
+          · exact hp2
+          · exact hp1
+          · exact hp0
+        have hsort : H.Pairwise (· < ·) := by
+          have hs := (roughPrimeUniverse_pairwise_gt N cap w ((N:ℝ)^thirdPrefixRho)).sublist hsub
+          have h01 : p1<p0 := (List.pairwise_cons.mp hs).1 p1 (by simp)
+          have h02 : p2<p0 := (List.pairwise_cons.mp hs).1 p2 (by simp)
+          have h12 : p2<p1 := (List.pairwise_cons.mp (List.pairwise_cons.mp hs).2).1 p2 (by simp)
+          simp [H,h01,h02,h12]
+        have htpos := primeHistoryLogCoordinates_pos (N:ℝ) hn (show H.length=3 by rfl) hprime
+        have horder := primeHistoryLogCoordinates_strictAnti (N:ℝ) hn (show H.length=3 by rfl)
+          (fun p hp=>(hprime p hp).pos) hsort
+        have ht : t∈actualExtendedThirdClosedOrder :=
+          ⟨(htpos 2).le,(horder (show (1:Fin 3)<2 by decide)).le,
+            (horder (show (0:Fin 3)<1 by decide)).le⟩
+        have hx : t 0 < thirdPrefixRho := by
+          rw [hlog0]
+          exact hiHi.trans_le (actualExtendedThirdDyadic_bounds mesh (fun _=>i) 0).2.2
+        obtain ⟨j,hj⟩ := exists_actualExtendedThirdOwnedCell (m:=mesh) ht hx
+        have hj0 := hj.1 0 (mem_univ _)
+        have hji : j 0=i := by
+          have hp : 0 ≤ (2:ℝ)^mesh := by positivity
+          have hr : 0 ≤ thirdPrefixRho := by norm_num [thirdPrefixRho]
+          have hti : actualExtendedThirdDyadicLo mesh (fun _=>i) 0 ≤ t 0 ∧
+              t 0 < actualExtendedThirdDyadicHi mesh (fun _=>i) 0 := by
+            rw [hlog0]; exact ⟨hiLo,hiHi⟩
+          apply Fin.ext
+          by_contra heq
+          rcases lt_or_gt_of_ne heq with hlt|hlt
+          · have hs : actualExtendedThirdDyadicHi mesh j 0 ≤
+                actualExtendedThirdDyadicLo mesh (fun _=>i) 0 := by
+              apply div_le_div_of_nonneg_right _ hp
+              apply mul_le_mul_of_nonneg_left _ hr
+              exact_mod_cast Nat.succ_le_of_lt hlt
+            exact (not_lt_of_ge hs) (hti.1.trans_lt hj0.2)
+          · have hs : actualExtendedThirdDyadicHi mesh (fun _=>i) 0 ≤
+                actualExtendedThirdDyadicLo mesh j 0 := by
+              apply div_le_div_of_nonneg_right _ hp
+              apply mul_le_mul_of_nonneg_left _ hr
+              exact_mod_cast Nat.succ_le_of_lt hlt
+            exact (not_lt_of_ge hs) (hj0.1.trans_lt hti.2)
+        have hret : j∈actualExtendedThirdRetainedCells e mesh := by
+          refine mem_actualExtendedThirdRetainedCells.mpr ⟨⟨t,actualExtendedThirdOwnedCell_subset_physicalCell _ _ hj⟩,?_⟩
+          simpa only [actualExtendedThirdDyadicHi,hji] using hiStop
+        have hthird : h ≤ t 2 := by
+          by_contra hbad
+          apply hnt
+          refine ⟨by simpa only [List.length_reverse] using hlen,?_⟩
+          rw [hanc]
+          exact lt_of_not_ge hbad
+        have hlo : h ≤ actualExtendedThirdDyadicLo mesh j 2 := by
+          have hd : 0 < actualExtendedThirdDyadicStep mesh := actualExtendedThirdDyadicStep_pos mesh
+          have hLo : actualExtendedThirdDyadicLo mesh j 2 =
+              ((j 2).val:ℝ)*actualExtendedThirdDyadicStep mesh := by
+            unfold actualExtendedThirdDyadicLo actualExtendedThirdDyadicStep
+            ring
+          by_contra hbad
+          have hlt : ((j 2).val:ℝ) < k := by
+            rw [hLo,halign,not_le] at hbad
+            exact lt_of_not_ge (fun hn => (not_lt_of_ge (mul_le_mul_of_nonneg_right hn hd.le)) hbad)
+          have hjk : (j 2).val+1 ≤ k := by
+            have hh : (j 2).val < k := by exact_mod_cast hlt
+            omega
+          have hhi : actualExtendedThirdDyadicHi mesh j 2 ≤ h := by
+            rw [actualExtendedThirdDyadicHi_eq_lo_add_step,hLo,halign]
+            calc
+              _ = (((j 2).val:ℝ)+1)*actualExtendedThirdDyadicStep mesh := by ring
+              _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hjk) hd.le
+          exact (not_lt_of_ge (hhi.trans hthird)) (hj.1 2 (mem_univ _)).2
+        rw [hanc]
+        exact ⟨j,mem_filter.mpr ⟨hret,hlo⟩,hj⟩
+
+/-- Every unpaid modulus has a retained physical compact owner once the
+tail threshold is aligned. Thus the inactive global fallback is absent
+from the actual high-modulus support, not merely negligible on average. -/
+theorem remaining_compact_owner
+    (e h epsilon : ℝ) (mesh N : ℕ) (cap : ℕ→ℕ)
+    (hN : 1 < N) (heps : epsilon ≤ 1/384) (k : ℕ)
+    (halign : h=(k:ℝ)*actualExtendedThirdDyadicStep mesh)
+    {q : ℕ} (hq : q ∈ remainingModuli e h epsilon mesh N cap) :
+    ∃ (s : ℕ) (chosen : List ℕ) (j : ActualExtendedThirdDyadicLabel mesh),
+      s ∈ actualSmallRosserSupport N (cap N) ((N:ℝ)^(epsilon^2)) ∧
+      (s:ℝ)<(N:ℝ)^epsilon ∧ q=s*chosen.prod ∧
+      chosen <+ roughPrimeUniverse N (cap N) ((N:ℝ)^(epsilon^2)) ((N:ℝ)^thirdPrefixRho) ∧
+      3 ≤ chosen.length ∧ j∈actualExtendedThirdCompactCells e h mesh ∧
+      primeHistoryLogCoordinates (N:ℝ) 3 (rosserAncestor 3 chosen.reverse) ∈
+        actualExtendedThirdOwnedCell mesh j ∧
+      rho e h epsilon mesh N cap q =
+        actualExtendedThirdCompactRho e h mesh N (cap N)
+          ((N:ℝ)^(epsilon^2)) ((N:ℝ)^thirdPrefixRho) ((N:ℝ)^epsilon) q := by
+  obtain ⟨s,chosen,hs,hsL,hprod,hsub,hlen,hnt,hvalid,hsame⟩ :=
+    remaining_original_selection e h epsilon mesh N cap hN heps hq
+  obtain ⟨j,hj,ht⟩ := compact_owner_of_selection e h mesh N (cap N) _ hN k halign
+    chosen hsub hlen hnt hvalid
+  exact ⟨s,chosen,j,hs,hsL,hprod,hsub,hlen,hj,ht,hsame⟩
 
 end
 end ImbalancedChen.P3BCausalTailBV
