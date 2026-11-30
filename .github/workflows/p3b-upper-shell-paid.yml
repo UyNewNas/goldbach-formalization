@@ -1052,3 +1052,40 @@ jobs:
           for name in P3BCausalTailFiniteDefect P3BCausalTailNormalizedDefect; do
             lake env leanchecker "ImbalancedChen.$name"
           done
+      - name: Verify F042 causal tail summation and reserve
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BCausalTailPrimeMoment P3BCausalTailSummation P3BCausalTailDensityReserve; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BCausalTailDensityReserve
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BCausalTailDensityReserve
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_log_shell_mass_bound
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_prime_quarter_moment
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_root_raw_density_tail_bound
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_corrected_rho_density_le_old_raw_reserve
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 4
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BCausalTailPrimeMoment P3BCausalTailSummation P3BCausalTailDensityReserve; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
