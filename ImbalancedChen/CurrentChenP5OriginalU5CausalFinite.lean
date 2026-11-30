@@ -14,8 +14,6 @@ threshold before all original pair labels and retention policies.
 The signed primitive discrepancies and literal prime/centre costs remain
 finite actual sums. No ordinary BV, enhanced total-support license, h248
 count semantics or integral coefficient is supplied or assumed.
-
-SOURCE ONLY: uncompiled; companion draft imports remain source-only.
 -/
 
 namespace ImbalancedChen.P5OriginalU5CausalFinite
@@ -110,6 +108,7 @@ theorem attachment_gates {N : ℕ} (hN : 2 ≤ N) {epsilon : ℝ}
   have hsq64 : epsilon ^ 2 ≤ 1 / 64 := by nlinarith
   have hcut : attachmentNu * epsilon ^ 2 ≤ (417 / 5000 : ℝ) := by
     have hm := mul_le_mul_of_nonneg_left hsq64 hnu.le
+    unfold attachmentNu
     norm_num [attachmentNu] at hm
     linarith only [hm]
   refine ⟨Real.one_lt_rpow hNr (mul_pos hnu heps), ?_, ?_⟩
@@ -288,11 +287,13 @@ theorem exists_originalU5_full_density_causal_lower
     have h := hproj N hN hEven (Nat.ceil (cutoff N)) hcap (policy t)
     dsimp only at h
     rw [attachmentNu_mul_attachmentR] at h
+    change fullDensity N (policy t) - eta * singularSeries N / Real.log (N : ℝ) ≤
+      density N epsilon (policy t) at h
     have hscaled := mul_le_mul_of_nonneg_left h
       (div_nonneg (Nat.cast_nonneg (chenPrimePrefix N).card)
         (Nat.cast_nonneg (Nat.totient (t.1 * t.2))))
     change _ ≤ rowMain N epsilon (policy t) t
-    simpa only [rowMain, density, fullDensity, rho, support, smallCutoff, smallLevel, mul_sub] using hscaled
+    simpa only [rowMain, mul_sub] using hscaled
   have hfinite := originalU5_causal_lower hN2 heps heps8 policy
   linarith only [hmain, hfinite]
 

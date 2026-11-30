@@ -1,3 +1,4 @@
+import ImbalancedChen.P5OriginalTotalPiError
 import ImbalancedChen.P5OriginalPrimeEndpointLogPayment
 import ImbalancedChen.P5PrimeDivisorMeanCorrection
 import ImbalancedChen.BoundaryArbitraryLog
@@ -32,10 +33,6 @@ def originalLowerCut (kappa : ℝ) (N : ℕ) : ℕ := Nat.ceil (2*(N : ℝ)^(1-k
 
 def endpointCarrier (P N D : ℕ) : Finset ℕ :=
   (chenPrimePrefix P).filter (fun p => distance N p ≤ D)
-
-def totalPiError (N : ℕ) (S : Finset ℕ) (rho : ℕ → ℝ) : ℝ :=
-  ∑ q ∈ S, rho q*(chenPrimeAPCount N N q -
-    ((chenPrimePrefix N).card : ℝ)/(Nat.totient q : ℝ))
 
 theorem sharp_range (N p : ℕ) : 0 ≤ sharp N p ∧ sharp N p ≤ 1 := by
   unfold sharp

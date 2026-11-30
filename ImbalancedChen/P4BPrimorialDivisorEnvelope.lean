@@ -121,7 +121,7 @@ theorem exists_sievePrimorial_divisor_mass_le_log :
       intro heq
       exact (mem_sievePrimes.mp hp).2.2 (by simpa only [heq] using hEven.two_dvd)
     exact ⟨hprime p hp, by omega⟩
-  have hprod : (∏ p ∈ P, 1 + 1 / ((p : ℝ) - 1)) ≤
+  have hprod : (∏ p ∈ P, (1 + 1 / ((p : ℝ) - 1))) ≤
       ∏ p ∈ P, (1 - 1 / ((p : ℝ) - 1))⁻¹ := by
     apply Finset.prod_le_prod
     · intro p hp
@@ -140,7 +140,7 @@ theorem exists_sievePrimorial_divisor_mass_le_log :
     exact ⟨by exact_mod_cast (hprime p hp).two_le,
       by exact_mod_cast (mem_sievePrimes.mp hp).1⟩)
   calc
-    _ = ∏ p ∈ P, 1 + 1 / ((p : ℝ) - 1) :=
+    _ = ∏ p ∈ P, (1 + 1 / ((p : ℝ) - 1)) :=
       reciprocalTotient_sum_divisors_primeProduct N P hprime hcop
     _ ≤ ∏ p ∈ P, (1 - 1 / ((p : ℝ) - 1))⁻¹ := hprod
     _ ≤ Real.log (z : ℝ) / Real.log 2 * (1 + K / Real.log 2) := hbound
@@ -163,7 +163,7 @@ theorem exists_actual_upper_prime_divisor_envelope :
   have hN1 : (1 : ℝ) < N := by exact_mod_cast (show 1 < N by omega)
   have hNpos : (0 : ℝ) < N := zero_lt_one.trans hN1
   have hpowOne : 1 < (N : ℝ) ^ (nu * r) := Real.one_lt_rpow hN1 (mul_pos hnu hr)
-  have hZ : 2 ≤ Z := Nat.add_one_le_ceil_iff.mpr hpowOne
+  have hZ : 2 ≤ Z := Nat.add_one_le_ceil_iff.mpr (by simpa only [Nat.cast_one] using hpowOne)
   have hZreal : (2 : ℝ) ≤ Z := by exact_mod_cast hZ
   have hdiv : attachedUpperModuli nu r epsilon retain cap N ⊆
       (sieveProduct N Z).divisors := by

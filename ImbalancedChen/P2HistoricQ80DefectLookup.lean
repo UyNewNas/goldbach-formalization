@@ -1,4 +1,4 @@
-import ImbalancedChen.P2GuardedReciprocalRounding
+import ImbalancedChen.P2GuardedReciprocalCore
 import Mathlib.Data.Rat.Floor
 
 /-!
@@ -77,12 +77,12 @@ theorem I80.raw_contains (n : ℤ) :
 theorem I80.enclosure_add (x y : I80) :
     (x.add y).enclosure = x.enclosure.add y.enclosure := by
   apply congrArg₂ Enclosure.mk <;> simp [I80.enclosure, I80.add, I80.decodeLo, I80.decodeHi,
-    Enclosure.add, add_div]
+    add_div]
 
 theorem I80.enclosure_neg (x : I80) :
     x.neg.enclosure = x.enclosure.neg := by
   apply congrArg₂ Enclosure.mk <;> simp [I80.enclosure, I80.neg, I80.decodeLo, I80.decodeHi,
-    Enclosure.neg, neg_div]
+    neg_div]
 
 theorem I80.add_contains {x y : I80} {v w : ℝ}
     (hx : x.Contains v) (hy : y.Contains w) : (x.add y).Contains (v + w) := by
@@ -138,7 +138,7 @@ theorem I80.mul_lo_integer (x y : I80) :
   have he (m n : ℤ) :
       ((m:ℚ)/Q * ((n:ℚ)/Q))*Q = (((m*n:ℤ):ℚ)/Q) := by
     push_cast
-    field_simp [Q_ne_zero] <;> ring
+    field_simp [Q_ne_zero]
   simp only [I80.mul, I80.ofEnclosure, I80.enclosure, I80.decodeLo, I80.decodeHi,
     Enclosure.mul, min_mul_of_nonneg _ _ Q_pos.le, floor_min_rat]
   simp only [he, floor_div_Q]
@@ -202,19 +202,18 @@ def ordinaryRectangleBase (sf logI : ℚ → I80)
     (tl tr ul ur rl : ℚ) : I80 :=
   (((sf (rl/a)).mul (rectangleMass logI tl tr ul ur)).mul (I80.point 4)).div (I80.point a)
 
-def ordinaryRectangleChord (sf logI : ℚ → I80)
-    (tl tr ul ur : ℚ) (p : Plane) : I80 :=
-  let mass := rectangleMass logI tl tr ul ur
-  let mt := rectangleMomentT logI tl tr ul ur
-  let mu1 := rectangleMomentU logI tl tr ul ur
-  let pl := (affineRange p tl tr ul ur).1
-  let ph := (affineRange p tl tr ul ur).2
+def ordinaryChordQ80 (sf : ℚ → I80) (mass mt mu1 : I80) (p : Plane) (pl ph : ℚ) : I80 :=
   let mom := (((I80.point p.c).mul mass).add ((I80.point p.b).mul mt)).add
     ((I80.point p.d).mul mu1)
   let val := (((I80.raw (sf (pl/a)).lo).mul (((I80.point ph).mul mass).sub mom)).add
     ((I80.raw (sf (ph/a)).lo).mul (mom.sub ((I80.point pl).mul mass)))).div
     (I80.point (ph-pl))
   (val.mul (I80.point 4)).div (I80.point a)
+
+def ordinaryRectangleChord (sf logI : ℚ → I80)
+    (tl tr ul ur : ℚ) (p : Plane) : I80 :=
+  ordinaryChordQ80 sf (rectangleMass logI tl tr ul ur) (rectangleMomentT logI tl tr ul ur)
+    (rectangleMomentU logI tl tr ul ur) p (affineRange p tl tr ul ur).1 (affineRange p tl tr ul ur).2
 
 theorem point_a_lo_pos : 0 < (I80.point a).lo := by
   change 0 < ⌊a * Q⌋
@@ -269,20 +268,39 @@ theorem ordinaryRectangleBase_decodeLo_le (sf logI : ℚ → I80)
       (f * rectangleMassValue tl tr ul ur * 4) / (a:ℝ) := by
   exact (ordinaryRectangleBase_contains sf logI tl tr ul ur rl f hf ht hu).1
 
-noncomputable def ordinaryRectangleChordValue (sf : ℚ → I80)
-    (tl tr ul ur : ℚ) (p : Plane) : ℝ :=
-  let mass := rectangleMassValue tl tr ul ur
-  let mt := rectangleMomentTValue tl tr ul ur
-  let mu1 := rectangleMomentUValue tl tr ul ur
-  let pl := (affineRange p tl tr ul ur).1
-  let ph := (affineRange p tl tr ul ur).2
+noncomputable def ordinaryChordValue (sf : ℚ → I80) (mass mt mu1 : ℝ)
+    (p : Plane) (pl ph : ℚ) : ℝ :=
   let mom := ((p.c:ℝ)*mass + (p.b:ℝ)*mt) + (p.d:ℝ)*mu1
   ((((sf (pl/a)).decodeLo:ℝ)*((ph:ℝ)*mass-mom) +
       ((sf (ph/a)).decodeLo:ℝ)*(mom-(pl:ℝ)*mass)) /
     ((ph-pl:ℚ):ℝ) * 4) / (a:ℝ)
 
+noncomputable def ordinaryRectangleChordValue (sf : ℚ → I80)
+    (tl tr ul ur : ℚ) (p : Plane) : ℝ :=
+  ordinaryChordValue sf (rectangleMassValue tl tr ul ur) (rectangleMomentTValue tl tr ul ur)
+    (rectangleMomentUValue tl tr ul ur) p (affineRange p tl tr ul ur).1 (affineRange p tl tr ul ur).2
+
 /-- Raw endpoint lows are exact numbers here. Their analytic lower-factor
 licence belongs to the separate ordinary-table theorem, not this adapter. -/
+theorem ordinaryChordQ80_contains (sf : ℚ → I80) (p : Plane) (pl ph : ℚ)
+    {m mt mu : I80} {M Mt Mu : ℝ} (hm : m.Contains M) (hmt : mt.Contains Mt) (hmu : mu.Contains Mu)
+    (hden : 0 < (I80.point (ph - pl)).lo) :
+    (ordinaryChordQ80 sf m mt mu p pl ph).Contains (ordinaryChordValue sf M Mt Mu p pl ph) := by
+  have hmom := I80.add_contains
+    (I80.add_contains (I80.mul_contains (I80.point_contains p.c) hm)
+      (I80.mul_contains (I80.point_contains p.b) hmt))
+    (I80.mul_contains (I80.point_contains p.d) hmu)
+  have hlo := I80.mul_contains
+    (I80.raw_contains (sf (pl/a)).lo)
+    (I80.sub_contains (I80.mul_contains (I80.point_contains ph) hm) hmom)
+  have hhi := I80.mul_contains
+    (I80.raw_contains (sf (ph/a)).lo)
+    (I80.sub_contains hmom (I80.mul_contains (I80.point_contains pl) hm))
+  have hval := I80.div_contains (I80.add_contains hlo hhi) (I80.point_contains (ph - pl)) hden
+  simpa only [ordinaryChordQ80, ordinaryChordValue, I80.decodeLo,
+    Rat.cast_ofNat] using I80.div_contains (I80.mul_contains hval (I80.point_contains 4))
+    (I80.point_contains a) point_a_lo_pos
+
 theorem ordinaryRectangleChord_contains (sf logI : ℚ → I80)
     (tl tr ul ur : ℚ) (p : Plane)
     (ht : (logI (tr/tl)).Contains (Real.log ((tr/tl:ℚ):ℝ)))
@@ -290,28 +308,9 @@ theorem ordinaryRectangleChord_contains (sf logI : ℚ → I80)
     (hden : 0 < (I80.point ((affineRange p tl tr ul ur).2 -
       (affineRange p tl tr ul ur).1)).lo) :
     (ordinaryRectangleChord sf logI tl tr ul ur p).Contains
-      (ordinaryRectangleChordValue sf tl tr ul ur p) := by
-  have hm := rectangleMass_contains logI tl tr ul ur ht hu
-  have hmt := rectangleMomentT_contains logI tl tr ul ur hu
-  have hmu := rectangleMomentU_contains logI tl tr ul ur ht
-  have hmom := I80.add_contains
-    (I80.add_contains (I80.mul_contains (I80.point_contains p.c) hm)
-      (I80.mul_contains (I80.point_contains p.b) hmt))
-    (I80.mul_contains (I80.point_contains p.d) hmu)
-  have hlo := I80.mul_contains
-    (I80.raw_contains (sf ((affineRange p tl tr ul ur).1/a)).lo)
-    (I80.sub_contains (I80.mul_contains
-      (I80.point_contains (affineRange p tl tr ul ur).2) hm) hmom)
-  have hhi := I80.mul_contains
-    (I80.raw_contains (sf ((affineRange p tl tr ul ur).2/a)).lo)
-    (I80.sub_contains hmom (I80.mul_contains
-      (I80.point_contains (affineRange p tl tr ul ur).1) hm))
-  have hval := I80.div_contains (I80.add_contains hlo hhi)
-    (I80.point_contains ((affineRange p tl tr ul ur).2 -
-      (affineRange p tl tr ul ur).1)) hden
-  simpa only [ordinaryRectangleChord, ordinaryRectangleChordValue, I80.decodeLo,
-    Rat.cast_ofNat] using I80.div_contains (I80.mul_contains hval (I80.point_contains 4))
-    (I80.point_contains a) point_a_lo_pos
+      (ordinaryRectangleChordValue sf tl tr ul ur p) :=
+  ordinaryChordQ80_contains sf p _ _ (rectangleMass_contains logI tl tr ul ur ht hu)
+    (rectangleMomentT_contains logI tl tr ul ur hu) (rectangleMomentU_contains logI tl tr ul ur ht) hden
 
 theorem ordinaryRectangleChord_decodeLo_le (sf logI : ℚ → I80)
     (tl tr ul ur : ℚ) (p : Plane)
@@ -586,8 +585,8 @@ def bankLowerNumerators : List ℤ := [
   199945144081795379039, 189304448250522686386, 179168544306006352398, 169516563985431262734, 160328289668971229199
 ]
 
-theorem bankLowerNumerators_length : bankLowerNumerators.length = 200 := by
-  norm_num [bankLowerNumerators]
+set_option maxRecDepth 4096 in
+theorem bankLowerNumerators_length : bankLowerNumerators.length = 200 := rfl
 
 def bankLowerTable (k : ℤ) : ℤ := (bankLowerNumerators[k.toNat]?).getD 0
 

@@ -26,7 +26,7 @@ namespace ImbalancedChen.P5Z.U11Canonical
 
 open Set MeasureTheory
 open U11Integral
-open scoped BigOperators
+open scoped BigOperators ENNReal
 
 noncomputable section
 

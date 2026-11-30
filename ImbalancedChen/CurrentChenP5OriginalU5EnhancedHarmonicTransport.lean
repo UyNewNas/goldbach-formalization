@@ -2,7 +2,7 @@ import ImbalancedChen.Part5OriginalUpsilon5FloorKernel
 import ImbalancedChen.ActualPrimeIcoCellTestFunctions
 
 /-!
-Original enhanced U5 prime-harmonic transport. SOURCE ONLY; never compiled.
+Original enhanced U5 prime-harmonic transport.
 
 The continuous part uses the actual convergent lower factor on all of [2,5].
 The finite floor is transported by eight affine branches, with weak/strict
@@ -85,10 +85,10 @@ theorem continuousOn_harmonicCorrection_cube :
 /-! A concrete finite max/min circuit for the actual enhanced residual. -/
 
 def residualSlope : Fin 4 → (Fin 2 → ℝ) →L[ℝ] ℝ :=
-  ![-ContinuousLinearMap.proj 0 - (1 / 2 : ℝ) • ContinuousLinearMap.proj 1,
-    -(1 / 2 : ℝ) • (ContinuousLinearMap.proj 0 + ContinuousLinearMap.proj 1),
-    -(5 / 2 : ℝ) • (ContinuousLinearMap.proj 0 + ContinuousLinearMap.proj 1),
-    -ContinuousLinearMap.proj 0 - ContinuousLinearMap.proj 1]
+  let p₀ : (Fin 2 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj (0 : Fin 2)
+  let p₁ : (Fin 2 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj (1 : Fin 2)
+  ![-p₀ - (1 / 2 : ℝ) • p₁, -(1 / 2 : ℝ) • (p₀ + p₁),
+    -(5 / 2 : ℝ) • (p₀ + p₁), -p₀ - p₁]
 
 def residualOffset : Fin 4 → ℝ := ![1 / 2, 1 / 2, 57 / 64, VariableEnvelope.B a]
 def residualAffine (j : Fin 4) (x : Fin 2 → ℝ) : ℝ := residualOffset j + residualSlope j x
@@ -117,13 +117,13 @@ theorem residual_eq_affine_circuit {x : Fin 2 → ℝ} (hx : x ∈ currentCube) 
   simp only [← max_sub_sub_right, ← min_sub_sub_right]
   congr 1
   · simp [residualAffine, residualOffset, residualSlope, VariableEnvelope.A]
-    <;> ring
+    ring
   · congr 1
     · congr 1 <;>
         simp [residualAffine, residualOffset, residualSlope,
           VariableEnvelope.A, VariableEnvelope.C] <;> ring
     · simp [residualAffine, residualOffset, residualSlope]
-      <;> ring
+      ring
 
 abbrev EnhancedBranch := Bool × Bool × Bool
 
@@ -150,15 +150,9 @@ theorem mem_branchCell_iff (b : EnhancedBranch) (x : Fin 2 → ℝ) :
     x ∈ branchCell b ↔ branchOf x = b := by
   rcases b with ⟨b0, b1, b2⟩
   cases b0 <;> cases b1 <;> cases b2 <;>
-    simp only [branchCell, mem_setOf_eq, minIndex, upperIndex,
-      Bool.false_eq_true, ↓reduceIte]
-  all_goals
-    constructor
-    · rintro ⟨h0, h1, h2⟩
-      simp_all [branchOf, not_le]
-    · intro he
-      unfold branchOf at he
-      split_ifs at he <;> simp_all [not_le]
+    simp only [branchCell, mem_ofPred_eq, minIndex, upperIndex,
+      Bool.false_eq_true, ↓reduceIte, branchOf, decide_eq_true_eq, Prod.mk.injEq] <;>
+    split_ifs <;> simp_all [not_le]
 
 theorem branch_residual {b : EnhancedBranch} {x : Fin 2 → ℝ}
     (hx : x ∈ currentCube) (hb : x ∈ branchCell b) :
@@ -166,7 +160,7 @@ theorem branch_residual {b : EnhancedBranch} {x : Fin 2 → ℝ}
   rw [residual_eq_affine_circuit hx]
   rcases b with ⟨b0, b1, b2⟩
   cases b0 <;> cases b1 <;> cases b2 <;>
-    simp only [branchCell, mem_setOf_eq, minIndex, upperIndex, rootIndex,
+    simp only [branchCell, mem_ofPred_eq, minIndex, upperIndex, rootIndex,
       Bool.false_eq_true, ↓reduceIte] at hb ⊢ <;>
     rcases hb with ⟨h0, h1, h2⟩ <;>
     simp_all only [min_eq_left, min_eq_right, max_eq_left, max_eq_right,
@@ -181,13 +175,13 @@ def mixedRegion {r : ℕ} (L : Fin r → (Fin 2 → ℝ) →L[ℝ] ℝ)
 theorem measurableSet_mixedRegion {r : ℕ}
     (L : Fin r → (Fin 2 → ℝ) →L[ℝ] ℝ) (c : Fin r → ℝ) (weak : Fin r → Bool) :
     MeasurableSet (mixedRegion L c weak) := by
-  simp only [mixedRegion, setOf_forall]
+  simp only [mixedRegion, ofPred_forall]
   apply MeasurableSet.iInter
   intro j
   by_cases hj : weak j = true
   · simp only [hj, ↓reduceIte]
     exact (isClosed_le (L j).continuous continuous_const).measurableSet
-  · simp only [hj, ↓reduceIte]
+  · simp only [hj]
     exact (isOpen_lt (L j).continuous continuous_const).measurableSet
 
 theorem tendsto_prime_test_mixed {r : ℕ}
@@ -201,13 +195,14 @@ theorem tendsto_prime_test_mixed {r : ℕ}
     (by norm_num [a]) (by norm_num [a, h]) L c hL _
     (measurableSet_mixedRegion L c weak) ?_ ?_ f hf
   · intro x hx j
-    by_cases hj : weak j = true
-    · simpa only [hj, ↓reduceIte] using (hx j).le
-    · simpa only [hj, ↓reduceIte] using hx j
+    cases hj : weak j
+    · simpa [hj] using hx j
+    · simpa [hj] using (hx j).le
   · intro x hx j
-    by_cases hj : weak j = true
-    · simpa only [hj, ↓reduceIte] using hx j
-    · exact (by simpa only [hj, ↓reduceIte] using hx j : L j x < c j).le
+    have h := hx j
+    cases hj : weak j
+    · exact (by simpa [hj] using h : L j x < c j).le
+    · simpa [hj] using h
 
 def branchLeft (b : EnhancedBranch) : Fin 3 → Fin 4 := ![1, 3, upperIndex b]
 def branchRight (b : EnhancedBranch) : Fin 3 → Fin 4 := ![2, minIndex b, 0]
@@ -225,7 +220,7 @@ theorem branchForm_ne_zero (b : EnhancedBranch) (j : Fin 3) : branchForm b j ≠
   have hij : branchLeft b j ≠ branchRight b j := by
     rcases b with ⟨b0, b1, b2⟩
     cases b0 <;> cases b1 <;> cases b2 <;> fin_cases j <;>
-      norm_num [branchLeft, branchRight, minIndex, upperIndex]
+      decide
   unfold branchForm
   split_ifs
   · exact residualSlope_sub_ne_zero hij
@@ -255,26 +250,30 @@ def atomBounds (q : Fin 4) (b : FloorAtom) : Fin 4 → ℝ :=
     residualOffset q - a * atomLower b, a * atomUpper b - residualOffset q]
 def atomWeaks (b : FloorAtom) : Fin 4 → Bool := ![true, true, atomWeak b, atomWeak b]
 
+private theorem forall_fin_four (P : Fin 4 → Prop) :
+    (∀ j, P j) ↔ P 0 ∧ P 1 ∧ P 2 ∧ P 3 := by
+  refine ⟨fun h => ⟨h 0, h 1, h 2, h 3⟩, ?_⟩
+  rintro ⟨h₀, h₁, h₂, h₃⟩ j
+  fin_cases j
+  · exact h₀
+  · exact h₁
+  · exact h₂
+  · exact h₃
+
 theorem mixed_atom_iff (q : Fin 4) (b : FloorAtom) (x : Fin 2 → ℝ) :
     x ∈ mixedRegion (atomForms q) (atomBounds q b) (atomWeaks b) ↔
       residualAffine q x / a ∈ floorAtomSet b := by
   have ha : 0 < a := by norm_num [a]
   cases b with
   | inl i =>
-    simp only [mixedRegion, Fin.forall_fin_succ, atomForms, atomBounds, atomWeaks,
-      atomWeak, atomLower, atomUpper, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val, Bool.false_eq_true, ↓reduceIte, neg_apply,
-      floorAtomSet, mem_inter_iff, mem_Icc, mem_Ioo, residualAffine,
-      Fin.forall_fin_zero, and_true, and_assoc]
+    simp [mixedRegion, forall_fin_four, atomForms, atomBounds, atomWeaks,
+      atomWeak, atomLower, atomUpper, floorAtomSet, residualAffine, and_assoc]
     rw [le_div_iff₀ ha, div_le_iff₀ ha, lt_div_iff₀ ha, div_lt_iff₀ ha]
     constructor <;> rintro ⟨h0, h1, h2, h3⟩ <;>
       exact ⟨by linarith, by linarith, by linarith, by linarith⟩
   | inr j =>
-    simp only [mixedRegion, Fin.forall_fin_succ, atomForms, atomBounds, atomWeaks,
-      atomWeak, atomLower, atomUpper, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.cons_val, ↓reduceIte, neg_apply,
-      floorAtomSet, mem_inter_iff, mem_Icc, mem_singleton_iff, residualAffine,
-      Fin.forall_fin_zero, and_true]
+    simp [mixedRegion, forall_fin_four, atomForms, atomBounds, atomWeaks,
+      atomWeak, atomLower, atomUpper, floorAtomSet, residualAffine]
     rw [le_div_iff₀ ha, div_le_iff₀ ha, div_eq_iff ha.ne']
     constructor
     · rintro ⟨h0, h1, h2, h3⟩
@@ -292,20 +291,25 @@ def affineFloorPiece (b : EnhancedBranch) (k : FloorAtom) : Set (Fin 2 → ℝ) 
   mixedRegion (pieceForms b) (pieceBounds b k) (pieceWeaks b k)
 
 theorem pieceForms_ne_zero (b : EnhancedBranch) : ∀ j, pieceForms b j ≠ 0 := by
-  simp only [pieceForms, Fin.forall_fin_add, Fin.append_left, Fin.append_right]
+  unfold pieceForms
+  rw [Fin.forall_fin_add (m := 1) (n := 3 + 4)]
+  simp only [Fin.append_left, Fin.append_right, Fin.forall_fin_add (m := 3) (n := 4)]
   refine ⟨currentChenPairOrderForms_ne_zero, branchForm_ne_zero b, ?_⟩
   intro j
-  fin_cases j <;> simp only [atomForms, Matrix.cons_val_zero, Matrix.cons_val_one,
-    Matrix.cons_val] <;>
-    first | exact residualSlope_ne_zero _ | exact neg_ne_zero.mpr (residualSlope_ne_zero _)
+  fin_cases j
+  · exact neg_ne_zero.mpr (residualSlope_ne_zero _)
+  · exact residualSlope_ne_zero _
+  · exact neg_ne_zero.mpr (residualSlope_ne_zero _)
+  · exact residualSlope_ne_zero _
 
 theorem mem_affineFloorPiece_iff (b : EnhancedBranch) (k : FloorAtom) (x : Fin 2 → ℝ) :
     x ∈ affineFloorPiece b k ↔
       x 0 < x 1 ∧ x ∈ branchCell b ∧ residualAffine (rootIndex b) x / a ∈ floorAtomSet k := by
   change (∀ j, if pieceWeaks b k j then pieceForms b j x ≤ pieceBounds b k j
     else pieceForms b j x < pieceBounds b k j) ↔ _
-  simp only [pieceWeaks, pieceForms, pieceBounds, Fin.forall_fin_add,
-    Fin.append_left, Fin.append_right]
+  rw [Fin.forall_fin_add (m := 1) (n := 3 + 4)]
+  simp only [pieceWeaks, pieceForms, pieceBounds, Fin.append_left, Fin.append_right,
+    Fin.forall_fin_add (m := 3) (n := 4), Bool.false_eq_true, if_false]
   change ((∀ j : Fin 1, currentChenPairOrderForms j x < 0) ∧
     x ∈ mixedRegion (branchForm b) (branchBound b) (branchWeak b) ∧
     x ∈ mixedRegion (atomForms (rootIndex b)) (atomBounds (rootIndex b) k) (atomWeaks k)) ↔ _
@@ -319,11 +323,13 @@ theorem affineFloorPiece_dictionary {x : Fin 2 → ℝ} (hx : x ∈ currentCube)
   rw [mem_affineFloorPiece_iff]
   constructor
   · rintro ⟨ho, hb, hk⟩
-    exact ⟨ho, hb, by simpa only [pulledFloorAtom, mem_preimage, argument,
-      branch_residual hx hb] using hk⟩
+    refine ⟨ho, hb, ?_⟩
+    change argument x ∈ floorAtomSet k
+    simpa only [argument, branch_residual hx hb] using hk
   · rintro ⟨ho, hb, hk⟩
-    exact ⟨ho, hb, by simpa only [pulledFloorAtom, mem_preimage, argument,
-      branch_residual hx hb] using hk⟩
+    refine ⟨ho, hb, ?_⟩
+    change argument x ∈ floorAtomSet k at hk
+    simpa only [argument, branch_residual hx hb] using hk
 
 /-- Every actual one of the eight-times-401 pieces is in the pinned prime
 test class. Neither a desired limit nor a prime-boundary estimate is a premise. -/
@@ -354,14 +360,18 @@ theorem sum_affineFloorPiece_indicator {x : Fin 2 → ℝ} (hx : x ∈ currentCu
           simpa only [R, mem_inter_iff, mem_currentChenPairOrderRegion,
             eq_self_iff_true, true_and, and_true] using hd
         by_cases hR : x ∈ R
-        · simp only [if_pos rfl, indicator_of_mem hR, indicator_of_mem (hr.mpr hR)]
-        · simp only [if_pos rfl, indicator_of_notMem hR,
+        · simp only [if_true, indicator_of_mem hR, indicator_of_mem (hr.mpr hR)]
+        · simp only [if_true, indicator_of_notMem hR,
             indicator_of_notMem (mt hr.mp hR)]
       · have hp : x ∉ affineFloorPiece b k := by
           intro hp
           exact hb (hd.mp hp).2.1.symm
         simp only [if_neg hb, indicator_of_notMem hp]
-    _ = _ := by simp
+    _ = _ := by simp [R]
+
+private theorem currentCube_of_mem_logPrimeBox {x : Fin 2 → ℝ}
+    (hx : x ∈ logPrimeBox (fun _ : Fin 2 => a) (fun _ => h)) : x ∈ currentCube :=
+  fun i _ => ⟨(mem_logPrimeBox.mp hx i).1, (mem_logPrimeBox.mp hx i).2.le⟩
 
 theorem sum_floor_piece_integrals (k : FloorAtom) :
     (∑ b : EnhancedBranch,
@@ -388,7 +398,7 @@ theorem sum_floor_piece_integrals (k : FloorAtom) :
         (fun _ => 0)) ∩ pulledFloorAtom k).indicator W x := by
       apply setIntegral_congr_fun (measurableSet_logPrimeBox _ _)
       intro x hx
-      exact sum_affineFloorPiece_indicator (logPrimeBox_mem_closure hx) k W
+      exact sum_affineFloorPiece_indicator (currentCube_of_mem_logPrimeBox hx) k W
     _ = _ := by
       rw [setIntegral_indicator hR]
       simp only [B, W, triangle, correctionWeight, harmonicCorrection, inter_assoc]
@@ -471,7 +481,7 @@ theorem nativeEnhancedHarmonic_floor_finite_fubini (nums : Fin 200 → ℤ)
       have hx := ((mem_actualPrimeBoxTuples_log_iff hN' _ _ p).mp hp).2
       congr 1
       simpa only [Pi.add_apply, Finset.sum_apply, Pi.smul_apply, smul_eq_mul] using
-        enhanced_kernel_finite_pieces nums (logPrimeBox_mem_closure hx)
+        enhanced_kernel_finite_pieces nums (currentCube_of_mem_logPrimeBox hx)
     _ = _ := by
       simp only [map_add, map_sum, map_smul, smul_eq_mul]
       rfl

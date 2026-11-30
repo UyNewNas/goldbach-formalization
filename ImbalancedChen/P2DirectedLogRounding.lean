@@ -59,14 +59,14 @@ theorem Enclosure.add_contains {a b : Enclosure} {x y : ℝ}
     (a.add b).Contains (x + y) := by
   rcases hx with ⟨hxl, hxu⟩
   rcases hy with ⟨hyl, hyu⟩
-  constructor <;> simp only [Enclosure.add, Enclosure.Contains, Rat.cast_add]
+  constructor <;> simp only [Enclosure.add, Rat.cast_add]
   · exact add_le_add hxl hyl
   · exact add_le_add hxu hyu
 
 theorem Enclosure.neg_contains {a : Enclosure} {x : ℝ} (hx : a.Contains x) :
     a.neg.Contains (-x) := by
   rcases hx with ⟨hxl, hxu⟩
-  constructor <;> simp only [Enclosure.neg, Enclosure.Contains, Rat.cast_neg]
+  constructor <;> simp only [Enclosure.neg, Rat.cast_neg]
   · exact neg_le_neg hxu
   · exact neg_le_neg hxl
 

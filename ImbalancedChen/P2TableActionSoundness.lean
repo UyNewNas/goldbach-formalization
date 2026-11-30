@@ -92,6 +92,9 @@ private theorem actual_antitone (upper : Bool) {δ a b : ℝ}
   · exact wuImprovementLimit_upper_antitone hδ hδhi
       ⟨ha, hab.trans hb⟩ ⟨ha.trans hab, hb⟩ hab
 
+-- Keep the public names of the redundant hypotheses in the original
+-- cell and rounded-action signatures.
+set_option linter.unusedVariables false in
 /-- Endpoint enclosure of a real gain gives a genuine enclosure on the cell.
 The lower side is used only above two, as required by the source theorem. -/
 theorem actual_cell_enclosure (upper : Bool) {δ a b c : ℝ}
@@ -102,6 +105,7 @@ theorem actual_cell_enclosure (upper : Bool) {δ a b c : ℝ}
   intro u hu
   exact hc.trans (actual_antitone upper hδ hδhi (ha.trans hu.1) hu.2 hb)
 
+set_option linter.unusedVariables false in
 /-- A certified rational logarithmic weight and an old endpoint enclosure
 soundly pay one rounded feedback contribution to the actual source integral.
 Neither a next-generation endpoint bound nor an action-result bound is an
@@ -115,7 +119,10 @@ theorem rounded_log_cell_sound (upper : Bool) {δ a b : ℝ}
     roundedProduct Q v w ≤
       ∫ u in a..b, wuImprovementLimit upper δ u / u := by
   have hQr : (0 : ℝ) < Q := by exact_mod_cast hQ
-  have ha1 : 1 ≤ a := by cases upper <;> simp_all <;> linarith
+  have ha1 : 1 ≤ a := by
+    cases upper
+    · exact (by norm_num : (1 : ℝ) ≤ 2).trans ha
+    · exact ha
   have ha0 : 0 < a := by linarith
   have hb0 : 0 < b := ha0.trans_le hab
   have hv0 : 0 ≤ (v : ℝ) / Q := div_nonneg (by exact_mod_cast hv) hQr.le
@@ -317,6 +324,7 @@ theorem rounded_buchstab_lower_sound {δ s : ℝ} {Q n : ℕ}
   rw [hx0, hxn] at ht
   exact ht.trans (buchstab_lower_integral_sound hδ hδhi hs hs5)
 
+set_option linter.unusedVariables false in
 /-- Positive W1 feedback on one cell, after the exact change of variables
 u = c*v in the supplier. This proves the rounded feedback contribution
 against the actual h integral. It does not assert the missing W1 switched

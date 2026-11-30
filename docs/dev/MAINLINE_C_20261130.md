@@ -1,0 +1,83 @@
+# 主线 C 的 U5 供应与八组固定精度计数
+
+基线为 `878197d4126c0ff05827ac911678cdd610334f5b`。远端 `dev` 的
+`477b2a329d47e33a0e38a986e229fecb5cbf68fc` 对本轮涉及的 Lean 源码无差异。
+工具链为 Lean `4.33.0-rc1`，Mathlib 固定于
+`e4c91783ca8e6a7c693ae624ade32fd22d4e43c1`。
+
+## 证明出口
+
+- `tendsto_nativeEnhancedHarmonic_adoptedH248` 将真实 U5 素数对的调和求和接到原增强三角域积分。计算保留八个仿射分支、401 个表格原子、严格素数顺序和闭格节点处的相邻最小值。
+- `projection_for_every_small_beta` 先依照给定余量确定一个正的 β 上界。每个低于该上界且小于 `1/8` 的正 β 随后各有一个共同的大 (N) 阈值，对整块 U5 三角和所有保留策略有效。结论连接 `fullProjectedMainSum` 与同一个实际下筛系数的 `mainSum`。
+- `signedPrimitiveSum_eq_physical` 保持原有符号系数。完整模数 `q = (p₁p₂)k` 唯一确定原素数对和筛除数，且是正的平方自由整数，与 `N` 互素。合并后的系数绝对值至多 1。
+- `adopted_floor_le_of_active_right_endpoints` 把 U5 范围内的 H248 比较归约到编号 113 至 199 的 87 个开区间的右端点。节点仍使用相邻表值的最小值。定理接收右端点不等式和下改进函数的单调性。
+- `argument_mem_Icc_of_coordinate_box` 用原 max/min 仿射式证明参数在闭盒的两个相对角之间。该区间可用于逐格的 H248 最小值和普通筛函数端点查询。
+- `adopted_integral_eq_sum_cells` 将真实 H248 核的积分精确分解为原半开网格上的积分和。对角格保留严格次序。512 分格的实际索引数由 Lean 证明为 131,328。`le_adopted_floor_on_cell` 将与闭参数区间相交的 H248 表格下界用于整格，遇到共享端点时同时处理两侧表值。
+- `eventually_originalU5_normalized_count_beyond_classical` 将真实投影主项、经典 BV 截点以上的有号互素均值误差和任意正的归一化余量接到 `currentChenUpsilon5`。短模数估计在完整模数上的 `panModulusCutoff N B` 含端点。中心素数误差通过统计 (N-p) 的正因数支付。模数素数的重定中心代价通过最大素因子与倒欧拉函数总质量支付，适用于同一物理支撑的每个子集。
+- `eventual_D12_of_fixed_precision_original_grouped_suppliers` 在一个 δ = `10⁻¹⁰` 上接收 `3U1+U2`、`U3+U4`、`U5`、`U6`、`U7`、`U8`、`U9`、`U10+U11` 八组定向估计。`U6` 与 `U11` 使用同一个 `E N`。
+  局部误差合计 `10δ`，平方因子与单位造成的计数损失另扣 `10⁻⁹`，两笔都在原严格系数余量内。因此得出最终精确计数 `currentC * singularNormalization N ≤ D12 N`，并由此得到任意正 ε 的 `hLower` 接口。
+
+## 经典范围与分格核验
+
+14 个直接目标通过 `warningAsError` 严格编译，9 份精确接口检查和 17 个选定项目模块的 `leanchecker` 逐个内核回放通过。18 份出口公理检查的并集为 `propext`、`Classical.choice`、`Quot.sound`。联合导入闭包的 194 个项目源码和对象哈希均已核对。67 个对象从源码编译，127 个复用源码匹配的对象。其余导入使用编译器正常的导入信任。
+
+`.lake/mainline-c/verification.json` 保存该轮精确接口、传递公理与回放记录。`.lake/mainline-c/report.json` 绑定最新目标联合导入闭包的项目源码与对象哈希。
+
+## 逐格解析下界与秩一误差
+
+- `concaveOn_normalized_lower_sieve_factor` 从真实 Suzuki 偶层积分递推与奇层单调性推出归一化下筛函数在 `[2, ∞)` 上的凹性。结论涵盖 `s = 4` 的分段接合点。
+- `P5OriginalU5CellMoments` 证明矩形格与严格对角格的质量和两个一阶矩。对角格若端点为 `l,r` 且 `L = log(r/l)`，三个值为 `L^2/2`、`(r-l)-lL`、`rL-(r-l)`。
+- `residual_plane_query_on_cell` 用原 max/min 仿射式和格端点比较证明所选平面确为实际筛参数的下界。`cell_integral_ge_of_affine_chord` 将两端点的普通下筛估计、精确仿射矩和同格 H248 修正合成为原核积分的下界。
+- `primitiveClassicalComplement_eq_singletonPP` 将经典截点以上的有号尾项精确改写为 Part 3 的秩一素数乘积误差。素数前缀、互素均值和原实际 `physicalRho` 保持在同一等式中。
+
+这五个模块的精确接口检查与逐个内核回放全部通过。11 个出口检查只使用三项标准公理。联合编译中 19 个直接目标启用 `warningAsError`，222 个项目模块的源码与对象哈希已匹配。增量核验记录保存在 `.lake/mainline-c/verification-followup.json`。
+
+## U5 的历史 Q80 查询与逐格下界
+
+`sf_contains_actual` 证明原 `sf 16384 8` 有理查询包住实际下筛函数。`sf_contains_normalized_lower` 在原查询域 `q ≥ 2` 将它接到 U5 使用的归一化下筛函数。历史 `logI` 给出每个真实对数的有向区间。`cellMomentsQ80_contains` 验证矩形格和严格对角格的三项整数区间包住各自实际积分矩，并在 512 分格各抽取一格逐字匹配原作者算法的六个区间端点。
+
+`flatOrdinaryQ80_add_correction_le` 与 `chordOrdinaryQ80_add_correction_le` 用原整数运算顺序给出普通贡献下界，并保留该格可加的 H248 修正。原历史查表银行与现用 H248 的 200 个分子由内核逐项核对，闭格查表下界包含两侧相邻格的节点规则。将原先重复的区间操作复用到同一算术核心，同时保留已存在矩形格算法的定义等式。6 个严格目标、4 份接口检查、6 个独立内核回放与 151 个项目源码和对象匹配均通过，首轮证据在 `.lake/mainline-c/q80/core-verification.json`。
+
+`residual_mem_residualRangeQ` 验证原五个仿射平面及其 min/max 组合给出的有理残差范围。`cellNumerator_le` 把真实筛查询、密度积分矩、所有合格弦择大、同格 H248 查表及两次截零合为原逐格整数下界。`validCell_512` 一次证明 512 分格的全部区间守卫，`totalNumerator_512_le` 对原 131,328 格的整数表达式求和并界到真实积分。精确接口核对了 `(37,111)` 格的历史残差端点及四个弦筛选边界，并包含一格完整下界和总体积分接口。严格编译、接口和回放通过，联合闭包 153 个源码和对象哈希一致。增量记录在 `.lake/mainline-c/q80/geometry-verification.json`。
+
+`table_matches_prefix` 证明逐项通过原递推检查的有限前缀等于历史筛表对应区间。`prefixPoint_eq_point` 只从该前缀读取两个节点，保留原插值及有向舍入。测试在第一个更新区间的半步点 `65537/32768` 上核对了原程序的两个 Q80 整数端点。原程序的 912,930 次筛查询对应 3,478 个不同有理参数，可用同一已核验前缀按参数复用。
+
+本轮联合核验覆盖 8 个严格目标、6 份精确接口和 8 次独立内核回放，154 个项目源码与对象哈希一致。出口仅使用 `propext`、`Classical.choice`、`Quot.sound`。记录在 `.lake/mainline-c/q80/verification.json`。
+
+## P2 的 H248 锚点归约
+
+`P2OriginalU5H248SuffixData` 用原 Q80 表与权重验证 250 个有向后缀比较和 200 个对数权重的有理比较。`archived_endpoints_from_anchors` 将有理权重接到真实对数并作误差压缩，上筛低位区域由 23 个常值段右端点覆盖。`adopted_floor_le_from_anchors` 在指定的上、下筛单调性、非负性、可积性和普通 Wu 交叉积分不等式下，从这 23 个锚点推出原三角域所需的 H248 下界。
+
+整数与实数两个模块均通过严格编译及独立内核回放，接口检查的传递公理只有 `propext`、`Classical.choice`、`Quot.sound`。源码、对象及接口回执保存在 `.lake/mainline-c/p2-suffix/verification.json`。
+
+`wu_adopted_floor_le_from_anchors` 已接入真实 Wu 上、下改进函数。给定 `0 < δ ≤ 1/10`，其余输入为同一 `δ` 的 23 个 `H δ` 锚点比较。实际非负、反单调、可积与两条交叉积分性质全部由固定来源定理提供。补编了 54 个固定研究依赖，复用前轮已绑定的 43 个对象。`P2TableActionSoundness` 与真实锚点归约两个模块通过严格编译、精确接口和独立回放，记录在 `.lake/mainline-c/wu-anchors/verification.json`。
+
+`wu_adopted_floor_le_from_reduced_anchors` 进一步在原第 95 至 99 格的常值平台上使用普通上侧后缀，从其余 22 个锚点推出 `H δ 3` 的比较。归档数值逐项保持，原 23 锚点接口也通过复核。三个严格目标、三个接口及三个回放的当前记录在 `.lake/mainline-c/wu-anchors-22/verification.json`。
+
+首锚点 `s = 103/50` 的原候选是合并 W2 表第 5 行。该行的 `FullHParameters` 条件有严格余量 `355801/33309801`。原生 `SecondFunctionalCoupledFeedback.actual_limit` 使用完整 `Γ5` 普通项，须在同一母盒上证明相应切换成本界。归档节省采用坏区扣除与正替换，须先证明同源分解才能接到原生公式。精确整数复算定位了行数据与缺项，锚点实际不等式仍待证明。
+
+## P1 的选定策略与长模数支撑
+
+`selected_physicalRho_nonzero_modulus_lt_theta` 复用固定源码 `3aafcd2464df9486f98788a657086db9d686b187` 中已审计的实际行上界。原 pair-root 接纳轨迹限制粗筛因子，小 Rosser 因子由 `attachmentNu * β ≤ buffer` 支付。对原 `selectedPolicy`，同一个实际 `physicalRho` 的非零完整模数严格小于 `N^(599/1000)`。`liveClassicalTailModuli_selected_subset_cap` 将这一上界接到秩一误差所用的活跃长模数集合。
+
+两个目标的严格编译、精确接口和独立内核回放均通过。隔离图含 295 个项目模块，所需 `ReboxingSorted` 闭包的 43 份固定 Goldbach 研究源码全部从源码编译，并保留逐项哈希回执。兼容修复采用原审计版本的证明表达式。目标与外部依赖记录位于 `.lake/mainline-c/selected-cap/verification.json` 和 `.lake/mainline-c/selected-cap/research`。
+
+`eventually_selected_primitiveComplement_endpoint_paid` 在原上端薄带给出任意对数阶的有号误差界。`exists_originalU5_singletonLowerTrim_power` 在 `ceil(2*N^(1-κ))` 截口下给出 `O(N^(1-κ/2))`。合并定理 `eventually_selected_primitiveComplement_smooth_paid` 在明示平滑支撑条件下以任意正的归一化余量支付两端，余下是同原活跃尾部和同实际实系数的平滑秩一 PP。两模块、精确接口和回放均通过，回执见 `.lake/mainline-c/selected-endpoint/verification.json`。
+
+## 真实起点组的中心损失
+
+`eventually_actual_grouped_starts_total_pi_lower_paid` 将实际 `3U1+U2` 放在一个共同阈值下，把四份中心素数损失合并为任意正的归一化余量。两项使用各自的实际编译密度与有号 `compiledSharpError`。总素数均值误差定义提取到 `P5OriginalTotalPiError`，保持原限定名称和公式。通过精确接口、独立内核回放与 91 个项目源码和对象绑定核验。见 `.lake/mainline-c/starts-centre/verification.json`。
+
+`exists_original_common_beta_grouped_count` 用实际 Rosser 密度投影为两项选择同一组 `C,K` 和 `N` 阈值。阈值先于两个保留策略与有限分割，舍入损失、小 β 损失和同权有号误差逐项保留。原始密度余量模块与该定理均通过严格编译和内核回放，精确接口及 93 个项目源码和对象的回执见 `.lake/mainline-c/starts-beta/verification.json`。
+
+## 剩余的原始供应
+
+U5 调和极限使用已经指定的 H248 表数据。P2 仍需证明 22 个真实上筛锚点，并把许可后的数值接到原四轮带标记计数的下界。经典 BV 以上的同一有号 ρ 仍需平滑秩一 PP 估计，并须把许可后的计数主项和调和积分、`savedL5` 数值界接起来。HB 分支可对照 Y12 的 `P5OriginalU5SharedAttachment.normalized_count_for_every_small_beta`。
+
+原 512 分格的 `sharp-248-pair-refinement-512.json` 给出 131,328 个 U5 格。以原作者 `certify_sharp_184_baseline.py` 的 `pair_cell`、`Ordinary(16384)` 和原 H248 表重新执行所有整数行，退出码为 0，Q80 总分子恰为 `2870595040977434131076026`。该有理数等于 `savedL5`。输入哈希和复算值记录在 `.lake/mainline-c/savedL5-arithmetic.json`。
+
+`independent-sharp-248-pair512-replay-20261008.json` 的独立下界比 `savedL5` 高 `700446113275003115986871 / 324518553658426726783156020576256`。两份证书所绑定的 H248 表哈希与本地表一致。Lean 已证明所有格的有理守卫与符号整数总和的积分下界，仍需核验整数总和等于历史分子 `2870595040977434131076026`。
+
+八组装配的前提仍是八个实际估计。`U3/U4` 原表增益有独立积分账本证据，实际历史行的完整许可与有号误差仍待供给。同掩码裁剪与 `U10/U11` 的母格替换，以及 `U7/U8/U9` 的实际有号乘积估计，也必须接到各自的组。最终 `hLower` 仍待八组实际估计齐备。
+
+`hstarts` 仍需同策略起始密度的望远镜恒等式、实际积分端点、舍入损失的小量界和有号秩一误差估计。
