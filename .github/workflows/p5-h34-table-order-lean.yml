@@ -38,6 +38,10 @@ jobs:
           lint: 'false'
           use-mathlib-cache: 'true'
           use-github-cache: 'true'
+      - name: Check the full U3/U4 integral certificate interface
+        run: |
+          set -euo pipefail
+          lake env lean verification/parts/p5/Part5OriginalU34H430FullIntegralCertificateTest.lean
       - name: Compile original H248 H430 modules sequentially
         run: |
           set -euo pipefail
@@ -46,10 +50,6 @@ jobs:
             echo "Building $module"
             lake build "$module"
           done < verification/parts/p5/h430_kernel_modules.txt
-      - name: Check the full U3/U4 integral certificate interface
-        run: |
-          set -euo pipefail
-          lake env lean verification/parts/p5/Part5OriginalU34H430FullIntegralCertificateTest.lean
       - name: Independently replay every targeted H430 proof object
         run: |
           set -euo pipefail
