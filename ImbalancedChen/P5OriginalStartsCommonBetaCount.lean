@@ -1,5 +1,6 @@
 import ImbalancedChen.P5OriginalStartsOneSidedCentre
 import ImbalancedChen.P2LowerFiniteCellRawDensityReserve
+import ImbalancedChen.P5OriginalStartsRoundedBetaReserve
 
 /-!
 Original ordinary starts at a=417/5000, h=19/125 and nu=249/448.
@@ -134,5 +135,100 @@ theorem exists_original_common_beta_grouped_count :
     eta*singularNormalization N ≤ _ at hactual
   linarith only [hmain,hactual]
 
+/-- The same actual rounded main term after paying the small beta loss.
+Only the signed full-policy density and the literal rounding loss remain. -/
+def rawRoundedMain (epsilon : ℝ) (N : ℕ) (z tau : ℝ)
+    (retainEven : List ℕ → Bool) : ℝ :=
+  reciprocalTotientDensity (fixedEvenRoughSupport retainEven N (commonCap N) 0 z)
+    (fixedEvenRoughCoefficient retainEven N (commonCap N) 0 z) -
+  actualSmallEulerProduct N (commonCap N) (commonPresieve epsilon N) *
+    P2LowerFiniteCellRounding.roundingLoss retainEven N (commonCap N)
+      (commonPresieve epsilon N) z tau
+
+/-- Both original starts use one epsilon and one threshold.
+The beta loss is paid in the literal singular-series/log N scale,
+and the exact signed PP and rounding loss remain in the count.
+There is no assertion that those remaining terms are small. -/
+theorem exists_original_common_beta_grouped_count_paid_beta
+    (delta eta : ℝ) (hdelta : 0 < delta) (heta : 0 < eta) :
+    ∃ epsilon : ℝ, 0 < epsilon ∧ epsilon < 1/8 ∧
+      ∃ N0 : ℕ, 2 ≤ N0 ∧ ∀ N : ℕ, N0 ≤ N → Even N →
+        ∀ (ra rh : List ℕ → Bool) (tau : ℝ),
+          ((chenPrimePrefix N).card:ℝ) *
+            (3*rawRoundedMain epsilon N (cutoffA N) tau ra +
+              rawRoundedMain epsilon N (cutoffH N) tau rh -
+                4*delta*singularSeries N / Real.log (N:ℝ)) +
+          3*sharpError epsilon N (cutoffA N) tau ra +
+            sharpError epsilon N (cutoffH N) tau rh -
+              eta*singularNormalization N ≤ 3*currentChenUpsilon1 N + currentChenUpsilon2 N := by
+  have hnu : 0 < ordinaryNu := by norm_num [ordinaryNu]
+  let r : ℝ := (19/125)/ordinaryNu
+  have hr : 0 < r := by dsimp [r]; positivity
+  obtain ⟨epsilon,he,he8,_heMax,_her,D0,_hD0,hres⟩ :=
+    P2LowerFiniteCellRounding.exists_actual_compiled_raw_density_reserve_paid_beta
+      r (delta*ordinaryNu) (1/8) hr (mul_pos hdelta hnu) (by norm_num)
+  have hpower : Tendsto rootLevel atTop atTop :=
+    (tendsto_rpow_atTop hnu).comp tendsto_natCast_atTop_atTop
+  obtain ⟨N0,hN0⟩ := eventually_atTop.mp
+    ((hpower.eventually (eventually_ge_atTop D0)).and
+      ((eventually_actual_grouped_starts_total_pi_lower_paid eta heta).and
+        (eventually_ge_atTop (2:ℕ))))
+  refine ⟨epsilon,he,he8,max 2 N0,le_max_left _ _,?_⟩
+  intro N hN hEven ra rh tau
+  obtain ⟨hD,hcount,hN2⟩ := hN0 N ((le_max_right _ _).trans hN)
+  have hNpos : 0 < N := by omega
+  have hNposR : (0:ℝ) < N := by exact_mod_cast hNpos
+  have hN1 : (1:ℝ) < N := by exact_mod_cast (show 1<N by omega)
+  have hlogN := Real.log_pos hN1
+  obtain ⟨hL,hwL,hwA,hwH,haCap,hhCap⟩ := original_common_gates he he8 hN2
+  have hH : rootLevel N ^ r = cutoffH N := by
+    unfold rootLevel cutoffH
+    rw [← Real.rpow_mul hNposR.le]
+    dsimp [r,ordinaryNu]
+    norm_num
+  have hAH : cutoffA N ≤ cutoffH N :=
+    Real.rpow_le_rpow_of_exponent_le hN1.le (by norm_num)
+  have ha := hres (rootLevel N) hD N (commonCap N) hNpos hEven
+    ra (cutoffA N) tau hwA (hAH.trans hH.ge) (hwA.trans haCap)
+  have hh := hres (rootLevel N) hD N (commonCap N) hNpos hEven
+    rh (cutoffH N) tau hwH hH.ge (hwH.trans hhCap)
+  change rawRoundedMain epsilon N (cutoffA N) tau ra -
+    (delta*ordinaryNu)*singularSeries N / Real.log (rootLevel N) ≤
+      compiledDensity N (commonCap N) (commonPresieve epsilon N) (cutoffA N) tau
+        (commonBetaLevel epsilon N) ra at ha
+  change rawRoundedMain epsilon N (cutoffH N) tau rh -
+    (delta*ordinaryNu)*singularSeries N / Real.log (rootLevel N) ≤
+      compiledDensity N (commonCap N) (commonPresieve epsilon N) (cutoffH N) tau
+        (commonBetaLevel epsilon N) rh at hh
+  have hcancel : (delta*ordinaryNu)*singularSeries N / Real.log (rootLevel N) =
+      delta*singularSeries N / Real.log (N:ℝ) := by
+    unfold rootLevel
+    rw [Real.log_rpow hNposR]
+    field_simp [hnu.ne',hlogN.ne']
+  rw [hcancel] at ha hh
+  have hsum : 3*rawRoundedMain epsilon N (cutoffA N) tau ra +
+      rawRoundedMain epsilon N (cutoffH N) tau rh -
+        4*delta*singularSeries N / Real.log (N:ℝ) ≤
+      3*compiledDensity N (commonCap N) (commonPresieve epsilon N) (cutoffA N) tau
+        (commonBetaLevel epsilon N) ra +
+      compiledDensity N (commonCap N) (commonPresieve epsilon N) (cutoffH N) tau
+        (commonBetaLevel epsilon N) rh := by
+    rw [show 4*delta*singularSeries N / Real.log (N:ℝ) =
+      4*(delta*singularSeries N / Real.log (N:ℝ)) by ring]
+    linarith only [ha,hh]
+  have hmain := mul_le_mul_of_nonneg_left hsum
+    (Nat.cast_nonneg (chenPrimePrefix N).card : (0:ℝ)≤(chenPrimePrefix N).card)
+  have hactual := hcount (commonCap N) (commonPresieve epsilon N) tau
+    (commonBetaLevel epsilon N) ra rh hEven hL hwL hwA hwH haCap hhCap
+  change ((chenPrimePrefix N).card:ℝ) *
+      (3*compiledDensity N (commonCap N) (commonPresieve epsilon N) (cutoffA N) tau
+          (commonBetaLevel epsilon N) ra +
+        compiledDensity N (commonCap N) (commonPresieve epsilon N) (cutoffH N) tau
+          (commonBetaLevel epsilon N) rh) +
+    3*sharpError epsilon N (cutoffA N) tau ra +
+      sharpError epsilon N (cutoffH N) tau rh - eta*singularNormalization N ≤ _ at hactual
+  linarith only [hmain,hactual]
+
 end
 end ImbalancedChen.P5OriginalStartsCommonBetaCount
+
