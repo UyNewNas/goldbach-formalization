@@ -691,3 +691,31 @@ P3 workspace task `b7b2dc65defc4e758552772f61c729b8` exit 0.
 Source blob `280318b0d35774e30bc99ef1207af13a3094f76c`,
 SHA-256 `2d1d2664d57aeb5b6e5f90609cc4f78c2878190f0d1f59f16858355444355a76`.
 Only propext, Classical.choice, Quot.sound. No production status changes.
+
+## 2026-11-30: local medium length and alpha licences
+
+`P3BActualMediumSlot.eventually_actual_medium_owner_local_window` uses
+the occupied actual HB rows and the complementary-owner witness with
+the strict lower-wall reserve from P3BActualMediumScale. For K>=2,
+the original medium window X^(3*zeta)<=U<=X^(1/3+zeta/4) yields
+x^(2*zeta)<=U<=x^(1/3+zeta/2), where x=UV. It also gives U>1,
+V>=1, x>=exp(exp(3)), x<=2^(6K+2)*chartXplus j, and
+|modeFrequency xi g|<=log(x)^2 for both groups and all retained modes.
+All endpoint constants and the frequency multiplier are absorbed before
+the target and the occupied row are selected.
+
+`attachRole_actual_alpha_gates` proves the one-boundedness and rough
+prime support clauses of MediumAdmissible for the literal attachRole
+coefficient, including the signed truncated Moebius case, using
+monotonicity of the original chart rough cutoff. The source now
+supplies the local size and frequency gates used by the already
+proved attached-role auxiliary SW theorem. Exact actual family
+assembly, scalar normalization/atom sum, three modulus factor
+licences, and the medium signed spectral return remain open.
+
+Pinned Lean compilation, two named axiom checks and independent
+leanchecker passed in P3 workspace task
+`e37ca709f75440248922a3cb445ef530`, exit 0.
+Source blob `36922ef5a20571d1d99912d1f8a8c9fa00d42aa4`,
+SHA-256 `ebc213947160c36712c5e9b27283d94bd59c688d1997199f95dbfa9853b47801`.
+Only propext, Classical.choice, Quot.sound. No production status changes.
