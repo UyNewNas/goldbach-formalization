@@ -762,3 +762,39 @@ mass), same-policy whole-box three-factor coefficient expansion and
 its endpoint/gamma licences, squarefree collision and low-rank
 treatment, then the genuinely signed spectral return. No new spectral
 assumption or production status change.
+
+## 2026-11-30: F040 actual occupied medium atom sum
+
+In response to the F001–F108 / shared A–B–C supplier calibration, this
+round closes the actual finite medium source application, not a new
+abstract distribution architecture. `P3BActualMediumAtomSum` proves
+`eventually_occupied_medium_mode_error_eq_atom_sum`: after the original
+common occupied-chart threshold, for every original HB pair and retained
+mode with a first medium position, a concrete Row is constructed from
+the original nonzero HB tuples. The selected occurrence and the remaining
+ordered role words have the same normalized mixed convolution and the
+original scalar. Every nonzero complement has a genuine owned assignment,
+its owner belongs to the finite witnessed owner bank, and that bank has
+at most 13 labels (at most 11 remaining slots). Each owner atom is a
+member of the already verified Row family with the same target and seed
+modulus fields. The actual original coordinate cap is discharged using
+the prior occupied-group theorem. On the widened complete-product
+carrier the actual mode error equals the original scalar times the sum
+of medium discrepancies, on the very same arbitrary Q and rho; both
+the congruence and exact primitive mean survive.
+
+Pinned Lean compilation, seven named axiom checks and independent
+leanchecker passed in P3 workspace task
+`3da68a2da7c242c79632f3c9a1fc21bf`, exit 0.
+Source blob `4768e62e8e0cd4d01469285078afa2823f1145fb`,
+SHA-256 `01b4890a2bd5f93e1decd0fe00566bc64e9d01969b7ccbe9f74265bd2506865f`.
+Only propext, Classical.choice, Quot.sound.
+
+F040 actual medium reindexing is paid; F041 signed spectral return
+and F043 complete actual signed PP are not closed. Next necessary
+supplier is the whole-box three-factor expansion of the actual
+attached coefficient (including scalar payment, gamma gates,
+low-rank split and squarefree collision), then the manuscript spectral
+return including audit M-001 and weighted degeneracies. Do not
+replace this by assuming RestrictedMediumTarget or an arbitrary
+0.599-level BV theorem. No production status changes.
