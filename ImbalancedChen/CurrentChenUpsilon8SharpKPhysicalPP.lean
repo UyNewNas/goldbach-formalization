@@ -243,4 +243,6 @@ theorem eventually_units_add_diagonal_negligible (epsilon : ℝ) (hepsilon : 0<e
   simp only [pow_zero,mul_one] at hp
   linarith only [hu,hd,hp]
 
+end
+
 end ImbalancedChen.P5U8SharpKSource
