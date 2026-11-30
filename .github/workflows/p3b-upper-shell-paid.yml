@@ -1188,3 +1188,48 @@ jobs:
           assert 'sorryAx' not in report
           PY
           lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify F042 direct sub-half global high and low-prime supply
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BSubhalfHighGlobal P3BSubhalfExactCharacter P3BSubhalfPrimeIntervalBV; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+            lake build "ImbalancedChen.$name"
+          done
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BSubhalfPrimeIntervalBV
+          import ImbalancedChen.P3BSubhalfExactCharacter
+          #print axioms ImbalancedChen.P3BSubhalfHighGlobal.sum_pairs_eq_sum_boxes
+          #print axioms ImbalancedChen.P3BSubhalfHighGlobal.boxBank_geometry
+          #print axioms ImbalancedChen.P3BSubhalfHighGlobal.high_chars_le_shells
+          #print axioms ImbalancedChen.P3BSubhalfHighGlobal.highMoment_le_sum_shells
+          #print axioms ImbalancedChen.P3BSubhalfHighGlobal.eventually_highMoment_le
+          #print axioms ImbalancedChen.P3BSubhalfExactCharacter.signedError_eq_pairDelta
+          #print axioms ImbalancedChen.P3BSubhalfExactCharacter.kernel_eq_nonprincipal
+          #print axioms ImbalancedChen.P3BSubhalfExactCharacter.pairDelta_eq_nonprincipal
+          #print axioms ImbalancedChen.P3BSubhalfExactCharacter.abs_signedError_le_character_pool
+          #print axioms ImbalancedChen.P3BSubhalfPrimeIntervalBV.primePrefixChar_eq_AP
+          #print axioms ImbalancedChen.P3BSubhalfPrimeIntervalBV.primePrefixChar_norm_le
+          #print axioms ImbalancedChen.P3BSubhalfPrimeIntervalBV.primeIntervalChar_norm_le
+          #print axioms ImbalancedChen.P3BSubhalfPrimeIntervalBV.exists_low_AP_uniform
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          expected = set(re.findall(r"^#print axioms (\S+)$", Path(sys.argv[1]).read_text(), re.M))
+          report = Path(sys.argv[2]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          assert len(expected) == 13
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'} for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BSubhalfHighGlobal P3BSubhalfExactCharacter P3BSubhalfPrimeIntervalBV; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
