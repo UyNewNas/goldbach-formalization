@@ -281,3 +281,41 @@ the P3.5/P3.6 signed smooth prime-product distribution estimate on the
 same attached coefficient and width; P4A `hdensity`; and certified
 P1/P2 policy/cap inputs. This source-only Draft does not justify a green
 P3.5/P3.6/P4B.4 node or an unconditional `hUpper`.
+
+## 2026-11-30 localized wall payment and actual smooth PP charts
+
+`P3BUpperShellPaid` pays wall 3 from the true source shell and its
+overlaps with walls 0 and 1. Its joint 0/1/3 budget combines with the
+established wall-2 bound. `P3BWallPaidTerminal` supplies these boundary
+estimates internally. It intersects the geometric and wall ceilings,
+then uses one fixed width for the actual smooth PP error and the wall
+estimates. A log-cube PP bound suffices for its relative singular budget.
+
+`P3BActualSmoothChartPartition` indexes both original primes by dyadic
+scale before Heath–Brown expansion. The nine orders per chart and the
+single proper-power residual preserve the attached moduli, signed
+coefficient, primitive coprime mean and product carrier through
+`ceil(exp(width) * N)`.
+
+`P3BActualSmoothChartEuler` identifies the actual chart weight with the
+centered logarithmic profile and proves uniform mixed derivative bounds
+at every fixed order and width. The five derivative modules come from
+`b9b49df42e5b2bcce2434000ce1652fa9cf7529c`, with proof adjustments for
+the pinned Lean release. The physical profile is the one on this PR.
+
+`P3BActualSmoothProperPower` pays the residual at every logarithmic
+order once the actual nonzero moduli have a common bound
+`q ≤ K * N^theta` with `theta < 1`, and the physical roughness gap holds.
+Squarefreeness and the coefficient bound are proved from the attachment.
+`P3BActualSmoothChartBudget` proves that a common
+`C * N / log(N)^5` bound for the signed chart orders gives a
+`C' * N / log(N)^3` bound for the original signed PP sum. The two
+logarithms pay for the dyadic bank and the nine orders give a factor of
+nine. The chart-order bound is an explicit hypothesis.
+
+The remaining arithmetic work is the real signed chart estimate for the
+fixed attached policy, including the restricted medium spectral return
+and the no-medium estimates on the actual chart factors. The terminal
+also needs P4A's density bound and a certified cap for that same policy.
+The earlier conditional terminals above record the state at their
+respective dates. No unconditional `hUpper` follows yet.

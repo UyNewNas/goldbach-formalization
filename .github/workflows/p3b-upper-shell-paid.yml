@@ -125,3 +125,43 @@ jobs:
           PY
           lake env leanchecker ImbalancedChen.P3BActualSmoothChartPartition
           lake env leanchecker ImbalancedChen.P3BWallPaidTerminal
+      - name: Check actual chart derivatives, proper powers and error aggregation
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in \
+            P4BSmoothStepDerivativeBudget P4BSmoothProfileFirstDerivativeBudget \
+            P4BSmoothProfileDirectionalDerivativeBudget P4BSmoothPrimeEulerAllOrders \
+            P4BSmoothPrimeMixedEulerBudget P3BActualSmoothChartEuler \
+            P3BActualSmoothProperPower P3BActualSmoothChartBudget; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualSmoothChartEuler ImbalancedChen.P3BActualSmoothChartBudget
+          audit=$(mktemp --suffix=.lean)
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualSmoothChartEuler
+          import ImbalancedChen.P3BActualSmoothChartBudget
+          #print axioms ImbalancedChen.P4B.exists_smoothPrimeEulerChart_explicit_width_mixed_budget
+          #print axioms ImbalancedChen.P3BActualSmoothChartEuler.centeredChart_eq_chartWeight
+          #print axioms ImbalancedChen.P3BActualSmoothChartEuler.exists_centeredChart_mixed_budget
+          #print axioms ImbalancedChen.P3BActualSmoothProperPower.eventually_actual_smooth_properPower_logAccuracy
+          #print axioms ImbalancedChen.P3BActualSmoothChartBudget.eventually_actual_smooth_signedPP_logCube_of_chartOrders
+          LEAN
+          audit_log=$(mktemp)
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          report = Path(sys.argv[1]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          assert len(rows) == 5 and len({name for name, _ in rows}) == 5
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
+          assert "sorryAx" not in report
+          PY
+          lake env leanchecker ImbalancedChen.P3BActualSmoothChartEuler
+          lake env leanchecker ImbalancedChen.P3BActualSmoothChartBudget
