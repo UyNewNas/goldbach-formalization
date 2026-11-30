@@ -149,9 +149,10 @@ def rawRoundedMain (epsilon : ℝ) (N : ℕ) (z tau : ℝ)
 The beta loss is paid in the literal singular-series/log N scale,
 and the exact signed PP and rounding loss remain in the count.
 There is no assertion that those remaining terms are small. -/
-theorem exists_original_common_beta_grouped_count_paid_beta
-    (delta eta : ℝ) (hdelta : 0 < delta) (heta : 0 < eta) :
-    ∃ epsilon : ℝ, 0 < epsilon ∧ epsilon < 1/8 ∧
+theorem exists_original_common_beta_grouped_count_paid_beta_below
+    (delta eta epsilonMax : ℝ) (hdelta : 0 < delta) (heta : 0 < eta)
+    (hepsilonMax : 0 < epsilonMax) :
+    ∃ epsilon : ℝ, 0 < epsilon ∧ epsilon < 1/8 ∧ epsilon < epsilonMax ∧
       ∃ N0 : ℕ, 2 ≤ N0 ∧ ∀ N : ℕ, N0 ≤ N → Even N →
         ∀ (ra rh : List ℕ → Bool) (tau : ℝ),
           ((chenPrimePrefix N).card:ℝ) *
@@ -164,16 +165,16 @@ theorem exists_original_common_beta_grouped_count_paid_beta
   have hnu : 0 < ordinaryNu := by norm_num [ordinaryNu]
   let r : ℝ := (19/125)/ordinaryNu
   have hr : 0 < r := by dsimp [r]; positivity
-  obtain ⟨epsilon,he,he8,_heMax,_her,D0,_hD0,hres⟩ :=
+  obtain ⟨epsilon,he,he8,heMax,_her,D0,_hD0,hres⟩ :=
     P2LowerFiniteCellRounding.exists_actual_compiled_raw_density_reserve_paid_beta
-      r (delta*ordinaryNu) (1/8) hr (mul_pos hdelta hnu) (by norm_num)
+      r (delta*ordinaryNu) epsilonMax hr (mul_pos hdelta hnu) hepsilonMax
   have hpower : Tendsto rootLevel atTop atTop :=
     (tendsto_rpow_atTop hnu).comp tendsto_natCast_atTop_atTop
   obtain ⟨N0,hN0⟩ := eventually_atTop.mp
     ((hpower.eventually (eventually_ge_atTop D0)).and
       ((eventually_actual_grouped_starts_total_pi_lower_paid eta heta).and
         (eventually_ge_atTop (2:ℕ))))
-  refine ⟨epsilon,he,he8,max 2 N0,le_max_left _ _,?_⟩
+  refine ⟨epsilon,he,he8,heMax,max 2 N0,le_max_left _ _,?_⟩
   intro N hN hEven ra rh tau
   obtain ⟨hD,hcount,hN2⟩ := hN0 N ((le_max_right _ _).trans hN)
   have hNpos : 0 < N := by omega
@@ -228,6 +229,24 @@ theorem exists_original_common_beta_grouped_count_paid_beta
     3*sharpError epsilon N (cutoffA N) tau ra +
       sharpError epsilon N (cutoffH N) tau rh - eta*singularNormalization N ≤ _ at hactual
   linarith only [hmain,hactual]
+
+
+theorem exists_original_common_beta_grouped_count_paid_beta
+    (delta eta : ℝ) (hdelta : 0 < delta) (heta : 0 < eta) :
+    ∃ epsilon : ℝ, 0 < epsilon ∧ epsilon < 1/8 ∧
+      ∃ N0 : ℕ, 2 ≤ N0 ∧ ∀ N : ℕ, N0 ≤ N → Even N →
+        ∀ (ra rh : List ℕ → Bool) (tau : ℝ),
+          ((chenPrimePrefix N).card:ℝ) *
+            (3*rawRoundedMain epsilon N (cutoffA N) tau ra +
+              rawRoundedMain epsilon N (cutoffH N) tau rh -
+                4*delta*singularSeries N / Real.log (N:ℝ)) +
+          3*sharpError epsilon N (cutoffA N) tau ra +
+            sharpError epsilon N (cutoffH N) tau rh -
+              eta*singularNormalization N ≤ 3*currentChenUpsilon1 N + currentChenUpsilon2 N  := by
+  obtain ⟨epsilon,he,he8,_heMax,N0,hN0,hcount⟩ :=
+    exists_original_common_beta_grouped_count_paid_beta_below delta eta (1/8)
+      hdelta heta (by norm_num)
+  exact ⟨epsilon,he,he8,N0,hN0,hcount⟩
 
 end
 end ImbalancedChen.P5OriginalStartsCommonBetaCount
