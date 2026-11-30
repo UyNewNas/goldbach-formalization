@@ -9,3 +9,7 @@
 `sources/` 保留需要定位到指定导入上下文的验收版本。复现这些模块时，按相应收据选择 `ImbalancedChen/` 下的文件和依赖版本。门限块 `142` 的 `CheckGateChunk` 和 `CheckGateNext` 保持在该源码根目录。依赖可从本发布分支、已发布的 P1.4 基线 `1e37fa5d196d85bdfcac8aa62c61709ca1ebbca3` 和 P1.5 基线 `0200275a95f85631b5570a341b80af33c4eb090d` 按哈希复用。变更父项的有理格点上下文另需使用 `contexts/rational-source-overrides/` 中的三个精确源码版本。共同档案日程 `INPUT_PINS.json.gz` 列出 754 个选定项目导入及其实际源文件。 [依赖选择](contexts) · [共同档案日程导入记录](evidence/P4AOriginalCommonArchiveSchedule/INPUT_PINS.json.gz)
 
 本次发布复核了源码和归档收据的哈希。Lean 编译和独立内核结果来自收据中的本地依赖闭包，发布分支的全新检出构建仍待验证。编译缓存由工具链和导入哈希标识。
+
+## P1.5 实际非零模数范围（接续 983eaaae1）
+
+在原有理格点源和已验收共同策略范围的兼容本地导入闭包中，证明旧父策略准入蕴含共同策略准入、粗模数低于 N^(299/500)、实际非零带符号物理系数的模数低于 N^(599/1000)（e ≥ 0, N ≥ 2, ε ≤ 1/1000, L ≤ N^ε）。对非零载体精确重写 primitive 误差和，并复用既有曲边源几何归约，消除整个展示载体的模数范围前提。8 个定理及 1 个定义通过普通编译、leanchecker 和公理审计；公理仅为 propext、Classical.choice、Quot.sound。当前只完成模数范围及锐格点归约，不宣称已证明稿内带符号 PP 估计、实际密度支出或 Full87 signed gain。全新检出构建仍待验证。 [源码](sources/ImbalancedChen/P1HistoricalFifthChangedParentPhysicalRange.lean) · [验收](evidence/P1HistoricalFifthChangedParentPhysicalRange/VALIDATION_RESULTS.json)
