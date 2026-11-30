@@ -377,6 +377,17 @@ role on its original half-open interval, including the real Möbius cutoff.
 It controls the normalized coefficient and the profile's total variation
 by one.
 
+`P3BActualMediumAuxiliarySW` inserts this role into the literal
+`MediumAtom.alphaCarrier` and uses its continuous variation bound to
+obtain uniform auxiliary Siegel–Walfisz for the Mellin-twisted role.
+The chart scale comparison and frequency range are explicit inputs.
+
+`P3BBoundedDivisorFibres` reindexes the positive divisor pairs by
+their two factors with the original coordinate cap.
+`P3BActualSmoothSelectedFibres` applies this reindexing to the two
+selected occurrences. The identity holds on each complete-product
+fibre and keeps both group logarithms inside the smooth weight.
+
 The block-pair signed estimates still require the coupled smooth weight
 to be separated with its two group logarithms and its exact arithmetic
 kernel. In the medium branch the separated profiles must enter the
