@@ -476,3 +476,34 @@ selected and complementary factors share their own group frequency.
 with convolution and preserves norms. Combining words from different
 groups keeps both twists in the complementary divisor sum needed for the
 medium coefficient.
+
+## 2026-11-30: general policy and the two retained-mode branches
+
+`P3BRetainedModeProjection` produces the projected `N / log^5 N` order
+bound for any one-bounded signed coefficient on a sublinear modulus
+support. `P3BRetainedModeUpperTerminal` applies it to an actual attached
+policy and cap chosen before the target. The density and the retained
+mode estimate use that same policy. A constant in `q ≤ K * N^theta` is
+absorbed by a larger fixed sublinear exponent in the absolute Fourier
+bound. Only zero terms are filtered from the original modulus sum.
+
+`P3BActualFirstMediumPosition` recovers the selected occurrence's index
+in its original group and its actual nontrivial dyadic block.
+`P3BActualNormalizedOccurrences` extracts the positive role scalars and
+recovers the original cutoffs and coefficients exactly. The complementary
+bank has at most `L + 2` owners for `L` fixed remaining occurrences.
+`P3BActualMediumComplement` inserts both Mellin frequencies in the
+complementary divisor sum and bounds its norm by `tau(m)^L`.
+`P3BActualMediumKernel` identifies each native medium row with the same
+finite count-minus-primitive-mean kernel at `N`.
+
+`P3BSharpTwoLongCompletion` completes the literal right-closed rectangle
+with the primitive coprime mean. Its pointwise cost is
+`4 * tau(q)^2 * (1 + log q)^2 * (sqrt(q) + 1 / phi(q))`.
+`P3BSharpTwoLongBrun` shows the divisor quotient stays right-closed and
+pays the upper Brun projector and its gap on the corresponding sharp
+intervals. The remaining two-long step combines the rough gap mean,
+short-coefficient budget and two-variable Abel transfer on the retained
+Mellin range. The medium step still requires the full actual modulus
+licenses and signed spectral return. The final density also needs its
+policy-specific analytic limit and coefficient certificate.

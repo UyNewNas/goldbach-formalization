@@ -407,3 +407,75 @@ jobs:
             P3BActualModeSelectedFibres P3BActualMellinConvolution; do
             lake env leanchecker "ImbalancedChen.$name"
           done
+      - name: Check the actual-policy terminal, medium complement and sharp Brun bounds
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in \
+            P3BActualComplementaryBlockBank P3BActualComplementaryCoefficientNorm \
+            P3BActualMediumComplement P3BActualMediumKernel P3BActualNormalizedOccurrences \
+            P3BActualFirstMediumPosition P3BRetainedModeProjection P3BRetainedModeUpperTerminal \
+            P3BSharpTwoLongCompletion P3BSharpTwoLongBrun; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BRetainedModeUpperTerminal \
+            ImbalancedChen.P3BActualFirstMediumPosition ImbalancedChen.P3BActualNormalizedOccurrences \
+            ImbalancedChen.P3BActualComplementaryBlockBank ImbalancedChen.P3BActualMediumComplement \
+            ImbalancedChen.P3BSharpTwoLongBrun
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BRetainedModeUpperTerminal
+          import ImbalancedChen.P3BActualFirstMediumPosition
+          import ImbalancedChen.P3BActualNormalizedOccurrences
+          import ImbalancedChen.P3BActualComplementaryBlockBank
+          import ImbalancedChen.P3BActualMediumComplement
+          import ImbalancedChen.P3BSharpTwoLongBrun
+          #print axioms ImbalancedChen.P3BRetainedModeProjection.eventually_projectedOrder_signedError_of_retained_modes
+          #print axioms ImbalancedChen.P3BRetainedModeProjection.finiteProductSignedError_eq_of_filter_zero_moduli
+          #print axioms ImbalancedChen.P3BRetainedModeUpperTerminal.eventually_RealB_le_currentK_log_of_attached_retained_modes
+          #print axioms ImbalancedChen.P3BActualFirstMediumPosition.firstMedium_append_original_position
+          #print axioms ImbalancedChen.P3BActualNormalizedOccurrences.occurrenceFactors_prod_apply_eq_scalar_mul
+          #print axioms ImbalancedChen.P3BActualNormalizedOccurrences.normalizedOccurrenceFactors_nonzero_owned_word
+          #print axioms ImbalancedChen.P3BActualNormalizedOccurrences.normalizedOccurrenceFactor_mul_mellin_eq_attachRole_alpha
+          #print axioms ImbalancedChen.P3BActualComplementaryBlockBank.complementaryBlockBank_card_le
+          #print axioms ImbalancedChen.P3BActualComplementaryBlockBank.owner_mem_complementaryBlockBank_of_owns
+          #print axioms ImbalancedChen.P3BActualComplementaryCoefficientNorm.norm_dirichlet_word_le_divisor_power
+          #print axioms ImbalancedChen.P3BActualComplementaryCoefficientNorm.norm_mixed_word_convolution_le_divisor_power
+          #print axioms ImbalancedChen.P3BActualMediumComplement.owns_mem_attachMediumOwner_betaCarrier
+          #print axioms ImbalancedChen.P3BActualMediumComplement.attachMediumOwner_beta_eq_mixed_sum
+          #print axioms ImbalancedChen.P3BActualMediumComplement.attachMediumOwner_beta_norm_le
+          #print axioms ImbalancedChen.P3BActualMediumComplement.sum_ownedCoefficient_eq
+          #print axioms ImbalancedChen.P3BActualMediumKernel.discrepancy_eq_finiteProductKernel
+          #print axioms ImbalancedChen.P3BActualMediumKernel.finiteProductSignedError_mediumProductMass
+          #print axioms ImbalancedChen.P3BSharpTwoLongCompletion.norm_twoLongProductError_Ioc_one_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongBrun.twoLongQuotientCarrier_Ioc
+          #print axioms ImbalancedChen.P3BSharpTwoLongBrun.norm_twoLongProductError_Ioc_divisorExpansion_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongBrun.norm_twoLongProductError_Ioc_brunUpper_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongBrun.norm_twoLongProductError_Ioc_brunGap_le
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert len(expected) == 22
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
+          assert "sorryAx" not in report
+          PY
+          for name in \
+            P3BRetainedModeUpperTerminal P3BActualFirstMediumPosition \
+            P3BActualNormalizedOccurrences P3BActualComplementaryBlockBank \
+            P3BActualMediumComplement P3BSharpTwoLongBrun; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
