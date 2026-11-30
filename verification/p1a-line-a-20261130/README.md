@@ -71,3 +71,9 @@
 将上一轮档案定义展开失败的证明分为单行 wire 几何与 opaque 索引边界，不再计算整份 292633 行档案。实际 indexed licensed fifth row 由已验收的原 source index 见证及 cell containment 给出 t1<39/200<mu。证明真实有限／理想策略在 mu 以下的所有续树一致，而 mu 以上第四及第五新增动作分别为零（第四行合法几何由原 integerGeometryAccept 推出，第五行直接由实际档案边界推出）。保留共同 rank-one 准入和真实符号质量，不使用逐行正性，故实际 charge4、charge5 分别完全一致，raw5 ideal-minus-finite 恰等于 raw3 的 ideal-minus-finite。对实际第五索引库及原第四 wire record image/integer admission 构造，原 0<e<3/25600、chi<e/10 下存在预 N 有限网格，完整 raw5 归一化密度差 < densityReserve/8；复用已支付第三层同一预算，不重复扣除。三个模块共35个公开声明经普通编译、leanchecker、标准公理审计通过。仍未认证完整第四 3699127 行原始二进制 payload 的解析绑定，不把任意 records 误报为已绑定实际文件。结论限于 raw reciprocal-totient density（w=0、cap=N、z=N^(19/96)），尚未接通真实 small-prime presieve、rank6/8/Full87、All22/F037；完整新鲜根构建未做。
 
 [档案几何](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackArchiveGeometry.lean) · [增益保持](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackArchivePreservation.lean) · [实际档案支付](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackArchivePayment.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackArchivePayment/VALIDATION_RESULTS.json)
+
+## F035/F037：实际有限第五层小素数附着密度传递
+
+复用已认证的真实 finitePolicy5、raw5 密度支付与实际 sign-sensitive small/rough 附着基本引理。在 cap=N、z=N^(19/96) 上，精确证明 physical5=rough5(0,z)-projection5+attachment5，projection5 非负；同一有限网格先于 epsilon 和 N0 选择，nu*epsilon<.001 且 <sigma(m)/128。任意 eta>0 下 attachment5 非负且归一化 <=eta，实际 physical5 归一化 <=理想 raw5 归一化+u/8+eta，同一 rho 满足整数筛上界。利用真实 finitePolicy5→ideal policy5→ideal policy6→ideal policy8 的准入包含与既有物理范围定理，证明实际有限 rho 非零模数 <N^.599；同时理想 raw5 可用理想 raw3 减真实有限 charge4/charge5 表示。此前 u/8 不重复扣除，eta 为独立可任意缩小的密度附着误差，未指定新增预算比例或使用 compilerReserve。13 个公开声明通过普通编译、leanchecker 及标准公理审计。仍需完整原始第四二进制档案绑定、后续第六第八层及 Full87 的真实 signed gain/密度、selected-tail/PP 和 All22/F037；没有断言两套物理系数密度的绝对差或全新根构建已通过。
+
+[实际物理密度](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackPhysicalDensity.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackPhysicalDensity/VALIDATION_RESULTS.json)
