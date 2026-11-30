@@ -49,6 +49,46 @@ theorem chartWeight_coordinate_lt_twice_scale
   rw [zpow_natCast] at h
   exact (div_lt_iff₀ (by positivity)).mp h
 
+/-- The original dyadic partition preserves the signed prime discrepancy
+before expanding the Heath–Brown terms. -/
+theorem primeProductSignedError_eq_sum_actual_smooth_charts
+    {b kappa nu r epsilon width : ℝ} {N : ℕ} (_hN : 2 ≤ N) (hwidth : 0 < width)
+    (retain : ℕ → List ℕ → Bool) (cap : ℕ → ℕ) :
+    let X : ℝ := Real.exp width * (N : ℝ)
+    let Q := attachedUpperModuli nu r epsilon retain cap N
+    let rho := attachedUpperCoefficient nu r epsilon retain cap N
+    let V := smoothPhysicalPairOuterRamp b N (manuscriptHalfProductCutoff kappa N) width
+    primeProductSignedError 2 N N Q rho V =
+      ∑ j ∈ originalChartBank 2 X,
+        primeProductSignedError 2 N N Q rho (chartWeight b kappa width N j) := by
+  intro X Q rho V
+  have hX : (N : ℝ) ≤ X := by
+    change (N : ℝ) ≤ Real.exp width * (N : ℝ)
+    have hExp : (1 : ℝ) ≤ Real.exp width := by
+      rw [← Real.exp_zero]
+      exact Real.exp_le_exp.mpr hwidth.le
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right hExp (Nat.cast_nonneg N)
+  apply primeProductSignedError_eq_sum_originalDyadicCharts
+    2 N N Q rho V dyadicCutoff 0 (originalChartHeight X) dyadicCutoff_lo dyadicCutoff_hi
+  · intro t ht _htV i
+    have hpos : (0 : ℝ) < ((t i).val : ℝ) := primeTuplePoint_mem_positivePrimeOrthant ht i
+    have hOneNat : 1 ≤ (t i).val := Nat.succ_le_iff.mpr (by exact_mod_cast hpos)
+    have hOne : (1 : ℝ) ≤ ((t i).val : ℝ) := by exact_mod_cast hOneNat
+    norm_num only [zero_sub, zpow_neg_one, div_inv_eq_mul]
+    linarith
+  · intro t _ht _htV i
+    have hExponent : (0 : ℤ) - 1 + (originalChartHeight X : ℤ) =
+        ((Nat.log 2 (Nat.ceil X) + 1 : ℕ) : ℤ) := by
+      unfold originalChartHeight
+      omega
+    rw [hExponent, zpow_natCast]
+    apply (div_le_one (by positivity)).mpr
+    have htN : ((t i).val : ℝ) ≤ (N : ℝ) := by
+      exact_mod_cast (Nat.le_of_lt_succ (t i).isLt)
+    have hLog : (Nat.ceil X : ℝ) < (2 : ℝ) ^ (Nat.log 2 (Nat.ceil X) + 1) := by
+      exact_mod_cast Nat.lt_pow_succ_log_self (by decide : 1 < (2 : ℕ)) (Nat.ceil X)
+    exact ((htN.trans hX).trans (Nat.le_ceil X)).trans hLog.le
+
 /-- The actual smooth rank-two discrepancy is the sum of the nine order
 choices on every original dyadic chart, minus one proper-power residual on
 the whole carrier. The dot product against the attached signed coefficient
@@ -71,35 +111,10 @@ theorem primeProductSignedError_eq_actual_smooth_heathBrown_charts
         (labelledProperPowerResidual 2 N V) := by
   intro X B Q rho V
   have hNreal : (1 : ℝ) < N := by exact_mod_cast (show 1 < N by omega)
-  have hX : (N : ℝ) ≤ X := by
-    change (N : ℝ) ≤ Real.exp width * (N : ℝ)
-    have hExp : (1 : ℝ) ≤ Real.exp width := by
-      rw [← Real.exp_zero]
-      exact Real.exp_le_exp.mpr hwidth.le
-    simpa only [one_mul] using mul_le_mul_of_nonneg_right hExp (Nat.cast_nonneg N)
   have hPrime : primeProductSignedError 2 N N Q rho V =
       ∑ j ∈ originalChartBank 2 X,
-        primeProductSignedError 2 N N Q rho (chartWeight b kappa width N j) := by
-    apply primeProductSignedError_eq_sum_originalDyadicCharts
-      2 N N Q rho V dyadicCutoff 0 (originalChartHeight X) dyadicCutoff_lo dyadicCutoff_hi
-    · intro t ht _htV i
-      have hpos : (0 : ℝ) < ((t i).val : ℝ) := primeTuplePoint_mem_positivePrimeOrthant ht i
-      have hOneNat : 1 ≤ (t i).val := Nat.succ_le_iff.mpr (by exact_mod_cast hpos)
-      have hOne : (1 : ℝ) ≤ ((t i).val : ℝ) := by exact_mod_cast hOneNat
-      norm_num only [zero_sub, zpow_neg_one, div_inv_eq_mul]
-      linarith
-    · intro t _ht _htV i
-      have hExponent : (0 : ℤ) - 1 + (originalChartHeight X : ℤ) =
-          ((Nat.log 2 (Nat.ceil X) + 1 : ℕ) : ℤ) := by
-        unfold originalChartHeight
-        omega
-      rw [hExponent, zpow_natCast]
-      apply (div_le_one (by positivity)).mpr
-      have htN : ((t i).val : ℝ) ≤ (N : ℝ) := by
-        exact_mod_cast (Nat.le_of_lt_succ (t i).isLt)
-      have hLog : (Nat.ceil X : ℝ) < (2 : ℝ) ^ (Nat.log 2 (Nat.ceil X) + 1) := by
-        exact_mod_cast Nat.lt_pow_succ_log_self (by decide : 1 < (2 : ℕ)) (Nat.ceil X)
-      exact ((htN.trans hX).trans (Nat.le_ceil X)).trans hLog.le
+        primeProductSignedError 2 N N Q rho (chartWeight b kappa width N j) :=
+    primeProductSignedError_eq_sum_actual_smooth_charts hN hwidth retain cap
   have hOrder (j : Fin 2 → ℕ) :
       (primeProductSignedError 2 N N Q rho (chartWeight b kappa width N j) : ℂ) =
         (∑ order : Fin 2 → Fin 3,

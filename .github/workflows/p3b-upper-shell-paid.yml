@@ -165,3 +165,49 @@ jobs:
           PY
           lake env leanchecker ImbalancedChen.P3BActualSmoothChartEuler
           lake env leanchecker ImbalancedChen.P3BActualSmoothChartBudget
+      - name: Check the actual rough-projected orders and their signed budget
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in \
+            P3BActualSmoothRoughCutoff P3BActualSmoothProjectedCharts \
+            P3BActualSmoothProjectedBudget P3BActualSmoothProjectedOrderWords \
+            P3BProjectedUpperTerminal; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualSmoothProjectedOrderWords ImbalancedChen.P3BProjectedUpperTerminal
+          audit=$(mktemp --suffix=.lean)
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualSmoothProjectedOrderWords
+          import ImbalancedChen.P3BProjectedUpperTerminal
+          #print axioms ImbalancedChen.P3BActualSmoothChartPartition.primeProductSignedError_eq_sum_actual_smooth_charts
+          #print axioms ImbalancedChen.P3BActualSmoothRoughCutoff.eventually_chartRoughness_lt_active_prime_coordinates
+          #print axioms ImbalancedChen.P3BActualSmoothRoughCutoff.eventually_roughMask_preserves_actual_smooth_primeChart
+          #print axioms ImbalancedChen.P3BActualSmoothProjectedCharts.eventually_primeProductSignedError_eq_projected_heathBrown_charts
+          #print axioms ImbalancedChen.P3BActualSmoothProjectedBudget.eventually_projectedChart_properPower_logAccuracy
+          #print axioms ImbalancedChen.P3BActualSmoothProjectedBudget.eventually_actual_smooth_signedPP_logCube_of_projectedOrders
+          #print axioms ImbalancedChen.P3BActualSmoothProjectedOrderWords.heathBrownThreeTerm_mul_roughOneSlot_eq_sum_words
+          #print axioms ImbalancedChen.P3BActualSmoothProjectedOrderWords.projectedChartOrderMass_eq_sum_rough_order_words
+          #print axioms ImbalancedChen.P3BProjectedUpperTerminal.eventually_RealB_le_currentK_log_of_actual_projectedOrders
+          LEAN
+          audit_log=$(mktemp)
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert len(expected) == 9
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
+          assert "sorryAx" not in report
+          PY
+          lake env leanchecker ImbalancedChen.P3BActualSmoothProjectedOrderWords
+          lake env leanchecker ImbalancedChen.P3BProjectedUpperTerminal

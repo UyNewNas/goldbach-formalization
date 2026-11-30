@@ -319,3 +319,36 @@ and the no-medium estimates on the actual chart factors. The terminal
 also needs P4A's density bound and a certified cap for that same policy.
 The earlier conditional terminals above record the state at their
 respective dates. No unconditional `hUpper` follows yet.
+
+## 2026-11-30: actual rough-projected chart orders
+
+`P3BActualSmoothRoughCutoff` fixes the manuscript roughness cutoff on
+the two original dyadic scales. A single eventual threshold places it
+strictly below every prime coordinate of every active chart. Therefore
+inserting the roughness mask leaves the signed prime chart unchanged,
+including its exact coprime mean.
+
+`P3BActualSmoothProjectedCharts` inserts this mask before expanding the
+nine Heath–Brown orders. Its exact formula retains one masked
+proper-power residual per chart. All terms use the original physical
+shift, complete-product carrier and attached `Q/rho`.
+
+`P3BActualSmoothProjectedBudget` applies the existing proper-power proof
+to each masked weight. With the same explicit nonzero modulus range,
+each such residual has arbitrary logarithmic saving, uniformly in the
+chart. A uniform `C * N / log(N)^5` estimate on the **projected** orders
+then yields the original signed log-cube bound with constant
+`(2 / log(2) + 2)^2 * (9*C + 1)`. This is the estimate to supply
+through the actual medium and no-medium branches. The unprojected
+identity and its sufficient chart bound remain available separately.
+
+`P3BActualSmoothProjectedOrderWords` identifies each complete-product
+fibre with the two ordered sums of literal rough factor words. It
+preserves both real Möbius cutoffs, both original logarithmic denominators
+and the signed binomial coefficients.
+
+`P3BProjectedUpperTerminal` chooses the fixed width below the physical
+roughness and wall ceilings, instantiates the literal rank-two projection,
+and supplies the signed PP premise of the paid-wall terminal directly from
+the projected-order estimate. The actual modulus support, certified cap
+and P4A density are still hypotheses on that same attached policy.
