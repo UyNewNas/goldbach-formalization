@@ -13,3 +13,7 @@
 ## P1.5 实际非零模数范围（接续 983eaaae1）
 
 在原有理格点源和已验收共同策略范围的兼容本地导入闭包中，证明旧父策略准入蕴含共同策略准入、粗模数低于 N^(299/500)、实际非零带符号物理系数的模数低于 N^(599/1000)（e ≥ 0, N ≥ 2, ε ≤ 1/1000, L ≤ N^ε）。对非零载体精确重写 primitive 误差和，并复用既有曲边源几何归约，消除整个展示载体的模数范围前提。8 个定理及 1 个定义通过普通编译、leanchecker 和公理审计；公理仅为 propext、Classical.choice、Quot.sound。当前只完成模数范围及锐格点归约，不宣称已证明稿内带符号 PP 估计、实际密度支出或 Full87 signed gain。全新检出构建仍待验证。 [源码](sources/ImbalancedChen/P1HistoricalFifthChangedParentPhysicalRange.lean) · [验收](evidence/P1HistoricalFifthChangedParentPhysicalRange/VALIDATION_RESULTS.json)
+
+## P1.5 带符号 PP 差分与锐源双侧夹逼
+
+复用两套实际附着筛系数及原标记素数载体，精确分解 changed-parent PP 误差；构造内侧光滑权重并证明在四条真实物理边界内的夹逼。借助实际筛和的非负性，锐源误差由两套系数分别在内、外侧光滑权重上的四项带符号 PP 误差，加两套密度绝对值之和乘双侧条带基数和控制。原稿下截断的互素前提已从实际光滑支撑和指数间隔导出。修复已有粗糙性模块两处 tuplePair 展开。两个模块共 27 个公开声明通过普通编译、leanchecker、公理审计；私有辅助定理由内核复核覆盖。解析 PP 许可/供应、双侧条带渐近小量及真实密度支付仍未闭合；不宣称完整 P1.5 或全新检出构建通过。 [带符号源码](sources/ImbalancedChen/P1HistoricalFifthChangedParentSignedPP.lean) · [验收](evidence/P1HistoricalFifthChangedParentSignedPP/VALIDATION_RESULTS.json) · [粗糙性验收](evidence/P4BSmoothOuterRampRoughness/VALIDATION_RESULTS.json)
