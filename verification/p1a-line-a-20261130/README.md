@@ -77,3 +77,9 @@
 复用已认证的真实 finitePolicy5、raw5 密度支付与实际 sign-sensitive small/rough 附着基本引理。在 cap=N、z=N^(19/96) 上，精确证明 physical5=rough5(0,z)-projection5+attachment5，projection5 非负；同一有限网格先于 epsilon 和 N0 选择，nu*epsilon<.001 且 <sigma(m)/128。任意 eta>0 下 attachment5 非负且归一化 <=eta，实际 physical5 归一化 <=理想 raw5 归一化+u/8+eta，同一 rho 满足整数筛上界。利用真实 finitePolicy5→ideal policy5→ideal policy6→ideal policy8 的准入包含与既有物理范围定理，证明实际有限 rho 非零模数 <N^.599；同时理想 raw5 可用理想 raw3 减真实有限 charge4/charge5 表示。此前 u/8 不重复扣除，eta 为独立可任意缩小的密度附着误差，未指定新增预算比例或使用 compilerReserve。13 个公开声明通过普通编译、leanchecker 及标准公理审计。仍需完整原始第四二进制档案绑定、后续第六第八层及 Full87 的真实 signed gain/密度、selected-tail/PP 和 All22/F037；没有断言两套物理系数密度的绝对差或全新根构建已通过。
 
 [实际物理密度](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackPhysicalDensity.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackPhysicalDensity/VALIDATION_RESULTS.json)
+
+## F035/F037：原第六十一组及后续十九组、87源域的历史增益保持
+
+复用已验收的真实有限第五策略与原始第六、八层源定义。原十一组真实第六动作的 ideal policy 精确一致；有限策略在实际第五祖先下重测原准入条件，低于mu时新旧一致，高于mu时继承原父级，因此有符号增益相同，raw11 的 ideal-minus-finite 精确等于 raw5 的差。后续十九组的每一原始仿射行库确有严格首坐标壁，按实际当前 cap 逐阶段取最大值。原87源域的直接续树保留 literal owner read 与原 newCap，低于mu父树一致、高于mu不执行动作，故增益保持。完整六层含632104个保存行的 source 输入边界仍明确保留为 SavedSixthInput，须认证每个 source 的首坐标≤mu；不宣称保存行已绑定或全部认证。由同一有限 mesh 再选 epsilon、N0，原十一组的 raw/physical 密度支付已证明，完整6+raw87的同一结论则以该保存行边界为前提。附着误差任意 eta，既有 u/8 不重复支付。54公开声明经普通编译、leanchecker及标准公理审计通过。未证明真实保存行数值增益、最终唯一 owner/有限盒 Full87、完整原始第四字节绑定、F043/All22/F037 或完整根构建。
+
+[源码](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackLaterPreservation.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackLaterPreservation/VALIDATION_RESULTS.json)
