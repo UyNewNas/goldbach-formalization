@@ -479,3 +479,46 @@ jobs:
             P3BActualMediumComplement P3BSharpTwoLongBrun; do
             lake env leanchecker "ImbalancedChen.$name"
           done
+      - name: Verify sharp weighted rough two-long signed estimate on actual attached moduli
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BSharpTwoLongMellin P3BSharpBrunMean P3BSharpTwoLongRough; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BSharpTwoLongRough
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BSharpTwoLongRough
+          #print axioms ImbalancedChen.P3BSharpTwoLongMellin.norm_twoLongProductError_Ioc_weighted_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongMellin.norm_twoLongProductError_Ioc_brunUpper_weighted_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongMellin.norm_twoLongProductError_Ioc_brunGap_weighted_le
+          #print axioms ImbalancedChen.P3BSharpBrunMean.sum_brunGap_Ioc_le
+          #print axioms ImbalancedChen.P3BSharpBrunMean.sum_brunUpper_Ioc_le
+          #print axioms ImbalancedChen.P3BSharpBrunMean.twoLongJointMean_brunGap_Ioc_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongRough.norm_twoLongJointError_Ioc_rough_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongRough.sum_weighted_sharpCompletionCost_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongRough.norm_twoLongJointSignedError_Ioc_rough_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongRough.norm_actual_attached_twoLongJointSignedError_Ioc_rough_le
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 10
+          assert len(rows) == 10 and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BSharpTwoLongMellin P3BSharpBrunMean P3BSharpTwoLongRough; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done

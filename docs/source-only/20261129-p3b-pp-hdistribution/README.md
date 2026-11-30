@@ -507,3 +507,15 @@ short-coefficient budget and two-variable Abel transfer on the retained
 Mellin range. The medium step still requires the full actual modulus
 licenses and signed spectral return. The final density also needs its
 policy-specific analytic limit and coefficient certificate.
+
+## 2026-11-30: retained-mode sharp two-long Brun estimate on actual attached moduli
+
+New verified finite mathematics (source-only, based on `21077afd`):
+
+- `P3BSharpTwoLongMellin`: exact discrete Abel payment on the original Ioc rectangle prefixes; the same progression-minus-primitive-mean kernel is weighted by arbitrary complex profiles. The existing sharp Brun upper and gap completion costs now admit endpoint/variation factors, so normalized log and Mellin twists can be charged without introducing a surrogate smooth rectangle.
+- `P3BSharpBrunMean`: actual positive interval multiple counting gives the reciprocal-divisor factorial saving for the Brun gap. The upper projector is at most one plus the gap. The original primitive mean (with its actual totient divisor) is bounded by `sum ‖alpha‖ * 2*H*V*E*(1+E)/phi(q)`.
+- `P3BSharpTwoLongRough`: combines the weighted upper error, positive gap error, and primitive mean, then pays the modulus sum by the existing second divisor moment and reciprocal-totient budget. In particular `norm_actual_attached_twoLongJointSignedError_Ioc_rough_le` uses the literal full attached Q/rho of `actualExtendedThirdCompactUpperPolicy` and R=floor(N^thirdPrefixTheta), removing only zero weights. The bound uses `8*R*sqrt(R)*(1+log R)^5` for the completion terms, and the factorial gap term separately.
+
+Verification: P3 compiler task `7618e552af6b4ed79036589e81b84bc8` checked the exact combined source with ten audited statements, all having only the three standard axioms. The new CI explicitly builds the three source modules, checks all ten named axiom reports, and replays all three modules. Independent module replay is separate from the combined check.
+
+Scope: the sharp rough two-long rectangle bound is proved, but not yet the full retained-mode `hModes`. The original HB selected fibres must be transformed into this rectangle with all occupied-block carrier restrictions, scalar and phase factors, the complete-product scale and common Brun order/roughness; its quantitative reserves must then be paid uniformly. The medium branch's actual spectral estimate and P4A density on the same final policy are still open. No claim of `hUpper` or of full P3.6 closure.
