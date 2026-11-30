@@ -1130,3 +1130,32 @@ jobs:
           for name in P3BRowPrefixPrimitiveLS P3BRowIntervalPrimitiveLS P3BRowIntervalConductorPayment P3BActualPairRowInterval; do
             lake env leanchecker "ImbalancedChen.$name"
           done
+      - name: Verify F042 sub-half high-shell scalar payment
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BSubhalfHighShellScalar
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BSubhalfHighShellScalar
+          #print axioms ImbalancedChen.P3BSubhalfHighShellScalar.actual_shell_le_four_terms
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          expected = set(re.findall(r"^#print axioms (\S+)$", Path(sys.argv[1]).read_text(), re.M))
+          report = Path(sys.argv[2]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          assert len(expected) == 1
+          assert len(rows) == 1 and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'} for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
