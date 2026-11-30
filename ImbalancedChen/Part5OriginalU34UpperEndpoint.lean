@@ -18,11 +18,11 @@ open P2ContinuousSieveRational (logLower logUpper log_bounds)
 
 set_option maxHeartbeats 2000000
 
-private def integrated (k : ℕ) : List ℚ → List ℚ
+def integrated (k : ℕ) : List ℚ → List ℚ
   | [] => []
   | c::cs => (c/(k+1))::integrated (k+1) cs
 
-private def anti (cs : List ℚ) : List ℚ := 0::integrated 0 cs
+def anti (cs : List ℚ) : List ℚ := 0::integrated 0 cs
 
 private theorem integral_power_eval (b : ℝ) (k : ℕ) (cs : List ℚ) :
     (∫ x in (0:ℝ)..b, x^k*eval cs x) = b^(k+1)*eval (integrated k cs) b := by
@@ -59,9 +59,9 @@ private theorem integral_eval_between (l u : ℝ) (cs : List ℚ) :
   rw [integral_anti,integral_anti] at h
   linarith only [h]
 
-private def eps : ℚ := 1/10^12
-private def logMajor (n : ℕ) (r c : ℚ) := addCoeffs (logCoeffs n r c) [eps]
-private def geomMajor (n : ℕ) (r c : ℚ) := addCoeffs (geomCoeffs n r c) [eps]
+def eps : ℚ := 1/10^12
+def logMajor (n : ℕ) (r c : ℚ) := addCoeffs (logCoeffs n r c) [eps]
+def geomMajor (n : ℕ) (r c : ℚ) := addCoeffs (geomCoeffs n r c) [eps]
 
 private theorem log_le_major (n : ℕ) (r c : ℚ) {x C R : ℝ}
     (hC : 0 < C) (hc : |Real.log C-(c:ℝ)| ≤ 1/10^15)
@@ -82,7 +82,7 @@ private theorem geom_le_major (n : ℕ) (r c : ℚ) {x R : ℝ}
   simp only [eval,mul_zero,add_zero]
   linarith only [h.2,he]
 
-private def logC : ℚ := 810930216216328/10^15
+def logC : ℚ := 810930216216328/10^15
 
 private theorem logC_error : |Real.log (9/4:ℝ)-(logC:ℝ)| ≤ 1/10^15 := by
   have h := log_bounds 24 (13/4:ℚ) (by norm_num)
@@ -98,10 +98,10 @@ private theorem logC_error : |Real.log (9/4:ℝ)-(logC:ℝ)| ≤ 1/10^15 := by
 
 -- Center t-17/4 in [-5/4,5/4]. The positive slack eps is already in
 -- each polynomial; no numerical assumption is attached to this majorant.
-private def basePoly := mulCoeffs (logMajor 55 (-4/9) logC) (geomMajor 38 (-4/13) (4/13))
-private def smallPoly := mulCoeffs (logMajor 45 (-1) 0) (geomMajor 26 (-1/2) (1/2))
-private def innerPoly := mulCoeffs (anti smallPoly) (geomMajor 20 (-1/3) (1/3))
-private def outerPoly := mulCoeffs (anti innerPoly) (geomMajor 18 (-1/4) (1/4))
+def basePoly := mulCoeffs (logMajor 55 (-4/9) logC) (geomMajor 38 (-4/13) (4/13))
+def smallPoly := mulCoeffs (logMajor 45 (-1) 0) (geomMajor 26 (-1/2) (1/2))
+def innerPoly := mulCoeffs (anti smallPoly) (geomMajor 20 (-1/3) (1/3))
+def outerPoly := mulCoeffs (anti innerPoly) (geomMajor 18 (-1/4) (1/4))
 
 private theorem base_major {w : ℝ} (hw : w ∈ Icc (-5/4:ℝ) (5/4)) :
     Real.log (9/4+w)/(13/4+w) ≤ eval basePoly w := by
@@ -323,7 +323,7 @@ private theorem lower_next_bound {y : ℝ} (hy : y ∈ Icc 0 (1/2:ℝ)) :
   rw [he]
   exact add_le_add_right hmul _
 
-private def HMajor (s : ℝ) : ℝ :=
+def HMajor (s : ℝ) : ℝ :=
   1+eval (anti basePoly) (s-17/4)-eval (anti basePoly) (-5/4) +
     eval (anti outerPoly) (max 0 (s-5))
 
@@ -385,12 +385,12 @@ theorem H_le_HMajor {s : ℝ} (hs : s ∈ Icc 3 (11/2:ℝ)) :
     rw [max_eq_right (by linarith only [h5'])]
     linarith only [he,hb,h1]
 
-private def evalQ (cs : List ℚ) (x : ℚ) : ℚ :=
+def evalQ (cs : List ℚ) (x : ℚ) : ℚ :=
   match cs with
   | [] => 0
   | c::cs => c+x*evalQ cs x
 
-private theorem evalQ_cast (cs : List ℚ) (x : ℚ) :
+theorem evalQ_cast (cs : List ℚ) (x : ℚ) :
     (evalQ cs x:ℝ) = eval cs (x:ℝ) := by
   induction cs with
   | nil => simp [evalQ,eval]
