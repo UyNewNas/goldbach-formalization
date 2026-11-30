@@ -1,4 +1,4 @@
-import ImbalancedChen.Part5OriginalU34H430TypedSourceBridge
+import ImbalancedChen.Part5OriginalU34H430LedgerBridge
 
 namespace ImbalancedChen.Part5UpperTables.OriginalU34
 
@@ -44,5 +44,21 @@ example :
       (∫ t in Ico a (1 / 3 : ℝ), U3H248Coefficient t) +
         (∫ t in Ico a (59 / 250 : ℝ), U4H248Coefficient t) :=
   U34H430_original_saved_cost_typed_tables
+
+example :
+    _root_.ImbalancedChen.P5OriginalCoefficientArithmetic.baselineContinuation =
+      originalNonTableContinuation +
+        (_root_.ImbalancedChen.P5OriginalCoefficientArithmetic.table248to312 +
+          _root_.ImbalancedChen.P5OriginalCoefficientArithmetic.table312to430) :=
+  baselineContinuation_eq_nonTable_add_typed_tables
+
+example :
+    ((∫ t in Ico a (1 / 3 : ℝ), U3H430Coefficient t) +
+        (∫ t in Ico a (59 / 250 : ℝ), U4H430Coefficient t)) / 4 +
+        _root_.ImbalancedChen.P5OriginalCoefficientArithmetic.baselineContinuation <
+      ((∫ t in Ico a (1 / 3 : ℝ), U3H248Coefficient t) +
+        (∫ t in Ico a (59 / 250 : ℝ), U4H248Coefficient t)) / 4 +
+        originalNonTableContinuation :=
+  U34H430_baselineContinuation_absorbed
 
 end ImbalancedChen.Part5UpperTables.OriginalU34
