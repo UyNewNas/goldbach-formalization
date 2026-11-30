@@ -233,5 +233,163 @@ theorem one_dimensional :
   change (∫ t in (59/250:ℝ)..v/(1+v), (1/(t*(1-t)))*profile v) = _
   rw [intervalIntegral.integral_mul_const, odds_primitive hv, profile, mul_comm]
 
+/-- After w = 1-2v, the common leading term has a single even
+geometric denominator. The second branch is an additive correction. -/
+def baseKernel (w : ℝ) : ℝ :=
+  2 * Real.log ((191/118)*(1-w)) / (1-w^2)
+
+def correctionKernel (z : ℝ) : ℝ :=
+  baseKernel (1/3+z) * Real.log (2*(1/3+z)/(1-(1/3+z)))
+
+private def scaledKernel (w : ℝ) : ℝ :=
+  ((buchstab ((1-(1-w)/2)/((1-w)/2))/((1-w)/2)^2) *
+    Real.log (((1-w)/2)*(191/59))) / 2
+
+private theorem scaled_dictionary :
+    p5U7OriginalOmegaIntegral 1 =
+      ∫ w in (0:ℝ)..(73/191:ℝ), scaledKernel w := by
+  rw [one_dimensional]
+  have h := intervalIntegral.smul_integral_comp_mul_add
+    (f := fun v : ℝ => (buchstab ((1-v)/v)/v^2)*Real.log (v*(191/59)))
+    (a := (73/191:ℝ)) (b := (0:ℝ)) (-1/2:ℝ) (1/2:ℝ)
+  simp only [smul_eq_mul, mul_zero, zero_add] at h
+  rw [show (-1/2:ℝ)*(73/191)+1/2 = 59/191 by norm_num] at h
+  calc
+    _ = (-1/2:ℝ) * (∫ w in (73/191:ℝ)..0,
+        (buchstab ((1-((-1/2)*w+1/2))/((-1/2)*w+1/2))/((-1/2)*w+1/2)^2) *
+          Real.log (((-1/2)*w+1/2)*(191/59))) := h.symm
+    _ = (1/2:ℝ) * (∫ w in (0:ℝ)..(73/191:ℝ),
+        (buchstab ((1-((-1/2)*w+1/2))/((-1/2)*w+1/2))/((-1/2)*w+1/2)^2) *
+          Real.log (((-1/2)*w+1/2)*(191/59))) := by
+      rw [intervalIntegral.integral_symm (a := (73/191:ℝ)) (b := (0:ℝ))]
+      ring
+    _ = _ := by
+      rw [← intervalIntegral.integral_const_mul]
+      apply intervalIntegral.integral_congr
+      intro w hw
+      simp only [scaledKernel, show (-1/2:ℝ)*w+1/2 = (1-w)/2 by ring]
+      ring
+
+private theorem scaled_first {w : ℝ} (hw : w ∈ Icc 0 (1/3:ℝ)) :
+    scaledKernel w = baseKernel w := by
+  have hp : 0 < (1-w)/2 := by linarith only [hw.2]
+  have hq : 0 < 1-(1-w)/2 := by linarith only [hw.1]
+  have hs : 1 ≤ (1-(1-w)/2)/((1-w)/2) := by
+    apply (le_div_iff₀ hp).mpr
+    linarith only [hw.1]
+  have hs2 : (1-(1-w)/2)/((1-w)/2) ≤ 2 := by
+    apply (div_le_iff₀ hp).mpr
+    linarith only [hw.2]
+  unfold scaledKernel baseKernel
+  rw [buchstab_eq_one_div hs hs2, show ((1-w)/2)*(191/59) = (191/118)*(1-w) by ring]
+  have h1 : 1-w ≠ 0 := by linarith only [hw.2]
+  have h2 : 1+w ≠ 0 := by linarith only [hw.1]
+  rw [show 1-w^2 = (1-w)*(1+w) by ring]
+  field_simp [h1,h2,hp.ne',hq.ne']
+  ring_nf
+  field_simp [h2]
+  ring
+
+private theorem scaled_second {w : ℝ} (hw : w ∈ Icc (1/3:ℝ) (73/191:ℝ)) :
+    scaledKernel w = baseKernel w + baseKernel w * Real.log (2*w/(1-w)) := by
+  have hp : 0 < (1-w)/2 := by linarith only [hw.2]
+  have hq : 0 < 1-(1-w)/2 := by linarith only [hw.1]
+  have hs : 2 ≤ (1-(1-w)/2)/((1-w)/2) := by
+    apply (le_div_iff₀ hp).mpr
+    linarith only [hw.1]
+  have hs3 : (1-(1-w)/2)/((1-w)/2) ≤ 3 := by
+    apply (div_le_iff₀ hp).mpr
+    linarith only [hw.2]
+  have h1 : 1-w ≠ 0 := by linarith only [hw.2]
+  have h2 : 1+w ≠ 0 := by linarith only [hw.1]
+  have harg : (1-(1-w)/2)/((1-w)/2)-1 = 2*w/(1-w) := by
+    field_simp [h1]
+    ring
+  unfold scaledKernel baseKernel
+  rw [buchstab_eq_log_div hs hs3, harg, show ((1-w)/2)*(191/59) = (191/118)*(1-w) by ring]
+  rw [show 1-w^2 = (1-w)*(1+w) by ring]
+  field_simp [h1,h2,hp.ne',hq.ne']
+  ring_nf
+  field_simp [h2]
+  ring
+
+private theorem base_cont : ContinuousOn baseKernel (Icc 0 (73/191:ℝ)) := by
+  unfold baseKernel
+  apply ContinuousOn.div
+  · apply ContinuousOn.mul continuousOn_const
+    apply ContinuousOn.log
+    · fun_prop
+    · intro w hw
+      change (191/118)*(1-w) ≠ 0
+      intro h
+      linarith only [hw.2,h]
+  · fun_prop
+  · intro w hw
+    change 1-w^2 ≠ 0
+    rw [show 1-w^2 = (1-w)*(1+w) by ring]
+    exact mul_ne_zero (by linarith only [hw.2]) (by linarith only [hw.1])
+
+private theorem scaled_cont : ContinuousOn scaledKernel (Icc 0 (73/191:ℝ)) := by
+  have hv : ∀ w ∈ Icc (0:ℝ) (73/191), (1-w)/2 ≠ 0 := by
+    intro w hw
+    linarith only [hw.2]
+  have ha : ContinuousOn (fun w : ℝ => (1-(1-w)/2)/((1-w)/2)) (Icc 0 (73/191:ℝ)) := by
+    apply ContinuousOn.div <;> first | fun_prop | exact hv
+  have hb : ContinuousOn (fun w : ℝ => buchstab ((1-(1-w)/2)/((1-w)/2))/((1-w)/2)^2)
+      (Icc 0 (73/191:ℝ)) := by
+    apply ContinuousOn.div (continuous_buchstab.comp_continuousOn ha)
+    · fun_prop
+    · intro w hw
+      exact pow_ne_zero _ (hv w hw)
+  unfold scaledKernel
+  apply ContinuousOn.div_const
+  apply hb.mul
+  apply ContinuousOn.log
+  · fun_prop
+  · intro w hw
+    exact mul_ne_zero (hv w hw) (by norm_num)
+
+private theorem correction_cont :
+    ContinuousOn (fun w : ℝ => baseKernel w * Real.log (2*w/(1-w)))
+      (Icc (1/3:ℝ) (73/191:ℝ)) := by
+  apply (base_cont.mono (Icc_subset_Icc_left (by norm_num))).mul
+  apply ContinuousOn.log
+  · apply ContinuousOn.div <;> first | fun_prop | (intro w hw; linarith only [hw.2])
+  · intro w hw
+    exact div_ne_zero (by linarith only [hw.1]) (by linarith only [hw.2])
+
+/-- Two smooth one-dimensional pieces, retaining the actual logarithmic
+Buchstab correction and the exact original endpoints. -/
+theorem split_integral :
+    p5U7OriginalOmegaIntegral 1 =
+      (∫ w in (0:ℝ)..(73/191:ℝ), baseKernel w) +
+      (∫ z in (0:ℝ)..(28/573:ℝ), correctionKernel z) := by
+  have h01 : (0:ℝ) ≤ 1/3 := by norm_num
+  have h12 : (1/3:ℝ) ≤ 73/191 := by norm_num
+  have hs0 := (scaled_cont.mono (Icc_subset_Icc_right h12)).intervalIntegrable_of_Icc (μ := volume) h01
+  have hs1 := (scaled_cont.mono (Icc_subset_Icc_left h01)).intervalIntegrable_of_Icc (μ := volume) h12
+  have hb0 := (base_cont.mono (Icc_subset_Icc_right h12)).intervalIntegrable_of_Icc (μ := volume) h01
+  have hb1 := (base_cont.mono (Icc_subset_Icc_left h01)).intervalIntegrable_of_Icc (μ := volume) h12
+  have hc := correction_cont.intervalIntegrable_of_Icc (μ := volume) h12
+  have he0 : (∫ w in (0:ℝ)..(1/3:ℝ), scaledKernel w) =
+      ∫ w in (0:ℝ)..(1/3:ℝ), baseKernel w :=
+    intervalIntegral.integral_congr (fun w hw => scaled_first ((uIcc_of_le h01) ▸ hw))
+  have he1 : (∫ w in (1/3:ℝ)..(73/191:ℝ), scaledKernel w) =
+      (∫ w in (1/3:ℝ)..(73/191:ℝ), baseKernel w) +
+      (∫ w in (1/3:ℝ)..(73/191:ℝ), baseKernel w * Real.log (2*w/(1-w))) := by
+    rw [← intervalIntegral.integral_add hb1 hc]
+    exact intervalIntegral.integral_congr (fun w hw => scaled_second ((uIcc_of_le h12) ▸ hw))
+  have hshift : (∫ z in (0:ℝ)..(28/573:ℝ), correctionKernel z) =
+      ∫ w in (1/3:ℝ)..(73/191:ℝ), baseKernel w * Real.log (2*w/(1-w)) := by
+    unfold correctionKernel
+    simp_rw [add_comm (1/3:ℝ)]
+    have h := intervalIntegral.integral_comp_add_right
+      (fun w : ℝ => baseKernel w * Real.log (2*w/(1-w)))
+      (a := (0:ℝ)) (b := (28/573:ℝ)) (1/3:ℝ)
+    simpa only [zero_add, show (28/573:ℝ)+1/3 = 73/191 by norm_num] using h
+  rw [scaled_dictionary, ← intervalIntegral.integral_add_adjacent_intervals hs0 hs1, he0, he1,
+    hshift, ← intervalIntegral.integral_add_adjacent_intervals hb0 hb1]
+  ring
+
 end
 end ImbalancedChen.P5OriginalU7OneDimensional
