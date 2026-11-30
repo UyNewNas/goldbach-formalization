@@ -173,3 +173,13 @@ P1 环境的四块联合试验（任务 job_c7a74b3c9fac48268ab77622ba2d1396，
 查询覆盖上界本身仍未完成形式化；后续延迟窗口不再恒为 initial 的条带
 必须接入前段真实节点。尚无 totalNumerator 512 等式内核认证，
 不将 U5、P5.6、hLower 认定为完成。
+
+
+## U9 numerical closure and original consumer integration
+
+Following the calibrated A/B/C dependency DAG, prioritize independent P5.6 groups rather than extend the U5 table infrastructure before closing other available obligations.
+
+- `7a25e7283c3a234a52de990fb57b985f284e4723`: `P5OriginalU9IntegralCertificate.lean` proves `integral_enclosure` and `original_integral_endpoints`. The original logarithmic integral is enclosed by finite Taylor/geometric polynomial integration with absolute error at most 1e-13. Exact rational comparisons verify both saved endpoints; no new axioms.
+- `36fa60e7be0c36817ff401dfbd3d5945cf0139a6`: `P5zUpsilon9OriginalSlot.lean` consumes the certificate directly. Both `p5z_original_h9_of_fixed_actual_rho` and `p5z_original_h9_of_actual_full_policy` no longer require `hUpper` or `hLower` numerical integral premises. Existing numerical envelope and same-coefficient analytic interface retained.
+- Verification: final certificate blob `94791e0949beced239bcd09679b7019bb191022e` strict build 25.07s, independent leanchecker 11.686s; slot blob `dcc5d780d7c4082ef3d7276da369e2bfc22e7604` verified in a 150-project-module closure (134 reused, 16 rebuilt), 103.76s total, independent kernel replay and exact signature inspection passed; direct strict slot recompile 5.606s. Exported declarations depend only on propext, Classical.choice, Quot.sound. Unchanged dependencies may emit existing lint warnings. This is targeted validation, not a full repository CI rebuild.
+- Remaining h9 inputs: actual policy licensing, modulus cap/support, same-k density supplier from A, and actual rank-three signed PP for each of the three ordered U9 branches from B (log-power 3). Neither the U9 full mean nor hLower is claimed closed. A/B/dev branches unchanged; U5 work remains at its prior verified boundary.
