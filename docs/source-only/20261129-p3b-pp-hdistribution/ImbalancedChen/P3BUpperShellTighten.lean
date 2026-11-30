@@ -27,11 +27,9 @@ theorem source_shell_pred_card_le_source_shell_add_one
   let A := realHalfProductSource b Y 0
   let B := realHalfProductSource b N 0
   let C := realHalfProductSource b (N - 1) 0
-  have hmaps : Set.MapsTo id (↑(A \ C) : Set ℕ)
-      (↑(insert N (A \ B)) : Set ℕ) := by
+  have hsubset : A \ C ⊆ insert N (A \ B) := by
     intro m hm
-    have hm' : m ∈ A \ C := hm
-    rcases Finset.mem_sdiff.mp hm' with ⟨hmA, hmC⟩
+    rcases Finset.mem_sdiff.mp hm with ⟨hmA, hmC⟩
     by_cases hmN : m = N
     · subst m
       exact Finset.mem_insert_self _ _
@@ -45,13 +43,9 @@ theorem source_shell_pred_card_le_source_shell_add_one
       apply hmC
       apply mem_realHalfProductSource.mpr
       refine ⟨?_, hmLower, hmReceiver⟩
-      change m ≤ N - 1
       omega
-  have hinj : Set.InjOn id (↑(A \ C) : Set ℕ) := by
-    intro x hx y hy hxy
-    exact hxy
   have hcard : (A \ C).card ≤ (insert N (A \ B)).card :=
-    Finset.card_le_card_of_injOn id hmaps hinj
+    Finset.card_le_card hsubset
   have hinsert : (insert N (A \ B)).card ≤ (A \ B).card + 1 := by
     by_cases hN : N ∈ A \ B <;> simp [hN]
   exact hcard.trans hinsert
