@@ -36,16 +36,14 @@ jobs:
           build: 'false'
           test: 'false'
           lint: 'false'
-          use-mathlib-cache: 'true'
-          use-github-cache: 'true'
-      - name: Build the accepted typed H430 prerequisite
+          use-mathlib-cache: 'false'
+          use-github-cache: 'false'
+      - name: Probe the missing ledger module before implementation
         run: |
           set -euo pipefail
-          lake build ImbalancedChen.Part5OriginalU34H430TypedSourceBridge
-      - name: Check the full U3/U4 integral certificate interface
-        run: |
-          set -euo pipefail
-          lake env lean verification/parts/p5/Part5OriginalU34H430FullIntegralCertificateTest.lean
+          mkdir -p .lake/build/lib/lean/ImbalancedChen
+          LEAN_PATH="$PWD/.lake/build/lib/lean" \
+            lean verification/parts/p5/Part5OriginalU34H430FullIntegralCertificateTest.lean
       - name: Compile original H248 H430 modules sequentially
         run: |
           set -euo pipefail
