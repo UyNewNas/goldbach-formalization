@@ -86,7 +86,7 @@ def nonwinnerLeft (c : Cell) : Finset ℕ :=
 def signature (c : Cell) : Fin 9 × Finset ℕ :=
   (kind c, nonwinnerLeft c)
 
-/-- One finite image cardinality computation replaces the original
+/- One finite image cardinality computation replaces the original
 498 existential searches. This remains a pending kernel decision. -/
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
@@ -124,35 +124,35 @@ theorem same_kind_separator (c d : Cell) (hcd : c ≠ d) (hk : kind c = kind d) 
 open P4AOriginalRemainingEighthSources (row rowCount)
 
 theorem nine_side_coeff (i : Fin 13) :
-    row (.nine i) ⟨15, by decide⟩ = (![25/64,-2,0,0,-2,0,0,0,0] : Fin 9 → ℚ) := by
+    row (.nine i) ⟨15, by norm_num [rowCount]⟩ = (![25/64,-2,0,0,-2,0,0,0,0] : Fin 9 → ℚ) := by
   fin_cases i <;> rfl
 
 theorem nine_region_coeff (i : Fin 13) :
-    row (.nine i) ⟨16, by decide⟩ = (![-25/64,0,2,2,0,0,0,0,0] : Fin 9 → ℚ) := by
+    row (.nine i) ⟨16, by norm_num [rowCount]⟩ = (![-25/64,0,2,2,0,0,0,0,0] : Fin 9 → ℚ) := by
   fin_cases i <;> rfl
 
 theorem fiftyA_side_coeff :
-    row .fiftyA ⟨15, by decide⟩ = (![25/64,0,-2,0,0,-2,-2,0,0] : Fin 9 → ℚ) := by
+    row .fiftyA ⟨15, by norm_num [rowCount]⟩ = (![25/64,0,-2,0,0,-2,-2,0,0] : Fin 9 → ℚ) := by
   rfl
 
 theorem fiftyD_side_coeff :
-    row .fiftyD ⟨15, by decide⟩ = (![-25/64,0,2,0,0,2,2,0,0] : Fin 9 → ℚ) := by
+    row .fiftyD ⟨15, by norm_num [rowCount]⟩ = (![-25/64,0,2,0,0,2,2,0,0] : Fin 9 → ℚ) := by
   rfl
 
 theorem h5_side_coeff (i : Fin 7) :
-    row (.h5 i) ⟨15, by decide⟩ = (![25/64,-2,0,0,-2,0,0,0,0] : Fin 9 → ℚ) := by
+    row (.h5 i) ⟨15, by norm_num [rowCount]⟩ = (![25/64,-2,0,0,-2,0,0,0,0] : Fin 9 → ℚ) := by
   fin_cases i <;> rfl
 
 theorem h7_side_coeff (i : Fin 10) :
-    row (.h7 i) ⟨15, by decide⟩ = (![25/64,-2,0,0,-2,0,0,0,0] : Fin 9 → ℚ) := by
+    row (.h7 i) ⟨15, by norm_num [rowCount]⟩ = (![25/64,-2,0,0,-2,0,0,0,0] : Fin 9 → ℚ) := by
   fin_cases i <;> rfl
 
 theorem h5_region_coeff (i : Fin 7) :
-    row (.h5 i) ⟨17, by decide⟩ = (![-25/128,0,1,1,0,0,0,0,0] : Fin 9 → ℚ) := by
+    row (.h5 i) ⟨17, by norm_num [rowCount]⟩ = (![-25/128,0,1,1,0,0,0,0,0] : Fin 9 → ℚ) := by
   fin_cases i <;> rfl
 
 theorem h7_region_coeff (i : Fin 10) :
-    row (.h7 i) ⟨17, by decide⟩ = (![-25/128,0,1,1,0,0,0,0,0] : Fin 9 → ℚ) := by
+    row (.h7 i) ⟨17, by norm_num [rowCount]⟩ = (![-25/128,0,1,1,0,0,0,0,0] : Fin 9 → ℚ) := by
   fin_cases i <;> rfl
 
 end ImbalancedChen.P4AOriginalFull87OwnershipFiniteData
