@@ -843,3 +843,55 @@ fallback) licences, exact tensor and collision payment, actual
 low-rank convolution BV; F041: spectral return and audited M-001
 cleaning remain open. No production status change. F043 and hUpper
 are not asserted.
+
+## 2026-11-30: F038/F042 verified actual compact fallback licence obstruction
+
+The necessary medium factor-product bound follows from the first three
+strict F038 inequalities:
+Q1*Q2*Q3 < c0^(-7/256)*x^(153/256-23*sigma/4).
+Every physical factor modulus is strictly below eight times that bound.
+For fixed c0,C>0, sigma>=0 and x<=C*N, all admissible medium factor
+carriers eventually exclude q>=N^delta for every delta>153/256.
+
+This is an actual arithmetic obstruction for the current policy, not
+merely an unlicensed numerical exponent vector. For e=1/100000,
+h=1/10000, epsilon=1/100000000, mesh=24, cap=id, take
+N=2^(100000000*m), m>=4096. Bertrand supplies two primes in
+(N^.19,N^.19000001], (N^.18,N^.18000001] and 4096 distinct
+decreasing tail primes in (N^.00005562,N^.00005563].
+All are coprime to N. Their product q lies between N^.59781952
+and N^.59786050. The first cube costs at most .57000003; the
+second prefix is even; every later cube costs at most .59797176,
+strictly below the actual fallback level .59798. The original
+first-stop gate holds and the third log-coordinate is below h,
+so the fallback really retains the word. With the actual unit
+small factor its attached rho is nonzero.
+
+The endpoint arbitrarily_large_fallback_not_medium_licensed proves
+for any fixed c0,C>0 and any threshold N0 the existence of an even
+N>=N0 and nonzero actual fallback rho(q), with q>N^.5978, outside
+EVERY F038-admissible medium physical factor carrier at scale<=C*N.
+This refutes blanket direct medium factor-carrier coverage of this
+particular current compact policy at these fixed parameters.
+It does not refute F043 signed PP, or the manuscript's final conclusion.
+In particular this does not establish that every possible choice of
+the policy parameters fails.
+
+F042 cannot be closed merely by regrouping the existing full-square
+fallback. Repair the actual causal fallback to a licensed level and
+reverify the same coefficient's majorant/density with mainline A,
+or prove an independent signed estimate for the unlicensed remainder.
+Do not silently discard the remainder or substitute a different rho
+in the distribution consumer. F041/F043 remain open. No change to
+production policy or density status.
+
+Pinned Lean compilation passed:
+d6819a0babd943b3a36df0a564cd29dc, b8e8fc2a5b7849e5ae2ba1a7c8de01ec.
+Both independent leanchecker runs and all six named axiom checks
+passed in task 3a4718787d9e4f62a131c93d4b60abb4, exit 0.
+Only propext, Classical.choice, Quot.sound.
+
+P3BActualFallbackLicence: blob e29be6badab785b33fd07ed5dc270ac489116cae,
+SHA-256 61c65811b9724840ce517b5595af7bb8c9b202e04b72ee3af2415c3eb08c27a6.
+P3BActualFallbackWitness: blob e0ee8c2311b38d4db14478caf8b79701631b3d82,
+SHA-256 e642a98eab8b1da0d133c29082f41ea0094d664c480c7697a1a19c6537d3b899.
