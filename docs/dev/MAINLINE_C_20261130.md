@@ -81,3 +81,37 @@ U5 调和极限使用已经指定的 H248 表数据。P2 仍需证明 22 个真�
 八组装配的前提仍是八个实际估计。`U3/U4` 原表增益有独立积分账本证据，实际历史行的完整许可与有号误差仍待供给。同掩码裁剪与 `U10/U11` 的母格替换，以及 `U7/U8/U9` 的实际有号乘积估计，也必须接到各自的组。最终 `hLower` 仍待八组实际估计齐备。
 
 `hstarts` 仍需同策略起始密度的望远镜恒等式、实际积分端点、舍入损失的小量界和有号秩一误差估计。
+
+
+## 512 分格整数求值桥与分列核验证书（续推）
+
+`ab614a02b983ad96faa352c4078edbd22ef5f1ec` 的 `P2HistoricSieveArrayEval`
+证明原历史递推、查表和插值与数组求值完全相等。
+`ecc0544d1d461b8360cace8ed26e2e65f884d026` 增加 `cellNumeratorWith_eq`、
+`logFromArray_eq`、`arrayNumerator_eq_totalNumerator`，共享同一个历史筛数组
+及 512 个格对数，原几何、普通弦候选、修正和双截零保持定义等价。
+隔离依赖闭包 154 个项目模块，134 个源字节匹配并复用对象，20 个变化
+模块从 `ab614a02` 源码重新编译，目标 Geometry、ArrayEval、新 ArrayEvaluation
+均通过独立 `leanchecker`，新增出口公理只有 propext、Classical.choice、Quot.sound。
+
+在上述固定 Lean 4.33.0-rc1 环境运行：
+
+```lean
+import ImbalancedChen.P5OriginalU5HistoricalArrayEvaluation
+open ImbalancedChen.P5OriginalU5HistoricalArrayEvaluation
+set_option maxHeartbeats 0 in
+#eval arrayNumerator 512
+```
+
+退出码 0，结果恰为 `2870595040977434131076026`（101.39 秒，峰值 RSS
+6779297792 字节）。这是全格 Lean 运行时复算，**不是内核证明整数等式**。
+直接对 8 分格运行 `decide +kernel` 的试验于 48.90 秒失败（Decidable 归约停滞，
+峰值 RSS 12587233280 字节）；不采用加大整张表归约规模或 native_decide 的办法。
+
+`4d1230b380ab5be15e58f57fcc127c1f122cc4b4` 增加
+`sum_cells_eq_sum_columns`、`arrayNumerator_eq_sum_columns`、
+`totalNumerator_eq_of_column_certificates`，按第二坐标精确分割成 512 列，
+第 j 列含 j+1 格，包含对角格。三个定理严格编译和独立回放通过，
+传递公理仍为上述三项。下一步使用已有 `P2HistoricSieveCertifiedPrefix`
+的递推验收定理核验有限节点块和查询值，再进行列内整数运算认证。
+当前仍缺所有列值的实际内核证书；不能据此关闭 savedL5、U5、P5.6 或 hLower。
