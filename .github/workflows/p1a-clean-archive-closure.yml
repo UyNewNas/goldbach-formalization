@@ -43,6 +43,7 @@ jobs:
         run: |
           set -euo pipefail
           .ci-lean-action/scripts/install_elan.sh
+          export PATH="$HOME/.elan/bin:$PATH"
           test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.0-rc1
           lean --version
           lake --version
@@ -113,6 +114,7 @@ jobs:
         run: |
           set -euo pipefail
           evidence="$RUNNER_TEMP/p1a-clean-archive-evidence"
+          mkdir -p "$evidence"
           git rev-parse HEAD > "$evidence/commit.txt"
           sha256sum \
             lakefile.toml \
