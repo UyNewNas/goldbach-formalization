@@ -859,3 +859,42 @@ jobs:
           assert 'sorryAx' not in report
           PY
           lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify actual modulus rank split and inherited full square support
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BActualModulusRankSplit
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualModulusRankSplit
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.rho_at_pair
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.rankPairs_eq_product
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.rankSmallWeight_abs_le_one
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.rankSmallWeight_nonzero_lt_level
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.low_rank_pair_le_two_fifths
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.active_pair_rank_le
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.finiteProductSignedError_eq_rank_sum
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.actual_attached_high_rank_full_squares
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.actual_attached_high_rank_small_full_squares
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 9
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"

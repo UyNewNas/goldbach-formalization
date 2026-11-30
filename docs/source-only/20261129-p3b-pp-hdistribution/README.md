@@ -798,3 +798,48 @@ low-rank split and squarefree collision), then the manuscript spectral
 return including audit M-001 and weighted degeneracies. Do not
 replace this by assuming RestrictedMediumTarget or an arbitrary
 0.599-level BV theorem. No production status changes.
+
+## 2026-11-30: F042 actual coefficient rank split and inherited square support
+
+`P3BActualModulusRankSplit` partitions the actual attached signed
+modulus error by rough rank, not by a surrogate modulus carrier.
+On every displayed small/rough pair (s,d) the coefficient is exactly
+(-1)^k times the actual rank-dependent small Rosser weight, where
+k=card(d.primeFactors). The active pair carrier at fixed rank is the
+Cartesian product of the active small carrier and the original
+retained rough carrier of that rank. The selected small weight is
+one-bounded and its nonzero support satisfies s<N^epsilon.
+
+For 2<=N, 0<epsilon<=e<=1/384 the rank is bounded uniformly by
+ceil(thirdPrefixTheta/epsilon^2), and rank<=2 moduli satisfy
+q<=N^(2/5), with the small factor included. The signed sum is exactly
+the finite rank sum, retaining every coefficient, congruence and
+primitive mean. This is a geometric below-half licence, not a
+proved generalized BV estimate for the actual convolution.
+
+For high ranks, the original decreasing rough word, coprimality
+and all raw frozen full-square tests follow from the original
+frontier, including the inactive compact-cell fallback. The same
+distinguished small factor may be prepended at the literal local
+physical level + epsilon when the existing mesh and e conditions
+hold. This reuses Part3ActualSmallAttachmentSupport.dwell_prepend_small_power
+and actual_compact_level_ge_e; that preexisting module was compiled
+from its exact repository source blob
+ead3917e53eb8e1d5c3585e388fa099a24ffada7 (task
+6711d868e1624ccb8f04e98a37721418), without rewriting its proofs.
+The fallback level is exactly thirdPrefixTheta-2*e; no artificial
+adopted-cell witness is required. These are full squares, not all
+selected squares or a three-factor whole-box decomposition.
+
+Pinned Lean compilation passed in task 8f696cececa04518ab672d26541b9b00.
+Nine named axiom checks and independent leanchecker passed in task
+052bb9a87a39443aba216d274abdf876, exit 0. Source blob
+ab1a3551785694f6cee80c58f072128c34e6041b, SHA-256
+4989cc3d05fbdeed19a70a73896ed9b582e99bc0a385a24282d37dc6f0858cb3.
+All nine depend only on propext, Classical.choice, Quot.sound.
+
+Remaining F042: uniform whole-box selected/W (including inactive
+fallback) licences, exact tensor and collision payment, actual
+low-rank convolution BV; F041: spectral return and audited M-001
+cleaning remain open. No production status change. F043 and hUpper
+are not asserted.
