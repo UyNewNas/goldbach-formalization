@@ -41,3 +41,9 @@
 复用原 P4AFallbackCompactEndpointCover、P4AFallbackOriginalCompactTrims 和 P4AFallbackJointFiniteCover 的几何供应者，沿用原 bank，修复源级 Lean 编译错误。证明两个严格紧内区共同网格的真实 half-open owner 存在，实际读出的 cap 与理想 v 的误差在 3*step+1/(m+1) 内。复用 P4AActualOwnCubeCapPayment 的实际素数三元组 residual supplier，同一预 N 网格的两项绝对带权 cap defect 合计 < eta，特别 < 原 densityReserve/8。该结论仅覆盖紧内区 cap 舍入分量；具体原始 trim 的边界损失、完整 ideal→finite 系数/密度差分、实际 Full87、All22 和 F037 尚未闭合。两项新模块经普通编译、leanchecker、44 公开声明公理审计；上一轮 finite policy 在 P1 完整 overlay 下再次验收，22 声明通过，不再依赖备用环境截取版本。原 source-only 声明仍需在 canonical 整合中避免重复定义。本轮未新建 P3 分布理论，F043 继续由 B 唯一供应。
 
 [覆盖](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackCoverage.lean) · [支付](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackPayment.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackPayment/VALIDATION_RESULTS.json)
+
+## F019、F026–F027、F035：完整正截断 guard 的遗漏壁面与实际残余 cap 支付
+
+对原始 rank-two 与 rank-three 回退的实际 target-deleted prime triples，使用原 5/11 个角点 slack 的仿射壁面；弱比例等号也计入壁面。证明固定 a>0 后存在同一有限网格，在原始完整正截断 guard 内遗漏表项的倒数素数质量小于任意 eta，同时满足指定的 cap 舍入精度。复用实际 residual 的 uniform-level 估计和原始 seed 字母表：命中时级别为 max(oldSeed,c)，未命中保留 oldSeed；理想比较级别为 max(oldSeed,v)。对完整 guard 的两项实际带权归一化 own-cube residual cap defect（含全部未命中项）合计 < eta，特别 < densityReserve/8。此项取代上一轮仅紧内区的同一个 u/8 分量，不重复支出。普通编译、内核复核和公理审计通过。注意：固定正截断的小末素数尾、before-third 真正有符号树与该残余表达的绑定、后续第五层改变的完整密度差分、F037 仍待证明；不将此 cap 比较冒充 full87 或 hdensity。F043 继续由 B 唯一供应。
+
+[边界](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackBoundaryPayment.lean) · [完整正截断支付](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackGuardPayment.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackGuardPayment/VALIDATION_RESULTS.json)
