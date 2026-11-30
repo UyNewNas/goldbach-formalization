@@ -138,3 +138,38 @@ Lean 运行时枚举得到 U5 网格的 3478 个不同查询，其 queryIndex �
 只将单块已经验收的 64 个节点认定为完成，不认定剩余 766 块完成。
 下一步应以独立小块、复用已认证的边界节点以及 delayed windows
 推进实际证书；尚无 totalNumerator 512 的内核等式。
+
+
+## 局部续接与压缩检查点：已认证至 34048
+
+P1 环境的四块联合试验（任务 job_c7a74b3c9fac48268ab77622ba2d1396，
+3600 秒、18432 MiB、4 核配额）运行 1005.10 秒后主动取消，峰值
+4321570816 字节。未取得编译出口，不将该试验计入已核验数量。
+
+- `04e46a2dd28ecaf16e58ca386847d7e767b8e6a1`：
+  `table_eq_update`、`table_eq_initial` 暴露原完整历史表的逐节点递推与初始值。
+- `0604a54a9bd4a0eab6f384ba66193b14ded896e6`：
+  `checkedRows_table`、`firstStripRows_table` 以已认证的前一节点和两个
+  延迟窗口直接证明真实表的连续节点；不归约全局候选 bank。
+- `a290d27ea88194d43e1ef4710d3a57071da8638a`：
+  第 2–4 块共 192 个节点通过严格编译、leanchecker、公理检查。
+  新模块编译 6.673 秒、独立回放 6.519 秒，整个任务 22.287 秒；
+  峰值 RSS 4066263040 字节。至此已认证 256 个非恒定节点。
+- `0de00200c8111f83832b74f6ffb599fbfc87a09a`：
+  `run_eq_table`、`checked_step`、`checked_interior`、
+  `checked_endpoint` 通过严格编译和独立回放。首条延迟带只保存块端点，
+  块内任意节点由原逐步递推恢复，不要求保存 64 个中间字面量。
+- `eda5db68b3c5419d32185cdc458e2edab39b932d`：
+  第 5–20 块的 16 个真实端点检查及 1024 个中间节点等价性通过严格编译、
+  leanchecker 和公理审计。局部 `cbv.maxSteps=5000000`（默认 100000
+  步不足），编译 22.851 秒，回放 12.192 秒，总任务 38.949 秒，
+  峰值 RSS 4704849920 字节。数值 checked 只依赖 propext；
+  interior 与 endpoint 只依赖 propext、Classical.choice、Quot.sound。
+  新模块 olean 约 46 MiB；后续需分块控制证明对象体积。
+  所有已提交源码 Git blob 与验收源一致。
+
+已认证区间 i=32769..34048 共 1280 个非恒定节点（20 块）。
+以运行时枚举给出的 767 块目标计，尚余 747 块。
+查询覆盖上界本身仍未完成形式化；后续延迟窗口不再恒为 initial 的条带
+必须接入前段真实节点。尚无 totalNumerator 512 等式内核认证，
+不将 U5、P5.6、hLower 认定为完成。
