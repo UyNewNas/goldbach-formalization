@@ -1,0 +1,11 @@
+# Indexed fifth archive trim geometry
+
+`P5HistoricalIndexedTrimGeometry` separates the omitted part of an original parent from the part removed by the extra fifth gate. The two sets are disjoint, so the existing bank error schedule charges their volumes separately. The bound keeps the whole residual parent cost and the actual rejected gate cost, including source multiplicities and the same scheduled mesh and `e`.
+
+The source is the existing manuscript draft. The repairs qualify the measurability theorem, open the extended-real notation, use the existing rational cast proof and instantiate the licence-to-geometry proof after proving it for an abstract row. This last change avoids kernel expansion of the full archive. The original definitions, theorem statements and assumptions are preserved. The source retains its historical draft header. The receipt records its current status.
+
+Lean 4.33.0-rc1 elaboration, independent `leanchecker` replay and full owned-declaration audit passed. There are 20 owned declarations, including one compiler-generated equation, and zero private declarations. The axiom union is `Classical.choice`, `Quot.sound`, and `propext`. There were no new build or kernel commands for the accepted inputs. An independent review rechecked the source diff, proof object, full audit and reused bindings.
+
+The acceptance uses the existing P1.4 `LicensedTrimResidual`, `IndexedBankError`, `IndexedOwnerArchive` and buffer geometry variants at base `10a5187a2983c55640aecfbcae6577b4b26328bc`. The [scope receipt](INDEXED_TRIM_ACCEPTANCE.json) binds the exact source and object variants. The evidence ZIP contains the compiled object, source, audit and command logs, and the reused input manifest. PR #20 uses different source variants for the two direct dependencies and the archive owner. This publication establishes local acceptance in the recorded P1.4 context.
+
+The full-archive historical admission, dynamic Full87 ownership and signed gain, and a numerical bound on the remaining residual costs are still separate obligations. The original upper construction and complete-parent accounting appear in the 2026-11-06 manuscript, `argument.tex` lines 204–219 and `numerical-appendix.tex` lines 277–284.

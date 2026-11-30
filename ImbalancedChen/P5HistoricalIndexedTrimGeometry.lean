@@ -11,7 +11,7 @@ Neither residual is assumed empty or small; the B13 payment retains both.
 namespace ImbalancedChen.P5HistoricalIndexedTrimGeometry
 noncomputable section
 open Set MeasureTheory
-open scoped Classical BigOperators
+open scoped Classical BigOperators ENNReal
 open P1OriginalPrefixRowDecodeSoundness P1OriginalVariableFifthContinuation
 open P1OriginalFifthGrid400RefinedFullBoxCover P1FifthUnitBoxGainDecomposition
 open P1OriginalFifthLiteralKernelModulus P1OriginalFifthActualB13IntegralError
@@ -36,7 +36,7 @@ theorem indexedDomain_subset_canonical (i : ArchiveIndex) (e : ℚ) (q : ℕ)
 theorem gateRejected_measurable (i : ArchiveIndex) (e : ℚ) (q : ℕ) (chi omega : ℝ) :
     MeasurableSet (gateRejectedDomain i e q chi omega) :=
   (adoptedDomain_measurable (archiveRow i) e q chi omega 0).diff
-    (ownerUnion_measurable _ _ _ _ _ _)
+    (P1OriginalFifthMovingMeshFubiniBridge.ownerUnion_measurable _ _ _ _ _ _)
 
 theorem gateRejected_subset_parent (i : ArchiveIndex) (e : ℚ) (q : ℕ) (chi omega : ℝ) :
     gateRejectedDomain i e q chi omega ⊆ fixedParent (archiveRow i) :=
@@ -82,8 +82,12 @@ theorem indexedTrimCost_eq_canonical_add_gate (i : ArchiveIndex) (hi : i ∈ lic
 /-- The original margin licence implies the independently constructed
 archive bank's BASE geometry, without interpreting any saved statistic. -/
 theorem originalLicence_baseGeometry (i : ArchiveIndex)
-    (hc : ownerLicenseCheck (archiveRow i) = true) : baseGeometry (archiveRow i) :=
-  licensed_primitive_key_bounds (archiveRow i) hc
+    (hc : ownerLicenseCheck (archiveRow i) = true) : baseGeometry (archiveRow i) := by
+  have geometry (raw : FifthWireRow) (h : ownerLicenseCheck raw = true) :
+      baseGeometry raw := by
+    change raw.grid = 400 ∧ 0 ≤ raw.mask ∧ (∀ k : Fin 5, 1 ≤ raw.lo k) ∧ raw.lo 0 ≤ 77
+    exact licensed_primitive_key_bounds raw h
+  exact geometry (archiveRow i) hc
 
 /-- All 292633 source positions remain here, including repeated rows. -/
 def canonicalResidualIndices : Finset ArchiveIndex :=
@@ -180,7 +184,9 @@ theorem exists_actual_indexed_schedule_with_geometric_remainder
   obtain ⟨e, q, he, hecap, hq, hstep, hmesh, herr, _⟩ :=
     exists_actual_indexed_error_schedule eta omega heta hwpos
   have heQ : (0 : ℚ) < e := by exact_mod_cast he
-  have hemaxQ : e ≤ (3 / 51200 : ℚ) := by exact_mod_cast hecap.le
+  have hemaxQ : e ≤ (3 / 51200 : ℚ) := by
+    apply (Rat.cast_le (K := ℝ)).mp
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using hecap.le
   have hchi : (e : ℝ) / 20 < (e : ℝ) / 10 := by linarith
   rw [actual_licensedTrimCost_eq_two_geometric_residuals e heQ hemaxQ
     ((e : ℝ) / 20) omega hchi q hq hstep hw] at herr
