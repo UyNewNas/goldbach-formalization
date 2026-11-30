@@ -21,3 +21,7 @@
 ## P1.5 双侧质量支付与归一化接收
 
 用原半乘积源的收缩上端点 floor(cN)、稍强幂次 b' 及下截断 κ/2 构造内侧光滑权重的一平台。除已验收排序条带外，收紧源的每个真实有序素数元组均映入原标记载体且内权重为 1；收紧源使用同一素数质量渐近，四项预算（外侧条带、收紧源渐近差、下截断、排序条带）任意小。证明对任意 η>0 可先选固定 width>0，再选阈值，使内外光滑源质量差 ≤ η N/log N。复用原有 P4BLogSavingBudget（源码不改），将实际两套附着筛系数的四个光滑带符号 PP 误差及真实密度上界的显式前提接到任意小 H_N 级锐源 primitive 误差。两个模块共 13 个公开声明通过普通编译、leanchecker 及公理审计；不宣称解析 PP 插入、实际密度上界或 P1.5 全闭合。全新检出构建仍待验证。 [源码](sources/ImbalancedChen/P1HistoricalFifthChangedParentSharpMass.lean) · [验收](evidence/P1HistoricalFifthChangedParentSharpMass/VALIDATION_RESULTS.json) · [对数支付](evidence/P4BLogSavingBudget/VALIDATION_RESULTS.json)
+
+## P1.5 真实策略的全平方与冻结端点分配
+
+两套实际 old/common 附着系数的非零项从原始有效保留序列出发，证明粗向量全部前缀平方在 N^0.598 下成立；小块 a<L≤N^epsilon 且 epsilon≤0.001 后同一物理向量覆盖在 N^0.599 下。固定正粗素数指数给出统一 rank bound floor((5/8)/rho)，完整局部尺度 x 下以实际槽位数支付上端点膨胀，并在所列容量条件下复用冻结两容量分配，适用于同一上端点箱内所有取值。6 个公开声明已普通编译、leanchecker、公理审计通过。此为全平方及两容量几何，不是已证明的选中补集、三因子单项式或 PP 解析估计。真实策略许可、实际密度及全新检出构建仍待闭合。 [源码](sources/ImbalancedChen/P1HistoricalFifthChangedParentFullSquares.lean) · [验收](evidence/P1HistoricalFifthChangedParentFullSquares/VALIDATION_RESULTS.json)
