@@ -1159,3 +1159,32 @@ jobs:
           assert 'sorryAx' not in report
           PY
           lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify F042 sub-half shell uniform logarithmic saving
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BSubhalfHighShellPayment
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BSubhalfHighShellPayment
+          #print axioms ImbalancedChen.P3BSubhalfHighShellScalar.eventually_actual_shell_log_saving
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          expected = set(re.findall(r"^#print axioms (\S+)$", Path(sys.argv[1]).read_text(), re.M))
+          report = Path(sys.argv[2]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          assert len(expected) == 1
+          assert len(rows) == 1 and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'} for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
