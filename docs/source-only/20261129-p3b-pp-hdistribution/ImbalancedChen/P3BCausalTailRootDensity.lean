@@ -1,5 +1,7 @@
 import ImbalancedChen.P3BCausalTailResidual
 import ImbalancedChen.ActualFrozenFrontierDensity
+import ImbalancedChen.PrimeHistoryLogCoordinates
+import ImbalancedChen.FirstExitOwnCubeSplice
 import Batteries.Tactic.OpenPrivate
 
 /-! Exact full raw-density comparison on the common rank-two frontier.
