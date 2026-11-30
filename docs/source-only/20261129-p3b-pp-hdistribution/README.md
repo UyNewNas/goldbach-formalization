@@ -420,3 +420,14 @@ denominators. The arithmetic tail still needs the bound for the same
 finite signed congruence-minus-mean functional. Medium spectral and
 two-long signed estimates also still need their actual low-frequency
 instances.
+
+`P3BActualSmoothFourierInsertion` applies the exact Fourier integral
+to each signed block-pair discrepancy on the original finite carrier.
+Each original group has one Mellin frequency, shared by its selected
+occurrence and complementary product. The two chart centers contribute
+a unit phase. For a cutoff `H`, the theorem charges the low-frequency
+bound `L` and the all-frequency envelope `M` by
+`C1 * L + (C2 / H^r) * M`.
+The original absolute fibre mass against the original kernel supplies
+an explicit envelope for every frequency. Its required divisor-moment
+bound remains an arithmetic task.

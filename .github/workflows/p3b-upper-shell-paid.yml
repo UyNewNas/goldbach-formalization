@@ -270,7 +270,7 @@ jobs:
           lake env leanchecker ImbalancedChen.P3BActualSmoothNoMediumReserves
           lake env leanchecker ImbalancedChen.P3BActualMediumAuxiliarySW
           lake env leanchecker ImbalancedChen.P3BActualSmoothSelectedFibres
-      - name: Check short complements and Fourier decay of the actual chart
+      - name: Check short complements, Fourier decay and exact signed insertion
         timeout-minutes: 45
         run: |
           set -euo pipefail
@@ -278,16 +278,16 @@ jobs:
           for name in \
             P3BActualNoMediumShortSupport P3BActualNoMediumSelectedSupport \
             P3BActualSmoothReciprocalLogChart P3BActualSmoothReciprocalLogJets \
-            P3BActualSmoothReciprocalFourier; do
+            P3BActualSmoothReciprocalFourier P3BActualSmoothFourierInsertion; do
             test ! -e "ImbalancedChen/$name.lean"
             cp "$src/$name.lean" "ImbalancedChen/$name.lean"
           done
           lake build ImbalancedChen.P3BActualNoMediumSelectedSupport \
-            ImbalancedChen.P3BActualSmoothReciprocalFourier
+            ImbalancedChen.P3BActualSmoothFourierInsertion
           audit=$(mktemp --suffix=.lean)
           cat > "$audit" <<'LEAN'
           import ImbalancedChen.P3BActualNoMediumSelectedSupport
-          import ImbalancedChen.P3BActualSmoothReciprocalFourier
+          import ImbalancedChen.P3BActualSmoothFourierInsertion
           #print axioms ImbalancedChen.P3BActualNoMediumShortSupport.erasedOccurrenceProduct_positive_le_short
           #print axioms ImbalancedChen.P3BActualNoMediumShortSupport.erasedOrderPair_positive_le_short_product
           #print axioms ImbalancedChen.P3BActualNoMediumShortSupport.remaining_indices_short_of_noMedium
@@ -304,6 +304,12 @@ jobs:
           #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.exists_euclideanProfile_fourier_L1_bound
           #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.exists_euclideanProfile_fourier_tail_bound
           #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.fourierInv_euclideanProfile_eq
+          #print axioms ImbalancedChen.P3BActualSmoothFourierInsertion.modeFrequency_abs_le
+          #print axioms ImbalancedChen.P3BActualSmoothFourierInsertion.modePhase_eq_center_mul_mellin
+          #print axioms ImbalancedChen.P3BActualSmoothFourierInsertion.modePhase_at_factorPairs
+          #print axioms ImbalancedChen.P3BActualSmoothFourierInsertion.finiteProductSignedError_blockPair_eq_fourier_integral
+          #print axioms ImbalancedChen.P3BActualSmoothFourierInsertion.exists_signedBlock_fourier_truncation_bound
+          #print axioms ImbalancedChen.P3BActualSmoothFourierInsertion.norm_modeBlockError_le_absoluteKernelMass
           LEAN
           audit_log=$(mktemp)
           lake env lean "$audit" 2>&1 | tee "$audit_log"
@@ -317,10 +323,10 @@ jobs:
           expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
           rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          assert len(expected) == 16
+          assert len(expected) == 22
           assert len(rows) == len(expected) and {name for name, _ in rows} == expected
           assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
           assert "sorryAx" not in report
           PY
           lake env leanchecker ImbalancedChen.P3BActualNoMediumSelectedSupport
-          lake env leanchecker ImbalancedChen.P3BActualSmoothReciprocalFourier
+          lake env leanchecker ImbalancedChen.P3BActualSmoothFourierInsertion
