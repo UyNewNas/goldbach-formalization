@@ -865,5 +865,38 @@ theorem U3H248_tail_integral_le :
   change (∫ t in (57/224:ℝ)..(1/3:ℝ), branchCoefficient H248Numerators tailResidual t) ≤ _
   exact group00_49.trans (by norm_num)
 
+/-- Consume the checked tail in the literal full U3 coefficient.
+Only the main interval remains in its baseline numerical obligation. -/
+theorem U3H248_integral_le_main_add_certifiedTail :
+    (∫ t in Ico a (1/3:ℝ), U3H248Coefficient t) ≤
+      (∫ t in Ico a tailCutoff, branchCoefficient H248Numerators mainResidual t) +
+        (514576956:ℝ)/100000000 := by
+  have hcut : tailCutoff ≤ (1/3:ℝ) := by norm_num [tailCutoff]
+  have hac : a ≤ tailCutoff := by norm_num [a,tailCutoff]
+  have hmain : IntegrableOn (branchCoefficient H248Numerators mainResidual)
+      (Ico a (1/3:ℝ)) :=
+    (integrableOn_branchCoefficient continuous_mainResidual
+      (fun _ ht => mainResidual_bounds ht) H248Numerators).mono_set Ico_subset_Icc_self
+  have htail : IntegrableOn (branchCoefficient H248Numerators tailResidual)
+      (Ico a (1/3:ℝ)) :=
+    (integrableOn_branchCoefficient continuous_tailResidual
+      (fun _ ht => tailResidual_bounds ht) H248Numerators).mono_set Ico_subset_Icc_self
+  have hs0 : Ico a (1/3:ℝ) ∩ Iio tailCutoff = Ico a tailCutoff := by
+    ext t
+    change (a ≤ t ∧ t < (1/3:ℝ)) ∧ t < tailCutoff ↔ a ≤ t ∧ t < tailCutoff
+    constructor
+    · exact fun h => ⟨h.1.1,h.2⟩
+    · exact fun h => ⟨⟨h.1,h.2.trans_le hcut⟩,h.2⟩
+  have hs1 : Ico a (1/3:ℝ) ∩ Ici tailCutoff = Ico tailCutoff (1/3:ℝ) := by
+    ext t
+    change (a ≤ t ∧ t < (1/3:ℝ)) ∧ tailCutoff ≤ t ↔ tailCutoff ≤ t ∧ t < (1/3:ℝ)
+    constructor
+    · exact fun h => ⟨h.2,h.1.2⟩
+    · exact fun h => ⟨⟨hac.trans h.1,h.2⟩,h.1⟩
+  unfold U3H248Coefficient
+  rw [integral_add (hmain.indicator measurableSet_Iio) (htail.indicator measurableSet_Ici),
+    setIntegral_indicator measurableSet_Iio, setIntegral_indicator measurableSet_Ici,hs0,hs1]
+  exact add_le_add le_rfl U3H248_tail_integral_le
+
 end
 end ImbalancedChen.Part5UpperTables.OriginalU34
