@@ -17,3 +17,7 @@
 ## P1.5 带符号 PP 差分与锐源双侧夹逼
 
 复用两套实际附着筛系数及原标记素数载体，精确分解 changed-parent PP 误差；构造内侧光滑权重并证明在四条真实物理边界内的夹逼。借助实际筛和的非负性，锐源误差由两套系数分别在内、外侧光滑权重上的四项带符号 PP 误差，加两套密度绝对值之和乘双侧条带基数和控制。原稿下截断的互素前提已从实际光滑支撑和指数间隔导出。修复已有粗糙性模块两处 tuplePair 展开。两个模块共 27 个公开声明通过普通编译、leanchecker、公理审计；私有辅助定理由内核复核覆盖。解析 PP 许可/供应、双侧条带渐近小量及真实密度支付仍未闭合；不宣称完整 P1.5 或全新检出构建通过。 [带符号源码](sources/ImbalancedChen/P1HistoricalFifthChangedParentSignedPP.lean) · [验收](evidence/P1HistoricalFifthChangedParentSignedPP/VALIDATION_RESULTS.json) · [粗糙性验收](evidence/P4BSmoothOuterRampRoughness/VALIDATION_RESULTS.json)
+
+## P1.5 双侧质量支付与归一化接收
+
+用原半乘积源的收缩上端点 floor(cN)、稍强幂次 b' 及下截断 κ/2 构造内侧光滑权重的一平台。除已验收排序条带外，收紧源的每个真实有序素数元组均映入原标记载体且内权重为 1；收紧源使用同一素数质量渐近，四项预算（外侧条带、收紧源渐近差、下截断、排序条带）任意小。证明对任意 η>0 可先选固定 width>0，再选阈值，使内外光滑源质量差 ≤ η N/log N。复用原有 P4BLogSavingBudget（源码不改），将实际两套附着筛系数的四个光滑带符号 PP 误差及真实密度上界的显式前提接到任意小 H_N 级锐源 primitive 误差。两个模块共 13 个公开声明通过普通编译、leanchecker 及公理审计；不宣称解析 PP 插入、实际密度上界或 P1.5 全闭合。全新检出构建仍待验证。 [源码](sources/ImbalancedChen/P1HistoricalFifthChangedParentSharpMass.lean) · [验收](evidence/P1HistoricalFifthChangedParentSharpMass/VALIDATION_RESULTS.json) · [对数支付](evidence/P4BLogSavingBudget/VALIDATION_RESULTS.json)
