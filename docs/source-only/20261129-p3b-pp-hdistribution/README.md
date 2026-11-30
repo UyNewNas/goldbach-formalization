@@ -638,3 +638,29 @@ Source blob `b3da27c730d0adae888e90cfca490ae087836b4e`, SHA-256
 Only propext, Classical.choice and Quot.sound. Remaining: join the
 actual selected indices, normalized coefficients and reserve theorem
 to the no-medium terminal. No production status change.
+
+## 2026-11-30: actual occupied no-medium retained-mode branch closed
+
+`P3BActualNoMediumRetainedModes.eventually_occupied_noMedium_retainedMode_logAccuracy`
+joins the actual no-medium selected indices and their one/log roles,
+the two exact original HB coefficient profiles, actual rough cutoff,
+original attached Q and rho, short-mass and joint endpoint-mass
+budgets, and the sharp Brun logarithmic reserve. The original center
+phase has norm one. Removing zero modulus coefficients preserves the
+same signed error. The normalized error is requested at accuracy A+3;
+the two positive role scalars cost at most 4 log(N)^2, absorbed once
+log(N)>=4. The result is <=N/log(N)^A for every fixed natural A,
+uniformly in occupied block pairs and retained modes ||xi||<=1+log N.
+The fixed geometric parameter constraints include 18*zeta<a<alpha,
+30*zeta<1/20 and the existing outer-profile gap. No analytic two-long
+estimate is assumed.
+
+Pinned Lean compilation passed in job
+`26a63b3d8ce84c848eff440d020f14c6`; named axiom audit and independent
+leanchecker passed in job `0406d9b114d4488e940e8c07af70aca9`, exit 0.
+Source blob `cb4d740af729c5fd6e495435828f04fd276256a0`, SHA-256
+`67150c0e1872aa8dbf9c1c90a928b2bd8cbe7775d3fc2134265f629395502803`.
+Only propext, Classical.choice, Quot.sound are used. This closes the
+occupied no-medium branch, not the medium signed spectral estimate,
+the full hModes, P4A density, or unconditional hUpper. No production
+proof/status changes.
