@@ -937,3 +937,41 @@ jobs:
           for name in P3BActualFallbackLicence P3BActualFallbackWitness; do
             lake env leanchecker "ImbalancedChen.$name"
           done
+      - name: Verify F042 causal small-third fallback
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BCausalTailBV
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BCausalTailBV
+          #print axioms ImbalancedChen.P3BCausalTailBV.policy_even
+          #print axioms ImbalancedChen.P3BCausalTailBV.policy_through_two
+          #print axioms ImbalancedChen.P3BCausalTailBV.tail_third_cube
+          #print axioms ImbalancedChen.P3BCausalTailBV.tail_density_mass
+          #print axioms ImbalancedChen.P3BCausalTailBV.retained_tail_rough_lt
+          #print axioms ImbalancedChen.P3BCausalTailBV.retained_tail_attached_lt
+          #print axioms ImbalancedChen.P3BCausalTailBV.rho_majorant
+          #print axioms ImbalancedChen.P3BCausalTailBV.rho_nonzero_history
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 8
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
