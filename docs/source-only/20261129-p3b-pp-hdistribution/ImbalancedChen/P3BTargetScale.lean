@@ -85,7 +85,9 @@ theorem tendsto_massScale_ceil_const_mul_ratio {c : ℝ} (hc : 0 < c) :
       ((Nat.ceil (c * (N : ℝ)) : ℝ) / (N : ℝ)) /
         (Real.log (Nat.ceil (c * (N : ℝ)) : ℝ) /
           Real.log (N : ℝ))) atTop (𝓝 c) := by
-    simpa only [Pi.div_apply, div_one] using hlimRaw
+    apply hlimRaw.congr'
+    filter_upwards [] with N
+    rfl
   apply hlim.congr'
   have hceilAtTop : Tendsto (fun N : ℕ => Nat.ceil (c * (N : ℝ)))
       atTop atTop := tendsto_nat_ceil_atTop.comp (tendsto_linear_argument hc)
