@@ -164,7 +164,7 @@ elif mode=='verify':
     def get(prefix):return [json.loads(s.removeprefix(prefix)) for s in lines if s.startswith(prefix)]
     all_ds=get('P0_ROUND6_DECL ')
     all_inv=get('P0_ROUND6_SERIALIZED ')
-    assert len(all_ds)==4 and len(all_inv)==3
+    assert len(all_ds)==6 and len(all_inv)==3
     inventories={inv['module']:inv for inv in all_inv}
     declarations={d['module']:d for d in all_ds if d['module']!=targets[2]}
     assert set(inventories)==set(targets) and set(declarations)==set(targets[:2])
@@ -195,15 +195,23 @@ elif mode=='verify':
         details[target]={'declaration':d,'closed_helpers':len(closed),'lambda_helpers':len(plain),
                          'object_sha256':before['.lake/build/lib/lean/'+target.replace('.','/')+'.olean']}
     owned=[x for x in all_ds if x['module']==targets[2]]
-    expected={f'ImbalancedChen.P1HistoricalFifthTypedBaseGeometry.block{n}_lower_key_bounds' for n in (141,142)}
+    public={f'ImbalancedChen.P1HistoricalFifthTypedBaseGeometry.block{n}_lower_key_bounds' for n in (141,142)}
+    # 'decide +kernel' emits one serialized proof theorem per original declaration.
+    # Check the exact names observed in run 46490483996, not a prefix allowance.
+    helpers={name+'._proof_1_1' for name in public}
+    expected=public|helpers
     gi=inventories[targets[2]]
-    assert gi['has_data'] and gi['import_all'] and gi['serialized_constant_count']==2
-    assert len(owned)==2 and {x['name'] for x in owned}==expected
+    assert gi['has_data'] and gi['import_all'] and gi['serialized_constant_count']==4
+    assert len(owned)==4 and {x['name'] for x in owned}==expected
     assert set(gi['serialized_constant_names'])==set(gi['environment_constant_names'])==expected
     assert gi['extra_codegen_name_count']==0 and not gi['extra_codegen_names']
+    by_name={d['name']:d for d in owned}
+    for name in public:
+        a,h=by_name[name],by_name[name+'._proof_1_1']
+        assert (a['type'],a['readable_type'])==(h['type'],h['readable_type'])
     for d in owned:
         assert d['kind']=='theorem' and not any(d[k] for k in ('is_unsafe','is_partial','is_axiom'))
-        assert set(d['axioms'])<={'Classical.choice','Quot.sound','propext'}
+        assert d['axioms']==['propext']
     details[targets[2]]={'declarations':owned,'object_sha256':before['.lake/build/lib/lean/'+targets[2].replace('.','/')+'.olean']}
     replay=[s.removeprefix('replaying ') for s in (logs/'batch-checker.log').read_text().splitlines() if s.startswith('replaying ')]
     assert replay==targets,replay
