@@ -31,3 +31,7 @@
 同一第四、第五行库上的 finiteMax 种子替换满足精确 max 恒等式；common 第五级别等于 old 第五级别和原第四祖先的 fallbackSeed 的最大值。非零真实粗系数差的实际首个不同测试只可能由第二/第三原始回退掩码产生严格增长。当前理想回退 v(s) 饱和原稿两条必要选中区间线；q0≥1, alpha0≥q0, ell≥v(s), zeta>0 时，原掩码无正辅助覆盖许可。这是理想策略尚未有限缓冲的实现缺口，而非原稿结论的反证或所有替代分解的不可能性。另证明任意 0<sigma≤0.001 且 lambda+sigma≤v(s) 的合法缓冲级别，在所列完整局部尺度、选中端点与辅助覆盖扰动条件下，同时满足三条严格解析区间线及 thetaCov<3/5。13 个公开声明已通过普通编译、leanchecker 和公理审计。应复用 P4AFallbackUniformMargins 的既有有限盒源码，接通同一有限策略的系数、密度及 selected complement、三因子 PP；其依赖闭包未在本轮验收，不得直接用缓冲策略冒充理想策略的原系数。
 
 [源码](sources/ImbalancedChen/P1HistoricalFifthChangedParentFallbackReduction.lean) · [验收](evidence/P1HistoricalFifthChangedParentFallbackReduction/VALIDATION_RESULTS.json)
+
+## P1.5 实际有限回退银行与第五层策略接线
+
+复用原 P4A 有理网格、原 table2/table3、good2/good3 与原选中掩码，修复 source-only 证明的显式类型、闭盒坐标和转型问题。在独立备用 P3 编译目录验收实际有限银行和第五层构造；同一有限 base 上保留 old/finite 两个第五级别，有限级别恰是 oldFive 与实际有限读取值的最大值。严格增长必取得原有限表项，且全/选中前缀平方与统一正上端点余量 sigma=min(buffer,0.001) 成立；实际有限策略的批准包含在理想 common 策略中，旧有限批准包含在新有限批准中。定义实际附着 finiteRho/finiteModuli，不将其等同理想系数。两个模块 58 个公开声明通过普通编译、leanchecker、公理审计。备用上下文复用了同版 Mathlib/goldbach，重编 5 个完整必要供应者，并精确抽取 common 构造至 policy5 及上一轮通用 cap 恒等式，不宣称晚期/完整档案依赖或全新根构建已验收。原命名空间声明的所有权需要在根整合时拆分，避免重复定义。有限盒覆盖和理想→有限密度损失、真实后代选中补集及 PP 解析供应仍待证明。 [有限银行](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackBank.lean) · [实际有限策略](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackPolicy.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackPolicy/VALIDATION_RESULTS.json)
