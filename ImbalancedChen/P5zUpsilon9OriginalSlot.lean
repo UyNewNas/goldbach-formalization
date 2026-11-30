@@ -1,15 +1,15 @@
 import ImbalancedChen.P5zUpsilon9GeneralDensityRoute
 import ImbalancedChen.P5OriginalFixedDensitySupplierAssembly
+import ImbalancedChen.P5OriginalU9IntegralCertificate
 
 /-!
 # Actual original U9 supplier slot at the original fixed density coefficient
 
 Verification status for this exact source postimage is recorded in
 `docs/verification/20261123-blue-compilation`.
-The two U9 integral inequalities below are
-INDEPENDENT P2 CERTIFICATE obligations; no numerical enclosure is asserted.
-Their upper and lower endpoints are the exact original saved U9 endpoint
-and independent Simpson lower slope from P5OriginalKFeedbackBudget.
+The original independent U9 integral endpoints are now supplied by
+P5OriginalU9IntegralCertificate. Only actual same-policy arithmetic
+licensing, density, support and signed PP inputs remain in h9.
 -/
 
 namespace ImbalancedChen.P5OriginalCoefficientArithmetic
@@ -52,15 +52,13 @@ theorem p5z_originalU9_envelope_of_integral_certificates
     savedU9 lowerU9AtK0 fixedProductDensityCoefficient hupperK0 hLower hfixed
 
 /-- Exact h9 slot consumed by P5OriginalFixedDensitySupplierAssembly.
-The density hypothesis is at the SAME original fixed k. Independent P2
-integral certificates, actual policy scope and actual branch PP remain
-explicit; no original U9 mean or source-mass estimate is assumed. -/
+The density hypothesis is at the SAME original fixed k. The independent
+P2 integral certificates are proved. Actual policy scope and branch PP
+remain explicit; no original U9 mean or source-mass estimate is assumed. -/
 theorem p5z_original_h9_of_fixed_actual_rho
     (nu r e scopeNu : ℝ) (hnu : 0 < nu) (he : 0 < e) (he8 : e < 1 / 8)
     (heR : e ^ 2 ≤ r) (hnur : nu * r < 1) (hscopeNu : 0 ≤ scopeNu)
     (retain : ℕ → List ℕ → Bool) (cap : ℕ → ℕ) (Licensed : ℕ → Prop)
-    (hUpper : currentChenUpsilon9HarmonicIntegral ≤ p5z_originalU9UpperIntegralEndpoint)
-    (hLower : p5z_originalU9LowerIntegralEndpoint ≤ currentChenUpsilon9HarmonicIntegral)
     (hlicensed : ∀ᶠ N : ℕ in atTop, Even N → Licensed N)
     (hcap : ∀ᶠ N : ℕ in atTop, Even N → Licensed N → (N : ℝ) ^ (nu * r) ≤ (cap N : ℝ))
     (hscope : ∀ᶠ N : ℕ in atTop, Even N → Licensed N → ∀ d : ℕ,
@@ -82,7 +80,9 @@ theorem p5z_original_h9_of_fixed_actual_rho
   have hraw := p5z_eventually_u9_le_kJ_of_fixed_actual_rho
     fixedProductDensityCoefficient nu r e scopeNu hk hnu he he8 heR hnur hscopeNu
     retain cap Licensed hlicensed hcap hscope hdensity hbranches
-  have hcoefficient := p5z_originalU9_envelope_of_integral_certificates hUpper hLower
+  have hEndpoints := P5OriginalU9IntegralCertificate.original_integral_endpoints
+  have hcoefficient := p5z_originalU9_envelope_of_integral_certificates
+    hEndpoints.1 hEndpoints.2
   intro delta hdelta
   filter_upwards [hraw delta hdelta] with N hN
   intro hEven
@@ -94,16 +94,13 @@ theorem p5z_original_h9_of_fixed_actual_rho
 /-- Joint full-policy version of the original h9 slot. The actual density
 selection theorem is called with densityCap=the ORIGINAL fixed k, and
 all PP/licence/scope hypotheses are instantiated at its SAME e witness.
-The genuine full-policy limit/certificate and independent U9 integral
-certificate remain open production obligations, rather than U9mean inputs. -/
+The genuine full-policy limit/certificate remain open production obligations, rather than U9mean inputs. -/
 theorem p5z_original_h9_of_actual_full_policy
     (nu r epsilonMax rawBound scopeNu : ℝ)
     (hnu : 0 < nu) (hr : 0 < r) (hnur : nu * r < 1)
     (hepsilonMax : 0 < epsilonMax) (hscopeNu : 0 ≤ scopeNu)
     (retainOdd : ℝ → ℕ → List ℕ → Bool) (cap : ℕ → ℕ)
     (integral : ℝ → ℝ) (Licensed : ℝ → ℕ → Prop)
-    (hUpper : currentChenUpsilon9HarmonicIntegral ≤ p5z_originalU9UpperIntegralEndpoint)
-    (hLower : p5z_originalU9LowerIntegralEndpoint ≤ currentChenUpsilon9HarmonicIntegral)
     (hcap : ∀ᶠ N : ℕ in atTop, Even N → (N : ℝ) ^ (nu * r) ≤ (cap N : ℝ))
     (hIntegral : ∀ e : ℝ, 0 < e → e < epsilonMax →
       Tendsto (fun N : ℕ =>
@@ -149,7 +146,7 @@ theorem p5z_original_h9_of_actual_full_policy
     filter_upwards [eventually_ge_atTop N₀] with N hN
     exact fun hEven _ => hdensity N hN hEven
   exact p5z_original_h9_of_fixed_actual_rho nu r e scopeNu hnu he he8 heR hnur hscopeNu
-    (retainOdd e) cap (Licensed e) hUpper hLower
+    (retainOdd e) cap (Licensed e)
     (hlicensed e he he8 heMax heR) hcapFixed (hscope e he he8 heMax heR)
     hdensityFixed (hbranches e he he8 heMax heR)
 
