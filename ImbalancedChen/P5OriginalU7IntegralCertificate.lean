@@ -17,22 +17,22 @@ noncomputable section
 set_option maxHeartbeats 2000000
 set_option maxRecDepth 100000
 
-private def eval : List ℚ → ℝ → ℝ
+def eval : List ℚ → ℝ → ℝ
   | [], _ => 0
   | c::cs, x => (c:ℝ)+x*eval cs x
 
-private def addCoeffs : List ℚ → List ℚ → List ℚ
+def addCoeffs : List ℚ → List ℚ → List ℚ
   | [], bs => bs
   | as, [] => as
   | a::as, b::bs => (a+b)::addCoeffs as bs
 
-private def scaleCoeffs (a : ℚ) (cs : List ℚ) : List ℚ := cs.map (a*·)
+def scaleCoeffs (a : ℚ) (cs : List ℚ) : List ℚ := cs.map (a*·)
 
-private def mulCoeffs : List ℚ → List ℚ → List ℚ
+def mulCoeffs : List ℚ → List ℚ → List ℚ
   | [], _ => []
   | a::as, bs => addCoeffs (scaleCoeffs a bs) (0::mulCoeffs as bs)
 
-private theorem eval_add (as bs : List ℚ) (x : ℝ) :
+theorem eval_add (as bs : List ℚ) (x : ℝ) :
     eval (addCoeffs as bs) x = eval as x + eval bs x := by
   induction as generalizing bs with
   | nil => simp [addCoeffs,eval]
@@ -43,7 +43,7 @@ private theorem eval_add (as bs : List ℚ) (x : ℝ) :
       simp only [addCoeffs,eval,Rat.cast_add,ih]
       ring
 
-private theorem eval_scale (a : ℚ) (cs : List ℚ) (x : ℝ) :
+theorem eval_scale (a : ℚ) (cs : List ℚ) (x : ℝ) :
     eval (scaleCoeffs a cs) x = (a:ℝ)*eval cs x := by
   induction cs with
   | nil => simp [scaleCoeffs,eval]
@@ -52,7 +52,7 @@ private theorem eval_scale (a : ℚ) (cs : List ℚ) (x : ℝ) :
     rw [ih]
     ring
 
-private theorem eval_mul (as bs : List ℚ) (x : ℝ) :
+theorem eval_mul (as bs : List ℚ) (x : ℝ) :
     eval (mulCoeffs as bs) x = eval as x * eval bs x := by
   induction as with
   | nil => simp [mulCoeffs,eval]
@@ -81,16 +81,16 @@ private theorem eval_range (n : ℕ) (f : ℕ → ℚ) (x : ℝ) :
     rw [ih]
     ring
 
-private theorem continuous_eval (cs : List ℚ) : Continuous (eval cs) := by
+theorem continuous_eval (cs : List ℚ) : Continuous (eval cs) := by
   induction cs with
   | nil => exact continuous_const
   | cons c cs ih => exact continuous_const.add (continuous_id.mul ih)
 
-private def primitive (b : ℚ) (k : ℕ) : List ℚ → ℚ
+def primitive (b : ℚ) (k : ℕ) : List ℚ → ℚ
   | [] => 0
   | c::cs => c*b^(k+1)/(k+1)+primitive b (k+1) cs
 
-private theorem integral_eval (b : ℚ) (k : ℕ) (cs : List ℚ) :
+theorem integral_eval (b : ℚ) (k : ℕ) (cs : List ℚ) :
     (∫ x in (0:ℝ)..(b:ℝ), x^k*eval cs x) = (primitive b k cs:ℝ) := by
   induction cs generalizing k with
   | nil => simp [eval,primitive]
@@ -111,9 +111,9 @@ private theorem integral_eval (b : ℚ) (k : ℕ) (cs : List ℚ) :
         simp [primitive,Rat.cast_add,Rat.cast_div,Rat.cast_mul,Rat.cast_pow]
         ring
 
-private def logCoeffs (n : ℕ) (r L : ℚ) :=
+def logCoeffs (n : ℕ) (r L : ℚ) :=
   L :: coeffList n (fun i => -(r^(i+1)/(i+1)))
-private def geomCoeffs (n : ℕ) (r c : ℚ) :=
+def geomCoeffs (n : ℕ) (r c : ℚ) :=
   coeffList n (fun i => c*r^i)
 
 private theorem eval_log (n : ℕ) (r L : ℚ) (x : ℝ) :
@@ -134,7 +134,7 @@ private theorem eval_geom (n : ℕ) (r c : ℚ) (x : ℝ) :
   intro i hi
   ring
 
-private theorem log_tail (n : ℕ) {z R : ℝ} (hz : |z| ≤ R) (hR : R < 1) :
+theorem log_tail (n : ℕ) {z R : ℝ} (hz : |z| ≤ R) (hR : R < 1) :
     |Real.log (1-z)+(∑ i ∈ Finset.range n, z^(i+1)/(i+1))| ≤ R^(n+1)/(1-R) := by
   have hz1 := hz.trans_lt hR
   have h := Real.abs_log_sub_add_sum_range_le hz1 n
@@ -142,7 +142,7 @@ private theorem log_tail (n : ℕ) {z R : ℝ} (hz : |z| ≤ R) (hR : R < 1) :
   refine h.trans ((div_le_div_of_nonneg_right (pow_le_pow_left₀ (abs_nonneg z) hz _) (by linarith : 0 ≤ 1-|z|)).trans ?_)
   exact div_le_div_of_nonneg_left (pow_nonneg ((abs_nonneg z).trans hz) _) (sub_pos.mpr hR) (by linarith)
 
-private theorem geom_tail (n : ℕ) {z R : ℝ} (hz : |z| ≤ R) (hR : R < 1) :
+theorem geom_tail (n : ℕ) {z R : ℝ} (hz : |z| ≤ R) (hR : R < 1) :
     |1/(1-z)-∑ i ∈ Finset.range n, z^i| ≤ R^n/(1-R) := by
   have hz1 := (le_abs_self z).trans_lt (hz.trans_lt hR)
   have hp : 0 < 1-z := sub_pos.mpr hz1
@@ -155,7 +155,7 @@ private theorem geom_tail (n : ℕ) {z R : ℝ} (hz : |z| ≤ R) (hR : R < 1) :
   exact div_le_div_of_nonneg_left (pow_nonneg ((abs_nonneg z).trans hz) _) (sub_pos.mpr hR)
     (by linarith only [le_abs_self z,hz])
 
-private theorem log_approx_error (n : ℕ) (r L : ℚ) {x C R : ℝ}
+theorem log_approx_error (n : ℕ) (r L : ℚ) {x C R : ℝ}
     (hC : 0 < C) (hL : |Real.log C-(L:ℝ)| ≤ 1/10^15)
     (hz : |(r:ℝ)*x| ≤ R) (hR : R < 1) :
     |Real.log (C*(1-(r:ℝ)*x))-eval (logCoeffs n r L) x| ≤
@@ -169,14 +169,14 @@ private theorem log_approx_error (n : ℕ) (r L : ℚ) {x C R : ℝ}
   rw [he]
   exact (abs_add_le _ _).trans (add_le_add hL (log_tail n hz hR))
 
-private theorem geom_approx_error (n : ℕ) (r c : ℚ) {x R : ℝ}
+theorem geom_approx_error (n : ℕ) (r c : ℚ) {x R : ℝ}
     (hz : |(r:ℝ)*x| ≤ R) (hR : R < 1) :
     |(c:ℝ)/(1-(r:ℝ)*x)-eval (geomCoeffs n r c) x| ≤ |(c:ℝ)| * (R^n/(1-R)) := by
   rw [eval_geom, div_eq_mul_inv, ← mul_sub, abs_mul]
   apply mul_le_mul_of_nonneg_left _ (abs_nonneg _)
   simpa only [one_div] using geom_tail n hz hR
 
-private theorem product_error (a b c d : ℝ) :
+theorem product_error (a b c d : ℝ) :
     |a*b-c*d| ≤ |a-c| * |b|+|c| * |b-d| := by
   rw [show a*b-c*d = (a-c)*b+c*(b-d) by ring]
   simpa only [abs_mul] using abs_add_le ((a-c)*b) (c*(b-d))
