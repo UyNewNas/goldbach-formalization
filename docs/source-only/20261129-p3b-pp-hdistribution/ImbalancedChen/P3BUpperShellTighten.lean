@@ -45,6 +45,7 @@ theorem source_shell_pred_card_le_source_shell_add_one
       apply hmC
       apply mem_realHalfProductSource.mpr
       refine ⟨?_, hmLower, hmReceiver⟩
+      change m ≤ N - 1
       omega
   have hinj : Set.InjOn id (↑(A \ C) : Set ℕ) := by
     intro x hx y hy hxy
