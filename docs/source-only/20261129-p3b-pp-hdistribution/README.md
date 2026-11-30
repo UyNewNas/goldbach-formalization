@@ -453,6 +453,26 @@ The roughness gap makes each original group cap `N` automatic eventually.
 `P3BActualFourierLowModeReduction` uses cutoff `H = 1 + log N` and Fourier
 tail order 162. On the enlarged carrier, a uniform `N / log^17 N` bound
 for all `‖xi‖ ≤ H` supplies the same bound on the original smooth block.
-The medium and two-long cases still require their signed low-mode
-estimates on the actual attached moduli. The P4A density and cap for the
-same policy are separate inputs to the terminal upper bound.
+
+`P3BActualAttachedCoarseCap` proves that each nonzero attached modulus of
+the original compact policy is positive, squarefree, coprime to `N`, and
+at most `N^(299/500)`, with coefficient norm at most one. The rough cap
+covers the ranks through two, the active compact cells, and the original
+policy outside those cells. Erasing zero coefficients preserves the signed
+error with exactly the same coefficient and primitive coprime mean.
+
+`P3BActualRetainedModeChartBudget` combines the occupied block result with
+the fixed occurrence-bank count and the automatic logarithmic plateau.
+`P3BActualRetainedModeUpperTerminal` fixes the prime enumeration cap at
+`ceil(N^(19/96))` and uses the actual modulus cap in the terminal bound.
+The remaining inputs are the actual P4A density for that policy and a
+uniform retained-mode estimate on its modulus coefficients. The latter
+still requires both the medium signed estimate and the two-long estimate.
+
+`P3BActualModeSelectedFibres` gives the exact arithmetic coefficients of
+each separated mode on two selected/complementary divisor pairs. The
+selected and complementary factors share their own group frequency.
+`P3BActualMellinConvolution` proves that a common frequency commutes
+with convolution and preserves norms. Combining words from different
+groups keeps both twists in the complementary divisor sum needed for the
+medium coefficient.

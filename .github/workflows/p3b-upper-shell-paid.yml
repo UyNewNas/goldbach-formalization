@@ -330,7 +330,7 @@ jobs:
           PY
           lake env leanchecker ImbalancedChen.P3BActualNoMediumSelectedSupport
           lake env leanchecker ImbalancedChen.P3BActualSmoothFourierInsertion
-      - name: Check the same-kernel arithmetic tail and retained-mode reduction
+      - name: Check the signed Fourier tail and actual compact upper terminal
         timeout-minutes: 30
         run: |
           set -euo pipefail
@@ -339,16 +339,22 @@ jobs:
             P3BShiftedAbsoluteMoment P3BActualHBFactorTupleCard P3BActualHBBlockNorm \
             P3BActualBlockFibreDivisorMass P3BActualModeMassNorm P3BSignedDivisorMomentBudget \
             P3BActualFourierArithmeticEnvelope P3BActualFourierEnvelopeAsymptotic \
-            P3BActualSmoothCarrierWidening P3BActualFourierLowModeReduction; do
+            P3BActualSmoothCarrierWidening P3BActualFourierLowModeReduction \
+            P3BActualAttachedCoarseCap P3BActualRetainedModeChartBudget \
+            P3BActualRetainedModeUpperTerminal P3BActualModeSelectedFibres \
+            P3BActualMellinConvolution; do
             test ! -e "ImbalancedChen/$name.lean"
             cp "$src/$name.lean" "ImbalancedChen/$name.lean"
           done
-          lake build ImbalancedChen.P3BActualFourierLowModeReduction
+          lake build ImbalancedChen.P3BActualRetainedModeUpperTerminal \
+            ImbalancedChen.P3BActualModeSelectedFibres ImbalancedChen.P3BActualMellinConvolution
           audit=$(mktemp --suffix=.lean)
           audit_log=$(mktemp)
           trap 'rm -f "$audit" "$audit_log"' EXIT
           cat > "$audit" <<'LEAN'
-          import ImbalancedChen.P3BActualFourierLowModeReduction
+          import ImbalancedChen.P3BActualRetainedModeUpperTerminal
+          import ImbalancedChen.P3BActualModeSelectedFibres
+          import ImbalancedChen.P3BActualMellinConvolution
           #print axioms ImbalancedChen.P3BShiftedAbsoluteMoment.sum_dist_le_two_unshifted
           #print axioms ImbalancedChen.P3BShiftedAbsoluteMoment.sum_dist_divisor_pow_le
           #print axioms ImbalancedChen.P3BActualHBFactorTupleCard.card_factorTuples_eq_fouvryTau
@@ -366,6 +372,17 @@ jobs:
           #print axioms ImbalancedChen.P3BActualSmoothCarrierWidening.modeBlockMass_eq_zero_of_notMem_widenedCarrier
           #print axioms ImbalancedChen.P3BActualSmoothCarrierWidening.blockPairAbsoluteMass_eq_zero_of_notMem_widenedCarrier
           #print axioms ImbalancedChen.P3BActualFourierLowModeReduction.eventually_signedBlock_of_retained_modes
+          #print axioms ImbalancedChen.P3BActualAttachedCoarseCap.roughFrontier_prod_le_buffered_root
+          #print axioms ImbalancedChen.P3BActualAttachedCoarseCap.attachedUpperCoefficient_nonzero_le_coarse_cap
+          #print axioms ImbalancedChen.P3BActualAttachedCoarseCap.activeModuli_geometry
+          #print axioms ImbalancedChen.P3BActualAttachedCoarseCap.finiteProductSignedError_eq_activeModuli
+          #print axioms ImbalancedChen.P3BActualRetainedModeChartBudget.eventually_projectedOrder_signedError_of_actual_retained_modes
+          #print axioms ImbalancedChen.P3BActualRetainedModeUpperTerminal.eventually_RealB_le_currentK_log_of_compact_retained_modes
+          #print axioms ImbalancedChen.P3BActualModeSelectedFibres.modeBlockMass_eq_selected_fibres
+          #print axioms ImbalancedChen.P3BActualMellinConvolution.norm_mellinTwist_apply
+          #print axioms ImbalancedChen.P3BActualMellinConvolution.mellinTwist_mul
+          #print axioms ImbalancedChen.P3BActualMellinConvolution.mellinTwist_list_prod
+          #print axioms ImbalancedChen.P3BActualMellinConvolution.mixed_mellin_convolution_apply
           LEAN
           lake env lean "$audit" 2>&1 | tee "$audit_log"
           python3 - "$audit" "$audit_log" <<'PY'
@@ -378,13 +395,15 @@ jobs:
           expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
           rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
           allowed = {"propext", "Classical.choice", "Quot.sound"}
-          assert len(expected) == 17
+          assert len(expected) == 28
           assert len(rows) == len(expected) and {name for name, _ in rows} == expected
           assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
           assert "sorryAx" not in report
           PY
           for name in \
             P3BSignedDivisorMomentBudget P3BActualFourierEnvelopeAsymptotic \
-            P3BActualSmoothCarrierWidening P3BActualFourierLowModeReduction; do
+            P3BActualSmoothCarrierWidening P3BActualFourierLowModeReduction \
+            P3BActualAttachedCoarseCap P3BActualRetainedModeUpperTerminal \
+            P3BActualModeSelectedFibres P3BActualMellinConvolution; do
             lake env leanchecker "ImbalancedChen.$name"
           done
