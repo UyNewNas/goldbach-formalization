@@ -45,9 +45,13 @@ jobs:
           test "$(git -C candidate rev-parse HEAD)" = 92a906b1115662400671a74b0749a3eaea7dbdd4
           cmp candidate/lean-toolchain lean-toolchain
           cmp candidate/lake-manifest.json lake-manifest.json
+          evidence="$RUNNER_TEMP/p3b-integrated-adapter"
+          mkdir -p "$evidence"
+          export LEAN_ACTION_DIR="$GITHUB_WORKSPACE/.ci-lean-action"
+          test "$(git -C "$LEAN_ACTION_DIR" rev-parse HEAD)" = f061402b660e0c34644504b324e830f2991d4865
           cd candidate
-          awk '/^MemTotal:|^MemAvailable:|^SwapTotal:/' /proc/meminfo
-          python3 "$GITHUB_WORKSPACE/docs/source-only/20261110-yellow-closure-10t/t01_remote_fifth_kernel/ci_runtime_guard.py" setup --evidence "$RUNNER_TEMP/p3b-integrated-adapter/runtime"
+          awk '/^MemTotal:|^MemAvailable:|^SwapTotal:/' /proc/meminfo | tee "$evidence/runner-memory.log"
+          python3 "$GITHUB_WORKSPACE/docs/source-only/20261110-yellow-closure-10t/t01_remote_fifth_kernel/ci_runtime_guard.py" setup --evidence "$evidence/runtime" 2>&1 | tee "$evidence/guard-setup.log"
       - name: Fetch cached Mathlib dependencies
         working-directory: candidate
         run: |
