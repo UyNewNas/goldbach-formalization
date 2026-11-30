@@ -1011,3 +1011,44 @@ jobs:
           for name in P3BCausalTailResidual P3BCausalTailRootDensity; do
             lake env leanchecker "ImbalancedChen.$name"
           done
+      - name: Verify F042 uniform noncompact tail deficit
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BCausalTailFiniteDefect P3BCausalTailNormalizedDefect; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BCausalTailNormalizedDefect
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BCausalTailNormalizedDefect
+          #print axioms ImbalancedChen.P3BCausalTailBV.deficit_eq
+          #print axioms ImbalancedChen.P3BCausalTailBV.deficit_nonneg
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_deficit_moving_exp
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_deficit_tilt
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_deficit_uniform_inv_square
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_euler_bound_all_third_primes
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_deficit_log_linear
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_deficit_normalized_tail
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 8
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BCausalTailFiniteDefect P3BCausalTailNormalizedDefect; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
