@@ -1,4 +1,6 @@
-import ImbalancedChen.P3BActualModulusRankSplit
+import ImbalancedChen.ActualExtendedThirdCompactUpperRho
+import ImbalancedChen.FirstExitValidSelection
+import ImbalancedChen.FrozenRosserPolicy
 import ImbalancedChen.ActualThirdPrefixTailIntegralCore
 
 /-! Repair candidate for the small-third-prime fallback. Keep the
