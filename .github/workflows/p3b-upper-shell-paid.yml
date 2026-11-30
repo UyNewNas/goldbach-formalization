@@ -1279,3 +1279,46 @@ jobs:
           for name in P3BSubhalfLowBox P3BSubhalfLowGlobal P3BCausalTailSignedPayment P3BCausalRemainingFrontier P3BCausalTailDensityReserve; do
             lake env leanchecker "ImbalancedChen.$name"
           done
+      - name: Verify F042 compact actions and original W factor supply
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in Part3ActualWFineWordAdapter Part3ActualWFineKeyInitialization Part3ActualWCloseFineHead Part3ActualWCloseFullRepair ActualWSuccessMonomials Part3ActualWSameKeyMonomials Part3ActualWCloseSameKeyMonomials Part3ActualWSmallThirdAttachment P3BCausalCompactActions; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.Part3ActualWSmallThirdAttachment ImbalancedChen.P3BCausalCompactActions
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.Part3ActualWSmallThirdAttachment
+          import ImbalancedChen.P3BCausalCompactActions
+          #print axioms ImbalancedChen.Part3.ActualWFineWordAdapter.actual_frontier_frozen_fine_word
+          #print axioms ImbalancedChen.Part3.ActualWFineKeyInitialization.actual_W_gap_frozen_atom
+          #print axioms ImbalancedChen.Part3.ActualWCloseFineHead.actual_close_retained_fine_head
+          #print axioms ImbalancedChen.Part3.ActualWCloseFullRepair.actual_W_close_complete_atom
+          #print axioms ImbalancedChen.actualW_success_monomials
+          #print axioms ImbalancedChen.Part3.ActualWSameKeyMonomials.actual_W_gap_same_key_monomials
+          #print axioms ImbalancedChen.Part3.ActualWCloseSameKeyMonomials.actual_W_close_same_key_monomials
+          #print axioms ImbalancedChen.Part3.ActualWSmallThirdAttachment.actual_attached_row4_same_keyword
+          #print axioms ImbalancedChen.P3BCausalTailBV.transition_parameter_licence
+          #print axioms ImbalancedChen.P3BCausalTailBV.compact_cell_action_licence
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          assert len(expected) == 10
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'} for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in Part3ActualWFineWordAdapter Part3ActualWFineKeyInitialization Part3ActualWCloseFineHead Part3ActualWCloseFullRepair ActualWSuccessMonomials Part3ActualWSameKeyMonomials Part3ActualWCloseSameKeyMonomials Part3ActualWSmallThirdAttachment P3BCausalCompactActions; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
