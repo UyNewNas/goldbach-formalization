@@ -522,3 +522,42 @@ jobs:
           for name in P3BSharpTwoLongMellin P3BSharpBrunMean P3BSharpTwoLongRough; do
             lake env leanchecker "ImbalancedChen.$name"
           done
+      - name: Verify exact actual selected fibres to joint two-long signed error
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BSelectedFibreSupport P3BActualTwoLongFibres; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualTwoLongFibres
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualTwoLongFibres
+          #print axioms ImbalancedChen.P3BSelectedFibreSupport.selectedArithmeticContribution_nonzero_owned_word
+          #print axioms ImbalancedChen.P3BSelectedFibreSupport.selected_pair_product_mem_widenedCarrier
+          #print axioms ImbalancedChen.P3BSelectedFibreSupport.eventually_selected_pair_products_le_target
+          #print axioms ImbalancedChen.P3BActualTwoLongFibres.eventually_modeBlockError_eq_selected_twoLong
+          #print axioms ImbalancedChen.P3BActualTwoLongFibres.sum_shortPairCoefficient_mul
+          #print axioms ImbalancedChen.P3BActualTwoLongFibres.shortPairCoefficient_eq_zero_of_bound
+          #print axioms ImbalancedChen.P3BActualTwoLongFibres.eventually_modeBlockError_eq_twoLongJointSignedError
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 7
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker ImbalancedChen.P3BSelectedFibreSupport
+          lake env leanchecker ImbalancedChen.P3BActualTwoLongFibres
