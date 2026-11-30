@@ -664,3 +664,30 @@ Only propext, Classical.choice, Quot.sound are used. This closes the
 occupied no-medium branch, not the medium signed spectral estimate,
 the full hModes, P4A density, or unconditional hUpper. No production
 proof/status changes.
+
+## 2026-11-30: medium complete scale and moving residue
+
+`P3BActualMediumScale` proves the actual lower-wall consequence
+t0*t1>2*N^(1-kappa0-width), since the lower wall remains normalized by
+log N, unlike the physical upper wall. It is essential to choose the fixed
+width with kappa0+width<kap/(1+kap) (kap is the restricted-medium
+residue exponent, distinct from the trim exponent). The previous outer
+geometry alone did not establish this parameter condition.
+
+Every nonzero mixed normalized complementary convolution reconstructs
+an owned assignment to all remaining original slots; its owner is in the
+existing finite complementary bank. For a selected slot and a genuine
+complementary owner of such an assignment the local complete scale x=U*V
+satisfies N^(1-kappa0-width)/4096 <= x <= 2048*exp(width)*N and
+X/32768 <= x <= 8192*X, where X is the original complete dyadic chart.
+Thus U,V>=1 and, eventually, exp(exp(1))<x,
+c0*x<=N<=x^(1+kap) with c0=1/(2048*exp(width)), under the strict
+reserve above. This proves the moving-residue scale condition on the
+actual geometry; no medium signed estimate or modulus factor license
+has been assumed or proved by this module.
+
+Pinned Lean and five named axiom checks, independent leanchecker:
+P3 workspace task `b7b2dc65defc4e758552772f61c729b8` exit 0.
+Source blob `280318b0d35774e30bc99ef1207af13a3094f76c`,
+SHA-256 `2d1d2664d57aeb5b6e5f90609cc4f78c2878190f0d1f59f16858355444355a76`.
+Only propext, Classical.choice, Quot.sound. No production status changes.
