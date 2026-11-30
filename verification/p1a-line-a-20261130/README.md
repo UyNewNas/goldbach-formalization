@@ -59,3 +59,9 @@
 在原 finiteBase 和 common3 上证明两策略通过 rank two 相同，rank three 使用第二级别测试，后续冻结第三级别；第三 guard 保留原 rank-three 准入，第二 guard 使用自身新旧门限，包含被旧策略拒绝但恢复的候选。真实 before-third frontier 差分、继承第一立方门限、实际 residual 字典及 target-deleted tuple 重索引全部通过。对实际 raw reciprocal-totient 密度差乘 log N / singularSeries N 的绝对值，以此前两个完整零截断 guardedDefect 支付，故同一预 N 网格使误差 < densityReserve/8（原参数 0<e<3/25600, chi<e/10，cap=N，z=N^(19/96)）。不重复计入预算。34 个公开声明通过普通编译、leanchecker 及标准公理审计。共享缓存曾缺 10 个依赖，已从原 selected-sources 重建并记录源码/对象哈希；未计为新数学成果。仍未证明完整 rank-five 后续增益及 All22/F037；F043 继续由 B 供应。
 
 [源码](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackSignedTree.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackSignedTree/VALIDATION_RESULTS.json)
+
+## F026–F027、F035：实际第四／第五层有符号密度账本
+
+复用现有实际第四 PLUS 与第五双 own-cube 门控 MINUS 字典，在真实有限／理想 common-third 父树上分别证明实际第四节点完整准入及升 cap 后的准入、实际有限／理想 policy5 身份、第四层 charge4 和第五层 charge5 的精确元组重索引，以及 (D3-D5)log N/singularSeries N=charge4+charge5 的联合有限恒等式。无需调用方提供第四前缀准入，且第五候选保留原来被拒绝的节点；不宣称两个 signed gain 的逐项非负性。26 个公开声明通过普通编译、内核复核和标准公理审计。原行库在 mu 以下的完整分离及 finite/ideal gain 相等仍是剩余义务：本轮尝试实际索引档案分离遇 12GB 内存上限，增至22GB 后100秒超时；未验收源码未计入清单。下一步避免全档案定义展开，沿已验收 opaque sourceRow 证明实际行资格；第四真实二进制银行仍需完整绑定。F037/All22 未闭合，F043 继续由 B 供应。
+
+[源码](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackLateLedger.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackLateLedger/VALIDATION_RESULTS.json)
