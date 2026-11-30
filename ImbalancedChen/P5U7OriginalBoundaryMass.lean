@@ -123,6 +123,7 @@ theorem p5U7Boundary_prime_reciprocal_interval {a b : ℝ}
     apply intervalIntegral.integral_congr
     intro t ht
     rw [Set.uIcc_of_le hab] at ht
+    change deriv (fun s : ℝ => 1/s) t * primePi t = -((1/t^2)*primePi t)
     rw [(p5U7Boundary_inv_deriv (ha0.trans_le ht.1)).deriv]
     ring
   have hki : IntervalIntegrable (fun t : ℝ => (1/t^2)*primePi t) volume a b :=
@@ -130,18 +131,22 @@ theorem p5U7Boundary_prime_reciprocal_interval {a b : ℝ}
       (integrableOn_mul_primePi ha0.le hc.integrableOn_Icc)
   have hli : IntervalIntegrable (fun t : ℝ => 2/(t*Real.log t)) volume a b := by
     apply ContinuousOn.intervalIntegrable_of_Icc hab
-    apply continuousOn_const.div (continuousOn_id.mul ?_)
-    · intro t ht
+    have hcl : ContinuousOn Real.log (Icc a b) := by
+      intro t ht
       exact (Real.continuousAt_log (ne_of_gt (ha0.trans_le ht.1))).continuousWithinAt
-    · intro t ht
-      exact mul_ne_zero (ne_of_gt (ha0.trans_le ht.1))
-        (Real.log_pos (ha1.trans_le ht.1)).ne'
+    apply continuousOn_const.div (continuousOn_id.mul hcl)
+    intro t ht
+    exact mul_ne_zero (ne_of_gt (ha0.trans_le ht.1))
+      (Real.log_pos (ha1.trans_le ht.1)).ne'
   have hile := intervalIntegral.integral_mono_on hab hki hli (fun t ht => by
     have ht0 := ha0.trans_le ht.1
     have hlog := Real.log_pos (ha1.trans_le ht.1)
     have hpi := mul_le_mul_of_nonneg_left (primePi_le_two_mul (ha.trans ht.1))
       (show 0 ≤ 1/t^2 by positivity)
-    convert hpi using 1 <;> field_simp [ht0.ne',hlog.ne'] <;> ring)
+    refine hpi.trans_eq ?_
+    rw [div_eq_mul_inv, div_eq_mul_inv]
+    ring_nf
+    field_simp [ht0.ne'])
   have hilog : (∫ t in a..b, 2/(t*Real.log t)) =
       2*Real.log (Real.log b/Real.log a) := by
     calc
@@ -157,7 +162,10 @@ theorem p5U7Boundary_prime_reciprocal_interval {a b : ℝ}
   have hbe : (1/b)*primePi b ≤ 2/Real.log b := by
     have hpi := mul_le_mul_of_nonneg_left (primePi_le_two_mul (ha.trans hab))
       (show 0 ≤ 1/b by positivity)
-    convert hpi using 1 <;> field_simp [hb0.ne',hlb.ne'] <;> ring
+    refine hpi.trans_eq ?_
+    rw [div_eq_mul_inv, div_eq_mul_inv]
+    ring_nf
+    field_simp [hb0.ne']
   have hae : 0 ≤ (1/a)*primePi a := by unfold primePi; positivity
   rw [hid] at habel
   rw [hilog] at hile
@@ -195,8 +203,9 @@ theorem p5U7Boundary_finite_prime_window (S : Finset ℕ) {A kappa : ℝ}
       exact (mem_primesIcc (by linarith : (0 : ℝ) ≤ b)).mpr
         ⟨hp p hpm, by exact_mod_cast Finset.min'_le S p hpm,
           by exact_mod_cast Finset.le_max' S p hpm⟩
-    have hsum := Finset.sum_le_sum_of_subset_of_nonneg hsub
-      (fun p hpm _ => one_div_nonneg.mpr (Nat.cast_nonneg p))
+    have hsum : (∑ p ∈ S, 1/(p : ℝ)) ≤ ∑ p ∈ primesIcc (a : ℝ) (b : ℝ), 1/(p : ℝ) :=
+      Finset.sum_le_sum_of_subset_of_nonneg hsub
+        (fun p _ _ => one_div_nonneg.mpr (Nat.cast_nonneg p))
     have hraw := p5U7Boundary_prime_reciprocal_interval (hA.trans hAa) hab
     have hratio : Real.log (b : ℝ)/Real.log (a : ℝ) ≤ kappa :=
       (div_le_iff₀ hla).mpr (hwidth a ham b hbm)
@@ -237,7 +246,8 @@ theorem p5U7Boundary_second_window_log_width {N p q r : ℕ} {eta : ℝ}
   change Real.log ((N : ℝ)/((p*q : ℕ) : ℝ)) ≤ (1+eta)*Real.log (q : ℝ) at hqgate
   rw [Nat.cast_mul,Real.log_div hNp.ne' (mul_ne_zero hpR.ne' hqR.ne'),
     Real.log_mul hpR.ne' hqR.ne'] at hqgate
-  nlinarith only [hlogr.le,hqgate]
+  norm_num at hlogr
+  linarith only [hlogr.le,hqgate]
 
 def p5U7BoundaryWindowError (N : ℕ) : ℝ :=
   2/((59/250 : ℝ)*Real.log (N : ℝ)) + 1/(N : ℝ)^(59/250 : ℝ)
@@ -402,7 +412,11 @@ theorem p5U7Boundary_window_error_tendsto_zero :
     ring
   have hgrowth : Tendsto (fun N : ℕ => (N : ℝ)^(59/250 : ℝ)) atTop atTop :=
     (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
-  simpa only [p5U7BoundaryWindowError,zero_add] using hfirst.add (hgrowth.const_div_atTop (1 : ℝ))
+  have hsecond : Tendsto (fun N : ℕ => 1/(N : ℝ)^(59/250 : ℝ)) atTop (𝓝 0) :=
+    hgrowth.const_div_atTop (1 : ℝ)
+  have hsum := hfirst.add hsecond
+  rw [add_zero] at hsum
+  exact hsum
 
 /-- The actual arithmetic boundary costs O(eta) on N/log N. One common
 threshold even precedes eta in [0,1]; in particular eta may be fixed first.
@@ -448,7 +462,8 @@ theorem p5U7Boundary_eventually_two_arithmetic_mass_le (epsilon : ℝ) (hepsilon
     with N hN
   intro eta heta heta1
   have h := mul_le_mul_of_nonneg_left (hN eta heta heta1) (by norm_num : (0 : ℝ)≤2)
-  convert h using 1 <;> ring
+  refine h.trans_eq ?_
+  ring
 
 end
 
