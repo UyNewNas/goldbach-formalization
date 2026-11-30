@@ -2,10 +2,12 @@ import ImbalancedChen.P5zMarkedPrimeFamilyVariableDensity
 import ImbalancedChen.CurrentChenUpsilon8SharpKPhysicalPP
 import ImbalancedChen.P5U8SharpKSourceMass
 import ImbalancedChen.P5OriginalFixedDensitySupplierAssembly
+import ImbalancedChen.P5OriginalU8IntegralCertificate
 
-/-! SOURCE ONLY / UNCOMPILED. Actual original U8 sharp-density route and
-original h8 terminal slot. Independent P2 U8 integral certificate remains
-OPEN; no U8 mean, source mass, small-prime or coprime target is a premise. -/
+/-! Actual original U8 sharp-density route and original h8 terminal slot.
+Both independent P2 U8 integral endpoints are supplied by
+P5OriginalU8IntegralCertificate. The actual policy and signed PP remain
+explicit; no U8 mean, source mass, small-prime or coprime target is a premise. -/
 namespace ImbalancedChen
 noncomputable section
 open Filter
@@ -140,6 +142,8 @@ theorem p5z_eventually_u8_le_kJ_of_fixed_actual_rho
   have hd0 : (0 : ℝ) ≤ (diagonalTriples N).card := Nat.cast_nonneg _
   nlinarith only [hp, hunitN, hd0]
 
+end
+
 end ImbalancedChen
 
 namespace ImbalancedChen.P5OriginalCoefficientArithmetic
@@ -175,15 +179,13 @@ theorem p5z_originalU8_envelope_of_integral_certificates
 
 /-- Exact original h8 output, with policy density chosen at the SAME original
 fixed k. Source mass, small-prime, coprime, units and majorant are discharged.
-Genuine policy integral/certificate, independent P2 J8 certificates, active
-scope, geometric licence and actual physical PP remain explicit obligations. -/
+Genuine policy integral/certificate, active scope, geometric licence and
+actual physical PP remain explicit obligations. The J8 endpoints are proved. -/
 theorem p5z_original_h8_of_actual_full_policy
     (nu r epsilonMax rawBound scopeNu : ℝ) (hnu : 0 < nu) (hr : 0 < r) (hnur : nu * r < 1)
     (hepsilonMax : 0 < epsilonMax) (hscopeNu : 0 ≤ scopeNu)
     (retainOdd : ℝ → ℕ → List ℕ → Bool) (cap : ℕ → ℕ)
     (integral : ℝ → ℝ) (Licensed : ℝ → ℕ → Prop)
-    (hUpper : currentChenUpsilon8HarmonicIntegral ≤ p5z_originalU8UpperIntegralEndpoint)
-    (hLower : p5z_originalU8LowerIntegralEndpoint ≤ currentChenUpsilon8HarmonicIntegral)
     (hcap : ∀ᶠ N : ℕ in atTop, Even N → (N : ℝ) ^ (nu * r) ≤ (cap N : ℝ))
     (hIntegral : ∀ e : ℝ, 0 < e → e < epsilonMax →
       Tendsto (fun N : ℕ =>
@@ -232,13 +234,14 @@ theorem p5z_original_h8_of_actual_full_policy
     nu r e scopeNu hk hnu he he8 heR hnur hscopeNu (retainOdd e) cap (Licensed e)
     (hlicensed e he he8 heMax heR) hcapFixed (hscope e he he8 heMax heR)
     hdensityFixed (hPP e he he8 heMax heR)
-  have hcoef := p5z_originalU8_envelope_of_integral_certificates hUpper hLower
+  have hEndpoints := P5OriginalU8IntegralCertificate.original_integral_endpoints
+  have hcoef := p5z_originalU8_envelope_of_integral_certificates hEndpoints.1 hEndpoints.2
   intro delta hdelta
   filter_upwards [hraw delta hdelta] with N hN
   intro hEven
   have hH : 0 ≤ singularNormalization N :=
     div_nonneg (mul_nonneg (singularSeries_pos N).le (Nat.cast_nonneg N)) (sq_nonneg _)
-  exact (hN hEven).trans (mul_le_mul_of_nonneg_right (add_le_add_right hcoef delta) hH)
+  exact (hN hEven).trans (mul_le_mul_of_nonneg_right (add_le_add_left hcoef delta) hH)
 
 end
 end ImbalancedChen.P5OriginalCoefficientArithmetic
