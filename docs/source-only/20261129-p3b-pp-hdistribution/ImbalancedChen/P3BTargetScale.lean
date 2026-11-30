@@ -81,12 +81,25 @@ theorem tendsto_massScale_ceil_const_mul_ratio {c : ℝ} (hc : 0 < c) :
   have hnum := tendsto_ceil_const_mul_div_natCast hc
   have hden := tendsto_log_ceil_const_mul_div_log hc
   have hlimRaw := hnum.div hden (by norm_num : (1 : ℝ) ≠ 0)
+  have hlimRaw' : Tendsto
+      ((fun N : ℕ => (Nat.ceil (c * (N : ℝ)) : ℝ) / (N : ℝ)) /
+        (fun N : ℕ =>
+          Real.log (Nat.ceil (c * (N : ℝ)) : ℝ) /
+            Real.log (N : ℝ))) atTop (𝓝 c) := by
+    simpa only [div_one] using hlimRaw
   have hlim : Tendsto (fun N : ℕ =>
       ((Nat.ceil (c * (N : ℝ)) : ℝ) / (N : ℝ)) /
         (Real.log (Nat.ceil (c * (N : ℝ)) : ℝ) /
           Real.log (N : ℝ))) atTop (𝓝 c) := by
-    apply hlimRaw.congr'
+    apply hlimRaw'.congr'
     filter_upwards [] with N
+    change
+      ((Nat.ceil (c * (N : ℝ)) : ℝ) / (N : ℝ)) /
+          (Real.log (Nat.ceil (c * (N : ℝ)) : ℝ) /
+            Real.log (N : ℝ)) =
+        ((Nat.ceil (c * (N : ℝ)) : ℝ) / (N : ℝ)) /
+          (Real.log (Nat.ceil (c * (N : ℝ)) : ℝ) /
+            Real.log (N : ℝ))
     rfl
   apply hlim.congr'
   have hceilAtTop : Tendsto (fun N : ℕ => Nat.ceil (c * (N : ℝ)))
