@@ -83,3 +83,9 @@
 复用已验收的真实有限第五策略与原始第六、八层源定义。原十一组真实第六动作的 ideal policy 精确一致；有限策略在实际第五祖先下重测原准入条件，低于mu时新旧一致，高于mu时继承原父级，因此有符号增益相同，raw11 的 ideal-minus-finite 精确等于 raw5 的差。后续十九组的每一原始仿射行库确有严格首坐标壁，按实际当前 cap 逐阶段取最大值。原87源域的直接续树保留 literal owner read 与原 newCap，低于mu父树一致、高于mu不执行动作，故增益保持。完整六层含632104个保存行的 source 输入边界仍明确保留为 SavedSixthInput，须认证每个 source 的首坐标≤mu；不宣称保存行已绑定或全部认证。由同一有限 mesh 再选 epsilon、N0，原十一组的 raw/physical 密度支付已证明，完整6+raw87的同一结论则以该保存行边界为前提。附着误差任意 eta，既有 u/8 不重复支付。54公开声明经普通编译、leanchecker及标准公理审计通过。未证明真实保存行数值增益、最终唯一 owner/有限盒 Full87、完整原始第四字节绑定、F043/All22/F037 或完整根构建。
 
 [源码](sources/ImbalancedChen/P1HistoricalFifthFiniteFallbackLaterPreservation.lean) · [验收](evidence/P1HistoricalFifthFiniteFallbackLaterPreservation/VALIDATION_RESULTS.json)
+
+## F035/F037：实际保存六层档案首坐标条件消去
+
+从此前已验收的 c9d46395 原始六层档案六段 Git 证据 zip 恢复 P4AOriginalSavedSixthArchive.olean（591578344 bytes，sha256 与原 OUTPUTS_AFTER_NORMAL.json 完全一致）。直接在原 55625280-byte NPY literal 上认证 136+88*i 的八字节字段，不新建 typed data。检查器正确性、54个原始分段的普通 kernel decide、原长度精确拼接全部通过；forall i:Fin632104, word i 1<=77，因此实际 Source i t 的 denominator=400 与 InBox 推出 t0<78/400<mu。实际 SavedSixthInput = 原 Source/oldUpper/endpoint，消去上一轮完整第六层和原87域直接续树的保存行边界前提，继承同一 u/8 raw defect 与任意 eta 的实际附着单侧物理密度上界。70公开声明 transitive 标准公理审计通过；检查器、最终绑定模块独立 leanchecker 通过，六个计算段普通编译的内核已检查，但本轮未逐段第二遍独立 leanchecker，区别记录于凭证。仍不宣称全部保存行几何/数值收益、原始第四字节认证、Full87 唯一 owner/有限盒 compiled policy、selected-tail、PP、All22/F037 或完整根构建。
+
+[全表绑定](sources/ImbalancedChen/P1SavedSixthFirstKeyBinding.lean) · [验收](evidence/P1SavedSixthFirstKeyBinding/VALIDATION_RESULTS.json)
