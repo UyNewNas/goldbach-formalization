@@ -115,3 +115,26 @@ set_option maxHeartbeats 0 in
 传递公理仍为上述三项。下一步使用已有 `P2HistoricSieveCertifiedPrefix`
 的递推验收定理核验有限节点块和查询值，再进行列内整数运算认证。
 当前仍缺所有列值的实际内核证书；不能据此关闭 savedL5、U5、P5.6 或 hLower。
+
+
+## 历史 Q80 筛表块证书（续推）
+
+- `93f20fcb9c48c5a7ab498d3e6b7910bfe908b3ab`：`checkedBlock_step`、
+  `table_matches_checkedBlocks` 将 64 节点块的逐项验证接到原始历史递推的精确前缀。
+- `4df5a5e18b2bdaa4979f01cc4e38ff0b5f2df21a`：`update_eq_step`、
+  `checkRows_step`、`blockNode_at`、`checkBlock_of_firstStrip` 证明顺序窗口
+  扫描与原始块检查的接口（首条延迟带 i≤3g，两个延迟节点为 initial）。
+- `3135fac6e8eca3555c9d65bee4f1f5b7f7407396`：首个非恒定块的 64 个实际
+  整数节点已通过 `decide_cbv`、严格编译和独立 `leanchecker`，
+  得出 `first_prefix_eq_table`（i≤32832）。公理仅 propext、
+  Classical.choice、Quot.sound。验收用时 13.87 秒，峰值 RSS 4002988032 字节。
+  `decide_cbv` 不是 native_decide，证明对象独立回放通过。
+
+Lean 运行时枚举得到 U5 网格的 3478 个不同查询，其 queryIndex 最小
+32768、最大 81841；因此插值需要至 81842，按 64 对齐为 81856，即 767 个
+非恒定块。该覆盖范围是运行时结果，尚待证明。前四块联合核验的原索引
+检查器 150 秒超时，顺序窗口的 decide +kernel 120 秒超时；
+顺序窗口的四块 decide_cbv 尝试状态为 timed_out（120.14 秒）。
+只将单块已经验收的 64 个节点认定为完成，不认定剩余 766 块完成。
+下一步应以独立小块、复用已认证的边界节点以及 delayed windows
+推进实际证书；尚无 totalNumerator 512 的内核等式。
