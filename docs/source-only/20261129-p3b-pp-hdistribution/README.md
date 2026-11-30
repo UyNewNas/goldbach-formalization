@@ -562,3 +562,34 @@ error identities in 447f965f. Remaining: normalized short L1 mass, joint
 endpoint mass, scalar/profile variation and actual cutoff inputs. This is
 a verified implication, not unconditional retained-mode estimation,
 medium spectral return, P4A density, or hUpper. No production status changes.
+
+## 2026-11-30: actual short convolution and joint complete-product mass
+
+`P3BActualTwoLongMass.selected_shortPair_mass_le` proves that the
+absolute mass J of the literal compressed complementary coefficient
+on Icc 1 (N*N) is at most
+9*(1+log N)^10 times the product of all original block lower endpoints
+except the two selected indices. The proof uses truncated convolution
+L1 submultiplicativity, exact right-closed carrier cardinality, the
+original HB order scalars, and unit norm of each Mellin twist. It is
+uniform in both Mellin frequencies and preserves cancellation.
+
+`occupied_shortPair_joint_mass_le` restores the selected lower endpoints
+by the original occurrence permutation and uses a genuine nonzero
+HB row-pair witness t. For H,V equal to twice the two selected lower
+endpoints, this proves J*H*V <= 36*exp(width)*N*(1+log N)^10.
+There is no independent short-product power loss in the mean term.
+For nontrivial dyadic long slots H,V are precisely their upper endpoints.
+
+Local pinned Lean compile, both named axiom reports and leanchecker
+passed in P3 workspace job `0a3280f2f29040bd960f7c865afca832`, exit 0.
+Source blob `321c967c41e3afec70687249f4ea5420601eeeeb`, SHA-256
+`b10f2f99e369cdbd2c2f567c022248fd4a5bcb7b03c190cbb191685c78953a76`.
+Both declarations have only propext, Classical.choice, Quot.sound.
+The CI step replays these proofs with the staged source closure.
+
+Remaining: pay J <= N^(1/20) for the actual selected short slots,
+normalize the long-role profiles and bound their Mellin variation,
+pay the chart rough cutoff and apply the sharp logarithmic reserve.
+The medium branch and same-policy P4A density remain open.
+No production proof/status changes, no unconditional hUpper claim.
