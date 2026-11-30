@@ -25,3 +25,9 @@
 ## P1.5 真实策略的全平方与冻结端点分配
 
 两套实际 old/common 附着系数的非零项从原始有效保留序列出发，证明粗向量全部前缀平方在 N^0.598 下成立；小块 a<L≤N^epsilon 且 epsilon≤0.001 后同一物理向量覆盖在 N^0.599 下。固定正粗素数指数给出统一 rank bound floor((5/8)/rho)，完整局部尺度 x 下以实际槽位数支付上端点膨胀，并在所列容量条件下复用冻结两容量分配，适用于同一上端点箱内所有取值。6 个公开声明已普通编译、leanchecker、公理审计通过。此为全平方及两容量几何，不是已证明的选中补集、三因子单项式或 PP 解析估计。真实策略许可、实际密度及全新检出构建仍待闭合。 [源码](sources/ImbalancedChen/P1HistoricalFifthChangedParentFullSquares.lean) · [验收](evidence/P1HistoricalFifthChangedParentFullSquares/VALIDATION_RESULTS.json)
+
+## P1.5 changed-parent 回退精确归约与解析缓冲
+
+同一第四、第五行库上的 finiteMax 种子替换满足精确 max 恒等式；common 第五级别等于 old 第五级别和原第四祖先的 fallbackSeed 的最大值。非零真实粗系数差的实际首个不同测试只可能由第二/第三原始回退掩码产生严格增长。当前理想回退 v(s) 饱和原稿两条必要选中区间线；q0≥1, alpha0≥q0, ell≥v(s), zeta>0 时，原掩码无正辅助覆盖许可。这是理想策略尚未有限缓冲的实现缺口，而非原稿结论的反证或所有替代分解的不可能性。另证明任意 0<sigma≤0.001 且 lambda+sigma≤v(s) 的合法缓冲级别，在所列完整局部尺度、选中端点与辅助覆盖扰动条件下，同时满足三条严格解析区间线及 thetaCov<3/5。13 个公开声明已通过普通编译、leanchecker 和公理审计。应复用 P4AFallbackUniformMargins 的既有有限盒源码，接通同一有限策略的系数、密度及 selected complement、三因子 PP；其依赖闭包未在本轮验收，不得直接用缓冲策略冒充理想策略的原系数。
+
+[源码](sources/ImbalancedChen/P1HistoricalFifthChangedParentFallbackReduction.lean) · [验收](evidence/P1HistoricalFifthChangedParentFallbackReduction/VALIDATION_RESULTS.json)
