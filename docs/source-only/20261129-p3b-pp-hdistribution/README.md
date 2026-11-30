@@ -616,3 +616,25 @@ Both short mass and joint endpoint mass now have actual proof suppliers.
 Remaining: instantiate the same selected indices, normalize long-role
 profiles, pay discrete variation and actual rough cutoff, and connect
 the precise same-Q/rho no-medium terminal. No production status changes.
+
+## 2026-11-30: actual long-role profiles and rough cutoff
+
+`P3BActualTwoLongProfile` verifies six declarations: normalized one/log
+long profile has norm at most one and exact discrete Abel variation at
+most 2+|eta| on the original right-closed dyadic carrier; flooring
+the real chart cutoff preserves the literal rough indicator, including
+the strict cutoff endpoint; the selected original long coefficient
+is exactly its role scalar times this normalized profile and Brun
+indicator; the positive long scalar is at most 2*log N for lower
+endpoint <= N; finally the actual occupied chart cutoff has integer
+floor at least 1 and at most N^(2/(log log N)^3), eventually uniformly
+in the original chart labels. The chart comparison uses monotonicity
+of the existing rough cutoff and the genuine occupied witness.
+
+Local pinned Lean, all six named axiom checks and leanchecker passed
+in P3 workspace task `afab829689c5455ea6e28620c1962d6e`, exit 0.
+Source blob `b3da27c730d0adae888e90cfca490ae087836b4e`, SHA-256
+`f00db665f3c14a050a8d6438c789a12e739c4b2d716ec3e501d8b13ee9c984fe`.
+Only propext, Classical.choice and Quot.sound. Remaining: join the
+actual selected indices, normalized coefficients and reserve theorem
+to the no-medium terminal. No production status change.

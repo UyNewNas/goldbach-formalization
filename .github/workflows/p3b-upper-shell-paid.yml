@@ -649,3 +649,39 @@ jobs:
           assert 'sorryAx' not in report
           PY
           lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify original long-role profiles and chart roughness reserve
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BActualTwoLongProfile
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualTwoLongProfile
+          #print axioms ImbalancedChen.P3BActualTwoLongProfile.longProfile_norm_le_one
+          #print axioms ImbalancedChen.P3BActualTwoLongProfile.longProfile_intervalVariation_le
+          #print axioms ImbalancedChen.P3BActualTwoLongProfile.roughOneSlot_eq_brun_floor
+          #print axioms ImbalancedChen.P3BActualTwoLongProfile.selectedLongCoefficient_eq_profile
+          #print axioms ImbalancedChen.P3BActualTwoLongProfile.longRoleScalar_le_log
+          #print axioms ImbalancedChen.P3BActualTwoLongProfile.eventually_occupied_chartRoughness_brun_budget
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 6
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
