@@ -95,3 +95,9 @@
 复用原 StrictActionTrim 与 FiniteEighthCap 证明，在最小依赖环境修复仿射连续性、有限有理字母表的整型强制转换。87 个原始源域各自是原严格内区的递增并；同一预 N 分辨率的 downward cap 舍入误差小于两个步长、保留至少一个步长，保留 comparison/完整平方/选中补集平方正余量及原选中 tent 与终端门限。实际 chosen owner 读取具有原 Source 见证，cap 属固定有理字母表；在已绑定实际 saved-sixth 的父树上冻结第八祖先，有 cap 则执行原普通续树，未读到则继承父树，前八层不变、偶层保留。44 个公开声明经普通编译、leanchecker 和标准公理审计通过。原 ownership 完整证明第一次超时、符号掩码重写后仍有实际源行及 elaboration 错误；未验收、不计为全局互斥或唯一 owner。此处仍缺实际第六父级与 comparison 的联合上界、每源覆盖、有限盒动态 owner 与严格预算支付、All22/F037/PP；未认证完整根构建。
 
 [实际有限第八策略](sources/ImbalancedChen/P1Full87ActualFiniteEighth.lean) · [验收](evidence/P1Full87ActualFiniteEighth/VALIDATION_RESULTS.json) · [唯一 owner 未闭合记录](evidence/P1Full87ActualFiniteEighth/OWNERSHIP_OPEN.json)
+
+## F035/F037：Full87 原始源域全局唯一 owner、真实读取及有限父树差分保持
+
+原 87 个标签的有限签名单射及所有同类不同标签的非 winner 分离掩码已完成普通编译、内核复核及公理审计；62 个原始关键仿射行系数已直接绑定原常量。原完整 Source 的任意实数历史点满足原 winner tent、全部严格非 winner plane 和真实 chronology kind；由共同 winner、共同 comparison、共同 kind 与相反 affine 分支矛盾，证明全局 source_owner_unique 与两两不交。此前候选及失败诊断仅保留历史记录，本轮已消去其唯一 owner 阻塞。实际第八祖先 owner read iff 原 Source；正余量内区互斥，每个严格原始源点在某固定正内区和所有充分细的舍入尺度均能读取。固定内区及有限 cap 尺度下，真实有限第八层在理想／有限回退第六父树上的 signed gain 相同；其 raw density 父树差分精确等于第五层已支付的差分，不新增 u/8 支出。三个模块共50公开声明全部专项普通编译、leanchecker 与标准公理审计通过。此处未证明全域统一有限盒覆盖、trim/第八 cap 舍入本身的密度误差、实际第六级别≤comparison、完整第四原始字节绑定、全部保存六层收益、Full87 最终物理系数及 All22/F037；未运行完整新鲜根构建。
+
+[全局唯一 owner](sources/ImbalancedChen/P4AOriginalFull87Ownership.lean) · [真实读取和父树差分](sources/ImbalancedChen/P1Full87ActualOwnerCoverage.lean) · [验收](evidence/P1Full87ActualOwnerCoverage/VALIDATION_RESULTS.json)
