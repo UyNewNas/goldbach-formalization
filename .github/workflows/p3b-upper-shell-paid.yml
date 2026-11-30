@@ -1089,3 +1089,44 @@ jobs:
           for name in P3BCausalTailPrimeMoment P3BCausalTailSummation P3BCausalTailDensityReserve; do
             lake env leanchecker "ImbalancedChen.$name"
           done
+      - name: Verify F042 direct sharp row interval conductor payment
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BRowPrefixPrimitiveLS P3BRowIntervalPrimitiveLS P3BRowIntervalConductorPayment P3BActualPairRowInterval; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualPairRowInterval
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualPairRowInterval
+          #print axioms ImbalancedChen.P3BRowPrefixPrimitiveLS.rowMean_le
+          #print axioms ImbalancedChen.P3BRowPrefixPrimitiveLS.intervalMean_le
+          #print axioms ImbalancedChen.P3BRowPrefixPrimitiveLS.intervalMean_invTotient_shell_le
+          #print axioms ImbalancedChen.P3BRowPrefixPrimitiveLS.levelIntervalRow_eq_masked
+          #print axioms ImbalancedChen.P3BRowPrefixPrimitiveLS.levelShellMean_le
+          #print axioms ImbalancedChen.P3BActualPairRowInterval.window_eq_Ioc
+          #print axioms ImbalancedChen.P3BActualPairRowInterval.pairBox_character_eq_interval
+          #print axioms ImbalancedChen.P3BActualPairRowInterval.actual_box_high_shell_le
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 8
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BRowPrefixPrimitiveLS P3BRowIntervalPrimitiveLS P3BRowIntervalConductorPayment P3BActualPairRowInterval; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
