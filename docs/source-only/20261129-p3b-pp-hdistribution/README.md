@@ -593,3 +593,26 @@ normalize the long-role profiles and bound their Mellin variation,
 pay the chart rough cutoff and apply the sharp logarithmic reserve.
 The medium branch and same-policy P4A density remain open.
 No production proof/status changes, no unconditional hUpper claim.
+
+## 2026-11-30: independent short-slot power budget
+
+`P3BActualTwoLongShortPower` proves
+`P3BActualTwoLongMass.eventually_occupied_shortPair_mass_le_power`.
+The original selected short positions satisfy lower < X^(3*zeta)
+by the previously proved no-medium geometry, with at most ten
+surviving occurrences. With D=4*exp(width), occupancy implies X<=D*N.
+Consequently J<=9*2^10*D^(30*zeta)*log(N)^10*N^(30*zeta).
+Narrow the fixed manuscript parameter by 30*zeta<1/20, and absorb
+the logarithmic factor in the positive power reserve. This yields
+J<=N^(1/20) uniformly in actual occupied rows and both Mellin frequencies.
+
+Pinned Lean compilation, named axiom report and leanchecker passed
+in P3 workspace job `59f167e31dc644e983fce3969337e7bd`, exit 0.
+Source blob `1640fe28053c73ee719e40c72534cb953f15a029`, SHA-256
+`57f502b911f951356223323a460de40bd785b8ce5ca04aff29e82758846a4b49`.
+Only propext, Classical.choice, Quot.sound are used.
+
+Both short mass and joint endpoint mass now have actual proof suppliers.
+Remaining: instantiate the same selected indices, normalize long-role
+profiles, pay discrete variation and actual rough cutoff, and connect
+the precise same-Q/rho no-medium terminal. No production status changes.
