@@ -561,3 +561,31 @@ jobs:
           PY
           lake env leanchecker ImbalancedChen.P3BSelectedFibreSupport
           lake env leanchecker ImbalancedChen.P3BActualTwoLongFibres
+      - name: Verify the actual sharp two-long logarithmic reserve
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BSharpTwoLongReserve
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BSharpTwoLongReserve
+          #print axioms ImbalancedChen.P3BSharpTwoLongReserve.eventually_actual_attached_twoLongJointSignedError_logAccuracy
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          report = Path(sys.argv[1]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          expected = 'ImbalancedChen.P3BSharpTwoLongReserve.eventually_actual_attached_twoLongJointSignedError_logAccuracy'
+          assert len(rows) == 1 and rows[0][0] == expected
+          assert set(map(str.strip, rows[0][1].split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'}
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"

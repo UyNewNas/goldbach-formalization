@@ -531,3 +531,34 @@ Parent `b2de739c1ac7e1f79e5c90f3bca2a8fc2c5ad0c7` already contains the sharp wei
 **Local verification:** pinned Lean 4.33.0-rc1 / Mathlib e4c91783, isolated P3 workspace `/workspace/p3b-lowmode-20261130`. Support module task `62be623f24dc467bb782ed936b0e8fd7` built the actual module with three axiom checks. Joint module task `4319ded4ab2b43959306d38a42f4b1cc` built the actual module, passed all four printed axiom checks and `leanchecker ImbalancedChen.P3BActualTwoLongFibres`. The seven public proof checks report only `propext`, `Classical.choice`, `Quot.sound`. The dedicated same-head GitHub CI is separate and must pass.
 
 **Remaining:** instantiate the no-medium selected indices and literal long-role profiles, normalize the logarithm scalars, pay the actual complementary mass, use the already-proved rough two-long estimate to get the requested low-mode log accuracy. The medium signed spectral estimate and same-policy P4A density remain genuine open inputs. This commit proves an exact finite reindexing and support, not the low-frequency saving itself, P3.6 closure, or unconditional hUpper. No production P1–P5 source changes.
+
+## 2026-11-30: uniform logarithmic reserve for the sharp two-long branch
+
+`P3BSharpTwoLongReserve.eventually_actual_attached_twoLongJointSignedError_logAccuracy`
+pays the actual attached modulus estimate without changing Q or rho. Write
+J for the short coefficient L1 mass and H,V for the upper endpoints of the
+two right-closed long intervals. For fixed A,K,C, assuming J <= N^(1/20),
+J*H*V <= C*N*log(N)^K, normalized retained profile variation product
+<= C*log(N)^K, and the manuscript rough cutoff
+z <= N^(2/(log log N)^3), the signed error is eventually <= N/log(N)^A.
+The rank is exactly the existing even brunRank(N).
+
+The completion term spends 897/1000 + 1/20 + 2/100 = 967/1000,
+leaving 33/1000 to pay all fixed logarithmic losses. The primitive mean
+uses the joint mass bound, not separate endpoint estimates that would
+overpay by a short-slot power. The existing factorial tail is charged
+at order A+K+2. This gives A=17 in particular.
+
+Local exact-source validation: P3 workspace task
+`3cc67d536e894fd2b4549a40182ded47`, exit 0, replayed the three sharp
+predecessors from their exact b2de739c remote blobs, the new module,
+its axiom report, and leanchecker. Source blob
+`82d385b77d02a0a3229486c0a31e28724110aad2`;
+SHA-256 `bbede037ad5f94418ee1bbffa1b9b7d19c17030311043998e6a905b6c304eaa2`.
+The named declaration depends only on propext, Classical.choice, Quot.sound.
+
+This complements the selected-fibre and exact same-coefficient joint
+error identities in 447f965f. Remaining: normalized short L1 mass, joint
+endpoint mass, scalar/profile variation and actual cutoff inputs. This is
+a verified implication, not unconditional retained-mode estimation,
+medium spectral return, P4A density, or hUpper. No production status changes.
