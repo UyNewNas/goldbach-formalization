@@ -394,3 +394,29 @@ kernel. In the medium branch the separated profiles must enter the
 physical spectral estimate. In the no-medium branch the two selected
 occurrences must enter the long-slot estimate with its short-coefficient
 and endpoint budgets.
+
+## 2026-11-30: short complement support and reciprocal-log Fourier bounds
+
+`P3BActualNoMediumShortSupport` bounds each complementary Dirichlet
+coefficient by the product of the surviving original block lengths.
+`P3BActualNoMediumSelectedSupport` fixes the two long indices from one
+occupancy witness for the whole no-medium block pair. It uses that choice
+for all nonzero complementary coefficients and obtains the joint support
+`(2 * A)^10`. The support estimate concerns the original ordered
+occurrences and allows cancellation in the individual coefficients.
+
+`P3BActualSmoothReciprocalLogChart` builds the smooth common-box profile
+for the actual weight divided by both group logarithms.
+`P3BActualSmoothReciprocalLogJets` proves uniform mixed derivatives and
+shows that the reciprocal plateau holds uniformly on the active integer
+charts from the physical roughness gap.
+`P3BActualSmoothReciprocalFourier` supplies exact inversion, uniform
+Fourier `L1`, and `O(H^(-r))` integrated Fourier tails for every fixed
+order `r`. The constants precede the target, active original chart labels,
+and Fourier cutoff.
+
+The Fourier estimates apply to the geometric weight with both
+denominators. The arithmetic tail still needs the bound for the same
+finite signed congruence-minus-mean functional. Medium spectral and
+two-long signed estimates also still need their actual low-frequency
+instances.

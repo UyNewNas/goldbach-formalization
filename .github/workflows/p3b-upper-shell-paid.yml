@@ -270,3 +270,57 @@ jobs:
           lake env leanchecker ImbalancedChen.P3BActualSmoothNoMediumReserves
           lake env leanchecker ImbalancedChen.P3BActualMediumAuxiliarySW
           lake env leanchecker ImbalancedChen.P3BActualSmoothSelectedFibres
+      - name: Check short complements and Fourier decay of the actual chart
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in \
+            P3BActualNoMediumShortSupport P3BActualNoMediumSelectedSupport \
+            P3BActualSmoothReciprocalLogChart P3BActualSmoothReciprocalLogJets \
+            P3BActualSmoothReciprocalFourier; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualNoMediumSelectedSupport \
+            ImbalancedChen.P3BActualSmoothReciprocalFourier
+          audit=$(mktemp --suffix=.lean)
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualNoMediumSelectedSupport
+          import ImbalancedChen.P3BActualSmoothReciprocalFourier
+          #print axioms ImbalancedChen.P3BActualNoMediumShortSupport.erasedOccurrenceProduct_positive_le_short
+          #print axioms ImbalancedChen.P3BActualNoMediumShortSupport.erasedOrderPair_positive_le_short_product
+          #print axioms ImbalancedChen.P3BActualNoMediumShortSupport.remaining_indices_short_of_noMedium
+          #print axioms ImbalancedChen.P3BActualNoMediumSelectedSupport.eventually_occupied_noMedium_blockPair_selected_short_support
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalLogChart.contDiff_centeredReciprocalLogChart
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalLogChart.hasCompactSupport_centeredReciprocalLogChart
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalLogChart.centeredReciprocalLogChart_eq_chartWeight_div_logs
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalLogJets.exists_centeredReciprocalLogChart_mixed_budget
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalLogJets.eventually_active_chart_logScale_ge_two
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.contDiff_euclideanProfile
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.hasCompactSupport_euclideanProfile
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.exists_euclideanProfile_fourier_pow_bound
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.exists_euclideanProfile_fourier_decay
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.exists_euclideanProfile_fourier_L1_bound
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.exists_euclideanProfile_fourier_tail_bound
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.fourierInv_euclideanProfile_eq
+          LEAN
+          audit_log=$(mktemp)
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert len(expected) == 16
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
+          assert "sorryAx" not in report
+          PY
+          lake env leanchecker ImbalancedChen.P3BActualNoMediumSelectedSupport
+          lake env leanchecker ImbalancedChen.P3BActualSmoothReciprocalFourier
