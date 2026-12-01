@@ -179,7 +179,7 @@ def modulusBad (L ell r s : ℕ) : Prop :=
   commonPrime L r s ∨ commonPrime L ell s
 
 def nearBad (T : ℝ) (n m : ℕ) : Prop :=
-  |(m:ℝ)-(n:ℝ)|≤T
+  |(m:ℝ)-(n:ℝ)|<T
 
 /-- Exact disjoint partition of the literal pair mass into retained,
 modulus deletion, alpha-common deletion and near deletion. The priority
