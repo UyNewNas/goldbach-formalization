@@ -1,4 +1,6 @@
 import ImbalancedChen.Part3DistributionTargets
+import ImbalancedChen.RoughSquareException
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryDivisorMean
 import Mathlib.Data.Finset.NatDivisors
 
@@ -183,6 +185,62 @@ private theorem near_mass_le (a : MediumAtom) (hU : 1≤a.U)
     _ = (a.alphaCarrier.card:ℝ)*(2*T/(ell:ℝ)+1) := by simp; ring
     _ ≤ _ := mul_le_mul_of_nonneg_right hcard (by positivity)
 
+private theorem principalGramTerm_bound
+    (a : MediumAtom) (Q D R T : ℝ) (hU : 1≤a.U)
+    (hQ : 1≤Q) (hD : 1≤D) (hR : 1≤R) (hT : 0≤T)
+    (psi : ℕ → ℝ) (eta : ℕ → ℕ → ℂ)
+    (ha : ∀ n∈a.alphaCarrier,‖a.alpha n‖≤1)
+    (hpsi : ∀ q∈factorCarrier Q, |psi q|≤1)
+    (heta : ∀ d∈factorCarrier D,∀ r∈factorCarrier R,‖eta d r‖≤tau d*tau r)
+    (q d r s : ℕ) (hq : q∈factorCarrier Q) (hd : d∈factorCarrier D)
+      (hr : r∈factorCarrier R) (hs : s∈factorCarrier R) :
+      ‖(psi q:ℂ)*eta d r*star (eta d s)*(principalGramWeight (q*d) r s:ℂ)*
+          a.principalNearMass (q*d) r s T‖≤
+        (2*a.U*(2*T/(Q*D)+1)/(Q*D*R^2))*(tau q^2*tau d^4*tau r^2*tau s^2) := by
+  obtain ⟨hq0,hqL,_⟩ := carrier_bounds hQ hq
+  obtain ⟨hd0,hdL,_⟩ := carrier_bounds hD hd
+  obtain ⟨hr0,hrL,_⟩ := carrier_bounds hR hr
+  obtain ⟨hs0,hsL,_⟩ := carrier_bounds hR hs
+  have hqd : 0<q*d := Nat.mul_pos hq0 hd0
+  have hell : Q*D≤(q*d:ℕ) := by
+    rw [Nat.cast_mul]
+    exact mul_le_mul hqL hdL (by linarith) (Nat.cast_nonneg _)
+  have hg : Q*D*R^2≤((q*d:ℕ):ℝ)*(r:ℝ)*(s:ℝ) := by
+    have hh := mul_le_mul (mul_le_mul hell hrL (by linarith) (Nat.cast_nonneg _))
+      hsL (by linarith) (by positivity)
+    simpa only [pow_two,mul_assoc] using hh
+  have htau : tau (q*d)^2≤tau q^2*tau d^2 := by
+    rw [←mul_pow]
+    exact pow_le_pow_left₀ (tau_nonneg _) (tau_mul q d) _
+  have hgram : principalGramWeight (q*d) r s≤
+      tau q^2*tau d^2*tau r*tau s/(Q*D*R^2) := by
+    refine (gram_le hqd hr0 hs0).trans ?_
+    refine (div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right htau (tau_nonneg _)) (tau_nonneg _))
+      (by positivity)).trans ?_
+    exact div_le_div_of_nonneg_left (by unfold tau; positivity) (by positivity) hg
+  have hnear : ‖a.principalNearMass (q*d) r s T‖≤2*a.U*(2*T/(Q*D)+1) :=
+    (near_mass_le a hU ha _ _ _ hqd T hT).trans
+      (mul_le_mul_of_nonneg_left
+        (show 2*T/((q*d:ℕ):ℝ)+1≤2*T/(Q*D)+1 by
+          have hh := div_le_div_of_nonneg_left (show 0≤2*T by positivity) (show 0<Q*D by positivity) hell
+          linarith only [hh])
+        (by positivity))
+  simp only [norm_mul,norm_star,Complex.norm_real,Real.norm_eq_abs,
+    abs_of_nonneg (gram_nonneg _ _ _)]
+  calc
+    _ ≤ 1*(tau d*tau r)*(tau d*tau s)*
+          (tau q^2*tau d^2*tau r*tau s/(Q*D*R^2))*(2*a.U*(2*T/(Q*D)+1)) := by
+      gcongr <;> first
+        | exact hpsi q hq
+        | exact heta d hd r hr
+        | exact heta d hd s hs
+        | exact hgram
+        | exact hnear
+        | exact gram_nonneg _ _ _
+        | unfold tau; positivity
+    _ = _ := by ring
+
 /-- M-001 close-pair deletion in the complete zero-frequency q,d block.
 Lambda_d(r) has its actual divisor-product bound; the proof sums the
 fixed divisor powers over q,d,r,s. The common V*h0 factor is external.
@@ -201,54 +259,7 @@ theorem principalNear_zeroFrequency_bound
         (1+Real.log (2*D))^15*(1+Real.log (2*R))^6 := by
   let K := 2*a.U*(2*T/(Q*D)+1)/(Q*D*R^2)
   have hK : 0≤K := by dsimp [K]; positivity
-  have hterm (q d r s : ℕ) (hq : q∈factorCarrier Q) (hd : d∈factorCarrier D)
-      (hr : r∈factorCarrier R) (hs : s∈factorCarrier R) :
-      ‖(psi q:ℂ)*eta d r*star (eta d s)*(principalGramWeight (q*d) r s:ℂ)*
-          a.principalNearMass (q*d) r s T‖≤
-        K*(tau q^2*tau d^4*tau r^2*tau s^2) := by
-    obtain ⟨hq0,hqL,_⟩ := carrier_bounds hQ hq
-    obtain ⟨hd0,hdL,_⟩ := carrier_bounds hD hd
-    obtain ⟨hr0,hrL,_⟩ := carrier_bounds hR hr
-    obtain ⟨hs0,hsL,_⟩ := carrier_bounds hR hs
-    have hqd : 0<q*d := Nat.mul_pos hq0 hd0
-    have hell : Q*D≤(q*d:ℕ) := by
-      rw [Nat.cast_mul]
-      exact mul_le_mul hqL hdL (by linarith) (Nat.cast_nonneg _)
-    have hg : Q*D*R^2≤((q*d:ℕ):ℝ)*(r:ℝ)*(s:ℝ) := by
-      have hh := mul_le_mul (mul_le_mul hell hrL (by linarith) (Nat.cast_nonneg _))
-        hsL (by linarith) (by positivity)
-      simpa only [pow_two,mul_assoc] using hh
-    have htau : tau (q*d)^2≤tau q^2*tau d^2 := by
-      rw [←mul_pow]
-      exact pow_le_pow_left₀ (tau_nonneg _) (tau_mul q d) _
-    have hgram : principalGramWeight (q*d) r s≤
-        tau q^2*tau d^2*tau r*tau s/(Q*D*R^2) := by
-      refine (gram_le hqd hr0 hs0).trans ?_
-      refine (div_le_div_of_nonneg_right
-        (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right htau (tau_nonneg _)) (tau_nonneg _))
-        (by positivity)).trans ?_
-      exact div_le_div_of_nonneg_left (by unfold tau; positivity) (by positivity) hg
-    have hnear : ‖a.principalNearMass (q*d) r s T‖≤2*a.U*(2*T/(Q*D)+1) :=
-      (near_mass_le a hU ha _ _ _ hqd T hT).trans
-        (mul_le_mul_of_nonneg_left
-          (show 2*T/((q*d:ℕ):ℝ)+1≤2*T/(Q*D)+1 by
-            have hh := div_le_div_of_nonneg_left (show 0≤2*T by positivity) (show 0<Q*D by positivity) hell
-            linarith only [hh])
-          (by positivity))
-    simp only [norm_mul,norm_star,Complex.norm_real,Real.norm_eq_abs,
-      abs_of_nonneg (gram_nonneg _ _ _)]
-    calc
-      _ ≤ 1*(tau d*tau r)*(tau d*tau s)*
-            (tau q^2*tau d^2*tau r*tau s/(Q*D*R^2))*(2*a.U*(2*T/(Q*D)+1)) := by
-        gcongr <;> first
-          | exact hpsi q hq
-          | exact heta d hd r hr
-          | exact heta d hd s hs
-          | exact hgram
-          | exact hnear
-          | exact gram_nonneg _ _ _
-          | unfold tau; positivity
-      _ = _ := by dsimp [K]; ring
+  have hterm := principalGramTerm_bound a Q D R T hU hQ hD hR hT psi eta ha hpsi heta
   have hsum :
       ‖∑ q∈factorCarrier Q,∑ d∈factorCarrier D,∑ r∈factorCarrier R,∑ s∈factorCarrier R,
         (psi q:ℂ)*eta d r*star (eta d s)*(principalGramWeight (q*d) r s:ℂ)*
@@ -320,6 +331,356 @@ theorem principalNear_zeroFrequency_bound
       have hd0 : D≠0 := by linarith
       have hr0 : R≠0 := by linarith
       field_simp [hq0,hd0,hr0] <;> ring
+
+end
+end ImbalancedChen.Part3
+
+namespace ImbalancedChen.Part3
+noncomputable section
+open Classical Finset Filter Topology
+open scoped BigOperators
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+/-- A fixed prime multiple has a divisor-moment budget of length X/p,
+not X/p+1. Every active integer and every quotient is positive. -/
+private theorem primeMultiple_tau_moment {X : ℝ} (hX : 1≤X) {p : ℕ}
+    (hp : p.Prime) (j : ℕ) :
+    (∑ n∈(factorCarrier X).filter (fun n => p∣n),tau n^j)≤
+      (2:ℝ)^j*(2*X/(p:ℝ))*(1+Real.log (2*X))^(2^j-1) := by
+  let F := (factorCarrier X).filter (fun n => p∣n)
+  let J := F.image (fun n => n/p)
+  have hpR : 0<(p:ℝ) := by exact_mod_cast hp.pos
+  have hlog : 0≤Real.log (2*X) := Real.log_nonneg (by linarith)
+  have htaup : tau p=2 := by
+    unfold tau
+    rw [hp.divisors]
+    simp [Ne.symm hp.ne_one]
+  by_cases hF : F.Nonempty
+  · have hm (n : ℕ) (hn : n∈F) :
+        0<n/p ∧ ((n/p:ℕ):ℝ)≤2*X/(p:ℝ) := by
+      obtain ⟨hn',hdiv⟩ := mem_filter.mp hn
+      obtain ⟨hn0,_,hnX⟩ := carrier_bounds hX hn'
+      refine ⟨Nat.div_pos (Nat.le_of_dvd hn0 hdiv) hp.pos,?_⟩
+      rw [Nat.cast_div_charZero hdiv]
+      exact div_le_div_of_nonneg_right hnX hpR.le
+    have hL : 1≤2*X/(p:ℝ) := by
+      obtain ⟨n,hn⟩ := hF
+      exact (show (1:ℝ)≤((n/p:ℕ):ℝ) by exact_mod_cast (hm n hn).1).trans (hm n hn).2
+    have hsub : J⊆Ioc 0 (Nat.floor (2*X/(p:ℝ))) := by
+      intro v hv
+      obtain ⟨n,hn,rfl⟩ := mem_image.mp hv
+      exact mem_Ioc.mpr ⟨(hm n hn).1,Nat.le_floor (hm n hn).2⟩
+    have hinj : Set.InjOn (fun n : ℕ => n/p) (F:Set ℕ) := by
+      intro a ha b hb he
+      change a/p=b/p at he
+      exact (Nat.div_mul_cancel (mem_filter.mp ha).2).symm.trans
+        ((congrArg (fun k : ℕ => k*p) he).trans (Nat.div_mul_cancel (mem_filter.mp hb).2))
+    have hpoint (n : ℕ) (hn : n∈F) : tau n^j≤(2:ℝ)^j*tau (n/p)^j := by
+      have hdiv := (mem_filter.mp hn).2
+      have he : p*(n/p)=n := Nat.mul_div_cancel' hdiv
+      have hh := tau_mul p (n/p)
+      rw [he,htaup] at hh
+      rw [←mul_pow]
+      exact pow_le_pow_left₀ (tau_nonneg _) hh _
+    have hmean : (∑ n∈J,tau n^j)≤(2*X/(p:ℝ))*
+        (1+Real.log (2*X/(p:ℝ)))^(2^j-1) :=
+      (sum_le_sum_of_subset_of_nonneg hsub (fun n _ _ => pow_nonneg (tau_nonneg n) _)).trans
+        (by simpa only [tau,fouvryTau_two] using
+          (sum_fouvryTau_pow_le_real (k:=2) (by norm_num) j hL))
+    have hLp : 2*X/(p:ℝ)≤2*X :=
+      div_le_self (by linarith) (by exact_mod_cast hp.one_lt.le)
+    have hlogp : 0≤Real.log (2*X/(p:ℝ)) := Real.log_nonneg hL
+    have hlogle := Real.log_le_log (by linarith : 0<2*X/(p:ℝ)) hLp
+    calc
+      _ ≤ ∑ n∈F,(2:ℝ)^j*tau (n/p)^j := sum_le_sum hpoint
+      _ = (2:ℝ)^j*∑ n∈J,tau n^j := by rw [mul_sum,show J=F.image (fun n => n/p) from rfl,sum_image hinj]
+      _ ≤ (2:ℝ)^j*((2*X/(p:ℝ))*(1+Real.log (2*X/(p:ℝ)))^(2^j-1)) :=
+        mul_le_mul_of_nonneg_left hmean (by positivity)
+      _ ≤ _ := by
+        rw [mul_assoc]
+        gcongr
+  · change (∑ n∈F,tau n^j)≤_
+    rw [not_nonempty_iff_eq_empty.mp hF,sum_empty]
+    positivity
+
+/-- Both dyadic divisor moments on the same large-prime incidence set.
+The prime is counted only in the upper majorant; the actual bad pair
+is counted once. Also applies to unequal X,Y and unequal fixed powers. -/
+theorem weighted_common_prime_pair_le
+    (X Y : ℝ) (hX : 1≤X) (hY : 1≤Y) (L j k : ℕ) (hL : 2≤L) :
+    (∑ r∈factorCarrier X,∑ s∈factorCarrier Y,
+      if ∃ p : ℕ, p.Prime ∧ L≤p ∧ p∣r ∧ p∣s then tau r^j*tau s^k else 0)≤
+      ((2:ℝ)^j*(2*X)*(1+Real.log (2*X))^(2^j-1))*
+      ((2:ℝ)^k*(2*Y)*(1+Real.log (2*Y))^(2^k-1))/((L:ℝ)-1) := by
+  let I := factorCarrier X
+  let J := factorCarrier Y
+  let P := roughSquarePrimeCarrier (Nat.floor (2*X)) L
+  let W := fun (r s : ℕ) => tau r^j*tau s^k
+  let F := fun (p r s : ℕ) => if p∣r ∧ p∣s then W r s else 0
+  let CX := (2:ℝ)^j*(2*X)*(1+Real.log (2*X))^(2^j-1)
+  let CY := (2:ℝ)^k*(2*Y)*(1+Real.log (2*Y))^(2^k-1)
+  have hlogX : 0≤Real.log (2*X) := Real.log_nonneg (by linarith)
+  have hlogY : 0≤Real.log (2*Y) := Real.log_nonneg (by linarith)
+  have hCX : 0≤CX := by dsimp [CX]; positivity
+  have hCY : 0≤CY := by dsimp [CY]; positivity
+  have hpoint (r s : ℕ) (hr : r∈I) :
+      (if ∃ p : ℕ, p.Prime ∧ L≤p ∧ p∣r ∧ p∣s then W r s else 0)≤
+        ∑ p∈P,F p r s := by
+    have hf (p : ℕ) : 0≤F p r s := by dsimp [F,W]; split_ifs <;> (try unfold tau) <;> positivity
+    split_ifs with h
+    · obtain ⟨p,hp,hLp,hpr,hps⟩ := h
+      have hpN : p≤Nat.floor (2*X) := (Nat.le_of_dvd (carrier_bounds hX hr).1 hpr).trans (mem_Icc.mp hr).2
+      have hm : p∈P := mem_filter.mpr ⟨mem_Icc.mpr ⟨hLp,hpN⟩,hp⟩
+      have hh := Finset.single_le_sum (fun p _ => hf p) hm
+      simpa only [F,if_pos (show p∣r ∧ p∣s from ⟨hpr,hps⟩)] using hh
+    · exact sum_nonneg (fun p _ => hf p)
+  have hprime (p : ℕ) (hp : p∈P) :
+      (∑ r∈I,∑ s∈J,F p r s)≤CX*CY*(1/(p:ℝ)^2) := by
+    have hp' := (mem_filter.mp hp).2
+    have hr := primeMultiple_tau_moment hX hp' j
+    have hs := primeMultiple_tau_moment hY hp' k
+    let A := ∑ r∈I.filter (fun r=>p∣r),tau r^j
+    let B := ∑ s∈J.filter (fun s=>p∣s),tau s^k
+    have he : (∑ r∈I,∑ s∈J,F p r s)=A*B := by
+      have ha : A = ∑ r∈I,if p∣r then tau r^j else 0 := sum_filter _ _
+      have hb : B = ∑ s∈J,if p∣s then tau s^k else 0 := sum_filter _ _
+      rw [ha,hb,Finset.sum_mul]
+      apply sum_congr rfl
+      intro r _
+      rw [Finset.mul_sum]
+      apply sum_congr rfl
+      intro s _
+      dsimp [F,W]
+      by_cases hr : p∣r <;> by_cases hs : p∣s <;> simp [hr,hs]
+    have hA : A≤CX/(p:ℝ) := hr.trans (by dsimp [CX]; ring_nf; exact le_rfl)
+    have hB : B≤CY/(p:ℝ) := hs.trans (by dsimp [CY]; ring_nf; exact le_rfl)
+    rw [he]
+    calc
+      _ ≤ (CX/(p:ℝ))*(CY/(p:ℝ)) :=
+        mul_le_mul hA hB (by dsimp [B]; exact sum_nonneg (fun n _ => pow_nonneg (tau_nonneg n) _)) (by positivity)
+      _ = _ := by ring
+  change (∑ r∈I,∑ s∈J,if ∃ p : ℕ,p.Prime ∧ L≤p ∧ p∣r ∧ p∣s then W r s else 0)≤CX*CY/((L:ℝ)-1)
+  calc
+    _ ≤ ∑ r∈I,∑ s∈J,∑ p∈P,F p r s :=
+      sum_le_sum (fun r hr => sum_le_sum (fun s _ => hpoint r s hr))
+    _ = ∑ p∈P,∑ r∈I,∑ s∈J,F p r s := by
+      calc
+        _ = ∑ r∈I,∑ p∈P,∑ s∈J,F p r s := sum_congr rfl (fun r _ => sum_comm)
+        _ = _ := sum_comm
+    _ ≤ ∑ p∈P,CX*CY*(1/(p:ℝ)^2) := sum_le_sum hprime
+    _ = CX*CY*∑ p∈P,1/(p:ℝ)^2 := (mul_sum _ _ _).symm
+    _ ≤ CX*CY*(1/((L:ℝ)-1)) := by
+      apply mul_le_mul_of_nonneg_left _ (mul_nonneg hCX hCY)
+      exact (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) (fun p _ _ => by positivity)).trans
+        (reciprocalSquare_Icc_tail_le (Nat.floor (2*X)) hL)
+    _ = _ := by ring
+
+end
+end ImbalancedChen.Part3
+
+namespace ImbalancedChen.Part3
+noncomputable section
+open Classical Finset Filter Topology
+open scoped BigOperators
+
+/-- The entire original zero-frequency alpha mass, with no close-pair
+cutoff. Both original unit conditions remain. -/
+def MediumAtom.principalFullMass (a : MediumAtom) (ell r s : ℕ) : ℂ :=
+  ∑ n∈a.alphaCarrier,∑ m∈a.alphaCarrier,
+    if Nat.ModEq ell n m ∧ Nat.Coprime n (ell*r) ∧ Nat.Coprime m (ell*s)
+    then a.alpha n*star (a.alpha m) else 0
+
+private theorem fullMass_eq_near (a : MediumAtom) (hU : 1≤a.U) (ell r s : ℕ) :
+    a.principalFullMass ell r s=a.principalNearMass ell r s a.U := by
+  unfold MediumAtom.principalFullMass MediumAtom.principalNearMass
+  apply sum_congr rfl
+  intro n hn
+  apply sum_congr rfl
+  intro m hm
+  have hb (t : ℕ) (ht : t∈a.alphaCarrier) : a.U≤(t:ℝ) ∧ (t:ℝ)≤2*a.U := by
+    obtain ⟨hl,hu⟩ := mem_Icc.mp (mem_filter.mp ht).1
+    have hlo := (Nat.le_ceil a.U).trans (show (Nat.ceil a.U:ℝ)≤t by exact_mod_cast hl)
+    have hU0 : 0≤2*a.U := by linarith
+    exact ⟨hlo,(show (t:ℝ)≤(Nat.floor (2*a.U):ℝ) by exact_mod_cast hu).trans (Nat.floor_le hU0)⟩
+  have hclose : |(m:ℝ)-(n:ℝ)|≤a.U := abs_le.mpr ⟨by linarith [(hb n hn).2,(hb m hm).1],by linarith [(hb n hn).1,(hb m hm).2]⟩
+  simp [hclose]
+
+private def commonLargePrime (L r s : ℕ) : Prop :=
+  ∃ p : ℕ, p.Prime ∧ L≤p ∧ p∣r ∧ p∣s
+
+/-- M-001: removal of both kinds of common large prime in the FULL
+zero-frequency sum. The union is counted once in the signed sum.
+The three incidence bounds are only a nonnegative majorant.
+No roughness or cancellation hypothesis is needed for this finite bound. -/
+theorem principalCommon_zeroFrequency_bound
+    (a : MediumAtom) (Q D R : ℝ) (hU : 1≤a.U)
+    (hQ : 1≤Q) (hD : 1≤D) (hR : 1≤R) (L : ℕ) (hL : 2≤L)
+    (psi : ℕ → ℝ) (eta : ℕ → ℕ → ℂ)
+    (ha : ∀ n∈a.alphaCarrier,‖a.alpha n‖≤1)
+    (hpsi : ∀ q∈factorCarrier Q, |psi q|≤1)
+    (heta : ∀ d∈factorCarrier D,∀ r∈factorCarrier R,‖eta d r‖≤tau d*tau r) :
+    ‖∑ q∈factorCarrier Q,∑ d∈factorCarrier D,∑ r∈factorCarrier R,∑ s∈factorCarrier R,
+      if commonLargePrime L r s ∨ commonLargePrime L (q*d) s then
+      (psi q:ℂ)*eta d r*star (eta d s)*(principalGramWeight (q*d) r s:ℂ)*
+        a.principalFullMass (q*d) r s else 0‖ ≤
+      3072*a.U*(2*a.U/(Q*D)+1)*(1+Real.log (2*Q))^3*
+        (1+Real.log (2*D))^15*(1+Real.log (2*R))^6/((L:ℝ)-1) := by
+  let I := factorCarrier Q
+  let J := factorCarrier D
+  let S := factorCarrier R
+  let K := 2*a.U*(2*a.U/(Q*D)+1)/(Q*D*R^2)
+  let f := fun q : ℕ => tau q^2
+  let g := fun d : ℕ => tau d^4
+  let v := fun r : ℕ => tau r^2
+  let G := fun (q d r s : ℕ) =>
+    (psi q:ℂ)*eta d r*star (eta d s)*(principalGramWeight (q*d) r s:ℂ)*
+      a.principalFullMass (q*d) r s
+  let b := fun (u t : ℕ) (j k : ℕ) =>
+    if commonLargePrime L u t then tau u^j*tau t^k else 0
+  let Qm := ∑ q∈I,f q
+  let Dm := ∑ d∈J,g d
+  let Rm := ∑ r∈S,v r
+  let PR := ∑ r∈S,∑ s∈S,b r s 2 2
+  let PQ := ∑ q∈I,∑ s∈S,b q s 2 2
+  let PD := ∑ d∈J,∑ s∈S,b d s 4 2
+  have hK : 0≤K := by dsimp [K]; positivity
+  have hf (q : ℕ) : 0≤f q := pow_nonneg (tau_nonneg _) _
+  have hg (q : ℕ) : 0≤g q := pow_nonneg (tau_nonneg _) _
+  have hv (q : ℕ) : 0≤v q := pow_nonneg (tau_nonneg _) _
+  have hb (u t j k : ℕ) : 0≤b u t j k := by
+    dsimp [b]; split_ifs
+    · exact mul_nonneg (pow_nonneg (tau_nonneg _) _) (pow_nonneg (tau_nonneg _) _)
+    · exact le_rfl
+  have hterm (q d r s : ℕ) (hq : q∈I) (hd : d∈J) (hr : r∈S) (hs : s∈S) :
+      ‖G q d r s‖≤K*(f q*g d*v r*v s) := by
+    dsimp [G]
+    rw [fullMass_eq_near a hU]
+    exact principalGramTerm_bound a Q D R a.U hU hQ hD hR (by linarith)
+      psi eta ha hpsi heta q d r s hq hd hr hs
+  have hsplit (q d s : ℕ) : commonLargePrime L (q*d) s →
+      commonLargePrime L q s ∨ commonLargePrime L d s := by
+    rintro ⟨p,hp,hLp,hpd,hps⟩
+    exact (hp.dvd_mul.mp hpd).elim
+      (fun hh => Or.inl ⟨p,hp,hLp,hh,hps⟩) (fun hh => Or.inr ⟨p,hp,hLp,hh,hps⟩)
+  have hpt (q d r s : ℕ) (hq : q∈I) (hd : d∈J) (hr : r∈S) (hs : s∈S) :
+      ‖if commonLargePrime L r s ∨ commonLargePrime L (q*d) s then G q d r s else 0‖≤
+        K*(f q*g d*b r s 2 2 + g d*v r*b q s 2 2 + f q*v r*b d s 4 2) := by
+    have h1 : 0≤f q*g d*b r s 2 2 := mul_nonneg (mul_nonneg (hf _) (hg _)) (hb r s 2 2)
+    have h2 : 0≤g d*v r*b q s 2 2 := mul_nonneg (mul_nonneg (hg _) (hv _)) (hb q s 2 2)
+    have h3 : 0≤f q*v r*b d s 4 2 := mul_nonneg (mul_nonneg (hf _) (hv _)) (hb d s 4 2)
+    split_ifs with h
+    · refine (hterm q d r s hq hd hr hs).trans (mul_le_mul_of_nonneg_left ?_ hK)
+      rcases h with h | h
+      · have he : b r s 2 2=v r*v s := if_pos h
+        rw [he] at *
+        nlinarith only [h2,h3]
+      · rcases hsplit q d s h with hq' | hd'
+        · have he : b q s 2 2=f q*v s := if_pos hq'
+          rw [he] at *
+          nlinarith only [h1,h3]
+        · have he : b d s 4 2=g d*v s := if_pos hd'
+          rw [he] at *
+          nlinarith only [h1,h2]
+    · rw [norm_zero]
+      exact mul_nonneg hK (by linarith)
+  have sep (I' J' S' T' : Finset ℕ) (f' g' : ℕ→ℝ) (b' : ℕ→ℕ→ℝ) :
+      (∑ q∈I',∑ d∈J',∑ r∈S',∑ s∈T',f' q*g' d*b' r s)=
+        (∑ q∈I',f' q)*(∑ d∈J',g' d)*(∑ r∈S',∑ s∈T',b' r s) := by
+    let H := ∑ r∈S',∑ s∈T',b' r s
+    change _=(∑ q∈I',f' q)*(∑ d∈J',g' d)*H
+    calc
+      _ = ∑ q∈I',∑ d∈J',f' q*g' d*H := by
+        apply sum_congr rfl
+        intro q _
+        apply sum_congr rfl
+        intro d _
+        rw [show H=∑ r∈S',∑ s∈T',b' r s from rfl,Finset.mul_sum]
+        apply sum_congr rfl
+        intro r _
+        rw [Finset.mul_sum]
+      _ = ∑ q∈I',f' q*(∑ d∈J',g' d)*H := by
+        apply sum_congr rfl
+        intro q _
+        calc
+          _ = (∑ d∈J',f' q*g' d)*H := (Finset.sum_mul _ _ _).symm
+          _ = _ := by rw [←Finset.mul_sum]
+      _ = (∑ q∈I',f' q*(∑ d∈J',g' d))*H := (Finset.sum_mul _ _ _).symm
+      _ = _ := by rw [←Finset.sum_mul]
+  have sumR : (∑ q∈I,∑ d∈J,∑ r∈S,∑ s∈S,f q*g d*b r s 2 2)=Qm*Dm*PR :=
+    sep I J S S f g (fun r s=>b r s 2 2)
+  have sumQ : (∑ q∈I,∑ d∈J,∑ r∈S,∑ s∈S,g d*v r*b q s 2 2)=Dm*Rm*PQ := by
+    calc
+      _ = ∑ d∈J,∑ q∈I,∑ r∈S,∑ s∈S,g d*v r*b q s 2 2 := sum_comm
+      _ = ∑ d∈J,∑ r∈S,∑ q∈I,∑ s∈S,g d*v r*b q s 2 2 := sum_congr rfl (fun d _=>sum_comm)
+      _ = _ := sep J S I S g v (fun q s=>b q s 2 2)
+  have sumD : (∑ q∈I,∑ d∈J,∑ r∈S,∑ s∈S,f q*v r*b d s 4 2)=Qm*Rm*PD := by
+    calc
+      _ = ∑ q∈I,∑ r∈S,∑ d∈J,∑ s∈S,f q*v r*b d s 4 2 := sum_congr rfl (fun q _=>sum_comm)
+      _ = _ := sep I S J S f v (fun d s=>b d s 4 2)
+  have hsum :
+      ‖∑ q∈I,∑ d∈J,∑ r∈S,∑ s∈S,
+        if commonLargePrime L r s ∨ commonLargePrime L (q*d) s then G q d r s else 0‖≤
+        K*(Qm*Dm*PR+Dm*Rm*PQ+Qm*Rm*PD) := by
+    calc
+      _ ≤ ∑ q∈I,∑ d∈J,∑ r∈S,∑ s∈S,
+          K*(f q*g d*b r s 2 2 + g d*v r*b q s 2 2 + f q*v r*b d s 4 2) := by
+        refine (norm_sum_le _ _).trans (sum_le_sum fun q hq=>?_ )
+        refine (norm_sum_le _ _).trans (sum_le_sum fun d hd=>?_ )
+        refine (norm_sum_le _ _).trans (sum_le_sum fun r hr=>?_ )
+        exact (norm_sum_le _ _).trans (sum_le_sum fun s hs=>hpt q d r s hq hd hr hs)
+      _ = K*(∑ q∈I,∑ d∈J,∑ r∈S,∑ s∈S,
+          (f q*g d*b r s 2 2 + g d*v r*b q s 2 2 + f q*v r*b d s 4 2)) := by
+        simp only [Finset.mul_sum]
+      _ = _ := by simp only [Finset.sum_add_distrib,sumR,sumQ,sumD]
+  let qB := 2*Q*(1+Real.log (2*Q))^3
+  let dB := 2*D*(1+Real.log (2*D))^15
+  let rB := 2*R*(1+Real.log (2*R))^3
+  let Z := (L:ℝ)-1
+  have hZ : 0<Z := by
+    dsimp [Z]
+    have hh : (2:ℝ)≤L := by exact_mod_cast hL
+    linarith
+  have hlogQ : 0≤Real.log (2*Q) := Real.log_nonneg (by linarith)
+  have hlogD : 0≤Real.log (2*D) := Real.log_nonneg (by linarith)
+  have hlogR : 0≤Real.log (2*R) := Real.log_nonneg (by linarith)
+  have hq : Qm≤qB := by dsimp [Qm,qB,f,I]; simpa using carrier_tau_moment hQ 2
+  have hd : Dm≤dB := by dsimp [Dm,dB,g,J]; simpa using carrier_tau_moment hD 4
+  have hr : Rm≤rB := by dsimp [Rm,rB,v,S]; simpa using carrier_tau_moment hR 2
+  have hPR : PR≤16*rB*rB/Z := by
+    have hh := weighted_common_prime_pair_le R R hR hR L 2 2 hL
+    dsimp [PR,b,commonLargePrime,S,rB,Z] at ⊢
+    norm_num at hh
+    exact hh.trans (by ring_nf; exact le_rfl)
+  have hPQ : PQ≤16*qB*rB/Z := by
+    have hh := weighted_common_prime_pair_le Q R hQ hR L 2 2 hL
+    dsimp [PQ,b,commonLargePrime,I,S,qB,rB,Z] at ⊢
+    norm_num at hh
+    exact hh.trans (by ring_nf; exact le_rfl)
+  have hPD : PD≤64*dB*rB/Z := by
+    have hh := weighted_common_prime_pair_le D R hD hR L 4 2 hL
+    dsimp [PD,b,commonLargePrime,J,S,dB,rB,Z] at ⊢
+    norm_num at hh
+    exact hh.trans (by ring_nf; exact le_rfl)
+  have hQm0 : 0≤Qm := sum_nonneg (fun q _ => hf q)
+  have hDm0 : 0≤Dm := sum_nonneg (fun d _ => hg d)
+  have hRm0 : 0≤Rm := sum_nonneg (fun r _ => hv r)
+  have hPR0 : 0≤PR := sum_nonneg (fun r _ => sum_nonneg (fun s _=>hb r s 2 2))
+  have hPQ0 : 0≤PQ := sum_nonneg (fun q _ => sum_nonneg (fun s _=>hb q s 2 2))
+  have hPD0 : 0≤PD := sum_nonneg (fun d _ => sum_nonneg (fun s _=>hb d s 4 2))
+  have hqB0 : 0≤qB := hQm0.trans hq
+  have hdB0 : 0≤dB := hDm0.trans hd
+  have hrB0 : 0≤rB := hRm0.trans hr
+  refine hsum.trans ?_
+  calc
+    _ ≤ K*(qB*dB*(16*rB*rB/Z)+dB*rB*(16*qB*rB/Z)+qB*rB*(64*dB*rB/Z)) := by
+      gcongr
+    _ = _ := by
+      dsimp [K,qB,dB,rB,Z]
+      have hq0 : Q≠0 := by linarith
+      have hd0 : D≠0 := by linarith
+      have hr0 : R≠0 := by linarith
+      have hZ0 : (L:ℝ)-1≠0 := hZ.ne'
+      field_simp [hq0,hd0,hr0,hZ0] <;> ring
 
 end
 end ImbalancedChen.Part3
