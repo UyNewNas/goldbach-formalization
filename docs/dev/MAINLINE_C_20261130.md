@@ -4,11 +4,14 @@
 
 本节为最新状态；后续各节保留当时的历史 checkpoint 与未完成记录。
 
-- **F073 全量数值与实际积分已验收**：98,668 个唯一编号全部覆盖，pending 为 0；43,157 个共享对数参数与 555 个共享 CDF 参数已完成。内核证明 `5900940623085383187303 ≤ sourceRestoreTotal`，并经 `sourceRestoreTotal_sound` 接到实际 sourceBank 恢复积分除以 `2^80` 的下界。详见 [全量结果](f073/20261201-full-result.md)。
+- **F073 全量数值与实际积分已验收**：98,668 个唯一编号全部覆盖，pending 为 0；43,157 个共享对数参数与 555 个共享 CDF 参数已完成。内核证明 `5900940623085383187303 ≤ sourceRestoreTotal`，并经 `sourceRestoreTotal_sound` 得到 `5900940623085383187303 / 2^80 ≤` 实际 sourceBank 恢复积分。详见 [全量结果](f073/20261201-full-result.md)。
 - **F075 实际 sourceBank 恢复策略的模数、rounding loss、直接物理密度与计数入口已接通**：原实际策略和 frozen levels 保持；同一物理系数的 pointwise minorant、绝对值界、任意小绝对密度损失及严格 `299/500` 支撑由直接供应者给出。恢复后 `3U1+U2` 计数式保留同一实际 signed sharp errors。六个模块严格编译、逐个独立重放及 41 条不同声明的公理审计通过。详见 [本轮结果与边界](f075/20261201-restored-rounding-result.md)。
 - **完整恢复增益已进入实际计数，经典与均值修正已支付**：`exists_sourceBank_restored_certified_raw_gain` 与 `exists_sourceBank_restored_certified_physical_density` 将原 F073 精确分子接入相同旧策略和实际物理系数。最终 `exists_sourceBank_restored_certified_count_beyond_classical` 给出旧起点密度加认证增益的 `3U1+U2` 下界，剩下同一个实际 rounded rho 的两个 singleton PP 尾项。七个目标/直接 provider 严格编译与独立重放、35 条公理审计通过；未重跑 F073 数值证书。详见 [最新增量与验收](f075/20261201-certified-starts-result.md)。
-- **独立义务仍开放**：F072 W 分支许可及完整原始旧策略/基底密度；F043 同一个实际 rounded rho 的 signed PP 小量；完整 F075、hstarts、hLower 和主线 C 不据此宣布关闭。本轮新增完整锁定公式关闭数为 0，完成的是上述实际局部供应者与消费者。
-- **前序发布已完成**：用户授权的 F073 两个原提交以完整文件树相同的新提交 `788adf38`、`d6624404` 发布；F075 模数成果已发布为 `cc699907`。上一轮 rounding、物理密度与 count 成果已发布为 `7ae87d29`，本轮以该提交为基底继续追加。历史文档中“等待推送授权”的状态已被后续明确授权及成功发布取代。
+- **实际光滑尾项与认证计数已接通**：明确构造一个 C∞ 素数权重，支付原 sharp tail 的上端 collar 与下端 `ceil(2*N^(1-kappa_0))` 截断；保持同一个 `compiledTailModuli`、同一个实际 rounded rho、中心 N、完整 q 和精确互素均值。`exists_sourceBank_restored_certified_smoothed_count` 将完整 F073 增益接入保留两个实际 smooth PP 项的 `3U1+U2` 不等式，原参数顺序和严格 `299/500` 支撑不变。
+- **W 整盒辅助层级已验证**：`P2OriginalLowerBoxAuxiliary` 在原有理 `boxOfCode` 上证明闭盒 Gamma 的精确最小值、物理 lambda 与辅助 ell 的原二分选择、tent/W 各项余量及统一 mesh 阈值。该结果尚未实例化完整 W-inclusive policy 或其 factorization/distribution 许可。
+- **本轮验收**：29 个模块严格编译、29 次独立重放、53 个声明公理审计通过；只用标准三公理，复用 F073 Final。主线 B 的已验收除数幂次供应者按准确字节复用，不展开 Weil/completion。详见 [最新光滑计数与辅助层级结果](f075/20261201-smoothed-starts-result.md)。
+- **独立义务仍开放**：F072 W 分支完整许可及原始旧策略/基底密度；F043 同一个实际 rounded rho 的 smooth PP 小量和真实 smooth-family/SW 许可；完整 F075、hstarts、hLower 和主线 C 不据此宣布关闭。本轮新增完整锁定公式关闭数为 0，完成的是实际局部供应者与消费者。
+- **前序发布已完成**：用户授权的 F073 两个原提交以完整文件树相同的新提交 `788adf38`、`d6624404` 发布；F075 模数成果已发布为 `cc699907`，rounding/物理密度/count 为 `7ae87d29`，认证增益与经典 PP 尾项为 `a1015665`。本轮以 `a1015665` 为基底继续追加。历史文档中“等待推送授权”的状态已被后续明确授权及成功发布取代。
 
 
 基线为 `878197d4126c0ff05827ac911678cdd610334f5b`。远端 `dev` 的

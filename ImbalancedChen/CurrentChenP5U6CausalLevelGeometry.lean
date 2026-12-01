@@ -58,7 +58,7 @@ theorem residual_nonEnhanced {x : Point} (ht : VariableEnvelope.mu ≤ x 1) :
   ring
 
 theorem physicalLevel_bounds {u t : ℝ}
-    (hu : a ≤ u) (huh : u ≤ h) (hht : h ≤ t) (htd : t ≤ d) :
+    (hu : a ≤ u) (_huh : u ≤ h) (hht : h ≤ t) (htd : t ≤ d) :
     (1 / 2 : ℝ) < physicalLevel u t ∧
       physicalLevel u t ≤ (1 + t + u) / 2 := by
   by_cases htm : t < VariableEnvelope.mu
@@ -88,7 +88,7 @@ theorem physicalLevel_bounds {u t : ℝ}
       dsimp [a] at hu
       linarith
 
-theorem domain_bounds {eta : ℝ} (heta : 0 ≤ eta) {x : Point}
+theorem domain_bounds {eta : ℝ} (_heta : 0 ≤ eta) {x : Point}
     (hx : x ∈ currentChenUpsilon6LogDomain eta) :
     2 * a + eta < residual x ∧ residual x ≤ sourceExponent x / 2 ∧
       sourceExponent x ≤ 1 ∧ 0 < sourceExponent x := by
@@ -140,7 +140,7 @@ the original cutoff exactly, without identifying an h248 correction. -/
 theorem residual_mul_relativeCutoff {eta : ℝ} (heta : 0 ≤ eta) {x : Point}
     (hx : x ∈ currentChenUpsilon6LogDomain eta) : residual x * relativeCutoff x = a := by
   unfold relativeCutoff
-  field_simp [(residual_pos heta hx).ne'] <;> ring
+  field_simp [(residual_pos heta hx).ne']
 
 theorem relativeCutoff_mem {eta : ℝ} (heta : 0 ≤ eta) {x : Point}
     (hx : x ∈ currentChenUpsilon6LogDomain eta) :
@@ -167,7 +167,7 @@ theorem alpha_ge_two {eta : ℝ} (heta : 0 ≤ eta) {x : Point}
 theorem residual_div_argument {eta : ℝ} (heta : 0 ≤ eta) {x : Point}
     (hx : x ∈ currentChenUpsilon6LogDomain eta) : residual x / argument x = a := by
   unfold argument
-  field_simp [(residual_pos heta hx).ne', show a ≠ 0 by norm_num [a]] <;> ring
+  field_simp [(residual_pos heta hx).ne', show a ≠ 0 by norm_num [a]]
 
 theorem sourcePower_eq_residualPower_alpha {N : ℕ} (hN : (1 : ℝ) < N)
     {eta : ℝ} (heta : 0 ≤ eta) {x : Point}
@@ -176,7 +176,7 @@ theorem sourcePower_eq_residualPower_alpha {N : ℕ} (hN : (1 : ℝ) < N)
   rw [← Real.rpow_mul (zero_lt_one.trans hN).le]
   congr 1
   unfold alpha
-  field_simp [(residual_pos heta hx).ne'] <;> ring
+  field_simp [(residual_pos heta hx).ne']
 
 /-- A child keeps the same total physical cap. Its extra absolute prefix
 exponent is xi, so neither the source exponent nor alpha is reset. -/
@@ -198,7 +198,7 @@ theorem child_alpha_recurrence {eta : ℝ} (heta : 0 ≤ eta) {x : Point}
     (sub_pos.mpr ((div_lt_one hR).mpr hxi)).ne'
   unfold childAlpha childSourceExponent childResidual alpha
   field_simp [hR.ne', hchild, hden]
-  <;> ring
+  ring
 
 theorem child_alpha_ge_parent {eta : ℝ} (heta : 0 ≤ eta) {x : Point}
     (hx : x ∈ currentChenUpsilon6LogDomain eta) {xi : ℝ}
@@ -300,7 +300,7 @@ theorem attachment_gates {N : ℕ} (hN : (1 : ℝ) < N)
 This proves residue primitiveness, but deliberately proves no total
 enhanced support envelope that could license a distribution theorem. -/
 theorem concrete_active_modulus_primitive {N : ℕ}
-    (hN : (1 : ℝ) < N) {eta epsilon : ℝ} (E : ℕ × ℕ → Prop)
+    (_hN : (1 : ℝ) < N) {eta epsilon : ℝ} (E : ℕ × ℕ → Prop)
     (policy : (ℕ × ℕ) → List ℕ → Bool) {t : ℕ × ℕ}
     (ht : t ∈ currentChenUpsilon6RetainedSelector N E eta) {k : ℕ}
     (hk : k ∈ P5CausalRhoQuotientBridge.active (policy t) N

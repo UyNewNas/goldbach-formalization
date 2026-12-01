@@ -1,5 +1,5 @@
 import ImbalancedChen.P5OriginalU5SelectedEndpoint
-import MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryTauPointwise
+import ImbalancedChen.P3BM001ResidueSubpower
 
 /-!
 # Lower-prime trim of the original U5 singleton
@@ -15,8 +15,6 @@ noncomputable section
 
 open Filter
 open scoped Classical BigOperators
-open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
-  (fouvryTau_le_const_rpow fouvryTau_two)
 open P2OriginalPairSourceReceiver P2OriginalSelectedPairNativeData
 open P2OriginalLowerWholeBoxBranchSelect (CandidateBank)
 open P5OriginalPrimeEndpoint P5S1SingletonPP
@@ -55,7 +53,7 @@ theorem exists_originalU5_singletonLowerTrim_power (κ : ℝ) (hκ : 0 < κ) (h�
         |Part3.primeProductSignedError 1 (2 * N) N Q (physicalRho N β P)
             (singletonWeight (2 * N) (singletonLowerTrimWeight (originalSingletonLowerCut κ N) smooth))| ≤
           C * (N : ℝ) ^ (1 - κ / 2) := by
-  obtain ⟨Cτ, hCτ, htau⟩ := fouvryTau_le_const_rpow (k := 2) (by norm_num) (half_pos hκ)
+  obtain ⟨Cτ, hCτ, htau⟩ := Part3.M001.divisor_pow_subpower 1 (half_pos hκ)
   obtain ⟨Cρ, hCρ, hmass⟩ := exists_physicalModuli_reciprocal_mass
   refine ⟨3 * (Cτ + Cρ / (κ / 2)), by positivity, ?_⟩
   filter_upwards [eventually_ge_atTop (2 : ℕ), eventually_originalSingletonLowerCut_bounds κ hκ hκ1]
@@ -120,7 +118,7 @@ theorem exists_originalU5_singletonLowerTrim_power (κ : ℝ) (hκ : 0 < κ) (h�
           simp only [distance, if_pos hpN.le]
           omega
         have ht := htau (distance N p) hd
-        rw [fouvryTau_two] at ht
+        rw [pow_one] at ht
         rw [abs_mul]
         calc
           _ ≤ 1 * ∑ q ∈ Q with Nat.ModEq q p N, |ρ q| :=

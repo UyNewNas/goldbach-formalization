@@ -85,7 +85,7 @@ def appendUnselected (slots : List (ℕ × Bool)) (ds : List ℕ) : List (ℕ ×
       (fun a : ℕ × Bool => a.2) = [] := by
     induction ds with
     | nil => rfl
-    | cons p ds ih => simpa using ih
+    | cons p ds ih => simp [ih]
   simp [appendUnselected, selectedPrimes, List.filter_append, hfilter]
 
 @[simp] theorem appendUnselected_remaining (slots : List (ℕ × Bool)) (ds : List ℕ) :
@@ -94,7 +94,7 @@ def appendUnselected (slots : List (ℕ × Bool)) (ds : List ℕ) : List (ℕ ×
       (fun a : ℕ × Bool => !a.2) = ds.map (fun p => (p, false)) := by
     induction ds with
     | nil => rfl
-    | cons p ds ih => simpa using congrArg (List.cons (p,false)) ih
+    | cons p ds ih => simp [ih]
   simp [appendUnselected, remainingPrimes, List.filter_append, hfilter,
     List.map_map, Function.comp_def]
 

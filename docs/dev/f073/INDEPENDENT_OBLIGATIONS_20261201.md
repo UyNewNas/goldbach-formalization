@@ -10,7 +10,14 @@
 - 七个目标/直接 provider 的严格编译、独立内核重放和 35 条声明的公理审计已通过。完整数值 DAG 没有重跑。
 - F072 完整 W-inclusive 旧策略许可与基底密度、F043 真实长模数 PP 小量仍 OPEN。完整 F075、hstarts、hLower 仍未关闭；本轮新增完整锁定公式关闭数为 0。
 
-精确声明、量词、误差预算和回执见 [最新验收结果](../f075/20261201-certified-starts-result.md)。
+在上述已发布的 `a1015665` 基础上，后续又完成以下真实局部步骤：
+
+- 当前实际 rounded rho 的上端 collar 和 lower trim 已支付到任意正的归一化余量；具体 C∞ profile 直接构造，没有自由 smooth 几何前提。最终计数保留同一系数的两个 `compiledSmoothTailPP`，原恢复分子只计一次。
+- `P2OriginalLowerBoxAuxiliary` 证明真实有理闭盒的 Gamma、物理/辅助层级二分法、W 初始化余量及统一网格阈值；闭盒最小值没有被等同为有序子区域的 infimum，完整 W 许可仍开放。
+- 最终 29 个模块的严格编译与独立重放、53 条声明公理审计通过。B 的准确已验收除数供应者被直接复用；未新增数值抽样或重跑 F073 DAG。
+- F043 仍缺实际 smooth PP 小量及其真正的导数族、dyadic/HB/Fourier/SW 接线。当前统一 epsilon、kappa_0 的 boundary 结论不自动给出后续分布所需的相对 buffer 预算或依赖实际有限族的 moment 参数次序。
+
+精确声明、量词、误差预算和回执见 [最新验收结果](../f075/20261201-smoothed-starts-result.md)。以下原始审计继续保留历史问题定位，不能将已经补齐的旧局部缺口重复计为待办。
 
 ## 原始审计记录
 

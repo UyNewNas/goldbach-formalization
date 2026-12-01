@@ -225,7 +225,9 @@ theorem pairCorrectionCost_le_power_log (N : ℕ) (T : Finset (ℕ × ℕ))
       (Real.log_pos (by norm_num : (1 : ℝ) < 2)).le)
       (Real.rpow_nonneg (Nat.cast_nonneg N) _)) hlog0
   exact (pairCorrectionCost_le_harmonic N T policy w L nu hN hnu hT hcap).trans
-    (by convert mul_le_mul_of_nonneg_left hlogs hfactor using 1 <;> ring)
+    (by
+      convert mul_le_mul_of_nonneg_left hlogs hfactor using 1
+      ring)
 
 theorem eventually_uniform_pairCorrectionCost (nu : ℝ) (hnu : nu < 1)
     (epsilon : ℝ) (hepsilon : 0 < epsilon) :

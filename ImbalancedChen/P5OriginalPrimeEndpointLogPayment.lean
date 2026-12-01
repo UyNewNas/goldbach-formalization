@@ -162,8 +162,8 @@ theorem log_window_cost_le (A : ℕ) (X ell d : ℝ)
   have hepos : 0 < ell := zero_lt_one.trans_le hell
   have ht0 : 0 ≤ X / ell ^ A := div_nonneg hX (pow_nonneg hepos.le _)
   have heq : (X / ell ^ (A + 3)) * ell = (X / ell ^ A) / ell ^ 2 := by
-    simp only [pow_add,pow_succ]
-    field_simp [hepos.ne'] <;> ring
+    simp only [pow_succ]
+    field_simp [hepos.ne']
   have hfirst : (X / ell ^ (A + 3)) * ell ≤ X / ell ^ A := by
     rw [heq]
     exact div_le_self ht0 (one_le_pow₀ hell)

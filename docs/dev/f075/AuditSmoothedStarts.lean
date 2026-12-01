@@ -1,0 +1,75 @@
+import ImbalancedChen.P2OriginalLowerBoxAuxiliary
+import ImbalancedChen.P5OriginalStartsSmoothTail
+import ImbalancedChen.P5OriginalSourceBankSmoothedCount
+
+-- Exact public declarations and direct suppliers for the actual smoothed starts.
+-- This audit source is an input; acceptance requires its recorded compiler output.
+
+-- Actual lower-box auxiliary geometry.
+#print axioms ImbalancedChen.P2OriginalLowerBoxAuxiliary.rescueFloor
+#print axioms ImbalancedChen.P2OriginalLowerBoxAuxiliary.physical
+#print axioms ImbalancedChen.P2OriginalLowerBoxAuxiliary.auxiliary
+#print axioms ImbalancedChen.P2OriginalLowerBoxAuxiliary.box_coordinate_bounds
+#print axioms ImbalancedChen.P2OriginalLowerBoxAuxiliary.rescueFloor_le_point
+#print axioms ImbalancedChen.P2OriginalLowerBoxAuxiliary.rescueFloor_isLeast
+#print axioms ImbalancedChen.P2OriginalLowerBoxAuxiliary.whole_box_auxiliary_dichotomy
+#print axioms ImbalancedChen.P2OriginalLowerBoxAuxiliary.exists_uniform_auxiliary_mesh
+
+-- Concrete profile, actual smooth PP definition and same-rho transfer.
+#print axioms ImbalancedChen.P5OriginalStartsSmoothTail.singletonUpperWidth
+#print axioms ImbalancedChen.P5OriginalStartsSmoothTail.singletonSmoothProfile
+#print axioms ImbalancedChen.P5OriginalStartsSmoothTail.singletonSmoothWeight
+#print axioms ImbalancedChen.P5OriginalStartsSmoothTail.compiledSmoothTailPP
+#print axioms ImbalancedChen.P5OriginalStartsSmoothTail.singletonSmoothProfile_contDiff
+#print axioms ImbalancedChen.P5OriginalStartsSmoothTail.singletonSmoothProfile_bounds
+#print axioms ImbalancedChen.P5OriginalStartsSmoothTail.singletonSmoothProfile_eq_zero_below
+#print axioms ImbalancedChen.P5OriginalStartsSmoothTail.singletonSmoothProfile_eq_one_middle
+#print axioms ImbalancedChen.P5OriginalStartsSmoothTail.singletonSmoothProfile_eq_zero_above
+#print axioms ImbalancedChen.P5OriginalStartsSmoothTail.singletonSmoothProfile_nonzero_support
+#print axioms ImbalancedChen.P5OriginalStartsSmoothTail.singletonSmoothProfile_hasCompactSupport
+#print axioms ImbalancedChen.P5OriginalStartsSmoothTail.eventually_sourceBank_restored_starts_tailPP_sub_smooth_normalized
+
+-- Original scalar cutoff and exact inclusive lower-trim definition.
+#print axioms ImbalancedChen.P5OriginalU5CausalFinite.originalSingletonLowerCut
+#print axioms ImbalancedChen.P5OriginalU5CausalFinite.eventually_originalSingletonLowerCut_bounds
+#print axioms ImbalancedChen.P5OriginalU5CausalFinite.singletonLowerTrimWeight
+
+-- Exact reused B-line divisor-subpower supplier and its public residue consequences.
+#print axioms ImbalancedChen.Part3.M001.divisor_pow_subpower
+#print axioms ImbalancedChen.Part3.M001.mediumAdmissible_residue_ne_zero
+#print axioms ImbalancedChen.Part3.M001.residue_divisor_pow_subpower
+
+-- Finite generic endpoint suppliers, including their original causal instances.
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.distance
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.distance_pos
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.modEq_iff_dvd_distance
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.distance_fiber_card_le_two
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.sum_distance_le_two_sum
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.endpoint_card_le
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.sum_abs_rho_congruence_le_divisors
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.abs_signed_congruence_endpoint_le
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.abs_signed_coprime_mean_le
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.abs_signed_primitive_endpoint_le
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.actual_causal_prime_endpoint_le
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.singleton_test_difference_eq_endpoint
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.actual_causal_singleton_sharp_smooth_le
+
+-- All public logarithmic endpoint-payment theorems.
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.sum_divisors_card_eq_sum_floor
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.sum_divisors_card_le_harmonic
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.sum_divisors_card_le_log
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.actual_causal_singleton_endpoint_log_le
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.actual_causal_singleton_endpoint_logN_le
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.log_window_cost_le
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.eventually_log_window_cost_le
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.eventually_actual_causal_singleton_endpoint_log_saving
+#print axioms ImbalancedChen.P5OriginalPrimeEndpoint.eventually_actual_causal_singleton_endpoint_normalized
+
+-- Existing actual numeric and counting inputs; no numerical replay is substituted.
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceRestoreTotal_bound
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceRestoreIntegral_bound
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceRestoreTotal_sound
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_sourceBank_restored_certified_count_beyond_classical
+
+-- Actual numeric count with the same two canonical smooth PP tails.
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_sourceBank_restored_certified_smoothed_count

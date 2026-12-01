@@ -82,7 +82,7 @@ private theorem slots_remaining_le {xs ys : List Slot}
           exact hs (hp.2.trans hq)
         simpa [remainingWord, hs, hq] using List.Forall₂.cons hp.1 ih
 
-def pointSlot (S : CompactStart) {mesh : ℕ}
+def pointSlot (_S : CompactStart) {mesh : ℕ}
     (code : Code mesh) (mask : Finset (Fin 5))
     (x : Fin 5 → ℝ) (i : Fin 5) : Slot :=
   ⟨x i, (code i).2 || decide (i ∈ mask)⟩
@@ -129,8 +129,7 @@ private theorem point_slots_le_own_upper (S : CompactStart) {mesh : ℕ}
       (ownPrefixSlots S rank code mask) := by
   dsimp only [P2OriginalCompactPhysicalGateTransfer.upper] at hupper
   fin_cases rank <;>
-    simp [pointPrefixSlots, ownPrefixSlots, pointSlot, ownSlot,
-      P2OriginalCompactPhysicalGateTransfer.upper, hupper]
+    simp [pointPrefixSlots, ownPrefixSlots, pointSlot, ownSlot, hupper]
 
 -- The selected support comes from SourceForm.supportMask, NEVER from the
 -- all-false marks of the ordinary Trace. Both complete and selected
