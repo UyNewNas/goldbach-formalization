@@ -1,2 +1,0 @@
-import ImbalancedChen.P5HistoricalTypedGateAdmissibilityBlock142
-#print axioms ImbalancedChen.P5HistoricalTypedGateAdmissibility.block142_original_zero_gates
