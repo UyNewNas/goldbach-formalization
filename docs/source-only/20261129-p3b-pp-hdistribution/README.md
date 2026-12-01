@@ -940,3 +940,43 @@ job `277fb9fddb574591b98f05cdfdcc3601`，实际编译、单 public 公理审计�
 详见 [BDH_PROOF_AUDIT_20261201.md](BDH_PROOF_AUDIT_20261201.md) 与
 [evidence/source_manifest.json](evidence/source_manifest.json)；精确源码/对象哈希、实际命令、失败与成功日志均保存在 evidence。
 
+
+
+## 2026-12-01: literal fixed-support principal variance is now paid
+
+The calibrated Mainline B distribution supplier has advanced from filtered-BDH
+to the manuscript's fixed-support principal-variance estimate. Three new modules
+have passed real target compilation, all named axiom audits, target kernel replay,
+and normal Lake target checks on the same pinned import environment:
+
+- `P3BM001VarianceDivisor`: finite Gram/reciprocal-totient payment, with the proved
+  q,d product-fibre divisor multiplicity; weights are `tau(ell)^5 * tau(r)^4`.
+- `P3BM001PrincipalVariance`: the rough divisor moment is summed, not hidden in an
+  r-dependent constant. Use filtered-BDH at weight 5 and precision
+  `A + (2^(4+2*C0)-1)`; the exact `floor(8Y)` cutoff and `Y/2` lower level remain.
+- `P3BM001LiteralLambda`: literal `st=d, uv=r` coefficient with fixed individual
+  supports, original complex gamma factors and physical factor supports; proves
+  its `tau(d)*tau(r)` norm budget, reality of the original variance, and the
+  final bound with the same `psi(q/Q1)` and `h0=integral psi`.
+
+The final `uniformAuxiliarySW_literalPrincipalVariance_bound` proves
+`norm P <= C*V*U^2/(Y*(log x)^A)` under the original uniform auxiliary SW,
+one-bounded original coefficients, and explicit finite-carrier geometry.
+The fixed `psi` precedes `exists C, exists x0`, which in turn precede the atom,
+block scales and every finite support. The bound has no free eta or h0 budget.
+
+All 10 new public declarations have only `propext`, `Classical.choice`,
+`Quot.sound`; the three exact source hashes match their successful receipts.
+Replay is target-module replay over pinned imports, **not** a fresh rebuild/replay
+of the whole transitive dependency DAG. Intermediate failures and source snapshots
+are retained alongside the successful logs.
+
+This accepts **one fixed-support manuscript estimate subitem**. Identifying the
+original signed discrepancy's complete smooth/rough dyadic ownership/reindex with
+these literal supports remains open, as does the actual HB-family SW import chain.
+The sharper `tau(dr)` coefficient bound is not claimed; the wider proved bound
+already pays the final estimate. No production board status or F041/F042/F043/
+unconditional hUpper closure follows from this patch.
+
+See [the principal-variance proof audit](PRINCIPAL_VARIANCE_PROOF_AUDIT_20261201.md)
+and [the exact source/evidence manifest](evidence/principal_variance_20261201/source_manifest.json).

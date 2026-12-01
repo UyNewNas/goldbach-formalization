@@ -1,0 +1,25 @@
+ImbalancedChen.Part3.M001.uniformAuxiliarySW_filteredBDH.{u_1} {ι : Type u_1} (F : ι → ImbalancedChen.Part3.MediumAtom)
+  (C0 : ℕ) (hSW : ImbalancedChen.Part3.UniformAuxiliarySW F C0) (hU : ∀ (i : ι), 1 ≤ (F i).U)
+  (hV : ∀ (i : ι), 1 ≤ (F i).V) (ha : ∀ (i : ι), ∀ n ∈ (F i).alphaCarrier, ‖(F i).alpha n‖ ≤ 1) {sigma : ℝ}
+  (hsigma : 0 < sigma) (w A : ℝ) :
+  ∃ C,
+    0 < C ∧
+      ∃ x0,
+        1 < x0 ∧
+          ∀ (i : ι),
+            x0 ≤ (F i).scale →
+              ∀ (r : ℕ) (Y : ℝ),
+                0 < r →
+                  1 ≤ Y →
+                    Y ≤ (F i).U * (F i).scale ^ (-sigma / 3) →
+                      ∑ ell ∈ Finset.Icc 1 ⌊8 * Y⌋₊,
+                          ↑ell.divisors.card ^ w *
+                            ImbalancedChen.Part3.M001.centeredEnergy (F i).alphaCarrier (F i).alpha ell r ≤
+                        C * ↑r.divisors.card ^ (2 * C0) * (F i).U ^ 2 / Real.log (F i).scale ^ A
+ImbalancedChen.Part3.M001.varianceBlock_re_le_centeredEnergy (S Q D R : Finset ℕ) (alpha : ℕ → ℂ) (eta : ℕ → ℕ → ℂ)
+  (psi : ℕ → ℝ) (hQ : ∀ q ∈ Q, 0 < q) (hD : ∀ d ∈ D, 0 < d) (hR : ∀ r ∈ R, 0 < r) (hpsi : ∀ q ∈ Q, 0 ≤ psi q) :
+  (ImbalancedChen.Part3.M001.varianceBlock S Q D R alpha eta psi).re ≤
+    ∑ q ∈ Q,
+      ∑ d ∈ D,
+        psi q * ↑(q * d).totient * ↑R.card *
+          ∑ r ∈ R, ‖eta d r‖ ^ 2 * ImbalancedChen.Part3.M001.centeredEnergy S alpha (q * d) r / ↑(q * d * r).totient ^ 2
