@@ -5,6 +5,17 @@ This directory separates the deterministic integer witness archive from the Lean
 acceptance evidence. Python generation or a successful Python replay is NOT
 a proof of any row, logarithm, shape or aggregate.
 
+## Accepted full-bank result (2026-12-01)
+
+The pinned run accepted all 98,668 canonical IDs, all 49 production blocks,
+and both exact Final declarations, with zero pending IDs. Final strict
+compilation exited 0 in 25.103 seconds; independent leanchecker exited 0 in
+27.530 seconds. The archive contains 121 valid receipts and the complete
+119-module required closure. F072, F075 and F043 remain separate open obligations.
+See [the acceptance report](20261201-full-result.md),
+[the exact Final source](checkpoints/Final.lean), and
+[the full evidence archive](checkpoints/20261201-fullbank-final.json).
+
 ## Frozen archive
 
 The manuscript is frozen at
@@ -108,3 +119,44 @@ The generated proof sources and build receipts remain in f073-auto on
 the persistent compiler; the committed generator, runner and frozen data
 allow reconstruction. A restored compiler must independently check any
 module for which it lacks matching verified receipts and oleans.
+
+## Archive the final evidence
+
+`export_f073_final.py` packages existing evidence after the numerical runner
+job has exited. Deploy it beside the worker's runner and `f073_preflight.py`,
+then preserve the same dependency search-path order:
+
+```sh
+cd /workspace/mainline-c-starts-beta-20261130
+export LEAN_PATH="$LEAN_PATH:$PWD/lib"
+python3 export_f073_final.py
+```
+
+The default root is `/workspace/mainline-c-starts-beta-20261130`. The exporter
+requires the accepted baseline
+`12f25708eb6244c59e0370fda2f2f927a21f5b8160d72595de5ccb4e20bbed66`;
+it refuses to rebind old receipts to a different environment. It validates the
+119-module Final dependency closure and includes any additional valid benchmark
+receipts. Bench512 and Bench1024 never add coverage, and the unsuccessful
+Bench4096 benchmark is not a prerequisite for the complete numerical bound.
+
+Export requires a valid Final receipt, matching complete state, exactly 98,668
+distinct covered IDs, no pending or duplicated production IDs, and the exact
+numerator `5900940623085383187303`. The archive contains manifest/plan/state,
+valid receipts, module source/object hashes, the Final source and compile/replay
+logs, tool and four external-provider fingerprints, and the set-coverage check.
+The original data, receipts, state and proof objects are read only.
+
+On successful validation it writes
+`f073-auto/export/f073-final-evidence.json.gz` and
+`f073-auto/export/f073-final-evidence.json.gz.b64`. Its stdout reports lengths
+and SHA-256 hashes. Read the base64 file in offset-based pages, concatenate and
+decode them, then check the gzip hash and the decompressed JSON hash; large
+`.olean` files are not exported.
+
+The exporter does not compile or replay a proof. It runs only `lean --version`
+to reconstruct the unchanged tool fingerprint. Python validates archive
+integrity, not mathematical truth; compilation and independent kernel replay
+remain the existing accepted receipts. This is not a complete transitive audit
+of external imports. Preparing the exporter does not establish that Final has
+passed; the numerical target remains open until its actual acceptance gates pass.

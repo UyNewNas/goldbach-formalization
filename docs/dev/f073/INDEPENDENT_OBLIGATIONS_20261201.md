@@ -1,10 +1,10 @@
 # F073 数值证书后的独立数学义务审计
 
-基准：`mainline-c-20261130@4aee0d25c4350102779fb6bf208fd78670a9db89`。本审计只读源码，不新增编译或内核重放证据。F073 全量任务由主代理独立执行。
+基准：`mainline-c-20261130@4aee0d25c4350102779fb6bf208fd78670a9db89`。本审计不为 F072/F075/F043 新增编译或内核重放证据。F073 全量任务已由独立数值流水线验收完成，见 `20261201-full-result.md`；以下三个算术义务仍保持 OPEN。
 
 ## 结论
 
-F073 的全量整数目标一经通过，`sourceRestoreTotal_sound` 已能把它接到实际 `sourceBank` 的恢复积分。`tendsto_sourceBank_restore` 已将该积分接到同一个旧 boxed tent policy 的恢复前后 `rawFullStart` 密度差。该链中不需要重证单盒、prime tuple、积分或有限并集。
+F073 的全量整数目标已经通过，Final 已复用 `sourceRestoreTotal_sound` 把它接到实际 `sourceBank` 的恢复积分。已有 `tendsto_sourceBank_restore` 将该积分接到同一个旧 boxed tent policy 的恢复前后 `rawFullStart` 密度差。该链中不需要重证单盒、prime tuple、积分或有限并集。
 
 这还不能直接代入最终 `hstarts`：当前旧 selector 明确拒绝 W 分支；已有完全支付 rounding 与 modulus bound 的 F075 消费者只接受 `retainEven (compactPlan ...)`，而恢复后的 policy 是 `restoredStartRetain ...`。另有同一恢复后 rounded rho 的 signed PP 尚待 B 供应。
 
@@ -82,7 +82,7 @@ F073 仅证明恢复差值，不证明旧原策略的全部基底。仍须把真
 
 ## 到真实下筛密度与最终消费者的最短顺序
 
-1. 完成当前全量数值 Final，得到精确 `slantedRestoration ≤ sourceBank 积分`。
+1. 已完成全量数值 Final，得到原分子除以 `2^80` 的实际 sourceBank 积分下界；该数值与 `slantedRestoration` 一致，正式声明及回执见最终验收记录。
 2. 直接消费已有 `tendsto_sourceBank_restore`，得到相同旧策略的 normalized raw density 增量最终不低于 `slantedRestoration - delta`。只是常数识别和已有 Tendsto 的 eventual 下界，不需要新积分或单盒证明。
 3. 固定完整原旧策略及基底密度（F072/W 与现有真实行库供应者），在同一个策略上加上恢复项。
 4. 用通用 beta-paid grouped count 立即接入恢复 policy；补其专属 rounding-loss 与 full modulus 端口，再接 B 的同 rounded rho signed error。
