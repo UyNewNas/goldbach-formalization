@@ -1,0 +1,17 @@
+import ImbalancedChen.P1OriginalFourthGeometryS059Block01
+import ImbalancedChen.P1OriginalFourthGeometryS059Block02
+import ImbalancedChen.P1OriginalFourthGeometryS059Block03
+import ImbalancedChen.P1OriginalFourthGeometryS059Block04
+import ImbalancedChen.P1OriginalFourthGeometryS059Block05
+import ImbalancedChen.P1OriginalFourthGeometryS059Block06
+
+namespace ImbalancedChen.P1OriginalFourthGeometryS059
+
+open P1OriginalFourthDenseHullAdmission
+
+theorem admittedWindow01_07 : AdmitsArchiveRange 885750 4500 :=
+  admitsArchiveRange_append admittedBlock01 (admitsArchiveRange_append admittedBlock02 (admitsArchiveRange_append admittedBlock03 (admitsArchiveRange_append admittedBlock04 (admitsArchiveRange_append admittedBlock05 (admittedBlock06)))))
+
+end ImbalancedChen.P1OriginalFourthGeometryS059
+
+#print axioms ImbalancedChen.P1OriginalFourthGeometryS059.admittedWindow01_07
