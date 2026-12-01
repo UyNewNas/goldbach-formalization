@@ -18,7 +18,7 @@ open P1OriginalFourthArchiveWireSource
 open P1OriginalFourthArchiveMeasurable (rowSupport mem_rowSupport measurable_rowSupport)
 open P1OriginalFourthPackedArithmeticSoundness (toCommonRow)
 open P1OriginalFourthArchiveSeed (archiveSeedDensity archiveSeedDensity_antitone_legal)
-open P1OriginalFourthBufferedArchiveIntegral (archiveDensityAt exists_buffered_prefix_floor_gain)
+open P1OriginalFourthBufferedArchiveIntegral (archiveDensityAt archiveDensityAt_integrableOn_prefix exists_buffered_prefix_floor_gain)
 open P1OriginalFourthRowQ80Integral (rowUnits)
 open P1OriginalFourthN8193 (stored)
 open P1OriginalVariableFourthContinuation (producerProfile4)
@@ -96,6 +96,25 @@ theorem exists_buffered_prefix_floor_gain_suzuki {n : ℕ} (hn : n ≤ 1500)
   change archiveSeedDensity e (oldCap t) t = archiveSuzukiKernel e (oldCap t) t
   exact (archiveSuzukiKernel_eq_archiveSeedDensity e (oldCap t) t
     (coordinates_pos_on_prefix hn ht)).symm
+
+/-- On the checked physical rows a legal historical seed can be used in
+the true Suzuki integral without losing any of the buffered prefix bound. -/
+theorem exists_buffered_prefix_floor_gain_legal_seeds {n : ℕ} (hn : n ≤ 1500)
+    (η : ℝ) (hη : 0 < η) :
+    ∃ e₀ : ℝ, 0 < e₀ ∧ ∀ e : ℝ, 0 ≤ e → e < e₀ → ∀ seed : Point → ℝ,
+      (∀ t ∈ rowSupport (originalFourthWireRows.take n),
+        seed t ≤ oldCap t ∧ 1 < (seed t - total t) / t 3) →
+      IntegrableOn (fun t => archiveSuzukiKernel e (seed t) t) (rowSupport (originalFourthWireRows.take n)) →
+      ((((originalFourthWireRows.take n).map
+        (fun r => rowUnits stored (toCommonRow r))).sum : ℤ) : ℝ) / 2^80 - η <
+        ∫ t in rowSupport (originalFourthWireRows.take n), archiveSuzukiKernel e (seed t) t := by
+  obtain ⟨e₀, he₀, h⟩ := exists_buffered_prefix_floor_gain hn η hη
+  refine ⟨e₀, he₀, fun e he he' seed hseed hi => (h e he he').trans_le ?_⟩
+  apply setIntegral_mono_on (archiveDensityAt_integrableOn_prefix hn he) hi
+    (measurable_rowSupport _)
+  intro t ht
+  exact archiveDensityAt_le_legalSuzukiSeed e (seed t) t
+    (coordinates_pos_on_prefix hn ht) (hseed t ht).1 (hseed t ht).2
 
 end
 end ImbalancedChen.P1OriginalFourthArchiveSuzuki
