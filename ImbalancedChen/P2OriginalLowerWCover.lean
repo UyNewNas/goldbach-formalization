@@ -17,6 +17,7 @@ open P2OriginalLowerBoxAuxiliary
 open P2OriginalLowerSelectedCapConstructor (Code strictSquareGates)
 open P2OriginalLowerBufferedAffineBoxes (inBox)
 open P2EnhancedLowerPhysicalNode (Slot selectedWord remainingWord)
+open P2OriginalLowerWholeBoxBranchSelect (SelectedBranchData SourceForm bufferedCap)
 
 private theorem W_auxiliary_cast (S : CompactStart) {mesh : ℕ} (code : Code mesh)
     (e : ℚ) (hW : auxiliary S code e = physical S code e + e) :
@@ -203,6 +204,62 @@ theorem W_physical_lt_restoreThirdEnvelope (S : CompactStart) {mesh : ℕ}
     dsimp [VariableEnvelope.B, VariableEnvelope.cap] at hcap
     linarith
   exact hplane.trans_le (P5OriginalRestoreThirdEnvelope.third_W_le_boxUpper lo hi (t 2) hlo)
+
+/-- On the W side, the exact physical level is the existing literal third
+slot W affine row buffered by `2e`. The identity is rational and uses the
+same lower-start box as the native checked row. -/
+theorem W_buffered_row_eq_physical (S : CompactStart) {mesh : ℕ}
+    (code : Code mesh) (e : ℚ) (he : 0 < e)
+    (hW : auxiliary S code e = physical S code e + e)
+    (row : SelectedBranchData) (hrow : row.form = SourceForm.wSlot 2) :
+    bufferedCap S code (2 * e) row = physical S code e := by
+  have hside : ¬ physical S code e + e / 2 ≤ (1 + (boxOfCode S code).lo 0) / 2 := by
+    intro h
+    have haux : auxiliary S code e = physical S code e + e / 4 := by
+      simp only [auxiliary, if_pos h]
+    linarith
+  have hleft : (1 + (boxOfCode S code).lo 0) / 2 < rescueFloor S code := by
+    have hfail := lt_of_not_ge hside
+    unfold physical at hfail
+    linarith
+  have hfloor : rescueFloor S code = 153/256 - 3 * (boxOfCode S code).hi 2 / 8 := by
+    unfold rescueFloor at hleft ⊢
+    exact max_eq_right ((lt_max_iff.mp hleft).resolve_left (lt_irrefl _)).le
+  unfold bufferedCap physical
+  rw [hfloor]
+  simp only [SelectedBranchData.cap, hrow, SourceForm.affine]
+  unfold P2OriginalLowerBufferedAffineBoxes.wholeBoxInfimum
+  rw [Finset.sum_eq_single (2 : Fin 5)]
+  · norm_num [P2OriginalLowerBufferedAffineBoxes.lowerVertex]
+    ring
+  · intro i _ hi
+    simp [hi]
+  · simp
+
+/-- A literal W row that improves the incoming cap and passes the existing
+historical cube check satisfies every native rank-three geometry gate. -/
+theorem W_buffered_row_passes_native_geometry (S : CompactStart) {mesh : ℕ}
+    (code : Code mesh) (e : ℚ) (he : 0 < e)
+    (hmesh : logPrimeMeshStep (S.epsilon : ℝ) (startCutoff S.start : ℝ) mesh <
+      (e : ℝ) / 10)
+    (hW : auxiliary S code e = physical S code e + e)
+    (row : SelectedBranchData) (hrow : row.form = SourceForm.wSlot 2)
+    (parent : ℝ) (hbetter : parent < (physical S code e : ℝ))
+    (hhist : P2OriginalLowerCompactStartCapConstructor.historicalGate S 3 parent code) :
+    P2OriginalLowerCompactStartCapConstructor.branchGates S 3 parent
+      (bufferedCap S code (2 * e) row : ℝ) code := by
+  rw [W_buffered_row_eq_physical S code e he hW row hrow]
+  obtain ⟨t, ht, _⟩ := (rescueFloor_isLeast S code).1
+  have heR : (0 : ℝ) < e := by exact_mod_cast he
+  have hlevel := W_auxiliary_cast S code e hW
+  obtain ⟨_, hcap, _, _⟩ :=
+    whole_box_W_reserves S code e he hmesh hW 0 (by positivity) t ht
+  have ht2 := (box_coordinate_bounds S code t ht 2).1
+  have htop : (physical S code e : ℝ) ≤ topCap := by
+    dsimp [VariableEnvelope.B, VariableEnvelope.cap] at hcap
+    unfold topCap
+    linarith
+  exact ⟨hbetter, htop, hhist, whole_box_W_full_selected_prefix_gates S code e he hmesh hW⟩
 
 end
 
