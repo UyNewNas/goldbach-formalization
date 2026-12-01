@@ -16,7 +16,7 @@ class ProductionCell(G.Cell):
 def load_all(root):
     return [ProductionCell(c.c,c.v,c.rows,c.records,c.sources) for c in G.load_all(root)]
 
-def table(prefix,ty,values,index,chunk=32):
+def table(prefix,ty,values,index,chunk=32,*,split_shape=False):
     # Each row lookup reduces only one bounded literal block.
     chunks=[values[i:i+chunk] for i in range(0,len(values),chunk)]
     body=""
@@ -28,7 +28,13 @@ def table(prefix,ty,values,index,chunk=32):
     # Dimension guard covers every actual stored block. Row certificate
     # guards independently bind every original index, vertex order and floor.
     shape=" ∧ ".join(f"{prefix}Block{j}.size = {len(xs)}" for j,xs in enumerate(chunks))
-    body+=f"theorem {prefix}Shape : {shape} := by decide +kernel\n"
+    body+=f"theorem {prefix}Shape : {shape} := by"
+    if split_shape and len(chunks)>1:
+        goals=", ".join(["?_"]*len(chunks))
+        body+="\n  set_option maxRecDepth 4096 in\n"
+        body+=f"    refine ⟨{goals}⟩ <;> decide +kernel\n"
+    else:
+        body+=" decide +kernel\n"
     body+=f"#print axioms {prefix}Shape\n"
     return body
 
@@ -53,24 +59,111 @@ theorem shape : vertexArray.size = {n} ∧ scaledArray.size = {n} := by decide +
 gen_gates=G.gen_gates
 prepare_lift=G.prepare_lift
 
+# Keep the generated source of the already accepted small lift banks stable.
+LIFT_UNCHUNKED_ROWS=2048
+LIFT_GUARD_CHUNK=64
+
+LIFT_RANGE_SOUND="""private theorem lift_range_sound {n start size : Nat} {P : Fin n → Prop}
+    (hsize : start + size ≤ n)
+    (h : ∀ j : Fin size, P ⟨start + j.val, by omega⟩)
+    (i : Fin n) (hlo : start ≤ i.val) (hhi : i.val < start + size) : P i := by
+  let j : Fin size := ⟨i.val - start, by omega⟩
+  have hindex : (⟨start + j.val, by omega⟩ : Fin n) = i := by
+    apply Fin.ext
+    change start + (i.val - start) = i.val
+    omega
+  exact hindex ▸ h j
+"""
+
+def lift_guard(name,n,prop):
+    # Keep each decidable traversal small, then cover the full Fin domain
+    # with interval proofs. The final short interval includes the last row.
+    intervals=[(start,min(start+LIFT_GUARD_CHUNK,n)) for start in range(0,n,LIFT_GUARD_CHUNK)]
+    pred=f"(fun i : Fin {n} => {prop})"
+    body=""
+    for start,stop in intervals:
+        check=G.guard(f"{name}Chunk{start}",f"Fin {stop-start}",
+                      f"{pred} ⟨{start} + i.val, by omega⟩")
+        body+="private "+check
+
+    def dispatch(lo,hi,indent):
+        if hi-lo==1:
+            start,stop=intervals[lo]
+            return (f"{indent}exact lift_range_sound (P := {pred}) (start := {start}) "
+                    f"(size := {stop-start}) (by decide) {name}Chunk{start} i (by omega) (by omega)\n")
+        mid=(lo+hi)//2
+        text=f"{indent}by_cases hCut{mid} : i.val < {intervals[mid][0]}\n"
+        for a,b in ((lo,mid),(mid,hi)):
+            branch=dispatch(a,b,indent+"  ")
+            text+=indent+"· "+branch[len(indent)+2:]
+        return text
+
+    return body+f"theorem {name} (i : Fin {n}) : {prop} := by\n"+dispatch(0,len(intervals),"  ")
+
+def lift_rank_checks(m):
+    body=LIFT_RANGE_SOUND
+    body+=lift_guard("rank_inverse",m,"rowAtRank (rank i) = i")
+    # Both evaluations have the same positive test-point denominator.
+    # Compare their integer dot products by cross multiplication.
+    body+=f"""private def rankOrder (i : Fin {m-1}) : Prop :=
+  let a := plane (rowAtRank i.castSucc)
+  let b := plane (rowAtRank i.succ)
+  0 < a.den ∧ 0 < b.den ∧
+    dot a scaledTestPoint * (b.den : ℤ) < dot b scaledTestPoint * (a.den : ℤ)
+private instance (i : Fin {m-1}) : Decidable (rankOrder i) := by
+  unfold rankOrder
+  infer_instance
+"""
+    body+=lift_guard("rank_order",m-1,"rankOrder i")
+    body+=f"""theorem test_binding (i : Fin {m}) : evalQ (plane i).value testPoint = testValue i := rfl
+theorem rank_adjacent (i : Fin {m-1}) : testValue (rowAtRank i.castSucc) < testValue (rowAtRank i.succ) := by
+  let a := plane (rowAtRank i.castSucc)
+  let b := plane (rowAtRank i.succ)
+  have h := rank_order i
+  change 0 < a.den ∧ 0 < b.den ∧
+    dot a scaledTestPoint * (b.den : ℤ) < dot b scaledTestPoint * (a.den : ℤ) at h
+  have ha : (0 : ℚ) < a.den := by exact_mod_cast h.1
+  have hb : (0 : ℚ) < b.den := by exact_mod_cast h.2.1
+  have hp : 0 < scaledTestPoint.den := by decide +kernel
+  have hpQ : (0 : ℚ) < scaledTestPoint.den := by exact_mod_cast hp
+  change evalQ a.value scaledTestPoint.value < evalQ b.value scaledTestPoint.value
+  rw [eval_eq_dot a scaledTestPoint h.1 hp, eval_eq_dot b scaledTestPoint h.2.1 hp]
+  have hQ : (dot a scaledTestPoint : ℚ) * (b.den : ℚ) <
+      (dot b scaledTestPoint : ℚ) * (a.den : ℚ) := by exact_mod_cast h.2.2
+  apply (div_lt_div_iff₀ (mul_pos ha hpQ) (mul_pos hb hpQ)).2
+  simpa only [mul_assoc] using mul_lt_mul_of_pos_right hQ hpQ
+#print axioms rank_order
+"""
+    return body
+
 def gen_lift(root,C,Lift):
     name=C.name+"LiftBank";m,n=C.nr,C.nv
+    large=m>LIFT_UNCHUNKED_ROWS
     body=f"open {C.name}Bank\n"
-    body+=table("plane","ScaledPlane",[G.intpoint(x) for x in Lift["planes"]],m)
-    body+=table("testValue","ℚ",[G.q(x) for x in Lift["values"]],m)
-    body+=f"""def height (i : Fin {n}) : ℤ := -(({Lift["B"]} : ℤ)^i.val)
-def testPoint : QPoint := {G.vec(Lift["point"])}
+    body+=table("plane","ScaledPlane",[G.intpoint(x) for x in Lift["planes"]],m,split_shape=large)
+    if not large:
+        body+=table("testValue","ℚ",[G.q(x) for x in Lift["values"]],m)
+    body+=f"def height (i : Fin {n}) : ℤ := -(({Lift['B']} : ℤ)^i.val)\n"
+    if large:
+        body+=f"""private def scaledTestPoint : ScaledPoint := {G.intpoint(Lift['point'])}
+def testPoint : QPoint := scaledTestPoint.value
+def testValue (i : Fin {m}) : ℚ := evalQ (plane i).value testPoint
 """
+    else:
+        body+=f"def testPoint : QPoint := {G.vec(Lift['point'])}\n"
     # A sorting permutation is only a candidate. Check the inverse and
     # every adjacent strict comparison in the kernel, without mergeSort.
     order=sorted(range(m),key=lambda i:Lift["values"][i])
     ranks=[0]*m
     for k,i in enumerate(order):ranks[i]=k
-    body+=table("rank","Fin "+str(m),ranks,m)
-    body+=table("rowAtRank","Fin "+str(m),order,m)
-    body+=G.guard("test_binding",f"Fin {m}","evalQ (plane i).value testPoint = testValue i")
-    body+=G.guard("rank_inverse",f"Fin {m}","rowAtRank (rank i) = i")
-    body+=G.guard("rank_adjacent",f"Fin {m-1}","testValue (rowAtRank i.castSucc) < testValue (rowAtRank i.succ)")
+    body+=table("rank","Fin "+str(m),ranks,m,split_shape=large)
+    body+=table("rowAtRank","Fin "+str(m),order,m,split_shape=large)
+    if large:
+        body+=lift_rank_checks(m)
+    else:
+        body+=G.guard("test_binding",f"Fin {m}","evalQ (plane i).value testPoint = testValue i")
+        body+=G.guard("rank_inverse",f"Fin {m}","rowAtRank (rank i) = i")
+        body+=G.guard("rank_adjacent",f"Fin {m-1}","testValue (rowAtRank i.castSucc) < testValue (rowAtRank i.succ)")
     body+=f"""theorem planes_distinct : Function.Injective (fun i : Fin {m} => evalQ (plane i).value testPoint) := by
   have hi := P2OriginalSaving19RankSound.injective_of_sorted_rank testValue rank rowAtRank rank_inverse rank_adjacent
   intro i j he
