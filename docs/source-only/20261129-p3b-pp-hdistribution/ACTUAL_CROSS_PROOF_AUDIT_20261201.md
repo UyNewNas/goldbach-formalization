@@ -14,4 +14,16 @@ The published B parent is `4efa111e3`. The module imports the existing `P3BM001C
 - Source SHA-256 `7d5a5efbc0ad9bd74ff335ba3cce9d1eca7ce30703e324168199d6acf8e83794`
 - Object SHA-256 `19669b1de13704b53c31668b6a3a92d2fffa689b9761a88951b879d2372db6a0`
 
-The progression still needs a verified call to the existing same-cutoff Poisson provider. The two correction bounds and the comparison of the restored zero mode with the common Gram term remain open. This round closes zero complete manuscript formulas.
+## Gevrey Poisson connection
+
+- `actualDyadicCrossSum_restored_eq_physicalSameCutoffS2` identifies the restored sum with the original `physicalSameCutoffS2FixedD` on the same `q,d,r,s,n,m` carriers. The proof expands the conjugated primitive alpha mass into the second independent alpha index.
+- `actualDyadicCrossSum_restored_sub_zero_eq_full` uses `physicalSameCutoffS2FixedD_sub_zero` on those carriers. The resulting signed Fourier series uses the same fixed Gevrey profile as the original samples and retains the exact zero term.
+
+[Poisson connection](ImbalancedChen/P3BM001ActualCrossPoisson.lean)
+
+Job `b92f1d4ae0844a30893fc2341eecaac8` built 52 missing provider modules from pinned Git blobs through `Part3E1PhysicalTail`. Follow-up job `2b9de0035b314b0abd097d3e6f49922b` exited 0 in 36.487 seconds with warning-as-error compilation, both public axioms audits, `leanchecker` replays of `Part3E1PhysicalTail` and the new target, and a successful focused `lake env` check. The audits again showed `propext`, `Classical.choice` and `Quot.sound`.
+
+- Source SHA-256 `8f889617bf6c1328a46d4ef6703f06f5439eb8106189e80f1211fb389cb5f11b`
+- Object SHA-256 `be1399da3f049db5f11342ed02b122a8287f958880d4e08c191600cd39deb366`
+
+The two correction bounds, the comparison of the restored zero term with the common Gram term, and the power saving on the actual Fourier block remain open. This round closes zero complete manuscript formulas.
