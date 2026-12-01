@@ -66,6 +66,8 @@ def expected(n,done):
 def valid(n,done):
     r=read_receipt(n)
     if not r or r.get('inputs')!=expected(n,done) or not olpath(n).is_file():return None
+    if r['inputs']['source']!=modules[n]['sha256']:return None
+    if r.get('receipt_id')!=stable({k:v for k,v in r.items() if k!='receipt_id'}):return None
     if r.get('olean')!=digest(olpath(n)) or r.get('status')!='VERIFIED':return None
     if not (r.get('compile_exit')==0 and r.get('replay_exit')==0 and r.get('audit_ok')):return None
     return r
@@ -152,7 +154,7 @@ def persist_state():
             rows_per_second=round(r['new_rows']/sec,5)))
     state=dict(verified_ids=len(covered),pending_ids=len(remaining),
        verified_blocks=used,certified_block_numerator=str(num),
-       verified_log_pairs=sum(modules[n]['keys'] for n in known if modules[n]['kind']=='log'),
+       verified_log_pairs=meta['already_checked_log_pairs']+sum(modules[n]['keys'] for n in known if modules[n]['kind']=='log' and not modules[n].get('legacy')),
        verified_shapes=sum(modules[n]['keys'] for n in known if modules[n]['kind']=='shape'),
        benchmarks=b,chosen_chunk=max(b,key=lambda x:x['rows_per_second'])['rows'] if len(b)==4 else None,
        final_kernel_verified=plan['final'] in known,
@@ -198,10 +200,10 @@ target=args.target
 if target=='bench-deps':
     build(sorted({d for b in plan['benchmarks'] for d in modules[b]['deps']}),args.jobs)
 elif target=='bench':
-    ready=build(sorted({d for b in plan['benchmarks'] for d in modules[b]['deps']}),args.jobs)
-    if ready:
-        for b in plan['benchmarks']:
-            if not build([b],1):break
+    # Earlier benchmark dependencies are a subset of later ones; certify
+    # each requested size as soon as its own dependencies are ready.
+    for b in plan['benchmarks']:
+        if not build([b],args.jobs):break
 elif target=='all':
     build([plan['final']],args.jobs)
 elif target=='logs':

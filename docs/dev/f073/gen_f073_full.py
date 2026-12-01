@@ -14,6 +14,9 @@ ap.add_argument('--out',type=Path,default=Path('f073-auto'))
 ap.add_argument('--chunk-size',type=int,choices=[512,1024,2048,4096],default=2048)
 ap.add_argument('--log-size',type=int,default=2048)
 ap.add_argument('--shape-size',type=int,default=256)
+ap.add_argument('--shape-proof-leaves',type=int,default=32)
+ap.add_argument('--legacy-shape-prefix',type=int,default=5)
+ap.add_argument('--row-proof-size',type=int,default=128)
 args=ap.parse_args()
 root=args.root.resolve(); out=args.out.resolve()
 src=out/'src'/'ImbalancedChen'/'F073Auto'
@@ -165,13 +168,34 @@ for i,ks in enumerate(shapeshards):
     name=name_shape(i); lname=name+'Logs'
     imports=['ImbalancedChen.P5OriginalRestoreSharded','ImbalancedChen.P5OriginalRestoreGlobalCDF']+[mod_log(k) for k in need]
     body=list_sound(lname,[name_log(k) for k in need],'RestoreLogCache','C.check logCacheValue = true',[name_log(k)+'_check' for k in need])
-    body += [f'def {name} : RestoreShapeCache :=',tree([(s,pre(s)) for s in ks]),'',
-      f'theorem {name}_check : {name}.check (shardedShapeValue {lname} globalRestoreCDF) = true := by decide +kernel','',
-      f'theorem {name}_sound : ShapeCacheSound {name} :=',
-      f'  shapeCacheSound_of_shards {lname} globalRestoreCDF {name}',
-      f'    {lname}_sound globalRestoreCDF_check {name}_check']
+    if i<args.legacy_shape_prefix:
+        body += [f'def {name} : RestoreShapeCache :=',tree([(s,pre(s)) for s in ks]),'',
+          f'theorem {name}_check : {name}.check (shardedShapeValue {lname} globalRestoreCDF) = true := by decide +kernel','',
+          f'theorem {name}_sound : ShapeCacheSound {name} :=',
+          f'  shapeCacheSound_of_shards {lname} globalRestoreCDF {name}',
+          f'    {lname}_sound globalRestoreCDF_check {name}_check']
+    else:
+        # Each subtree proof checks each leaf exactly once. Assembly uses
+        # the previously proved check theorem, not a large kernel reduction.
+        parts=[]
+        def split_tree(keys):
+            if len(keys)<=args.shape_proof_leaves:
+                sub=name+'Tree%03d'%len(parts);parts.append(sub)
+                body.extend([f'def {sub} : RestoreShapeCache :=',tree([(s,pre(s)) for s in keys]),'',
+                    f'theorem {sub}_check : {sub}.check (shardedShapeValue {lname} globalRestoreCDF) = true := by decide +kernel',''])
+                return sub
+            m=len(keys)//2
+            l=split_tree(keys[:m]);r=split_tree(keys[m:])
+            return f'.split {keystr(keys[m])} ({l}) ({r})'
+        combined=split_tree(ks)
+        body += [f'def {name} : RestoreShapeCache :=',combined,'',
+            f'theorem {name}_check : {name}.check (shardedShapeValue {lname} globalRestoreCDF) = true := by',
+            '  simp only ['+name+',RestoreCache.check,'+','.join(n+'_check' for n in parts)+',Bool.and_self]','',
+            f'theorem {name}_sound : ShapeCacheSound {name} :=',
+            f'  shapeCacheSound_of_shards {lname} globalRestoreCDF {name}',
+            f'    {lname}_sound globalRestoreCDF_check {name}_check']
     write_module('Shape%03d'%i,imports,body,[name+'_check',name+'_sound'],'shape',keys=len(ks))
-def emit_block(mod,name,rs,lo,kind):
+def emit_block_body(name,rs,lo):
     hi=rs[-1]['code']; oldrows=[r for r in rs if r['code'] in old]
     nr=[r for r in rs if r['code'] in remain]
     need=sorted({shapeidx[r['shape']] for r in nr})
@@ -199,8 +223,31 @@ def emit_block(mod,name,rs,lo,kind):
              f'  change preparedTotal (scalarPreparedRows (indexedRows {rn})) = _',
              '  decide +kernel',
              f'theorem {name}_old : {name}.oldCodes = {oldn} := rfl']
-    write_module(mod,imports,body,[name+'_range',name+'_partition',name+'_check',name+'_value',name+'_old',name],kind,
+    return imports,body,[name+'_range',name+'_partition',name+'_check',name+'_value',name+'_old',name],dict(
       rows=len(rs),new_rows=len(nr),old_rows=len(oldrows),lo=lo,hi=hi,value=str(sum(r['fl'] for r in nr)))
+def join_parts(names):
+    if len(names)==1:return names[0]
+    m=len(names)//2
+    return '('+join_parts(names[:m])+').append ('+join_parts(names[m:])+')'
+def emit_block(mod,name,rs,lo,kind):
+    imports=set();body=[];audits=[];names=[];meta=[]
+    for pos in range(0,len(rs),args.row_proof_size):
+        pn=name+'Part%03d'%len(names)
+        imp,bb,aa,mm=emit_block_body(pn,rs[pos:pos+args.row_proof_size],
+            rs[pos-1]['code'] if pos else lo)
+        imports.update(imp);body+=bb+[''];audits+=aa;names.append(pn);meta.append(mm)
+    hi=rs[-1]['code'];total=sum(int(m['value']) for m in meta)
+    old=name+'Old'
+    body += [f'def {old} : List ℕ := '+' ++ '.join(n+'Old' for n in names),'',
+             f'def {name} : RestoreBatch {lo} {hi} :=', '  '+join_parts(names),'',
+             f'theorem {name}_value : {name}.value = {total} := by',
+             '  simp only ['+name+',RestoreBatch.append_value,'+','.join(n+'_value' for n in names)+']','',
+             f'theorem {name}_old : {name}.oldCodes = {old} := by',
+             '  simp only ['+name+','+old+',RestoreBatch.append_oldCodes,List.append_assoc,'+','.join(n+'_old' for n in names)+']']
+    write_module(mod,imports,body,audits+[name+'_value',name+'_old',name],kind,
+        rows=len(rs),new_rows=sum(m['new_rows'] for m in meta),old_rows=sum(m['old_rows'] for m in meta),
+        lo=lo,hi=hi,value=str(total))
+
 benches=[]
 for n in (512,1024,2048,4096):
     mod='Bench%d'%n
@@ -281,7 +328,7 @@ meta=dict(rows=len(rows),old_rows=len(old),remaining_rows=len(remain),log_pairs=
   already_checked_log_pairs=len(oldlogs),new_log_pairs=len(newkeys),cdf_args=len(cdfargs),shapes=len(ss),
   integer_target=str(TARGET),old_value=str(OLD),remaining_value=str(TARGET-OLD),
   log_shards=len(logshards),shape_shards=len(shapeshards),chunk_size=args.chunk_size,
-  blocks=len(blocks),data={p:sha(out/p) for p in data},
+  blocks=len(blocks),shape_proof_leaves=args.shape_proof_leaves,legacy_shape_prefix=args.legacy_shape_prefix,row_proof_size=args.row_proof_size,data={p:sha(out/p) for p in data},
   providers={p:sha(root/'ImbalancedChen'/p) for p in (
       'P5OriginalRestoreScalar128.lean','P5OriginalRestoreCached512.lean',
       'P5OriginalRestoreGlobalCDF.lean','P5OriginalRestoreSharded.lean',
