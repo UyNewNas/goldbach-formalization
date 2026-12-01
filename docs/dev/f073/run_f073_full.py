@@ -4,6 +4,7 @@ compilation, axiom audit and independent leanchecker succeed.
 No receipt is derived from the Python arithmetic generator."""
 import argparse, concurrent.futures as cf, csv, hashlib, json, os, re, shutil, subprocess, time, bisect
 from pathlib import Path
+from f073_preflight import validate_provider_bindings, validate_plan_archive
 ap=argparse.ArgumentParser()
 ap.add_argument('--out',type=Path,default=Path('f073-auto'))
 ap.add_argument('--target',default='bench')
@@ -42,6 +43,8 @@ def external_hash(name):
         f=p/rel
         if f.is_file():return digest(f)
     raise FileNotFoundError(name)
+validate_provider_bindings(lib,
+    sorted({e for m in modules.values() for e in m['externals']}), external_hash)
 base=stable(dict(lean=subprocess.check_output([lean,'--version'],text=True).strip(),
     lean_sha=digest(Path(lean).resolve()),checker_sha=digest(Path(checker).resolve()),
     external={n:external_hash(n) for n in sorted({e for m in modules.values() for e in m['externals']})},
@@ -117,6 +120,7 @@ meta=json.loads((out/'manifest.json').read_text())
 for name,expected_hash in meta['data'].items():
     if digest(out/name)!=expected_hash:
         raise RuntimeError('canonical archive changed: '+name)
+validate_plan_archive(plan, idrows, out/'archive.tsv', meta, srcpath)
 def recover():
     known={}
     def visit(n):

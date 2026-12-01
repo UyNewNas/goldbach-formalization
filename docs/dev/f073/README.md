@@ -6,6 +6,15 @@ acceptance evidence. Python generation or a successful Python replay is NOT
 a proof of any row, logarithm, shape or aggregate.
 
 ## Frozen archive
+
+The manuscript is frozen at
+`chen-imbalanced-semiprimes@b09e5791235ea2249ebc100db9d728251b276efa`,
+`paper/release-20261106/en/numerical-appendix.tex`,
+`num:restoration-integral`. It specifies 98,668 boxes and 789,344 layers
+(eight per box). The resulting restoration term enters the Chen functional
+once, with coefficient `1/4`; the integer target divided by `2^80` is the
+literal `slantedRestoration` in `P5OriginalCoefficientArithmetic.lean`.
+
 - 98,668 unique packed grid codes, sorted in physical coordinate order; row IDs
   are 1..98,668. `data/ids.tsv.gz` contains each code and a legacy flag.
 - `data/remaining_ids.initial.txt.gz` is the initial difference from the
@@ -22,7 +31,30 @@ a proof of any row, logarithm, shape or aggregate.
 ## Run in the pinned Lean environment
 Use Lean 4.33.0-rc1 and Mathlib e4c91783ca8e6a7c693ae624ade32fd22d4e43c1,
 with the actual compiled C proof providers on LEAN_PATH and leanchecker
-on PATH. Run from the repository root:
+on PATH. Preserve the dependency search-path order used by the accepted build.
+In particular, append the project provider library **after** the pinned Mathlib
+package paths; the project provider directory also contains a partial `Mathlib/`
+namespace and must not shadow the actual Mathlib root. On the existing P1 worker:
+
+```sh
+cd /workspace/mainline-c-starts-beta-20261130
+export LEAN_PATH="$LEAN_PATH:$PWD/lib"
+# The worker stores gen_f073_full.py, run_f073_full.py and f073_preflight.py
+# together in this directory (it is not a Git checkout).
+python3 run_f073_full.py --out f073-auto --state-only --lean-memory 10000
+python3 run_f073_full.py --out f073-auto --target all --jobs 2 \
+  --budget 2700 --timeout 420 --lean-memory 10000
+```
+
+Use a 3600-second external job limit: the start budget must leave room for both
+compile and replay timeouts (up to `2 * --timeout`) plus recovery overhead.
+`CHECKPOINT` may exit 0 after the start budget is spent; acceptance requires
+`final_kernel_verified: true`, `status: COMPLETE`, and zero pending IDs.
+A separate read-only import preflight on 2026-12-01 confirmed the exact four
+external provider objects resolve to the hashes used by existing receipts.
+Do not run two schedulers concurrently against the same output directory.
+
+For a clean reconstruction, run from the repository root:
 
 ```sh
 python3 docs/dev/f073/gen_f073_full.py --out f073-auto
@@ -33,10 +65,18 @@ python3 docs/dev/f073/run_f073_full.py --out f073-auto --target bench --jobs 2 -
 The generator uses bounded 128-row subproofs and 32-leaf shape proofs,
 preserving the exact source of the five earlier certified shape shards.
 A benchmark is not a new production subtotal: the four benchmarks overlap.
-After all four benchmarks are independently verified, use the measured
-`chosen_chunk` in state.json to regenerate only the production grouping
-(`--chunk-size 512|1024|2048|4096`). The first production block imports
-the corresponding verified benchmark rather than checking it again.
+A failed or timed-out benchmark is a measured feasibility result, never a
+verified proof. The recorded 4096-row attempt exceeded 540 seconds during
+compilation; its replay did not run. The 2048-row configuration was the fastest
+completed benchmark (9.58815 new rows/second, compilation plus replay) and is the
+existing production grouping. Keep that grouping when resuming accepted blocks;
+`chosen_chunk` remains null while any benchmark lacks a verified receipt.
+This is the best completed configuration, not a universal optimum.
+
+For a fresh run with four accepted benchmarks, use the measured `chosen_chunk`
+to regenerate only the production grouping (`--chunk-size
+512|1024|2048|4096`). The first production block imports the corresponding
+verified benchmark rather than checking it again.
 
 ```sh
 # Set CHUNK to the measured chosen_chunk, not an unverified estimate.
