@@ -1,4 +1,5 @@
 import ImbalancedChen.P2OriginalLowerBoxAuxiliary
+import ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
 /-!
 The lower-start W initialization on the complete local scale. The physical
@@ -13,8 +14,9 @@ noncomputable section
 
 open P2OriginalLowerCompactStartCapConstructor
 open P2OriginalLowerBoxAuxiliary
-open P2OriginalLowerSelectedCapConstructor (Code)
+open P2OriginalLowerSelectedCapConstructor (Code strictSquareGates)
 open P2OriginalLowerBufferedAffineBoxes (inBox)
+open P2EnhancedLowerPhysicalNode (Slot selectedWord remainingWord)
 
 private theorem W_auxiliary_cast (S : CompactStart) {mesh : ℕ} (code : Code mesh)
     (e : ℚ) (hW : auxiliary S code e = physical S code e + e) :
@@ -139,6 +141,68 @@ theorem whole_box_W_physical_head_squares (S : CompactStart) {mesh : ℕ}
   have ht1Max := (box_coordinate_bounds S code t ht 1).2
   have ht2Max := (box_coordinate_bounds S code t ht 2).2
   exact ⟨by linarith, by linarith, by linarith⟩
+
+/-- Once the source has chosen W, the three original square tests and all
+of the inherited marks pass on the actual compact box endpoints. -/
+theorem whole_box_W_full_selected_prefix_gates (S : CompactStart) {mesh : ℕ}
+    (code : Code mesh) (e : ℚ) (he : 0 < e)
+    (hmesh : logPrimeMeshStep (S.epsilon : ℝ) (startCutoff S.start : ℝ) mesh <
+      (e : ℝ) / 10)
+    (hW : auxiliary S code e = physical S code e + e) :
+    let slots := P2OriginalLowerCompactStartCapConstructor.prefixSlots S 3 code
+    strictSquareGates (physical S code e : ℝ) 0 (slots.map Slot.exponent) ∧
+      strictSquareGates (physical S code e : ℝ) (selectedWord slots).sum (remainingWord slots) := by
+  let t : Fin 5 → ℝ := fun i => cellUpper S mesh (code i).1
+  have ht : inBox (boxOfCode S code) t := by
+    obtain ⟨_, hy, _⟩ := (rescueFloor_isLeast S code).1
+    intro i
+    have hhi : ((boxOfCode S code).hi i : ℝ) = t i := qCellHi_cast S mesh (code i).1
+    rw [← hhi]
+    exact ⟨(hy i).1.trans (hy i).2, le_rfl⟩
+  have heR : (0 : ℝ) < e := by exact_mod_cast he
+  have hlevel := W_auxiliary_cast S code e hW
+  obtain ⟨hfirst, hcap, _, _⟩ :=
+    whole_box_W_reserves S code e he hmesh hW 0 (by positivity) t ht
+  dsimp [VariableEnvelope.B, VariableEnvelope.cap] at hcap
+  obtain ⟨ht0Pos, ht0Max⟩ := box_coordinate_bounds S code t ht 0
+  obtain ⟨ht1Pos, ht1Max⟩ := box_coordinate_bounds S code t ht 1
+  obtain ⟨ht2Pos, ht2Max⟩ := box_coordinate_bounds S code t ht 2
+  have h0 : 2 * t 0 + t 1 + t 2 + 107 / 32000 ≤ (physical S code e : ℝ) := by
+    linarith
+  have h1 : t 0 + 2 * t 1 + t 2 + 107 / 32000 ≤ (physical S code e : ℝ) := by
+    linarith
+  have h2 : t 0 + t 1 + 2 * t 2 + 107 / 32000 ≤ (physical S code e : ℝ) := by
+    linarith
+  refine ⟨?_, ?_⟩
+  · change strictSquareGates (physical S code e : ℝ) 0 [t 0, t 1, t 2]
+    simp only [strictSquareGates, zero_add, and_true]
+    exact ⟨by linarith, by linarith, by linarith⟩
+  · let slots (m0 m1 m2 : Bool) : List Slot := [⟨t 0, m0⟩, ⟨t 1, m1⟩, ⟨t 2, m2⟩]
+    change strictSquareGates (physical S code e : ℝ)
+      (selectedWord (slots (code 0).2 (code 1).2 (code 2).2)).sum
+      (remainingWord (slots (code 0).2 (code 1).2 (code 2).2))
+    generalize (code 0).2 = m0, (code 1).2 = m1, (code 2).2 = m2
+    cases m0 <;> cases m1 <;> cases m2 <;>
+      simp [slots, selectedWord, remainingWord, strictSquareGates]
+    all_goals repeat' first | apply And.intro | linarith
+
+/-- The physical cap on this W box is below the original third-prefix
+envelope used by the slanted fourth-restore gate. -/
+theorem W_physical_lt_restoreThirdEnvelope (S : CompactStart) {mesh : ℕ}
+    (code : Code mesh) (e : ℚ) (he : 0 < e)
+    (hmesh : logPrimeMeshStep (S.epsilon : ℝ) (startCutoff S.start : ℝ) mesh <
+      (e : ℝ) / 10)
+    (hW : auxiliary S code e = physical S code e + e)
+    (t lo hi : Fin 5 → ℝ) (ht : inBox (boxOfCode S code) t) (hlo : lo 2 ≤ t 2) :
+    (physical S code e : ℝ) < P5OriginalRestoreThirdEnvelope.thirdBoxUpper lo hi := by
+  have heR : (0 : ℝ) < e := by exact_mod_cast he
+  have hlevel := W_auxiliary_cast S code e hW
+  obtain ⟨_, hcap, _, _⟩ :=
+    whole_box_W_reserves S code e he hmesh hW 0 (by positivity) t ht
+  have hplane : (physical S code e : ℝ) < 153 / 256 - 3 * t 2 / 8 := by
+    dsimp [VariableEnvelope.B, VariableEnvelope.cap] at hcap
+    linarith
+  exact hplane.trans_le (P5OriginalRestoreThirdEnvelope.third_W_le_boxUpper lo hi (t 2) hlo)
 
 end
 
