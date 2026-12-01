@@ -1,0 +1,19 @@
+import ImbalancedChen.P1OriginalFourthManifest58HullRightOuterBlock0
+import ImbalancedChen.P1OriginalFourthManifest58HullRightOuterBlock1
+import ImbalancedChen.P1OriginalFourthManifest58HullRightOuterBlock2
+import ImbalancedChen.P1OriginalFourthManifest58HullRightOuterBlock3
+import ImbalancedChen.P1OriginalFourthManifest58HullLeftOuterSlice
+
+namespace ImbalancedChen.P1OriginalFourthManifest58HullSlice
+
+open P1OriginalFourthDenseHullAdmission
+
+theorem admitted_right_outer : AdmitsArchiveRange 882000 3000 :=
+  admitsArchiveRange_append right_outer_block0
+    (admitsArchiveRange_append right_outer_block1
+      (admitsArchiveRange_append right_outer_block2 right_outer_block3))
+
+theorem admitted_manifest58 : AdmitsArchiveRange 870000 15000 :=
+  admitsArchiveRange_append admitted_first_12000 admitted_right_outer
+
+end ImbalancedChen.P1OriginalFourthManifest58HullSlice
