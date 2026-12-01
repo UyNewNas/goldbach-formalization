@@ -1051,3 +1051,30 @@ Lake 检查。依赖审计副本与仓库文件末尾一个 LF 的差异单独�
 主方差，也不按辅助定理数量计进展。生产节点闭合数为 **0**。
 smooth tail、精确乘积成本的统一渐近支付、S1/S2-prime/S3-prime 的解析清理与
 恢复、Poisson、E1/E2 和真实 HB 族 SW 冷链仍开放；未修改生产源码或看板颜色。
+
+
+## 2026-12-01：原始精确乘积删除的一阶成本已统一支付
+
+在 `79cc679` 的原始 Cauchy 入口上，本轮补齐先删除 `nm=residue` 的统一渐近成本。
+实际 Lambda 的物理重排和唯一 dyadic ownership 给出
+`sum_{j,k} norm(E_exact[j,k]) <= 8*Q1*Q2*Q3*tau(abs(residue))^(B+1)`；
+每个保留物理对只计一次，不另乘分块数量。原始前两个长度单项式给出
+`Q1*Q2*Q3 <= x^(1-9*sigma)`，移动剩余类的统一除数幂界只消耗 `x^sigma`，
+因而全块范数和受 `C*x^(1-8*sigma)` 控制。再由固定幂节省支付任意对数精度。
+
+最终 `signedError_sub_tail_sub_deleted_sum_norm_le` 直接在原始 signedError 上证明：
+扣除其精确 smooth-tail 补集和全部删除后块之和，剩余范数不超过 `x/(log x)^A`。
+C 和 x0 都先于 c0 与所有原子选择；没有额外 SW、E1/E2 或自由误差预算假设。
+
+三个新模块、八个公开定理全部通过准确源码编译、命名公理审计、目标内核重放和普通
+Lake 检查，仅含允许的三个基础公理。目标重放基于固定 imports，未声称 --fresh
+传递重放。完整保留首次除数模块的失败及第二候选的成功证据；已接受证明保持冻结。
+
+本轮新增闭合 **1 个 Cauchy 之前精确乘积删除的一阶解析支付子项**，生产节点为 **0**。
+它补齐上一节明确列出的这一渐近支付缺口；smooth tail、ana:mean/ana:cross、平方后
+S3 的清理与恢复、Poisson、E1/E2、真实 HB 族 SW 冷链及完整 F041/F042/F043 仍开放。
+下一步是原始 S1 的平滑互素均值及其 Lambda/totient 误差权重求和。
+
+详见 [本轮证明审计](EXACT_PRODUCT_PAYMENT_PROOF_AUDIT_20261201.md)、
+[准确源码与证据清单](EXACT_PRODUCT_PAYMENT_SOURCE_MANIFEST_20261201.json) 和
+[独立证据复核](evidence/exact_product_payment_20261201/root_receipt_integrity.json)。

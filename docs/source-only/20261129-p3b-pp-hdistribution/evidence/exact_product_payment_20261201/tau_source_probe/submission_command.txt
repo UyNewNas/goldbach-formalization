@@ -1,0 +1,23 @@
+python3 - <<'P2_API_SOURCE'
+from pathlib import Path
+import hashlib,json,subprocess
+D=Path('/workspace/p3b-actual-sw-verify-20261201-94790d4');R=D/'repo'
+for root in [D/'deps/goldbach',R/'.lake/packages/mathlib']:
+ print('ROOT',root,'REV',subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip())
+ for pat in ['*TauPointwise.lean','*WeilBridge.lean']:
+  for p in root.rglob(pat):
+   print('SOURCE',p,'SHA256',hashlib.sha256(p.read_bytes()).hexdigest())
+   for i,line in enumerate(p.read_text().splitlines(),1):
+    if i<=150:print(f'{i:4}: {line}')
+   rel=p.relative_to(root).with_suffix('.olean');o=root/'.lake/build/lib/lean'/rel
+   print('OBJECT',o,'EXISTS',o.is_file(),('SHA256 '+hashlib.sha256(o.read_bytes()).hexdigest()) if o.is_file() else '')
+for name in ['Part3PolynomialResidueDivisorBound','SharedFirstFactorHighConductor']:
+ for p in R.glob('ImbalancedChen/*'+name+'*.lean'):
+  print('REPO_SOURCE',p,'SHA256',hashlib.sha256(p.read_bytes()).hexdigest())
+  lines=p.read_text().splitlines()
+  hits=[i for i,l in enumerate(lines) if 'fouvryTau_le_const_rpow' in l or 'tau_le_const' in l or l.startswith('import ')]
+  indices=set()
+  for i in hits:indices.update(range(max(0,i-4),min(len(lines),i+35)))
+  for i in sorted(indices):print(f'{i+1:4}: {lines[i]}')
+P2_API_SOURCE
+

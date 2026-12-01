@@ -1,0 +1,17 @@
+python3 - <<'P2_IMPORT_LOCATIONS'
+from pathlib import Path
+import json,subprocess,hashlib
+D=Path('/workspace/p3b-actual-sw-verify-20261201-94790d4');R=D/'repo'
+r=json.loads((D/'bcauchy-environment-1796121876767648859/receipt.json').read_text())
+for part in r['lean_path'].split(':'):
+ root=Path(part)
+ for stem in ['LiLiuPrereqFouvryTauPointwise','LiLiuPrereqFouvryWeilBridge','LiLiuPrereqFouvryDivisorMean']:
+  p=root/'MathlibNt/AnalyticNumberTheory/LargeSieve'/(stem+'.olean')
+  if p.is_file():print('CACHED',stem,str(p),hashlib.sha256(p.read_bytes()).hexdigest())
+ p=root/'ImbalancedChen/Part3PolynomialResidueDivisorBound.olean'
+ if p.is_file():print('CACHED PolynomialResidueDivisorBound',p)
+print('LEAN_PATH',r['lean_path'])
+p=subprocess.run(['grep','-R','-n','-E','divisors.*(rpow|subpolynomial)|card_divisors.*(pow|littleO)|isLittleO.*divisors|divisors.*IsBigO',str(R/'.lake/packages/mathlib/Mathlib/NumberTheory'),str(R/'.lake/packages/mathlib/Mathlib/Analysis')],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=30)
+print('MATHLIB_MATCHES',p.stdout[:20000])
+P2_IMPORT_LOCATIONS
+
