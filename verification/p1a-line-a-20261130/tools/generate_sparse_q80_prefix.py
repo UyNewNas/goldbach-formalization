@@ -16,9 +16,12 @@ def hash_bytes(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def row_source(index, row):
+def row_source(index, row, paired):
     lo = ", ".join(str(n) for n in row["lo"])
     hi = ", ".join(str(n) for n in row["hi"])
+    paired_rewrite = (
+        f"  rw [← rowUnitsIntPaired_eq (sparseLookup requests) (toCommonRow r{index})]\n" if paired else ""
+    )
     return f"""private def r{index} : FourthWireRow := ⟨![{lo}], ![{hi}], {row["mask"]}⟩
 
 set_option maxRecDepth 120000 in
@@ -28,26 +31,29 @@ private theorem q{index} : packedRowUnitsInt r{index} = {row["row_q80"]} := by
     decide +kernel
   unfold packedRowUnitsInt
   rw [← rowUnitsInt_sparse_eq requests requests_checked (toCommonRow r{index}) hidx]
-  decide +kernel
+{paired_rewrite}  decide +kernel
 """
 
 
-def block_source(name, begin, rows, table, indexed):
+def block_source(name, begin, rows, table, indexed, paired):
     keys = sorted({j for row in rows for j in row["indices"]})
     pairs = [f"({j}, {table[j]})" for j in keys]
     entries = ",\n".join("  " + ", ".join(pairs[i:i + 4]) for i in range(0, len(pairs), 4))
     indices = range(begin, begin + len(rows))
-    row_definitions = "\n".join(row_source(i, r) for i, r in zip(indices, rows))
+    row_definitions = "\n".join(row_source(i, r, paired) for i, r in zip(indices, rows))
     named_rows = ", ".join(f"r{i}" for i in indices)
     named_facts = ", ".join(f"q{i}" for i in indices)
     result = sum(int(r["row_q80"]) for r in rows)
     arch = "IndexedArchive" if indexed else "ManifestSegments"
     seek = "archiveBlockBytesIndexed" if indexed else "archiveBlockBytes"
     decode = "decode_archiveBlockIndexed" if indexed else "decode_archiveBlock"
+    paired_import = "import ImbalancedChen.P1OriginalFourthQ80PairedCorners\n" if paired else ""
+    paired_open = "open P1OriginalFourthQ80PairedCorners (rowUnitsIntPaired_eq)\n" if paired else ""
+    lookup_extra = " sparseLookup" if paired else ""
     return f"""import ImbalancedChen.P1OriginalFourthQ80SparseLookup
 import ImbalancedChen.P1OriginalFourthRowQ80PrefixLeaves
 import ImbalancedChen.P1OriginalFourth{arch}
-
+{paired_import}
 /-!
 The checked sparse lookup is reused by all rows in this byte-bound block.
 -/
@@ -60,8 +66,8 @@ open P1OriginalFourthPackedTable.Metadata (derivativeLowerUnits)
 open P1OriginalFourthPackedArithmeticSoundness (toCommonRow encodeRows decodeWireRows_encodeRows)
 open P1OriginalFourthRowQ80Integer (rowMeshIndex)
 open P1OriginalFourthRowQ80PrefixLeaves (packedRowUnitsInt)
-open P1OriginalFourthQ80SparseLookup (checkSparse rowUnitsInt_sparse_eq)
-
+open P1OriginalFourthQ80SparseLookup (checkSparse rowUnitsInt_sparse_eq{lookup_extra})
+{paired_open}
 private def requests : List (ℕ × ℕ) := [
 {entries} ]
 
@@ -160,6 +166,9 @@ def generate(args):
     rows = replay["first_rows"]
     if not 64 < args.stop <= len(rows) <= 1500 or not 1 <= args.block_size <= 128:
         raise ValueError("expected end inside the already admitted prefix and a bounded block size")
+    if args.paired_from is not None and (not 64 <= args.paired_from <= args.stop or
+                                         (args.paired_from - 64) % args.block_size != 0):
+        raise ValueError("paired-from must name a generated block boundary")
     table_blob = args.table.read_bytes()
     if hash_bytes(table_blob) != TABLE_SHA or replay["table_source"] != TABLE_SHA:
         raise ValueError("unexpected original derivative table")
@@ -181,7 +190,8 @@ def generate(args):
         until = min(at + args.block_size, args.stop)
         name = f"P1OriginalFourthQ80PrefixBlock{at:04d}_{until:04d}"
         theorem = f"block_units_{at}_{until}"
-        source, key_count, units = block_source(theorem, at, rows[at:until], table, args.indexed)
+        paired = args.paired_from is not None and at >= args.paired_from
+        source, key_count, units = block_source(theorem, at, rows[at:until], table, args.indexed, paired)
         write_exact(args.out / (name + ".lean"), source.encode())
         blocks.append({
             "module": name, "theorem": theorem, "start": at, "stop": until,
@@ -197,6 +207,8 @@ def generate(args):
         "assembly": agg, "assembly_sha256": hash_bytes(source.encode()),
         "archive_prefix_sha256": hash_bytes(raw), "total": str(total), "blocks": blocks
     }
+    if args.paired_from is not None:
+        manifest["paired_from"] = args.paired_from
     manifest_file = args.out / "manifest.json"
     if not manifest_file.exists() or json.loads(manifest_file.read_bytes()) != manifest:
         write_exact(manifest_file, (json.dumps(manifest, indent=2) + "\n").encode())
@@ -212,4 +224,5 @@ if __name__ == "__main__":
     parser.add_argument("--stop", required=True, type=int)
     parser.add_argument("--block-size", default=64, type=int)
     parser.add_argument("--indexed", action="store_true")
+    parser.add_argument("--paired-from", type=int)
     generate(parser.parse_args())
