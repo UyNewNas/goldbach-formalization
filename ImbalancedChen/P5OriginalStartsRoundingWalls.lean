@@ -808,5 +808,356 @@ theorem exists_original_starts_count_and_level_paid_rounding
     8*(delta*singularSeries N/Real.log (N:ℝ)) by ring]
   linarith only [hpi,hc]
 
+/-- Canonical rank shared by the actual rounding and restoration suppliers. -/
+abbrev roundingDivisorRank (d : ℕ) : ℕ := divisorRank d
+
+/-- Canonical chronological tuple of an actual rough divisor. -/
+abbrev roundingDivisorTuple (r d : ℕ) : Fin r → ℕ := divisorTuple r d
+
+theorem roundingDivisorTuple_word {r d : ℕ}
+    (h : roundingDivisorRank d=r) :
+    List.ofFn (roundingDivisorTuple r d)=d.primeFactorsList.reverse :=
+  divisorTuple_word h
+
+theorem roundingDivisorTuple_mem_carrier {r N cap d : ℕ} (w z : ℝ)
+    (hd : d∈«universe» N cap w z) (hr : roundingDivisorRank d=r) (i : Fin r) :
+    roundingDivisorTuple r d i∈roughPrimeUniverse N cap w z :=
+  divisorTuple_mem_carrier w z hd hr i
+
+theorem rounding_label_rank_eq {N d e : ℕ} {tau : ℝ}
+    (h : label N tau d=label N tau e) :
+    roundingDivisorRank d=roundingDivisorRank e :=
+  label_rank_eq h
+
+theorem rounding_same_label_close {r N d e : ℕ} {tau : ℝ}
+    (ht : 0 < tau) (hd : roundingDivisorRank d=r) (he : roundingDivisorRank e=r)
+    (hl : label N tau d=label N tau e) (i : Fin r) :
+    |coordinate N (roundingDivisorTuple r d i)-
+      coordinate N (roundingDivisorTuple r e i)|≤tau :=
+  same_label_close ht hd he hl i
+
+/-- Number of coarse-grid and possible frozen-cap walls for the old
+compact chronological trace at a fixed rank. -/
+abbrev compactPolicyWallCount (r m : ℕ) : ℕ :=
+  Fintype.card (WallIndex r m)
+
+abbrev compactPolicyWallForms (r m : ℕ) :
+    Fin (compactPolicyWallCount r m) → (Fin r → ℝ) →L[ℝ] ℝ :=
+  forms r m
+
+abbrev compactPolicyWallHeights {r m : ℕ} (P : CapPlan 5 m) (a b seed : ℝ) :
+    Fin (compactPolicyWallCount r m) → ℝ :=
+  heights (r:=r) P a b seed
+
+theorem compactPolicyWallForms_ne_zero {r m : ℕ}
+    (j : Fin (compactPolicyWallCount r m)) :
+    compactPolicyWallForms r m j ≠ 0 :=
+  wallLinear_ne_zero ((wallEnum r m).symm j)
+
+/-- Avoiding the fixed old compact-wall family preserves acceptance at
+every chronological prefix, including inherited-cap steps. The proof
+restricts the existing full-trace stability theorem to each prefix. -/
+theorem compact_prefix_acceptance_stable {r m : ℕ}
+    (P : CapPlan 5 m) (a b seed tau delta : ℝ)
+    (hab : a < b) (ht : 0 < tau) (x y : Fin r → ℝ)
+    (hxy : ∀ i, |x i-y i|≤tau)
+    (hfirstX : ∀ i, 2*x i < seed) (hfirstY : ∀ i, 2*y i < seed)
+    (hwidth : ((r:ℝ)+6)*tau≤delta)
+    (haway : x∉primeAffineWallStrip (compactPolicyWallForms r m)
+      (compactPolicyWallHeights P a b seed) delta) :
+    ∀ k : ℕ, k≤r →
+      (run P a b (root seed) ((List.ofFn x).take k)).accepted =
+        (run P a b (root seed) ((List.ofFn y).take k)).accepted := by
+  have ha := away_of_not_wall P a b seed delta x haway
+  have htau : tau≤delta := by
+    have hr0 : 0≤(r:ℝ) := Nat.cast_nonneg _
+    nlinarith [mul_nonneg hr0 ht.le]
+  intro k hk
+  let ix : Fin k → Fin r := fun i => ⟨i.val,i.isLt.trans_le hk⟩
+  let xk : Fin k → ℝ := fun i => x (ix i)
+  let yk : Fin k → ℝ := fun i => y (ix i)
+  have hofn (z : Fin r → ℝ) :
+      List.ofFn (fun i : Fin k => z (ix i))=(List.ofFn z).take k := by
+    apply List.ext_getElem
+    · simp [Nat.min_eq_left hk]
+    · intro i hi hj
+      simp only [List.getElem_ofFn,List.getElem_take,ix]
+  have hxk : List.ofFn xk=(List.ofFn x).take k := hofn x
+  have hyk : List.ofFn yk=(List.ofFn y).take k := hofn y
+  have hcube_restrict (i : Fin k) : cubeForm i xk=cubeForm (ix i) x := by
+    rw [cubeForm_prefix,cubeForm_prefix,hxk]
+    simp only [List.take_take,Nat.min_eq_left i.isLt.le,
+      xk,ix]
+  have hprefixWidth : ((k:ℝ)+3)*tau≤delta := by
+    have hkr : (k:ℝ)≤r := by exact_mod_cast hk
+    exact (mul_le_mul_of_nonneg_right
+      (by linarith only [hkr] : (k:ℝ)+3≤(r:ℝ)+6) ht.le).trans hwidth
+  have hgrid : ∀ i : Fin k, ∀ j : ℕ, j ≤ m + 1 →
+      tau < |xk i-logPrimeMeshPoint a b m j| := by
+    intro i j hj
+    exact htau.trans_lt (ha (ix i,.inl ⟨j,by omega⟩))
+  have hcube : ∀ i : Fin k, ∀ c : CapIndex m,
+      ((k:ℝ)+3)*tau < |cubeForm i xk-capValue P seed c| := by
+    intro i c
+    rw [hcube_restrict i]
+    exact hprefixWidth.trans_lt (ha (ix i,.inr c))
+  have hstable := trace_stable P a b seed tau hab ht xk yk
+    (fun i => hxy (ix i)) (fun i => hfirstX (ix i)) (fun i => hfirstY (ix i))
+    hgrid hcube
+  simpa only [hxk,hyk] using hstable
+
+private theorem policy_retained_rank_bound
+    (policy : List ℕ → Bool) {N cap d : ℕ} (alpha w : ℝ)
+    (hN : 1 < (N:ℝ)) (ha : 0 < alpha)
+    (hraw : ∀ e : ℕ,
+      e∈rawSupport policy N cap ((N:ℝ)^alpha) ((N:ℝ)^w) →
+        (e:ℝ)≤(N:ℝ)^topCap)
+    (hd : d∈rawSupport policy N cap ((N:ℝ)^alpha) ((N:ℝ)^w)) :
+    divisorRank d≤⌈topCap/alpha⌉₊ := by
+  have hU := rawSupport_subset_universe _ N cap _ _ hd
+  have hmod := hraw d hd
+  let r := divisorRank d
+  have hl (i : Fin r) : alpha≤coordinate N (divisorTuple r d i) := by
+    have hi := divisorTuple_mem_carrier _ _ hU (r:=r) rfl i
+    apply (Real.rpow_le_rpow_left_iff hN).mp
+    rw [coordinate_power hN (mem_roughPrimeUniverse_prime hi).pos]
+    exact mem_roughPrimeUniverse_lower hi
+  have hsum : (r:ℝ)*alpha≤∑ i : Fin r, coordinate N (divisorTuple r d i) := by
+    simpa using (Finset.sum_le_sum (fun i (_:i∈(Finset.univ:Finset (Fin r))) => hl i) :
+      (∑ _i : Fin r, alpha)≤∑ i : Fin r, coordinate N (divisorTuple r d i))
+  have hpow := physicalWord_power hN d.primeFactorsList (fun p hp =>
+    (mem_roughPrimeUniverse_prime ((canonical_subword_of_universe N cap _ _ hU).1.subset
+      (List.mem_reverse.mpr hp))).pos)
+  rw [Nat.prod_primeFactorsList (universe_squarefree N cap _ _ hU).ne_zero] at hpow
+  have hsum' : (physicalWord N d.primeFactorsList).sum =
+      ∑ i : Fin r, coordinate N (divisorTuple r d i) := by
+    unfold physicalWord
+    rw [←divisorTuple_word (r:=r) (d:=d) rfl,List.map_ofFn,List.sum_ofFn]
+    rfl
+  rw [hsum'] at hpow
+  have hbound : (∑ i : Fin r, coordinate N (divisorTuple r d i))≤topCap :=
+    (Real.rpow_le_rpow_left_iff hN).mp (hpow.trans_le hmod)
+  have hR : (r:ℝ)≤topCap/alpha := (le_div_iff₀ ha).mpr (hsum.trans hbound)
+  exact_mod_cast hR.trans (Nat.le_ceil _)
+
+private theorem policy_bad_rank_bound
+    (policy : List ℕ → Bool) {N cap d : ℕ} (alpha w tau : ℝ)
+    (hN : 1 < (N:ℝ)) (ha : 0 < alpha)
+    (hraw : ∀ e : ℕ,
+      e∈rawSupport policy N cap ((N:ℝ)^alpha) ((N:ℝ)^w) →
+        (e:ℝ)≤(N:ℝ)^topCap)
+    (hd : d∈«universe» N cap ((N:ℝ)^alpha) ((N:ℝ)^w))
+    (hbad : coefficient policy N cap ((N:ℝ)^alpha) ((N:ℝ)^w) tau d ≠
+      raw policy N cap ((N:ℝ)^alpha) ((N:ℝ)^w) d) :
+    divisorRank d≤⌈topCap/alpha⌉₊ := by
+  by_cases hr : d∈rawSupport policy N cap ((N:ℝ)^alpha) ((N:ℝ)^w)
+  · exact policy_retained_rank_bound policy alpha w hN ha hraw hr
+  · obtain ⟨e,_he,hl,hopp⟩ :=
+      rounding_difference_has_mixed_witness policy N cap _ _ tau hd hbad
+    have her : e∈rawSupport policy N cap ((N:ℝ)^alpha) ((N:ℝ)^w) := by
+      by_contra he
+      exact hopp (iff_of_false hr he)
+    rw [label_rank_eq hl]
+    exact policy_retained_rank_bound policy alpha w hN ha hraw her
+
+private theorem policy_rank_bad_mass_le_wall {r N cap k : ℕ}
+    (policy : List ℕ → Bool) (alpha w tau delta : ℝ)
+    (wallForms : Fin k → (Fin r → ℝ) →L[ℝ] ℝ)
+    (wallHeights : Fin k → ℝ)
+    (hwall : ∀ d : ℕ,
+      d∈«universe» N cap ((N:ℝ)^alpha) ((N:ℝ)^w) →
+      divisorRank d=r →
+      coefficient policy N cap ((N:ℝ)^alpha) ((N:ℝ)^w) tau d ≠
+        raw policy N cap ((N:ℝ)^alpha) ((N:ℝ)^w) d →
+      actualPrimeTupleLog N (divisorTuple r d)∈
+        primeAffineWallStrip wallForms wallHeights delta) :
+    (∑ d ∈ (badDivisors policy N cap ((N:ℝ)^alpha) ((N:ℝ)^w) tau).filter
+        (fun d => divisorRank d=r), 1/(Nat.totient d:ℝ)) ≤
+      actualPrimeAffineWallStripMass N (fun _ : Fin r => alpha) (fun _ : Fin r => w)
+        wallForms wallHeights delta := by
+  let U := (badDivisors policy N cap ((N:ℝ)^alpha) ((N:ℝ)^w) tau).filter
+    (fun d=>divisorRank d=r)
+  let T := (actualPrimeBoxTuples N (fun _ : Fin r => alpha) (fun _ : Fin r => w)).filter
+    (fun p => actualPrimeTupleLog N p∈primeAffineWallStrip wallForms wallHeights delta)
+  have hdata (d : ℕ) (hd : d∈U) :
+      d∈«universe» N cap ((N:ℝ)^alpha) ((N:ℝ)^w) ∧ divisorRank d=r ∧
+        coefficient policy N cap ((N:ℝ)^alpha) ((N:ℝ)^w) tau d ≠
+          raw policy N cap ((N:ℝ)^alpha) ((N:ℝ)^w) d := by
+    obtain ⟨hbad,hr⟩ := Finset.mem_filter.mp hd
+    obtain ⟨hU,hb⟩ := Finset.mem_filter.mp hbad
+    exact ⟨hU,hr,hb⟩
+  have hT (d : ℕ) (hd : d∈U) : divisorTuple r d∈T := by
+    obtain ⟨hU,hr,hbad⟩ := hdata d hd
+    apply Finset.mem_filter.mpr
+    refine ⟨mem_actualPrimeBoxTuples_iff.mpr (fun i => ?_),?_⟩
+    · exact (mem_roughPrimeUniverse.mp (divisorTuple_mem_carrier _ _ hU hr i)).2
+    · exact hwall d hU hr hbad
+  have hprod (d : ℕ) (hd : d∈U) : (∏ i, divisorTuple r d i)=d :=
+    divisorTuple_product (hdata d hd).2.1
+      (universe_squarefree N cap _ _ (hdata d hd).1).ne_zero
+  have hinj : Set.InjOn (divisorTuple r) ↑U := by
+    intro d hd e he hh
+    rw [←hprod d hd,←hprod e he,hh]
+  have hsub : U.image (divisorTuple r) ⊆ T := by
+    intro p hp
+    obtain ⟨d,hd,rfl⟩ := Finset.mem_image.mp hp
+    exact hT d hd
+  change (∑ d ∈ U, 1/(Nat.totient d:ℝ)) ≤
+    ∑ p ∈ T, ∏ i, 1/((p i:ℝ)-1)
+  calc
+    _ = ∑ d ∈ U, ∏ i, 1/((divisorTuple r d i:ℝ)-1) := by
+      apply Finset.sum_congr rfl
+      intro d hd
+      rw [←actualPrimeBoxTuple_reciprocalTotient (Finset.mem_filter.mp (hT d hd)).1
+        (divisorTuple_injective _ _ (hdata d hd).1 (hdata d hd).2.1),hprod d hd]
+    _ = ∑ p ∈ U.image (divisorTuple r), ∏ i, 1/((p i:ℝ)-1) :=
+      (Finset.sum_image (f:=fun p : Fin r → ℕ => ∏ i, 1/((p i:ℝ)-1)) hinj).symm
+    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun p hp _ =>
+      actualPrimeBoxWeight_nonneg (Finset.mem_filter.mp hp).1)
+
+/-- A fixed policy whose actual mixed fibres lie in a fixed finite family
+of nonzero affine walls has arbitrarily small actual rounding loss.
+The mesh and target threshold are uniform in the enumeration cap.
+The wall-localization premise must be proved for the actual policy. -/
+theorem exists_policy_roundingLoss_lt_of_affine_walls
+    (policy : ℕ → List ℕ → Bool) (alpha w eta : ℝ)
+    (wallCount : ℕ → ℕ)
+    (wallForms : ∀ r : ℕ, Fin (wallCount r) → (Fin r → ℝ) →L[ℝ] ℝ)
+    (wallHeights : ∀ r : ℕ, Fin (wallCount r) → ℝ)
+    (ha : 0 < alpha) (haw : alpha < w) (heta : 0 < eta)
+    (hforms : ∀ r j, wallForms r j ≠ 0)
+    (hraw : ∀ N : ℕ, 2≤N → ∀ cap d : ℕ,
+      d∈rawSupport (policy N) N cap ((N:ℝ)^alpha) ((N:ℝ)^w) →
+        (d:ℝ)≤(N:ℝ)^topCap)
+    (hwall : ∀ r N cap : ℕ, ∀ tau delta : ℝ, ∀ d : ℕ,
+      2≤N → 0 < tau → ((r:ℝ)+6)*tau≤delta →
+      d∈«universe» N cap ((N:ℝ)^alpha) ((N:ℝ)^w) →
+      roundingDivisorRank d=r →
+      coefficient (policy N) N cap ((N:ℝ)^alpha) ((N:ℝ)^w) tau d ≠
+        raw (policy N) N cap ((N:ℝ)^alpha) ((N:ℝ)^w) d →
+      actualPrimeTupleLog N (roundingDivisorTuple r d)∈
+        primeAffineWallStrip (wallForms r) (wallHeights r) delta) :
+    ∃ tau0 : ℝ, 0 < tau0 ∧ ∃ N0 : ℕ, 2≤N0 ∧
+      ∀ N : ℕ, N0≤N → ∀ cap : ℕ, ∀ tau : ℝ, 0 < tau → tau≤tau0 →
+        roundingLoss (policy N) N cap ((N:ℝ)^alpha) ((N:ℝ)^w) tau < eta := by
+  let M := ⌈topCap/alpha⌉₊
+  have heta' : 0 < eta/(M+1:ℝ) := by positivity
+  have hstrip (r : Fin (M+1)) :
+      ∃ delta : ℝ, 0 < delta ∧ ∃ N0 : ℕ, 2≤N0 ∧ ∀ N : ℕ, N0≤N →
+        actualPrimeAffineWallStripMass N (fun _ : Fin r.val => alpha)
+          (fun _ : Fin r.val => w) (wallForms r.val) (wallHeights r.val)
+          delta < eta/(M+1:ℝ) :=
+    exists_actualPrimeAffineWallStrip_mass_lt ha haw (wallForms r.val)
+      (wallHeights r.val) (hforms r.val) _ heta'
+  choose delta hdelta Nlarge hNlarge hbound using hstrip
+  let deltas := (Finset.univ : Finset (Fin (M+1))).image delta
+  have hnon : deltas.Nonempty :=
+    ⟨delta 0,Finset.mem_image.mpr ⟨0,Finset.mem_univ _,rfl⟩⟩
+  let dmin := deltas.min' hnon
+  have hdmin : 0 < dmin := by
+    obtain ⟨r,_hr,he⟩ := Finset.mem_image.mp (Finset.min'_mem deltas hnon)
+    change 0 < deltas.min' hnon
+    rw [←he]
+    exact hdelta r
+  have hdmin_le (r : Fin (M+1)) : dmin≤delta r :=
+    Finset.min'_le deltas _ (Finset.mem_image.mpr ⟨r,Finset.mem_univ _,rfl⟩)
+  obtain ⟨Nstar,hstar⟩ := Finite.exists_le Nlarge
+  refine ⟨dmin/(M+6:ℝ),by positivity,max 2 Nstar,le_max_left _ _,?_⟩
+  intro N hN cap tau ht htMax
+  have hN2 : 2≤N := (le_max_left _ _).trans hN
+  have hNr : 1 < (N:ℝ) := by exact_mod_cast (show 1 < N by omega)
+  have hNstar : Nstar≤N := (le_max_right _ _).trans hN
+  let U := badDivisors (policy N) N cap ((N:ℝ)^alpha) ((N:ℝ)^w) tau
+  have hrank (d : ℕ) (hd : d∈U) : divisorRank d∈Finset.range (M+1) := by
+    obtain ⟨hU,hbad⟩ := Finset.mem_filter.mp hd
+    have hh := policy_bad_rank_bound (policy N) alpha w tau hNr ha
+      (hraw N hN2 cap) hU hbad
+    exact Finset.mem_range.mpr (Nat.lt_succ_of_le hh)
+  have hwidth0 : (M+6:ℝ)*tau≤dmin := by
+    have hh := (le_div_iff₀ (by positivity : (0:ℝ) < M+6)).mp htMax
+    linarith only [hh]
+  have hs (r : ℕ) (hr : r∈Finset.range (M+1)) :
+      (∑ d ∈ U.filter (fun d=>divisorRank d=r),1/(Nat.totient d:ℝ)) <
+        eta/(M+1:ℝ) := by
+    let i : Fin (M+1) := ⟨r,Finset.mem_range.mp hr⟩
+    have hrM : r≤M := Nat.le_of_lt_succ (Finset.mem_range.mp hr)
+    have hw : ((r:ℝ)+6)*tau≤delta i := by
+      have hh : (r:ℝ)≤M := by exact_mod_cast hrM
+      exact ((mul_le_mul_of_nonneg_right
+        (by linarith only [hh] : (r:ℝ)+6≤M+6) ht.le).trans hwidth0).trans (hdmin_le i)
+    exact (policy_rank_bad_mass_le_wall (r:=r) (policy N) alpha w tau (delta i)
+      (wallForms r) (wallHeights r)
+      (fun d hU hd hbad => hwall r N cap tau (delta i) d hN2 ht hw hU hd hbad)).trans_lt
+        (hbound i N ((hstar i).trans hNstar))
+  have hsum := Finset.sum_fiberwise_of_maps_to hrank (fun d=>1/(Nat.totient d:ℝ))
+  calc
+    roundingLoss (policy N) N cap ((N:ℝ)^alpha) ((N:ℝ)^w) tau
+      ≤ ∑ d ∈ U,1/(Nat.totient d:ℝ) := roundingLoss_le_bad_mass _ N cap _ _ tau
+    _ = ∑ r ∈ Finset.range (M+1),∑ d ∈ U.filter (fun d=>divisorRank d=r),
+        1/(Nat.totient d:ℝ) := hsum.symm
+    _ < ∑ _r ∈ Finset.range (M+1), eta/(M+1:ℝ) := by
+      apply Finset.sum_lt_sum
+      · intro r hr
+        exact (hs r hr).le
+      · exact ⟨0,Finset.mem_range.mpr (Nat.succ_pos M),
+          hs 0 (Finset.mem_range.mpr (Nat.succ_pos M))⟩
+    _ = eta := by
+      simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul,Nat.cast_add,Nat.cast_one]
+      field_simp
+
+/-- Pay the policy's affine-wall rounding loss at the original
+singular-series scale. All actual-policy localization premises are
+unchanged; the same fixed mesh works uniformly over covering caps. -/
+theorem exists_policy_roundingLoss_paid_of_affine_walls
+    (policy : ℕ → List ℕ → Bool) (alpha w delta : ℝ)
+    (wallCount : ℕ → ℕ)
+    (wallForms : ∀ r : ℕ, Fin (wallCount r) → (Fin r → ℝ) →L[ℝ] ℝ)
+    (wallHeights : ∀ r : ℕ, Fin (wallCount r) → ℝ)
+    (ha : 0 < alpha) (haw : alpha < w) (hd : 0 < delta)
+    (hforms : ∀ r j, wallForms r j ≠ 0)
+    (hraw : ∀ N : ℕ, 2≤N → ∀ cap d : ℕ,
+      d∈rawSupport (policy N) N cap ((N:ℝ)^alpha) ((N:ℝ)^w) →
+        (d:ℝ)≤(N:ℝ)^topCap)
+    (hwall : ∀ r N cap : ℕ, ∀ tau width : ℝ, ∀ d : ℕ,
+      2≤N → 0 < tau → ((r:ℝ)+6)*tau≤width →
+      d∈«universe» N cap ((N:ℝ)^alpha) ((N:ℝ)^w) →
+      roundingDivisorRank d=r →
+      coefficient (policy N) N cap ((N:ℝ)^alpha) ((N:ℝ)^w) tau d ≠
+        raw (policy N) N cap ((N:ℝ)^alpha) ((N:ℝ)^w) d →
+      actualPrimeTupleLog N (roundingDivisorTuple r d)∈
+        primeAffineWallStrip (wallForms r) (wallHeights r) width) :
+    ∃ tau0 : ℝ, 0 < tau0 ∧ ∃ N0 : ℕ, 2≤N0 ∧
+      ∀ N : ℕ, N0≤N → Even N → ∀ cap : ℕ, (N:ℝ)^alpha≤(cap:ℝ) →
+        ∀ tau : ℝ, 0 < tau → tau≤tau0 →
+          actualSmallEulerProduct N cap ((N:ℝ)^alpha) *
+            roundingLoss (policy N) N cap ((N:ℝ)^alpha) ((N:ℝ)^w) tau ≤
+              delta*singularSeries N/Real.log (N:ℝ) := by
+  obtain ⟨B,hB,hEuler⟩ := exists_actualSmallEulerProduct_le_singularSeries_log
+  obtain ⟨tau0,htau0,N0,hN0,hround⟩ :=
+    exists_policy_roundingLoss_lt_of_affine_walls policy alpha w (delta*alpha/B)
+      wallCount wallForms wallHeights ha haw (by positivity) hforms hraw hwall
+  have hp : Filter.Tendsto (fun N : ℕ => (N:ℝ)^alpha) Filter.atTop Filter.atTop :=
+    (tendsto_rpow_atTop ha).comp tendsto_natCast_atTop_atTop
+  obtain ⟨Nlarge,hNlarge⟩ := Filter.eventually_atTop.mp
+    (hp.eventually (Filter.eventually_ge_atTop (4:ℝ)))
+  refine ⟨tau0,htau0,max N0 Nlarge,hN0.trans (le_max_left _ _),?_⟩
+  intro N hN hEven cap hcap tau ht htMax
+  have hN2 := hN0.trans ((le_max_left _ _).trans hN)
+  have hNpos : 0 < N := by omega
+  have hNr : 1 < (N:ℝ) := by exact_mod_cast (show 1 < N by omega)
+  have hNposR : 0 < (N:ℝ) := zero_lt_one.trans hNr
+  have hlog := Real.log_pos hNr
+  have hw := hNlarge N ((le_max_right _ _).trans hN)
+  have hV := hEuler N cap hNpos hEven ((N:ℝ)^alpha) hw hcap
+  rw [Real.log_rpow hNposR] at hV
+  have hV0 := (actualSmallEulerProduct_pos N cap ((N:ℝ)^alpha) hEven).le
+  have hR := hround N ((le_max_left _ _).trans hN) cap tau ht htMax
+  calc
+    _ ≤ actualSmallEulerProduct N cap ((N:ℝ)^alpha)*(delta*alpha/B) :=
+      mul_le_mul_of_nonneg_left hR.le hV0
+    _ ≤ (B*singularSeries N/(alpha*Real.log (N:ℝ)))*(delta*alpha/B) :=
+      mul_le_mul_of_nonneg_right hV (by positivity)
+    _ = _ := by field_simp [hB.ne',ha.ne',hlog.ne']
+
 end
 end ImbalancedChen.P5OriginalStartsCommonBetaCount
