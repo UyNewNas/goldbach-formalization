@@ -1,5 +1,5 @@
 import ImbalancedChen.P1OriginalFourthDerivativeNumerator
-import ImbalancedChen.P1OriginalFourthQ80LogBounds
+import ImbalancedChen.P1OriginalFourthQ80IntegerFull
 import ImbalancedChen.P1OriginalFourthRawTableMetadata
 
 /-! All 8193 integers stored in the original stronger fourth-prefix
@@ -12,7 +12,7 @@ open P1OriginalFourthDerivativeNumerator
 open P1OriginalFourthQ80LogBounds
 open P1OriginalFourthPackedTable.Metadata (derivativeLowerUnits)
 
-def node (j : ℕ) : ℝ := 3+(j:ℝ)/4096
+noncomputable def node (j : ℕ) : ℝ := 3+(j:ℝ)/4096
 def stored (j : ℕ) : ℕ := derivativeLowerUnits.getD j 0
 
 def checkRows : List ℕ → ℕ → ℤ → Bool
@@ -20,9 +20,20 @@ def checkRows : List ℕ → ℕ → ℤ → Bool
   | value::rest, j, credit =>
       decide ((value:ℤ) + penalty j = credit) && checkRows rest (j+1) (credit + leftStep j)
 
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 0 in
-theorem original_integer_links : checkRows derivativeLowerUnits 0 (scale:ℤ) = true := by decide
+private theorem checkRows_eq_verifyRows (xs : List ℕ) (j : ℕ) (credit : ℤ) :
+    checkRows xs j credit = (P1OriginalFourthQ80Integer.verifyRows xs j credit).isSome := by
+  induction xs generalizing j credit with
+  | nil => rfl
+  | cons value xs ih =>
+      by_cases h : (value : ℤ) + penalty j = credit
+      · simp [checkRows, P1OriginalFourthQ80Integer.verifyRows,
+          P1OriginalFourthQ80Integer.penaltyUnits_eq,
+          P1OriginalFourthQ80Integer.stepUnits_eq, h, ih]
+      · simp [checkRows, P1OriginalFourthQ80Integer.verifyRows,
+          P1OriginalFourthQ80Integer.penaltyUnits_eq, h]
+
+theorem original_integer_links : checkRows derivativeLowerUnits 0 (scale:ℤ) = true := by
+  simp [checkRows_eq_verifyRows, P1OriginalFourthQ80Integer.original_verifiedCredit]
 
 set_option maxRecDepth 1000000 in
 theorem original_length : derivativeLowerUnits.length = 8193 := by decide
@@ -33,8 +44,8 @@ theorem node_bounds (j : ℕ) (hj : j ≤ 8192) : 3 ≤ node j ∧ node j ≤ 5 
   constructor <;> linarith [Nat.cast_nonneg (α := ℝ) j]
 
 theorem node_increment (j : ℕ) : node (j+1)-node j = 1/4096 := by
-  simp [node]
-  <;> ring
+  simp only [node, Nat.cast_add, Nat.cast_one]
+  ring
 
 private theorem node_q (j : ℕ) :
     q (node j-1) = Real.log (1+(j:ℝ)/4096)/(2+(j:ℝ)/4096) := by
@@ -57,7 +68,9 @@ theorem leftStep_sound (j : ℕ) (hj : j < 8192) :
       div_le_div_of_nonneg_right (step_le j) scale_pos.le
     _ ≤ (((scale:ℝ)*Real.log (1+(j:ℝ)/4096))/(8192+(j:ℝ)))/(scale:ℝ) :=
       div_le_div_of_nonneg_right (div_le_div_of_nonneg_right (log_interval j).1 hD.le) scale_pos.le
-    _ = _ := by field_simp [hD.ne',hD'.ne',scale_pos.ne'] <;> ring
+    _ = _ := by
+      field_simp [hD.ne',hD'.ne',scale_pos.ne']
+      ring
 
 theorem penalty_sound (j : ℕ) : node j*q (node j-1) ≤ (penalty j:ℝ)/(scale:ℝ) := by
   rw [le_div_iff₀ scale_pos,node_q]
@@ -67,7 +80,8 @@ theorem penalty_sound (j : ℕ) : node j*q (node j-1) ≤ (penalty j:ℝ)/(scale
     _ = (ratio j:ℝ)*((scale:ℝ)*Real.log (1+(j:ℝ)/4096)) := by
       unfold node ratio
       push_cast
-      field_simp [hD.ne',hD'.ne'] <;> ring
+      field_simp [hD.ne',hD'.ne']
+      ring
     _ ≤ _ := ratio_upper j
 
 private theorem checked_sound (xs : List ℕ) (j : ℕ) (credit : ℤ)
@@ -105,7 +119,7 @@ theorem original_all_endpoints (j : Fin 8193) :
     (stored j.val:ℝ)/(2:ℝ)^80 ≤ -(node j.val)^2 * deriv upper (node j.val) := by
   have hstart : ((scale:ℤ):ℝ)/(scale:ℝ) ≤ H (node 0) := by
     simp [node,scale,H_eq_one (by norm_num : (1:ℝ)<3) le_rfl]
-  have h := checked_sound derivativeLowerUnits 0 (scale:ℤ) (by rw [original_length]; decide)
+  have h := checked_sound derivativeLowerUnits 0 (scale:ℤ) (by rw [original_length])
     original_integer_links hstart j.val (by simpa only [original_length] using j.isLt)
   simpa only [stored,scale,Nat.cast_pow,Nat.cast_ofNat,Nat.zero_add,numerator] using h
 
