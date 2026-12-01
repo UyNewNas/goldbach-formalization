@@ -348,3 +348,52 @@ theorem centeredEnergy_eq_low_add_high (S : Finset ℕ) (alpha : ℕ→ℂ)
 
 end
 end ImbalancedChen.Part3.M001
+
+namespace ImbalancedChen.Part3.M001
+noncomputable section
+open Classical Finset
+open scoped BigOperators
+
+/-- Choose the SW precision after the conductor cutoff exponent, as
+required in ana:filtered-BDH. No uniformity in the auxiliary integer r
+is obtained by hiding its divisor cost in a constant. -/
+theorem bdhLowEnergy_logAccuracy (S : Finset ℕ) (alpha : ℕ→ℂ)
+    (r H R C0 A b : ℕ) (hr : 0<r) (hH : 0<H)
+    (U x C : ℝ) (hU : 0≤U) (hlog : 1≤Real.log x) (hHx : (H:ℝ)≤x)
+    (hR : (R:ℝ)≤(Real.log x)^b) (hC : 0≤C)
+    (hSW : ∀ k f a : ℕ,0<k → 0<f → f≤R → a.Coprime f →
+      ‖finiteAuxSWError S alpha k f a‖≤
+        (C*U/(Real.log x)^(A+2*b+2^(2*C0+1)))*tauL k^C0) :
+    (∑ ell∈Icc 1 H,bdhLowEnergy S alpha r ell R)≤
+      C^2*2^(2^(2*C0+1):ℕ)*tauL r^(2*C0)*U^2/(Real.log x)^A := by
+  let l := Real.log x
+  let j : ℕ := 2^(2*C0+1)
+  let B := A+2*b+j
+  have hl : 0<l := by dsimp [l]; linarith
+  have hlogH : 0≤Real.log (H:ℝ) := Real.log_nonneg (by exact_mod_cast hH)
+  have hlogH' : 1+Real.log (H:ℝ)≤2*l := by
+    have h := Real.log_le_log (by positivity : 0<(H:ℝ)) hHx
+    dsimp [l]
+    linarith
+  have hE : 0≤C*U/l^B := by positivity
+  have h := bdhLowEnergy_sum_le S alpha r H R C0 hr hH (C*U/l^B) hE hSW
+  refine h.trans ?_
+  calc
+    _ ≤ (l^b)^4*(C*U/l^B)^2*tauL r^(2*C0)*(2*l)^j := by
+      gcongr
+    _ = (C^2*2^j*tauL r^(2*C0)*U^2)/l^(2*A+j) := by
+      have hpowB : (l^B)^2=l^(2*B) := by rw [←pow_mul,Nat.mul_comm]
+      have hpowb : (l^b)^4=l^(4*b) := by rw [←pow_mul,Nat.mul_comm]
+      have hexp : 2*B=4*b+j+(2*A+j) := by dsimp [B]; omega
+      rw [hpowb,div_pow,hpowB,mul_pow,hexp,pow_add l (4*b+j) (2*A+j),
+        pow_add l (4*b) j]
+      field_simp [hl.ne'] <;> ring
+    _ ≤ _ := by
+      change (C^2*2^j*tauL r^(2*C0)*U^2)/l^(2*A+j)≤
+        (C^2*2^j*tauL r^(2*C0)*U^2)/l^A
+      have hA : A≤2*A+j := (show A≤2*A by omega).trans (Nat.le_add_right _ _)
+      exact div_le_div_of_nonneg_left (by positivity) (pow_pos hl _)
+        (pow_le_pow_right₀ (show 1≤l from hlog) hA)
+
+end
+end ImbalancedChen.Part3.M001
