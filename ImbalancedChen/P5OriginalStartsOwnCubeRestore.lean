@@ -167,6 +167,153 @@ theorem rawFullStart_restoration_eq
     rw [hsub]
     simp [restoreContinuation, ha, hs]
 
+/-- A finite restoration bank chooses exactly the marked old fourth exits.
+At rank four the mask and level are frozen through every descendant. -/
+def restoreFamilyPick {ι : Type*} (J : Finset ι)
+    (pick : ι → List ℕ → Bool) (pre : List ℕ) : Bool :=
+  decide (∃ i ∈ J, pick i pre = true)
+
+def restoreFamilyLevel {ι : Type*} (J : Finset ι)
+    (pick : ι → List ℕ → Bool) (Q : ι → List ℕ → ℝ) (pre : List ℕ) : ℝ :=
+  ∑ i ∈ J, if pick i pre = true then Q i pre else 0
+
+/-- At the fourth candidate the whole restored contribution depends only
+on its own frozen level. The old branch is zero at a restored even exit. -/
+private def restoredCandidateValue
+    (old pick : List ℕ → Bool) (Q : List ℕ → ℝ) (h : ℕ → ℝ)
+    (d : FirstExitDepthState ℕ) : ℝ :=
+  if restoreFlag old pick d.selectedPrefix = true then
+    if ordinaryParityRosserPolicy true (Q d.selectedPrefix) d.positive d.selectedPrefix = true then
+      firstExitRetainedPolynomial (ordinaryParityRosserPolicy true (Q d.selectedPrefix))
+        h d.selectedPrefix d.positive d.mass d.remaining
+    else 0
+  else 0
+
+private theorem rawFullStart_restoration_candidate_sum
+    (N : ℕ) (z : ℝ) (old pick : List ℕ → Bool) (Q : List ℕ → ℝ) :
+    rawFullStart N z (restoredStartRetain old pick Q) - rawFullStart N z old =
+      ((firstExitDepthFrontier 3 (evenFirstExitPolicy old)
+        (fun p : ℕ => 1 / ((p : ℝ) - 1)) [] true 1 (roughPrimeUniverse N (commonCap N) 0 z)).map
+        (fun f => ((firstExitNextSelectionCandidates
+          (fun p : ℕ => 1 / ((p : ℝ) - 1)) f.selectedPrefix
+          f.positive f.mass f.remaining).map
+          (restoredCandidateValue old pick Q (fun p : ℕ => 1 / ((p : ℝ) - 1)))).sum)).sum := by
+  unfold rawFullStart
+  rw [← evenFirstExitRetainedPolynomial_eq_fixedEvenRoughDensity,
+    ← evenFirstExitRetainedPolynomial_eq_fixedEvenRoughDensity]
+  unfold evenFirstExitRetainedPolynomial
+  rw [restoredStart_policy_eq]
+  have hsplice := firstExitRetainedPolynomial_ownCubeSplice_root_sub_eq
+    3 (evenFirstExitPolicy old) (restoreContinuation old pick Q) (evenFirstExitPolicy old)
+    (fun p : ℕ => 1 / ((p : ℝ) - 1)) (roughPrimeUniverse N (commonCap N) 0 z)
+  rw [firstExitDepthSplicePolicy_self] at hsplice
+  rw [hsplice]
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro f hf
+  apply congrArg List.sum
+  apply List.map_congr_left
+  intro d hd
+  obtain ⟨hlen, _, _, _, _, hsign, _, _⟩ :=
+    actualPrimeNextSelection_geometry 3 (evenFirstExitPolicy old) N (commonCap N) z f hf d hd
+  have hlen4 : d.selectedPrefix.length = 4 := hlen
+  have hpos : d.positive = true := hsign.trans (four_even _ hlen4)
+  have ha := rosserAncestor_self_of_length 4 d.selectedPrefix hlen4
+  have hsub := restored_continuation_polynomial old pick Q
+    (fun p : ℕ => 1 / ((p : ℝ) - 1)) d.selectedPrefix d.remaining d.positive d.mass hlen4.ge
+  rw [ha] at hsub
+  unfold restoredCandidateValue
+  by_cases hs : restoreFlag old pick d.selectedPrefix = true
+  · have hold : old d.selectedPrefix = false := by
+      cases ho : old d.selectedPrefix <;> simp [restoreFlag,ho] at hs ⊢
+    simp only [hs,if_true] at hsub ⊢
+    rw [hsub, firstExitRetainedPolynomial_frozenParityRosser_eq true 4 Q _ _ _ _ _ hlen4]
+    simp [restoreContinuation,ha,hs,frozenParityRosserPolicy,ancestorFrozenPolicy,
+      evenFirstExitPolicy,hpos,hold]
+  · simp [hs] at hsub ⊢
+    rw [hsub]
+    simp [restoreContinuation,ha,hs]
+
+private theorem restoredCandidateValue_finset {ι : Type*} (J : Finset ι)
+    (old : List ℕ → Bool) (pick : ι → List ℕ → Bool) (Q : ι → List ℕ → ℝ)
+    (h : ℕ → ℝ) (d : FirstExitDepthState ℕ)
+    (hdisj : ∀ i ∈ J, ∀ j ∈ J, i ≠ j →
+      pick i d.selectedPrefix = true → pick j d.selectedPrefix = false) :
+    restoredCandidateValue old (restoreFamilyPick J pick) (restoreFamilyLevel J pick Q) h d =
+      ∑ i ∈ J, restoredCandidateValue old (pick i) (Q i) h d := by
+  classical
+  by_cases hs : ∃ i ∈ J, pick i d.selectedPrefix = true
+  · obtain ⟨i,hi,hpi⟩ := hs
+    have hp : restoreFamilyPick J pick d.selectedPrefix = true := by
+      exact decide_eq_true_eq.mpr ⟨i,hi,hpi⟩
+    have hq : restoreFamilyLevel J pick Q d.selectedPrefix = Q i d.selectedPrefix := by
+      unfold restoreFamilyLevel
+      rw [Finset.sum_eq_single i]
+      · simp [hpi]
+      · intro j hj hji
+        simp [hdisj i hi j hj hji.symm hpi]
+      · exact fun hn => (hn hi).elim
+    rw [Finset.sum_eq_single i]
+    · simp [restoredCandidateValue,restoreFlag,hp,hpi,hq]
+    · intro j hj hji
+      simp [restoredCandidateValue,restoreFlag,hdisj i hi j hj hji.symm hpi]
+    · exact fun hn => (hn hi).elim
+  · have hp : restoreFamilyPick J pick d.selectedPrefix = false := by
+      simp [restoreFamilyPick,hs]
+    simp only [restoredCandidateValue,restoreFlag,hp,Bool.false_and,Bool.false_eq_true,if_false]
+    symm
+    apply Finset.sum_eq_zero
+    intro i hi
+    have hpi : pick i d.selectedPrefix = false := by
+      apply Bool.eq_false_iff.mpr
+      exact fun hpi => hs ⟨i,hi,hpi⟩
+    simp [hpi]
+
+private theorem sum_map_finset_comm {ι α : Type*} (J : Finset ι) (xs : List α)
+    (f : ι → α → ℝ) :
+    (xs.map (fun x => ∑ i ∈ J, f i x)).sum =
+      ∑ i ∈ J, (xs.map (f i)).sum := by
+  induction xs with
+  | nil => simp
+  | cons x xs ih => simp [ih,Finset.sum_add_distrib]
+
+/-- Exact finite additivity on one old physical policy, not a sum of
+unrelated old baselines. No density convergence or sign estimate is used.
+Only disjointness of the rank-four masks is required. -/
+theorem rawFullStart_restoration_finset {ι : Type*} (J : Finset ι)
+    (N : ℕ) (z : ℝ) (old : List ℕ → Bool)
+    (pick : ι → List ℕ → Bool) (Q : ι → List ℕ → ℝ)
+    (hdisj : ∀ pre : List ℕ, pre.length = 4 →
+      ∀ i ∈ J, ∀ j ∈ J, i ≠ j → pick i pre = true → pick j pre = false) :
+    rawFullStart N z (restoredStartRetain old (restoreFamilyPick J pick)
+        (restoreFamilyLevel J pick Q)) - rawFullStart N z old =
+      ∑ i ∈ J, (rawFullStart N z (restoredStartRetain old (pick i) (Q i)) -
+        rawFullStart N z old) := by
+  classical
+  simp only [rawFullStart_restoration_candidate_sum]
+  let h : ℕ → ℝ := fun p => 1 / ((p : ℝ) - 1)
+  let fs := firstExitDepthFrontier 3 (evenFirstExitPolicy old) h [] true 1
+      (roughPrimeUniverse N (commonCap N) 0 z)
+  let ds := fun f : FirstExitDepthState ℕ =>
+    firstExitNextSelectionCandidates h f.selectedPrefix f.positive f.mass f.remaining
+  let F := fun i => restoredCandidateValue old (pick i) (Q i) h
+  change (fs.map (fun f => ((ds f).map (restoredCandidateValue old
+    (restoreFamilyPick J pick) (restoreFamilyLevel J pick Q) h)).sum)).sum =
+      ∑ i ∈ J, (fs.map (fun f => ((ds f).map (F i)).sum)).sum
+  calc
+    _ = (fs.map (fun f => ((ds f).map (fun d => ∑ i ∈ J, F i d)).sum)).sum := by
+      apply congrArg List.sum
+      apply List.map_congr_left
+      intro f hf
+      apply congrArg List.sum
+      apply List.map_congr_left
+      intro d hd
+      apply restoredCandidateValue_finset
+      exact hdisj d.selectedPrefix
+        (actualPrimeNextSelection_geometry 3 (evenFirstExitPolicy old) N
+          (commonCap N) z f hf d hd).1
+    _ = _ := by simp_rw [sum_map_finset_comm]
+
+
 end
 end ImbalancedChen.P5OriginalStartsCommonBetaCount
-
