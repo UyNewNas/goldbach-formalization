@@ -109,22 +109,53 @@ def shapePreparedFloor (C : RestoreShapeCache) (r : PreparedRestore) : ℕ :=
   | none => 0
   | some qs => ∑ j : Fin 8, qs j / sourceLayerP (decodeRestoreCode r.code)
 
-theorem shapePreparedFloor_le (L : RestoreLogCache) (T : RestoreCDFCache)
+/-- A shape shard can be certified against its own checked log view.
+This predicate allows disjoint shards to be assembled without
+rechecking any log or shape value. -/
+def ShapeCacheSound (C : RestoreShapeCache) : Prop :=
+  ∀ s qs, C.get shapeLess s = some qs → ∀ j, qs j ≤ shapePreFloor s j
+
+theorem shapeCacheSound_of_check (L : RestoreLogCache) (T : RestoreCDFCache)
     (C : RestoreShapeCache)
     (hL : L.check logCacheValue = true) (hT : T.check polyUnits = true)
-    (hC : C.check (shapeCacheValue L T) = true) (r : PreparedRestore) :
+    (hC : C.check (shapeCacheValue L T) = true) : ShapeCacheSound C := by
+  intro s qs he j
+  have hq := RestoreCache.get_sound shapeLess (shapeCacheValue L T) C hC _ _ he
+  rw [hq]
+  exact cachedShapePre_le L T hL hT _ j
+
+theorem shapeCacheSound_empty : ShapeCacheSound (.empty : RestoreShapeCache) := by
+  intro s qs he
+  simp [RestoreCache.get] at he
+
+theorem shapeCacheSound_split (p : RestoreShape) (l r : RestoreShapeCache)
+    (hl : ShapeCacheSound l) (hr : ShapeCacheSound r) :
+    ShapeCacheSound (.split p l r) := by
+  intro s qs he j
+  by_cases h : shapeLess s p = true
+  · exact hl s qs (by simpa only [RestoreCache.get,h,if_true] using he) j
+  · have h' : shapeLess s p = false := Bool.eq_false_iff.mpr h
+    exact hr s qs (by simpa only [RestoreCache.get,h',Bool.false_eq_true,if_false] using he) j
+
+theorem shapePreparedFloor_le_of_sound (C : RestoreShapeCache)
+    (hC : ShapeCacheSound C) (r : PreparedRestore) :
     shapePreparedFloor C r ≤ preparedFloor r := by
   unfold shapePreparedFloor
   cases he : C.get shapeLess (restoreShape r) with
   | none => simp
   | some qs =>
-      have hq := RestoreCache.get_sound shapeLess (shapeCacheValue L T) C hC _ _ he
       unfold preparedFloor
-      rw [hq]
       apply Finset.sum_le_sum
       intro j _
       rw [← shapePreFloor_div r j]
-      exact Nat.div_le_div_right (cachedShapePre_le L T hL hT _ j)
+      exact Nat.div_le_div_right (hC _ _ he j)
+
+theorem shapePreparedFloor_le (L : RestoreLogCache) (T : RestoreCDFCache)
+    (C : RestoreShapeCache)
+    (hL : L.check logCacheValue = true) (hT : T.check polyUnits = true)
+    (hC : C.check (shapeCacheValue L T) = true) (r : PreparedRestore) :
+    shapePreparedFloor C r ≤ preparedFloor r :=
+  shapePreparedFloor_le_of_sound C (shapeCacheSound_of_check L T C hL hT hC) r
 
 def shapePreparedCheck (C : RestoreShapeCache) (p : PreparedRestore × ℤ) : Bool :=
   let r := p.1
@@ -134,9 +165,7 @@ def shapePreparedCheck (C : RestoreShapeCache) (p : PreparedRestore × ℤ) : Bo
     r.cap = scalarWinner box u ∧ r.lo = max (aloUnits box) (u+1) ∧
     r.hi = fastClip1 box r.cap ∧ r.lo < r.hi ∧ r.floor ≤ shapePreparedFloor C r)
 
-theorem shapePreparedCheck_sound (L : RestoreLogCache) (T : RestoreCDFCache)
-    (C : RestoreShapeCache) (hL : L.check logCacheValue = true)
-    (hT : T.check polyUnits = true) (hC : C.check (shapeCacheValue L T) = true)
+theorem shapePreparedCheck_sound_of_sound (C : RestoreShapeCache) (hC : ShapeCacheSound C)
     (p : PreparedRestore × ℤ) (h : shapePreparedCheck C p = true) :
     p.1.floor ≤ fastBoxFloor (decodeRestoreCode p.1.code) := by
   let r := p.1
@@ -155,7 +184,7 @@ theorem shapePreparedCheck_sound (L : RestoreLogCache) (T : RestoreCDFCache)
     have hz : fastCap box = 0 := by simp only [fastCap,dif_neg hnone]
     rw [hcap',hz] at hpos
     exact lt_irrefl _ hpos
-  have hsum := hfloor.trans (shapePreparedFloor_le L T C hL hT hC r)
+  have hsum := hfloor.trans (shapePreparedFloor_le_of_sound C hC r)
   change r.floor ≤ fastBoxFloor box
   unfold fastBoxFloor
   rw [if_pos hh,if_pos hn]
@@ -163,18 +192,31 @@ theorem shapePreparedCheck_sound (L : RestoreLogCache) (T : RestoreCDFCache)
   rw [← hcap',← hlo',← hhi,if_pos hclip]
   exact hsum
 
-attribute [local irreducible] fastBoxFloor
-
-theorem shapePreparedTotal_le_sparse (L : RestoreLogCache) (T : RestoreCDFCache)
+theorem shapePreparedCheck_sound (L : RestoreLogCache) (T : RestoreCDFCache)
     (C : RestoreShapeCache) (hL : L.check logCacheValue = true)
     (hT : T.check polyUnits = true) (hC : C.check (shapeCacheValue L T) = true)
+    (p : PreparedRestore × ℤ) (h : shapePreparedCheck C p = true) :
+    p.1.floor ≤ fastBoxFloor (decodeRestoreCode p.1.code) :=
+  shapePreparedCheck_sound_of_sound C (shapeCacheSound_of_check L T C hL hT hC) p h
+
+attribute [local irreducible] fastBoxFloor
+
+theorem shapePreparedTotal_le_sparse_of_sound (C : RestoreShapeCache)
+    (hC : ShapeCacheSound C)
     (ps : List (PreparedRestore × ℤ)) (h : ps.all (shapePreparedCheck C) = true) :
     preparedTotal (scalarPreparedRows ps) ≤ sparseRestoreFloor (preparedCodes (scalarPreparedRows ps)) := by
   unfold preparedTotal sparseRestoreFloor preparedCodes scalarPreparedRows
   simp only [List.map_map,Function.comp_def]
   apply List.sum_le_sum
   intro p hp
-  exact shapePreparedCheck_sound L T C hL hT hC p ((List.all_eq_true.mp h) p hp)
+  exact shapePreparedCheck_sound_of_sound C hC p ((List.all_eq_true.mp h) p hp)
+
+theorem shapePreparedTotal_le_sparse (L : RestoreLogCache) (T : RestoreCDFCache)
+    (C : RestoreShapeCache) (hL : L.check logCacheValue = true)
+    (hT : T.check polyUnits = true) (hC : C.check (shapeCacheValue L T) = true)
+    (ps : List (PreparedRestore × ℤ)) (h : ps.all (shapePreparedCheck C) = true) :
+    preparedTotal (scalarPreparedRows ps) ≤ sparseRestoreFloor (preparedCodes (scalarPreparedRows ps)) :=
+  shapePreparedTotal_le_sparse_of_sound C (shapeCacheSound_of_check L T C hL hT hC) ps h
 
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
