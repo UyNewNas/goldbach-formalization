@@ -120,7 +120,7 @@ gamma fields of the seed are NOT assumed to be admissible: they are
 replaced by the literal real coefficients of the already proved tensor.
 Every nonempty active dyadic box is licensed, and empty boxes return zero.
 No spectral estimate is assumed. -/
-theorem eventually_actual_row4_mediumAdmissible
+theorem eventually_actual_row4_mediumAdmissible_of_active
     (B : ℕ) (e h tau epsilon zeta kap C c0 : ℝ)
     (he0 : 0<e) (he : e≤1/384) (hz : 0<zeta)
     (hz' : 2*zeta≤e/128) (hk0 : 0≤kap) (hk : kap≤zeta/200000)
@@ -170,7 +170,10 @@ theorem eventually_actual_row4_mediumAdmissible
         gamma1 := fun q => (g12 out.left q:ℂ)
         gamma2 := fun q => (g12 out.middle q:ℂ)
         gamma3 := fun q => (g3 q:ℂ) }
-      (d.signedError=0 ∨ MediumAdmissible B (zeta/2000) kap c0 d) ∧
+      ((∃ q∈factorCarrier d.Q1, d.gamma1 q≠0) →
+        (∃ q∈factorCarrier d.Q2, d.gamma2 q≠0) →
+        (∃ q∈factorCarrier d.Q3, d.gamma3 q≠0) →
+        MediumAdmissible B (zeta/2000) kap c0 d) ∧
       (∀ q, d.gamma1 q≠0 → RoughPrimeSupportedAt w q) ∧
       (∀ q, d.gamma2 q≠0 → RoughPrimeSupportedAt w q) ∧
       (∀ q, d.gamma3 q≠0 → ∃ s∈actualSmallRosserSupport N cap w, ∃ r : ℕ,
@@ -226,51 +229,113 @@ theorem eventually_actual_row4_mediumAdmissible
     change (g3 q:ℂ)=0
     exact Complex.ofReal_eq_zero.mpr h
   refine ⟨?_,fun q hq => (hn1 q hq).2.1,fun q hq => (hn2 q hq).2.1,?_⟩
-  · by_cases h1act : ∃ q∈factorCarrier d.Q1, d.gamma1 q≠0
-    · by_cases h2act : ∃ q∈factorCarrier d.Q2, d.gamma2 q≠0
-      · by_cases h3act : ∃ q∈factorCarrier d.Q3, d.gamma3 q≠0
-        · right
-          obtain ⟨q1,hq1,hq1nz⟩ := h1act
-          obtain ⟨q2,hq2,hq2nz⟩ := h2act
-          obtain ⟨q3,hq3,hq3nz⟩ := h3act
-          let key := fun l => (actualPrimeFineLabelIntegerUpper N tau l:ℝ)
-          let a := wp key out.left
-          let b := wp key out.middle
-          let c := (N:ℝ)^epsilon*wp key out.right
-          have lower {Q : ℝ} {q : ℕ} (hq : q∈factorCarrier Q) : Q≤(q:ℝ) :=
-            (Nat.le_ceil Q).trans (by exact_mod_cast (mem_Icc.mp hq).1)
-          have haQ : d.Q1≤a := (lower hq1).trans (hn1 q1 hq1nz).2.2
-          have hbQ : d.Q2≤b := (lower hq2).trans (hn2 q2 hq2nz).2.2
-          have hcQ : d.Q3≤c := by
-            obtain ⟨_,s,hs,r,hr,hqr,hslt⟩ := hn3 q3 hq3nz
-            refine (lower hq3).trans ?_
-            rw [hqr,Nat.cast_mul]
-            exact mul_le_mul hslt.le (fineWord_product_le_key N tau out.right (mem_filter.mp hr).1)
-              (Nat.cast_nonneg _) (by positivity)
-          have hpa : 0<a := hpos.1
-          have hpb : 0<b := hpos.2.1
-          have hpc : 0<c := mul_pos (Real.rpow_pos_of_pos (by positivity) _) hpos.2.2
-          have hp : 1≤base.scale^(zeta/32) := Real.one_le_rpow hx.le (by positivity)
-          have addmargin (Q v : ℝ) (h : Q≤v) (hv : 0<v) :
-              Q≤v*base.scale^(zeta/32) := h.trans (le_mul_of_one_le_right hv.le hp)
-          obtain ⟨hg₁,hg₂,hg₃,hg₄⟩ := W_local_medium_four_ranges d N
-            (by omega) hx hz hz' (by linarith) hk0 hk hres hhi hU hQ1 hQ2 hQ3
-            (zero_lt_one.trans_le hA) hpa hpb hpc hAU hfirst hmono
-            (addmargin _ _ haQ hpa) (addmargin _ _ hbQ hpb) (addmargin _ _ hcQ hpc)
-          exact ⟨hU,hV,hQ1,hQ2,hQ3,hlarge,hlo,(by rw [show d.residue.natAbs=N from hres]; exact hhi),hg₁,hg₂,hg₃,hg₄,ha,hrough,hb,
-            fun q _ => ⟨hg1 q,fun hn => by rw [show d.residue.natAbs=N from hres]; exact (hn1 q hn).1⟩,
-            fun q _ => ⟨hg2 q,fun hn => by rw [show d.residue.natAbs=N from hres]; exact (hn2 q hn).1⟩,
-            fun q _ => ⟨hg3 q,fun hn => by rw [show d.residue.natAbs=N from hres]; exact (hn3 q hn).1⟩⟩
-        · left
-          unfold MediumAtom.signedError
-          apply sum_eq_zero
-          intro q1 hq1
-          apply sum_eq_zero
-          intro q2 hq2
-          apply sum_eq_zero
-          intro q3 hq3
-          have hzero : d.gamma3 q3=0 := by by_contra hne; exact h3act ⟨q3,hq3,hne⟩
-          rw [hzero,mul_zero,zero_mul]
+  · intro h1act h2act h3act
+    obtain ⟨q1,hq1,hq1nz⟩ := h1act
+    obtain ⟨q2,hq2,hq2nz⟩ := h2act
+    obtain ⟨q3,hq3,hq3nz⟩ := h3act
+    let key := fun l => (actualPrimeFineLabelIntegerUpper N tau l:ℝ)
+    let a := wp key out.left
+    let b := wp key out.middle
+    let c := (N:ℝ)^epsilon*wp key out.right
+    have lower {Q : ℝ} {q : ℕ} (hq : q∈factorCarrier Q) : Q≤(q:ℝ) :=
+      (Nat.le_ceil Q).trans (by exact_mod_cast (mem_Icc.mp hq).1)
+    have haQ : d.Q1≤a := (lower hq1).trans (hn1 q1 hq1nz).2.2
+    have hbQ : d.Q2≤b := (lower hq2).trans (hn2 q2 hq2nz).2.2
+    have hcQ : d.Q3≤c := by
+      obtain ⟨_,s,hs,r,hr,hqr,hslt⟩ := hn3 q3 hq3nz
+      refine (lower hq3).trans ?_
+      rw [hqr,Nat.cast_mul]
+      exact mul_le_mul hslt.le (fineWord_product_le_key N tau out.right (mem_filter.mp hr).1)
+        (Nat.cast_nonneg _) (by positivity)
+    have hpa : 0<a := hpos.1
+    have hpb : 0<b := hpos.2.1
+    have hpc : 0<c := mul_pos (Real.rpow_pos_of_pos (by positivity) _) hpos.2.2
+    have hp : 1≤base.scale^(zeta/32) := Real.one_le_rpow hx.le (by positivity)
+    have addmargin (Q v : ℝ) (h : Q≤v) (hv : 0<v) :
+        Q≤v*base.scale^(zeta/32) := h.trans (le_mul_of_one_le_right hv.le hp)
+    obtain ⟨hg₁,hg₂,hg₃,hg₄⟩ := W_local_medium_four_ranges d N
+      (by omega) hx hz hz' (by linarith) hk0 hk hres hhi hU hQ1 hQ2 hQ3
+      (zero_lt_one.trans_le hA) hpa hpb hpc hAU hfirst hmono
+      (addmargin _ _ haQ hpa) (addmargin _ _ hbQ hpb) (addmargin _ _ hcQ hpc)
+    exact ⟨hU,hV,hQ1,hQ2,hQ3,hlarge,hlo,(by rw [show d.residue.natAbs=N from hres]; exact hhi),hg₁,hg₂,hg₃,hg₄,ha,hrough,hb,
+      fun q _ => ⟨hg1 q,fun hn => by rw [show d.residue.natAbs=N from hres]; exact (hn1 q hn).1⟩,
+      fun q _ => ⟨hg2 q,fun hn => by rw [show d.residue.natAbs=N from hres]; exact (hn2 q hn).1⟩,
+      fun q _ => ⟨hg3 q,fun hn => by rw [show d.residue.natAbs=N from hres]; exact (hn3 q hn).1⟩⟩
+  · intro q hn
+    obtain ⟨_,s,hs,r,hr,hqr,_⟩ := hn3 q hn
+    exact ⟨s,(mem_filter.mp hs).1,r,hqr,(mem_filter.mp hr).2⟩
+
+
+/-- Preserve the previous public statement, derived from the actual active-box licence. -/
+theorem eventually_actual_row4_mediumAdmissible
+    (B : ℕ) (e h tau epsilon zeta kap C c0 : ℝ)
+    (he0 : 0<e) (he : e≤1/384) (hz : 0<zeta)
+    (hz' : 2*zeta≤e/128) (hk0 : 0≤kap) (hk : kap≤zeta/200000)
+    (hC : 0<C) :
+    ∀ᶠ N : ℕ in atTop, ∀ (base : MediumAtom),
+      1≤base.U → 1≤base.V → 1≤base.Q1 → 1≤base.Q2 → 1≤base.Q3 →
+      Real.exp (Real.exp 1)<base.scale → base.scale≤C*(N:ℝ) →
+      c0*base.scale≤(base.residue.natAbs:ℝ) →
+      base.residue.natAbs=N → (N:ℝ)≤base.scale^(1+kap) →
+      base.scale^(2*zeta)≤base.U → base.U≤base.scale^(1/3+zeta/2) →
+      (∀ n∈base.alphaCarrier, ‖base.alpha n‖≤1) →
+      (∀ n∈base.alphaCarrier, base.alpha n≠0 → ∀ p:ℕ, p.Prime → p∣n →
+        base.scale^(1/(Real.log (Real.log base.scale))^3)<(p:ℝ)) →
+      (∀ m∈base.betaCarrier, ‖base.beta m‖≤(m.divisors.card:ℝ)^B) →
+      ∀ (m cap k : ℕ), 3≤k → ∀ (w z : ℝ) (weight : ℕ → ℝ)
+        (state : FirstExitDepthState ℕ),
+      state ∈ firstExitDepthFrontier k
+        (actualExtendedThirdCompactUpperPolicy e h m N) weight [] true 1
+        (roughPrimeUniverse N cap w z) →
+      0≤tau → tau≤e/64 → tau*(k+1)≤e/2 →
+      epsilon≤e/128 → actualExtendedThirdDyadicStep m≤e/32 →
+      ∀ j : ActualExtendedThirdDyadicLabel m, j∈actualExtendedThirdCompactCells e h m →
+      primeHistoryLogCoordinates (N:ℝ) 3 (rosserAncestor 3 state.selectedPrefix) ∈
+        actualExtendedThirdOwnedCell m j →
+      actualExtendedThirdDyadicHi m j 0 ≤ mu - 4*e →
+      ∀ t : Fin 3 → ℝ, t∈actualExtendedThirdPhysicalCell m j →
+      actualExtendedThirdLeastWinningIndex e m j=4 →
+      ∀ (p labels : Fin 3 → ℕ) (primeTail labelTail : List ℕ),
+      state.selectedPrefix.reverse=p 0::p 1::p 2::primeTail →
+      state.selectedPrefix.reverse∈actualPrimeSlotBox (actualPrimeFineLabelFinset N tau)
+        (labels 0::labels 1::labels 2::labelTail) →
+      let A := base.U/base.scale^zeta
+      let input := labels 0::labels 1::labels 2::labelTail
+      let out := row4Slots N e tau m j t A labels labelTail
+      let beta := fun s : ℕ =>
+        if 0≤(-1:ℝ)^input.length then actualSmallRosserPlus N cap w ((N:ℝ)^epsilon) s
+        else actualSmallRosserMinus N cap w ((N:ℝ)^epsilon) s
+      let small := (actualSmallRosserSupport N cap w).filter (fun s => beta s≠0)
+      let Cword := fun word : List ℕ => (actualPrimeSlotBox (actualPrimeFineLabelFinset N tau) word).image List.prod
+      let R := (Cword out.right).filter (fun q => RoughPrimeSupportedAt w q)
+      let g := fun (word : List ℕ) (q : ℕ) =>
+        if Nat.Coprime q N then actualNormalizedPrimeTupleCoefficient
+          (actualPrimeSlotBox (actualPrimeFineLabelFinset N tau) word) word.length q else 0
+      let g12 := fun (word : List ℕ) (q : ℕ) => if RoughPrimeSupportedAt w q then g word q else 0
+      let g3 := smallRoughRho small R (g out.right) beta beta
+      let d : MediumAtom := { base with
+        gamma1 := fun q => (g12 out.left q:ℂ)
+        gamma2 := fun q => (g12 out.middle q:ℂ)
+        gamma3 := fun q => (g3 q:ℂ) }
+      (d.signedError=0 ∨ MediumAdmissible B (zeta/2000) kap c0 d) ∧
+      (∀ q, d.gamma1 q≠0 → RoughPrimeSupportedAt w q) ∧
+      (∀ q, d.gamma2 q≠0 → RoughPrimeSupportedAt w q) ∧
+      (∀ q, d.gamma3 q≠0 → ∃ s∈actualSmallRosserSupport N cap w, ∃ r : ℕ,
+        q=s*r ∧ RoughPrimeSupportedAt w r) := by
+  filter_upwards [eventually_actual_row4_mediumAdmissible_of_active B e h tau epsilon zeta kap C c0
+    he0 he hz hz' hk0 hk hC] with N hN
+  intro base hU hV hQ1 hQ2 hQ3 hlarge hxC hlo hres hhi hUl hUh ha hrough hb
+  intro m cap k hkr w z weight state hstate htau0 htau hw heps hmesh
+  intro j hj ho hf t ht hwin p labels primeTail labelTail hs hatom
+  intro A input out beta small Cword R g g12 g3 d
+  have h := hN base hU hV hQ1 hQ2 hQ3 hlarge hxC hlo hres hhi hUl hUh ha hrough hb
+    m cap k hkr w z weight state hstate htau0 htau hw heps hmesh j hj ho hf t ht hwin
+    p labels primeTail labelTail hs hatom
+  refine ⟨?_,h.2⟩
+  by_cases h1act : ∃ q∈factorCarrier d.Q1, d.gamma1 q≠0
+  · by_cases h2act : ∃ q∈factorCarrier d.Q2, d.gamma2 q≠0
+    · by_cases h3act : ∃ q∈factorCarrier d.Q3, d.gamma3 q≠0
+      · exact Or.inr (h.1 h1act h2act h3act)
       · left
         unfold MediumAtom.signedError
         apply sum_eq_zero
@@ -279,8 +344,8 @@ theorem eventually_actual_row4_mediumAdmissible
         intro q2 hq2
         apply sum_eq_zero
         intro q3 hq3
-        have hzero : d.gamma2 q2=0 := by by_contra hne; exact h2act ⟨q2,hq2,hne⟩
-        rw [hzero,mul_zero,zero_mul,zero_mul]
+        have hzero : d.gamma3 q3=0 := by by_contra hne; exact h3act ⟨q3,hq3,hne⟩
+        rw [hzero,mul_zero,zero_mul]
     · left
       unfold MediumAtom.signedError
       apply sum_eq_zero
@@ -289,11 +354,18 @@ theorem eventually_actual_row4_mediumAdmissible
       intro q2 hq2
       apply sum_eq_zero
       intro q3 hq3
-      have hzero : d.gamma1 q1=0 := by by_contra hne; exact h1act ⟨q1,hq1,hne⟩
-      rw [hzero,zero_mul,zero_mul,zero_mul]
-  · intro q hn
-    obtain ⟨_,s,hs,r,hr,hqr,_⟩ := hn3 q hn
-    exact ⟨s,(mem_filter.mp hs).1,r,hqr,(mem_filter.mp hr).2⟩
+      have hzero : d.gamma2 q2=0 := by by_contra hne; exact h2act ⟨q2,hq2,hne⟩
+      rw [hzero,mul_zero,zero_mul,zero_mul]
+  · left
+    unfold MediumAtom.signedError
+    apply sum_eq_zero
+    intro q1 hq1
+    apply sum_eq_zero
+    intro q2 hq2
+    apply sum_eq_zero
+    intro q3 hq3
+    have hzero : d.gamma1 q1=0 := by by_contra hne; exact h1act ⟨q1,hq1,hne⟩
+    rw [hzero,zero_mul,zero_mul,zero_mul]
 
 end
 end ImbalancedChen.Part3.ActualWSmallThirdAttachment
