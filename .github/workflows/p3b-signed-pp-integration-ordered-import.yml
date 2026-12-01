@@ -54,6 +54,7 @@ jobs:
           EVIDENCE="$RUNNER_TEMP/p3b-signed-pp-integration-ordered-import"
           mkdir "$EVIDENCE"
           printf 'EVIDENCE=%s\n' "$EVIDENCE" >> "$GITHUB_ENV"
+          export LEAN_ACTION_DIR="$GITHUB_WORKSPACE/candidate/.ci-lean-action"
           python3 "$GITHUB_WORKSPACE/docs/source-only/20261110-yellow-closure-10t/t01_remote_fifth_kernel/ci_runtime_guard.py" setup --evidence "$EVIDENCE/runtime"
           awk '/^MemTotal:|^MemAvailable:|^SwapTotal:/' /proc/meminfo | tee "$EVIDENCE/runner-memory.log"
       - name: Fetch cached Mathlib dependencies
