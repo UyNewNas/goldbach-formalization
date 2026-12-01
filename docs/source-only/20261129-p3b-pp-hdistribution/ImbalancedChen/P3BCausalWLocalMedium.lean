@@ -362,3 +362,328 @@ theorem actual_row4_signed_coprime_tensor
 
 end
 end ImbalancedChen.Part3.ActualWSmallThirdAttachment
+
+namespace ImbalancedChen.Part3.ActualWSmallThirdAttachment
+noncomputable section
+open scoped Classical BigOperators
+
+/-- The original rank chooses the actual upper/lower small Rosser weight.
+On a fixed fine-word third group, only cutoff-separated rough products
+are admitted. Absorb ALL active small factors into one physical third
+coefficient before summing the medium discrepancy. The exact scalar
+sum, one-bound, residue coprimality and strict small-level support use
+the existing unique small/rough factorization, even on rough products
+with repeated primes. The global squarefree mask is not removed here. -/
+theorem actual_fineWord_smallRosser_thirdGroup
+    (N cap rank : ℕ) (w L tau : ℝ) (word : List ℕ) :
+    let beta := fun s : ℕ =>
+      if 0 ≤ (-1:ℝ)^rank then actualSmallRosserPlus N cap w L s
+      else actualSmallRosserMinus N cap w L s
+    let small := (actualSmallRosserSupport N cap w).filter (fun s => beta s ≠ 0)
+    let rough := ((actualPrimeSlotBox (actualPrimeFineLabelFinset N tau) word).image List.prod).filter
+      (fun d => RoughPrimeSupportedAt w d)
+    let g := fun n : ℕ => if Nat.Coprime n N then
+      actualNormalizedPrimeTupleCoefficient
+        (actualPrimeSlotBox (actualPrimeFineLabelFinset N tau) word) word.length n else 0
+    let attached := smallRoughRho small rough g beta beta
+    (∀ q, |attached q| ≤ 1) ∧
+    (∀ q, attached q ≠ 0 → Nat.Coprime q N ∧
+      ∃ s ∈ small, ∃ d ∈ rough, q = s*d ∧ (s:ℝ)<L) ∧
+    (∀ H : ℕ → ℝ,
+      (∑ q ∈ smallRoughModuli small rough, attached q * H q) =
+        ∑ s ∈ small, ∑ d ∈ rough, beta s * g d * H (s*d)) := by
+  intro beta small rough g attached
+  have hsmall : ∀ s ∈ small, SmallPrimeSupportedAt w s := by
+    intro s hs
+    exact actualSmallRosserSupport_smallPrimeSupportedAt N cap w (Finset.mem_filter.mp hs).1
+  have hrough : ∀ d ∈ rough, RoughPrimeSupportedAt w d :=
+    fun d hd => (Finset.mem_filter.mp hd).2
+  have hb : ∀ s ∈ small, |beta s|≤1 := by
+    intro s _
+    dsimp [beta]
+    split_ifs
+    · exact actualSmallRosserPlus_abs_le_one _ _ _ _ _
+    · exact actualSmallRosserMinus_abs_le_one _ _ _ _ _
+  have hg : ∀ d ∈ rough, |g d|≤1 := by
+    intro d _
+    dsimp [g]
+    split_ifs
+    · exact actualPrimeFineWord_normalized_abs_le_one N tau word d
+    · norm_num
+  have hbsize (s : ℕ) (hs : s∈small) : (s:ℝ)<L := by
+    have hne := (Finset.mem_filter.mp hs).2
+    dsimp [beta] at hne
+    split_ifs at hne
+    · exact (actualSmallRosserPlus_active hne).2.1
+    · exact (actualSmallRosserMinus_active hne).2.1
+  refine ⟨?_,?_,?_⟩
+  · intro q
+    by_cases hq : q∈smallRoughModuli small rough
+    · obtain ⟨⟨s,d⟩,hpair,rfl⟩ := Finset.mem_image.mp hq
+      obtain ⟨hs,hd⟩ := Finset.mem_product.mp hpair
+      exact abs_smallRoughRho_mul_le_one hsmall hrough g beta beta hg hb hb hs hd
+    · change |smallRoughRho small rough g beta beta q|≤1
+      rw [smallRoughRho_eq_zero_of_not_mem _ _ _ _ _ hq]
+      norm_num
+  · intro q hq
+    have hm : q∈smallRoughModuli small rough := by
+      by_contra hn
+      exact hq (smallRoughRho_eq_zero_of_not_mem _ _ _ _ _ hn)
+    obtain ⟨⟨s,d⟩,hpair,rfl⟩ := Finset.mem_image.mp hm
+    obtain ⟨hs,hd⟩ := Finset.mem_product.mp hpair
+    have hsN := actualSmallRosserSupport_coprime_target N cap w (Finset.mem_filter.mp hs).1
+    change smallRoughRho small rough g beta beta (s*d)≠0 at hq
+    rw [smallRoughRho_mul hsmall hrough g beta beta hs hd] at hq
+    simp only [smallRoughPairCoefficient,signAttachedCoefficient,ite_self] at hq
+    have hdN : Nat.Coprime d N := by
+      by_contra hn
+      have hz : g d=0 := if_neg hn
+      exact (mul_ne_zero_iff.mp hq).1 hz
+    exact ⟨Nat.coprime_mul_iff_left.mpr ⟨hsN,hdN⟩, s,hs,d,hd,rfl,hbsize s hs⟩
+  · intro H
+    have hh := sum_smallRoughRho_mul hsmall hrough g beta beta H
+    unfold smallRoughPairs at hh
+    rw [Finset.sum_product] at hh
+    simp only [smallRoughPairCoefficient,signAttachedCoefficient,ite_self] at hh
+    calc
+      _ = ∑ s ∈ small, ∑ d ∈ rough, g d * beta s * H (s*d) := hh
+      _ = _ := by
+        apply Finset.sum_congr rfl
+        intro s _
+        apply Finset.sum_congr rfl
+        intro d _
+        rw [mul_comm (g d) (beta s)]
+
+end
+end ImbalancedChen.Part3.ActualWSmallThirdAttachment
+
+
+namespace ImbalancedChen.Part3.ActualWSmallThirdAttachment
+noncomputable section
+open scoped Classical BigOperators
+open ActualWThreeCapacityRun ActualWResidualCompletion ActualWFineWordAdapter
+open ActualWCloseFullRepair ActualWCloseSameKeyMonomials ActualWSameKeyMonomials
+open ActualAttachedRoughFrontier VariableEnvelope
+
+/-- The original W atom after summing the entire active small Rosser
+support into group three. The original rank sign stays outside the
+three one-bounded coefficient functions, and squarefreeness of the
+complete physical modulus is retained as a single final mask. -/
+theorem actual_row4_full_smallRosser_tensor
+    (e h sigma : ℝ) (m N cap k : ℕ) (hk : 3 ≤ k) (w z : ℝ) (weight : ℕ → ℝ)
+    (state : FirstExitDepthState ℕ)
+    (hstate : state ∈ firstExitDepthFrontier k
+      (actualExtendedThirdCompactUpperPolicy e h m N) weight [] true 1
+      (roughPrimeUniverse N cap w z))
+    (hN : 2 ≤ N) (he0 : 0 < e) (he : e ≤ 1 / 384)
+    (hsigma0 : 0 ≤ sigma) (hsigma : sigma ≤ e / 64)
+    (hwidth : sigma * (k + 1) ≤ e / 2)
+    (hmesh : actualExtendedThirdDyadicStep m ≤ e / 32)
+    {j : ActualExtendedThirdDyadicLabel m} (hj : j ∈ actualExtendedThirdCompactCells e h m)
+    (howned : primeHistoryLogCoordinates (N : ℝ) 3 (rosserAncestor 3 state.selectedPrefix) ∈
+      actualExtendedThirdOwnedCell m j)
+    (hfull : actualExtendedThirdDyadicHi m j 0 ≤ mu - 4 * e)
+    {t : Fin 3 → ℝ} (ht : t ∈ actualExtendedThirdPhysicalCell m j)
+    (hwinner : actualExtendedThirdLeastWinningIndex e m j = 4)
+    (p labels : Fin 3 → ℕ) (primeTail labelTail : List ℕ)
+    (hshape : state.selectedPrefix.reverse = p 0 :: p 1 :: p 2 :: primeTail)
+    (hatom : state.selectedPrefix.reverse ∈ actualPrimeSlotBox (actualPrimeFineLabelFinset N sigma)
+      (labels 0 :: labels 1 :: labels 2 :: labelTail))
+    (A : ℝ) (hA : 1 ≤ A) (hAupper : A ≤ (N : ℝ) ^ (1 / 3 : ℝ))
+    (horder : (labels 0 :: labels 1 :: labels 2 :: labelTail).Pairwise (· ≥ ·))
+    (L c : ℝ) (H : ℕ → ℝ) :
+    let input := labels 0 :: labels 1 :: labels 2 :: labelTail
+    let B := actualPrimeFineLabelFinset N sigma
+    let out := row4Slots N e sigma m j t A labels labelTail
+    let beta := fun s : ℕ =>
+      if 0 ≤ (-1:ℝ)^input.length then actualSmallRosserPlus N cap w L s
+      else actualSmallRosserMinus N cap w L s
+    let small := (actualSmallRosserSupport N cap w).filter (fun s => beta s ≠ 0)
+    let C := fun word : List ℕ => (actualPrimeSlotBox B word).image List.prod
+    let R := (C out.right).filter (fun d => RoughPrimeSupportedAt w d)
+    let g := fun (word : List ℕ) (n : ℕ) =>
+      if Nat.Coprime n N then
+        actualNormalizedPrimeTupleCoefficient (actualPrimeSlotBox B word) word.length n
+      else 0
+    let g12 := fun (word : List ℕ) (n : ℕ) =>
+      if RoughPrimeSupportedAt w n then g word n else 0
+    let g3 := smallRoughRho small R (g out.right) beta beta
+    let S := (c / (actualPrimeFineWordMultiplicity input : ℝ)) *
+      (out.left.length.factorial : ℝ) * (out.middle.length.factorial : ℝ) *
+      (out.right.length.factorial : ℝ)
+    let G := fun n : ℕ => (-1:ℝ)^input.length * (if Squarefree n then H n else 0)
+    (∑ s ∈ small, beta s *
+      (c * ∑ n ∈ ((actualPrimeSlotBox B input).filter List.SortedGT).image List.prod,
+        (ArithmeticFunction.moebius n : ℝ) *
+          (if Nat.Coprime n N then
+            (if RoughPrimeSupportedAt w n then H (s*n) else 0) else 0))) =
+      ∑ a ∈ C out.left, ∑ b ∈ C out.middle, ∑ q ∈ smallRoughModuli small R,
+        S * g12 out.left a * g12 out.middle b * g3 q * G (a*b*q) := by
+  intro input B out beta small C R g g12 g3 S G
+  have hunit : 1 ∈ actualSmallRosserSupport N cap w :=
+    Nat.mem_divisors.mpr ⟨one_dvd _,actualSmallPrimeProduct_ne_zero N cap w⟩
+  have hperm := actual_row4_slots_perm e h sigma m N cap k hk w z weight state hstate
+    hN he0 he hsigma0 hsigma hwidth hmesh hj howned hfull ht hwinner
+    p labels primeTail labelTail hshape hatom A hA hAupper
+  have hlen : (out.left++out.middle++out.right).length=input.length := by
+    simpa only [flatten,List.append_assoc] using hperm.length_eq
+  have hrmul (a b : ℕ) : RoughPrimeSupportedAt w (a*b) ↔
+      RoughPrimeSupportedAt w a ∧ RoughPrimeSupportedAt w b := by
+    constructor
+    · intro h
+      have ha : a≠0 := (mul_ne_zero_iff.mp h.1).1
+      have hb : b≠0 := (mul_ne_zero_iff.mp h.1).2
+      refine ⟨⟨ha,?_⟩,⟨hb,?_⟩⟩
+      · intro p hp
+        apply h.2 p
+        rw [Nat.primeFactors_mul ha hb,Finset.mem_union]
+        exact Or.inl hp
+      · intro p hp
+        apply h.2 p
+        rw [Nat.primeFactors_mul ha hb,Finset.mem_union]
+        exact Or.inr hp
+    · rintro ⟨ha,hb⟩
+      refine ⟨mul_ne_zero ha.1 hb.1,?_⟩
+      intro p hp
+      rw [Nat.primeFactors_mul ha.1 hb.1,Finset.mem_union] at hp
+      exact hp.elim (ha.2 p) (hb.2 p)
+  have hsign (a b d : ℕ) (ha : a∈C out.left) (hb : b∈C out.middle)
+      (hd : d∈C out.right) :
+      (ArithmeticFunction.moebius (a*b*d) : ℝ) =
+        if Squarefree (a*b*d) then (-1:ℝ)^input.length else 0 := by
+    obtain ⟨ls,hls,rfl⟩ := Finset.mem_image.mp ha
+    obtain ⟨ms,hms,rfl⟩ := Finset.mem_image.mp hb
+    obtain ⟨rs,hrs,rfl⟩ := Finset.mem_image.mp hd
+    let ps := ls++ms++rs
+    have hp (word : List ℕ) (ys : List ℕ) (hy : ys ∈ actualPrimeSlotBox B word) :
+        ∀ p∈ys, p.Prime :=
+      actualPrimeSlotBox_prime B word (fun _ _ _ hp => (mem_actualPrimeFineLabelFinset.mp hp).1) ys hy
+    have hp' : ∀ p∈ps, p.Prime := by
+      intro p hpMem
+      rcases List.mem_append.mp hpMem with hpMem | hpMem
+      · rcases List.mem_append.mp hpMem with hpMem | hpMem
+        · exact hp _ _ hls p hpMem
+        · exact hp _ _ hms p hpMem
+      · exact hp _ _ hrs p hpMem
+    have hprod : ps.prod = ls.prod*ms.prod*rs.prod := by
+      simp [ps,List.prod_append,Nat.mul_assoc]
+    have hlen' : ps.length=input.length := by
+      simpa only [ps,List.length_append,actualPrimeSlotBox_length B _ _ hls,
+        actualPrimeSlotBox_length B _ _ hms,actualPrimeSlotBox_length B _ _ hrs] using hlen
+    rw [←hprod]
+    by_cases hsf : Squarefree ps.prod
+    · rw [if_pos hsf]
+      exact_mod_cast (hlen' ▸ actualPrimeVector_moebius_eq_sign ps hp'
+        (actualPrimeVector_nodup_of_squarefree ps hp' hsf))
+    · rw [if_neg hsf,ArithmeticFunction.moebius_eq_zero_of_not_squarefree hsf]
+      norm_num
+  have hfixed (s : ℕ) (hs : s∈small) :
+      (c * ∑ n ∈ ((actualPrimeSlotBox B input).filter List.SortedGT).image List.prod,
+        (ArithmeticFunction.moebius n : ℝ) *
+          (if Nat.Coprime n N then
+            (if RoughPrimeSupportedAt w n then H (s*n) else 0) else 0)) =
+      ∑ a ∈ C out.left, ∑ b ∈ C out.middle, ∑ d ∈ R,
+        S * g12 out.left a * g12 out.middle b * g out.right d * G (a*b*(s*d)) := by
+    have hraw := (actual_row4_signed_coprime_tensor e h sigma m N cap k hk w z weight
+      state hstate hN he0 he hsigma0 hsigma hwidth hmesh hj howned hfull ht hwinner
+      p labels primeTail labelTail hshape hatom A hA hAupper horder 1 hunit c
+      (fun n => if RoughPrimeSupportedAt w n then H (s*n) else 0)).1
+    have hraw' :
+        (c * ∑ n ∈ ((actualPrimeSlotBox B input).filter List.SortedGT).image List.prod,
+          (ArithmeticFunction.moebius n : ℝ) *
+            (if Nat.Coprime n N then
+              (if RoughPrimeSupportedAt w n then H (s*n) else 0) else 0)) =
+        ∑ a ∈ C out.left, ∑ b ∈ C out.middle, ∑ d ∈ C out.right,
+          S * g out.left a * g out.middle b * g out.right d *
+            ((ArithmeticFunction.moebius (a*b*d) : ℝ) *
+              (if RoughPrimeSupportedAt w (a*b*d) then H (s*(a*b*d)) else 0)) := by
+      simpa only [one_mul] using hraw
+    rw [hraw']
+    simp only [R,Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro a ha
+    apply Finset.sum_congr rfl
+    intro b hb
+    apply Finset.sum_congr rfl
+    intro d hd
+    have hmul : RoughPrimeSupportedAt w (a*b*d) ↔
+        (RoughPrimeSupportedAt w a ∧ RoughPrimeSupportedAt w b) ∧
+          RoughPrimeSupportedAt w d := by rw [hrmul,hrmul a b]
+    by_cases hd' : RoughPrimeSupportedAt w d
+    · rw [if_pos hd']
+      by_cases ha' : RoughPrimeSupportedAt w a
+      · by_cases hb' : RoughPrimeSupportedAt w b
+        · have habd := hmul.mpr ⟨⟨ha',hb'⟩,hd'⟩
+          have hsmall := actualSmallRosserSupport_smallPrimeSupportedAt N cap w (Finset.mem_filter.mp hs).1
+          have hsfsmall := actualSmallRosserSupport_squarefree N cap w (Finset.mem_filter.mp hs).1
+          have hcop := smallPrimeSupportedAt_coprime_roughPrimeSupportedAt hsmall habd
+          have hsf : Squarefree (s*(a*b*d)) ↔ Squarefree (a*b*d) := by
+            rw [Nat.squarefree_mul hcop]
+            exact ⟨fun h => h.2,fun h => ⟨hsfsmall,h⟩⟩
+          rw [if_pos habd,hsign a b d ha hb hd]
+          simp only [g12,if_pos ha',if_pos hb',G]
+          rw [show a*b*(s*d)=s*(a*b*d) by ring]
+          by_cases hh : Squarefree (a*b*d)
+          · rw [if_pos hh,if_pos (hsf.mpr hh)]
+          · rw [if_neg hh,if_neg (fun hx => hh (hsf.mp hx))]
+            simp only [zero_mul,mul_zero]
+        · rw [if_neg (fun h => hb' (hmul.mp h).1.2)]
+          simp only [g12,if_neg hb',mul_zero,zero_mul]
+      · rw [if_neg (fun h => ha' (hmul.mp h).1.1)]
+        simp only [g12,if_neg ha',mul_zero,zero_mul]
+    · rw [if_neg hd',if_neg (fun h => hd' (hmul.mp h).2)]
+      simp only [mul_zero]
+  have hattach := actual_fineWord_smallRosser_thirdGroup N cap input.length w L sigma out.right
+  have hsum (F : ℕ → ℝ) :
+      (∑ q ∈ smallRoughModuli small R, g3 q * F q) =
+        ∑ s ∈ small, ∑ d ∈ R, beta s * g out.right d * F (s*d) :=
+    hattach.2.2 F
+  calc
+    _ = ∑ s ∈ small, beta s *
+        (∑ a ∈ C out.left, ∑ b ∈ C out.middle, ∑ d ∈ R,
+          S * g12 out.left a * g12 out.middle b * g out.right d * G (a*b*(s*d))) := by
+      apply Finset.sum_congr rfl
+      intro s hs
+      rw [hfixed s hs]
+    _ = ∑ s ∈ small, ∑ a ∈ C out.left, ∑ b ∈ C out.middle, ∑ d ∈ R,
+          S * g12 out.left a * g12 out.middle b * (beta s * g out.right d) * G (a*b*(s*d)) := by
+      simp_rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro s _
+      apply Finset.sum_congr rfl
+      intro a _
+      apply Finset.sum_congr rfl
+      intro b _
+      apply Finset.sum_congr rfl
+      intro d _
+      ring
+    _ = ∑ a ∈ C out.left, ∑ b ∈ C out.middle, ∑ s ∈ small, ∑ d ∈ R,
+          S * g12 out.left a * g12 out.middle b * (beta s * g out.right d) * G (a*b*(s*d)) := by
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro a _
+      rw [Finset.sum_comm]
+    _ = _ := by
+      apply Finset.sum_congr rfl
+      intro a _
+      apply Finset.sum_congr rfl
+      intro b _
+      calc
+        _ = ∑ s ∈ small, ∑ d ∈ R,
+            beta s * g out.right d *
+              (S * g12 out.left a * g12 out.middle b * G (a*b*(s*d))) := by
+          apply Finset.sum_congr rfl
+          intro s _
+          apply Finset.sum_congr rfl
+          intro d _
+          ring
+        _ = ∑ q ∈ smallRoughModuli small R,
+            g3 q * (S * g12 out.left a * g12 out.middle b * G (a*b*q)) :=
+          (hsum (fun q => S * g12 out.left a * g12 out.middle b * G (a*b*q))).symm
+        _ = _ := by
+          apply Finset.sum_congr rfl
+          intro q _
+          ring
+
+end
+end ImbalancedChen.Part3.ActualWSmallThirdAttachment
