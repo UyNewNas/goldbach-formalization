@@ -24,7 +24,7 @@ open P2OriginalLowerWRoundedGroups (original_rough_modulus_mem_fine_box)
 open P2OriginalLowerWRoundedSmallAttachment (active_rounded_rho_small_and_sign)
 open Part3.ActualWFineWordAdapter (flatten)
 
-private theorem original_rounded_word_order {N d : ℕ} (hN : 1 < (N : ℝ))
+theorem original_rounded_word_order {N d : ℕ} (hN : 1 < (N : ℝ))
     {tau : ℝ} (htau : 0 < tau) :
     ((label N tau d).map Int.toNat).Pairwise (· ≥ ·) := by
   let word := d.primeFactorsList.reverse
