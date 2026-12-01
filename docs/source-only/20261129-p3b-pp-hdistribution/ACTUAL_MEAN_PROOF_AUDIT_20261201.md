@@ -14,3 +14,11 @@ Base `e417d577fc4a1bc96fce294367ee6978c095cb3e`, Lean `4.33.0-rc1`, Mathlib `e4c
 - `lake env` with the verified dependency overlay reran `lean -j2 -M12000 --root="$dir" "$dir/ImbalancedChen/P3BM001ActualMean.lean"` successfully. The source scan and `git diff --check` passed.
 
 One finite manuscript substep was verified. The fixed-profile scalar estimate, the weighted dyadic error payment, and the remaining analytic steps are required to close the full `ana:mean` estimate. This round closes zero production nodes.
+
+## Fixed scalar coprime-count bound
+
+`ImbalancedChen.Part3.M001.fixedCutoff_meanCoprimeRemainder_abs_le` in [P3BM001ActualSmoothMean.lean](ImbalancedChen/P3BM001ActualSmoothMean.lean) proves a bound (C\tau(N)), with one constant chosen before (V>0) and the positive modulus (N). The same `GevreyCutoff.cutoff` has the exact support needed for `smoothMajorantCarrier V`, and its zero-frequency coefficient equals the integral of the real cutoff. A zero-residue Poisson bound controls each sample sum over multiples of (d) uniformly in (V/d). The existing Möbius weight and density identities then give the coprime count and its exact principal term.
+
+- Cloud Compile Private 8e1da5a7 job `c63412583b1d40a184ac393ba1de165b` exited 0 in 54.25 seconds. Source SHA-256 `5c5ff3a94b896cec30699e433920534f5831e39603c2d523946f72a60c55d7e8`. Object SHA-256 `ce0b46f1b02098f4d23f728c3e7ef27454a146558d1e1862a0e99f904c0286f4`.
+- `#print axioms ImbalancedChen.Part3.M001.fixedCutoff_meanCoprimeRemainder_abs_le` returned `propext`, `Classical.choice`, and `Quot.sound`.
+- `leanchecker --verbose` replayed the exact scalar target and separately replayed `Part3GevreyCutoff` and the pinned goldbach dependency `LiLiuPrereqFouvryCoprimeCount`. The target also compiled through `lake env` using the verified overlay. This replay did not rebuild the complete transitive dependency closure.
