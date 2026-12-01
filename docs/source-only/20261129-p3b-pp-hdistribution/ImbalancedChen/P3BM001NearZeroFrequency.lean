@@ -684,3 +684,185 @@ theorem principalCommon_zeroFrequency_bound
 
 end
 end ImbalancedChen.Part3
+
+namespace ImbalancedChen.Part3
+noncomputable section
+open Classical Finset Filter Topology
+open scoped BigOperators
+
+private theorem dyadic_log_le {x X : ℝ} (hx : 1≤Real.log x) (hX : 1≤X) (hXx : X≤x) :
+    1+Real.log (2*X)≤3*Real.log x := by
+  have h := Real.log_le_log (by linarith : 0<X) hXx
+  have ht := Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2)
+  rw [Real.log_mul (by norm_num : (2:ℝ)≠0) (by linarith : X≠0)]
+  linarith
+
+/-- The fixed geometric margin pays the near-diagonal endpoint uniformly. -/
+theorem eventually_principalNear_zeroFrequency_logAccuracy
+    (A : ℕ) {delta : ℝ} (hdelta : 0<delta) :
+    ∀ᶠ x : ℝ in atTop, ∀ (a : MediumAtom) (Q D R : ℝ),
+      1≤a.U → 1≤Q → 1≤D → 1≤R → Q≤x → D≤x → R≤x →
+      Q*D≤a.U*x^(-delta) →
+      ∀ (psi : ℕ→ℝ) (eta : ℕ→ℕ→ℂ),
+      (∀ n∈a.alphaCarrier,‖a.alpha n‖≤1) →
+      (∀ q∈factorCarrier Q, |psi q|≤1) →
+      (∀ d∈factorCarrier D,∀ r∈factorCarrier R,‖eta d r‖≤tau d*tau r) →
+      ‖∑ q∈factorCarrier Q,∑ d∈factorCarrier D,∑ r∈factorCarrier R,∑ s∈factorCarrier R,
+        (psi q:ℂ)*eta d r*star (eta d s)*(principalGramWeight (q*d) r s:ℂ)*
+          a.principalNearMass (q*d) r s (a.U/(Real.log x)^(A+24))‖ ≤
+      96*(3:ℝ)^24*a.U^2/(Q*D*(Real.log x)^A) := by
+  have hdecay : Tendsto (fun x : ℝ => (Real.log x)^(A+24)/x^delta) atTop (𝓝 0) := by
+    simpa only [Real.rpow_natCast] using
+      (isLittleO_log_rpow_rpow_atTop ((A+24:ℕ):ℝ) hdelta).tendsto_div_nhds_zero
+  have hsmall : ∀ᶠ x : ℝ in atTop, (Real.log x)^(A+24)/x^delta<1 :=
+    hdecay.eventually (gt_mem_nhds (by norm_num))
+  filter_upwards [hsmall,Real.tendsto_log_atTop.eventually (eventually_ge_atTop (1:ℝ)),
+    eventually_ge_atTop (2:ℝ)] with x hs hl hx
+  intro a Q D R hU hQ hD hR hQx hDx hRx hmargin psi eta ha hpsi heta
+  let l := Real.log x
+  have hl0 : 0<l := by dsimp [l]; linarith
+  have hl1 : 1≤l := hl
+  have hx0 : 0<x := by linarith
+  have hpow : l^(A+24)≤x^delta := by
+    have hh := (div_lt_iff₀ (Real.rpow_pos_of_pos hx0 _)).mp hs
+    simpa only [one_mul] using hh.le
+  have hY : Q*D≤a.U/l^(A+24) := by
+    calc
+      _ ≤ a.U*x^(-delta) := hmargin
+      _ = a.U/x^delta := by rw [Real.rpow_neg hx0.le]; ring
+      _ ≤ _ := div_le_div_of_nonneg_left (by linarith) (pow_pos hl0 _) hpow
+  have hunit : 1≤a.U/(Q*D*l^(A+24)) := by
+    apply (le_div_iff₀ (by positivity : 0<Q*D*l^(A+24))).mpr
+    simpa only [one_mul] using (le_div_iff₀ (pow_pos hl0 _)).mp hY
+  have hbr : 2*(a.U/l^(A+24))/(Q*D)+1≤3*a.U/(Q*D*l^(A+24)) := by
+    have he : 2*(a.U/l^(A+24))/(Q*D)=2*(a.U/(Q*D*l^(A+24))) := by ring
+    rw [he,show 3*a.U/(Q*D*l^(A+24))=3*(a.U/(Q*D*l^(A+24))) by ring]
+    linarith
+  have hlogQ := dyadic_log_le hl hQ hQx
+  have hlogD := dyadic_log_le hl hD hDx
+  have hlogR := dyadic_log_le hl hR hRx
+  have hq0 : 0≤Real.log (2*Q) := Real.log_nonneg (by linarith)
+  have hd0 : 0≤Real.log (2*D) := Real.log_nonneg (by linarith)
+  have hr0 : 0≤Real.log (2*R) := Real.log_nonneg (by linarith)
+  calc
+    _ ≤ 32*a.U*(2*(a.U/l^(A+24))/(Q*D)+1)*(1+Real.log (2*Q))^3*
+        (1+Real.log (2*D))^15*(1+Real.log (2*R))^6 :=
+      principalNear_zeroFrequency_bound a Q D R _ hU hQ hD hR
+        (by positivity) psi eta ha hpsi heta
+    _ ≤ 32*a.U*(3*a.U/(Q*D*l^(A+24)))*(3*l)^3*(3*l)^15*(3*l)^6 := by
+      gcongr
+    _ = _ := by
+      change _=96*(3:ℝ)^24*a.U^2/(Q*D*l^A)
+      rw [pow_add]
+      field_simp [show Q≠0 by linarith,show D≠0 by linarith,hl0.ne'] <;> ring
+
+/-- The actual rough cutoff dominates every fixed power of log x. -/
+theorem eventually_roughCutoff_ceil_sub_one_ge_log_pow (M : ℕ) :
+    ∀ᶠ x : ℝ in atTop,
+      (Real.log x)^M≤(Nat.ceil (x^(1/(Real.log (Real.log x))^3)):ℝ)-1 := by
+  have hdecay : Tendsto (fun y : ℝ => (Real.log y)^4/y) atTop (𝓝 0) := by
+    simpa only [Real.rpow_natCast,Real.rpow_one] using
+      (isLittleO_log_rpow_rpow_atTop ((4:ℕ):ℝ) (by norm_num : (0:ℝ)<1)).tendsto_div_nhds_zero
+  have hsmall : ∀ᶠ y : ℝ in atTop, (Real.log y)^4/y<1/((M:ℝ)+1) :=
+    hdecay.eventually (gt_mem_nhds (by positivity))
+  filter_upwards [Real.tendsto_log_atTop.eventually hsmall,
+    Real.tendsto_log_atTop.eventually (eventually_ge_atTop (2:ℝ)),
+    eventually_ge_atTop (2:ℝ)] with x hs hl hx
+  let l := Real.log x
+  let z := x^(1/(Real.log l)^3)
+  have hl2 : 2≤l := hl
+  have hl0 : 0<l := by linarith
+  have hx0 : 0<x := by linarith
+  have hll : 0<Real.log l := Real.log_pos (by linarith)
+  change (Real.log l)^4/l<1/((M:ℝ)+1) at hs
+  have hh := (lt_div_iff₀ (by positivity : 0<(M:ℝ)+1)).mp hs
+  rw [div_mul_eq_mul_div] at hh
+  have h4 := (div_lt_iff₀ hl0).mp hh
+  rw [one_mul] at h4
+  have hlogz : Real.log z= l/(Real.log l)^3 := by
+    dsimp [z]
+    rw [Real.log_rpow hx0]
+    ring
+  have hcomp : ((M+1:ℕ):ℝ)*Real.log l≤Real.log z := by
+    rw [hlogz]
+    apply (le_div_iff₀ (pow_pos hll _)).mpr
+    push_cast
+    calc
+      _ = (Real.log l)^4*((M:ℝ)+1) := by ring
+      _ ≤ l := h4.le
+  have hz0 : 0<z := Real.rpow_pos_of_pos hx0 _
+  have hpow : l^(M+1)≤z := by
+    apply (Real.log_le_log_iff (pow_pos hl0 _) hz0).mp
+    rw [Real.log_pow]
+    exact hcomp
+  have hunit : 1≤l^M := one_le_pow₀ (show 1≤l by linarith only [hl2])
+  rw [pow_succ] at hpow
+  have hceil := Nat.le_ceil z
+  have hdouble : 2*l^M≤l^M*l := by nlinarith only [mul_le_mul_of_nonneg_left hl2 (pow_nonneg hl0.le M)]
+  change l^M≤(Nat.ceil z:ℝ)-1
+  linarith only [hpow,hceil,hdouble,hunit]
+
+end
+end ImbalancedChen.Part3
+
+namespace ImbalancedChen.Part3
+noncomputable section
+open Classical Finset Filter Topology
+open scoped BigOperators
+
+/-- The common-prime deletion at the literal manuscript cutoff, with the
+same logarithmic precision for every row and every allowed Q,D,R. -/
+theorem eventually_principalCommon_zeroFrequency_logAccuracy (A : ℕ) :
+    ∀ᶠ x : ℝ in atTop, ∀ (a : MediumAtom) (Q D R : ℝ),
+      1≤a.U → 1≤Q → 1≤D → 1≤R → Q≤x → D≤x → R≤x →
+      Q*D≤a.U →
+      ∀ (psi : ℕ→ℝ) (eta : ℕ→ℕ→ℂ),
+      (∀ n∈a.alphaCarrier,‖a.alpha n‖≤1) →
+      (∀ q∈factorCarrier Q, |psi q|≤1) →
+      (∀ d∈factorCarrier D,∀ r∈factorCarrier R,‖eta d r‖≤tau d*tau r) →
+      let L := Nat.ceil (x^(1/(Real.log (Real.log x))^3))
+      ‖∑ q∈factorCarrier Q,∑ d∈factorCarrier D,∑ r∈factorCarrier R,∑ s∈factorCarrier R,
+        if commonLargePrime L r s ∨ commonLargePrime L (q*d) s then
+        (psi q:ℂ)*eta d r*star (eta d s)*(principalGramWeight (q*d) r s:ℂ)*
+          a.principalFullMass (q*d) r s else 0‖ ≤
+      9216*(3:ℝ)^24*a.U^2/(Q*D*(Real.log x)^A) := by
+  filter_upwards [eventually_roughCutoff_ceil_sub_one_ge_log_pow (A+24),
+    Real.tendsto_log_atTop.eventually (eventually_ge_atTop (1:ℝ))] with x hz hl
+  intro a Q D R hU hQ hD hR hQx hDx hRx hY psi eta ha hpsi heta L
+  let l := Real.log x
+  have hl0 : 0<l := by dsimp [l]; linarith
+  have hLreal : (2:ℝ)≤(L:ℝ) := by
+    have hu : 1≤l^(A+24) := one_le_pow₀ (show 1≤l from hl)
+    change l^(A+24)≤(L:ℝ)-1 at hz
+    linarith
+  have hL : 2≤L := by exact_mod_cast hLreal
+  have hden : 0<(L:ℝ)-1 := by linarith
+  have hunit : 1≤a.U/(Q*D) := by
+    apply (le_div_iff₀ (by positivity : 0<Q*D)).mpr
+    simpa using hY
+  have hbr : 2*a.U/(Q*D)+1≤3*a.U/(Q*D) := by
+    rw [show 2*a.U/(Q*D)=2*(a.U/(Q*D)) by ring,
+        show 3*a.U/(Q*D)=3*(a.U/(Q*D)) by ring]
+    linarith
+  have hlogQ := dyadic_log_le hl hQ hQx
+  have hlogD := dyadic_log_le hl hD hDx
+  have hlogR := dyadic_log_le hl hR hRx
+  have hq0 : 0≤Real.log (2*Q) := Real.log_nonneg (by linarith)
+  have hd0 : 0≤Real.log (2*D) := Real.log_nonneg (by linarith)
+  have hr0 : 0≤Real.log (2*R) := Real.log_nonneg (by linarith)
+  calc
+    _ ≤ 3072*a.U*(2*a.U/(Q*D)+1)*(1+Real.log (2*Q))^3*
+        (1+Real.log (2*D))^15*(1+Real.log (2*R))^6/((L:ℝ)-1) :=
+      principalCommon_zeroFrequency_bound a Q D R hU hQ hD hR L hL psi eta ha hpsi heta
+    _ ≤ 3072*a.U*(3*a.U/(Q*D))*(3*l)^3*(3*l)^15*(3*l)^6/((L:ℝ)-1) := by
+      apply div_le_div_of_nonneg_right _ hden.le
+      gcongr
+    _ ≤ 3072*a.U*(3*a.U/(Q*D))*(3*l)^3*(3*l)^15*(3*l)^6/l^(A+24) :=
+      div_le_div_of_nonneg_left (by positivity) (pow_pos hl0 _) hz
+    _ = _ := by
+      change _=9216*(3:ℝ)^24*a.U^2/(Q*D*l^A)
+      rw [pow_add]
+      field_simp [show Q≠0 by linarith,show D≠0 by linarith,hl0.ne'] <;> ring
+
+end
+end ImbalancedChen.Part3
