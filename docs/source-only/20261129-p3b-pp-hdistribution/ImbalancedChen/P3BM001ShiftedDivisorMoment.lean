@@ -1,5 +1,6 @@
 import MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryDivisorMean
 import MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryWLargeDeltaOriginal
+import ImbalancedChen.P3BM001ExactProductPayment
 
 /-!
 The elementary progression count for the shifted divisor moment in
@@ -222,6 +223,27 @@ theorem shiftedDivisorMoment_coprimeProgression_le
     exact dvd_zero p
   exact divisorMoment_le_short_divisors hB hpos (hsize k hk) r
 
+private theorem divisorSquareMoment_primeMultiples_le
+    {p L : ℕ} (hp : p.Prime) (hL : 1 ≤ L) :
+    (∑ k ∈ Ioc 0 L, ((k * p).divisors.card : ℝ)^2) ≤
+      (L : ℝ) * (4 * (1 + Real.log L)^3) := by
+  have hLr : 1 ≤ (L : ℝ) := by exact_mod_cast hL
+  have h2 : (∑ k ∈ Ioc 0 L, (k.divisors.card : ℝ)^2) ≤ (L : ℝ) * (1 + Real.log L)^3 := by
+    simpa only [Nat.floor_natCast, fouvryTau_two, Nat.reducePow, Nat.reduceSub] using
+      (sum_fouvryTau_pow_le_real (k := 2) (by decide : 1 ≤ (2 : ℕ)) 2 hLr)
+  calc
+    _ ≤ ∑ k ∈ Ioc 0 L, (4 : ℝ) * (k.divisors.card : ℝ)^2 := by
+      apply sum_le_sum
+      intro k _
+      have hk := shiftDivisor_card_mul_le k p
+      rw [shiftDivisor_card_prime hp] at hk
+      calc
+        _ ≤ ((k.divisors.card : ℝ) * 2)^2 :=
+          pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hk) 2
+        _ = _ := by ring
+    _ = 4 * (∑ k ∈ Ioc 0 L, (k.divisors.card : ℝ)^2) := (mul_sum _ _ _).symm
+    _ ≤ _ := (mul_le_mul_of_nonneg_left h2 (by norm_num)).trans_eq (by ring)
+
 /-- The mixed divisor moment on the same progression also keeps exactly
 one cofactor-length factor. The unshifted square uses the prime factor
 `p`, while the shifted square uses the short-divisor bound above. -/
@@ -236,24 +258,7 @@ theorem mixedShiftedDivisorMoment_coprimeProgression_le
           (1 + Real.log ((B^2 : ℕ) : ℝ))^(2^((K+1)*(2*r)) : ℕ))) := by
   have hL : 1 ≤ L := by
     exact (by positivity : 0 < B^2).trans_le hBL
-  have hLr : 1 ≤ (L : ℝ) := by exact_mod_cast hL
-  have h2 : (∑ k ∈ Ioc 0 L, (k.divisors.card : ℝ)^2) ≤ (L : ℝ) * (1 + Real.log L)^3 := by
-    simpa only [Nat.floor_natCast, fouvryTau_two, Nat.reducePow, Nat.reduceSub] using
-      (sum_fouvryTau_pow_le_real (k := 2) (by decide : 1 ≤ (2 : ℕ)) 2 hLr)
-  have hfirst :
-      (∑ k ∈ Ioc 0 L, ((k * p).divisors.card : ℝ)^2) ≤ (L : ℝ) * (4 * (1 + Real.log L)^3) := by
-    calc
-      _ ≤ ∑ k ∈ Ioc 0 L, (4 : ℝ) * (k.divisors.card : ℝ)^2 := by
-        apply sum_le_sum
-        intro k _
-        have hk := shiftDivisor_card_mul_le k p
-        rw [shiftDivisor_card_prime hp] at hk
-        calc
-          _ ≤ ((k.divisors.card : ℝ) * 2)^2 :=
-            pow_le_pow_left₀ (Nat.cast_nonneg _) (by exact_mod_cast hk) 2
-          _ = _ := by ring
-      _ = 4 * (∑ k ∈ Ioc 0 L, (k.divisors.card : ℝ)^2) := (mul_sum _ _ _).symm
-      _ ≤ _ := (mul_le_mul_of_nonneg_left h2 (by norm_num)).trans_eq (by ring)
+  have hfirst := divisorSquareMoment_primeMultiples_le hp hL
   have hsecond :
       (∑ k ∈ Ioc 0 L, (((a - (k : ℤ) * p).natAbs.divisors.card : ℝ)^r)^2) ≤
         (L : ℝ) * ((2 : ℝ)^((K + 1) * (2 * r)) * 2 *
@@ -277,6 +282,21 @@ theorem mixedShiftedDivisorMoment_coprimeProgression_le
         _ = (Real.sqrt L * Real.sqrt L) * (Real.sqrt F * Real.sqrt G) := by ring
         _ = _ := by rw [Real.mul_self_sqrt (Nat.cast_nonneg L)]
 
+private theorem positiveMultiples_eq_cofactor_image (N : ℕ) {p : ℕ} (hp : 0 < p) :
+    (Ioc 0 N).filter (fun v => p ∣ v) = (Ioc 0 (N / p)).image (fun k => k * p) := by
+  ext v
+  constructor
+  · intro hv
+    obtain ⟨hv, k, rfl⟩ := mem_filter.mp hv
+    obtain ⟨hpk, hpkN⟩ := mem_Ioc.mp hv
+    refine mem_image.mpr ⟨k, mem_Ioc.mpr ⟨Nat.pos_of_mul_pos_left hpk, ?_⟩, mul_comm k p⟩
+    exact (Nat.le_div_iff_mul_le hp).mpr (by simpa only [Nat.mul_comm] using hpkN)
+  · intro hv
+    obtain ⟨k, hk, rfl⟩ := mem_image.mp hv
+    obtain ⟨hk0, hkL⟩ := mem_Ioc.mp hk
+    refine mem_filter.mpr ⟨mem_Ioc.mpr ⟨Nat.mul_pos hk0 hp, ?_⟩, dvd_mul_left p k⟩
+    exact (Nat.le_div_iff_mul_le hp).mp hkL
+
 /-- The mixed moment on the original positive (v)-carrier. Reindexing
 uses exactly (v=kp) and produces the real factor (N/p). The off-diagonal
 exclusion is automatic because (p) does not divide the signed shift. -/
@@ -291,20 +311,7 @@ theorem mixedShiftedDivisorMoment_multiples_le
         Real.sqrt ((2 : ℝ)^((K + 1) * (2 * r)) * 2 *
           (1 + Real.log ((B^2 : ℕ) : ℝ))^(2^((K+1)*(2*r)) : ℕ))) := by
   let L := N / p
-  have himage : (Ioc 0 N).filter (fun v => p ∣ v) =
-      (Ioc 0 L).image (fun k => k * p) := by
-    ext v
-    constructor
-    · intro hv
-      obtain ⟨hv, k, rfl⟩ := mem_filter.mp hv
-      obtain ⟨hpk, hpkN⟩ := mem_Ioc.mp hv
-      refine mem_image.mpr ⟨k, mem_Ioc.mpr ⟨Nat.pos_of_mul_pos_left hpk, ?_⟩, mul_comm k p⟩
-      exact (Nat.le_div_iff_mul_le hp.pos).mpr (by simpa only [Nat.mul_comm] using hpkN)
-    · intro hv
-      obtain ⟨k, hk, rfl⟩ := mem_image.mp hv
-      obtain ⟨hk0, hkL⟩ := mem_Ioc.mp hk
-      refine mem_filter.mpr ⟨mem_Ioc.mpr ⟨Nat.mul_pos hk0 hp.pos, ?_⟩, dvd_mul_left p k⟩
-      exact (Nat.le_div_iff_mul_le hp.pos).mp hkL
+  have himage := positiveMultiples_eq_cofactor_image N hp.pos
   have hsize' (k : ℕ) (hk : k ∈ Ioc 0 L) :
       (a - (k : ℤ) * p).natAbs ≤ B^K := by
     have hmem : k * p ∈ (Ioc 0 N).filter (fun v => p ∣ v) := by
@@ -319,6 +326,275 @@ theorem mixedShiftedDivisorMoment_multiples_le
       (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
   · intro k _ l _ he
     exact Nat.eq_of_mul_eq_mul_right hp.pos he
+
+/-- Uniform logarithmic control of the actual mixed shifted moment for
+prime multiples in the product window. The logarithmic order and threshold
+are fixed before the prime and signed residue are chosen. -/
+theorem eventually_mixedShiftedDivisorMoment_multiples_le
+    {delta : ℝ} (hdelta : 0 < delta) (hdelta1 : delta ≤ 1) (kappa : ℝ) (r : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∃ A : ℕ,
+      ∀ᶠ x : ℝ in Filter.atTop, ∀ (p : ℕ) (a : ℤ),
+        p.Prime → (p : ℝ) ≤ x^(1-delta) → ¬p ∣ a.natAbs →
+        (a.natAbs : ℝ) ≤ x^kappa →
+        (∑ v ∈ (Ioc 0 ⌊5*x⌋₊).filter (fun v => p ∣ v),
+          (v.divisors.card : ℝ) * ((a - (v : ℤ)).natAbs.divisors.card : ℝ)^r) ≤
+          C * (x / p) * (Real.log x)^A := by
+  let eps : ℝ := delta / 8
+  let M : ℝ := max 1 kappa
+  let K : ℕ := ⌈(1 + M) / eps⌉₊
+  let m : ℕ := (K+1)*(2*r)
+  let E : ℕ := 2^m
+  let D : ℝ := (2 : ℝ)^m * 2
+  let C : ℝ := 5 * (4*(2+Real.log 5)^3) * (D * (2 : ℝ)^E)
+  have heps : 0 < eps := by dsimp only [eps]; positivity
+  have hK : 1 + M ≤ eps * (K : ℝ) := by
+    have h := Nat.le_ceil ((1+M) / eps)
+    simpa only [K, mul_comm] using (div_le_iff₀ heps).mp h
+  have hM1 : 1 ≤ M := le_max_left _ _
+  have hMk : kappa ≤ M := le_max_right _ _
+  have hlog5 : 0 ≤ Real.log (5 : ℝ) := Real.log_nonneg (by norm_num)
+  have hD1 : 1 ≤ D := by
+    dsimp only [D]
+    exact (one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)).trans
+      (le_mul_of_one_le_right (by positivity) (by norm_num))
+  refine ⟨C, by dsimp only [C]; positivity, 3+E, ?_⟩
+  filter_upwards [Filter.eventually_ge_atTop (max (6 : ℝ) (Real.exp 1)),
+    (tendsto_rpow_atTop heps).eventually_ge_atTop (2 : ℝ)]
+    with x hx hu
+  intro p a hp hpSize hpa haSize
+  let H : ℕ := ⌊x^(2*eps)⌋₊
+  let N : ℕ := ⌊5*x⌋₊
+  let L : ℕ := N / p
+  have hx6 : 6 ≤ x := (le_max_left _ _).trans hx
+  have hxe : Real.exp 1 ≤ x := (le_max_right _ _).trans hx
+  have hx1 : 1 ≤ x := by linarith
+  have hx0 : 0 < x := by linarith
+  have hxlog : 1 ≤ Real.log x := by
+    simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos 1) hxe
+  have hxp : x^(2*eps) = (x^eps)^2 := by
+    rw [mul_comm 2 eps, Real.rpow_mul hx0.le, Real.rpow_two]
+  have hHlo : x^eps ≤ (H : ℝ) := by
+    have hf := Nat.lt_floor_add_one (x^(2*eps))
+    change x^eps ≤ (⌊x^(2*eps)⌋₊ : ℝ)
+    rw [hxp] at hf
+    rw [hxp]
+    nlinarith [(mul_nonneg (sub_nonneg.mpr hu) (show 0 ≤ x^eps by positivity))]
+  have hHhi : (H : ℝ) ≤ x^(2*eps) := Nat.floor_le (Real.rpow_nonneg hx0.le _)
+  have hH1 : 1 < H := by exact_mod_cast (show (1:ℝ) < H by linarith [hHlo, hu])
+  have hH2 : ((H^2 : ℕ) : ℝ) ≤ x^(4*eps) := by
+    rw [Nat.cast_pow]
+    calc
+      _ ≤ (x^(2*eps))^2 := pow_le_pow_left₀ (Nat.cast_nonneg _) hHhi 2
+      _ = _ := by
+        rw [← Real.rpow_two, ← Real.rpow_mul hx0.le]
+        congr 1
+        ring
+  have hNlo : x ≤ (N : ℝ) := by
+    have h := Nat.lt_floor_add_one (5*x)
+    change x ≤ (⌊5*x⌋₊ : ℝ)
+    linarith
+  have hNhi : (N : ℝ) ≤ 5*x := Nat.floor_le (by positivity)
+  have hHL : H^2 ≤ L := by
+    apply (Nat.le_div_iff_mul_le hp.pos).mpr
+    have h : ((H^2*p : ℕ) : ℝ) ≤ N := by
+      rw [Nat.cast_mul]
+      calc
+        _ ≤ x^(4*eps) * x^(1-delta) :=
+          mul_le_mul hH2 hpSize (Nat.cast_nonneg _) (by positivity)
+        _ = x^(1-delta/2) := by
+          rw [← Real.rpow_add hx0]
+          congr 1
+          dsimp only [eps]
+          ring
+        _ ≤ x^(1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hx1 (by linarith)
+        _ = x := Real.rpow_one x
+        _ ≤ _ := hNlo
+    exact_mod_cast h
+  have hL1 : 1 ≤ (L : ℝ) := by
+    exact_mod_cast (show 1 ≤ L from (by positivity : 0 < H^2).trans_le hHL)
+  have hH21 : 1 ≤ ((H^2 : ℕ) : ℝ) := by
+    exact_mod_cast (show 0 < H^2 by positivity)
+  have hSize (v : ℕ) (hv : v ∈ (Ioc 0 N).filter (fun v => p ∣ v)) :
+      (a - (v : ℤ)).natAbs ≤ H^K := by
+    have hvX : (v : ℝ) ≤ 5*x :=
+      (by exact_mod_cast (mem_Ioc.mp (mem_filter.mp hv).1).2 : (v : ℝ) ≤ N).trans hNhi
+    have hshift : ((a - (v : ℤ)).natAbs : ℝ) ≤ (a.natAbs : ℝ) + v := by
+      exact_mod_cast (by
+        simpa only [sub_eq_add_neg, Int.natAbs_neg, Int.natAbs_natCast] using
+          (Int.natAbs_add_le a (-(v : ℤ))))
+    have hxM : x ≤ x^M := by
+      simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le hx1 hM1
+    have h : ((a - (v : ℤ)).natAbs : ℝ) ≤ ((H^K : ℕ) : ℝ) := by
+      calc
+        _ ≤ (a.natAbs : ℝ) + v := hshift
+        _ ≤ x^M + 5*x := add_le_add
+          (haSize.trans (Real.rpow_le_rpow_of_exponent_le hx1 hMk)) hvX
+        _ ≤ 6*x^M := by linarith [hxM]
+        _ ≤ x * x^M := mul_le_mul_of_nonneg_right hx6 (by positivity)
+        _ = x^(1+M) := by rw [Real.rpow_add hx0, Real.rpow_one]
+        _ ≤ x^(eps*(K : ℝ)) := Real.rpow_le_rpow_of_exponent_le hx1 hK
+        _ = (x^eps)^K := by rw [Real.rpow_mul hx0.le, Real.rpow_natCast]
+        _ ≤ _ := by rw [Nat.cast_pow]; exact pow_le_pow_left₀ (by positivity) hHlo _
+    exact_mod_cast h
+  have hLcap : (L : ℝ) ≤ 5*x :=
+    (show (L : ℝ) ≤ N by exact_mod_cast Nat.div_le_self N p).trans hNhi
+  have hH2cap : ((H^2 : ℕ) : ℝ) ≤ x := by
+    refine hH2.trans ?_
+    have h : x^(4*eps) ≤ x^(1 : ℝ) :=
+      Real.rpow_le_rpow_of_exponent_le hx1 (by dsimp only [eps]; linarith)
+    simpa only [Real.rpow_one] using h
+  have hLogL : 1 + Real.log L ≤ (2 + Real.log 5) * Real.log x := by
+    have h := Real.log_le_log (zero_lt_one.trans_le hL1) hLcap
+    rw [Real.log_mul (by norm_num : (5:ℝ) ≠ 0) hx0.ne'] at h
+    have hmul := le_mul_of_one_le_right (show 0 ≤ 1 + Real.log (5:ℝ) by linarith) hxlog
+    linarith
+  have hLogH : 1 + Real.log ((H^2 : ℕ) : ℝ) ≤ 2 * Real.log x := by
+    have h := Real.log_le_log (zero_lt_one.trans_le hH21) hH2cap
+    linarith
+  have hLogL0 : 0 ≤ 1 + Real.log L := by
+    linarith [Real.log_nonneg hL1]
+  have hLogH0 : 0 ≤ 1 + Real.log ((H^2 : ℕ) : ℝ) := by
+    linarith [Real.log_nonneg hH21]
+  let F : ℝ := 4*(1+Real.log L)^3
+  let G : ℝ := D*(1+Real.log ((H^2 : ℕ) : ℝ))^E
+  have hF1 : 1 ≤ F := by
+    dsimp only [F]
+    exact (one_le_pow₀ (by linarith [Real.log_nonneg hL1] : 1 ≤ 1 + Real.log L)).trans
+      (le_mul_of_one_le_left (by positivity) (by norm_num))
+  have hG1 : 1 ≤ G := by
+    have hgpow : 1 ≤ (1+Real.log ((H^2 : ℕ) : ℝ))^E :=
+      one_le_pow₀ (by linarith [Real.log_nonneg hH21])
+    exact hD1.trans (le_mul_of_one_le_right (by positivity) hgpow)
+  have hF : F ≤ (4*(2+Real.log 5)^3) * (Real.log x)^3 := by
+    calc
+      _ ≤ 4 * (((2+Real.log 5)*Real.log x)^3) :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hLogL0 hLogL 3) (by norm_num)
+      _ = _ := by rw [mul_pow, ← mul_assoc]
+  have hG : G ≤ (D*(2:ℝ)^E) * (Real.log x)^E := by
+    calc
+      _ ≤ D * ((2*Real.log x)^E) :=
+        mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hLogH0 hLogH E) (by positivity)
+      _ = _ := by rw [mul_pow, ← mul_assoc]
+  have hCofactor : (N : ℝ) / p ≤ 5*x / p := by
+    exact div_le_div_of_nonneg_right hNhi (Nat.cast_nonneg _)
+  have hFinite := mixedShiftedDivisorMoment_multiples_le hp hH1 hHL hpa hSize r
+  calc
+    _ ≤ (N : ℝ) / p * (Real.sqrt F * Real.sqrt G) := hFinite
+    _ ≤ (N : ℝ) / p * (F * G) :=
+      mul_le_mul_of_nonneg_left
+        (mul_le_mul (Real.sqrt_le_self_iff.mpr (Or.inr hF1))
+          (Real.sqrt_le_self_iff.mpr (Or.inr hG1)) (by positivity) (by linarith))
+        (by positivity)
+    _ ≤ (5*x/p) * (((4*(2+Real.log 5)^3)*(Real.log x)^3) *
+        ((D*(2:ℝ)^E)*(Real.log x)^E)) :=
+      mul_le_mul hCofactor
+        (mul_le_mul hF hG (by linarith) (by positivity))
+        (by positivity) (by positivity)
+    _ = C * (x/p) * (Real.log x)^(3+E) := by
+      rw [pow_add]
+      dsimp only [C]
+      ring
+
+/-- Actual occupied dyadic labels supply the cutoff and coprimality
+for the shifted-divisor moment. The divisor order, logarithmic exponent and
+eventual threshold precede all admissible atoms and labels. -/
+theorem eventually_actual_cross_mixedShiftedDivisorMoment_le
+    (sigma kappa : ℝ) (hsigma : 0 < sigma) (r : ℕ) :
+    ∃ C : ℝ, 0 < C ∧ ∃ A : ℕ, ∃ x0 : ℝ, 1 < x0 ∧
+      ∀ (B : ℕ) (c0 : ℝ) (a : MediumAtom),
+        MediumAdmissible B sigma kappa c0 a → x0 ≤ a.scale →
+        ∀ j k d s p : ℕ, d ∈ dyadicCarrier j → s ∈ dyadicCarrier k →
+          actualDispersionLambda a d s ≠ 0 → p.Prime → p ∣ s →
+          (∑ v ∈ (Ioc 0 ⌊5*a.scale⌋₊).filter (fun v => p ∣ v),
+            (v.divisors.card : ℝ) * ((a.residue - (v : ℤ)).natAbs.divisors.card : ℝ)^r) ≤
+            C * (a.scale / p) * (Real.log a.scale)^A := by
+  let delta : ℝ := min sigma (1/2)
+  have hdelta : 0 < delta := lt_min hsigma (by norm_num)
+  have hdeltaσ : delta ≤ sigma := min_le_left _ _
+  have hdelta1 : delta ≤ 1 := (min_le_right _ _).trans (by norm_num)
+  have hgap : 0 < 9*sigma - delta := by linarith
+  obtain ⟨C, hC, A, hmixed⟩ :=
+    eventually_mixedShiftedDivisorMoment_multiples_le hdelta hdelta1 (1 + kappa) r
+  obtain ⟨x0, hx0⟩ := Filter.eventually_atTop.mp
+    (hmixed.and ((tendsto_rpow_atTop hgap).eventually_ge_atTop (8 : ℝ)))
+  refine ⟨C, hC, A, max 2 x0, (by norm_num : (1 : ℝ) < 2).trans_le (le_max_left _ _), ?_⟩
+  intro B c0 a hAdm hx j k d s p hd hs hactive hp hps
+  have hx2 : 2 ≤ a.scale := (le_max_left _ _).trans hx
+  have hx0' : 0 < a.scale := by linarith
+  have hbounds := hx0 a.scale ((le_max_right _ _).trans hx)
+  have hadm := hAdm
+  obtain ⟨_, _, hQ1, hQ2, hQ3, _, _, hres, _⟩ := hAdm
+  obtain ⟨_, hT⟩ := actualBlock_scale_bounds a _ _ j k hQ2 hQ3
+    ⟨d, hd, s, hs, hactive⟩
+  have hsT : (s : ℝ) ≤ 2 * (2 : ℝ)^k := by
+    simpa only [pow_succ, mul_comm] using (dyadicCarrier_real_bounds hs).2.le
+  have hQ23 : a.Q2 * a.Q3 ≤ a.scale^(1-9*sigma) := by
+    calc
+      _ ≤ a.Q1 * (a.Q2*a.Q3) := le_mul_of_one_le_left (by positivity) hQ1
+      _ ≤ _ := by
+        rw [← mul_assoc]
+        exact mediumAdmissible_factorProduct_le_scale_pow a hadm
+  have hpSize : (p : ℝ) ≤ a.scale^(1-delta) := by
+    calc
+      _ ≤ (s : ℝ) := by exact_mod_cast Nat.le_of_dvd (dyadicCarrier_pos hs) hps
+      _ ≤ 2 * (2 : ℝ)^k := hsT
+      _ ≤ 2 * (4*a.Q2*a.Q3) := mul_le_mul_of_nonneg_left hT (by norm_num)
+      _ = 8 * (a.Q2*a.Q3) := by ring
+      _ ≤ 8 * a.scale^(1-9*sigma) := mul_le_mul_of_nonneg_left hQ23 (by norm_num)
+      _ ≤ a.scale^(9*sigma-delta) * a.scale^(1-9*sigma) :=
+        mul_le_mul_of_nonneg_right hbounds.2 (by positivity)
+      _ = _ := by rw [← Real.rpow_add hx0']; congr 1; ring
+  have hdr : (d*s).Coprime a.residue.natAbs :=
+    mediumAdmissible_literalLambda_coprime hadm _ _ _ _ d s hactive
+  have hpa : ¬p ∣ a.residue.natAbs :=
+    hp.coprime_iff_not_dvd.mp (hdr.of_dvd_left (hps.trans (dvd_mul_left s d)))
+  exact hbounds.1 p a.residue hp hpSize hpa hres
+
+/-- The right rough slot with \(p\mid s\) contributes one more reciprocal
+prime factor on its original dyadic carrier. -/
+theorem dyadicDivisorSquareMoment_multiples_le (k p : ℕ) (hp : p.Prime) :
+    (∑ s ∈ (dyadicCarrier k).filter (fun s => p ∣ s), (s.divisors.card : ℝ)^2) ≤
+      8 * (2 : ℝ)^k / p * (1 + Real.log (2 * (2 : ℝ)^k))^3 := by
+  let N : ℕ := 2^(k+1)
+  let L : ℕ := N / p
+  have hNreal : (N : ℝ) = 2 * (2 : ℝ)^k := by
+    dsimp only [N]
+    push_cast
+    rw [pow_succ]
+    ring
+  have hsub : (dyadicCarrier k).filter (fun s => p ∣ s) ⊆
+      (Ioc 0 N).filter (fun s => p ∣ s) := by
+    intro s hs
+    obtain ⟨hsk, hps⟩ := mem_filter.mp hs
+    exact mem_filter.mpr
+      ⟨mem_Ioc.mpr ⟨dyadicCarrier_pos hsk, (mem_Ico.mp hsk).2.le⟩, hps⟩
+  have hReindex :
+      (∑ s ∈ (Ioc 0 N).filter (fun s => p ∣ s), (s.divisors.card : ℝ)^2) =
+        ∑ v ∈ Ioc 0 L, ((v*p).divisors.card : ℝ)^2 := by
+    rw [positiveMultiples_eq_cofactor_image N hp.pos, sum_image]
+    intro v _ w _ h
+    exact Nat.eq_of_mul_eq_mul_right hp.pos h
+  refine (sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => sq_nonneg _)).trans ?_
+  rw [hReindex]
+  by_cases hL : L = 0
+  · simp only [hL, Ioc_self, sum_empty]
+    have hlog : 0 ≤ Real.log (2*(2:ℝ)^k) :=
+      Real.log_nonneg (by have := one_le_pow₀ (by norm_num : (1:ℝ) ≤ 2) (n := k); linarith)
+    positivity
+  have hL1 : 1 ≤ L := Nat.pos_of_ne_zero hL
+  have hL1r : 1 ≤ (L : ℝ) := by exact_mod_cast hL1
+  have hLcap : (L : ℝ) ≤ (N : ℝ) := by exact_mod_cast Nat.div_le_self N p
+  have hH : 1 + Real.log L ≤ 1 + Real.log N := by
+    linarith [Real.log_le_log (zero_lt_one.trans_le hL1r) hLcap]
+  have hH0 : 0 ≤ 1 + Real.log L := by linarith [Real.log_nonneg hL1r]
+  calc
+    _ ≤ (L : ℝ) * (4 * (1 + Real.log L)^3) :=
+      divisorSquareMoment_primeMultiples_le hp hL1
+    _ ≤ ((N : ℝ) / p) * (4 * (1 + Real.log N)^3) :=
+      mul_le_mul Nat.cast_div_le
+        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hH0 hH 3) (by norm_num))
+        (by positivity) (by positivity)
+    _ = _ := by rw [hNreal]; ring
 
 end
 end ImbalancedChen.Part3.M001
