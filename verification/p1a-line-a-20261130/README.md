@@ -113,3 +113,11 @@
 在同一实际 saved-sixth／finite-eighth 策略上，先选 trim、cap 分辨率、e/chi 和原档案分辨率，再选有限回退网格 m，然后选 beta，最后选 N0。复用任意误差的第五层 raw 支付及当前第八层的精确差分恒等式，将原 87 项积分近似、有限回退近似和整套策略的一次小素数附着各分配 eta/3，得到同一实际 rho 的归一化密度严格小于理想第六层父树 raw 密度减原 87 项积分和再加 eta，eta 可任意小。无需固定支出 densityReserve/8。该 beta 同时满足 nu*beta<.001、nu*beta<sigma(m)/128；同一 rho 的全整数筛上界、N^(.598+nu*beta) 及 N^.599 支撑界一并成立。一个新公开定理已通过普通编译、独立 leanchecker 和传递公理审计；源码、依赖上下文及日志哈希均已核对。第四原始记录的整数几何已实例化，其完整字节档案绑定仍是独立边界。最终 tagged ALL/ANY 细网格系数、对应误差支付、因子分解与 signed PP、完整 All22 数值端点仍待接通；新增关闭锁定公式 **0 项**，G19 数值行新增 **0 行**，未做全新完整分支构建。
 
 [联合密度源码](sources/ImbalancedChen/P1Full87ActualJointDensity.lean) · [验收](evidence/P1Full87ActualJointDensity/VALIDATION_RESULTS.json) · [参数和误差说明](evidence/P1Full87ActualJointDensity/README.md)
+
+## F023/F030/F035/F037：真实标签系数、细网格支撑与显式密度缺陷
+
+将当前实际 saved-sixth／finite-eighth、finite=true 策略绑定到自身有限祖先标签：原 Gamma 表、真实第二／第三有限回退 cap、原第八源 owner/cap 和既有有界历史词均在 N、tau 之前固定。逐秩证明真实策略与读取分类一致，native 模式保留实际 complete6 actualSaved 指数；没有编码完整保留判定或添加全部仿射符号标签。命名同一 tagged rho，沿用上一轮 m→beta 的参数顺序，再选 tau0，证明原87积分增益的归一化密度界加上精确的 B/(nu*beta²)*changedMass 缺陷，同时给出该 rho 的全整数筛上界、绝对值≤1、平方自由／与N互素载体和严格 N^.599 支撑。支撑膨胀以 nu*beta+tau*J0(nu*beta²)<.001 显式支付。
+
+三个新模块及必要 Held 几何供应者均通过普通编译和独立 leanchecker；20个公开声明（11个新声明、9个复用声明）的传递公理审计仅含三项基础公理。Held 中12条定理陈述除保留字引用外不变，修复局部语法／证明接口。细网格 changedMass 的任意小量支付仍未证明，不能把显式缺陷项当作零或已扣预算；当前实际 native 指数到经验证有限仿射程序的身份桥仍是下一缺口。完整第四原始字节绑定、All22 数值端点及同系数因子分解／signed PP 保持独立。新增关闭锁定公式 **0项**，G19新增 **0行**，未做全新完整分支构建。
+
+[实际读取](sources/ImbalancedChen/P1Full87ActualCompilerReads.lean) · [细网格支撑](sources/ImbalancedChen/P1Full87ActualTaggedSupport.lean) · [同一标签系数](sources/ImbalancedChen/P1Full87ActualTaggedCoefficient.lean) · [验收](evidence/P1Full87ActualTaggedCoefficient/VALIDATION_RESULTS.json) · [精确范围](evidence/P1Full87ActualTaggedCoefficient/README.md)

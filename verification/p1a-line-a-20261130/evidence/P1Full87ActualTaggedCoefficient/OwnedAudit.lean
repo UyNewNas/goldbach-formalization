@@ -1,0 +1,10 @@
+import ImbalancedChen.P1Full87ActualCompilerReads
+import ImbalancedChen.P1Full87ActualTaggedCoefficient
+
+#print axioms ImbalancedChen.P1Full87ActualCompilerReads.cap2_mem
+#print axioms ImbalancedChen.P1Full87ActualCompilerReads.cap3_mem
+#print axioms ImbalancedChen.P1Full87ActualCompilerReads.read_tag
+#print axioms ImbalancedChen.P1Full87ActualCompilerReads.policy_read
+#print axioms ImbalancedChen.P1Full87ActualCompilerReads.mode_bounds
+#print axioms ImbalancedChen.P1Full87ActualCompilerReads.early_agree
+#print axioms ImbalancedChen.P1Full87ActualTaggedCoefficient.exists_tagged_source_gain_with_defect
