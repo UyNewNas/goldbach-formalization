@@ -129,3 +129,12 @@
 20模块具备普通编译和独立 leanchecker 成功记录；其中8个本轮重编／复核，12个按源码、直接依赖和对象哈希复用。合并环境重审104个公开声明，并对全部598个所属声明（包括私有和生成声明）核查传递公理及局部依赖图，仅含三项标准基础公理。16个旧 wrapper 经过静态导入／接口检查，未做完整新鲜分支构建。完整第四原始字节绑定、实际理想第六父树的 All22 数值端点及同 rho 的因子分解／signed PP 仍独立待办；新增整条锁定公式关闭 **0项**，G19新增 **0行**。
 
 [最终定理](sources/ImbalancedChen/P1Full87ActualTaggedDensity.lean) · [实际误差支付](sources/ImbalancedChen/P1Full87ActualCompilerPayment.lean) · [验收](evidence/P1Full87ActualTaggedDensity/VALIDATION_RESULTS.json) · [声明审计](evidence/P1Full87ActualTaggedDensity/MODULE_AUDIT_RESULTS.json) · [精确范围](evidence/P1Full87ActualTaggedDensity/README.md)
+
+
+## F037 子步骤：原始第四档案接通 Full87 标签密度
+
+原始第四档案的 62,885,159 字节由已跟踪二进制文件直接读取。原 17 字节解析器产生 3,699,127 条无符号记录，按原顺序重编码恰得原字节。通过共用行类型的字段恒等式，将实际第四行库与整数准入谓词接到 `exists_original_fourth_tagged_source_gain`，保留同一个标签系数的密度、筛上界和支撑结论。
+
+两个模块通过普通 Lean 编译和独立内核复核。8 个关联声明通过传递公理审计。第四档案逐行几何、盒子不交和 G1 数值下界仍待验收。All22、同系数 signed PP 和 F037 整体尚未闭合，本轮关闭整条锁定公式 0 项。
+
+[原档案解析](../../ImbalancedChen/P1OriginalFourthArchiveWireSource.lean) · [实际密度](sources/ImbalancedChen/P1Full87OriginalFourthTaggedDensity.lean) · [验收](evidence/P1Full87OriginalFourthTaggedDensity/VALIDATION_RESULTS.json)
