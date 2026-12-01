@@ -9,8 +9,7 @@ open Set MeasureTheory
 open scoped BigOperators
 open P1OriginalPrefixRowDecodeSoundness P2OriginalFourthCapProducerInterface
 open P1OriginalFourthIntegerGapSemantics P1OriginalFourthIntegerGeometryAdmission
-open P1OriginalFourthCornerIntegration P1OriginalFourthAllRowsAdmission
-open P5OriginalFourthFifthSourceInputs
+open P1OriginalFourthCornerIntegration
 
 def left (r : FourthWireRow) : Point := fun i => (r.toProducerRow.lower i:ℝ)
 def right (r : FourthWireRow) : Point := fun i => (r.toProducerRow.upper i:ℝ)
@@ -35,13 +34,13 @@ theorem box_subset (r : FourthWireRow) : box r ⊆ r.toProducerRow.box := by
   intro t ht
   exact ⟨fun i => (mem_logPrimeBox.mp ht i).1,fun i => (mem_logPrimeBox.mp ht i).2.le⟩
 
-theorem width (r : FourthWireRow) (hr : r ∈ originalFourthWireRows) (i : Fin 4) :
+theorem width (r : FourthWireRow) (hr : integerGeometryAccept r = true) (i : Fin 4) :
     left r i < right r i := by
-  have h := (all_original_rows_geometry r hr).2.2.1 i
+  have h := (integerGeometryAccept_geometry r hr).2.2.1 i
   simp only [left,right,fourth_lower,fourth_upper,Rat.cast_div,Rat.cast_natCast,Rat.cast_ofNat]
   exact div_lt_div_of_pos_right (by exact_mod_cast h) (by norm_num)
 
-theorem box_mass (r : FourthWireRow) (hr : r ∈ originalFourthWireRows) :
+theorem box_mass (r : FourthWireRow) (hr : integerGeometryAccept r = true) :
     volume.real (box r) = vol (left r) (right r) := by
   rw [Measure.real,box,logPrimeBox,volume_pi_pi]
   simp only [Real.volume_Ico,ENNReal.toReal_prod]
@@ -50,8 +49,11 @@ theorem box_mass (r : FourthWireRow) (hr : r ∈ originalFourthWireRows) :
   exact ENNReal.toReal_ofReal (sub_pos.mpr (width r hr i)).le
 
 theorem candidate_continuous (r : FourthWireRow) : Continuous r.toProducerRow.candidate := by
-  simp only [ProducerRow.candidate,newCap,Affine.eval]
-  fun_prop
+  have h (side : Bool) : Continuous (fun t : Point =>
+      (tentPlane r.toProducerRow.selected side).eval t) := by
+    unfold Affine.eval
+    fun_prop
+  exact (h false).min (h true)
 
 theorem old_continuous : Continuous oldCap := by
   exact VariableEnvelope.continuous_six.comp
@@ -96,7 +98,14 @@ private theorem pair_scaled (r : FourthWireRow) (j : Fin 6) (s : Bool) :
     (lower_scaled ((sourceTent r.toProducerRow.selected s).sub (programOldPiece j b)) r.lo r.hi)
   simp only [programOldPiece,toAffine_sub,sourceTent_toAffine,sourceOld_toAffine,
     Rat.cast_div,Rat.cast_intCast,Rat.cast_ofNat] at hs
+  have hlo : r.toProducerRow.lower = endpoint r.lo := by
+    funext i
+    exact fourth_lower r i
+  have hhi : r.toProducerRow.upper = endpoint r.hi := by
+    funext i
+    exact fourth_upper r i
   change max _ _ = _
+  rw [hlo, hhi]
   simp only [hs,pairUnits,programOldPiece,Int.cast_max,max_div_div_right (by norm_num : (0:ℝ) ≤ 6553600)]
 
 theorem correlated_le_gap (r : FourthWireRow) (t : Point) (ht : t ∈ r.toProducerRow.box) :
@@ -119,7 +128,7 @@ theorem correlated_le_gap (r : FourthWireRow) (t : Point) (ht : t ∈ r.toProduc
   · rw [hp]
     exact div_le_div_of_nonneg_right (by exact_mod_cast hh true) (by norm_num)
 
-theorem original_average_gap (r : FourthWireRow) (hr : r ∈ originalFourthWireRows) :
+theorem original_average_gap (r : FourthWireRow) (hr : integerGeometryAccept r = true) :
     vol (left r) (right r)*((averageUnits r:ℝ)/6553600) ≤ ∫ t in box r, gap r t := by
   let V := vol (left r) (right r)
   have hV : 0 ≤ V := Finset.prod_nonneg (fun i _ => (sub_pos.mpr (width r hr i)).le)
@@ -138,6 +147,7 @@ theorem original_average_gap (r : FourthWireRow) (hr : r ∈ originalFourthWireR
         (corner_le_plane r) t (box_subset r ht))
     rw [integral_interp _ _ (width r hr) g] at h
     have hf : (cornerMean r:ℝ) ≤ (∑ w, (cornerUnits r w:ℝ))/16 := by
+      unfold cornerMean
       exact_mod_cast (Int.floor_le ((∑ w, (cornerUnits r w:ℚ))/16))
     have hh := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hf (by norm_num : (0:ℝ)≤6553600)) hV
     refine hh.trans (le_trans (le_of_eq ?_) h)

@@ -11,10 +11,10 @@ open scoped BigOperators
 open P1OriginalPrefixRowDecodeSoundness P2OriginalFourthCapProducerInterface
 open P1OriginalFourthN8193 P1OriginalFourthFourSubintervals P1OriginalFourthRowSubintervals
 open P1OriginalFourthCornerIntegration P1OriginalFourthRowGap
-open P5OriginalFourthFifthSourceInputs P1OriginalFourthAllRowsAdmission
+open P1OriginalFourthIntegerGeometryAdmission
 open OriginalU2CoupledRecurrenceSourceOnly (upper)
 
-def volumeQ (r : FourthWireRow) : ℚ := ∏ i, r.toProducerRow.upper i-r.toProducerRow.lower i
+def volumeQ (r : FourthWireRow) : ℚ := ∏ i, (r.toProducerRow.upper i-r.toProducerRow.lower i)
 def productQ (r : FourthWireRow) : ℚ := ∏ i, r.toProducerRow.upper i
 def unitExpr (lookup : ℕ → ℕ) (r : FourthWireRow) (k : Fin 4) : ℚ :=
   volumeQ r*((averageUnits r:ℚ)/6553600)/productQ r *
@@ -24,21 +24,33 @@ def rowUnits (lookup : ℕ → ℕ) (r : FourthWireRow) : ℤ := ∑ k, ⌊unitE
 def density (r : FourthWireRow) (t : Point) : ℝ :=
   4*(upper ((oldCap t-total t)/t 3)-upper ((r.toProducerRow.candidate t-total t)/t 3))/
     (t 0*t 1*t 2*(t 3)^2)
-def weightSum (r : FourthWireRow) (hr : r ∈ originalFourthWireRows) : ℝ :=
+def weightSum (r : FourthWireRow) (hr : integerGeometryAccept r = true) : ℝ :=
   ∑ k, segmentWeight (R0 r:ℝ) (R1 r:ℝ) (rowIndex r hr) k
-def factor (r : FourthWireRow) (hr : r ∈ originalFourthWireRows) : ℝ :=
+def factor (r : FourthWireRow) (hr : integerGeometryAccept r = true) : ℝ :=
   4/(∏ i, right r i)*weightSum r hr
 def limitingRowIntegral (r : FourthWireRow) : ℝ := ∫ t in box r, density r t
 
-private theorem coord_pos (r : FourthWireRow) (hr : r ∈ originalFourthWireRows)
+private theorem coord_pos (r : FourthWireRow) (hr : integerGeometryAccept r = true)
     (t : Point) (ht : t ∈ r.toProducerRow.box) (i : Fin 4) : 0 < t i := by
-  have h := r.toProducerRow.ordered (all_original_rows_geometry r hr) t ht
-  fin_cases i <;> linarith only [h.2.1,h.2.2,h.1.2.1,h.1.2.2.1]
+  have h := r.toProducerRow.ordered (integerGeometryAccept_geometry r hr) t ht
+  have h3 := h.2.1
+  have h2 := h3.trans_le h.2.2
+  have h1 := h2.trans_le h.1.2.1
+  have h0 := h1.trans_le h.1.2.2.1
+  fin_cases i
+  · change 0 < t 0
+    exact h0
+  · change 0 < t 1
+    exact h1
+  · change 0 < t 2
+    exact h2
+  · change 0 < t 3
+    exact h3
 
-theorem right_pos (r : FourthWireRow) (hr : r ∈ originalFourthWireRows) (i : Fin 4) : 0 < right r i :=
+theorem right_pos (r : FourthWireRow) (hr : integerGeometryAccept r = true) (i : Fin 4) : 0 < right r i :=
   coord_pos r hr (right r) ⟨fun i => (width r hr i).le,fun _ => le_rfl⟩ i
 
-theorem weightSum_nonneg (r : FourthWireRow) (hr : r ∈ originalFourthWireRows) : 0 ≤ weightSum r hr := by
+theorem weightSum_nonneg (r : FourthWireRow) (hr : integerGeometryAccept r = true) : 0 ≤ weightSum r hr := by
   obtain ⟨h0,h01,_⟩ := R_range r hr
   have h0R : (0:ℝ) < (R0 r:ℝ) := by exact_mod_cast h0
   have h01R : (R0 r:ℝ) ≤ (R1 r:ℝ) := by exact_mod_cast h01
@@ -48,31 +60,42 @@ theorem weightSum_nonneg (r : FourthWireRow) (hr : r ∈ originalFourthWireRows)
   have hu := h0R.trans_le (blend_bounds h01R (show k.val+1 ≤ 4 by omega)).1
   exact div_nonneg (credit_nonneg _) (by positivity)
 
-theorem factor_nonneg (r : FourthWireRow) (hr : r ∈ originalFourthWireRows) : 0 ≤ factor r hr :=
+theorem factor_nonneg (r : FourthWireRow) (hr : integerGeometryAccept r = true) : 0 ≤ factor r hr :=
   mul_nonneg (div_nonneg (by norm_num) (Finset.prod_nonneg (fun i _ => (right_pos r hr i).le)))
     (weightSum_nonneg r hr)
 
-theorem density_integrable (r : FourthWireRow) (hr : r ∈ originalFourthWireRows) :
+theorem density_integrable (r : FourthWireRow) (hr : integerGeometryAccept r = true) :
     IntegrableOn (density r) (box r) := by
   have hc : ContinuousOn (density r) (Icc (left r) (right r)) := by
     intro t ht
-    have hg := r.toProducerRow.residual_range (all_original_rows_geometry r hr) t ht
+    have hg := r.toProducerRow.residual_range (integerGeometryAccept_geometry r hr) t ht
     have hx := coord_pos r hr t ht
     have hs : Continuous total := by unfold total; fun_prop
-    have h0 := (upper_differentiable hg.1).continuousAt.comp
-      ((old_continuous.sub hs).continuousAt.div (continuous_apply (3:Fin 4)).continuousAt (hx 3).ne')
-    have h1 := (upper_differentiable (hg.1.trans hg.2.1)).continuousAt.comp
-      (((candidate_continuous r).sub hs).continuousAt.div (continuous_apply (3:Fin 4)).continuousAt (hx 3).ne')
+    have hold : ContinuousAt (fun u : Point => (oldCap u - total u) / u 3) t :=
+      (old_continuous.sub hs).continuousAt.div (continuous_apply (3 : Fin 4)).continuousAt (hx 3).ne'
+    have hnew : ContinuousAt (fun u : Point => (r.toProducerRow.candidate u - total u) / u 3) t :=
+      ((candidate_continuous r).sub hs).continuousAt.div
+        (continuous_apply (3 : Fin 4)).continuousAt (hx 3).ne'
+    have h0 : ContinuousAt (fun u : Point => upper ((oldCap u - total u) / u 3)) t :=
+      ContinuousAt.comp' (f := fun u : Point => (oldCap u - total u) / u 3) (g := upper)
+        (x := t) (upper_differentiable hg.1).continuousAt hold
+    have h1 : ContinuousAt (fun u : Point => upper ((r.toProducerRow.candidate u - total u) / u 3)) t :=
+      ContinuousAt.comp' (f := fun u : Point => (r.toProducerRow.candidate u - total u) / u 3)
+        (g := upper) (x := t) (upper_differentiable (hg.1.trans hg.2.1)).continuousAt hnew
+    have hnum : ContinuousAt (fun u : Point =>
+        4 * (upper ((oldCap u - total u) / u 3) -
+          upper ((r.toProducerRow.candidate u - total u) / u 3))) t :=
+      continuousAt_const.mul (h0.sub h1)
     have hd : Continuous (fun u : Point => u 0*u 1*u 2*(u 3)^2) := by fun_prop
-    apply ContinuousAt.continuousWithinAt
-    exact (continuousAt_const.mul (h0.sub h1)).div hd.continuousAt
-      (mul_ne_zero (mul_ne_zero (mul_ne_zero (hx 0).ne' (hx 1).ne') (hx 2).ne') (pow_ne_zero 2 (hx 3).ne'))
+    have hden : t 0*t 1*t 2*(t 3)^2 ≠ 0 :=
+      mul_ne_zero (mul_ne_zero (mul_ne_zero (hx 0).ne' (hx 1).ne') (hx 2).ne') (pow_ne_zero 2 (hx 3).ne')
+    exact (hnum.div hd.continuousAt hden).continuousWithinAt
   exact (hc.integrableOn_compact isCompact_Icc).mono_set (box_subset r)
 
-theorem gap_times_factor_le (r : FourthWireRow) (hr : r ∈ originalFourthWireRows)
+theorem gap_times_factor_le (r : FourthWireRow) (hr : integerGeometryAccept r = true)
     (t : Point) (ht : t ∈ r.toProducerRow.box) : gap r t*factor r hr ≤ density r t := by
   have hg : 0 ≤ gap r t := sub_nonneg.mpr (r.toProducerRow.geometry_sound
-    (all_original_rows_geometry r hr) t ht).2.1.le
+    (integerGeometryAccept_geometry r hr) t ht).2.1.le
   have hp (i : Fin 4) := coord_pos r hr t ht i
   have hden : (∏ i, t i) ≤ ∏ i, right r i :=
     Finset.prod_le_prod (fun i _ => (hp i).le) (fun i _ => ht.2 i)
@@ -86,7 +109,7 @@ theorem gap_times_factor_le (r : FourthWireRow) (hr : r ∈ originalFourthWireRo
       simp [Fin.prod_univ_succ,mul_assoc]
     _ ≤ _ := original_row_density r hr t ht
 
-theorem unitExpr_cast (r : FourthWireRow) (hr : r ∈ originalFourthWireRows) (k : Fin 4) :
+theorem unitExpr_cast (r : FourthWireRow) (hr : integerGeometryAccept r = true) (k : Fin 4) :
     (unitExpr stored r k:ℝ)/2^80 =
       (vol (left r) (right r)*((averageUnits r:ℝ)/6553600)) *
         (4/(∏ i, right r i))*segmentWeight (R0 r:ℝ) (R1 r:ℝ) (rowIndex r hr) k := by
@@ -100,11 +123,11 @@ theorem unitExpr_cast (r : FourthWireRow) (hr : r ∈ originalFourthWireRows) (k
   have hD : 0 < (∏ i, right r i) := Finset.prod_pos (fun i _ => right_pos r hr i)
   simp only [unitExpr,Rat.cast_div,Rat.cast_mul,Rat.cast_intCast,Rat.cast_ofNat,Rat.cast_natCast,
     hV,hP,qBlend_cast,segmentWeight,credit,rowIndex]
-  field_simp [hD.ne',hL.ne',hU.ne'] <;> ring
+  field_simp [hD.ne',hL.ne',hU.ne']
 
 /-- All original per-row floors, compared to the true fourth density
 on their own half-open physical rectangles. -/
-theorem original_row_floor (r : FourthWireRow) (hr : r ∈ originalFourthWireRows) :
+theorem original_row_floor (r : FourthWireRow) (hr : integerGeometryAccept r = true) :
     (rowUnits stored r:ℝ)/2^80 ≤ limitingRowIntegral r := by
   have hQ : 0 ≤ (2:ℝ)^80 := by positivity
   have hf (k : Fin 4) : ((⌊unitExpr stored r k⌋:ℤ):ℝ)/2^80 ≤ (unitExpr stored r k:ℝ)/2^80 :=

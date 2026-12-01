@@ -43,7 +43,8 @@ theorem reciprocal_difference (j : Fin 8193) {a b : ℝ}
       ((hasDerivAt_const x (credit j)).fun_div (hasDerivAt_id x) hx0)
     apply hh.congr_deriv
     dsimp [d,numerator]
-    field_simp [hx0] <;> ring
+    field_simp [hx0]
+    ring
   have hmono : AntitoneOn f (Icc a b) := by
     apply antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc a b) (f' := d)
     · intro x hx
@@ -115,7 +116,7 @@ theorem cap_difference {w a b A B : ℝ} (hw : 0 < w) (ha : w < a) (hab : a ≤ 
         mul_le_mul_of_nonneg_left hweight (mul_nonneg hw.le (sub_nonneg.mpr hab))
       _ = credit (ix k)/(p k.val/w)-credit (ix k)/(p (k.val+1)/w) := by
         rw [show b-a = 4*(p (k.val+1)-p k.val) by linarith only [hd]]
-        field_simp [hw.ne',hL.ne',hR.ne'] <;> ring
+        field_simp [hw.ne',hL.ne',hR.ne']
       _ ≤ _ := hdiff
   rw [Finset.mul_sum]
   refine (Finset.sum_le_sum (fun k _ => one k)).trans ?_
@@ -123,7 +124,6 @@ theorem cap_difference {w a b A B : ℝ} (hw : 0 < w) (ha : w < a) (hab : a ≤ 
       upper (p 0/w)-upper (p 4/w) := by
     simp only [Fin.sum_univ_succ,Fin.val_zero,Fin.val_succ]
     norm_num
-    <;> ring
   rw [ht]
   simp [p]
 
@@ -137,7 +137,7 @@ theorem fourth_density {x y z w a b A B : ℝ} (hx : 0 < x) (hy : 0 < y) (hz : 0
   have hden : 0 < x*y*z*w^2 := by positivity
   have h := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hd (by norm_num : (0:ℝ) ≤ 4)) hden.le
   refine le_trans (le_of_eq ?_) h
-  field_simp [hx.ne',hy.ne',hz.ne',hw.ne'] <;> ring
+  field_simp [hx.ne',hy.ne',hz.ne',hw.ne']
 
 end
 end ImbalancedChen.P1OriginalFourthFourSubintervals

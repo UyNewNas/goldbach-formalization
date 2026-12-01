@@ -1,5 +1,5 @@
 import ImbalancedChen.P1OriginalFourthFourSubintervals
-import ImbalancedChen.P1OriginalFourthAllRowsAdmission
+import ImbalancedChen.P1OriginalFourthIntegerGeometryAdmission
 
 /-! The actual integer R0, R1 and four upward-rounded indices on every
 original 17-byte row. All comparisons are on the row's physical
@@ -12,7 +12,6 @@ open P1OriginalPrefixRowDecodeSoundness P2OriginalFourthCapProducerInterface
 open P1OriginalFourthIntegerGapSemantics P1OriginalFourthIntegerGeometryAdmission
 open OriginalU2CoupledRecurrenceSourceOnly (upper)
 open P1OriginalFourthFourSubintervals P1OriginalFourthN8193
-open P5OriginalFourthFifthSourceInputs P1OriginalFourthAllRowsAdmission
 
 def R0 (raw : FourthWireRow) : ℚ := (integerR0 raw:ℚ)/6553600
 def R1 (raw : FourthWireRow) : ℚ := (integerR1 raw:ℚ)/6553600
@@ -27,7 +26,14 @@ private theorem real_upper (raw : FourthWireRow) (a : IntegerAffine) :
     (a.toAffine.upper raw.toProducerRow.lower raw.toProducerRow.upper:ℝ) =
       (integerUpper a raw.lo raw.hi:ℝ)/6553600 := by
   have hh := congrArg (fun x : ℚ => (x:ℝ)) (upper_scaled a raw.lo raw.hi)
-  simpa only [Rat.cast_div,Rat.cast_intCast,Rat.cast_ofNat] using hh
+  have hlo : raw.toProducerRow.lower = endpoint raw.lo := by
+    funext i
+    exact fourth_lower raw i
+  have hhi : raw.toProducerRow.upper = endpoint raw.hi := by
+    funext i
+    exact fourth_upper raw i
+  rw [hlo, hhi]
+  simpa only [Rat.cast_div, Rat.cast_intCast, Rat.cast_ofNat] using hh
 
 private theorem old_piece_scaled (raw : FourthWireRow) (j : Fin 6) :
     min (((oldPiece j false).sub sumAffine).upper raw.toProducerRow.lower raw.toProducerRow.upper:ℝ)
@@ -56,7 +62,7 @@ theorem residual_le_R0 (raw : FourthWireRow) (t : Point) (ht : t ∈ raw.toProdu
   rw [old_piece_scaled]
   have h := Finset.le_sup' (programOldResidualPiece raw) (Finset.mem_univ (commonToPython j))
   have hj : commonOldResidualPiece raw j ≤ integerR0 raw := by
-    simpa only [programOldResidualPiece,pythonToCommon_commonToPython] using h
+    simpa only [integerR0, programOldResidualPiece, pythonToCommon_commonToPython] using h
   simp only [R0,Rat.cast_div,Rat.cast_intCast,Rat.cast_ofNat]
   exact div_le_div_of_nonneg_right (by exact_mod_cast hj) (by norm_num)
 
@@ -68,23 +74,31 @@ theorem residual_le_R1 (raw : FourthWireRow) (t : Point) (ht : t ∈ raw.toProdu
     _ _ t ht.1 ht.2
   rw [Affine.eval_sub,sumAffine_eval] at h0 h1
   have h := min_le_min h0 h1
-  rw [← min_sub,new_piece_scaled] at h
+  have min_shift (a b c : ℝ) : min (a - c) (b - c) = min a b - c := by
+    by_cases hab : a ≤ b
+    · rw [min_eq_left (sub_le_sub_right hab c), min_eq_left hab]
+    · have hba := le_of_not_ge hab
+      rw [min_eq_right (sub_le_sub_right hba c), min_eq_right hba]
+  rw [min_shift, new_piece_scaled] at h
   refine h.trans ?_
   simp only [R1,Rat.cast_div,Rat.cast_intCast,Rat.cast_ofNat]
   apply div_le_div_of_nonneg_right _ (by norm_num)
   exact_mod_cast (le_max_right (integerR0 raw) (integerNewResidualPiece raw))
 
-theorem R_range (raw : FourthWireRow) (hr : raw ∈ originalFourthWireRows) :
+theorem R_range (raw : FourthWireRow) (hr : integerGeometryAccept raw = true) :
     0 < R0 raw ∧ R0 raw ≤ R1 raw ∧ R1 raw < 5*raw.toProducerRow.lower 3 := by
-  obtain ⟨_,_,_,_,hr0,hr1⟩ := (integerGeometryAccept_iff raw).mp (all_original_rows_pass raw hr)
+  have g : integerGeometryRows raw := (integerGeometryAccept_iff raw).mp hr
+  have hres : integerResidualRows raw := g.2.2.2.2
+  obtain ⟨hr0, hr1⟩ := hres
   have h0 : (0:ℚ) < (integerR0 raw:ℚ) := by exact_mod_cast hr0
   have h1 : (integerR1 raw:ℚ) < 160*(raw.lo 3:ℚ) := by exact_mod_cast hr1
   have h2 : (integerR0 raw:ℚ) ≤ (integerR1 raw:ℚ) := by
     exact_mod_cast (le_max_left (integerR0 raw) (integerNewResidualPiece raw))
   simp only [R0,R1,fourth_lower]
-  exact ⟨by positivity,by linarith only [h2],by linarith only [h1]⟩
+  exact ⟨div_pos h0 (by norm_num), div_le_div_of_nonneg_right h2 (by norm_num),
+    by linarith only [h1]⟩
 
-theorem argument_le_five (raw : FourthWireRow) (hr : raw ∈ originalFourthWireRows) (k : Fin 4) :
+theorem argument_le_five (raw : FourthWireRow) (hr : integerGeometryAccept raw = true) (k : Fin 4) :
     argument raw k ≤ 5 := by
   obtain ⟨h0,h01,h5⟩ := R_range raw hr
   have hl : 0 < raw.toProducerRow.lower 3 := by linarith
@@ -94,18 +108,18 @@ theorem argument_le_five (raw : FourthWireRow) (hr : raw ∈ originalFourthWireR
     nlinarith only [mul_nonneg (show 0 ≤ 1-((k.val+1:ℕ):ℚ)/4 by linarith) (sub_nonneg.mpr h01)]
   exact (div_le_iff₀ hl).mpr (h.trans h5.le)
 
-def rowIndex (raw : FourthWireRow) (hr : raw ∈ originalFourthWireRows) (k : Fin 4) : Fin 8193 :=
+def rowIndex (raw : FourthWireRow) (hr : integerGeometryAccept raw = true) (k : Fin 4) : Fin 8193 :=
   ⟨ceilIndex (argument raw k),ceilIndex_lt (argument_le_five raw hr k)⟩
 
 /-- The pointwise four-ceiling bound on every original row, with the
 true factor 4 and the true four reciprocal coordinates. -/
-theorem original_row_density (raw : FourthWireRow) (hr : raw ∈ originalFourthWireRows)
+theorem original_row_density (raw : FourthWireRow) (hr : integerGeometryAccept raw = true)
     (t : Point) (ht : t ∈ raw.toProducerRow.box) :
     4*(raw.toProducerRow.candidate t-oldCap t)/(t 0*t 1*t 2*t 3)*
         (∑ k, segmentWeight (R0 raw:ℝ) (R1 raw:ℝ) (rowIndex raw hr) k) ≤
       4*(upper ((oldCap t-total t)/t 3)-upper ((raw.toProducerRow.candidate t-total t)/t 3))/
         (t 0*t 1*t 2*(t 3)^2) := by
-  have hg := all_original_rows_geometry raw hr
+  have hg := integerGeometryAccept_geometry raw hr
   have ho := raw.toProducerRow.ordered hg t ht
   have harg := raw.toProducerRow.residual_range hg t ht
   obtain ⟨hr0,hr01,hr5⟩ := R_range raw hr

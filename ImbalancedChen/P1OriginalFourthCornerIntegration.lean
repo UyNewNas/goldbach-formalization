@@ -18,7 +18,7 @@ def corner (a b : Point) (w : Word) : Point := fun i => if slot w i then b i els
 def frac (a b : Point) (t : Point) (i : Fin 4) : ℝ := (t i-a i)/(b i-a i)
 def weight (a b : Point) (w : Word) (t : Point) : ℝ :=
   ∏ i, if slot w i then frac a b t i else 1-frac a b t i
-def vol (a b : Point) : ℝ := ∏ i, b i-a i
+def vol (a b : Point) : ℝ := ∏ i, (b i-a i)
 def interp (a b : Point) (g : Word → ℝ) (t : Point) : ℝ := ∑ w, weight a b w t*g w
 
 theorem weight_nonneg (a b : Point) (hab : ∀ i, a i < b i) (w : Word)
@@ -36,12 +36,13 @@ theorem interp_affine (a b : Point) (hab : ∀ i, a i < b i) (A : Affine) (t : P
     interp a b (fun w => A.eval (corner a b w)) t = A.eval t := by
   have hcoord (i : Fin 4) : (1-frac a b t i)*a i + frac a b t i*b i = t i := by
     unfold frac
-    field_simp [(sub_pos.mpr (hab i)).ne'] <;> ring
+    field_simp [(sub_pos.mpr (hab i)).ne']
+    ring
   calc
     _ = (A.constant:ℝ) + ∑ i, (A.coefficient i:ℝ)*((1-frac a b t i)*a i+frac a b t i*b i) := by
-      simp [interp,weight,corner,slot,Affine.eval,Fintype.sum_prod_type,Fintype.sum_bool,
+      simp [interp,weight,corner,slot,Affine.eval,Fintype.sum_prod_type,
         Fin.sum_univ_succ,Fin.prod_univ_succ]
-      <;> ring
+      ring
     _ = _ := by simp only [hcoord,Affine.eval]
 
 theorem integrable_weight (a b : Point) (w : Word) :
@@ -49,6 +50,7 @@ theorem integrable_weight (a b : Point) (w : Word) :
   unfold IntegrableOn weight frac logPrimeBox
   rw [volume_pi,Measure.restrict_pi_pi]
   apply Integrable.fintype_prod
+    (f := fun (i : Fin 4) (x : ℝ) => if slot w i then (x-a i)/(b i-a i) else 1-(x-a i)/(b i-a i))
   intro i
   have hc : Continuous (fun x : ℝ =>
       if slot w i then (x-a i)/(b i-a i) else 1-(x-a i)/(b i-a i)) := by
@@ -58,7 +60,9 @@ theorem integrable_weight (a b : Point) (w : Word) :
 theorem integral_weight (a b : Point) (hab : ∀ i, a i < b i) (w : Word) :
     (∫ t in logPrimeBox a b, weight a b w t) = vol a b/16 := by
   unfold weight frac logPrimeBox
-  rw [volume_pi,Measure.restrict_pi_pi,integral_fintype_prod_eq_prod]
+  rw [volume_pi, Measure.restrict_pi_pi,
+    integral_fintype_prod_eq_prod
+      (fun (i : Fin 4) (x : ℝ) => if slot w i then (x-a i)/(b i-a i) else 1-(x-a i)/(b i-a i))]
   have hm (i : Fin 4) :
       (∫ x in Ico (a i) (b i), if slot w i then (x-a i)/(b i-a i)
         else 1-(x-a i)/(b i-a i)) = (b i-a i)/2 := by
@@ -67,16 +71,16 @@ theorem integral_weight (a b : Point) (hab : ∀ i, a i < b i) (w : Word) :
     · simpa [hi] using integral_one_sub_fraction_Ico (hab i)
   simp_rw [hm]
   simp [vol,Finset.prod_div_distrib,Fin.prod_univ_succ]
-  <;> ring
+  ring
 
 theorem integrable_interp (a b : Point) (g : Word → ℝ) :
     IntegrableOn (interp a b g) (logPrimeBox a b) :=
-  integrable_finset_sum _ (fun w _ => (integrable_weight a b w).mul_const (g w))
+  integrable_finsetSum _ (fun w _ => (integrable_weight a b w).mul_const (g w))
 
 theorem integral_interp (a b : Point) (hab : ∀ i, a i < b i) (g : Word → ℝ) :
     (∫ t in logPrimeBox a b, interp a b g t) = vol a b*(∑ w, g w)/16 := by
   unfold interp
-  rw [integral_finset_sum _ (fun w _ => (integrable_weight a b w).mul_const (g w))]
+  rw [integral_finsetSum _ (fun w _ => (integrable_weight a b w).mul_const (g w))]
   simp_rw [integral_mul_const,integral_weight a b hab]
   rw [← Finset.mul_sum]
   ring
@@ -93,7 +97,7 @@ theorem corner_gap_le_actual (I : Finset (Fin 4)) (pick : Fin 6 → Bool) (a b :
     apply oldCap_le_of_components
     intro j
     have hchoose : oldComponent t j ≤ (oldPiece j (pick j)).eval t := by
-      cases hp : pick j <;> simp only [oldComponent,hp] <;> first | apply min_le_left | apply min_le_right
+      cases pick j <;> simp only [oldComponent] <;> first | apply min_le_left | apply min_le_right
     have h0 := h j false
     have h1 := h j true
     change oldComponent t j ≤ min _ _ - interp a b g t
