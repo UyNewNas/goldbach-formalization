@@ -121,3 +121,11 @@
 三个新模块及必要 Held 几何供应者均通过普通编译和独立 leanchecker；20个公开声明（11个新声明、9个复用声明）的传递公理审计仅含三项基础公理。Held 中12条定理陈述除保留字引用外不变，修复局部语法／证明接口。细网格 changedMass 的任意小量支付仍未证明，不能把显式缺陷项当作零或已扣预算；当前实际 native 指数到经验证有限仿射程序的身份桥仍是下一缺口。完整第四原始字节绑定、All22 数值端点及同系数因子分解／signed PP 保持独立。新增关闭锁定公式 **0项**，G19新增 **0行**，未做全新完整分支构建。
 
 [实际读取](sources/ImbalancedChen/P1Full87ActualCompilerReads.lean) · [细网格支撑](sources/ImbalancedChen/P1Full87ActualTaggedSupport.lean) · [同一标签系数](sources/ImbalancedChen/P1Full87ActualTaggedCoefficient.lean) · [验收](evidence/P1Full87ActualTaggedCoefficient/VALIDATION_RESULTS.json) · [精确范围](evidence/P1Full87ActualTaggedCoefficient/README.md)
+
+## F037 子步骤：实际标签系数的 changedMass 支出已支付
+
+完成实际 native 第六层与有限仿射程序的身份桥，并从真实 changed cell 的首个奇数前缀分歧，构造包含固定 cap、同签名原生行及改变源 guard 的有限墙目录。原平方自由约数删除一个实际素数后由移动素数区间支付；墙目录不随 beta、N 或细宽度增长。沿用上一轮选定的同一 beta、同一 keep/tag 和同一 rho，先取 tau0>0 再取 N0，将 B/(nu*beta²)*changedMass 压至任意 eta/2，与原87源增益的 eta/2 合并。最终 exists_tagged_source_gain 的结论已无 changedMass 项，仍同时保留整数筛上界、绝对值≤1、平方自由／互素及严格 N^.599 支撑。
+
+20模块具备普通编译和独立 leanchecker 成功记录；其中8个本轮重编／复核，12个按源码、直接依赖和对象哈希复用。合并环境重审104个公开声明，并对全部598个所属声明（包括私有和生成声明）核查传递公理及局部依赖图，仅含三项标准基础公理。16个旧 wrapper 经过静态导入／接口检查，未做完整新鲜分支构建。完整第四原始字节绑定、实际理想第六父树的 All22 数值端点及同 rho 的因子分解／signed PP 仍独立待办；新增整条锁定公式关闭 **0项**，G19新增 **0行**。
+
+[最终定理](sources/ImbalancedChen/P1Full87ActualTaggedDensity.lean) · [实际误差支付](sources/ImbalancedChen/P1Full87ActualCompilerPayment.lean) · [验收](evidence/P1Full87ActualTaggedDensity/VALIDATION_RESULTS.json) · [声明审计](evidence/P1Full87ActualTaggedDensity/MODULE_AUDIT_RESULTS.json) · [精确范围](evidence/P1Full87ActualTaggedDensity/README.md)

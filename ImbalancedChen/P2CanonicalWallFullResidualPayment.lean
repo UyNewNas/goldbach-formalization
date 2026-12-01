@@ -1,3 +1,4 @@
+import ImbalancedChen.P2CanonicalWallPrefixCore
 import ImbalancedChen.P2ActualResidualUniverseMass
 import ImbalancedChen.P2SourceFormPairRoundedSigmaLevel
 import ImbalancedChen.AffinePrimeWallReserve
@@ -30,8 +31,6 @@ open Set Filter Topology
 open P2LowerFiniteCellRounding P2LowerCanonicalRetainedTrace
 open P2ActualResidualUniverseMass
 
-abbrev Prefix (j : ℕ) := Fin j → ℕ
-
 def wallTuples {j k : ℕ} (N : ℕ) (a b : Fin j → ℝ)
     (L : Fin k → (Fin j → ℝ) →L[ℝ] ℝ) (c : Fin k → ℝ) (delta : ℝ) :
     Finset (Prefix j) :=
@@ -41,7 +40,7 @@ def wallTuples {j k : ℕ} (N : ℕ) (a b : Fin j → ℝ)
 def wallPairs {j k : ℕ} (N cap : ℕ) (a b : Fin j → ℝ) (w z : ℝ)
     (L : Fin k → (Fin j → ℝ) →L[ℝ] ℝ) (c : Fin k → ℝ) (delta : ℝ) :
     Finset (Prefix j × ℕ) :=
-  (wallTuples N a b L c delta ×ˢ universe N cap w z).filter fun x =>
+  (wallTuples N a b L c delta ×ˢ «universe» N cap w z).filter fun x =>
     Function.Injective x.1 ∧ Nat.Coprime (∏ i, x.1 i) x.2
 
 def pairProduct {j : ℕ} (x : Prefix j × ℕ) : ℕ := (∏ i, x.1 i) * x.2
@@ -84,7 +83,7 @@ theorem lifted_mass_le_strip_mul_residual {j k : ℕ}
     _ = ∑ x ∈ wallPairs N cap a b w z L c delta,
         (∏ i, 1 / ((x.1 i : ℝ) - 1)) * (1 / (Nat.totient x.2 : ℝ)) :=
       Finset.sum_congr rfl hfactor
-    _ ≤ ∑ x ∈ wallTuples N a b L c delta ×ˢ universe N cap w z,
+    _ ≤ ∑ x ∈ wallTuples N a b L c delta ×ˢ «universe» N cap w z,
         (∏ i, 1 / ((x.1 i : ℝ) - 1)) * (1 / (Nat.totient x.2 : ℝ)) := by
       apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
       intro x hx _
@@ -94,13 +93,6 @@ theorem lifted_mass_le_strip_mul_residual {j k : ℕ}
       rw [Finset.sum_product]
       simp only [wallTuples, actualPrimeAffineWallStripMass, mass,
         Finset.sum_mul, Finset.mul_sum]
-
-/-- The prefix is the first j primes in the actual canonical decreasing
-word. The construction is total, but its data theorems retain j<=rank. -/
-def canonicalPrefix (j r : ℕ) : Prefix j :=
-  primeHistoryTuple j ((r.primeFactorsList.reverse.take j).reverse)
-
-def canonicalTail (j r : ℕ) : ℕ := (r.primeFactorsList.reverse.drop j).prod
 
 private theorem prefix_ofFn {j r : ℕ} (hj : j ≤ r.primeFactorsList.length) :
     List.ofFn (canonicalPrefix j r) = r.primeFactorsList.reverse.take j := by
@@ -112,18 +104,18 @@ private theorem prefix_ofFn {j r : ℕ} (hj : j ≤ r.primeFactorsList.length) :
 actual complete rough-modulus carrier by its own canonical prefix wall. -/
 def canonicalWallModuli {j k : ℕ} (N cap : ℕ) (omega v : ℝ)
     (L : Fin k → (Fin j → ℝ) →L[ℝ] ℝ) (c : Fin k → ℝ) (delta : ℝ) : Finset ℕ :=
-  (universe N cap ((N : ℝ) ^ omega) ((N : ℝ) ^ v)).filter fun r =>
+  («universe» N cap ((N : ℝ) ^ omega) ((N : ℝ) ^ v)).filter fun r =>
     j ≤ r.primeFactorsList.length ∧
       actualPrimeTupleLog N (canonicalPrefix j r) ∈ primeAffineWallStrip L c delta
 
 /-- Canonical decomposition itself supplies the true tuple carrier,
 distinct prime labels, complete residual divisor and coprimality. -/
 theorem canonical_prefix_tail_data {N cap j r : ℕ} {omega v : ℝ}
-    (hr : r ∈ universe N cap ((N : ℝ) ^ omega) ((N : ℝ) ^ v))
+    (hr : r ∈ «universe» N cap ((N : ℝ) ^ omega) ((N : ℝ) ^ v))
     (hj : j ≤ r.primeFactorsList.length) :
     canonicalPrefix j r ∈ actualPrimeBoxTuples N (fun _ => omega) (fun _ => v) ∧
       Function.Injective (canonicalPrefix j r) ∧
-      canonicalTail j r ∈ universe N cap ((N : ℝ) ^ omega) ((N : ℝ) ^ v) ∧
+      canonicalTail j r ∈ «universe» N cap ((N : ℝ) ^ omega) ((N : ℝ) ^ v) ∧
       Nat.Coprime (∏ i, canonicalPrefix j r i) (canonicalTail j r) ∧
       (∏ i, canonicalPrefix j r i) * canonicalTail j r = r := by
   obtain ⟨hsub, hprod⟩ := canonical_subword_of_universe N cap _ _ hr
@@ -153,7 +145,7 @@ theorem canonical_prefix_tail_data {N cap j r : ℕ} {omega v : ℝ}
       rw [← hrec]
       exact dvd_mul_left _ _)
     exact (Nat.mem_divisors.mp hr).1
-  have htail : canonicalTail j r ∈ universe N cap ((N : ℝ) ^ omega) ((N : ℝ) ^ v) :=
+  have htail : canonicalTail j r ∈ «universe» N cap ((N : ℝ) ^ omega) ((N : ℝ) ^ v) :=
     Nat.mem_divisors.mpr ⟨htaildiv, (roughProduct_squarefree N cap _ _).ne_zero⟩
   have hsf := universe_squarefree N cap ((N : ℝ) ^ omega) ((N : ℝ) ^ v) hr
   rw [← hrec] at hsf
