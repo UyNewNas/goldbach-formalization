@@ -1,0 +1,49 @@
+{"stage": "lean-version", "status": "RUNNING", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "--version"]}
+Lean (version 4.33.0-rc1, x86_64-unknown-linux-gnu, commit 62eed1db4d67327ec8120be05f1a1b0847d74561, Release)
+
+{"stage": "lean-version", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "--version"], "exit_code": 0, "elapsed_seconds": 0.048, "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bidentity-lambda_r1-1796119666773154564/lean-version.log", "log_sha256": "ae146854170a6cd1a13fc8fc6b3b596871cfda4f6cdb614884b2af5f7e9e5ed1"}
+{"stage": "compile-ImbalancedChen.P3BM001LambdaReindex", "status": "RUNNING", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "-j2", "-M12000", "-o", "/workspace/p3b-actual-sw-verify-20261201-94790d4/repo/.lake/build/lib/lean/ImbalancedChen/P3BM001LambdaReindex.olean", "ImbalancedChen/P3BM001LambdaReindex.lean"]}
+ImbalancedChen/P3BM001LambdaReindex.lean:113:18: error: unsolved goals
+case pos
+a : MediumAtom
+D R Is It Iu Iv : Finset ℕ
+hIs : ∀ s ∈ Is, 0 < s
+hIt : ∀ t ∈ It, 0 < t
+hIu : ∀ u ∈ Iu, 0 < u
+hIv : ∀ v ∈ Iv, 0 < v
+F : ℕ → ℕ → ℂ
+W : ℕ × ℕ → ℕ × ℕ → ℕ → ℕ → ℂ :=
+  fun p z d r =>
+    if z.1 * p.1 ∈ factorCarrier a.Q2 ∧ z.2 * p.2 ∈ factorCarrier a.Q3 then
+      a.gamma2 (z.1 * p.1) * a.gamma3 (z.2 * p.2) * F d r
+    else 0
+hsplit :
+  ∀ (d r : ℕ),
+    literalLambda a Is It Iu Iv d r * F d r =
+      ∑ p ∈ d.divisorsAntidiagonal,
+        if p.1 ∈ Is ∧ p.2 ∈ It then ∑ z ∈ r.divisorsAntidiagonal, if z.1 ∈ Iu ∧ z.2 ∈ Iv then W p z d r else 0 else 0
+d : ℕ
+a✝¹ : d ∈ D
+p : ℕ × ℕ
+a✝ : p ∈ d.divisorsAntidiagonal
+hp : p.1 ∈ Is ∧ p.2 ∈ It
+⊢ (∑ x ∈ R, if True ∧ True then ∑ z ∈ x.divisorsAntidiagonal, if z.1 ∈ Iu ∧ z.2 ∈ Iv then W p z d x else 0 else 0) =
+    if True ∧ True then ∑ r ∈ R, ∑ z ∈ r.divisorsAntidiagonal, if z.1 ∈ Iu ∧ z.2 ∈ Iv then W p z d r else 0 else 0
+ImbalancedChen/P3BM001LambdaReindex.lean:121:23: warning: This simp argument is unused:
+  if_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hp, if_false, sum_const_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+
+{"stage": "compile-ImbalancedChen.P3BM001LambdaReindex", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "-j2", "-M12000", "-o", "/workspace/p3b-actual-sw-verify-20261201-94790d4/repo/.lake/build/lib/lean/ImbalancedChen/P3BM001LambdaReindex.olean", "ImbalancedChen/P3BM001LambdaReindex.lean"], "exit_code": 1, "elapsed_seconds": 12.716, "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bidentity-lambda_r1-1796119666773154564/compile-ImbalancedChen.P3BM001LambdaReindex.log", "log_sha256": "b6940a030c8cd199ed2798ef95229ddbed7222ccbebd120b10eaf726616eabf8"}
+{"status": "FAILED", "error": "compile-ImbalancedChen.P3BM001LambdaReindex failed with exit 1", "receipt": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bidentity-lambda_r1-1796119666773154564/receipt.json"}
+Traceback (most recent call last):
+  File "/workspace/p3b-actual-sw-verify-20261201-94790d4/verify_bidentity.py", line 210, in <module>
+    run('compile-' + module, [str(L / 'lean'), '-j2', '-M12000', '-o', str(out), target['path']],
+  File "/workspace/p3b-actual-sw-verify-20261201-94790d4/verify_bidentity.py", line 72, in run
+    raise RuntimeError(name + ' failed with exit ' + str(code))
+RuntimeError: compile-ImbalancedChen.P3BM001LambdaReindex failed with exit 1
+
+[evidence bundle imported]

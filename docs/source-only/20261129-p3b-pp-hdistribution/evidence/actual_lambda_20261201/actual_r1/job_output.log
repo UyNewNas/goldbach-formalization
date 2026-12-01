@@ -1,0 +1,32 @@
+{"stage": "lean-version", "status": "RUNNING", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "--version"]}
+Lean (version 4.33.0-rc1, x86_64-unknown-linux-gnu, commit 62eed1db4d67327ec8120be05f1a1b0847d74561, Release)
+
+{"stage": "lean-version", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "--version"], "exit_code": 0, "elapsed_seconds": 0.052, "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bidentity-actual_r1-1796119860817171594/lean-version.log", "log_sha256": "ae146854170a6cd1a13fc8fc6b3b596871cfda4f6cdb614884b2af5f7e9e5ed1"}
+{"stage": "compile-ImbalancedChen.P3BM001ActualLambda", "status": "RUNNING", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "-j2", "-M12000", "-o", "/workspace/p3b-actual-sw-verify-20261201-94790d4/repo/.lake/build/lib/lean/ImbalancedChen/P3BM001ActualLambda.olean", "ImbalancedChen/P3BM001ActualLambda.lean"]}
+ImbalancedChen/P3BM001ActualLambda.lean:67:46: error: Application type mismatch: The argument
+  h2
+has type
+  (smoothPart z (p.2.1 * p.1.1), roughPart z (p.2.1 * p.1.1)) = (p.1.1, p.2.1)
+but is expected to have type
+  (canonicalFactors z (physicalFactors p)).1 = p.1
+in the application
+  congrArg Prod.fst h2
+ImbalancedChen/P3BM001ActualLambda.lean:68:56: error: Application type mismatch: The argument
+  h3
+has type
+  (smoothPart z (p.2.2 * p.1.2), roughPart z (p.2.2 * p.1.2)) = (p.1.2, p.2.2)
+but is expected to have type
+  (canonicalFactors z (physicalFactors p)).2 = p.2
+in the application
+  congrArg Prod.snd h3
+
+{"stage": "compile-ImbalancedChen.P3BM001ActualLambda", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "-j2", "-M12000", "-o", "/workspace/p3b-actual-sw-verify-20261201-94790d4/repo/.lake/build/lib/lean/ImbalancedChen/P3BM001ActualLambda.olean", "ImbalancedChen/P3BM001ActualLambda.lean"], "exit_code": 1, "elapsed_seconds": 6.499, "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bidentity-actual_r1-1796119860817171594/compile-ImbalancedChen.P3BM001ActualLambda.log", "log_sha256": "bd0c4118fe4325366ed55371ff38c9b26ab748518c5a67c590963b18e1473f41"}
+{"status": "FAILED", "error": "compile-ImbalancedChen.P3BM001ActualLambda failed with exit 1", "receipt": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bidentity-actual_r1-1796119860817171594/receipt.json"}
+Traceback (most recent call last):
+  File "/workspace/p3b-actual-sw-verify-20261201-94790d4/verify_bidentity.py", line 211, in <module>
+    run('compile-' + module, [str(L / 'lean'), '-j2', '-M12000', '-o', str(out), target['path']],
+  File "/workspace/p3b-actual-sw-verify-20261201-94790d4/verify_bidentity.py", line 72, in run
+    raise RuntimeError(name + ' failed with exit ' + str(code))
+RuntimeError: compile-ImbalancedChen.P3BM001ActualLambda failed with exit 1
+
+[evidence bundle imported]

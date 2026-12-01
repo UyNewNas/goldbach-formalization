@@ -980,3 +980,52 @@ unconditional hUpper closure follows from this patch.
 
 See [the principal-variance proof audit](PRINCIPAL_VARIANCE_PROOF_AUDIT_20261201.md)
 and [the exact source/evidence manifest](evidence/principal_variance_20261201/source_manifest.json).
+
+
+## 2026-12-01: actual Lambda ownership and actual-block principal variance
+
+This continuation closes the finite source-to-Lambda identity left open by the
+previous fixed-support variance patch. The actual prime-power split uses
+**p <= z on the smooth side and p > z on the rough side**; all multiplicities
+remain. Its proved uniqueness identifies every physical `(q2,q3)` with the
+original `(s,t,u,v)` tuple, without a caller-supplied split witness.
+
+`P3BM001DyadicOwnership.signedError_eq_smoothTail_add_literalLambdaBlocks`
+proves the original signed error equals its explicit smooth-tail complement
+plus all retained literal Lambda blocks. The product variables use disjoint
+`Ico (2^j) (2^(j+1))` carriers and a finite `Nat.log2 M + 1` index bank, where
+`M = floor(2*Q2)*floor(2*Q3)`. Original gamma1/gamma2/gamma3, discrepancy,
+physical supports and all d values in the block are preserved exactly.
+The tail is one complement, so simultaneous s>y and t>y terms are not doubled.
+
+`P3BM001LiteralLambdaSharp.literalLambda_norm_le_tau_product` now proves the
+manuscript's sharper `norm Lambda(d,r) <= tau(d*r)` on the actual smooth/rough
+supports. It follows from the physical slice's inclusion in the divisor
+antidiagonal of d*r and the original unit-bounded complex coefficients.
+
+`P3BM001ActualPrincipalVariance.uniformAuxiliarySW_actualDyadicPrincipalVariance`
+instantiates the previous principal-variance theorem with the actual cutoffs
+`z=x^(1/(log log x)^3)`, `y=x^(1/log log x)`, actual individual supports,
+actual d/r dyadic carriers, and the original smooth q carrier. Occupancy proves
+`D<=y^2` and `T<=4*Q2*Q3`; the existing production reserve and admissibility
+suppliers then derive every required geometric gate. Zero blocks are proved
+zero. The final theorem takes only the original family admissibility, uniform
+auxiliary SW, sigma>0, requested accuracy and fixed psi, with one C,x0 before
+all atoms and both block indices.
+
+Seven new modules (47 public theorems, 20 definitions) and two unchanged
+production supplier modules (16 public theorems, 2 definitions) have passed
+real compilation, all 85 named axiom audits, target kernel replay and normal
+Lake checks. All final compile/Lake logs are warning-free. This is pinned-import
+target replay, not --fresh transitive replay or a production-DAG rebuild.
+
+Count **one new actual Lambda/finite-decomposition manuscript subitem**;
+the previous principal-variance formula is not counted a second time.
+The smooth-tail analytic payment, original Cauchy/dispersion connection,
+E1/E2 and restoration costs, any required further individual-factor dyadic
+refinement, and actual HB-family SW remain separate obligations. No production
+node or F041/F042/F043/hUpper/hLower status is changed.
+
+See [the actual Lambda audit](ACTUAL_LAMBDA_PROOF_AUDIT_20261201.md),
+[the source and evidence manifest](evidence/actual_lambda_20261201/source_manifest.json),
+and [the independently checked receipt integrity](evidence/actual_lambda_20261201/root_receipt_integrity.json).

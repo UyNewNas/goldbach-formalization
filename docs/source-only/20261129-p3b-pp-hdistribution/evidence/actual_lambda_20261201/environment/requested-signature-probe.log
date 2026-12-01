@@ -1,0 +1,21 @@
+Finset.sum_fiberwise_of_maps_to.{u_1, u_2, u_4} {ι : Type u_1} {κ : Type u_2} {M : Type u_4} [AddCommMonoid M]
+  {s : Finset ι} {t : Finset κ} [DecidableEq κ] {g : ι → κ} (h : ∀ i ∈ s, g i ∈ t) (f : ι → M) :
+  ∑ j ∈ t, ∑ i ∈ s with g i = j, f i = ∑ i ∈ s, f i
+Nat.mem_divisorsAntidiagonal {n : ℕ} {x : ℕ × ℕ} : x ∈ n.divisorsAntidiagonal ↔ x.1 * x.2 = n ∧ n ≠ 0
+Finset.sum_subset.{u_1, u_4} {ι : Type u_1} {M : Type u_4} {s₁ s₂ : Finset ι} [AddCommMonoid M] {f : ι → M}
+  (h : s₁ ⊆ s₂) (hf : ∀ x ∈ s₂, x ∉ s₁ → f x = 0) : ∑ x ∈ s₁, f x = ∑ x ∈ s₂, f x
+Finset.sum_filter.{u_1, u_4} {ι : Type u_1} {M : Type u_4} {s : Finset ι} [AddCommMonoid M] (p : ι → Prop)
+  [DecidablePred p] (f : ι → M) : ∑ a ∈ s with p a, f a = ∑ a ∈ s, if p a then f a else 0
+Finset.sum_product.{u_3, u_4, u_5} {α : Type u_3} {β : Type u_4} {γ : Type u_5} [AddCommMonoid β] (s : Finset γ)
+  (t : Finset α) (f : γ × α → β) : ∑ x ∈ s ×ˢ t, f x = ∑ x ∈ s, ∑ y ∈ t, f (x, y)
+Finset.sum_mul.{u_1, u_4} {ι : Type u_1} {R : Type u_4} [NonUnitalNonAssocSemiring R] (s : Finset ι) (f : ι → R)
+  (a : R) : (∑ i ∈ s, f i) * a = ∑ i ∈ s, f i * a
+Finset.mul_sum.{u_1, u_4} {ι : Type u_1} {R : Type u_4} [NonUnitalNonAssocSemiring R] (s : Finset ι) (f : ι → R)
+  (a : R) : a * ∑ i ∈ s, f i = ∑ i ∈ s, a * f i
+Nat.prod_primeFactors_pow_factorization {n : ℕ} (hn : n ≠ 0) : n = ∏ p ∈ n.primeFactors, p ^ n.factorization p
+Nat.Prime.not_coprime_iff_dvd {m n : ℕ} : ¬m.Coprime n ↔ ∃ p, Nat.Prime p ∧ p ∣ m ∧ p ∣ n
+Nat.Coprime.dvd_of_dvd_mul_right {k n m : ℕ} (H1 : k.Coprime n) (H2 : k ∣ m * n) : k ∣ m
+Nat.eq_of_mul_eq_mul_left {m k n : ℕ} (hn : 0 < n) (h : n * m = n * k) : m = k
+Nat.le_of_dvd {m n : ℕ} (h : 0 < n) : m ∣ n → m ≤ n
+/workspace/p3b-actual-sw-verify-20261201-94790d4/bidentity-environment-1796119559308953317/IdentitySignatureProbe.lean:14:7: error(lean.unknownIdentifier): Unknown constant `Finsupp.prod_filter`
+/workspace/p3b-actual-sw-verify-20261201-94790d4/bidentity-environment-1796119559308953317/IdentitySignatureProbe.lean:15:7: error(lean.unknownIdentifier): Unknown constant `Finsupp.filter_add_filter_neg_eq`

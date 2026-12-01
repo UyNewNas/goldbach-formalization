@@ -1,0 +1,9 @@
+Nat.log2_self_le {n : ℕ} (h : n ≠ 0) : 2 ^ n.log2 ≤ n
+Nat.lt_log2_self {n : ℕ} : n < 2 ^ (n.log2 + 1)
+Nat.log2_eq_iff {n k : ℕ} (h : n ≠ 0) : n.log2 = k ↔ 2 ^ k ≤ n ∧ n < 2 ^ (k + 1)
+Nat.le_log2 {n k : ℕ} (h : n ≠ 0) : k ≤ n.log2 ↔ 2 ^ k ≤ n
+Finset.sum_eq_single.{u_1, u_4} {ι : Type u_1} {M : Type u_4} [AddCommMonoid M] {s : Finset ι} {f : ι → M} (a : ι)
+  (h₀ : ∀ b ∈ s, b ≠ a → f b = 0) (h₁ : a ∉ s → f a = 0) : ∑ x ∈ s, f x = f a
+Finset.sum_filter_add_sum_filter_not.{u_1, u_4} {ι : Type u_1} {M : Type u_4} [AddCommMonoid M] (s : Finset ι)
+  (p : ι → Prop) [DecidablePred p] [(x : ι) → Decidable ¬p x] (f : ι → M) :
+  ∑ x ∈ s with p x, f x + ∑ x ∈ s with ¬p x, f x = ∑ x ∈ s, f x

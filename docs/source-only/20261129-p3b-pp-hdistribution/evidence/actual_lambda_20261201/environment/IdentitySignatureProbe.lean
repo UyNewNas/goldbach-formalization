@@ -1,0 +1,15 @@
+import ImbalancedChen.P3BM001LiteralLambda
+#check Finset.sum_fiberwise_of_maps_to
+#check Nat.mem_divisorsAntidiagonal
+#check Finset.sum_subset
+#check Finset.sum_filter
+#check Finset.sum_product
+#check Finset.sum_mul
+#check Finset.mul_sum
+#check Nat.prod_primeFactors_pow_factorization
+#check Nat.Prime.not_coprime_iff_dvd
+#check Nat.Coprime.dvd_of_dvd_mul_right
+#check Nat.eq_of_mul_eq_mul_left
+#check Nat.le_of_dvd
+#check Finsupp.prod_filter
+#check Finsupp.filter_add_filter_neg_eq

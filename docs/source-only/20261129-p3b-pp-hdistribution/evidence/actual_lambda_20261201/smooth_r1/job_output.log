@@ -1,0 +1,76 @@
+{"stage": "lean-version", "status": "RUNNING", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "--version"]}
+Lean (version 4.33.0-rc1, x86_64-unknown-linux-gnu, commit 62eed1db4d67327ec8120be05f1a1b0847d74561, Release)
+
+{"stage": "lean-version", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "--version"], "exit_code": 0, "elapsed_seconds": 0.071, "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bidentity-smooth_r1-1796119660033581334/lean-version.log", "log_sha256": "ae146854170a6cd1a13fc8fc6b3b596871cfda4f6cdb614884b2af5f7e9e5ed1"}
+{"stage": "compile-ImbalancedChen.P3BM001SmoothRoughSplit", "status": "RUNNING", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "-j2", "-M12000", "-o", "/workspace/p3b-actual-sw-verify-20261201-94790d4/repo/.lake/build/lib/lean/ImbalancedChen/P3BM001SmoothRoughSplit.olean", "ImbalancedChen/P3BM001SmoothRoughSplit.lean"]}
+ImbalancedChen/P3BM001SmoothRoughSplit.lean:31:74: error: Application type mismatch: The argument
+  p
+has type
+  ℝ
+but is expected to have type
+  ℕ
+in the application
+  n.factorization p
+ImbalancedChen/P3BM001SmoothRoughSplit.lean:35:76: error: Application type mismatch: The argument
+  p
+has type
+  ℝ
+but is expected to have type
+  ℕ
+in the application
+  n.factorization p
+ImbalancedChen/P3BM001SmoothRoughSplit.lean:41:53: error: Application type mismatch: The argument
+  (Finset.mem_filter.mp hp).left
+has type
+  p ∈ do
+    let a ← n.primeFactors
+    pure ↑a
+but is expected to have type
+  ?m.39 ∈ Nat.primeFactors ?m.27
+in the application
+  Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).left
+ImbalancedChen/P3BM001SmoothRoughSplit.lean:47:53: error: Application type mismatch: The argument
+  (Finset.mem_filter.mp hp).left
+has type
+  p ∈ do
+    let a ← n.primeFactors
+    pure ↑a
+but is expected to have type
+  ?m.39 ∈ Nat.primeFactors ?m.27
+in the application
+  Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).left
+ImbalancedChen/P3BM001SmoothRoughSplit.lean:51:6: warning: declaration uses `sorry`
+ImbalancedChen/P3BM001SmoothRoughSplit.lean:51:18: warning: declaration uses `sorry`
+ImbalancedChen/P3BM001SmoothRoughSplit.lean:49:8: warning: declaration uses `sorry`
+ImbalancedChen/P3BM001SmoothRoughSplit.lean:49:50: warning: Variable name `hn` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hn
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+ImbalancedChen/P3BM001SmoothRoughSplit.lean:52:2: warning: 'exact (Nat.prod_primeFactors_pow_factorization (Nat.ne_of_gt hn)).symm' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+ImbalancedChen/P3BM001SmoothRoughSplit.lean:59:4: error: Type mismatch
+  (Nat.prime_dvd_prime_iff_eq hp (Nat.prime_of_mem_primeFactors ?m.54)).mp (Nat.Prime.dvd_of_dvd_pow hp ?m.60)
+has type
+  p = ?m.58
+but is expected to have type
+  ↑p = q
+ImbalancedChen/P3BM001SmoothRoughSplit.lean:68:4: error: Type mismatch
+  (Nat.prime_dvd_prime_iff_eq hp (Nat.prime_of_mem_primeFactors ?m.54)).mp (Nat.Prime.dvd_of_dvd_pow hp ?m.60)
+has type
+  p = ?m.58
+but is expected to have type
+  ↑p = q
+
+{"stage": "compile-ImbalancedChen.P3BM001SmoothRoughSplit", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "-j2", "-M12000", "-o", "/workspace/p3b-actual-sw-verify-20261201-94790d4/repo/.lake/build/lib/lean/ImbalancedChen/P3BM001SmoothRoughSplit.olean", "ImbalancedChen/P3BM001SmoothRoughSplit.lean"], "exit_code": 1, "elapsed_seconds": 6.429, "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bidentity-smooth_r1-1796119660033581334/compile-ImbalancedChen.P3BM001SmoothRoughSplit.log", "log_sha256": "565a60e97539dea62d7da4cc3646d358823fc7abd9e91028c3418152e39e9f0a"}
+{"status": "FAILED", "error": "compile-ImbalancedChen.P3BM001SmoothRoughSplit failed with exit 1", "receipt": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bidentity-smooth_r1-1796119660033581334/receipt.json"}
+Traceback (most recent call last):
+  File "/workspace/p3b-actual-sw-verify-20261201-94790d4/verify_bidentity.py", line 210, in <module>
+    run('compile-' + module, [str(L / 'lean'), '-j2', '-M12000', '-o', str(out), target['path']],
+  File "/workspace/p3b-actual-sw-verify-20261201-94790d4/verify_bidentity.py", line 72, in run
+    raise RuntimeError(name + ' failed with exit ' + str(code))
+RuntimeError: compile-ImbalancedChen.P3BM001SmoothRoughSplit failed with exit 1
+
+[evidence bundle imported]

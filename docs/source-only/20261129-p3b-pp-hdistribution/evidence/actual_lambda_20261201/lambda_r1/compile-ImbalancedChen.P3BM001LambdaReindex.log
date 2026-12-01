@@ -1,0 +1,33 @@
+ImbalancedChen/P3BM001LambdaReindex.lean:113:18: error: unsolved goals
+case pos
+a : MediumAtom
+D R Is It Iu Iv : Finset ℕ
+hIs : ∀ s ∈ Is, 0 < s
+hIt : ∀ t ∈ It, 0 < t
+hIu : ∀ u ∈ Iu, 0 < u
+hIv : ∀ v ∈ Iv, 0 < v
+F : ℕ → ℕ → ℂ
+W : ℕ × ℕ → ℕ × ℕ → ℕ → ℕ → ℂ :=
+  fun p z d r =>
+    if z.1 * p.1 ∈ factorCarrier a.Q2 ∧ z.2 * p.2 ∈ factorCarrier a.Q3 then
+      a.gamma2 (z.1 * p.1) * a.gamma3 (z.2 * p.2) * F d r
+    else 0
+hsplit :
+  ∀ (d r : ℕ),
+    literalLambda a Is It Iu Iv d r * F d r =
+      ∑ p ∈ d.divisorsAntidiagonal,
+        if p.1 ∈ Is ∧ p.2 ∈ It then ∑ z ∈ r.divisorsAntidiagonal, if z.1 ∈ Iu ∧ z.2 ∈ Iv then W p z d r else 0 else 0
+d : ℕ
+a✝¹ : d ∈ D
+p : ℕ × ℕ
+a✝ : p ∈ d.divisorsAntidiagonal
+hp : p.1 ∈ Is ∧ p.2 ∈ It
+⊢ (∑ x ∈ R, if True ∧ True then ∑ z ∈ x.divisorsAntidiagonal, if z.1 ∈ Iu ∧ z.2 ∈ Iv then W p z d x else 0 else 0) =
+    if True ∧ True then ∑ r ∈ R, ∑ z ∈ r.divisorsAntidiagonal, if z.1 ∈ Iu ∧ z.2 ∈ Iv then W p z d r else 0 else 0
+ImbalancedChen/P3BM001LambdaReindex.lean:121:23: warning: This simp argument is unused:
+  if_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hp, if_false, sum_const_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
