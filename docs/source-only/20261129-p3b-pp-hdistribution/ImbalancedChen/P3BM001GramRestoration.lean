@@ -408,3 +408,80 @@ theorem block_clean_eq_literal (S Q D R : Finset ℕ)
 
 end
 end ImbalancedChen.Part3.M001
+
+namespace ImbalancedChen.Part3.M001
+noncomputable section
+open Classical Finset
+open scoped BigOperators
+
+/-- An additional deletion mask can only be dominated by the larger
+sum AFTER absolute values are taken on every original coefficient.
+This is the exact comparison needed to reuse the unmasked near bound
+without relying on cancellation. -/
+theorem block_norm_le_abs_supermask
+    (S Q D R : Finset ℕ) (alpha : ℕ→ℂ) (eta : ℕ→ℕ→ℂ) (psi : ℕ→ℝ)
+    (keep keep' : ℕ→ℕ→ℕ→ℕ→ℕ→Prop)
+    (hkeep : ∀ ell r s n m, keep ell r s n m → keep' ell r s n m) :
+    ‖block S Q D R alpha eta psi keep‖ ≤
+      ‖block S Q D R (fun n=>(‖alpha n‖:ℂ))
+        (fun d r=>(‖eta d r‖:ℂ)) (fun q=>|psi q|) keep'‖ := by
+  let H := fun (ell r s : ℕ) =>
+    ∑ n∈S,∑ m∈S,
+      if Nat.ModEq ell n m ∧ Nat.Coprime n (ell*r) ∧ Nat.Coprime m (ell*s) ∧ keep' ell r s n m
+      then ‖alpha n‖*‖alpha m‖ else 0
+  let W := fun (q d r s : ℕ) =>
+    |psi q| *‖eta d r‖*‖eta d s‖*gram (q*d) r s
+  let E := ∑ q∈Q,∑ d∈D,∑ r∈R,∑ s∈R,W q d r s*H (q*d) r s
+  have hG (ell r s : ℕ) : 0≤gram ell r s := by unfold gram; positivity
+  have hW (q d r s : ℕ) : 0≤W q d r s := by
+    dsimp [W]
+    exact mul_nonneg (by positivity) (hG _ _ _)
+  have hH (ell r s : ℕ) : 0≤H ell r s := by
+    dsimp [H]
+    exact sum_nonneg (fun n _=>sum_nonneg (fun m _=>by split_ifs <;> positivity))
+  have hE : 0≤E := by
+    exact sum_nonneg (fun q _=>sum_nonneg (fun d _=>sum_nonneg (fun r _=>sum_nonneg (fun s _=>
+      mul_nonneg (hW q d r s) (hH (q*d) r s)))))
+  have hpair (ell r s : ℕ) : ‖pairMass S alpha ell r s (keep ell r s)‖≤H ell r s := by
+    unfold pairMass
+    refine (norm_sum_le _ _).trans (sum_le_sum fun n _=>?_)
+    refine (norm_sum_le _ _).trans (sum_le_sum fun m _=>?_)
+    by_cases h : Nat.ModEq ell n m ∧ Nat.Coprime n (ell*r) ∧ Nat.Coprime m (ell*s) ∧ keep ell r s n m
+    · rw [if_pos h,norm_mul,norm_star]
+      have h' : Nat.ModEq ell n m ∧ Nat.Coprime n (ell*r) ∧ Nat.Coprime m (ell*s) ∧ keep' ell r s n m :=
+        ⟨h.1,h.2.1,h.2.2.1,hkeep _ _ _ _ _ h.2.2.2⟩
+      exact le_of_eq (if_pos h').symm
+    · rw [if_neg h,norm_zero]
+      split_ifs <;> positivity
+  have hbound : ‖block S Q D R alpha eta psi keep‖≤E := by
+    unfold block
+    refine (norm_sum_le _ _).trans (sum_le_sum fun q _=>?_)
+    refine (norm_sum_le _ _).trans (sum_le_sum fun d _=>?_)
+    refine (norm_sum_le _ _).trans (sum_le_sum fun r _=>?_)
+    refine (norm_sum_le _ _).trans (sum_le_sum fun s _=>?_)
+    simp only [norm_mul,norm_star,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg (hG _ _ _)]
+    exact mul_le_mul_of_nonneg_left (hpair (q*d) r s) (hW q d r s)
+  have hcast : block S Q D R (fun n=>(‖alpha n‖:ℂ))
+        (fun d r=>(‖eta d r‖:ℂ)) (fun q=>|psi q|) keep'=(E:ℂ) := by
+    unfold block pairMass E W H
+    push_cast
+    apply sum_congr rfl
+    intro q _
+    apply sum_congr rfl
+    intro d _
+    apply sum_congr rfl
+    intro r _
+    apply sum_congr rfl
+    intro s _
+    simp only [Complex.conj_ofReal,Complex.star_def]
+    congr 1
+    apply sum_congr rfl
+    intro n _
+    apply sum_congr rfl
+    intro m _
+    split_ifs <;> simp [Complex.conj_ofReal,Complex.star_def]
+  rw [hcast,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg hE]
+  exact hbound
+
+end
+end ImbalancedChen.Part3.M001
