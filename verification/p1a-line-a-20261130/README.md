@@ -107,3 +107,9 @@
 对 `P1Full87ActualPhysicalGain` 使用的实际 saved-sixth／finite-eighth 策略，保留原 `actualSaved`、十一组与后续十九组第六层动作及原第八层 source-owner 读取，覆盖理想／有限 above-mu 回退两种标志。在 `0≤d.e`、`N≥2` 下，真实保留粗模数严格小于 `N^(299/500)`；同一 sign-sensitive small/rough 系数非零且 `L≤N^epsilon` 时，完整模数严格小于 `N^(299/500+epsilon)`，故 `epsilon≤1/1000` 时小于 `N^(599/1000)`。显式保留 epsilon，供后续端点膨胀单独核算剩余支撑余量。4 个新公开引理通过普通编译和传递公理审计，包含 2 个私有辅助证明的完整模块通过独立内核复核。必要依赖 `P5ActualCommonRefinedRange` 修复三处证明接口错误，20 条定理陈述不变，已在同一隔离上下文中重新编译、复核并逐条审计；实际第八策略也重新编译和复核。新增关闭锁定公式 **0 项**，不计入 G19 数值行进度；最终 tagged box-compiled 系数绑定、选中补集与三因子分解、F043 及 F037/All22 仍须各自供应。未运行完整新鲜分支构建。
 
 [源码](sources/ImbalancedChen/P1Full87ActualPhysicalSupport.lean) · [验收](evidence/P1Full87ActualPhysicalSupport/VALIDATION_RESULTS.json) · [验收范围](evidence/P1Full87ActualPhysicalSupport/README.md)
+
+## F030/F035/F037：实际 Full87 的联合参数与任意小物理密度误差
+
+在同一实际 saved-sixth／finite-eighth 策略上，先选 trim、cap 分辨率、e/chi 和原档案分辨率，再选有限回退网格 m，然后选 beta，最后选 N0。复用任意误差的第五层 raw 支付及当前第八层的精确差分恒等式，将原 87 项积分近似、有限回退近似和整套策略的一次小素数附着各分配 eta/3，得到同一实际 rho 的归一化密度严格小于理想第六层父树 raw 密度减原 87 项积分和再加 eta，eta 可任意小。无需固定支出 densityReserve/8。该 beta 同时满足 nu*beta<.001、nu*beta<sigma(m)/128；同一 rho 的全整数筛上界、N^(.598+nu*beta) 及 N^.599 支撑界一并成立。一个新公开定理已通过普通编译、独立 leanchecker 和传递公理审计；源码、依赖上下文及日志哈希均已核对。第四原始记录的整数几何已实例化，其完整字节档案绑定仍是独立边界。最终 tagged ALL/ANY 细网格系数、对应误差支付、因子分解与 signed PP、完整 All22 数值端点仍待接通；新增关闭锁定公式 **0 项**，G19 数值行新增 **0 行**，未做全新完整分支构建。
+
+[联合密度源码](sources/ImbalancedChen/P1Full87ActualJointDensity.lean) · [验收](evidence/P1Full87ActualJointDensity/VALIDATION_RESULTS.json) · [参数和误差说明](evidence/P1Full87ActualJointDensity/README.md)
