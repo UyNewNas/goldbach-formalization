@@ -57,7 +57,7 @@ private theorem mean_alphaMass_norm_le (a : MediumAtom) (hU : 1 ≤ a.U)
       exact_mod_cast card_le_card hsub
     _ ≤ _ := factorCarrier_card_le_two_mul hU
 
-private theorem mean_label_norm_le
+theorem actualLambda_alphaMass_div_totient_norm_le
     (a : MediumAtom) (j k q d r : ℕ)
     (hU : 1 ≤ a.U) (hQ : 1 ≤ a.Q1)
     (ha : ∀ n ∈ a.alphaCarrier, ‖a.alpha n‖ ≤ 1)
@@ -136,8 +136,8 @@ private theorem actual_mean_weight_pointwise
       ((mean_tau_mul (q * d) r).trans
         (mul_le_mul_of_nonneg_right (mean_tau_mul q d) (Nat.cast_nonneg _)))
       (Nat.cast_nonneg _))
-  have hnr := mean_label_norm_le a j k q d r hU hQ ha h2 h3 hq hd hr
-  have hns := mean_label_norm_le a j k q d s hU hQ ha h2 h3 hq hd hs
+  have hnr := actualLambda_alphaMass_div_totient_norm_le a j k q d r hU hQ ha h2 h3 hq hd hr
+  have hns := actualLambda_alphaMass_div_totient_norm_le a j k q d s hU hQ ha h2 h3 hq hd hs
   rw [meanPairCoefficient, norm_mul, norm_star]
   change _ ≤ (16 * a.U^2 / (Y^2 * T^2)) * _
   calc
@@ -250,7 +250,7 @@ theorem actualMeanWeightedDivisorSum_le
         ring
       rw [hfront]
 
-private theorem mean_log_le {x A : ℝ} (hx : Real.exp 1 ≤ x)
+theorem one_add_log_le_of_le_eight_scale_sq {x A : ℝ} (hx : Real.exp 1 ≤ x)
     (hA : 1 ≤ A) (hAx : A ≤ 8 * x^2) :
     1 + Real.log A ≤ (3 + Real.log 8) * Real.log x := by
   have hx0 := (Real.exp_pos 1).trans_le hx
@@ -326,11 +326,11 @@ theorem actualMeanWeightedDivisorSum_log_le
     have hDarg : 1 ≤ 2 * (2 : ℝ)^j := by linarith
     have hTarg : 1 ≤ 2 * (2 : ℝ)^k := by linarith
     have hQlog : 1 + Real.log (5 * a.Q1 / 2) ≤ L :=
-      mean_log_le hxe hQarg (by linarith only [hQx, hx2, hx0])
+      one_add_log_le_of_le_eight_scale_sq hxe hQarg (by linarith only [hQx, hx2, hx0])
     have hDlog : 1 + Real.log (2 * (2 : ℝ)^j) ≤ L :=
-      mean_log_le hxe hDarg (by linarith only [hDcap, sq_nonneg x])
+      one_add_log_le_of_le_eight_scale_sq hxe hDarg (by linarith only [hDcap, sq_nonneg x])
     have hTlog : 1 + Real.log (2 * (2 : ℝ)^k) ≤ L :=
-      mean_log_le hxe hTarg (by linarith only [hTcap, hx2])
+      one_add_log_le_of_le_eight_scale_sq hxe hTarg (by linarith only [hTcap, hx2])
     have hQlog0 := add_nonneg zero_le_one (Real.log_nonneg hQarg)
     have hDlog0 := add_nonneg zero_le_one (Real.log_nonneg hDarg)
     have hTlog0 := add_nonneg zero_le_one (Real.log_nonneg hTarg)
