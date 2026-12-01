@@ -1023,3 +1023,116 @@ theorem eventually_finite_M001_restoration_logAccuracy
 
 end
 end ImbalancedChen.Part3.M001
+
+namespace ImbalancedChen.Part3.M001
+noncomputable section
+open Classical Finset
+open scoped BigOperators
+open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+
+/-- The diagonal of the literal centered Gram block, before any
+character decomposition. Same interval and original auxiliary r. -/
+def centeredEnergy (S : Finset ℕ) (alpha : ℕ→ℂ) (ell r : ℕ) : ℝ :=
+  ∑ b∈unitClasses ell,‖centeredMass S alpha ell r b‖^2
+
+/-- Elementary bound required by the last sentence of ana:filtered-BDH.
+No prime, SW, or character large-sieve hypothesis is used here. The
+actual primitive center is subtracted, rather than counted twice. -/
+theorem centeredEnergy_le (U : ℝ) (S : Finset ℕ) (alpha : ℕ→ℂ)
+    (hU : 1≤U) (hS : S⊆finiteCarrier U) (ha : ∀ n∈S,‖alpha n‖≤1)
+    (ell r : ℕ) (hell : 0<ell) (hellU : (ell:ℝ)≤U) :
+    centeredEnergy S alpha ell r≤6*U^2/(ell:ℝ) := by
+  have hfull : pairMass S alpha ell r r (fun _ _=>True)=finiteFullMass S alpha ell r r := by
+    unfold pairMass finiteFullMass
+    simp only [and_true]
+  have hmain := full_pairMass_eq_main_add_centered S alpha hell r r
+  rw [hfull] at hmain
+  have hmass := near_mass_le U S alpha hU hS ha ell r r hell U (by linarith)
+  rw [←fullMass_eq_near U S alpha hU hS ell r r] at hmass
+  have hsum :
+      (∑ b∈unitClasses ell,centeredMass S alpha ell r b*star (centeredMass S alpha ell r b)) =
+      (centeredEnergy S alpha ell r:ℂ) := by
+    unfold centeredEnergy
+    rw [Complex.ofReal_sum]
+    apply sum_congr rfl
+    intro b _
+    rw [Complex.star_def,Complex.mul_conj,Complex.normSq_eq_norm_sq]
+  rw [hsum,Complex.star_def,Complex.mul_conj,Complex.normSq_eq_norm_sq,
+      ←Complex.ofReal_natCast,←Complex.ofReal_div,←Complex.ofReal_add] at hmain
+  have hre := congrArg Complex.re hmain
+  simp only [Complex.ofReal_re] at hre
+  have hnon : 0≤‖mass S alpha ell r‖^2/(ell.totient:ℝ) := by positivity
+  have hphi : (0:ℝ)<ell := by exact_mod_cast hell
+  have h1 : 1≤U/(ell:ℝ) := (le_div_iff₀ hphi).mpr (by simpa using hellU)
+  have h2 : 2*U*(2*U/(ell:ℝ)+1)≤6*U^2/(ell:ℝ) := by
+    calc
+      _ ≤ 2*U*(3*(U/(ell:ℝ))) := by
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        linarith only [h1,show 2*U/(ell:ℝ)=2*(U/(ell:ℝ)) by ring]
+      _ = _ := by ring
+  calc
+    _ ≤ (finiteFullMass S alpha ell r r).re := by linarith only [hre,hnon]
+    _ ≤ ‖finiteFullMass S alpha ell r r‖ := Complex.re_le_norm _
+    _ ≤ _ := hmass.trans h2
+
+/-- The exact fixed-order divisor moment of the elementary centered
+variance. This is the nonnegative second factor of the Cauchy step
+in ana:filtered-BDH, not an x^epsilon replacement. -/
+theorem centeredEnergy_divisorMoment_le (U H : ℝ) (S : Finset ℕ) (alpha : ℕ→ℂ)
+    (hU : 1≤U) (hH : 1≤H) (hHU : H≤U) (hS : S⊆finiteCarrier U)
+    (ha : ∀ n∈S,‖alpha n‖≤1) (r j : ℕ) :
+    (∑ ell∈Ioc 0 (Nat.floor H),tau ell^j*centeredEnergy S alpha ell r)≤
+      6*U^2*(1+Real.log H)^(2^j) := by
+  have htau (ell : ℕ) (he : ell∈Ioc 0 (Nat.floor H)) :
+      tau ell^j≤(fouvryTau (2^j) ell:ℝ) := by
+    have hp := fouvryTau_pow_le 2 j (mem_Ioc.mp he).1.ne'
+    rw [fouvryTau_two] at hp
+    unfold tau
+    exact_mod_cast hp
+  calc
+    _ ≤ ∑ ell∈Ioc 0 (Nat.floor H),tau ell^j*(6*U^2/(ell:ℝ)) := by
+      apply sum_le_sum
+      intro ell he
+      apply mul_le_mul_of_nonneg_left _ (pow_nonneg (tau_nonneg _) _)
+      exact centeredEnergy_le U S alpha hU hS ha ell r (mem_Ioc.mp he).1
+        ((show (ell:ℝ)≤(Nat.floor H:ℝ) by exact_mod_cast (mem_Ioc.mp he).2).trans
+          ((Nat.floor_le (by linarith)).trans hHU))
+    _ ≤ ∑ ell∈Ioc 0 (Nat.floor H),(6*U^2)*((fouvryTau (2^j) ell:ℝ)/(ell:ℝ)) := by
+      apply sum_le_sum
+      intro ell he
+      calc
+        _ = (6*U^2)*(tau ell^j/(ell:ℝ)) := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_left
+          (div_le_div_of_nonneg_right (htau ell he) (Nat.cast_nonneg _)) (by positivity)
+    _ = (6*U^2)*(∑ ell∈Ioc 0 (Nat.floor H),(fouvryTau (2^j) ell:ℝ)/(ell:ℝ)) :=
+      (mul_sum _ _ _).symm
+    _ ≤ _ := mul_le_mul_of_nonneg_left (sum_fouvryTau_div_le_real (2^j) hH) (by positivity)
+
+/-- Fixed divisor weights are transferred from the unweighted BDH
+sum by one exact Cauchy inequality. The right hand side retains that
+actual unweighted sum: the theorem does not assume or prove the
+missing conductor saving itself. -/
+theorem centeredEnergy_weighted_BDH_transfer (U H : ℝ) (S : Finset ℕ) (alpha : ℕ→ℂ)
+    (hU : 1≤U) (hH : 1≤H) (hHU : H≤U) (hS : S⊆finiteCarrier U)
+    (ha : ∀ n∈S,‖alpha n‖≤1) (r w : ℕ) :
+    (∑ ell∈Ioc 0 (Nat.floor H),tau ell^w*centeredEnergy S alpha ell r)^2≤
+      (∑ ell∈Ioc 0 (Nat.floor H),centeredEnergy S alpha ell r)*
+        (6*U^2*(1+Real.log H)^(2^(2*w))) := by
+  let I := Ioc 0 (Nat.floor H)
+  let E := fun ell => centeredEnergy S alpha ell r
+  have hE (ell : ℕ) : 0≤E ell := sum_nonneg (fun _ _=>sq_nonneg _)
+  have hcs : (∑ ell∈I,tau ell^w*E ell)^2≤
+      (∑ ell∈I,E ell)*(∑ ell∈I,tau ell^(2*w)*E ell) := by
+    apply sum_sq_le_sum_mul_sum_of_sq_le_mul I
+    · exact fun ell _=>hE ell
+    · exact fun ell _=>mul_nonneg (pow_nonneg (tau_nonneg _) _) (hE ell)
+    · intro ell _
+      rw [pow_mul]
+      ring_nf
+      exact le_rfl
+  exact hcs.trans (mul_le_mul_of_nonneg_left
+    (centeredEnergy_divisorMoment_le U H S alpha hU hH hHU hS ha r (2*w))
+    (sum_nonneg (fun ell _=>hE ell)))
+
+end
+end ImbalancedChen.Part3.M001
