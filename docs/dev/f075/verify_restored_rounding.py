@@ -39,8 +39,11 @@ def main():
     parser.add_argument("--output-lib", type=Path, required=True)
     parser.add_argument("--audit", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--physical-density-only", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--physical-density-only", action="store_true",
                         help="verify the direct F075 density consumer using accepted wall providers")
+    mode.add_argument("--certified-starts", action="store_true",
+                      help="verify full-bank gain and actual same-rho classical-tail consumers")
     args = parser.parse_args()
     root, lib, audit, out = (p.resolve() for p in
                             [args.source_root, args.output_lib, args.audit, args.out])
@@ -56,6 +59,15 @@ def main():
                "P5OriginalSourceBankRestoredCount"]
     if args.physical_density_only:
         modules = ["P5OriginalSourceBankPhysicalDensity"]
+    if args.certified_starts:
+        flags[1] = "-M14000"
+        modules = ["P5PrimeDivisorMeanCorrection", "P5OriginalU5PhysicalSupport",
+                   "P5OriginalU5ProjectionReserve", "P5OriginalU5ClassicalBV",
+                   "P5OriginalStartsClassicalTail", "P5OriginalSourceBankCertifiedGain",
+                   "P5OriginalSourceBankCertifiedCount"]
+        final = lib / "ImbalancedChen/F073Auto/Final.olean"
+        if digest(final) != "a51438ad2863a43175832c53e9f733cbfa48462d130d369ac07556f57670c179":
+            raise RuntimeError("the accepted F073 Final provider has changed")
     results = []
     for module in modules:
         source = root / "ImbalancedChen" / (module + ".lean")
@@ -71,7 +83,9 @@ def main():
         replay_result = run([checker, "ImbalancedChen." + module], root,
                             out / (module + ".replay.log"))
         results.append(dict(module="ImbalancedChen." + module,
-                            kind=("existing_wall_provider_extension"
+                            kind=("certified_starts_consumer_or_direct_supplier"
+                                  if args.certified_starts else
+                                  "existing_wall_provider_extension"
                                   if module == "P5OriginalStartsRoundingWalls"
                                   else "new_f075_restored_rounding"),
                             source_sha256=digest(source), olean_sha256=digest(olean),
@@ -97,8 +111,13 @@ def main():
     if args.physical_density_only:
         providers += ["P5OriginalStartsRoundingWalls", "P5OriginalRestorePickWalls",
                       "P5OriginalRestoredTraceStability", "P5OriginalSourceBankRoundingLoss"]
+    if args.certified_starts:
+        providers += ["F073Auto.Final", "P5OriginalSourceBankRoundingLoss",
+                      "P5OriginalSourceBankPhysicalDensity", "P5OriginalSourceBankRestoredCount",
+                      "P5OriginalRestoreSourceBank", "P5OriginalStartsCommonBetaCount",
+                      "Part3PrimeAPDistribution", "SingletonPrimeProductTransportP5"]
     for module in providers:
-        path = lib / "ImbalancedChen" / (module + ".olean")
+        path = lib / "ImbalancedChen" / (module.replace(".", "/") + ".olean")
         external["ImbalancedChen." + module] = dict(
             olean_path=str(path.resolve()), olean_sha256=digest(path))
     report = dict(status="VERIFIED", modules=results,
@@ -110,7 +129,11 @@ def main():
                   lean_sha256=digest(Path(lean).resolve()),
                   leanchecker_sha256=digest(Path(checker).resolve()),
                   flags=flags, external_providers=external,
-                  lean_path=os.environ.get("LEAN_PATH", ""))
+                  lean_path=os.environ.get("LEAN_PATH", ""),
+                  evidence_boundary="Target strict compilation, selected dependency axiom audit, "
+                      "and independent target-module leanchecker replay; imported providers are "
+                      "reused by exact object hash. This is not a full transitive source rebuild "
+                      "or a new certification of the F073 numeric DAG.")
     receipt.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     print(json.dumps(dict(status="VERIFIED", modules=len(results),
                          audited=len(expected), receipt_sha256=digest(receipt))), flush=True)

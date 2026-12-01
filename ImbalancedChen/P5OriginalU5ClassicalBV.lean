@@ -256,3 +256,28 @@ theorem eventually_originalU5_projected_lower_classical_paid
 end
 
 end ImbalancedChen.P5OriginalU5CausalFinite
+
+namespace ImbalancedChen.P5OriginalU5CausalFinite
+
+noncomputable section
+
+open Filter
+open scoped Classical BigOperators
+open MathlibNt.SieveTheory.LiuWeight (panModulusCutoff)
+
+/-- Public reuse of the existing classical payment, with its literal
+total-prime-prefix centre exposed. The proof and uniformity of the
+private supplier above are unchanged. -/
+theorem eventually_totalPi_short_paid (δ : ℝ) (hδ : 0 < δ) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ N : ℕ in atTop,
+      ∀ S : Finset ℕ, S ⊆ Finset.Icc 1 (panModulusCutoff N B) →
+        (∀ q ∈ S, q.Coprime N) → ∀ R : ℕ → ℝ, (∀ q ∈ S, |R q| ≤ 1) →
+        |∑ q ∈ S, R q * (chenPrimeAPCount N N q -
+          ((chenPrimePrefix N).card : ℝ) / (Nat.totient q : ℝ))| ≤
+            δ * singularNormalization N := by
+  simpa only [prefixAPError, chenQuotientPrimeAPError] using
+    eventually_prefixAP_short_paid δ hδ
+
+end
+
+end ImbalancedChen.P5OriginalU5CausalFinite
