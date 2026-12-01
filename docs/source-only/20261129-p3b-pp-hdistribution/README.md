@@ -895,3 +895,48 @@ P3BActualFallbackLicence: blob e29be6badab785b33fd07ed5dc270ac489116cae,
 SHA-256 61c65811b9724840ce517b5595af7bb8c9b202e04b72ee3af2415c3eb08c27a6.
 P3BActualFallbackWitness: blob e0ee8c2311b38d4db14478caf8b79701631b3d82,
 SHA-256 e642a98eab8b1da0d133c29082f41ea0094d664c480c7697a1a19c6537d3b899.
+
+## 2026-12-01: M001 原式 filtered-BDH 已验收，共享解析供应继续推进
+
+在冻结稿原有 `UniformAuxiliarySW` 前提下，现已证明同一 alpha、同一辅助互素筛及同一 primitive center 上的
+`ana:filtered-BDH`。最终公开 theorem 为
+`ImbalancedChen.Part3.M001.uniformAuxiliarySW_filteredBDH`：
+保留 `ell <= floor(8*Y)`、实数 `w,A`、`tau(r)^(2*C0)`，且常数、阈值统一先于 family 成员、r、Y 选择；
+Y 的条件仍为 `1 <= Y <= U*x^(-sigma/3)`。
+
+高导子均值的原证明已经直接接入实际 BDH amplitude，并经 Abel 支付原先的 level 权重。
+低导子通过原 UniformAuxiliarySW 支付，固定幂次余量支付高导子对数损耗；
+有限 Cauchy 和 divisor mean 完成权重，统一阈值保留原稿的 factor eight。
+没有以额外高导子假设代替证明，也没有把 alpha 换为其绝对值。
+
+实际编译、命名公理审计与目标模块独立 leanchecker 均通过：
+HighBudget（3 条）`571b917a07c4483e82dc9c62d33b5118`；
+High supplier / ActualHigh（1+2 条）`84ac33a5dc5b483598d9dcbca8e69b6d`；
+UniformSW（1 条）的成功阶段在 `0bdad40e919d4052b65ec9c16b017214`；
+FilteredBDH（3 条）的完整成功批次 `03c5902694604e25b6fd610070e95f2b`。
+全部命名定理只有 `propext`, `Classical.choice`, `Quot.sound`。
+Uniform 的首次批次后来在 Filtered 的分母非负侧条件失败，该失败记录保留；
+补上由已有尺度条件推出的非负性后，Filtered 全门通过。
+目标 replay 不声称所有传递 imports 均另做 fresh replay。
+
+`Part3DistributionTargets` 新的 source-only overlay 仅调整无用途的项目 import 并纠正冻结稿定位，
+namespace 内原定义不变；生产文件未修改。低导子通用 theorem 原封抽到 `P3BM001BDHUniformSW`，
+实际 row theorem 保留在 `P3BM001BDHActualSW`。实际 row 的完整 filtered-BDH 候选在
+`P3BM001ActualFilteredBDH`，N 阈值已吸收 scale 门槛，但该实际族模块本轮仍未编译，不记验收。
+它需要的 primeSW -> richert418 供应不属于可删除的导入。
+
+新的有限引理 `P3BM001VarianceDiagonal.varianceBlock_re_le_centeredEnergy`
+（完整 namespace 为 `ImbalancedChen.Part3.M001`）也已首轮验收：
+job `277fb9fddb574591b98f05cdfdcc3601`，实际编译、单 public 公理审计、目标 leanchecker 和正常 Lake 均 exit 0。
+它保留任意复数 alpha/eta，只要求载体正与外层 psi 非负；用共同周期 `ell*(prod R)^2`
+把原 varianceBlock 的实部控制到 reciprocal-totient 平方分母的 centeredEnergy 对角和，
+`phi(ell)` 仅一次。下一步仍要支付 q*d 计数和真实 eta 的 divisor 权重，才能得到完整解析主方差界。
+
+本轮按 **一个稿内解析子公式** 记录，不把辅助声明、模块拆分或导入整理重复计为公式进展。
+完整 principal-variance、M001/F041 非零频率与谱归还、F042 的实际 fallback 许可障碍仍开放；
+没有换用不同的实际 rho，也没有宣布 F043 或无条件 hUpper。
+本轮没有关闭生产节点。
+
+详见 [BDH_PROOF_AUDIT_20261201.md](BDH_PROOF_AUDIT_20261201.md) 与
+[evidence/source_manifest.json](evidence/source_manifest.json)；精确源码/对象哈希、实际命令、失败与成功日志均保存在 evidence。
+
