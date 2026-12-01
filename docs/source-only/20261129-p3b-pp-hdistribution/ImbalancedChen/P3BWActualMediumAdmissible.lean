@@ -367,5 +367,96 @@ theorem eventually_actual_row4_mediumAdmissible
     have hzero : d.gamma1 q1=0 := by by_contra hne; exact h1act ⟨q1,hq1,hne⟩
     rw [hzero,zero_mul,zero_mul,zero_mul]
 
+
+/-- The actual W tensor has a strict sublinear physical modulus cap. This pays
+the D<=N premise of the collision estimate without a new support hypothesis. -/
+theorem actual_row4_tensor_nonzero_support_cap
+    (e h sigma epsilon : ℝ) (m N cap k : ℕ) (hk : 3 ≤ k) (w z : ℝ) (weight : ℕ → ℝ)
+    (state : FirstExitDepthState ℕ)
+    (hstate : state ∈ firstExitDepthFrontier k
+      (actualExtendedThirdCompactUpperPolicy e h m N) weight [] true 1
+      (roughPrimeUniverse N cap w z))
+    (hN : 2 ≤ N) (he0 : 0 < e) (he : e ≤ 1 / 384)
+    (hsigma0 : 0 ≤ sigma) (hsigma : sigma ≤ e / 64)
+    (hwidth : sigma * (k + 1) ≤ e / 2) (heps : epsilon ≤ e / 128)
+    (hmesh : actualExtendedThirdDyadicStep m ≤ e / 32)
+    {j : ActualExtendedThirdDyadicLabel m} (hj : j ∈ actualExtendedThirdCompactCells e h m)
+    (howned : primeHistoryLogCoordinates (N : ℝ) 3 (rosserAncestor 3 state.selectedPrefix) ∈
+      actualExtendedThirdOwnedCell m j)
+    (hfull : actualExtendedThirdDyadicHi m j 0 ≤ mu - 4 * e)
+    {t : Fin 3 → ℝ} (ht : t ∈ actualExtendedThirdPhysicalCell m j)
+    (hwinner : actualExtendedThirdLeastWinningIndex e m j = 4)
+    (p labels : Fin 3 → ℕ) (primeTail labelTail : List ℕ)
+    (hshape : state.selectedPrefix.reverse = p 0 :: p 1 :: p 2 :: primeTail)
+    (hatom : state.selectedPrefix.reverse ∈ actualPrimeSlotBox (actualPrimeFineLabelFinset N sigma)
+      (labels 0 :: labels 1 :: labels 2 :: labelTail))
+    (A : ℝ) (hA : 1 ≤ A) (hAupper : A ≤ (N : ℝ) ^ (1 / 3 : ℝ)) :
+    let input := labels 0::labels 1::labels 2::labelTail
+    let out := row4Slots N e sigma m j t A labels labelTail
+    let beta := fun s : ℕ =>
+      if 0≤(-1:ℝ)^input.length then actualSmallRosserPlus N cap w ((N:ℝ)^epsilon) s
+      else actualSmallRosserMinus N cap w ((N:ℝ)^epsilon) s
+    let small := (actualSmallRosserSupport N cap w).filter (fun s => beta s≠0)
+    let Cword := fun word : List ℕ => (actualPrimeSlotBox (actualPrimeFineLabelFinset N sigma) word).image List.prod
+    let R := (Cword out.right).filter (fun q => RoughPrimeSupportedAt w q)
+    let g := fun (word : List ℕ) (q : ℕ) =>
+      if Nat.Coprime q N then actualNormalizedPrimeTupleCoefficient
+        (actualPrimeSlotBox (actualPrimeFineLabelFinset N sigma) word) word.length q else 0
+    let g12 := fun (word : List ℕ) (q : ℕ) => if RoughPrimeSupportedAt w q then g word q else 0
+    let g3 := smallRoughRho small R (g out.right) beta beta
+    let D := Nat.floor ((N:ℝ)^(1-e/32))
+    D≤N ∧ ∀ q1 q2 q3 : ℕ, g12 out.left q1≠0 → g12 out.middle q2≠0 → g3 q3≠0 →
+      0<q1 ∧ 0<q2 ∧ 0<q3 ∧ q1*q2*q3≤D := by
+  intro input out beta small Cword R g g12 g3 D
+  obtain ⟨hpos,hfirst,hmono⟩ := actual_row4_key_budget e h sigma epsilon m N cap k hk w z weight
+    state hstate hN he0 he hsigma0 hsigma hwidth heps hmesh hj howned hfull ht hwinner
+    p labels primeTail labelTail hshape hatom A hA hAupper
+  let key := fun l => (actualPrimeFineLabelIntegerUpper N sigma l:ℝ)
+  let a := wp key out.left
+  let b := wp key out.middle
+  let c := (N:ℝ)^epsilon*wp key out.right
+  have hN1 : (1:ℝ)≤N := by exact_mod_cast (show 1≤N by omega)
+  have hD : D≤N := by
+    have hp : (N:ℝ)^(1-e/32)≤(N:ℝ) := by
+      calc
+        _ ≤ (N:ℝ)^(1:ℝ) := Real.rpow_le_rpow_of_exponent_le hN1 (by linarith)
+        _ = _ := Real.rpow_one _
+    have hh := (Nat.floor_le (Real.rpow_nonneg (Nat.cast_nonneg N) (1-e/32))).trans hp
+    exact_mod_cast hh
+  refine ⟨hD,?_⟩
+  intro q1 q2 q3 hn1 hn2 hn3
+  have h1 := fineWord_masked_group_licence N sigma w out.left
+  have h2 := fineWord_masked_group_licence N sigma w out.middle
+  have h3 := actual_fineWord_smallRosser_thirdGroup N cap input.length w ((N:ℝ)^epsilon) sigma out.right
+  dsimp only at h1 h2 h3
+  obtain ⟨_,hr1,hq1⟩ := h1.2 q1 hn1
+  obtain ⟨_,hr2,hq2⟩ := h2.2 q2 hn2
+  obtain ⟨_,s,hs,r,hr,hqr,hslt⟩ := h3.2.1 q3 hn3
+  have hq3 : (q3:ℝ)≤c := by
+    rw [hqr,Nat.cast_mul]
+    exact mul_le_mul hslt.le (fineWord_product_le_key N sigma out.right (mem_filter.mp hr).1)
+      (Nat.cast_nonneg _) (by positivity)
+  have hspos : 0<s := Nat.pos_of_ne_zero
+    (actualSmallRosserSupport_smallPrimeSupportedAt N cap w (mem_filter.mp hs).1).1
+  have hrpos : 0<r := Nat.pos_of_ne_zero (mem_filter.mp hr).2.1
+  have hq3p : 0<q3 := by rw [hqr]; exact Nat.mul_pos hspos hrpos
+  have hc1 : (1:ℝ)≤c := (by exact_mod_cast hq3p : (1:ℝ)≤(q3:ℝ)).trans hq3
+  have hA2 : A≤A^2 := by nlinarith
+  have hc2 : c≤c^2 := by nlinarith
+  have hq1A : (q1:ℝ)≤A^2 := hq1.trans (hfirst.trans hA2)
+  have hq3C : (q3:ℝ)≤c^2 := hq3.trans hc2
+  have hb0 : 0≤b := hpos.2.1.le
+  have hprod : (q1:ℝ)*(q2:ℝ)*(q3:ℝ)≤A^2*b*c^2 :=
+    mul_le_mul (mul_le_mul hq1A hq2 (Nat.cast_nonneg _) (sq_nonneg A))
+      hq3C (Nat.cast_nonneg _) (mul_nonneg (sq_nonneg A) hb0)
+  have hpow : (q1:ℝ)*(q2:ℝ)*(q3:ℝ)≤(N:ℝ)^(1-e/32) := by
+    have hh := hprod.trans hmono.1
+    rwa [show (1:ℝ)-4*(e/128)=1-e/32 by ring] at hh
+  refine ⟨Nat.pos_of_ne_zero hr1.1,Nat.pos_of_ne_zero hr2.1,hq3p,?_⟩
+  apply Nat.le_floor
+  push_cast
+  exact hpow
+
+
 end
 end ImbalancedChen.Part3.ActualWSmallThirdAttachment
