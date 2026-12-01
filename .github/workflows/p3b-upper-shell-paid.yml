@@ -1,0 +1,1324 @@
+name: P3B localized upper wall
+on:
+  push:
+    branches:
+      - audit/p3b-pp-to-distribution-20261129
+    paths:
+      - .github/workflows/p3b-upper-shell-paid.yml
+      - docs/source-only/20261129-p3b-pp-hdistribution/**
+      - ImbalancedChen/**
+      - lean-toolchain
+      - lake-manifest.json
+      - lakefile.lean
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: p3b-upper-shell-paid-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  upper-shell-paid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: leanprover/lean-action
+          ref: f061402b660e0c34644504b324e830f2991d4865
+          path: .ci-lean-action
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.0-rc1
+          .ci-lean-action/scripts/install_elan.sh
+      - name: Restore compatible Lake build cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ./.lake
+          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-
+      - name: Fetch cached Mathlib dependencies
+        run: lake exe cache get
+      - name: Build, type-test and kernel-check the localized upper wall
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution
+          for name in \
+            P3BSmoothOuterBoundary P3BLocalizedSmoothBoundary \
+            P3BSourceMassGeneric P3BTargetScale P3BUpperShellSource \
+            P3BUpperShellTighten P3BUpperShellAsymptotic P3BUpperShellBudget \
+            P3BOrderStripSource P3BOrderStripMass P3BOrderStripEstimate \
+            P3BOrderStripUniform P3BBadnessStripSource P3BBadnessStripMass \
+            P3BBadnessStripEstimate P3BBadnessStripUniform P3BOneWallReduction \
+            P3BUpperShellPaid; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/ImbalancedChen/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BUpperShellPaid
+          lake env lean "$src/tests/P3BUpperShellPaid.lean"
+          audit_log=$(mktemp)
+          lake env lean ImbalancedChen/P3BUpperShellPaid.lean 2>&1 | tee "$audit_log"
+          python3 - "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          text = Path(sys.argv[1]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", text, re.M)
+          names = [
+              "exists_uniform_localizedUpperShellCore_width_budget",
+              "localizedPhysicalStrip_three_card_le_core_add_order_add_bad",
+              "exists_uniform_full_upper_wall_width_budget",
+              "exists_uniform_three_wall_budget",
+          ]
+          expected = {"ImbalancedChen.P3BUpperShellPaid." + name for name in names}
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(","))) == allowed for _, atoms in rows)
+          assert "sorryAx" not in text
+          PY
+          lake env leanchecker ImbalancedChen.P3BUpperShellPaid
+      - name: Check the actual smooth PP chart identity and P4B terminal
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in \
+            P3BActualOuterIntegerShift P3BSmoothOuterCoprime P3BSmoothOuterUpper \
+            P3BSmoothOuterMass P3BSmoothOuterBudget P3BLowerProductStrip \
+            P3BLowerStripAsymptotic P3BThreeStripReduction P3BUpperWallTerminal \
+            P3BActualSmoothChartPartition P3BWallPaidTerminal; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualSmoothChartPartition ImbalancedChen.P3BWallPaidTerminal
+          audit=$(mktemp --suffix=.lean)
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualSmoothChartPartition
+          import ImbalancedChen.P3BWallPaidTerminal
+          #print axioms ImbalancedChen.P3BActualSmoothChartPartition.chartWeight_coordinate_lt_twice_scale
+          #print axioms ImbalancedChen.P3BActualSmoothChartPartition.primeProductSignedError_eq_actual_smooth_heathBrown_charts
+          #print axioms ImbalancedChen.P3BWallPaidTerminal.eventually_le_singularNormalization_of_logCube
+          #print axioms ImbalancedChen.P3BWallPaidTerminal.eventually_RealB_le_currentK_log_of_actual_smooth_logCube
+          LEAN
+          audit_log=$(mktemp)
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          report = Path(sys.argv[1]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          assert len(rows) == 4 and len({name for name, _ in rows}) == 4
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
+          assert "sorryAx" not in report
+          PY
+          lake env leanchecker ImbalancedChen.P3BActualSmoothChartPartition
+          lake env leanchecker ImbalancedChen.P3BWallPaidTerminal
+      - name: Check actual chart derivatives, proper powers and error aggregation
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in \
+            P4BSmoothStepDerivativeBudget P4BSmoothProfileFirstDerivativeBudget \
+            P4BSmoothProfileDirectionalDerivativeBudget P4BSmoothPrimeEulerAllOrders \
+            P4BSmoothPrimeMixedEulerBudget P3BActualSmoothChartEuler \
+            P3BActualSmoothProperPower P3BActualSmoothChartBudget; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualSmoothChartEuler ImbalancedChen.P3BActualSmoothChartBudget
+          audit=$(mktemp --suffix=.lean)
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualSmoothChartEuler
+          import ImbalancedChen.P3BActualSmoothChartBudget
+          #print axioms ImbalancedChen.P4B.exists_smoothPrimeEulerChart_explicit_width_mixed_budget
+          #print axioms ImbalancedChen.P3BActualSmoothChartEuler.centeredChart_eq_chartWeight
+          #print axioms ImbalancedChen.P3BActualSmoothChartEuler.exists_centeredChart_mixed_budget
+          #print axioms ImbalancedChen.P3BActualSmoothProperPower.eventually_actual_smooth_properPower_logAccuracy
+          #print axioms ImbalancedChen.P3BActualSmoothChartBudget.eventually_actual_smooth_signedPP_logCube_of_chartOrders
+          LEAN
+          audit_log=$(mktemp)
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          report = Path(sys.argv[1]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          assert len(rows) == 5 and len({name for name, _ in rows}) == 5
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
+          assert "sorryAx" not in report
+          PY
+          lake env leanchecker ImbalancedChen.P3BActualSmoothChartEuler
+          lake env leanchecker ImbalancedChen.P3BActualSmoothChartBudget
+      - name: Check the actual rough-projected orders and their signed budget
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in \
+            P3BActualSmoothRoughCutoff P3BActualSmoothProjectedCharts \
+            P3BActualSmoothProjectedBudget P3BActualSmoothProjectedOrderWords \
+            P3BProjectedUpperTerminal; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualSmoothProjectedOrderWords ImbalancedChen.P3BProjectedUpperTerminal
+          audit=$(mktemp --suffix=.lean)
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualSmoothProjectedOrderWords
+          import ImbalancedChen.P3BProjectedUpperTerminal
+          #print axioms ImbalancedChen.P3BActualSmoothChartPartition.primeProductSignedError_eq_sum_actual_smooth_charts
+          #print axioms ImbalancedChen.P3BActualSmoothRoughCutoff.eventually_chartRoughness_lt_active_prime_coordinates
+          #print axioms ImbalancedChen.P3BActualSmoothRoughCutoff.eventually_roughMask_preserves_actual_smooth_primeChart
+          #print axioms ImbalancedChen.P3BActualSmoothProjectedCharts.eventually_primeProductSignedError_eq_projected_heathBrown_charts
+          #print axioms ImbalancedChen.P3BActualSmoothProjectedBudget.eventually_projectedChart_properPower_logAccuracy
+          #print axioms ImbalancedChen.P3BActualSmoothProjectedBudget.eventually_actual_smooth_signedPP_logCube_of_projectedOrders
+          #print axioms ImbalancedChen.P3BActualSmoothProjectedOrderWords.heathBrownThreeTerm_mul_roughOneSlot_eq_sum_words
+          #print axioms ImbalancedChen.P3BActualSmoothProjectedOrderWords.projectedChartOrderMass_eq_sum_rough_order_words
+          #print axioms ImbalancedChen.P3BProjectedUpperTerminal.eventually_RealB_le_currentK_log_of_actual_projectedOrders
+          LEAN
+          audit_log=$(mktemp)
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert len(expected) == 9
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
+          assert "sorryAx" not in report
+          PY
+          lake env leanchecker ImbalancedChen.P3BActualSmoothProjectedOrderWords
+          lake env leanchecker ImbalancedChen.P3BProjectedUpperTerminal
+      - name: Check occurrence banks, selected fibres and auxiliary SW
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in \
+            P3BActualSmoothBlockOrders P3BActualSmoothNoMediumGeometry \
+            P3BActualSmoothNoMediumReserves P3BActualHBSelectedOccurrence \
+            P3BActualMediumRoleProfile P3BActualMediumAuxiliarySW \
+            P3BBoundedDivisorFibres P3BActualSmoothSelectedFibres; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualSmoothNoMediumReserves \
+            ImbalancedChen.P3BActualMediumAuxiliarySW ImbalancedChen.P3BActualSmoothSelectedFibres
+          audit=$(mktemp --suffix=.lean)
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualSmoothNoMediumReserves
+          import ImbalancedChen.P3BActualMediumAuxiliarySW
+          import ImbalancedChen.P3BActualSmoothSelectedFibres
+          #print axioms ImbalancedChen.P3BActualSmoothBlockOrders.projectedChartOrderMass_eq_sum_fixedBlocks
+          #print axioms ImbalancedChen.P3BActualSmoothBlockOrders.blockPairBank_card_le_log
+          #print axioms ImbalancedChen.P3BActualSmoothBlockOrders.projectedChartSignedError_eq_medium_add_noMedium
+          #print axioms ImbalancedChen.P3BActualSmoothBlockOrders.projectedChartSignedError_le_logFifth_of_blocks
+          #print axioms ImbalancedChen.P3BActualSmoothNoMediumGeometry.active_projected_noMedium_has_one_long_in_each_group
+          #print axioms ImbalancedChen.P3BActualSmoothNoMediumReserves.eventually_actual_smooth_chart_noMedium_reserves
+          #print axioms ImbalancedChen.P3BActualSmoothNoMediumReserves.eventually_active_noMedium_blockPair_has_two_long
+          #print axioms ImbalancedChen.P3BActualHBSelectedOccurrence.blockCoefficient_eq_occurrenceProduct
+          #print axioms ImbalancedChen.P3BActualHBSelectedOccurrence.blockCoefficient_eq_selectedOccurrence
+          #print axioms ImbalancedChen.P3BActualMediumRoleProfile.blockValue_eq_roleCarrier_mul_coefficient
+          #print axioms ImbalancedChen.P3BActualMediumRoleProfile.roleCoefficient_norm_le
+          #print axioms ImbalancedChen.P3BActualMediumRoleProfile.roleProfile_variation_le
+          #print axioms ImbalancedChen.P3BActualMediumAuxiliarySW.attachRole_alphaCarrier
+          #print axioms ImbalancedChen.P3BActualMediumAuxiliarySW.attachRole_alpha_mul_scalar
+          #print axioms ImbalancedChen.P3BActualMediumAuxiliarySW.uniformAuxiliarySW_of_attached_roles
+          #print axioms ImbalancedChen.P3BBoundedDivisorFibres.sum_boundedDivisorFibres
+          #print axioms ImbalancedChen.P3BBoundedDivisorFibres.sum_two_boundedDivisorFibres
+          #print axioms ImbalancedChen.P3BActualSmoothSelectedFibres.blockPairMass_eq_selected_fibres
+          LEAN
+          audit_log=$(mktemp)
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert len(expected) == 18
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
+          assert "sorryAx" not in report
+          PY
+          lake env leanchecker ImbalancedChen.P3BActualSmoothNoMediumReserves
+          lake env leanchecker ImbalancedChen.P3BActualMediumAuxiliarySW
+          lake env leanchecker ImbalancedChen.P3BActualSmoothSelectedFibres
+      - name: Check short complements, Fourier decay and exact signed insertion
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in \
+            P3BActualNoMediumShortSupport P3BActualNoMediumSelectedSupport \
+            P3BActualSmoothReciprocalLogChart P3BActualSmoothReciprocalLogJets \
+            P3BActualSmoothReciprocalFourier P3BActualSmoothFourierInsertion; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualNoMediumSelectedSupport \
+            ImbalancedChen.P3BActualSmoothFourierInsertion
+          audit=$(mktemp --suffix=.lean)
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualNoMediumSelectedSupport
+          import ImbalancedChen.P3BActualSmoothFourierInsertion
+          #print axioms ImbalancedChen.P3BActualNoMediumShortSupport.erasedOccurrenceProduct_positive_le_short
+          #print axioms ImbalancedChen.P3BActualNoMediumShortSupport.erasedOrderPair_positive_le_short_product
+          #print axioms ImbalancedChen.P3BActualNoMediumShortSupport.remaining_indices_short_of_noMedium
+          #print axioms ImbalancedChen.P3BActualNoMediumSelectedSupport.eventually_occupied_noMedium_blockPair_selected_short_support
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalLogChart.contDiff_centeredReciprocalLogChart
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalLogChart.hasCompactSupport_centeredReciprocalLogChart
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalLogChart.centeredReciprocalLogChart_eq_chartWeight_div_logs
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalLogJets.exists_centeredReciprocalLogChart_mixed_budget
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalLogJets.eventually_active_chart_logScale_ge_two
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.contDiff_euclideanProfile
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.hasCompactSupport_euclideanProfile
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.exists_euclideanProfile_fourier_pow_bound
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.exists_euclideanProfile_fourier_decay
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.exists_euclideanProfile_fourier_L1_bound
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.exists_euclideanProfile_fourier_tail_bound
+          #print axioms ImbalancedChen.P3BActualSmoothReciprocalFourier.fourierInv_euclideanProfile_eq
+          #print axioms ImbalancedChen.P3BActualSmoothFourierInsertion.modeFrequency_abs_le
+          #print axioms ImbalancedChen.P3BActualSmoothFourierInsertion.modePhase_eq_center_mul_mellin
+          #print axioms ImbalancedChen.P3BActualSmoothFourierInsertion.modePhase_at_factorPairs
+          #print axioms ImbalancedChen.P3BActualSmoothFourierInsertion.finiteProductSignedError_blockPair_eq_fourier_integral
+          #print axioms ImbalancedChen.P3BActualSmoothFourierInsertion.exists_signedBlock_fourier_truncation_bound
+          #print axioms ImbalancedChen.P3BActualSmoothFourierInsertion.norm_modeBlockError_le_absoluteKernelMass
+          LEAN
+          audit_log=$(mktemp)
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert len(expected) == 22
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
+          assert "sorryAx" not in report
+          PY
+          lake env leanchecker ImbalancedChen.P3BActualNoMediumSelectedSupport
+          lake env leanchecker ImbalancedChen.P3BActualSmoothFourierInsertion
+      - name: Check the signed Fourier tail and actual compact upper terminal
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in \
+            P3BShiftedAbsoluteMoment P3BActualHBFactorTupleCard P3BActualHBBlockNorm \
+            P3BActualBlockFibreDivisorMass P3BActualModeMassNorm P3BSignedDivisorMomentBudget \
+            P3BActualFourierArithmeticEnvelope P3BActualFourierEnvelopeAsymptotic \
+            P3BActualSmoothCarrierWidening P3BActualFourierLowModeReduction \
+            P3BActualAttachedCoarseCap P3BActualRetainedModeChartBudget \
+            P3BActualRetainedModeUpperTerminal P3BActualModeSelectedFibres \
+            P3BActualMellinConvolution; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualRetainedModeUpperTerminal \
+            ImbalancedChen.P3BActualModeSelectedFibres ImbalancedChen.P3BActualMellinConvolution
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualRetainedModeUpperTerminal
+          import ImbalancedChen.P3BActualModeSelectedFibres
+          import ImbalancedChen.P3BActualMellinConvolution
+          #print axioms ImbalancedChen.P3BShiftedAbsoluteMoment.sum_dist_le_two_unshifted
+          #print axioms ImbalancedChen.P3BShiftedAbsoluteMoment.sum_dist_divisor_pow_le
+          #print axioms ImbalancedChen.P3BActualHBFactorTupleCard.card_factorTuples_eq_fouvryTau
+          #print axioms ImbalancedChen.P3BActualHBBlockNorm.norm_blockCoefficient_le_log_mul_card
+          #print axioms ImbalancedChen.P3BActualBlockFibreDivisorMass.blockPairAbsoluteMass_le_fouvryTau
+          #print axioms ImbalancedChen.P3BActualSmoothFourierInsertion.norm_modeBlockMass_le_absoluteMass
+          #print axioms ImbalancedChen.P3BActualModeMassNorm.modeBlockMass_zero
+          #print axioms ImbalancedChen.P3BActualModeMassNorm.norm_modeBlockMass_le_fouvryTau
+          #print axioms ImbalancedChen.P3BSignedDivisorMomentBudget.finiteProductSignedError_le_divisor_moments
+          #print axioms ImbalancedChen.P3BActualFourierArithmeticEnvelope.signedModeError_le_divisor_moments
+          #print axioms ImbalancedChen.P3BActualFourierEnvelopeAsymptotic.eventually_signedModeError_le_linear_log_power
+          #print axioms ImbalancedChen.P3BActualSmoothCarrierWidening.blockPairSignedError_eq_widened
+          #print axioms ImbalancedChen.P3BActualSmoothCarrierWidening.owned_complete_product_mem_widenedCarrier
+          #print axioms ImbalancedChen.P3BActualSmoothCarrierWidening.eventually_owned_group_products_le_target
+          #print axioms ImbalancedChen.P3BActualSmoothCarrierWidening.modeBlockMass_eq_zero_of_notMem_widenedCarrier
+          #print axioms ImbalancedChen.P3BActualSmoothCarrierWidening.blockPairAbsoluteMass_eq_zero_of_notMem_widenedCarrier
+          #print axioms ImbalancedChen.P3BActualFourierLowModeReduction.eventually_signedBlock_of_retained_modes
+          #print axioms ImbalancedChen.P3BActualAttachedCoarseCap.roughFrontier_prod_le_buffered_root
+          #print axioms ImbalancedChen.P3BActualAttachedCoarseCap.attachedUpperCoefficient_nonzero_le_coarse_cap
+          #print axioms ImbalancedChen.P3BActualAttachedCoarseCap.activeModuli_geometry
+          #print axioms ImbalancedChen.P3BActualAttachedCoarseCap.finiteProductSignedError_eq_activeModuli
+          #print axioms ImbalancedChen.P3BActualRetainedModeChartBudget.eventually_projectedOrder_signedError_of_actual_retained_modes
+          #print axioms ImbalancedChen.P3BActualRetainedModeUpperTerminal.eventually_RealB_le_currentK_log_of_compact_retained_modes
+          #print axioms ImbalancedChen.P3BActualModeSelectedFibres.modeBlockMass_eq_selected_fibres
+          #print axioms ImbalancedChen.P3BActualMellinConvolution.norm_mellinTwist_apply
+          #print axioms ImbalancedChen.P3BActualMellinConvolution.mellinTwist_mul
+          #print axioms ImbalancedChen.P3BActualMellinConvolution.mellinTwist_list_prod
+          #print axioms ImbalancedChen.P3BActualMellinConvolution.mixed_mellin_convolution_apply
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert len(expected) == 28
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
+          assert "sorryAx" not in report
+          PY
+          for name in \
+            P3BSignedDivisorMomentBudget P3BActualFourierEnvelopeAsymptotic \
+            P3BActualSmoothCarrierWidening P3BActualFourierLowModeReduction \
+            P3BActualAttachedCoarseCap P3BActualRetainedModeUpperTerminal \
+            P3BActualModeSelectedFibres P3BActualMellinConvolution; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
+      - name: Check the actual-policy terminal, medium complement and sharp Brun bounds
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in \
+            P3BActualComplementaryBlockBank P3BActualComplementaryCoefficientNorm \
+            P3BActualMediumComplement P3BActualMediumKernel P3BActualNormalizedOccurrences \
+            P3BActualFirstMediumPosition P3BRetainedModeProjection P3BRetainedModeUpperTerminal \
+            P3BSharpTwoLongCompletion P3BSharpTwoLongBrun; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BRetainedModeUpperTerminal \
+            ImbalancedChen.P3BActualFirstMediumPosition ImbalancedChen.P3BActualNormalizedOccurrences \
+            ImbalancedChen.P3BActualComplementaryBlockBank ImbalancedChen.P3BActualMediumComplement \
+            ImbalancedChen.P3BSharpTwoLongBrun
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BRetainedModeUpperTerminal
+          import ImbalancedChen.P3BActualFirstMediumPosition
+          import ImbalancedChen.P3BActualNormalizedOccurrences
+          import ImbalancedChen.P3BActualComplementaryBlockBank
+          import ImbalancedChen.P3BActualMediumComplement
+          import ImbalancedChen.P3BSharpTwoLongBrun
+          #print axioms ImbalancedChen.P3BRetainedModeProjection.eventually_projectedOrder_signedError_of_retained_modes
+          #print axioms ImbalancedChen.P3BRetainedModeProjection.finiteProductSignedError_eq_of_filter_zero_moduli
+          #print axioms ImbalancedChen.P3BRetainedModeUpperTerminal.eventually_RealB_le_currentK_log_of_attached_retained_modes
+          #print axioms ImbalancedChen.P3BActualFirstMediumPosition.firstMedium_append_original_position
+          #print axioms ImbalancedChen.P3BActualNormalizedOccurrences.occurrenceFactors_prod_apply_eq_scalar_mul
+          #print axioms ImbalancedChen.P3BActualNormalizedOccurrences.normalizedOccurrenceFactors_nonzero_owned_word
+          #print axioms ImbalancedChen.P3BActualNormalizedOccurrences.normalizedOccurrenceFactor_mul_mellin_eq_attachRole_alpha
+          #print axioms ImbalancedChen.P3BActualComplementaryBlockBank.complementaryBlockBank_card_le
+          #print axioms ImbalancedChen.P3BActualComplementaryBlockBank.owner_mem_complementaryBlockBank_of_owns
+          #print axioms ImbalancedChen.P3BActualComplementaryCoefficientNorm.norm_dirichlet_word_le_divisor_power
+          #print axioms ImbalancedChen.P3BActualComplementaryCoefficientNorm.norm_mixed_word_convolution_le_divisor_power
+          #print axioms ImbalancedChen.P3BActualMediumComplement.owns_mem_attachMediumOwner_betaCarrier
+          #print axioms ImbalancedChen.P3BActualMediumComplement.attachMediumOwner_beta_eq_mixed_sum
+          #print axioms ImbalancedChen.P3BActualMediumComplement.attachMediumOwner_beta_norm_le
+          #print axioms ImbalancedChen.P3BActualMediumComplement.sum_ownedCoefficient_eq
+          #print axioms ImbalancedChen.P3BActualMediumKernel.discrepancy_eq_finiteProductKernel
+          #print axioms ImbalancedChen.P3BActualMediumKernel.finiteProductSignedError_mediumProductMass
+          #print axioms ImbalancedChen.P3BSharpTwoLongCompletion.norm_twoLongProductError_Ioc_one_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongBrun.twoLongQuotientCarrier_Ioc
+          #print axioms ImbalancedChen.P3BSharpTwoLongBrun.norm_twoLongProductError_Ioc_divisorExpansion_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongBrun.norm_twoLongProductError_Ioc_brunUpper_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongBrun.norm_twoLongProductError_Ioc_brunGap_le
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          assert len(expected) == 22
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(","))) <= allowed for _, atoms in rows)
+          assert "sorryAx" not in report
+          PY
+          for name in \
+            P3BRetainedModeUpperTerminal P3BActualFirstMediumPosition \
+            P3BActualNormalizedOccurrences P3BActualComplementaryBlockBank \
+            P3BActualMediumComplement P3BSharpTwoLongBrun; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
+      - name: Verify sharp weighted rough two-long signed estimate on actual attached moduli
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BSharpTwoLongMellin P3BSharpBrunMean P3BSharpTwoLongRough; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BSharpTwoLongRough
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BSharpTwoLongRough
+          #print axioms ImbalancedChen.P3BSharpTwoLongMellin.norm_twoLongProductError_Ioc_weighted_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongMellin.norm_twoLongProductError_Ioc_brunUpper_weighted_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongMellin.norm_twoLongProductError_Ioc_brunGap_weighted_le
+          #print axioms ImbalancedChen.P3BSharpBrunMean.sum_brunGap_Ioc_le
+          #print axioms ImbalancedChen.P3BSharpBrunMean.sum_brunUpper_Ioc_le
+          #print axioms ImbalancedChen.P3BSharpBrunMean.twoLongJointMean_brunGap_Ioc_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongRough.norm_twoLongJointError_Ioc_rough_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongRough.sum_weighted_sharpCompletionCost_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongRough.norm_twoLongJointSignedError_Ioc_rough_le
+          #print axioms ImbalancedChen.P3BSharpTwoLongRough.norm_actual_attached_twoLongJointSignedError_Ioc_rough_le
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 10
+          assert len(rows) == 10 and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BSharpTwoLongMellin P3BSharpBrunMean P3BSharpTwoLongRough; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
+      - name: Verify exact actual selected fibres to joint two-long signed error
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BSelectedFibreSupport P3BActualTwoLongFibres; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualTwoLongFibres
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualTwoLongFibres
+          #print axioms ImbalancedChen.P3BSelectedFibreSupport.selectedArithmeticContribution_nonzero_owned_word
+          #print axioms ImbalancedChen.P3BSelectedFibreSupport.selected_pair_product_mem_widenedCarrier
+          #print axioms ImbalancedChen.P3BSelectedFibreSupport.eventually_selected_pair_products_le_target
+          #print axioms ImbalancedChen.P3BActualTwoLongFibres.eventually_modeBlockError_eq_selected_twoLong
+          #print axioms ImbalancedChen.P3BActualTwoLongFibres.sum_shortPairCoefficient_mul
+          #print axioms ImbalancedChen.P3BActualTwoLongFibres.shortPairCoefficient_eq_zero_of_bound
+          #print axioms ImbalancedChen.P3BActualTwoLongFibres.eventually_modeBlockError_eq_twoLongJointSignedError
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 7
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker ImbalancedChen.P3BSelectedFibreSupport
+          lake env leanchecker ImbalancedChen.P3BActualTwoLongFibres
+      - name: Verify the actual sharp two-long logarithmic reserve
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BSharpTwoLongReserve
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BSharpTwoLongReserve
+          #print axioms ImbalancedChen.P3BSharpTwoLongReserve.eventually_actual_attached_twoLongJointSignedError_logAccuracy
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          report = Path(sys.argv[1]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          expected = 'ImbalancedChen.P3BSharpTwoLongReserve.eventually_actual_attached_twoLongJointSignedError_logAccuracy'
+          assert len(rows) == 1 and rows[0][0] == expected
+          assert set(map(str.strip, rows[0][1].split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'}
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify occupied actual two-long short and joint absolute mass
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BActualTwoLongMass
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualTwoLongMass
+          #print axioms ImbalancedChen.P3BActualTwoLongMass.selected_shortPair_mass_le
+          #print axioms ImbalancedChen.P3BActualTwoLongMass.occupied_shortPair_joint_mass_le
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 2
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify short-slot power reserve on occupied actual HB rows
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BActualTwoLongShortPower
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualTwoLongShortPower
+          #print axioms ImbalancedChen.P3BActualTwoLongMass.eventually_occupied_shortPair_mass_le_power
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          report = Path(sys.argv[1]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          expected = 'ImbalancedChen.P3BActualTwoLongMass.eventually_occupied_shortPair_mass_le_power'
+          assert len(rows) == 1 and rows[0][0] == expected
+          assert set(map(str.strip, rows[0][1].split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'}
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify original long-role profiles and chart roughness reserve
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BActualTwoLongProfile
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualTwoLongProfile
+          #print axioms ImbalancedChen.P3BActualTwoLongProfile.longProfile_norm_le_one
+          #print axioms ImbalancedChen.P3BActualTwoLongProfile.longProfile_intervalVariation_le
+          #print axioms ImbalancedChen.P3BActualTwoLongProfile.roughOneSlot_eq_brun_floor
+          #print axioms ImbalancedChen.P3BActualTwoLongProfile.selectedLongCoefficient_eq_profile
+          #print axioms ImbalancedChen.P3BActualTwoLongProfile.longRoleScalar_le_log
+          #print axioms ImbalancedChen.P3BActualTwoLongProfile.eventually_occupied_chartRoughness_brun_budget
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 6
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify closed actual no-medium retained-mode estimate
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BActualNoMediumRetainedModes
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualNoMediumRetainedModes
+          #print axioms ImbalancedChen.P3BActualNoMediumRetainedModes.eventually_occupied_noMedium_retainedMode_logAccuracy
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          report = Path(sys.argv[1]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          expected = 'ImbalancedChen.P3BActualNoMediumRetainedModes.eventually_occupied_noMedium_retainedMode_logAccuracy'
+          assert len(rows) == 1 and rows[0][0] == expected
+          assert set(map(str.strip, rows[0][1].split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'}
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify actual medium owner scale and moving residue
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BActualMediumScale
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualMediumScale
+          #print axioms ImbalancedChen.P3BActualMediumScale.occupied_chart_product_gt_lower_power
+          #print axioms ImbalancedChen.P3BActualMediumScale.mixedComplement_nonzero_owned_word
+          #print axioms ImbalancedChen.P3BActualMediumScale.mixedComplement_owner_mem_bank
+          #print axioms ImbalancedChen.P3BActualMediumScale.occupied_medium_owner_scale_bounds
+          #print axioms ImbalancedChen.P3BActualMediumScale.eventually_actual_medium_moving_residue
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 5
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify actual medium local window and rough alpha gates
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BActualMediumSlot
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualMediumSlot
+          #print axioms ImbalancedChen.P3BActualMediumSlot.eventually_actual_medium_owner_local_window
+          #print axioms ImbalancedChen.P3BActualMediumSlot.attachRole_actual_alpha_gates
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 2
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify medium endpoint margins and actual uniform SW family
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BActualMediumModulusMargins P3BActualMediumFamily; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualMediumFamily
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualMediumFamily
+          #print axioms ImbalancedChen.P3BActualMediumModulusMargins.medium_four_ranges_of_endpoint_monomials
+          #print axioms ImbalancedChen.P3BActualMediumModulusMargins.medium_four_ranges_of_selected_pair_endpoints
+          #print axioms ImbalancedChen.P3BActualMediumFamily.Row.complement_blocks_eq
+          #print axioms ImbalancedChen.P3BActualMediumFamily.Row.complement_roles_eq
+          #print axioms ImbalancedChen.P3BActualMediumFamily.Row.atom_scale
+          #print axioms ImbalancedChen.P3BActualMediumFamily.Row.atom_residue
+          #print axioms ImbalancedChen.P3BActualMediumFamily.Row.complement_factor_count
+          #print axioms ImbalancedChen.P3BActualMediumFamily.Row.atom_beta_bound
+          #print axioms ImbalancedChen.P3BActualMediumFamily.exists_actual_medium_family_nonmodulus_licences
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 9
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BActualMediumModulusMargins P3BActualMediumFamily; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
+      - name: Verify exact occupied medium atom sum on the original signed modulus error
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BActualMediumAtomSum
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualMediumAtomSum
+          #print axioms ImbalancedChen.P3BActualMediumFamily.Row.full_product_eq_selected_complement
+          #print axioms ImbalancedChen.P3BActualMediumFamily.Row.ownerBank_card
+          #print axioms ImbalancedChen.P3BActualMediumFamily.Row.ownerAtom_in_family
+          #print axioms ImbalancedChen.P3BActualMediumFamily.Row.sum_ownerAtom_mass
+          #print axioms ImbalancedChen.P3BActualMediumFamily.Row.modeBlockMass_eq_full_product
+          #print axioms ImbalancedChen.P3BActualMediumFamily.Row.mode_error_eq_sum_medium_discrepancies
+          #print axioms ImbalancedChen.P3BActualMediumFamily.eventually_occupied_medium_mode_error_eq_atom_sum
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 7
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify actual modulus rank split and inherited full square support
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BActualModulusRankSplit
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualModulusRankSplit
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.rho_at_pair
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.rankPairs_eq_product
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.rankSmallWeight_abs_le_one
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.rankSmallWeight_nonzero_lt_level
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.low_rank_pair_le_two_fifths
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.active_pair_rank_le
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.finiteProductSignedError_eq_rank_sum
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.actual_attached_high_rank_full_squares
+          #print axioms ImbalancedChen.P3BActualModulusRankSplit.actual_attached_high_rank_small_full_squares
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 9
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify F038/F042 actual fallback licence obstruction
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BActualFallbackLicence P3BActualFallbackWitness; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualFallbackWitness
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualFallbackWitness
+          #print axioms ImbalancedChen.P3BActualFallbackLicence.medium_factor_product_lt
+          #print axioms ImbalancedChen.P3BActualFallbackLicence.medium_physical_modulus_lt
+          #print axioms ImbalancedChen.P3BActualFallbackLicence.eventually_medium_excludes_above_cap
+          #print axioms ImbalancedChen.P3BActualFallbackLicence.fallback_word_nonzero
+          #print axioms ImbalancedChen.P3BActualFallbackLicence.fallback_unlicensed_witness
+          #print axioms ImbalancedChen.P3BActualFallbackLicence.arbitrarily_large_fallback_not_medium_licensed
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 6
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BActualFallbackLicence P3BActualFallbackWitness; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
+      - name: Verify F042 causal small-third fallback
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BCausalTailBV
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BCausalTailBV
+          #print axioms ImbalancedChen.P3BCausalTailBV.policy_even
+          #print axioms ImbalancedChen.P3BCausalTailBV.policy_through_two
+          #print axioms ImbalancedChen.P3BCausalTailBV.tail_third_cube
+          #print axioms ImbalancedChen.P3BCausalTailBV.tail_density_mass
+          #print axioms ImbalancedChen.P3BCausalTailBV.retained_tail_rough_lt
+          #print axioms ImbalancedChen.P3BCausalTailBV.retained_tail_attached_lt
+          #print axioms ImbalancedChen.P3BCausalTailBV.rho_majorant
+          #print axioms ImbalancedChen.P3BCausalTailBV.rho_nonzero_history
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 8
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify F042 exact causal tail raw density
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BCausalTailResidual P3BCausalTailRootDensity; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BCausalTailRootDensity
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BCausalTailRootDensity
+          #print axioms ImbalancedChen.P3BCausalTailBV.tail_continuation_actualDensity
+          #print axioms ImbalancedChen.P3BCausalTailBV.tail_three_density_difference
+          #print axioms ImbalancedChen.P3BCausalTailBV.root_raw_density_difference
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 3
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BCausalTailResidual P3BCausalTailRootDensity; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
+      - name: Verify F042 uniform noncompact tail deficit
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BCausalTailFiniteDefect P3BCausalTailNormalizedDefect; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BCausalTailNormalizedDefect
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BCausalTailNormalizedDefect
+          #print axioms ImbalancedChen.P3BCausalTailBV.deficit_eq
+          #print axioms ImbalancedChen.P3BCausalTailBV.deficit_nonneg
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_deficit_moving_exp
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_deficit_tilt
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_deficit_uniform_inv_square
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_euler_bound_all_third_primes
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_deficit_log_linear
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_deficit_normalized_tail
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 8
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BCausalTailFiniteDefect P3BCausalTailNormalizedDefect; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
+      - name: Verify F042 causal tail summation and reserve
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BCausalTailPrimeMoment P3BCausalTailSummation P3BCausalTailDensityReserve; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BCausalTailDensityReserve
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BCausalTailDensityReserve
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_log_shell_mass_bound
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_prime_quarter_moment
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_root_raw_density_tail_bound
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_corrected_rho_density_le_old_raw_reserve
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 4
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BCausalTailPrimeMoment P3BCausalTailSummation P3BCausalTailDensityReserve; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
+      - name: Verify F042 direct sharp row interval conductor payment
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BRowPrefixPrimitiveLS P3BRowIntervalPrimitiveLS P3BRowIntervalConductorPayment P3BActualPairRowInterval; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BActualPairRowInterval
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BActualPairRowInterval
+          #print axioms ImbalancedChen.P3BRowPrefixPrimitiveLS.rowMean_le
+          #print axioms ImbalancedChen.P3BRowPrefixPrimitiveLS.intervalMean_le
+          #print axioms ImbalancedChen.P3BRowPrefixPrimitiveLS.intervalMean_invTotient_shell_le
+          #print axioms ImbalancedChen.P3BRowPrefixPrimitiveLS.levelIntervalRow_eq_masked
+          #print axioms ImbalancedChen.P3BRowPrefixPrimitiveLS.levelShellMean_le
+          #print axioms ImbalancedChen.P3BActualPairRowInterval.window_eq_Ioc
+          #print axioms ImbalancedChen.P3BActualPairRowInterval.pairBox_character_eq_interval
+          #print axioms ImbalancedChen.P3BActualPairRowInterval.actual_box_high_shell_le
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(expected) == 8
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= allowed for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BRowPrefixPrimitiveLS P3BRowIntervalPrimitiveLS P3BRowIntervalConductorPayment P3BActualPairRowInterval; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
+      - name: Verify F042 sub-half high-shell scalar payment
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BSubhalfHighShellScalar
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BSubhalfHighShellScalar
+          #print axioms ImbalancedChen.P3BSubhalfHighShellScalar.actual_shell_le_four_terms
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          expected = set(re.findall(r"^#print axioms (\S+)$", Path(sys.argv[1]).read_text(), re.M))
+          report = Path(sys.argv[2]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          assert len(expected) == 1
+          assert len(rows) == 1 and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'} for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify F042 sub-half shell uniform logarithmic saving
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          name=P3BSubhalfHighShellPayment
+          test ! -e "ImbalancedChen/$name.lean"
+          cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          lake build "ImbalancedChen.$name"
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BSubhalfHighShellPayment
+          #print axioms ImbalancedChen.P3BSubhalfHighShellScalar.eventually_actual_shell_log_saving
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          expected = set(re.findall(r"^#print axioms (\S+)$", Path(sys.argv[1]).read_text(), re.M))
+          report = Path(sys.argv[2]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          assert len(expected) == 1
+          assert len(rows) == 1 and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'} for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          lake env leanchecker "ImbalancedChen.$name"
+      - name: Verify F042 direct sub-half global high and low-prime supply
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BSubhalfHighGlobal P3BSubhalfExactCharacter P3BSubhalfPrimeIntervalBV; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+            lake build "ImbalancedChen.$name"
+          done
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BSubhalfPrimeIntervalBV
+          import ImbalancedChen.P3BSubhalfExactCharacter
+          #print axioms ImbalancedChen.P3BSubhalfHighGlobal.sum_pairs_eq_sum_boxes
+          #print axioms ImbalancedChen.P3BSubhalfHighGlobal.boxBank_geometry
+          #print axioms ImbalancedChen.P3BSubhalfHighGlobal.high_chars_le_shells
+          #print axioms ImbalancedChen.P3BSubhalfHighGlobal.highMoment_le_sum_shells
+          #print axioms ImbalancedChen.P3BSubhalfHighGlobal.eventually_highMoment_le
+          #print axioms ImbalancedChen.P3BSubhalfExactCharacter.signedError_eq_pairDelta
+          #print axioms ImbalancedChen.P3BSubhalfExactCharacter.kernel_eq_nonprincipal
+          #print axioms ImbalancedChen.P3BSubhalfExactCharacter.pairDelta_eq_nonprincipal
+          #print axioms ImbalancedChen.P3BSubhalfExactCharacter.abs_signedError_le_character_pool
+          #print axioms ImbalancedChen.P3BSubhalfPrimeIntervalBV.primePrefixChar_eq_AP
+          #print axioms ImbalancedChen.P3BSubhalfPrimeIntervalBV.primePrefixChar_norm_le
+          #print axioms ImbalancedChen.P3BSubhalfPrimeIntervalBV.primeIntervalChar_norm_le
+          #print axioms ImbalancedChen.P3BSubhalfPrimeIntervalBV.exists_low_AP_uniform
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          expected = set(re.findall(r"^#print axioms (\S+)$", Path(sys.argv[1]).read_text(), re.M))
+          report = Path(sys.argv[2]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          assert len(expected) == 13
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'} for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BSubhalfHighGlobal P3BSubhalfExactCharacter P3BSubhalfPrimeIntervalBV; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
+      - name: Verify F042 actual sub-half signed payment and aligned remaining frontier
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BSubhalfLowBox P3BSubhalfLowGlobal P3BCausalTailSignedPayment P3BCausalRemainingFrontier; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+            lake build "ImbalancedChen.$name"
+          done
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.P3BCausalRemainingFrontier
+          import ImbalancedChen.P3BCausalTailDensityReserve
+          #print axioms ImbalancedChen.P3BSubhalfLowBox.maskedInterval_norm_le
+          #print axioms ImbalancedChen.P3BSubhalfLowBox.actual_box_low_character_le
+          #print axioms ImbalancedChen.P3BSubhalfLowBox.low_char_card_le
+          #print axioms ImbalancedChen.P3BSubhalfLowGlobal.exists_lowMoment_le
+          #print axioms ImbalancedChen.P3BSubhalfLowGlobal.exists_actual_subhalf_PP
+          #print axioms ImbalancedChen.P3BCausalTailBV.physicalError_eq_paid_add_remaining
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_paid_signed_PP
+          #print axioms ImbalancedChen.P3BCausalTailBV.eventually_paid_error_le_normalization
+          #print axioms ImbalancedChen.P3BCausalTailBV.remaining_not_tail
+          #print axioms ImbalancedChen.P3BCausalTailBV.remaining_original_selection
+          #print axioms ImbalancedChen.P3BCausalTailBV.remaining_attached_full_squares
+          #print axioms ImbalancedChen.P3BCausalTailBV.remaining_compact_owner
+          #print axioms ImbalancedChen.P3BCausalTailBV.exists_corrected_rho_density_le_old_raw_reserve_dyadic
+          #print axioms ImbalancedChen.P3BCausalTailBV.dyadic_tail_alignment
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          expected = set(re.findall(r"^#print axioms (\S+)$", Path(sys.argv[1]).read_text(), re.M))
+          report = Path(sys.argv[2]).read_text()
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          assert len(expected) == 14
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'} for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in P3BSubhalfLowBox P3BSubhalfLowGlobal P3BCausalTailSignedPayment P3BCausalRemainingFrontier P3BCausalTailDensityReserve; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done
+      - name: Verify F042 compact actions and original W factor supply
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in Part3ActualWFineWordAdapter Part3ActualWFineKeyInitialization Part3ActualWCloseFineHead Part3ActualWCloseFullRepair ActualWSuccessMonomials Part3ActualWSameKeyMonomials Part3ActualWCloseSameKeyMonomials Part3ActualWSmallThirdAttachment P3BCausalCompactActions; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.Part3ActualWSmallThirdAttachment ImbalancedChen.P3BCausalCompactActions
+          audit=$(mktemp --suffix=.lean)
+          audit_log=$(mktemp)
+          trap 'rm -f "$audit" "$audit_log"' EXIT
+          cat > "$audit" <<'LEAN'
+          import ImbalancedChen.Part3ActualWSmallThirdAttachment
+          import ImbalancedChen.P3BCausalCompactActions
+          #print axioms ImbalancedChen.Part3.ActualWFineWordAdapter.actual_frontier_frozen_fine_word
+          #print axioms ImbalancedChen.Part3.ActualWFineKeyInitialization.actual_W_gap_frozen_atom
+          #print axioms ImbalancedChen.Part3.ActualWCloseFineHead.actual_close_retained_fine_head
+          #print axioms ImbalancedChen.Part3.ActualWCloseFullRepair.actual_W_close_complete_atom
+          #print axioms ImbalancedChen.actualW_success_monomials
+          #print axioms ImbalancedChen.Part3.ActualWSameKeyMonomials.actual_W_gap_same_key_monomials
+          #print axioms ImbalancedChen.Part3.ActualWCloseSameKeyMonomials.actual_W_close_same_key_monomials
+          #print axioms ImbalancedChen.Part3.ActualWSmallThirdAttachment.actual_attached_row4_same_keyword
+          #print axioms ImbalancedChen.P3BCausalTailBV.transition_parameter_licence
+          #print axioms ImbalancedChen.P3BCausalTailBV.compact_cell_action_licence
+          LEAN
+          lake env lean "$audit" 2>&1 | tee "$audit_log"
+          python3 - "$audit" "$audit_log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          commands = Path(sys.argv[1]).read_text()
+          report = Path(sys.argv[2]).read_text()
+          expected = set(re.findall(r"^#print axioms (\S+)$", commands, re.M))
+          rows = re.findall(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$", report, re.M)
+          assert len(expected) == 10
+          assert len(rows) == len(expected) and {name for name, _ in rows} == expected
+          assert all(set(map(str.strip, atoms.split(','))) <= {'propext', 'Classical.choice', 'Quot.sound'} for _, atoms in rows)
+          assert 'sorryAx' not in report
+          PY
+          for name in Part3ActualWFineWordAdapter Part3ActualWFineKeyInitialization Part3ActualWCloseFineHead Part3ActualWCloseFullRepair ActualWSuccessMonomials Part3ActualWSameKeyMonomials Part3ActualWCloseSameKeyMonomials Part3ActualWSmallThirdAttachment P3BCausalCompactActions; do
+            lake env leanchecker "ImbalancedChen.$name"
+          done

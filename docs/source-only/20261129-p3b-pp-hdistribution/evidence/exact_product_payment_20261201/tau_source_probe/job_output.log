@@ -1,0 +1,700 @@
+ROOT /workspace/p3b-actual-sw-verify-20261201-94790d4/deps/goldbach REV 09b97db5764ade1246bfb77206baa1b124760958
+SOURCE /workspace/p3b-actual-sw-verify-20261201-94790d4/deps/goldbach/research/wu2008/src/MathlibNt/AnalyticNumberTheory/LargeSieve/LiLiuPrereqFouvryTauPointwise.lean SHA256 ab97eb2c5a7b4e1b2dc349ce1daff46eebcc0988a52aca1f3ddfc86df0899333
+   1: import MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryWeilBridge
+   2: 
+   3: /-!
+   4: # Fixed-order divisor coefficients are subpolynomial
+   5: 
+   6: The proved moment estimate, with an arbitrarily large fixed moment, pays
+   7: every positive power. No divisor bound is assumed.
+   8: -/
+   9: 
+  10: noncomputable section
+  11: 
+  12: open Finset Filter
+  13: open scoped Topology
+  14: 
+  15: namespace MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+  16: 
+  17: theorem eventually_fouvryTau_le_rpow {k : ℕ} (hk : 1 ≤ k)
+  18:     {ε : ℝ} (hε : 0 < ε) :
+  19:     ∀ᶠ n : ℕ in atTop, (fouvryTau k n : ℝ) ≤ (n : ℝ) ^ ε := by
+  20:   obtain ⟨r, hr⟩ := exists_nat_gt (1 / ε)
+  21:   have hr0 : r ≠ 0 := by
+  22:     intro h
+  23:     subst r
+  24:     simp only [Nat.cast_zero] at hr
+  25:     have := one_div_pos.mpr hε
+  26:     linarith
+  27:   have hgap : 0 < ε * r - 1 := by
+  28:     have := (div_lt_iff₀ hε).mp hr
+  29:     nlinarith
+  30:   let K := k ^ r - 1
+  31:   have hs : (fun x : ℝ ↦ Real.log x ^ K) =o[atTop]
+  32:       (fun x ↦ x ^ (ε * r - 1)) := by
+  33:     simpa only [Real.rpow_natCast] using isLittleO_log_rpow_rpow_atTop (K : ℕ) hgap
+  34:   have hb := (hs.const_mul_left ((2 : ℝ) ^ K)).bound (by norm_num : (0 : ℝ) < 1)
+  35:   have hevent : ∀ᶠ x : ℝ in atTop,
+  36:       1 ≤ Real.log x ∧ 1 ≤ x ∧ 2 ^ K * Real.log x ^ K ≤ x ^ (ε * r - 1) := by
+  37:     filter_upwards [hb, Real.tendsto_log_atTop.eventually_ge_atTop 1,
+  38:       eventually_ge_atTop (1 : ℝ)] with x hx hl hx1
+  39:     refine ⟨hl, hx1, ?_⟩
+  40:     simpa only [Real.norm_eq_abs, abs_of_nonneg (by positivity :
+  41:       0 ≤ (2 : ℝ) ^ K * Real.log x ^ K),
+  42:       abs_of_nonneg (Real.rpow_nonneg (by linarith : 0 ≤ x) _), one_mul] using hx
+  43:   filter_upwards [tendsto_natCast_atTop_atTop.eventually hevent,
+  44:     eventually_ge_atTop (1 : ℕ)] with n hn hn1
+  45:   rcases hn with ⟨hlog, hnR, hpay⟩
+  46:   have hn0 : (0 : ℝ) < n := by positivity
+  47:   apply le_of_pow_le_pow_left₀ hr0 (Real.rpow_nonneg hn0.le ε)
+  48:   calc
+  49:     (fouvryTau k n : ℝ) ^ r ≤ (n : ℝ) * (1 + Real.log n) ^ K :=
+  50:       fouvryTau_pow_pointwise k r hk (by omega)
+  51:     _ ≤ (n : ℝ) * (2 * Real.log n) ^ K := by gcongr; linarith
+  52:     _ = (n : ℝ) * (2 ^ K * Real.log n ^ K) := by rw [mul_pow]
+  53:     _ ≤ (n : ℝ) * (n : ℝ) ^ (ε * r - 1) :=
+  54:       mul_le_mul_of_nonneg_left hpay hn0.le
+  55:     _ = ((n : ℝ) ^ ε) ^ r := by
+  56:       rw [← Real.rpow_mul_natCast hn0.le, mul_comm (n : ℝ),
+  57:         ← Real.rpow_add_one hn0.ne', sub_add_cancel]
+  58: 
+  59: /-- The constant depends only on the fixed order and exponent. -/
+  60: theorem fouvryTau_le_const_rpow {k : ℕ} (hk : 1 ≤ k)
+  61:     {ε : ℝ} (hε : 0 < ε) :
+  62:     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 0 < n →
+  63:       (fouvryTau k n : ℝ) ≤ C * (n : ℝ) ^ ε := by
+  64:   obtain ⟨N, hN⟩ := eventually_atTop.mp (eventually_fouvryTau_le_rpow hk hε)
+  65:   let C : ℝ := 1 + ∑ n ∈ range N, (fouvryTau k n : ℝ)
+  66:   have hC : 1 ≤ C := le_add_of_nonneg_right (by positivity)
+  67:   refine ⟨C, zero_lt_one.trans_le hC, fun n hn ↦ ?_⟩
+  68:   by_cases hlarge : N ≤ n
+  69:   · exact (hN n hlarge).trans (le_mul_of_one_le_left (by positivity) hC)
+  70:   · have hsmall : (fouvryTau k n : ℝ) ≤ C := by
+  71:       have := single_le_sum (f := fun n ↦ (fouvryTau k n : ℝ))
+  72:         (s := range N) (fun _ _ ↦ by positivity) (mem_range.mpr (by omega : n < N))
+  73:       dsimp [C]
+  74:       linarith
+  75:     exact hsmall.trans (le_mul_of_one_le_right (by linarith)
+  76:       (Real.one_le_rpow (by exact_mod_cast hn : (1 : ℝ) ≤ n) hε.le))
+  77: 
+  78: end MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+OBJECT /workspace/p3b-actual-sw-verify-20261201-94790d4/deps/goldbach/.lake/build/lib/lean/research/wu2008/src/MathlibNt/AnalyticNumberTheory/LargeSieve/LiLiuPrereqFouvryTauPointwise.olean EXISTS False 
+SOURCE /workspace/p3b-actual-sw-verify-20261201-94790d4/deps/goldbach/MathlibNt/AnalyticNumberTheory/LargeSieve/LiLiuPrereqFouvryTauPointwise.lean SHA256 ab97eb2c5a7b4e1b2dc349ce1daff46eebcc0988a52aca1f3ddfc86df0899333
+   1: import MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryWeilBridge
+   2: 
+   3: /-!
+   4: # Fixed-order divisor coefficients are subpolynomial
+   5: 
+   6: The proved moment estimate, with an arbitrarily large fixed moment, pays
+   7: every positive power. No divisor bound is assumed.
+   8: -/
+   9: 
+  10: noncomputable section
+  11: 
+  12: open Finset Filter
+  13: open scoped Topology
+  14: 
+  15: namespace MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+  16: 
+  17: theorem eventually_fouvryTau_le_rpow {k : ℕ} (hk : 1 ≤ k)
+  18:     {ε : ℝ} (hε : 0 < ε) :
+  19:     ∀ᶠ n : ℕ in atTop, (fouvryTau k n : ℝ) ≤ (n : ℝ) ^ ε := by
+  20:   obtain ⟨r, hr⟩ := exists_nat_gt (1 / ε)
+  21:   have hr0 : r ≠ 0 := by
+  22:     intro h
+  23:     subst r
+  24:     simp only [Nat.cast_zero] at hr
+  25:     have := one_div_pos.mpr hε
+  26:     linarith
+  27:   have hgap : 0 < ε * r - 1 := by
+  28:     have := (div_lt_iff₀ hε).mp hr
+  29:     nlinarith
+  30:   let K := k ^ r - 1
+  31:   have hs : (fun x : ℝ ↦ Real.log x ^ K) =o[atTop]
+  32:       (fun x ↦ x ^ (ε * r - 1)) := by
+  33:     simpa only [Real.rpow_natCast] using isLittleO_log_rpow_rpow_atTop (K : ℕ) hgap
+  34:   have hb := (hs.const_mul_left ((2 : ℝ) ^ K)).bound (by norm_num : (0 : ℝ) < 1)
+  35:   have hevent : ∀ᶠ x : ℝ in atTop,
+  36:       1 ≤ Real.log x ∧ 1 ≤ x ∧ 2 ^ K * Real.log x ^ K ≤ x ^ (ε * r - 1) := by
+  37:     filter_upwards [hb, Real.tendsto_log_atTop.eventually_ge_atTop 1,
+  38:       eventually_ge_atTop (1 : ℝ)] with x hx hl hx1
+  39:     refine ⟨hl, hx1, ?_⟩
+  40:     simpa only [Real.norm_eq_abs, abs_of_nonneg (by positivity :
+  41:       0 ≤ (2 : ℝ) ^ K * Real.log x ^ K),
+  42:       abs_of_nonneg (Real.rpow_nonneg (by linarith : 0 ≤ x) _), one_mul] using hx
+  43:   filter_upwards [tendsto_natCast_atTop_atTop.eventually hevent,
+  44:     eventually_ge_atTop (1 : ℕ)] with n hn hn1
+  45:   rcases hn with ⟨hlog, hnR, hpay⟩
+  46:   have hn0 : (0 : ℝ) < n := by positivity
+  47:   apply le_of_pow_le_pow_left₀ hr0 (Real.rpow_nonneg hn0.le ε)
+  48:   calc
+  49:     (fouvryTau k n : ℝ) ^ r ≤ (n : ℝ) * (1 + Real.log n) ^ K :=
+  50:       fouvryTau_pow_pointwise k r hk (by omega)
+  51:     _ ≤ (n : ℝ) * (2 * Real.log n) ^ K := by gcongr; linarith
+  52:     _ = (n : ℝ) * (2 ^ K * Real.log n ^ K) := by rw [mul_pow]
+  53:     _ ≤ (n : ℝ) * (n : ℝ) ^ (ε * r - 1) :=
+  54:       mul_le_mul_of_nonneg_left hpay hn0.le
+  55:     _ = ((n : ℝ) ^ ε) ^ r := by
+  56:       rw [← Real.rpow_mul_natCast hn0.le, mul_comm (n : ℝ),
+  57:         ← Real.rpow_add_one hn0.ne', sub_add_cancel]
+  58: 
+  59: /-- The constant depends only on the fixed order and exponent. -/
+  60: theorem fouvryTau_le_const_rpow {k : ℕ} (hk : 1 ≤ k)
+  61:     {ε : ℝ} (hε : 0 < ε) :
+  62:     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 0 < n →
+  63:       (fouvryTau k n : ℝ) ≤ C * (n : ℝ) ^ ε := by
+  64:   obtain ⟨N, hN⟩ := eventually_atTop.mp (eventually_fouvryTau_le_rpow hk hε)
+  65:   let C : ℝ := 1 + ∑ n ∈ range N, (fouvryTau k n : ℝ)
+  66:   have hC : 1 ≤ C := le_add_of_nonneg_right (by positivity)
+  67:   refine ⟨C, zero_lt_one.trans_le hC, fun n hn ↦ ?_⟩
+  68:   by_cases hlarge : N ≤ n
+  69:   · exact (hN n hlarge).trans (le_mul_of_one_le_left (by positivity) hC)
+  70:   · have hsmall : (fouvryTau k n : ℝ) ≤ C := by
+  71:       have := single_le_sum (f := fun n ↦ (fouvryTau k n : ℝ))
+  72:         (s := range N) (fun _ _ ↦ by positivity) (mem_range.mpr (by omega : n < N))
+  73:       dsimp [C]
+  74:       linarith
+  75:     exact hsmall.trans (le_mul_of_one_le_right (by linarith)
+  76:       (Real.one_le_rpow (by exact_mod_cast hn : (1 : ℝ) ≤ n) hε.le))
+  77: 
+  78: end MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+OBJECT /workspace/p3b-actual-sw-verify-20261201-94790d4/deps/goldbach/.lake/build/lib/lean/MathlibNt/AnalyticNumberTheory/LargeSieve/LiLiuPrereqFouvryTauPointwise.olean EXISTS False 
+SOURCE /workspace/p3b-actual-sw-verify-20261201-94790d4/deps/goldbach/research/wu2008/src/MathlibNt/AnalyticNumberTheory/LargeSieve/LiLiuPrereqFouvryWeilBridge.lean SHA256 96022af91efc4467a5776267f068e08d6b8b462f0886e33568033993b649d87f
+   1: import MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryCompletion
+   2: import MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryDivisorMean
+   3: import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+   4: import Mathlib.Data.ZMod.Coprime
+   5: 
+   6: /-!
+   7: # The exact interval and gcd form of the conditional Weil-to-Fouvry bridge
+   8: 
+   9: The complete Kloosterman estimate is an explicit hypothesis, not a proved
+  10: input. The interval conversion and the divisor/logarithm payment are proved.
+  11: -/
+  12: 
+  13: noncomputable section
+  14: 
+  15: open Finset Filter
+  16: open scoped Topology
+  17: 
+  18: namespace MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+  19: 
+  20: variable {q : ℕ} [NeZero q]
+  21: 
+  22: def reciprocalInterval (q : ℕ) [NeZero q] (d : ℤ) (X Y : ℝ) : ℂ :=
+  23:   ∑ c ∈ Ioc ⌊X⌋ ⌊Y⌋, reciprocalPhase q d (c : ZMod q)
+  24: 
+  25: theorem reciprocalInterval_eq_coprime_sum (d : ℤ) (X Y : ℝ) :
+  26:     reciprocalInterval q d X Y =
+  27:       ∑ c ∈ (Ioc ⌊X⌋ ⌊Y⌋).filter (fun c : ℤ ↦ IsCoprime (q : ℤ) c),
+  28:         ZMod.stdAddChar ((d : ZMod q) * (c : ZMod q)⁻¹) := by
+  29:   classical
+  30:   simp only [reciprocalInterval, reciprocalPhase, sum_filter,
+  31:     ZMod.coe_int_isUnit_iff_isCoprime]
+  32: 
+  33: theorem mem_reciprocalInterval (c : ℤ) (X Y : ℝ) :
+  34:     c ∈ Ioc ⌊X⌋ ⌊Y⌋ ↔ X < (c : ℝ) ∧ (c : ℝ) ≤ Y := by
+  35:   simp only [mem_Ioc, Int.floor_lt, Int.le_floor]
+  36: 
+  37: theorem reciprocalInterval_eq_incomplete (d : ℤ) {X Y : ℝ} (hXY : X ≤ Y) :
+  38:     reciprocalInterval q d X Y =
+  39:       incompleteReciprocal q d (⌊X⌋ + 1) (⌊Y⌋ - ⌊X⌋).toNat := by
+  40:   have hfloor : ⌊X⌋ ≤ ⌊Y⌋ := Int.floor_mono hXY
+  41:   unfold reciprocalInterval incompleteReciprocal
+  42:   symm
+  43:   refine sum_bij (fun j _ ↦ ⌊X⌋ + 1 + (j : ℤ)) ?_ ?_ ?_ ?_
+  44:   · intro j hj
+  45:     simp only [mem_range] at hj
+  46:     simp only [mem_Ioc]
+  47:     omega
+  48:   · intro a _ b _ hab
+  49:     omega
+  50:   · intro c hc
+  51:     simp only [mem_Ioc] at hc
+  52:     refine ⟨(c - (⌊X⌋ + 1)).toNat, ?_, ?_⟩
+  53:     · simp only [mem_range]
+  54:       omega
+  55:     · omega
+  56:   · intro j _
+  57:     congr 1
+  58:     push_cast
+  59:     rfl
+  60: 
+  61: omit [NeZero q] in
+  62: theorem reciprocalInterval_length_le {X Y : ℝ} (h : Y - X ≤ q) :
+  63:     (⌊Y⌋ - ⌊X⌋).toNat ≤ q := by
+  64:   have hf := Int.floor_mono (show Y ≤ X + (q : ℝ) by linarith)
+  65:   rw [Int.floor_add_natCast] at hf
+  66:   omega
+  67: 
+  68: /-- A pointwise fixed-order moment bound extracted from the proved full mean. -/
+  69: theorem fouvryTau_pow_pointwise (k r : ℕ) (hk : 1 ≤ k) {n : ℕ} (hn : 0 < n) :
+  70:     (fouvryTau k n : ℝ) ^ r ≤
+  71:       (n : ℝ) * (1 + Real.log n) ^ (k ^ r - 1) := by
+  72:   calc
+  73:     _ ≤ ∑ m ∈ Ioc 0 n, (fouvryTau k m : ℝ) ^ r :=
+  74:       single_le_sum (fun _ _ ↦ by positivity) (mem_Ioc.mpr ⟨hn, le_rfl⟩)
+  75:     _ ≤ _ := by
+  76:       simpa only [Nat.floor_natCast] using
+  77:         sum_fouvryTau_pow_le_real (r := r) hk (show (1 : ℝ) ≤ n by exact_mod_cast hn)
+  78: 
+  79: /-- Arbitrarily high fixed moments pay the exact divisor/logarithm completion
+  80: loss. The threshold is uniform in the positive integer argument. -/
+  81: theorem eventually_divisors_completion_loss {ε : ℝ} (hε : 0 < ε) :
+  82:     ∀ᶠ n : ℕ in atTop,
+  83:       (n.divisors.card : ℝ) * (3 + 2 * Real.log n) ≤ (n : ℝ) ^ ε := by
+  84:   obtain ⟨r, hr⟩ := exists_nat_gt (1 / ε)
+  85:   have hr0 : r ≠ 0 := by
+  86:     intro h
+  87:     subst r
+  88:     simp only [Nat.cast_zero] at hr
+  89:     have := one_div_pos.mpr hε
+  90:     linarith
+  91:   have hgap : 0 < ε * r - 1 := by
+  92:     have := (div_lt_iff₀ hε).mp hr
+  93:     nlinarith
+  94:   let K := 2 ^ r - 1
+  95:   have hs : (fun x : ℝ ↦ Real.log x ^ (K + r)) =o[atTop]
+  96:       (fun x ↦ x ^ (ε * r - 1)) := by
+  97:     simpa only [Real.rpow_natCast] using
+  98:       isLittleO_log_rpow_rpow_atTop (K + r : ℕ) hgap
+  99:   have hb := (hs.const_mul_left ((2 : ℝ) ^ K * 5 ^ r)).bound
+ 100:     (by norm_num : (0 : ℝ) < 1)
+ 101:   have hevent : ∀ᶠ x : ℝ in atTop,
+ 102:       1 ≤ Real.log x ∧ 1 ≤ x ∧
+ 103:       2 ^ K * 5 ^ r * Real.log x ^ (K + r) ≤ x ^ (ε * r - 1) := by
+ 104:     filter_upwards [hb, Real.tendsto_log_atTop.eventually_ge_atTop 1,
+ 105:       eventually_ge_atTop (1 : ℝ)] with x hx hl hx1
+ 106:     refine ⟨hl, hx1, ?_⟩
+ 107:     simpa only [Real.norm_eq_abs, abs_of_nonneg (by positivity :
+ 108:       0 ≤ (2 : ℝ) ^ K * 5 ^ r * Real.log x ^ (K + r)),
+ 109:       abs_of_nonneg (Real.rpow_nonneg (by linarith : 0 ≤ x) _), one_mul] using hx
+ 110:   filter_upwards [tendsto_natCast_atTop_atTop.eventually hevent,
+ 111:     eventually_ge_atTop (1 : ℕ)] with n hn hn1
+ 112:   rcases hn with ⟨hlog, hnR, hpay⟩
+ 113:   have hn0 : (0 : ℝ) < n := by positivity
+ 114:   have hm := fouvryTau_pow_pointwise 2 r (by norm_num) (by omega : 0 < n)
+ 115:   rw [fouvryTau_two] at hm
+ 116:   apply le_of_pow_le_pow_left₀ hr0 (Real.rpow_nonneg hn0.le ε)
+ 117:   calc
+ 118:     ((n.divisors.card : ℝ) * (3 + 2 * Real.log n)) ^ r
+ 119:       ≤ ((n : ℝ) * (1 + Real.log n) ^ K) * (3 + 2 * Real.log n) ^ r := by
+ 120:         rw [mul_pow]
+ 121:         exact mul_le_mul_of_nonneg_right hm (by positivity)
+ 122:     _ ≤ ((n : ℝ) * (2 * Real.log n) ^ K) * (5 * Real.log n) ^ r := by
+ 123:       gcongr <;> linarith
+ 124:     _ = (n : ℝ) * (2 ^ K * 5 ^ r * Real.log n ^ (K + r)) := by
+ 125:       rw [pow_add, mul_pow, mul_pow]
+ 126:       ring
+ 127:     _ ≤ (n : ℝ) * (n : ℝ) ^ (ε * r - 1) :=
+ 128:       mul_le_mul_of_nonneg_left hpay hn0.le
+ 129:     _ = ((n : ℝ) ^ ε) ^ r := by
+ 130:       rw [← Real.rpow_mul_natCast hn0.le, mul_comm (n : ℝ),
+ 131:         ← Real.rpow_add_one hn0.ne', sub_add_cancel]
+ 132: 
+ 133: /-- A single constant covers all moduli, not merely sufficiently large ones. -/
+ 134: theorem divisors_completion_loss {ε : ℝ} (hε : 0 < ε) :
+ 135:     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 0 < n →
+ 136:       (n.divisors.card : ℝ) * (3 + 2 * Real.log n) ≤ C * (n : ℝ) ^ ε := by
+ 137:   obtain ⟨N, hN⟩ := (eventually_atTop.mp (eventually_divisors_completion_loss hε))
+ 138:   let C : ℝ := 1 + (N : ℝ) * (3 + 2 * N)
+ 139:   have hC : 1 ≤ C := by
+ 140:     dsimp [C]
+ 141:     exact le_add_of_nonneg_right (by positivity)
+ 142:   refine ⟨C, lt_of_lt_of_le zero_lt_one hC, ?_⟩
+ 143:   intro n hn
+ 144:   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+ 145:   have hp : 1 ≤ (n : ℝ) ^ ε := Real.one_le_rpow hn1 hε.le
+ 146:   by_cases hlarge : N ≤ n
+ 147:   · exact (hN n hlarge).trans (le_mul_of_one_le_left (by positivity) hC)
+ 148:   · have hnN : (n : ℝ) ≤ N := by exact_mod_cast (le_of_lt (lt_of_not_ge hlarge))
+ 149:     have hdiv : (n.divisors.card : ℝ) ≤ N :=
+ 150:       (by exact_mod_cast Nat.card_divisors_le_self n : (n.divisors.card : ℝ) ≤ n).trans hnN
+OBJECT /workspace/p3b-actual-sw-verify-20261201-94790d4/deps/goldbach/.lake/build/lib/lean/research/wu2008/src/MathlibNt/AnalyticNumberTheory/LargeSieve/LiLiuPrereqFouvryWeilBridge.olean EXISTS False 
+SOURCE /workspace/p3b-actual-sw-verify-20261201-94790d4/deps/goldbach/MathlibNt/AnalyticNumberTheory/LargeSieve/LiLiuPrereqFouvryWeilBridge.lean SHA256 96022af91efc4467a5776267f068e08d6b8b462f0886e33568033993b649d87f
+   1: import MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryCompletion
+   2: import MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryDivisorMean
+   3: import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+   4: import Mathlib.Data.ZMod.Coprime
+   5: 
+   6: /-!
+   7: # The exact interval and gcd form of the conditional Weil-to-Fouvry bridge
+   8: 
+   9: The complete Kloosterman estimate is an explicit hypothesis, not a proved
+  10: input. The interval conversion and the divisor/logarithm payment are proved.
+  11: -/
+  12: 
+  13: noncomputable section
+  14: 
+  15: open Finset Filter
+  16: open scoped Topology
+  17: 
+  18: namespace MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+  19: 
+  20: variable {q : ℕ} [NeZero q]
+  21: 
+  22: def reciprocalInterval (q : ℕ) [NeZero q] (d : ℤ) (X Y : ℝ) : ℂ :=
+  23:   ∑ c ∈ Ioc ⌊X⌋ ⌊Y⌋, reciprocalPhase q d (c : ZMod q)
+  24: 
+  25: theorem reciprocalInterval_eq_coprime_sum (d : ℤ) (X Y : ℝ) :
+  26:     reciprocalInterval q d X Y =
+  27:       ∑ c ∈ (Ioc ⌊X⌋ ⌊Y⌋).filter (fun c : ℤ ↦ IsCoprime (q : ℤ) c),
+  28:         ZMod.stdAddChar ((d : ZMod q) * (c : ZMod q)⁻¹) := by
+  29:   classical
+  30:   simp only [reciprocalInterval, reciprocalPhase, sum_filter,
+  31:     ZMod.coe_int_isUnit_iff_isCoprime]
+  32: 
+  33: theorem mem_reciprocalInterval (c : ℤ) (X Y : ℝ) :
+  34:     c ∈ Ioc ⌊X⌋ ⌊Y⌋ ↔ X < (c : ℝ) ∧ (c : ℝ) ≤ Y := by
+  35:   simp only [mem_Ioc, Int.floor_lt, Int.le_floor]
+  36: 
+  37: theorem reciprocalInterval_eq_incomplete (d : ℤ) {X Y : ℝ} (hXY : X ≤ Y) :
+  38:     reciprocalInterval q d X Y =
+  39:       incompleteReciprocal q d (⌊X⌋ + 1) (⌊Y⌋ - ⌊X⌋).toNat := by
+  40:   have hfloor : ⌊X⌋ ≤ ⌊Y⌋ := Int.floor_mono hXY
+  41:   unfold reciprocalInterval incompleteReciprocal
+  42:   symm
+  43:   refine sum_bij (fun j _ ↦ ⌊X⌋ + 1 + (j : ℤ)) ?_ ?_ ?_ ?_
+  44:   · intro j hj
+  45:     simp only [mem_range] at hj
+  46:     simp only [mem_Ioc]
+  47:     omega
+  48:   · intro a _ b _ hab
+  49:     omega
+  50:   · intro c hc
+  51:     simp only [mem_Ioc] at hc
+  52:     refine ⟨(c - (⌊X⌋ + 1)).toNat, ?_, ?_⟩
+  53:     · simp only [mem_range]
+  54:       omega
+  55:     · omega
+  56:   · intro j _
+  57:     congr 1
+  58:     push_cast
+  59:     rfl
+  60: 
+  61: omit [NeZero q] in
+  62: theorem reciprocalInterval_length_le {X Y : ℝ} (h : Y - X ≤ q) :
+  63:     (⌊Y⌋ - ⌊X⌋).toNat ≤ q := by
+  64:   have hf := Int.floor_mono (show Y ≤ X + (q : ℝ) by linarith)
+  65:   rw [Int.floor_add_natCast] at hf
+  66:   omega
+  67: 
+  68: /-- A pointwise fixed-order moment bound extracted from the proved full mean. -/
+  69: theorem fouvryTau_pow_pointwise (k r : ℕ) (hk : 1 ≤ k) {n : ℕ} (hn : 0 < n) :
+  70:     (fouvryTau k n : ℝ) ^ r ≤
+  71:       (n : ℝ) * (1 + Real.log n) ^ (k ^ r - 1) := by
+  72:   calc
+  73:     _ ≤ ∑ m ∈ Ioc 0 n, (fouvryTau k m : ℝ) ^ r :=
+  74:       single_le_sum (fun _ _ ↦ by positivity) (mem_Ioc.mpr ⟨hn, le_rfl⟩)
+  75:     _ ≤ _ := by
+  76:       simpa only [Nat.floor_natCast] using
+  77:         sum_fouvryTau_pow_le_real (r := r) hk (show (1 : ℝ) ≤ n by exact_mod_cast hn)
+  78: 
+  79: /-- Arbitrarily high fixed moments pay the exact divisor/logarithm completion
+  80: loss. The threshold is uniform in the positive integer argument. -/
+  81: theorem eventually_divisors_completion_loss {ε : ℝ} (hε : 0 < ε) :
+  82:     ∀ᶠ n : ℕ in atTop,
+  83:       (n.divisors.card : ℝ) * (3 + 2 * Real.log n) ≤ (n : ℝ) ^ ε := by
+  84:   obtain ⟨r, hr⟩ := exists_nat_gt (1 / ε)
+  85:   have hr0 : r ≠ 0 := by
+  86:     intro h
+  87:     subst r
+  88:     simp only [Nat.cast_zero] at hr
+  89:     have := one_div_pos.mpr hε
+  90:     linarith
+  91:   have hgap : 0 < ε * r - 1 := by
+  92:     have := (div_lt_iff₀ hε).mp hr
+  93:     nlinarith
+  94:   let K := 2 ^ r - 1
+  95:   have hs : (fun x : ℝ ↦ Real.log x ^ (K + r)) =o[atTop]
+  96:       (fun x ↦ x ^ (ε * r - 1)) := by
+  97:     simpa only [Real.rpow_natCast] using
+  98:       isLittleO_log_rpow_rpow_atTop (K + r : ℕ) hgap
+  99:   have hb := (hs.const_mul_left ((2 : ℝ) ^ K * 5 ^ r)).bound
+ 100:     (by norm_num : (0 : ℝ) < 1)
+ 101:   have hevent : ∀ᶠ x : ℝ in atTop,
+ 102:       1 ≤ Real.log x ∧ 1 ≤ x ∧
+ 103:       2 ^ K * 5 ^ r * Real.log x ^ (K + r) ≤ x ^ (ε * r - 1) := by
+ 104:     filter_upwards [hb, Real.tendsto_log_atTop.eventually_ge_atTop 1,
+ 105:       eventually_ge_atTop (1 : ℝ)] with x hx hl hx1
+ 106:     refine ⟨hl, hx1, ?_⟩
+ 107:     simpa only [Real.norm_eq_abs, abs_of_nonneg (by positivity :
+ 108:       0 ≤ (2 : ℝ) ^ K * 5 ^ r * Real.log x ^ (K + r)),
+ 109:       abs_of_nonneg (Real.rpow_nonneg (by linarith : 0 ≤ x) _), one_mul] using hx
+ 110:   filter_upwards [tendsto_natCast_atTop_atTop.eventually hevent,
+ 111:     eventually_ge_atTop (1 : ℕ)] with n hn hn1
+ 112:   rcases hn with ⟨hlog, hnR, hpay⟩
+ 113:   have hn0 : (0 : ℝ) < n := by positivity
+ 114:   have hm := fouvryTau_pow_pointwise 2 r (by norm_num) (by omega : 0 < n)
+ 115:   rw [fouvryTau_two] at hm
+ 116:   apply le_of_pow_le_pow_left₀ hr0 (Real.rpow_nonneg hn0.le ε)
+ 117:   calc
+ 118:     ((n.divisors.card : ℝ) * (3 + 2 * Real.log n)) ^ r
+ 119:       ≤ ((n : ℝ) * (1 + Real.log n) ^ K) * (3 + 2 * Real.log n) ^ r := by
+ 120:         rw [mul_pow]
+ 121:         exact mul_le_mul_of_nonneg_right hm (by positivity)
+ 122:     _ ≤ ((n : ℝ) * (2 * Real.log n) ^ K) * (5 * Real.log n) ^ r := by
+ 123:       gcongr <;> linarith
+ 124:     _ = (n : ℝ) * (2 ^ K * 5 ^ r * Real.log n ^ (K + r)) := by
+ 125:       rw [pow_add, mul_pow, mul_pow]
+ 126:       ring
+ 127:     _ ≤ (n : ℝ) * (n : ℝ) ^ (ε * r - 1) :=
+ 128:       mul_le_mul_of_nonneg_left hpay hn0.le
+ 129:     _ = ((n : ℝ) ^ ε) ^ r := by
+ 130:       rw [← Real.rpow_mul_natCast hn0.le, mul_comm (n : ℝ),
+ 131:         ← Real.rpow_add_one hn0.ne', sub_add_cancel]
+ 132: 
+ 133: /-- A single constant covers all moduli, not merely sufficiently large ones. -/
+ 134: theorem divisors_completion_loss {ε : ℝ} (hε : 0 < ε) :
+ 135:     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 0 < n →
+ 136:       (n.divisors.card : ℝ) * (3 + 2 * Real.log n) ≤ C * (n : ℝ) ^ ε := by
+ 137:   obtain ⟨N, hN⟩ := (eventually_atTop.mp (eventually_divisors_completion_loss hε))
+ 138:   let C : ℝ := 1 + (N : ℝ) * (3 + 2 * N)
+ 139:   have hC : 1 ≤ C := by
+ 140:     dsimp [C]
+ 141:     exact le_add_of_nonneg_right (by positivity)
+ 142:   refine ⟨C, lt_of_lt_of_le zero_lt_one hC, ?_⟩
+ 143:   intro n hn
+ 144:   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+ 145:   have hp : 1 ≤ (n : ℝ) ^ ε := Real.one_le_rpow hn1 hε.le
+ 146:   by_cases hlarge : N ≤ n
+ 147:   · exact (hN n hlarge).trans (le_mul_of_one_le_left (by positivity) hC)
+ 148:   · have hnN : (n : ℝ) ≤ N := by exact_mod_cast (le_of_lt (lt_of_not_ge hlarge))
+ 149:     have hdiv : (n.divisors.card : ℝ) ≤ N :=
+ 150:       (by exact_mod_cast Nat.card_divisors_le_self n : (n.divisors.card : ℝ) ≤ n).trans hnN
+OBJECT /workspace/p3b-actual-sw-verify-20261201-94790d4/deps/goldbach/.lake/build/lib/lean/MathlibNt/AnalyticNumberTheory/LargeSieve/LiLiuPrereqFouvryWeilBridge.olean EXISTS False 
+ROOT /workspace/p3b-actual-sw-verify-20261201-94790d4/repo/.lake/packages/mathlib REV e4c91783ca8e6a7c693ae624ade32fd22d4e43c1
+REPO_SOURCE /workspace/p3b-actual-sw-verify-20261201-94790d4/repo/ImbalancedChen/Part3PolynomialResidueDivisorBound.lean SHA256 7cbc4c842aa4dbf18ab9644465e4983014c8aaf8bd38f74dd1b37a5574a2feda
+   1: import ImbalancedChen.Part3CleanBetaLargeGCDMajorant
+   2: import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+   3: 
+   4: /-!
+   5: # Actual large-beta-gcd raw payment at polynomially moving residues
+   6: 
+   7: Pure divisor-moment/subpower proofs extracted into an isolated namespace
+   8: from fixed goldbach 09b97db5764ade1246bfb77206baa1b124760958:
+   9: * WeilBridge.lean:69-77, source SHA256
+  10:   96022af91efc4467a5776267f068e08d6b8b462f0886e33568033993b649d87f;
+  11: * TauPointwise.lean:17-76, source SHA256
+  12:   ab97eb2c5a7b4e1b2dc349ce1daff46eebcc0988a52aca1f3ddfc86df0899333.
+  13: Both blobs match the fixed commit. No conditional Weil theorem, WeilBridge
+  14: module or unbuilt raw-estimate chain is imported.
+  15: 
+  16: For fixed kappa and epsilon, constants precede every admissible atom,
+  17: beta pair, common-smoothing point and large-gcd threshold. The actual
+  18: bound |a|<=scale^(1+kappa) is retained. Choosing K=max(1,1+kappa) and
+  19: subpower epsilon/(2*K) pays each tau_4 difference at scale^(epsilon/2).
+  20: Neither the common U/support nor the large-gcd threshold is rescaled.
+  21: The signed-divisor beta exception remains explicit and unestimated.
+  22: -/
+  23: 
+  24: namespace ImbalancedChen.Part3
+  25: 
+  26: noncomputable section
+  27: 
+  28: open Finset Filter
+  29: open scoped BigOperators Topology
+  30: open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+  31: 
+  32: namespace PolynomialResidueDivisorBound
+  33: 
+  34: theorem fouvryTau_pow_pointwise (k r : ℕ) (hk : 1 ≤ k) {n : ℕ} (hn : 0 < n) :
+  35:     (fouvryTau k n : ℝ) ^ r ≤
+  36:       (n : ℝ) * (1 + Real.log n) ^ (k ^ r - 1) := by
+  83:       rw [← Real.rpow_mul_natCast hn0.le, mul_comm (n : ℝ),
+  84:         ← Real.rpow_add_one hn0.ne', sub_add_cancel]
+  85: 
+  86: /-- The constant depends only on the fixed order and exponent. -/
+  87: theorem fouvryTau_le_const_rpow {k : ℕ} (hk : 1 ≤ k)
+  88:     {ε : ℝ} (hε : 0 < ε) :
+  89:     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 0 < n →
+  90:       (fouvryTau k n : ℝ) ≤ C * (n : ℝ) ^ ε := by
+  91:   obtain ⟨N, hN⟩ := eventually_atTop.mp (eventually_fouvryTau_le_rpow hk hε)
+  92:   let C : ℝ := 1 + ∑ n ∈ range N, (fouvryTau k n : ℝ)
+  93:   have hC : 1 ≤ C := le_add_of_nonneg_right (by positivity)
+  94:   refine ⟨C, zero_lt_one.trans_le hC, fun n hn ↦ ?_⟩
+  95:   by_cases hlarge : N ≤ n
+  96:   · exact (hN n hlarge).trans (le_mul_of_one_le_left (by positivity) hC)
+  97:   · have hsmall : (fouvryTau k n : ℝ) ≤ C := by
+  98:       have := single_le_sum (f := fun n ↦ (fouvryTau k n : ℝ))
+  99:         (s := range N) (fun _ _ ↦ by positivity) (mem_range.mpr (by omega : n < N))
+ 100:       dsimp [C]
+ 101:       linarith
+ 102:     exact hsmall.trans (le_mul_of_one_le_right (by linarith)
+ 103:       (Real.one_le_rpow (by exact_mod_cast hn : (1 : ℝ) ≤ n) hε.le))
+ 104: 
+ 105: 
+ 106: end PolynomialResidueDivisorBound
+ 107: 
+ 108: private theorem admissible_one_le_scale
+ 109:     {B : ℕ} {sigma kappa c0 : ℝ} {d : MediumAtom}
+ 110:     (hd : MediumAdmissible B sigma kappa c0 d) : 1 ≤ d.scale := by
+ 111:   unfold MediumAtom.scale
+ 112:   calc
+ 113:     1 = (1 : ℝ) * 1 := by norm_num
+ 114:     _ ≤ d.U * d.V := mul_le_mul hd.1 hd.2.1 zero_le_one (by linarith [hd.1])
+ 115: 
+ 116: /-- A fixed power of the original scale controls the actual signed differences. -/
+ 117: private theorem actual_difference_le_polynomial
+ 118:     {B : ℕ} {sigma kappa c0 : ℝ} {d : MediumAtom}
+ 119:     (hd : MediumAdmissible B sigma kappa c0 d) {m n : ℕ}
+ 120:     (hn : n ∈ d.betaCarrier) (hm : d.commonSmoothWeight m ≠ 0) :
+ 121:     ((((m : ℤ) * n - d.residue).natAbs : ℕ) : ℝ) ≤
+ 167:   have hKpos : 0 < K := lt_of_lt_of_le zero_lt_one hK
+ 168:   let eta : ℝ := epsilon / (2 * K)
+ 169:   have heta : 0 < eta := div_pos hepsilon (mul_pos (by norm_num) hKpos)
+ 170:   have hKeta : K * eta = epsilon / 2 := by dsimp [eta]; field_simp [hKpos.ne']
+ 171:   obtain ⟨D, hD, hbound⟩ := PolynomialResidueDivisorBound.fouvryTau_le_const_rpow
+ 172:     (k := 4) (by norm_num) heta
+ 173:   refine ⟨D * (7 : ℝ) ^ eta, by positivity, fun B sigma c0 d hd m n hn hm hb ↦ ?_⟩
+ 174:   have hne : (m : ℤ) * n - d.residue ≠ 0 := by
+ 175:     intro h
+ 176:     exact (d.cleanedBeta_ne_zero_not_dvd hb) ⟨m, by nlinarith⟩
+ 177:   have hx := admissible_one_le_scale hd
+ 178:   calc
+ 179:     _ ≤ D * (((m : ℤ) * n - d.residue).natAbs : ℝ) ^ eta :=
+ 180:       hbound _ (Nat.pos_of_ne_zero (Int.natAbs_ne_zero.mpr hne))
+ 181:     _ ≤ D * (7 * d.scale ^ K) ^ eta :=
+ 182:       mul_le_mul_of_nonneg_left
+ 183:         (Real.rpow_le_rpow (Nat.cast_nonneg _) (actual_difference_le_polynomial hd hn hm) heta.le)
+ 184:         hD.le
+ 185:     _ = (D * (7 : ℝ) ^ eta) * d.scale ^ (epsilon / 2) := by
+ 186:       rw [Real.mul_rpow (by norm_num : (0 : ℝ) ≤ 7) (Real.rpow_nonneg (by linarith) _),
+ 187:         ← Real.rpow_mul (by linarith : 0 ≤ d.scale), hKeta]
+ 188:       ring
+ 189: 
+ 190: private theorem commonSmoothWeight_sum_le
+ 191:     {B : ℕ} {sigma kappa c0 : ℝ} {d : MediumAtom}
+ 192:     (hd : MediumAdmissible B sigma kappa c0 d) :
+ 193:     (∑ m ∈ d.commonSmoothCarrier, d.commonSmoothWeight m) ≤ 5 * d.U := by
+ 194:   calc
+ 195:     _ ≤ ∑ _m ∈ d.commonSmoothCarrier, (1 : ℝ) :=
+ 196:       Finset.sum_le_sum (fun _ _ ↦ CommonSmoothCutoff.scaledDyadicCutoff_le_one _ _)
+ 197:     _ = (Nat.ceil (3 * d.U) : ℝ) + 1 := by simp [MediumAtom.commonSmoothCarrier]
+ 198:     _ ≤ _ := by
+ 199:       have := Nat.ceil_lt_add_one (by linarith [hd.1] : 0 ≤ 3 * d.U)
+ 200:       linarith [hd.1]
+ 201: 
+ 202: def MediumAtom.commonLargeBetaGCDCleanMass (d : MediumAtom) (Y : ℝ) : ℝ :=
+ 203:   ∑ n₁ ∈ d.betaCarrier, ∑ n₂ ∈ d.betaCarrier,
+ 204:     if Y < (n₁.gcd n₂ : ℝ) then ‖d.cleanedBeta n₁‖ * ‖d.cleanedBeta n₂‖ else 0
+ 205: 
+REPO_SOURCE /workspace/p3b-actual-sw-verify-20261201-94790d4/repo/ImbalancedChen/Part3SharedFirstFactorHighConductor.lean SHA256 84832e83486b1f786099ba9592bbe51aa934180f037c32f83397e386b0f68fc6
+   1: import MathlibNt.AnalyticNumberTheory.LargeSieve.ChenLiuCoprimeProducerShort
+   2: import MathlibNt.AnalyticNumberTheory.LargeSieve.ConductorChangeLevelLedger
+   3: import MathlibNt.AnalyticNumberTheory.LargeSieve.ImprimitiveConductorWeightLinear
+   4: import MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryDivisorMean
+   5: import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+   6: 
+   7: /-!
+   8: # Finite foundations for the auxiliary high-conductor large sieve
+   9: 
+  10: The full character level and the auxiliary coprime mask are retained in
+  11: the exact Mobius expansion. Divisor multiplicity is attached to the
+  12: conductor before a subpower estimate is used. The arguments below have
+  13: no large-sieve supplier, bad-support budget, or distribution hypothesis.
+  14: 
+  15: The public high-conductor mean theorem retains the full imprimitive level
+  16: and is proved from the sharp primitive cell mean by exact finite conductor
+  17: regrouping. Only conductor divisor multiplicity receives a subpower bound;
+  18: the first term retains its saving at the high-conductor cutoff.
+  19: -/
+  20: 
+  21: namespace ImbalancedChen.Part3.SharedFirstFactorHighConductor
+  22: 
+  23: noncomputable section
+  24: 
+  25: open Classical Finset Filter
+  26: open scoped BigOperators Pointwise Topology
+  27: open AnalyticNumberTheory.LargeSieve
+  28: open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
+  29: 
+  30: /-- These three private subpower lemmas are extracted unchanged from
+  31: `Part3PolynomialResidueDivisorBound`, so this finite supplier does not import
+  32: the unrelated medium-dispersion and moving-residue dependency chains. -/
+  33: private theorem fouvryTau_pow_pointwise (k r : ℕ) (hk : 1 ≤ k) {n : ℕ} (hn : 0 < n) :
+  34:     (fouvryTau k n : ℝ) ^ r ≤
+  35:       (n : ℝ) * (1 + Real.log n) ^ (k ^ r - 1) := by
+  36:   calc
+  37:     _ ≤ ∑ m ∈ Ioc 0 n, (fouvryTau k m : ℝ) ^ r :=
+  38:       single_le_sum (fun _ _ ↦ by positivity) (mem_Ioc.mpr ⟨hn, le_rfl⟩)
+  39:     _ ≤ _ := by
+  82:       rw [← Real.rpow_mul_natCast hn0.le, mul_comm (n : ℝ),
+  83:         ← Real.rpow_add_one hn0.ne', sub_add_cancel]
+  84: 
+  85: /-- The constant depends only on the fixed order and exponent. -/
+  86: private theorem fouvryTau_le_const_rpow {k : ℕ} (hk : 1 ≤ k)
+  87:     {ε : ℝ} (hε : 0 < ε) :
+  88:     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 0 < n →
+  89:       (fouvryTau k n : ℝ) ≤ C * (n : ℝ) ^ ε := by
+  90:   obtain ⟨N, hN⟩ := eventually_atTop.mp (eventually_fouvryTau_le_rpow hk hε)
+  91:   let C : ℝ := 1 + ∑ n ∈ range N, (fouvryTau k n : ℝ)
+  92:   have hC : 1 ≤ C := le_add_of_nonneg_right (by positivity)
+  93:   refine ⟨C, zero_lt_one.trans_le hC, fun n hn ↦ ?_⟩
+  94:   by_cases hlarge : N ≤ n
+  95:   · exact (hN n hlarge).trans (le_mul_of_one_le_left (by positivity) hC)
+  96:   · have hsmall : (fouvryTau k n : ℝ) ≤ C := by
+  97:       have := single_le_sum (f := fun n ↦ (fouvryTau k n : ℝ))
+  98:         (s := range N) (fun _ _ ↦ by positivity) (mem_range.mpr (by omega : n < N))
+  99:       dsimp [C]
+ 100:       linarith
+ 101:     exact hsmall.trans (le_mul_of_one_le_right (by linarith)
+ 102:       (Real.one_le_rpow (by exact_mod_cast hn : (1 : ℝ) ≤ n) hε.le))
+ 103: 
+ 104: 
+ 105: private def divisorTau (n : ℕ) : ℝ := (n.divisors.card : ℝ)
+ 106: 
+ 107: private theorem divisorTau_nonneg (n : ℕ) : 0 ≤ divisorTau n := by
+ 108:   exact Nat.cast_nonneg _
+ 109: 
+ 110: /-- Local finite extraction of `Mathlib/Data/Finset/NatDivisors`. Its
+ 111: pointwise-finset dependencies are already reachable through the imports. -/
+ 112: private theorem divisors_mul_eq (a b : ℕ) :
+ 113:     (a * b).divisors = a.divisors * b.divisors := by
+ 114:   ext n
+ 115:   simp_rw [Finset.mem_mul, Nat.mem_divisors, Nat.dvd_mul, mul_ne_zero_iff,
+ 116:     ← exists_and_left, ← exists_and_right]
+ 117:   simp only [and_assoc, and_comm, and_left_comm]
+ 118: 
+ 119: private theorem divisorTau_mul_le (a b : ℕ) :
+ 120:     divisorTau (a * b) ≤ divisorTau a * divisorTau b := by
+1013:             C * (1 + Real.log (2 * (N : ℝ) * (Q : ℝ))) ^ (12 : ℕ) *
+1014:               ((Q : ℝ) * (N : ℝ) ^ 2 / (R : ℝ) ^ (1 - eta) +
+1015:                 (Q : ℝ) ^ (2 + eta) * (N : ℝ)) := by
+1016:   obtain ⟨Ctau, hCtau, htau⟩ :=
+1017:     fouvryTau_le_const_rpow
+1018:       (k := 2) (by norm_num) heta
+1019:   let A : ℝ := Ctau * (2 : ℝ) ^ eta * (2 * chen1973Lemma6Eq19SharpConstant)
+1020:   let H : ℝ := 1 + (Real.log 2)⁻¹
+1021:   have hA : 0 < A := by
+1022:     dsimp only [A]
+1023:     exact mul_pos (mul_pos hCtau (Real.rpow_pos_of_pos (by norm_num) eta))
+1024:       (mul_pos (by norm_num) chen1973Lemma6_eq19SharpConstant_pos)
+1025:   have hH : 0 < H := by
+1026:     dsimp only [H]
+1027:     have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+1028:     positivity
+1029:   refine ⟨A * H, mul_pos hA hH, ?_⟩
+1030:   intro N Q R k hN hQ hR _hk b hb
+1031:   let LQ : ℝ := 1 + Real.log (Q : ℝ)
+1032:   let L : ℝ := 1 + Real.log (2 * (N : ℝ) * (Q : ℝ))
+1033:   let S : ℝ := (N : ℝ) ^ 2 / (R : ℝ) ^ (1 - eta) +
+1034:     (Q : ℝ) ^ (1 + eta) * (N : ℝ)
+1035:   let B : ℝ := (Q : ℝ) * (N : ℝ) ^ 2 / (R : ℝ) ^ (1 - eta) +
+1036:     (Q : ℝ) ^ (2 + eta) * (N : ℝ)
+1037:   let f : ℕ → ℝ := fun c ↦ divisorTau c * (c.totient : ℝ)⁻¹ *
+1038:     ∑ e ∈ Finset.Icc 1 Q, (divisorTau e / (e.totient : ℝ)) *
+1039:       ∑ psi : PrimitiveCharacter c,
+1040:         ‖∑ m ∈ Finset.Icc 1 (N / e),
+1041:           (if m.Coprime k then b (e * m) else 0) *
+1042:             psi.1 (m : ZMod c)‖ ^ 2
+1043:   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN
+1044:   have hQ1 : (1 : ℝ) ≤ Q := by exact_mod_cast hQ
+1045:   have hR0 : (0 : ℝ) < R := by exact_mod_cast hR
+1046:   have hQ0 : (0 : ℝ) < Q := by exact_mod_cast hQ
+1047:   have hLQ1 : 1 ≤ LQ := by
+1048:     dsimp only [LQ]
+1049:     linarith [Real.log_nonneg hQ1]
+1050:   have hLQL : LQ ≤ L := by
+1051:     dsimp only [LQ, L]
+

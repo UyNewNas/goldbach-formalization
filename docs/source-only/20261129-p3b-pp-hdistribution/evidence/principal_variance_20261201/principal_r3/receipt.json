@@ -1,0 +1,135 @@
+{
+  "status": "COMPILED_DEPENDENCY_AUDITED_REPLAYED",
+  "attempt": "principal_r3",
+  "accepted_branch_head": "a62cd7b34b69f9cf7df5f736a97da2d9fa82b89f",
+  "accepted_environment_receipt": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bvariance-environment-1796113972709966615/receipt.json",
+  "evidence_dir": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bvariance-principal_r3-1796114367891594849",
+  "stages": [
+    {
+      "stage": "lean-version",
+      "command": [
+        "/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean",
+        "--version"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 0.068,
+      "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bvariance-principal_r3-1796114367891594849/lean-version.log",
+      "log_sha256": "ae146854170a6cd1a13fc8fc6b3b596871cfda4f6cdb614884b2af5f7e9e5ed1"
+    },
+    {
+      "stage": "compile-ImbalancedChen.P3BM001PrincipalVariance",
+      "command": [
+        "/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean",
+        "-j2",
+        "-M12000",
+        "-o",
+        "/workspace/p3b-actual-sw-verify-20261201-94790d4/repo/.lake/build/lib/lean/ImbalancedChen/P3BM001PrincipalVariance.olean",
+        "ImbalancedChen/P3BM001PrincipalVariance.lean"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 9.515,
+      "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bvariance-principal_r3-1796114367891594849/compile-ImbalancedChen.P3BM001PrincipalVariance.log",
+      "log_sha256": "cb952ebb419bed0a9a9597303a21501d4419e12cede5a71f588b0171cc92f89f"
+    },
+    {
+      "stage": "axioms-ImbalancedChen.P3BM001PrincipalVariance",
+      "command": [
+        "/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean",
+        "-j2",
+        "-M12000",
+        "Audit_BVariance_P3BM001PrincipalVariance.lean"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 5.348,
+      "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bvariance-principal_r3-1796114367891594849/axioms-ImbalancedChen.P3BM001PrincipalVariance.log",
+      "log_sha256": "d0d8c072d84ebfff4d9674d689ee546a1b51c4a7b662a27bb0a73d52ef06992a"
+    },
+    {
+      "stage": "replay-ImbalancedChen.P3BM001PrincipalVariance",
+      "command": [
+        "/workspace/toolchains/lean-4.33.0-rc1-linux/bin/leanchecker",
+        "--verbose",
+        "ImbalancedChen.P3BM001PrincipalVariance"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 8.664,
+      "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bvariance-principal_r3-1796114367891594849/replay-ImbalancedChen.P3BM001PrincipalVariance.log",
+      "log_sha256": "e0db22d6dc19e3a8cdecb446fe3c8c2385abea473266db4152d00ec22f97e931"
+    },
+    {
+      "stage": "normal-lake-target-ImbalancedChen.P3BM001PrincipalVariance",
+      "command": [
+        "/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lake",
+        "env",
+        "lean",
+        "-j2",
+        "-M12000",
+        "ImbalancedChen/P3BM001PrincipalVariance.lean"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 7.312,
+      "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bvariance-principal_r3-1796114367891594849/normal-lake-target-ImbalancedChen.P3BM001PrincipalVariance.log",
+      "log_sha256": "cb952ebb419bed0a9a9597303a21501d4419e12cede5a71f588b0171cc92f89f"
+    }
+  ],
+  "sources": {
+    "ImbalancedChen.P3BM001PrincipalVariance": {
+      "path": "/workspace/p3b-actual-sw-verify-20261201-94790d4/repo/ImbalancedChen/P3BM001PrincipalVariance.lean",
+      "source_sha256": "77b0756450a35542b0089bdadb71dd0cb2e495cd20c6ea71a1bea11b965c96bc",
+      "forbidden_source_tokens": [],
+      "audit_declarations": [
+        "ImbalancedChen.Part3.M001.principalVariance_rough_divisor_mean",
+        "ImbalancedChen.Part3.M001.uniformAuxiliarySW_principalWeightedSum"
+      ],
+      "object_sha256": "6004163fd7ffaa041ab6ec87bd2a8b1cab2559a5da5e3638613503db57adf9a3",
+      "object_bytes": 373888
+    }
+  },
+  "axioms": {
+    "ImbalancedChen.Part3.M001.principalVariance_rough_divisor_mean": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ImbalancedChen.Part3.M001.uniformAuxiliarySW_principalWeightedSum": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "unexpected_axioms": {},
+  "independent_kernel_replay": {
+    "ImbalancedChen.P3BM001PrincipalVariance": true
+  },
+  "normal_lake_target_passed": {
+    "ImbalancedChen.P3BM001PrincipalVariance": true
+  },
+  "checker_scope": "target module replay over pinned imports, without --fresh",
+  "worktree_git_head": "94790d4bedaccb85871c25a774d13d35d1a30a1f",
+  "elapsed_seconds": 30.956,
+  "lean_version": "Lean (version 4.33.0-rc1, x86_64-unknown-linux-gnu, commit 62eed1db4d67327ec8120be05f1a1b0847d74561, Release)",
+  "lean_toolchain": "leanprover/lean4:v4.33.0-rc1",
+  "mathlib_revision": "e4c91783ca8e6a7c693ae624ade32fd22d4e43c1",
+  "goldbach_revision": "09b97db5764ade1246bfb77206baa1b124760958",
+  "accepted_sources_unchanged_before": [
+    "ImbalancedChen.P3BM001BDHUniformSW",
+    "ImbalancedChen.Part3SharedFirstFactorHighConductor",
+    "ImbalancedChen.P3BM001BDHActualHigh",
+    "ImbalancedChen.P3BM001BDHHighBudget",
+    "ImbalancedChen.P3BM001FilteredBDH",
+    "ImbalancedChen.P3BM001VarianceDiagonal",
+    "ImbalancedChen.Part3DistributionTargets"
+  ],
+  "lean_path": "/workspace/p3b-actual-sw-verify-20261201-94790d4/repo/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/Cli/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/batteries/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/Qq/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/aesop/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/importGraph/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/plausible/.lake/build/lib/lean:/workspace/p3b-actual-sw-verify-20261201-94790d4/deps/LeanArchitect/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/build/lib/lean:/workspace/p3b-actual-sw-verify-20261201-94790d4/deps/goldbach/.lake/build/lib/lean:/workspace/p3b-actual-sw-verify-20261201-94790d4/repo/.lake/build/lib/lean:/workspace/toolchains/lean-4.33.0-rc1-linux/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/plausible/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/importGraph/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/aesop/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/Qq/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/batteries/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/packages/Cli/.lake/build/lib/lean:/workspace/compile-deps/mathlib/.lake/build/lib/lean:/workspace/toolchains/lean-4.33.0-rc1-linux/lib/lean",
+  "compiled_dependencies": [],
+  "accepted_sources_unchanged_after": [
+    "ImbalancedChen.P3BM001BDHUniformSW",
+    "ImbalancedChen.Part3SharedFirstFactorHighConductor",
+    "ImbalancedChen.P3BM001BDHActualHigh",
+    "ImbalancedChen.P3BM001BDHHighBudget",
+    "ImbalancedChen.P3BM001FilteredBDH",
+    "ImbalancedChen.P3BM001VarianceDiagonal",
+    "ImbalancedChen.Part3DistributionTargets"
+  ],
+  "exit_code": 0
+}

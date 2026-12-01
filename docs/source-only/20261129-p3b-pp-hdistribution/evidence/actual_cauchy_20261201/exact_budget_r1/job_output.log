@@ -1,0 +1,29 @@
+{"stage": "lean-version", "status": "RUNNING", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "--version"]}
+Lean (version 4.33.0-rc1, x86_64-unknown-linux-gnu, commit 62eed1db4d67327ec8120be05f1a1b0847d74561, Release)
+
+{"stage": "lean-version", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "--version"], "exit_code": 0, "elapsed_seconds": 0.063, "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bcauchy-exact_budget_r1-1796122286221754230/lean-version.log", "log_sha256": "ae146854170a6cd1a13fc8fc6b3b596871cfda4f6cdb614884b2af5f7e9e5ed1"}
+{"stage": "compile-ImbalancedChen.P3BM001ExactProductBudget", "status": "RUNNING", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "-j2", "-M12000", "-o", "/workspace/p3b-actual-sw-verify-20261201-94790d4/repo/.lake/build/lib/lean/ImbalancedChen/P3BM001ExactProductBudget.olean", "ImbalancedChen/P3BM001ExactProductBudget.lean"]}
+ImbalancedChen/P3BM001ExactProductBudget.lean:109:21: error: unsolved goals
+a : MediumAtom
+Is It Iu Iv : Finset ℕ
+j k : ℕ
+hQ : 1 ≤ a.Q1
+h1 : ∀ q ∈ factorCarrier a.Q1, ‖a.gamma1 q‖ ≤ 1
+h2 : ∀ q ∈ factorCarrier a.Q2, ‖a.gamma2 q‖ ≤ 1
+h3 : ∀ q ∈ factorCarrier a.Q3, ‖a.gamma3 q‖ ≤ 1
+TD : ℝ := ∑ d ∈ dyadicCarrier j, ↑(#d.divisors)
+TR : ℝ := ∑ r ∈ dyadicCarrier k, ↑(#r.divisors)
+hD : TD ≤ 2 * 2 ^ j * (1 + Real.log (2 * 2 ^ j))
+hR : TR ≤ 2 * 2 ^ k * (1 + Real.log (2 * 2 ^ k))
+⊢ ∑ d ∈ dyadicCarrier j, ∑ r ∈ dyadicCarrier k, ↑(#d.divisors) * ↑(#r.divisors) =
+    ∑ x ∈ dyadicCarrier k, ∑ i ∈ dyadicCarrier j, ↑(#i.divisors) * ↑(#x.divisors)
+
+{"stage": "compile-ImbalancedChen.P3BM001ExactProductBudget", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "-j2", "-M12000", "-o", "/workspace/p3b-actual-sw-verify-20261201-94790d4/repo/.lake/build/lib/lean/ImbalancedChen/P3BM001ExactProductBudget.olean", "ImbalancedChen/P3BM001ExactProductBudget.lean"], "exit_code": 1, "elapsed_seconds": 6.919, "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bcauchy-exact_budget_r1-1796122286221754230/compile-ImbalancedChen.P3BM001ExactProductBudget.log", "log_sha256": "685cabe044d38ca1d23fd53feac30682575d373b805e5cb429a20f6a108d703c"}
+{"status": "FAILED", "error": "compile-ImbalancedChen.P3BM001ExactProductBudget failed with exit 1", "receipt": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bcauchy-exact_budget_r1-1796122286221754230/receipt.json"}
+Traceback (most recent call last):
+  File "/workspace/p3b-actual-sw-verify-20261201-94790d4/verify_bcauchy.py", line 222, in <module>
+    run('compile-' + module, [str(L / 'lean'), '-j2', '-M12000', '-o', str(out), target['path']],
+  File "/workspace/p3b-actual-sw-verify-20261201-94790d4/verify_bcauchy.py", line 76, in run
+    raise RuntimeError(name + ' failed with exit ' + str(code))
+RuntimeError: compile-ImbalancedChen.P3BM001ExactProductBudget failed with exit 1
+[evidence bundle imported]

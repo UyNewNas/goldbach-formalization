@@ -1,0 +1,97 @@
+{"stage": "lean-version", "status": "RUNNING", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "--version"]}
+Lean (version 4.33.0-rc1, x86_64-unknown-linux-gnu, commit 62eed1db4d67327ec8120be05f1a1b0847d74561, Release)
+
+{"stage": "lean-version", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "--version"], "exit_code": 0, "elapsed_seconds": 0.198, "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bvariance-principal_r1-1796114127799303775/lean-version.log", "log_sha256": "ae146854170a6cd1a13fc8fc6b3b596871cfda4f6cdb614884b2af5f7e9e5ed1"}
+{"stage": "compile-ImbalancedChen.P3BM001PrincipalVariance", "status": "RUNNING", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "-j2", "-M12000", "-o", "/workspace/p3b-actual-sw-verify-20261201-94790d4/repo/.lake/build/lib/lean/ImbalancedChen/P3BM001PrincipalVariance.olean", "ImbalancedChen/P3BM001PrincipalVariance.lean"]}
+ImbalancedChen/P3BM001PrincipalVariance.lean:57:2: error: linarith failed to find a contradiction
+T x : ℝ
+hT : 1 ≤ T
+hTx : T ≤ 4 * x ^ 2
+hx : Real.exp 1 ≤ x
+hx0 : 0 < x
+hlog : 1 ≤ Real.log x
+hcap : 2 * T ≤ 8 * x ^ 2
+hh : Real.log (2 * T) ≤ Real.log 8 + ↑2 * Real.log x
+hlog8 : 0 ≤ Real.log 8
+a✝ : (3 + Real.log 8) * Real.log x < 1 + Real.log (2 * T)
+⊢ False
+failed
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ImbalancedChen/P3BM001PrincipalVariance.lean:153:13: error: unsolved goals
+ι : Type u_1
+F : ι → MediumAtom
+C0 : ℕ
+hSW : UniformAuxiliarySW F C0
+hU : ∀ (i : ι), 1 ≤ (F i).U
+hV : ∀ (i : ι), 1 ≤ (F i).V
+ha : ∀ (i : ι), ∀ n ∈ (F i).alphaCarrier, ‖(F i).alpha n‖ ≤ 1
+sigma : ℝ
+hsigma : 0 < sigma
+A : ℝ
+j : ℕ := 4 + 2 * C0
+E : ℕ := 2 ^ j - 1
+K : ℝ := 3 + Real.log 8
+hK : 0 < K
+C : ℝ
+hC : 0 < C
+xB : ℝ
+hxB : 1 < xB
+hBDH :
+  ∀ (i : ι),
+    xB ≤ (F i).scale →
+      ∀ (r : ℕ) (Y : ℝ),
+        0 < r →
+          1 ≤ Y →
+            Y ≤ (F i).U * (F i).scale ^ (-sigma / 3) →
+              ∑ ell ∈ Icc 1 ⌊8 * Y⌋₊, ↑(#ell.divisors) ^ ↑5 * centeredEnergy (F i).alphaCarrier (F i).alpha ell r ≤
+                C * ↑(#r.divisors) ^ (2 * C0) * (F i).U ^ 2 / Real.log (F i).scale ^ (A + ↑E)
+Cout : ℝ := 4 * C * K ^ E
+hCout : 0 < Cout
+i : ι
+hi : max xB (Real.exp 1) ≤ (F i).scale
+Y T : ℝ
+R : Finset ℕ
+hY : 1 ≤ Y
+hmargin : Y ≤ (F i).U * (F i).scale ^ (-sigma / 3)
+hT : 1 ≤ T
+hTx : T ≤ 4 * (F i).scale ^ 2
+hR : R ⊆ Icc 1 ⌊2 * T⌋₊
+d : MediumAtom := F i
+L : ℝ := Real.log d.scale
+hiB : xB ≤ d.scale
+hxe : Real.exp 1 ≤ d.scale
+hlog : 1 ≤ L
+hL : 0 < L
+hY0 : 0 < Y
+hT0 : 0 < T
+hbound :
+  ∀ r ∈ R,
+    ∑ ell ∈ Icc 1 ⌊8 * Y⌋₊, ↑(#ell.divisors) ^ 5 * centeredEnergy d.alphaCarrier d.alpha ell r ≤
+      C * ↑(#r.divisors) ^ (2 * C0) * d.U ^ 2 / L ^ (A + ↑E)
+hsum :
+  ∑ r ∈ R,
+      ↑(#r.divisors) ^ 4 * ∑ ell ∈ Icc 1 ⌊8 * Y⌋₊, ↑(#ell.divisors) ^ 5 * centeredEnergy d.alphaCarrier d.alpha ell r ≤
+    C * d.U ^ 2 / L ^ (A + ↑E) * ∑ r ∈ R, ↑(#r.divisors) ^ j
+hrough : ∑ r ∈ R, ↑(#r.divisors) ^ j ≤ 2 * T * (1 + Real.log (2 * T)) ^ (2 ^ j - 1)
+hroughlog : 1 + Real.log (2 * T) ≤ K * L
+hroughlog0 : 0 ≤ 1 + Real.log (2 * T)
+hmean : ∑ r ∈ R, ↑(#r.divisors) ^ j ≤ 2 * T * K ^ E * L ^ E
+hdouble :
+  ∑ r ∈ R,
+      ↑(#r.divisors) ^ 4 * ∑ ell ∈ Icc 1 ⌊8 * Y⌋₊, ↑(#ell.divisors) ^ 5 * centeredEnergy d.alphaCarrier d.alpha ell r ≤
+    C * d.U ^ 2 / L ^ (A + ↑E) * (2 * T * K ^ E * L ^ E)
+⊢ d.U ^ 2 * 4 = L ^ A * (F i).U ^ 2 * (Real.log (F i).scale ^ A)⁻¹ * 4
+
+{"stage": "compile-ImbalancedChen.P3BM001PrincipalVariance", "command": ["/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean", "-j2", "-M12000", "-o", "/workspace/p3b-actual-sw-verify-20261201-94790d4/repo/.lake/build/lib/lean/ImbalancedChen/P3BM001PrincipalVariance.olean", "ImbalancedChen/P3BM001PrincipalVariance.lean"], "exit_code": 1, "elapsed_seconds": 10.224, "log": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bvariance-principal_r1-1796114127799303775/compile-ImbalancedChen.P3BM001PrincipalVariance.log", "log_sha256": "bc51ebaaa3be9d8c7942502d473daf622583c91ca0a738f04b210129928f6539"}
+{"status": "FAILED", "error": "compile-ImbalancedChen.P3BM001PrincipalVariance failed with exit 1", "receipt": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bvariance-principal_r1-1796114127799303775/receipt.json"}
+Traceback (most recent call last):
+  File "/workspace/p3b-actual-sw-verify-20261201-94790d4/verify_bvariance.py", line 210, in <module>
+    run('compile-' + module, [str(L / 'lean'), '-j2', '-M12000', '-o', str(out), target['path']],
+  File "/workspace/p3b-actual-sw-verify-20261201-94790d4/verify_bvariance.py", line 72, in run
+    raise RuntimeError(name + ' failed with exit ' + str(code))
+RuntimeError: compile-ImbalancedChen.P3BM001PrincipalVariance failed with exit 1

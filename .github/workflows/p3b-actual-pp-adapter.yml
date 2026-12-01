@@ -1,0 +1,168 @@
+name: P3B signed PP adapter source check
+on:
+  push:
+    branches:
+      - audit/p3b-pp-to-distribution-20261129
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: p3b-actual-adapter-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  p3b-adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: leanprover/lean-action
+          ref: f061402b660e0c34644504b324e830f2991d4865
+          path: .ci-lean-action
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.0-rc1
+          test "$(git -C .ci-lean-action rev-parse HEAD)" = f061402b660e0c34644504b324e830f2991d4865
+          .ci-lean-action/scripts/install_elan.sh
+      - name: Fetch cached Mathlib dependencies
+        run: lake exe cache get
+      - name: Build actual dictionary and main upper endpoint
+        timeout-minutes: 70
+        run: |
+          set -euo pipefail
+          lake build ImbalancedChen.P4BLabelledPairDictionary ImbalancedChen.RealUpperCountingAssembly ImbalancedChen.ActualUpperCountingInputs ImbalancedChen.Part3PrimeProductChartTransfer
+      - name: Compile standalone adapter and audit axioms
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          input=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BActualDistributionTransfer.lean
+          cp "$input" /tmp/P3BChecked.lean
+          printf '\n#print axioms ImbalancedChen.eventually_realPhysicalDistributionError_le_of_actual_PP\n#print axioms ImbalancedChen.eventually_RealB_le_currentK_log_of_actual_rankTwo_PP\n' >> /tmp/P3BChecked.lean
+          lake env lean /tmp/P3BChecked.lean 2>&1 | tee /tmp/p3b-check.log
+          grep -F 'depends on axioms' /tmp/p3b-check.log
+          chart=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BActualRankTwoChart.lean
+          cp "$chart" /tmp/P3BChartChecked.lean
+          printf '\n#print axioms ImbalancedChen.P3BActualRankTwoChart.actual_W_product_mem_range\n#print axioms ImbalancedChen.P3BActualRankTwoChart.actual_rankTwo_productMass_eq_source_indicator\n#print axioms ImbalancedChen.P3BActualRankTwoChart.realPhysicalDistributionError_eq_actual_chart_sum_of_source_mass\n#print axioms ImbalancedChen.P3BActualRankTwoChart.abs_realPhysicalDistributionError_le_actual_chart_budget\n#print axioms ImbalancedChen.P3BActualRankTwoChart.abs_realPhysicalDistributionError_le_actual_chart_explicitResidual\n' >> /tmp/P3BChartChecked.lean
+          lake env lean /tmp/P3BChartChecked.lean 2>&1 | tee /tmp/p3b-chart-check.log
+          grep -F 'depends on axioms' /tmp/p3b-chart-check.log
+          outer=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BActualOuterIntegerShift.lean
+          cp "$outer" /tmp/P3BOuterChecked.lean
+          printf '\n#print axioms ImbalancedChen.P3BIntegerShift.modEq_iff_dvd_dist\n#print axioms ImbalancedChen.P3BIntegerShift.sum_weighted_divisorSum_dist_eq_modEq\n#print axioms ImbalancedChen.P3BIntegerShift.RealB_cast_le_labelled_outer_congruence_mass\n#print axioms ImbalancedChen.P3BIntegerShift.labelled_outer_congruence_eq_density_coprime_signed_PP\n#print axioms ImbalancedChen.P3BIntegerShift.RealB_cast_le_labelled_outer_density_plus_PP\n' >> /tmp/P3BOuterChecked.lean
+          lake env lean /tmp/P3BOuterChecked.lean 2>&1 | tee /tmp/p3b-outer-check.log
+          grep -F 'depends on axioms' /tmp/p3b-outer-check.log
+      - name: Compile actual smooth-outer support and P4 terminal (ephemeral source)
+        timeout-minutes: 24
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BActualOuterIntegerShift P3BSmoothOuterCoprime P3BSmoothOuterUpper; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          cp "$src/P3BSmoothOuterBoundary.lean" ImbalancedChen/P3BSmoothOuterBoundary.lean
+          cp "$src/P3BLocalizedSmoothBoundary.lean" ImbalancedChen/P3BLocalizedSmoothBoundary.lean
+          lake build ImbalancedChen.P3BSmoothOuterUpper ImbalancedChen.P3BLocalizedSmoothBoundary
+          cat > /tmp/P3BSmoothUpperAxioms.lean <<'LEAN'
+          import ImbalancedChen.P3BSmoothOuterUpper
+          #print axioms ImbalancedChen.P3BIntegerShift.RealB_cast_le_labelled_outer_density_plus_PP
+          #print axioms ImbalancedChen.P3BSmoothOuter.smooth_outer_nonzero_prime_divisor_rough
+          #print axioms ImbalancedChen.P3BSmoothOuter.smooth_outer_productWeight_coprime_attachedModulus
+          #print axioms ImbalancedChen.P3BSmoothOuter.smooth_outer_signed_coprime_sum_eq_zero
+          #print axioms ImbalancedChen.P3BSmoothOuter.smooth_outer_labelled_coprime_sum_eq_zero
+          #print axioms ImbalancedChen.P3BSmoothOuterUpper.RealB_cast_le_actual_smooth_outer_density_add_PP
+          LEAN
+          lake env lean /tmp/P3BSmoothUpperAxioms.lean 2>&1 | tee /tmp/p3b-smooth-upper-check.log
+          test "$(grep -c 'depends on axioms:' /tmp/p3b-smooth-upper-check.log)" -eq 6
+          ! grep -F 'sorryAx' /tmp/p3b-smooth-upper-check.log
+          cat > /tmp/P3BSmoothBoundaryAxioms.lean <<'LEAN'
+          import ImbalancedChen.P3BSmoothOuterBoundary
+          import ImbalancedChen.P3BLocalizedSmoothBoundary
+          #print axioms ImbalancedChen.P3BSmoothOuterBoundary.smoothPhysicalPairOuterRamp_sub_W_le_arithmetic_strips
+          #print axioms ImbalancedChen.P3BSmoothOuterBoundary.sum_smoothPhysicalPairOuterRamp_le_source_card_add_strip_cards
+          #print axioms ImbalancedChen.P3BLocalizedSmoothBoundary.smoothPhysicalPairOuterRamp_sub_W_le_localized_strips
+          #print axioms ImbalancedChen.P3BLocalizedSmoothBoundary.sum_smoothPhysicalPairOuterRamp_le_source_card_add_localized_strips
+          #print axioms ImbalancedChen.P3BLocalizedSmoothBoundary.localizedPhysicalStrip_weight_ne_zero
+          #print axioms ImbalancedChen.P3BLocalizedSmoothBoundary.localizedPhysicalStrip_product_lt_exp_mul_N
+          LEAN
+          lake env lean /tmp/P3BSmoothBoundaryAxioms.lean 2>&1 | tee /tmp/p3b-smooth-boundary-check.log
+          test "$(grep -c 'depends on axioms:' /tmp/p3b-smooth-boundary-check.log)" -eq 6
+          ! grep -F 'sorryAx' /tmp/p3b-smooth-boundary-check.log
+      - name: Verify the original smooth-outer hUpper terminal
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BSmoothOuterMass P3BSmoothOuterBudget P3BLowerProductStrip P3BLowerStripAsymptotic P3BThreeStripReduction P3BSmoothOuterTerminal; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BSmoothOuterTerminal
+          cat > /tmp/P3BSmoothTerminalAxioms.lean <<'LEAN'
+          import ImbalancedChen.P3BSmoothOuterTerminal
+          #print axioms ImbalancedChen.P3BSmoothOuterMass.eventually_smoothPhysicalPairOuterRamp_mass_le_of_strips
+          #print axioms ImbalancedChen.P3BSmoothOuterBudget.eventually_RealB_le_actual_smooth_budget_of_analytic_inputs
+          #print axioms ImbalancedChen.P3BLowerProductStrip.lower_product_strip_product_le_cutoff
+          #print axioms ImbalancedChen.P3BLowerProductStrip.lower_product_strip_card_le_two_ceil
+          #print axioms ImbalancedChen.P3BLowerProductStrip.eventually_lower_product_strip_card_le_massScale
+          #print axioms ImbalancedChen.P3BThreeStripReduction.eventually_four_strips_le_of_three_strips
+          #print axioms ImbalancedChen.P3BSmoothOuterTerminal.eventually_RealB_le_currentK_log_of_actual_smooth_suppliers
+          LEAN
+          lake env lean /tmp/P3BSmoothTerminalAxioms.lean 2>&1 | tee /tmp/p3b-smooth-terminal-check.log
+          test "$(grep -c 'depends on axioms:' /tmp/p3b-smooth-terminal-check.log)" -eq 7
+          ! grep -F 'sorryAx' /tmp/p3b-smooth-terminal-check.log
+          lake env leanchecker ImbalancedChen.P3BSmoothOuterTerminal
+      - name: Verify ordering wall is unconditionally negligible
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BOrderStripSource P3BOrderStripMass P3BOrderStripEstimate P3BOrderStripUniform P3BTwoWallReduction; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BTwoWallReduction
+          cat > /tmp/P3BOrderWallAxioms.lean <<'LEAN'
+          import ImbalancedChen.P3BTwoWallReduction
+          #print axioms ImbalancedChen.P3BOrderStripSource.local_order_strip_card_le_relaxed_source
+          #print axioms ImbalancedChen.P3BOrderStripMass.eventually_realHalfProductSource_twiceN_zero_mass_upper
+          #print axioms ImbalancedChen.P3BOrderStripMass.eventually_local_order_strip_card_le_massScale
+          #print axioms ImbalancedChen.P3BOrderStripMass.exists_uniform_order_strip_width_budget
+          #print axioms ImbalancedChen.P3BTwoWallReduction.exists_uniform_three_wall_budget_of_two_walls
+          LEAN
+          lake env lean /tmp/P3BOrderWallAxioms.lean 2>&1 | tee /tmp/p3b-order-wall-check.log
+          test "$(grep -c 'depends on axioms:' /tmp/p3b-order-wall-check.log)" -eq 5
+          ! grep -F 'sorryAx' /tmp/p3b-order-wall-check.log
+          lake env leanchecker ImbalancedChen.P3BTwoWallReduction
+      - name: Verify badness wall and one-wall hUpper terminal
+        timeout-minutes: 32
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BBadnessStripSource P3BBadnessStripMass P3BBadnessStripEstimate P3BBadnessStripUniform P3BOneWallReduction P3BUpperWallTerminal; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BUpperWallTerminal
+          cat > /tmp/P3BBadnessUpperAxioms.lean <<'LEAN'
+          import ImbalancedChen.P3BUpperWallTerminal
+          #print axioms ImbalancedChen.P3BBadnessStrip.local_badness_strip_card_le_source_diff
+          #print axioms ImbalancedChen.P3BBadnessStripMass.eventually_source_diff_twiceN_mass_upper
+          #print axioms ImbalancedChen.P3BBadnessStripMass.exists_uniform_badness_strip_width_budget
+          #print axioms ImbalancedChen.P3BOneWallReduction.exists_uniform_three_wall_budget_of_upper_wall
+          #print axioms ImbalancedChen.P3BUpperWallTerminal.eventually_RealB_le_currentK_log_of_actual_smooth_upperWall_suppliers
+          LEAN
+          lake env lean /tmp/P3BBadnessUpperAxioms.lean 2>&1 | tee /tmp/p3b-badness-upper-check.log
+          test "$(grep -c 'depends on axioms:' /tmp/p3b-badness-upper-check.log)" -eq 5
+          ! grep -F 'sorryAx' /tmp/p3b-badness-upper-check.log
+          lake env leanchecker ImbalancedChen.P3BUpperWallTerminal
+      - name: RED — localized upper-product shell contract must exist
+        run: |
+          set -euo pipefail
+          lake env lean docs/source-only/20261129-p3b-pp-hdistribution/tests/P3BUpperShellContract.lean

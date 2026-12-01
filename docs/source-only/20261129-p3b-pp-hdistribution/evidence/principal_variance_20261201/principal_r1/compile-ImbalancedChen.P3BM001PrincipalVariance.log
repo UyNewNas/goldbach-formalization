@@ -1,0 +1,83 @@
+ImbalancedChen/P3BM001PrincipalVariance.lean:57:2: error: linarith failed to find a contradiction
+T x : ℝ
+hT : 1 ≤ T
+hTx : T ≤ 4 * x ^ 2
+hx : Real.exp 1 ≤ x
+hx0 : 0 < x
+hlog : 1 ≤ Real.log x
+hcap : 2 * T ≤ 8 * x ^ 2
+hh : Real.log (2 * T) ≤ Real.log 8 + ↑2 * Real.log x
+hlog8 : 0 ≤ Real.log 8
+a✝ : (3 + Real.log 8) * Real.log x < 1 + Real.log (2 * T)
+⊢ False
+failed
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ImbalancedChen/P3BM001PrincipalVariance.lean:153:13: error: unsolved goals
+ι : Type u_1
+F : ι → MediumAtom
+C0 : ℕ
+hSW : UniformAuxiliarySW F C0
+hU : ∀ (i : ι), 1 ≤ (F i).U
+hV : ∀ (i : ι), 1 ≤ (F i).V
+ha : ∀ (i : ι), ∀ n ∈ (F i).alphaCarrier, ‖(F i).alpha n‖ ≤ 1
+sigma : ℝ
+hsigma : 0 < sigma
+A : ℝ
+j : ℕ := 4 + 2 * C0
+E : ℕ := 2 ^ j - 1
+K : ℝ := 3 + Real.log 8
+hK : 0 < K
+C : ℝ
+hC : 0 < C
+xB : ℝ
+hxB : 1 < xB
+hBDH :
+  ∀ (i : ι),
+    xB ≤ (F i).scale →
+      ∀ (r : ℕ) (Y : ℝ),
+        0 < r →
+          1 ≤ Y →
+            Y ≤ (F i).U * (F i).scale ^ (-sigma / 3) →
+              ∑ ell ∈ Icc 1 ⌊8 * Y⌋₊, ↑(#ell.divisors) ^ ↑5 * centeredEnergy (F i).alphaCarrier (F i).alpha ell r ≤
+                C * ↑(#r.divisors) ^ (2 * C0) * (F i).U ^ 2 / Real.log (F i).scale ^ (A + ↑E)
+Cout : ℝ := 4 * C * K ^ E
+hCout : 0 < Cout
+i : ι
+hi : max xB (Real.exp 1) ≤ (F i).scale
+Y T : ℝ
+R : Finset ℕ
+hY : 1 ≤ Y
+hmargin : Y ≤ (F i).U * (F i).scale ^ (-sigma / 3)
+hT : 1 ≤ T
+hTx : T ≤ 4 * (F i).scale ^ 2
+hR : R ⊆ Icc 1 ⌊2 * T⌋₊
+d : MediumAtom := F i
+L : ℝ := Real.log d.scale
+hiB : xB ≤ d.scale
+hxe : Real.exp 1 ≤ d.scale
+hlog : 1 ≤ L
+hL : 0 < L
+hY0 : 0 < Y
+hT0 : 0 < T
+hbound :
+  ∀ r ∈ R,
+    ∑ ell ∈ Icc 1 ⌊8 * Y⌋₊, ↑(#ell.divisors) ^ 5 * centeredEnergy d.alphaCarrier d.alpha ell r ≤
+      C * ↑(#r.divisors) ^ (2 * C0) * d.U ^ 2 / L ^ (A + ↑E)
+hsum :
+  ∑ r ∈ R,
+      ↑(#r.divisors) ^ 4 * ∑ ell ∈ Icc 1 ⌊8 * Y⌋₊, ↑(#ell.divisors) ^ 5 * centeredEnergy d.alphaCarrier d.alpha ell r ≤
+    C * d.U ^ 2 / L ^ (A + ↑E) * ∑ r ∈ R, ↑(#r.divisors) ^ j
+hrough : ∑ r ∈ R, ↑(#r.divisors) ^ j ≤ 2 * T * (1 + Real.log (2 * T)) ^ (2 ^ j - 1)
+hroughlog : 1 + Real.log (2 * T) ≤ K * L
+hroughlog0 : 0 ≤ 1 + Real.log (2 * T)
+hmean : ∑ r ∈ R, ↑(#r.divisors) ^ j ≤ 2 * T * K ^ E * L ^ E
+hdouble :
+  ∑ r ∈ R,
+      ↑(#r.divisors) ^ 4 * ∑ ell ∈ Icc 1 ⌊8 * Y⌋₊, ↑(#ell.divisors) ^ 5 * centeredEnergy d.alphaCarrier d.alpha ell r ≤
+    C * d.U ^ 2 / L ^ (A + ↑E) * (2 * T * K ^ E * L ^ E)
+⊢ d.U ^ 2 * 4 = L ^ A * (F i).U ^ 2 * (Real.log (F i).scale ^ A)⁻¹ * 4

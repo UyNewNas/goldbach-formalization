@@ -1,0 +1,65 @@
+name: P3B upper-shell finite source contract
+on:
+  push:
+    branches:
+      - audit/p3b-pp-to-distribution-20261129
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: p3b-upper-shell-contract-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  upper-shell:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      LEAN_NUM_THREADS: 2
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: leanprover/lean-action
+          ref: f061402b660e0c34644504b324e830f2991d4865
+          path: .ci-lean-action
+          persist-credentials: false
+      - name: Install pinned Lean
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.0-rc1
+          .ci-lean-action/scripts/install_elan.sh
+      - name: Restore compatible Lake build cache
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ./.lake
+          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-
+      - name: Fetch cached Mathlib dependencies
+        run: lake exe cache get
+      - name: Build and kernel-check upper-shell finite source bound
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          src=docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen
+          for name in P3BSmoothOuterBoundary P3BLocalizedSmoothBoundary P3BUpperShellSource P3BUpperShellTighten; do
+            test ! -e "ImbalancedChen/$name.lean"
+            cp "$src/$name.lean" "ImbalancedChen/$name.lean"
+          done
+          lake build ImbalancedChen.P3BUpperShellTighten
+          lake env lean docs/source-only/20261129-p3b-pp-hdistribution/tests/P3BUpperShellContract.lean
+          lake env lean docs/source-only/20261129-p3b-pp-hdistribution/tests/P3BUpperShellTighten.lean
+          cat > /tmp/P3BUpperShellAxioms.lean <<'LEAN'
+          import ImbalancedChen.P3BUpperShellTighten
+          #print axioms ImbalancedChen.P3BUpperShell.local_upper_shell_mem_source_shell
+          #print axioms ImbalancedChen.P3BUpperShell.local_upper_shell_product_injective
+          #print axioms ImbalancedChen.P3BUpperShell.local_upper_shell_card_le_source_shell
+          #print axioms ImbalancedChen.P3BUpperShell.source_shell_pred_card_le_source_shell_add_one
+          #print axioms ImbalancedChen.P3BUpperShell.local_upper_shell_card_le_source_shell_at_N_add_one
+          LEAN
+          lake env lean /tmp/P3BUpperShellAxioms.lean 2>&1 | tee /tmp/p3b-upper-shell-check.log
+          test "$(grep -c 'depends on axioms:' /tmp/p3b-upper-shell-check.log)" -eq 5
+          ! grep -F 'sorryAx' /tmp/p3b-upper-shell-check.log
+          lake env leanchecker ImbalancedChen.P3BUpperShellTighten
