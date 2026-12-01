@@ -59,13 +59,29 @@ df -h "$ram" /workspace
   sha256sum "$obj"
   time leanchecker --verbose "ImbalancedChen.$n"
   printf 'import ImbalancedChen.%s\\n#print axioms %s\\n' "$n" "$thm" > "$src/Audit_$n.lean"
-  lean -j1 -DwarningAsError=true -DautoImplicit=false --root="$src" "$src/Audit_$n.lean"
+  local audit_log="$src/Audit_$n.log"
+  lean -j1 -DwarningAsError=true -DautoImplicit=false --root="$src" "$src/Audit_$n.lean" > "$audit_log"
+  cat "$audit_log"
+  python3 - "$thm" "$audit_log" <<'CHECK_AXIOMS'
+import pathlib, re, sys
+theorem, path = sys.argv[1:]
+text = pathlib.Path(path).read_text()
+match = re.search("'" + re.escape(theorem) + r"' depends on axioms: \\[([^\\]]*)\\]", text)
+if match is None:
+    if f"'{theorem}' does not depend on any axioms" not in text:
+        raise SystemExit("no audit result for expected exported theorem")
+else:
+    axioms = {value.strip() for value in match[1].split(",") if value.strip()}
+    if not axioms <= {"propext", "Classical.choice", "Quot.sound"}:
+        raise SystemExit(f"unexpected dependencies for {theorem}: {sorted(axioms)}")
+CHECK_AXIOMS
   printf 'validated %s\\n' "$n"
   if test "$save_cache" = 1; then
     mkdir -p "$cache"
     gzip -n -9 -c "$obj" > "$cache/$n.olean.gz.stage"
     mv "$cache/$n.olean.gz.stage" "$cache/$n.olean.gz"
     printf 'cached %s %s %s\\n' "$n" "$sha" "$(sha256sum "$obj" | cut -c1-64)"
+    printf 'cache-bytes %s %s\\n' "$n" "$(wc -c < "$cache/$n.olean.gz")"
   fi
 }
 """
