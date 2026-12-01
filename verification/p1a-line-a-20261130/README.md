@@ -138,3 +138,5 @@
 两个模块通过普通 Lean 编译和独立内核复核。8 个关联声明通过传递公理审计。第四档案逐行几何、盒子不交和 G1 数值下界仍待验收。All22、同系数 signed PP 和 F037 整体尚未闭合，本轮关闭整条锁定公式 0 项。
 
 [原档案解析](../../ImbalancedChen/P1OriginalFourthArchiveWireSource.lean) · [实际密度](sources/ImbalancedChen/P1Full87OriginalFourthTaggedDensity.lean) · [验收](evidence/P1Full87OriginalFourthTaggedDensity/VALIDATION_RESULTS.json)
+
+第四档案几何验收已接通分块解析。原档案前 255 字节的 15 条记录按原顺序进入完整行库，逐条通过整数几何检查。拼接定理以原解析器的精确重编码为依据，可复用到后续完整记录分块。两个新声明通过编译、独立内核复核和传递公理审计。[首块源码](../../ImbalancedChen/P1OriginalFourthGeometryBlocks.lean) · [验收](evidence/P1OriginalFourthGeometryBlocks/VALIDATION_RESULTS.json)
