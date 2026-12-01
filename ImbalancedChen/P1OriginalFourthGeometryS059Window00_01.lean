@@ -1,0 +1,12 @@
+import ImbalancedChen.P1OriginalFourthGeometryS059Block00
+
+namespace ImbalancedChen.P1OriginalFourthGeometryS059
+
+open P1OriginalFourthDenseHullAdmission
+
+theorem admittedWindow00_01 : AdmitsArchiveRange 885000 750 :=
+  admittedBlock00
+
+end ImbalancedChen.P1OriginalFourthGeometryS059
+
+#print axioms ImbalancedChen.P1OriginalFourthGeometryS059.admittedWindow00_01
