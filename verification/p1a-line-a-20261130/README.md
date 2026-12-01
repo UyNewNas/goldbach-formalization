@@ -140,3 +140,5 @@
 [原档案解析](../../ImbalancedChen/P1OriginalFourthArchiveWireSource.lean) · [实际密度](sources/ImbalancedChen/P1Full87OriginalFourthTaggedDensity.lean) · [验收](evidence/P1Full87OriginalFourthTaggedDensity/VALIDATION_RESULTS.json)
 
 第四档案几何验收已接通分块解析。原档案前 255 字节的 15 条记录按原顺序进入完整行库，逐条通过整数几何检查。拼接定理以原解析器的精确重编码为依据，可复用到后续完整记录分块。两个新声明通过编译、独立内核复核和传递公理审计。[首块源码](../../ImbalancedChen/P1OriginalFourthGeometryBlocks.lean) · [验收](evidence/P1OriginalFourthGeometryBlocks/VALIDATION_RESULTS.json)
+
+原始清单第 0 段的几何验收扩至前 150 条记录。Lean 已证明任何按 17 字节记录边界切分的字节段，均被原解析器按完整档案中的确切顺序解码为对应行段。几何检查随后在同一行段导出实际准入。第 0 段共 15,000 条记录，本轮验收了前 2,550 字节，整段几何仍待完成。[分段源码](../../ImbalancedChen/P1OriginalFourthManifestSegments.lean) · [验收](evidence/P1OriginalFourthManifestSegments/VALIDATION_RESULTS.json)
