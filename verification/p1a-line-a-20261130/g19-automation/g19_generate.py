@@ -258,23 +258,64 @@ theorem shape : planeArray.size = {m} ∧ testArray.size = {m} := by decide +ker
 #print axioms planes_distinct
 """
     return emit(root,name,module(name,[C.name+"Bank"],body))
+ENDPOINT_BALANCED_BATCHES=128
+
+def endpoint_case_leaf(a,b,mod,prefix):
+    indent=" "*len(prefix)
+    return (prefix+f"let i : Fin {b-a} := ⟨r.val - {a}, by omega⟩\n"
+            +indent+f"have he : r = {mod}.index i := by\n"
+            +indent+"  apply Fin.ext\n"
+            +indent+f"  change r.val = {a} + (r.val - {a})\n"
+            +indent+"  omega\n"
+            +indent+"rw [he]\n"
+            +indent+f"exact h{a} i\n")
+
+def endpoint_cases(batches,prefix="  ",lower="(Nat.zero_le _)",upper="r.isLt"):
+    if len(batches)==1:
+        a,b,mod=batches[0]
+        return (prefix+f"exact rowCaseRange (start := {a}) (size := {b-a}) {mod}.index "
+                f"(fun _ => rfl) h{a} r {lower} {upper}\n")
+    mid=len(batches)//2
+    cut=batches[mid][0]
+    child_prefix=" "*len(prefix)+"· "
+    return (prefix+f"by_cases hCut{cut} : r.val < {cut}\n"
+            +endpoint_cases(batches[:mid],child_prefix,lower,f"hCut{cut}")
+            +endpoint_cases(batches[mid:],child_prefix,f"(Nat.le_of_not_lt hCut{cut})",upper))
+
 def gen_endpoint(root,C,batches):
     name=C.name+"Endpoint";m=C.nr;n=C.nv
     body=f"open {C.name}Bank {C.name}Gates {C.name}LiftBank\n"
+    balanced=len(batches)>=ENDPOINT_BALANCED_BATCHES
+    if balanced:
+        body+=f"""private theorem rowCaseRange {{P : Fin {m} → Prop}} {{start size : Nat}}
+    (index : Fin size → Fin {m}) (hindex : ∀ i, (index i).val = start + i.val)
+    (h : ∀ i, P (index i)) (r : Fin {m})
+    (lower : start ≤ r.val) (upper : r.val < start + size) : P r := by
+  let i : Fin size := ⟨r.val - start, by omega⟩
+  have he : r = index i := by
+    apply Fin.ext
+    rw [hindex]
+    change r.val = start + (r.val - start)
+    omega
+  rw [he]
+  exact h i
+"""
     body+=f"private theorem rowCases {{P : Fin {m} → Prop}}\n"
     for a,b,mod in batches: body+=f"    (h{a} : ∀ i : Fin {b-a}, P ({mod}.index i))\n"
     body+=f"    (r : Fin {m}) : P r := by\n"
-    for k,(a,b,mod) in enumerate(batches):
-        if k<len(batches)-1:
-            ind="  "+"  "*max(0,k-1)
-            body+=ind+("· " if k else "")+f"by_cases h{a}' : r.val < {b}\n"
-            pref="  "+"  "*k+"· "
-        else:
-            pref=("  "+"  "*(k-1)+"· ") if k else "  "
-        sp=" "*len(pref)
-        body+=pref+f"let i : Fin {b-a} := ⟨r.val - {a}, by omega⟩\n"
-        body+=sp+f"have he : r = {mod}.index i := by\n"+sp+"  apply Fin.ext\n"+sp+f"  change r.val = {a} + (r.val - {a})\n"+sp+"  omega\n"
-        body+=sp+f"rw [he]\n"+sp+f"exact h{a} i\n"
+    # Bound the depth and the local arithmetic context of long dispatches.
+    # The earlier endpoint sources keep their exact bytes for receipt reuse.
+    if balanced:
+        body+=endpoint_cases(batches)
+    else:
+        for k,(a,b,mod) in enumerate(batches):
+            if k<len(batches)-1:
+                ind="  "+"  "*max(0,k-1)
+                body+=ind+("· " if k else "")+f"by_cases h{a}' : r.val < {b}\n"
+                pref="  "+"  "*k+"· "
+            else:
+                pref=("  "+"  "*(k-1)+"· ") if k else "  "
+            body+=endpoint_case_leaf(a,b,mod,pref)
     body+=f"""theorem all_nondegenerate (r : Fin {m}) : (edgeOf (fun k => bank (ids r k))).det ≠ 0 := by
   apply rowCases (r := r)
 """
