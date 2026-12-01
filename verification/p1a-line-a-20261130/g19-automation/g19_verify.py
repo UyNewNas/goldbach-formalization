@@ -68,15 +68,19 @@ class Runner:
             r={"module":name,"status":"BLOCKED_IMPORT","error":str(e),"role":role};save(receipt,r);return r
         key={"source_sha256":sha(src),"imports":imports,"lean":self.version,"mathlib":self.a.mathlib,
              "lean_path_sha256":sha(self.a.lean_path_file),"role":role}
-        if not force and receipt.exists() and obj.exists() and norm.exists() and replay.exists():
+        budget={"phase_timeout":self.a.phase_timeout,"worker_memory_mib":self.a.worker_memory_mib}
+        if not force and receipt.exists():
             r=json.loads(receipt.read_text())
-            if r.get("status")=="PASS" and r.get("key")==key and r.get("olean_sha256")==sha(obj) and r.get("normal_log_sha256")==sha(norm) and r.get("kernel_log_sha256")==sha(replay):
-                print("RESUME_PASS",name,flush=True);return {**r,"resumed":True}
+            if r.get("key")==key:
+                if r.get("status")=="PASS" and obj.exists() and norm.exists() and replay.exists() and r.get("olean_sha256")==sha(obj) and r.get("normal_log_sha256")==sha(norm) and r.get("kernel_log_sha256")==sha(replay):
+                    print("RESUME_PASS",name,flush=True);return {**r,"resumed":True}
+                if r.get("status","").startswith(("TIMEOUT_","MEMORY_LIMIT_")) and r.get("resource_budget")==budget:
+                    print("RESUME_RESOURCE_FAILURE",name,flush=True);return {**r,"resumed":True}
         if shutil.disk_usage(self.lib).free<self.a.min_free_mib*1024**2:
             r={"module":name,"status":"DISK_GUARD","key":key};save(receipt,r);return r
         obj.parent.mkdir(parents=True,exist_ok=True)
         tmp=obj.with_name(obj.stem+".pending.olean")
-        r={"module":name,"status":"RUNNING","key":key};save(receipt,r)
+        r={"module":name,"status":"RUNNING","key":key,"resource_budget":budget};save(receipt,r)
         print("START",name,flush=True)
         r["normal"]=command(["lean","-j1","--root="+str(self.root),"-o",str(tmp),str(src)],norm,self.a.phase_timeout,self.env,self.a.worker_memory_mib)
         if r["normal"]["exit"]!=0 or not tmp.exists():
@@ -116,7 +120,8 @@ class Runner:
                 except Exception as e:out[n]={"module":n,"status":"RUNNER_EXCEPTION","error":repr(e)}
             return out
 def ok(r):return r.get("status")=="PASS"
-def main():
+def main(generator=gen,common=COMMON,engine="original"):
+    gen=generator
     p=argparse.ArgumentParser()
     for s in ["root","lib","lean-path-file","witness-root","gate-source"]:p.add_argument("--"+s,type=Path,required=True)
     p.add_argument("--mathlib",default="e4c91783ca8e6a7c693ae624ade32fd22d4e43c1")
@@ -128,12 +133,19 @@ def main():
     assert a.aggregate_memory_mib>=a.worker_memory_mib+1500,"reserve worker overhead"
     a.workers=min(a.workers,(a.aggregate_memory_mib-1500)//a.worker_memory_mib)
     R=Runner(a);cells=gen.load_all(a.witness_root);sel=cells if a.cells=="all" else [cells[int(c)] for c in a.cells.split(",")]
-    summary={"mode":a.mode,"fresh_branch_build":False,"toolchain":R.version,"mathlib":a.mathlib,
+    summary={"mode":a.mode,"engine":engine,"fresh_branch_build":False,"toolchain":R.version,"mathlib":a.mathlib,
              "cells":[c.metadata() for c in sel],"workers":a.workers,"worker_memory_mib":a.worker_memory_mib,"phase_timeout":a.phase_timeout,"modules":{},"completed_cell_endpoints":[]}
+    summary_path=R.logs/((engine+"-" if engine!="original" else "")+a.mode+"-summary.json")
     def record(results):
-        summary["modules"].update(results);save(R.logs/(a.mode+"-summary.json"),summary)
+        summary["modules"].update(results);save(summary_path,summary)
+    if a.mode=="full" and hasattr(gen,"disk_preflight"):
+        summary["disk_preflight"]=gen.disk_preflight(a,sel);record({})
+        if not summary["disk_preflight"]["pass"]:
+            summary["status"]="BLOCKED_DISK_PREFLIGHT";record({})
+            print("SUMMARY",summary_path,flush=True)
+            raise SystemExit(2)
     # Common proof suppliers are freshly built/replayed if their exact receipts are missing.
-    for n in COMMON:
+    for n in common:
         r=R.run(n,False,"shared");record({n:r})
         if not ok(r):raise SystemExit("common supplier failed: "+n)
     for C in sel:
@@ -163,7 +175,13 @@ def main():
         pending=[(start,min(C.nr,start+a.batch_size)) for start in range(0,C.nr,a.batch_size)]
         batches=[];results={}
         while pending:
-            wave=[(a0,b,gen.gen_batch(a.root,C,a0,b,lift=L)) for a0,b in pending]
+            wave=[]
+            for a0,b in pending:
+                try:wave.append((a0,b,gen.gen_batch(a.root,C,a0,b,lift=L)))
+                except Exception as e:
+                    n=C.name+f"GenerationFailed{a0:04}To{b-1:04}"
+                    r={"module":n,"status":"GENERATION_FAILURE","error":repr(e)}
+                    batches.append((a0,b,n));results[n]=r;record({n:r})
             pending=[]
             checked=R.pool([n for _,_,n in wave],a.force,"row-lift-batch");record(checked)
             for lo,hi,n in wave:
@@ -189,6 +207,15 @@ def main():
     if a.mode=="full" and sorted(summary["completed_cell_endpoints"])==list(range(13)):
         n=gen.gen_global(a.root,cells);record({n:R.run(n,a.force,"global-endpoint")})
     summary["completed_rows_credit"]=sum(summary.get("verified_rows",{}).values()) if a.mode=="full" else 0
+    if a.mode=="full":
+        expected=sorted(c.c for c in sel)
+        complete=sorted(summary["completed_cell_endpoints"])==expected
+        if expected==list(range(13)):
+            complete=complete and any(k.endswith("FullEndpoint") and ok(r) for k,r in summary["modules"].items())
+        summary["status"]="PASS" if complete else "INCOMPLETE"
     record({})
-    print("SUMMARY",R.logs/(a.mode+"-summary.json"),flush=True)
+    print("SUMMARY",summary_path,flush=True)
+    if a.mode=="full" and summary["status"]!="PASS":
+        raise SystemExit(2)
+
 if __name__=="__main__":main()
