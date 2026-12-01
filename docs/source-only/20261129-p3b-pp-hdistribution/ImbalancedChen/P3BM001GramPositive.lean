@@ -148,3 +148,78 @@ theorem gram_quadratic_nonneg (ell : ℕ) (R : Finset ℕ)
 
 end
 end ImbalancedChen.Part3.M001
+
+namespace ImbalancedChen.Part3.M001
+noncomputable section
+open Classical Finset
+open scoped BigOperators
+
+/-- The actual centered variance, with all q,d,r,s and reduced
+classes retained. The nonnegative outer majorant is the only
+sign condition. -/
+theorem varianceBlock_re_nonneg (S Q D R : Finset ℕ)
+    (alpha : ℕ→ℂ) (eta : ℕ→ℕ→ℂ) (psi : ℕ→ℝ)
+    (hQ : ∀ q∈Q,0<q) (hD : ∀ d∈D,0<d)
+    (hR : ∀ r∈R,0<r) (hpsi : ∀ q∈Q,0≤psi q) :
+    0≤(varianceBlock S Q D R alpha eta psi).re := by
+  unfold varianceBlock
+  rw [Complex.re_sum]
+  apply sum_nonneg
+  intro q hq
+  rw [Complex.re_sum]
+  apply sum_nonneg
+  intro d hd
+  let ell := q*d
+  let z := fun (b r : ℕ) => eta d r*centeredMass S alpha ell r b
+  have he :
+      (∑ r∈R,∑ s∈R,(psi q:ℂ)*eta d r*star (eta d s)*(gram ell r s:ℂ)*
+        (∑ b∈unitClasses ell,centeredMass S alpha ell r b*
+          star (centeredMass S alpha ell s b))) =
+      (psi q:ℂ)*∑ b∈unitClasses ell,∑ r∈R,∑ s∈R,
+        z b r*star (z b s)*(gram ell r s:ℂ) := by
+    calc
+      _ = ∑ r∈R,∑ s∈R,∑ b∈unitClasses ell,
+          (psi q:ℂ)*(z b r*star (z b s)*(gram ell r s:ℂ)) := by
+        apply sum_congr rfl
+        intro r _
+        apply sum_congr rfl
+        intro s _
+        rw [mul_sum]
+        apply sum_congr rfl
+        intro b _
+        dsimp only [z]
+        rw [star_mul]
+        ring
+      _ = ∑ b∈unitClasses ell,∑ r∈R,∑ s∈R,
+          (psi q:ℂ)*(z b r*star (z b s)*(gram ell r s:ℂ)) := by
+        calc
+          _ = ∑ r∈R,∑ b∈unitClasses ell,∑ s∈R,
+              (psi q:ℂ)*(z b r*star (z b s)*(gram ell r s:ℂ)) :=
+            sum_congr rfl (fun r _=>sum_comm)
+          _ = _ := sum_comm
+      _ = _ := by simp only [mul_sum]
+  have hh : 0≤((∑ b∈unitClasses ell,∑ r∈R,∑ s∈R,
+        z b r*star (z b s)*(gram ell r s:ℂ))).re := by
+    rw [Complex.re_sum]
+    exact sum_nonneg (fun b _=>gram_quadratic_nonneg ell R
+      (Nat.mul_pos (hQ q hq) (hD d hd)) hR (z b))
+  change 0≤(∑ r∈R,∑ s∈R,(psi q:ℂ)*eta d r*star (eta d s)*(gram ell r s:ℂ)*
+        (∑ b∈unitClasses ell,centeredMass S alpha ell r b*
+          star (centeredMass S alpha ell s b))).re
+  rw [he,Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
+  exact mul_nonneg (hpsi q hq) hh
+
+/-- The common factor V*h0 preserves the real nonnegativity of the
+centered variance in ana:principal-variance. -/
+theorem scaled_varianceBlock_re_nonneg (S Q D R : Finset ℕ)
+    (alpha : ℕ→ℂ) (eta : ℕ→ℕ→ℂ) (psi : ℕ→ℝ)
+    (V h0 : ℝ) (hV : 0≤V) (hh0 : 0≤h0)
+    (hQ : ∀ q∈Q,0<q) (hD : ∀ d∈D,0<d)
+    (hR : ∀ r∈R,0<r) (hpsi : ∀ q∈Q,0≤psi q) :
+    0≤(((V*h0:ℝ):ℂ)*varianceBlock S Q D R alpha eta psi).re := by
+  rw [Complex.mul_re,Complex.ofReal_re,Complex.ofReal_im,zero_mul,sub_zero]
+  exact mul_nonneg (mul_nonneg hV hh0) (varianceBlock_re_nonneg S Q D R
+    alpha eta psi hQ hD hR hpsi)
+
+end
+end ImbalancedChen.Part3.M001
