@@ -1,0 +1,57 @@
+{
+  "attempt": "primitive_principal_r1",
+  "accepted_branch_head": "10bd2da2c927cd79caa41db98ace4005b1670010",
+  "accepted_environment_receipt": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bcauchy-environment-1796121876767648859/receipt.json",
+  "accepted_environment_receipt_sha256": "f57793b566edf4844aaec87dfb6f165a26ae11f77a00ba132ea0a8657b20af78",
+  "targets": [
+    {
+      "module": "ImbalancedChen.P3BM001PrimitivePrincipalVariance",
+      "path": "ImbalancedChen/P3BM001PrimitivePrincipalVariance.lean",
+      "source_text": "import ImbalancedChen.P3BM001CauchyVariance\nimport ImbalancedChen.P3BM001ActualPrincipalVariance\n\n/-!\n# Principal variance with the original first-modulus coprimality gate\n\nThe actual Cauchy variance retains (q,residue)=1. The previously verified\nprincipal bound allowed every q in the smooth carrier. Positivity of each\nGram block proves that filtering q can only reduce its principal variance.\nThus the same family-uniform constant and threshold apply without repeating\nthe BDH or geometric argument.\n-/\n\nnamespace ImbalancedChen.Part3.M001\n\nnoncomputable section\nopen Classical Finset\nopen scoped BigOperators\n\nprivate theorem varianceBlock_norm_mono_Q\n    (S Q Q' D R : Finset ℕ) (alpha : ℕ → ℂ) (eta : ℕ → ℕ → ℂ)\n    (psi : ℕ → ℝ) (hsub : Q ⊆ Q')\n    (hQ : ∀ q ∈ Q', 0 < q) (hD : ∀ d ∈ D, 0 < d)\n    (hR : ∀ r ∈ R, 0 < r) (hpsi : ∀ q ∈ Q', 0 ≤ psi q) :\n    ‖varianceBlock S Q D R alpha eta psi‖ ≤\n      ‖varianceBlock S Q' D R alpha eta psi‖ := by\n  rw [varianceBlock_norm_eq_re _ _ _ _ _ _ _\n    (fun q hq => hQ q (hsub hq)) hD hR (fun q hq => hpsi q (hsub hq)),\n    varianceBlock_norm_eq_re _ _ _ _ _ _ _ hQ hD hR hpsi]\n  unfold varianceBlock\n  simp only [Complex.re_sum]\n  apply sum_le_sum_of_subset_of_nonneg hsub\n  intro q hq _\n  have hp := varianceBlock_re_nonneg S {q} D R alpha eta psi\n    (fun t ht => by simpa only [mem_singleton.mp ht] using hQ q hq)\n    hD hR (fun t ht => by simpa only [mem_singleton.mp ht] using hpsi q hq)\n  simpa only [varianceBlock, sum_singleton, Complex.re_sum] using hp\n\ndef actualPrimitiveDyadicPrincipalVariance (a : MediumAtom) (j k : ℕ)\n    (psi : ℝ → ℝ) : ℂ :=\n  let z := a.scale ^ (1 / (Real.log (Real.log a.scale)) ^ 3)\n  let y := a.scale ^ (1 / Real.log (Real.log a.scale))\n  literalPrincipalVariance a (primitiveSmoothMajorantCarrier a)\n    (dyadicCarrier j) (dyadicCarrier k)\n    (actualSmoothSupport z y a.Q2) (actualSmoothSupport z y a.Q3)\n    (actualRoughSupport z a.Q2) (actualRoughSupport z a.Q3) psi\n\ntheorem actualPrimitiveDyadicPrincipalVariance_norm_le_full (a : MediumAtom)\n    (j k : ℕ) (psi : ℝ → ℝ) (hQ1 : 1 ≤ a.Q1)\n    (hpsi : ∀ t : ℝ, 0 ≤ psi t) :\n    ‖actualPrimitiveDyadicPrincipalVariance a j k psi‖ ≤\n      ‖actualDyadicPrincipalVariance a j k psi‖ := by\n  unfold actualPrimitiveDyadicPrincipalVariance actualDyadicPrincipalVariance\n    literalPrincipalVariance\n  rw [norm_mul, norm_mul]\n  apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)\n  apply varianceBlock_norm_mono_Q\n  · exact filter_subset _ _\n  · exact fun q hq => smoothMajorantCarrier_pos hQ1 hq\n  · exact fun d hd => dyadicCarrier_pos hd\n  · exact fun r hr => dyadicCarrier_pos hr\n  · exact fun q _ => hpsi _\n\n/-- The already accepted BDH/geometry bound applies to the exact q carrier\nof the original deleted-product dispersion, with the same constants. -/\ntheorem uniformAuxiliarySW_actualPrimitiveDyadicPrincipalVariance\n    {ι : Type*} (F : ι → MediumAtom) (B C0 : ℕ) (sigma kappa c0 : ℝ)\n    (hsigma : 0 < sigma)\n    (hAdm : ∀ i, MediumAdmissible B sigma kappa c0 (F i))\n    (hSW : UniformAuxiliarySW F C0) (A : ℝ)\n    (psi : ℝ → ℝ) (hpsi : ∀ t, 0 ≤ psi t ∧ psi t ≤ 1) :\n    ∃ C : ℝ, 0 < C ∧ ∃ x0 : ℝ, 1 < x0 ∧\n      ∀ i : ι, x0 ≤ (F i).scale → ∀ j k : ℕ,\n        ‖actualPrimitiveDyadicPrincipalVariance (F i) j k psi‖ ≤\n          C * (F i).V * (F i).U ^ 2 /\n            (((F i).Q1 * (2 : ℝ)^j) * (Real.log (F i).scale)^A) := by\n  obtain ⟨C, hC, x0, hx0, hbound⟩ := uniformAuxiliarySW_actualDyadicPrincipalVariance\n    F B C0 sigma kappa c0 hsigma hAdm hSW A psi hpsi\n  refine ⟨C, hC, x0, hx0, ?_⟩\n  intro i hi j k\n  exact (actualPrimitiveDyadicPrincipalVariance_norm_le_full (F i) j k psi\n    (hAdm i).2.2.1 (fun t => (hpsi t).1)).trans (hbound i hi j k)\n\nend\n\nend ImbalancedChen.Part3.M001\n",
+      "source_sha256": "3a509c2c7809eb8b44fa030352162463793e062eccb0e4b9292f4da3c34ebfd8",
+      "audit_declarations": [
+        "ImbalancedChen.Part3.M001.actualPrimitiveDyadicPrincipalVariance",
+        "ImbalancedChen.Part3.M001.actualPrimitiveDyadicPrincipalVariance_norm_le_full",
+        "ImbalancedChen.Part3.M001.uniformAuxiliarySW_actualPrimitiveDyadicPrincipalVariance"
+      ],
+      "compile_timeout_seconds": 180
+    }
+  ],
+  "compiled_dependencies": [
+    {
+      "module": "ImbalancedChen.Part3ComplexDispersion",
+      "source_sha256": "40af4ffa46af7b753d704ba3fb2c2cf524840efa3b355833dbbd8b1971db9676",
+      "object_sha256": "790116ecc24a95a794ffeebd9b76596fc22a663f8540871aa2523eaf40b9be37",
+      "accepted_receipt": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bcauchy-complex_dependency_r2-1796122040782551213/receipt.json",
+      "accepted_receipt_sha256": "bdd77e91a0e93e2881518710e78c519ce8d0ff59091833ef267684b254454a2a"
+    },
+    {
+      "module": "ImbalancedChen.P3BM001CauchyMultiplier",
+      "source_sha256": "9a8e1638b9b9fc805f129fa2abe64b7395fc813616589f3959a706d504d6cc08",
+      "object_sha256": "a1402d5f1903505fb9202d63d6c754d46b79f5bea96155bf48ba9b41379872ba",
+      "accepted_receipt": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bcauchy-multiplier_r1-1796122079021452344/receipt.json",
+      "accepted_receipt_sha256": "e6cf322ce03b04b04fc014a1ecf04e2529c0d1511197d1d70fd90f0fda826c3d"
+    },
+    {
+      "module": "ImbalancedChen.P3BM001DeletedProduct",
+      "source_sha256": "4fc389cb9bdc69ee80b8d02905c089e41eca062f4707b6664731d5c85cc2c00c",
+      "object_sha256": "9500fad6a4c661410a4b3307d65a519fe57989b2997bd63ff6c037b0a31a8064",
+      "accepted_receipt": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bcauchy-deleted_r2-1796122234124276286/receipt.json",
+      "accepted_receipt_sha256": "87a0385988bd226c2ce48780ecf0b33a2314fe8eca847d569c72b49833343b42"
+    },
+    {
+      "module": "ImbalancedChen.P3BM001CauchyVariance",
+      "source_sha256": "6cc82f3f3cdecb762d4c6ffe7db1ee4c7d69494366c894c1df5f36be9672faac",
+      "object_sha256": "058dbdabc8b899a9e7cd8a467f8bc3a47a4cbe49e920877f2dcf1918b69edd5c",
+      "accepted_receipt": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bcauchy-cauchy_variance_r1-1796122327408769309/receipt.json",
+      "accepted_receipt_sha256": "9cbc6e0a69750b932f78b98f5a4e641f3c03be3b582f49e813243dc10cc8cf98"
+    },
+    {
+      "module": "ImbalancedChen.P3BM001ExactProductBudget",
+      "source_sha256": "c8332a5131e63a89fc546110caa1d26506a928f154dc7762cc44fa26a6e942fe",
+      "object_sha256": "48aadf2cb4b514bb0e019bd9e9347594fb0727a1b254ea1cf46bb1caa9a851aa",
+      "accepted_receipt": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bcauchy-exact_budget_r2-1796122386164341186/receipt.json",
+      "accepted_receipt_sha256": "04e4293fea453d845c5fc7ec6577f8f5f8765d501aae14e123be489788b51f72"
+    }
+  ]
+}

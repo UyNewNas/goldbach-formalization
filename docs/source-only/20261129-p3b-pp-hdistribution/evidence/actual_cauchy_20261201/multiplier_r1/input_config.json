@@ -1,0 +1,31 @@
+{
+  "attempt": "multiplier_r1",
+  "accepted_branch_head": "10bd2da2c927cd79caa41db98ace4005b1670010",
+  "accepted_environment_receipt": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bcauchy-environment-1796121876767648859/receipt.json",
+  "accepted_environment_receipt_sha256": "f57793b566edf4844aaec87dfb6f165a26ae11f77a00ba132ea0a8657b20af78",
+  "targets": [
+    {
+      "module": "ImbalancedChen.P3BM001CauchyMultiplier",
+      "path": "ImbalancedChen/P3BM001CauchyMultiplier.lean",
+      "source_text": "import ImbalancedChen.P3BM001PrincipalVariance\nimport ImbalancedChen.P3BM001ActualBlockGeometry\n\n/-!\n# The actual preliminary Cauchy multiplier\n\nThe beta coefficients are the original divisor-bounded coefficients. Their\nliteral second moment is paid by the already verified ordinary divisor mean.\nEvery d in the original dyadic block is included in the same Cauchy sum.\nThe result is the explicit manuscript multiplier V*Y times a fixed logarithm,\nwhere Y=Q1*2^j; no separately assumed beta normalization budget is used.\n-/\n\nnamespace ImbalancedChen.Part3.M001\n\nnoncomputable section\nopen Classical Finset\nopen scoped BigOperators\n\ntheorem factorCarrier_subset_Icc {Q : ℝ} (hQ : 1 ≤ Q) :\n    factorCarrier Q ⊆ Icc 1 (Nat.floor (2 * Q)) := by\n  intro q hq\n  obtain ⟨hlo, hhi⟩ := mem_Icc.mp hq\n  have hceil : 1 ≤ Nat.ceil Q := by\n    exact_mod_cast hQ.trans (Nat.le_ceil Q)\n  exact mem_Icc.mpr ⟨hceil.trans hlo, hhi⟩\n\ntheorem factorCarrier_card_le_two_mul {Q : ℝ} (hQ : 1 ≤ Q) :\n    ((factorCarrier Q).card : ℝ) ≤ 2 * Q := by\n  calc\n    _ ≤ ((Icc 1 (Nat.floor (2 * Q))).card : ℝ) := by\n      exact_mod_cast card_le_card (factorCarrier_subset_Icc hQ)\n    _ = (Nat.floor (2 * Q) : ℝ) := by simp\n    _ ≤ _ := Nat.floor_le (by linarith)\n\ntheorem dyadicCarrier_card_eq (j : ℕ) : (dyadicCarrier j).card = 2 ^ j := by\n  rw [dyadicCarrier, Nat.card_Ico, pow_succ]\n  omega\n\n/-- The original beta moment, with the fixed divisor exponent displayed. -/\ntheorem betaSecondMoment_le_divisorMean (a : MediumAtom) (B : ℕ)\n    (hV : 1 ≤ a.V)\n    (hbeta : ∀ m ∈ a.betaCarrier, ‖a.beta m‖ ≤ (m.divisors.card : ℝ) ^ B) :\n    (∑ m ∈ a.betaCarrier, ‖a.beta m‖ ^ 2) ≤\n      2 * a.V * (1 + Real.log (2 * a.V)) ^ (2 ^ (2 * B) - 1) := by\n  calc\n    _ ≤ ∑ m ∈ a.betaCarrier, (m.divisors.card : ℝ) ^ (2 * B) := by\n      apply sum_le_sum\n      intro m hm\n      have h := pow_le_pow_left₀ (norm_nonneg (a.beta m)) (hbeta m hm) 2\n      simpa only [← pow_mul, Nat.mul_comm B 2] using h\n    _ ≤ _ := principalVariance_rough_divisor_mean a.betaCarrier hV\n      (factorCarrier_subset_Icc hV) (2 * B)\n\n/-- The complete q,d,beta outer weight costs at most 4*V*Y times a\nfixed logarithmic power. The exponent depends only on the original B. -/\ntheorem cauchyMultiplier_le_VY (a : MediumAtom) (B j : ℕ)\n    (hQ : 1 ≤ a.Q1) (hV : 1 ≤ a.V)\n    (hbeta : ∀ m ∈ a.betaCarrier, ‖a.beta m‖ ≤ (m.divisors.card : ℝ) ^ B) :\n    ((factorCarrier a.Q1).card : ℝ) * ((dyadicCarrier j).card : ℝ) *\n        (∑ m ∈ a.betaCarrier, ‖a.beta m‖ ^ 2) ≤\n      4 * a.V * (a.Q1 * (2 : ℝ) ^ j) *\n        (1 + Real.log (2 * a.V)) ^ (2 ^ (2 * B) - 1) := by\n  rw [dyadicCarrier_card_eq, Nat.cast_pow, Nat.cast_ofNat]\n  calc\n    _ ≤ (2 * a.Q1) * (2 : ℝ) ^ j *\n        (2 * a.V * (1 + Real.log (2 * a.V)) ^ (2 ^ (2 * B) - 1)) := by\n      apply mul_le_mul\n        (mul_le_mul_of_nonneg_right (factorCarrier_card_le_two_mul hQ) (by positivity))\n        (betaSecondMoment_le_divisorMean a B hV hbeta)\n        (sum_nonneg fun _ _ => sq_nonneg _) (by positivity)\n    _ = _ := by ring\n\nend\n\nend ImbalancedChen.Part3.M001\n",
+      "source_sha256": "9a8e1638b9b9fc805f129fa2abe64b7395fc813616589f3959a706d504d6cc08",
+      "audit_declarations": [
+        "ImbalancedChen.Part3.M001.factorCarrier_subset_Icc",
+        "ImbalancedChen.Part3.M001.factorCarrier_card_le_two_mul",
+        "ImbalancedChen.Part3.M001.dyadicCarrier_card_eq",
+        "ImbalancedChen.Part3.M001.betaSecondMoment_le_divisorMean",
+        "ImbalancedChen.Part3.M001.cauchyMultiplier_le_VY"
+      ],
+      "compile_timeout_seconds": 180
+    }
+  ],
+  "compiled_dependencies": [
+    {
+      "module": "ImbalancedChen.Part3ComplexDispersion",
+      "source_sha256": "40af4ffa46af7b753d704ba3fb2c2cf524840efa3b355833dbbd8b1971db9676",
+      "object_sha256": "790116ecc24a95a794ffeebd9b76596fc22a663f8540871aa2523eaf40b9be37",
+      "accepted_receipt": "/workspace/p3b-actual-sw-verify-20261201-94790d4/bcauchy-complex_dependency_r2-1796122040782551213/receipt.json",
+      "accepted_receipt_sha256": "bdd77e91a0e93e2881518710e78c519ce8d0ff59091833ef267684b254454a2a"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+ImbalancedChen/P3BM001ActualCauchyDispersion.lean:85:58: error(lean.unknownIdentifier): Unknown identifier `hAdm`
+ImbalancedChen/P3BM001ActualCauchyDispersion.lean:83:93: error: unsolved goals
+a : MediumAtom
+B : ℕ
+sigma kappa c0 : ℝ
+j k : ℕ
+psi : ℝ → ℝ
+hpsi : ∀ (t : ℝ), 0 ≤ psi t
+hpsi1 : ∀ (t : ℝ), 1 ≤ t → t ≤ 2 → psi t = 1
+left✝¹² : 1 ≤ a.U
+hV : 1 ≤ a.V
+hQ : 1 ≤ a.Q1
+left✝¹¹ : 1 ≤ a.Q2
+left✝¹⁰ : 1 ≤ a.Q3
+left✝⁹ : Real.exp (Real.exp 1) < a.scale
+left✝⁸ : c0 * a.scale ≤ ↑a.residue.natAbs
+left✝⁷ : ↑a.residue.natAbs ≤ a.scale ^ (1 + kappa)
+left✝⁶ : a.Q1 < a.U * a.scale ^ (-sigma)
+left✝⁵ : a.U ^ 2 * a.Q2 * a.Q3 ^ 2 < a.scale ^ (1 - 8 * sigma)
+left✝⁴ : ↑a.residue.natAbs ^ (7 / 32) * a.U * a.Q1 * a.Q2 ^ 5 * a.Q3 ^ 2 < a.scale ^ (2 - 15 * sigma)
+left✝³ :
+  a.U ^ (1 + 2 * (7 / 32)) * a.Q1 * a.Q2 ^ (5 - 2 * (7 / 32)) * a.Q3 ^ (2 + 2 * (7 / 32)) < a.scale ^ (2 - 15 * sigma)
+left✝² : ∀ n ∈ a.alphaCarrier, ‖a.alpha n‖ ≤ 1
+left✝¹ :
+  ∀ n ∈ a.alphaCarrier,
+    a.alpha n ≠ 0 → ∀ (p : ℕ), Nat.Prime p → p ∣ n → a.scale ^ (1 / Real.log (Real.log a.scale) ^ 3) < ↑p
+hbeta : ∀ m ∈ a.betaCarrier, ‖a.beta m‖ ≤ ↑(#m.divisors) ^ B
+h1 : ∀ q ∈ factorCarrier a.Q1, ‖a.gamma1 q‖ ≤ 1 ∧ (a.gamma1 q ≠ 0 → q.Coprime a.residue.natAbs)
+left✝ : ∀ q ∈ factorCarrier a.Q2, ‖a.gamma2 q‖ ≤ 1 ∧ (a.gamma2 q ≠ 0 → q.Coprime a.residue.natAbs)
+right✝ : ∀ q ∈ factorCarrier a.Q3, ‖a.gamma3 q‖ ≤ 1 ∧ (a.gamma3 q ≠ 0 → q.Coprime a.residue.natAbs)
+⊢ ‖actualDyadicSignedBlock a j k - actualDyadicExactProductCorrection a j k‖ ^ 2 ≤
+    4 * a.V * (a.Q1 * 2 ^ j) * (1 + Real.log (2 * a.V)) ^ (2 ^ (2 * B) - 1) *
+      (actualDyadicDispersionS1 a j k psi - 2 * (actualDyadicDispersionS2 a j k psi).re +
+        actualDyadicDispersionS3 a j k psi)

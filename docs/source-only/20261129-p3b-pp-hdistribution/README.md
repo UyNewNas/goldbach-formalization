@@ -1029,3 +1029,25 @@ node or F041/F042/F043/hUpper/hLower status is changed.
 See [the actual Lambda audit](ACTUAL_LAMBDA_PROOF_AUDIT_20261201.md),
 [the source and evidence manifest](evidence/actual_lambda_20261201/source_manifest.json),
 and [the independently checked receipt integrity](evidence/actual_lambda_20261201/root_receipt_integrity.json).
+
+
+## 2026-12-01：原始保留块的 Cauchy／色散入口已核验
+
+本轮在 `10bd2da` 的实际 Lambda 与唯一 dyadic ownership 上接通原始
+signedError → 线性精确乘积删除 → 对整个 q,d,m 求和的一次 Cauchy →
+`S1 - 2 Re S2-prime + S3-prime`。实际平滑 q 载体保留原始剩余类互素许可。
+原始 divisor-bounded beta 的二次矩给出显式 `4 V Y (1+log(2V))^(2^(2B)-1)`
+乘子；线性修正具有显式 `8 Y R`、两个除数均值对数及 `tau(|a|)^(B+1)` 预算。
+上一轮主方差界通过各 q Gram 块非负性转移到相同 primitive q 载体，统一常数不变。
+
+六个新模块（36 个公开定理、23 个公开定义）及复用的有限 Cauchy 供应者
+共七个目标、85 个公开声明，均通过准确源码编译、公理检查、目标内核重放及普通
+Lake 检查。依赖审计副本与仓库文件末尾一个 LF 的差异单独留证，所有证明体一致。
+详见 [本轮证明审计](ACTUAL_CAUCHY_PROOF_AUDIT_20261201.md)、
+[源码与证据清单](ACTUAL_CAUCHY_SOURCE_MANIFEST_20261201.json) 和
+[独立证据复核](evidence/actual_cauchy_20261201/root_receipt_integrity.json)。
+
+稿内进展计数为 **1 个有限 ana:variance / 原始 Cauchy 入口子项**；不重复计数
+主方差，也不按辅助定理数量计进展。生产节点闭合数为 **0**。
+smooth tail、精确乘积成本的统一渐近支付、S1/S2-prime/S3-prime 的解析清理与
+恢复、Poisson、E1/E2 和真实 HB 族 SW 冷链仍开放；未修改生产源码或看板颜色。
