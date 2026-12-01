@@ -101,3 +101,9 @@
 原 87 个标签的有限签名单射及所有同类不同标签的非 winner 分离掩码已完成普通编译、内核复核及公理审计；62 个原始关键仿射行系数已直接绑定原常量。原完整 Source 的任意实数历史点满足原 winner tent、全部严格非 winner plane 和真实 chronology kind；由共同 winner、共同 comparison、共同 kind 与相反 affine 分支矛盾，证明全局 source_owner_unique 与两两不交。此前候选及失败诊断仅保留历史记录，本轮已消去其唯一 owner 阻塞。实际第八祖先 owner read iff 原 Source；正余量内区互斥，每个严格原始源点在某固定正内区和所有充分细的舍入尺度均能读取。固定内区及有限 cap 尺度下，真实有限第八层在理想／有限回退第六父树上的 signed gain 相同；其 raw density 父树差分精确等于第五层已支付的差分，不新增 u/8 支出。三个模块共50公开声明全部专项普通编译、leanchecker 与标准公理审计通过。此处未证明全域统一有限盒覆盖、trim/第八 cap 舍入本身的密度误差、实际第六级别≤comparison、完整第四原始字节绑定、全部保存六层收益、Full87 最终物理系数及 All22/F037；未运行完整新鲜根构建。
 
 [全局唯一 owner](sources/ImbalancedChen/P4AOriginalFull87Ownership.lean) · [真实读取和父树差分](sources/ImbalancedChen/P1Full87ActualOwnerCoverage.lean) · [验收](evidence/P1Full87ActualOwnerCoverage/VALIDATION_RESULTS.json)
+
+## Actual Full87：同一物理系数的支撑范围
+
+对 `P1Full87ActualPhysicalGain` 使用的实际 saved-sixth／finite-eighth 策略，保留原 `actualSaved`、十一组与后续十九组第六层动作及原第八层 source-owner 读取，覆盖理想／有限 above-mu 回退两种标志。在 `0≤d.e`、`N≥2` 下，真实保留粗模数严格小于 `N^(299/500)`；同一 sign-sensitive small/rough 系数非零且 `L≤N^epsilon` 时，完整模数严格小于 `N^(299/500+epsilon)`，故 `epsilon≤1/1000` 时小于 `N^(599/1000)`。显式保留 epsilon，供后续端点膨胀单独核算剩余支撑余量。4 个新公开引理通过普通编译和传递公理审计，包含 2 个私有辅助证明的完整模块通过独立内核复核。必要依赖 `P5ActualCommonRefinedRange` 修复三处证明接口错误，20 条定理陈述不变，已在同一隔离上下文中重新编译、复核并逐条审计；实际第八策略也重新编译和复核。新增关闭锁定公式 **0 项**，不计入 G19 数值行进度；最终 tagged box-compiled 系数绑定、选中补集与三因子分解、F043 及 F037/All22 仍须各自供应。未运行完整新鲜分支构建。
+
+[源码](sources/ImbalancedChen/P1Full87ActualPhysicalSupport.lean) · [验收](evidence/P1Full87ActualPhysicalSupport/VALIDATION_RESULTS.json) · [验收范围](evidence/P1Full87ActualPhysicalSupport/README.md)
