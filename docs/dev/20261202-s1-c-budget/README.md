@@ -906,3 +906,33 @@ assembly, and the restricted medium estimate are still needed for
 the full crossing payment. The complete F084 formula, F089 baseline
 and S1 `hLower` remain open.
 [Verification receipt](f084-singleton-gate-centre-receipt.json)
+
+### The classical cutoff on the same native rough rows
+
+The fibre bound now controls the sum of absolute original atom weights
+at each complete modulus. Applying the existing Richert estimate to
+those fibres gives a short-modulus (O_U(N/\log^U N)) bound even
+after selecting an arbitrary subset of the native rough rows. The
+cutoff and threshold precede that selection. The original short
+grouped estimate and the three-singleton lower bound retain their
+statements. [Classical short range](../../../ImbalancedChen/P2EnhancedSingletonSignedShort.lean)
+
+For a retained row with marks `B`, window label, inserted prime `p`
+and rough divisor `d`, each small factor `e` returns to the original
+atom with tail `d*e`. The small/rough separation makes this map
+injective, while the pointwise native Rosser identity preserves its
+signed coefficient. The short condition stays on the complete
+modulus `((B*p)*d)*e`. [Pointwise factor](../../../ImbalancedChen/P2EnhancedSingletonSignedFactor.lean)
+
+`short_native_rough_rows_log_saving` compares the actual long error
+on the retained rows to the full signed prime AP count minus its
+uncut centre. Their difference is bounded by the classical short
+error. On the crossing rows this can be used with the previous
+uncut-centre estimate. The short centre needs no separate estimate
+in this representation since it is combined with its corresponding
+short count. The remaining arithmetic estimate is a lower bound
+for the full signed prime AP count on the same crossing rows, or
+a shared distribution estimate supplying that consequence. This
+does not complete the restricted medium estimate, F084, the F089
+baseline or S1 `hLower`. [Cutoff comparison](../../../ImbalancedChen/P2EnhancedSingletonCrossingShort.lean)
+[Verification receipt](f084-singleton-crossing-short-receipt.json)

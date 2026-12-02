@@ -32,6 +32,21 @@ private theorem small_product_ignores_rough_mask {N cap d : ℕ} {w : ℝ}
       (not_lt_of_ge (hd.2 q (Nat.mem_primeFactors.mpr ⟨hp, h, hd.1⟩))) hw
     exact ⟨hcap, hp, fun h => (hp.dvd_mul.mp h).elim hq hcop, hw⟩
 
+/-- The split native atom has its original coefficient, also when the
+small factor is selected as part of a restricted rough-state test. -/
+theorem atomRosser_eq_rough_mul_small {N d cap p r e : ℕ} {Q z w : ℝ}
+    (hd : RoughPrimeSupportedAt w (d * p)) (hwz : w ≤ z)
+    (hr : r ∈ roughSupport ((d * p) * N) cap w z) (he : e ∈ actualSmallRosserSupport N cap w) :
+    atomRosser N d cap p Q z (r * e) =
+      lowerRoughWeight ((d * p) * N) cap w z (Q / ((d * p : ℕ) : ℝ)) r *
+        lowerResidualSmallWeight N cap w (Q / ((d * p : ℕ) : ℝ)) r e := by
+  have hm := small_product_ignores_rough_mask (N := N) (cap := cap) hd
+  have he' : e ∈ actualSmallRosserSupport ((d * p) * N) cap w := by
+    simpa only [actualSmallRosserSupport, hm] using he
+  have h := native_lower_residual_factor_on_support (L := Q / ((d * p : ℕ) : ℝ)) hwz he' hr
+  simpa only [atomRosser, Nat.mul_comm e r, lowerResidualSmallWeight, actualSmallRosserMinus,
+    actualSmallRosserPlus, hm] using h
+
 /-- A child-level exact split with the common small support. The residual
 level is `Q/(d*r)` and the physical modulus is `(d*r)*e`. -/
 theorem child_native_test_eq_rough_small (N cap d : ℕ) {w z Q : ℝ}

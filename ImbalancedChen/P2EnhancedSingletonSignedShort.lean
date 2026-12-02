@@ -40,7 +40,7 @@ private theorem largePrimeDivisors_card_le {N m : ℕ} {eta : ℝ}
 
 /-- Every labelled occurrence contributes at most its parent weight, and
 there are at most `3 * H ^ rank * H` active labels at a given modulus. -/
-theorem groupedCoeff_abs_le_marked {ι : Type*} {rank N cap m : ℕ} {eta W Q s0 : ℝ}
+private theorem marked_atom_fibre_abs_sum_le {ι : Type*} {rank N cap m : ℕ} {eta W Q s0 : ℝ}
     (t : Fin 3 → ℝ) (E : Finset ι) (B : ι → ℕ) (weight : ι → ℝ)
     (slot : ι → Fin rank → ℕ) (hslots : Set.InjOn slot (E : Set ι))
     (hN : 1 < N) (hm : 0 < m) (hmN : m ≤ N) (heta : 0 < eta) (hW : 0 ≤ W)
@@ -49,7 +49,8 @@ theorem groupedCoeff_abs_le_marked {ι : Type*} {rank N cap m : ℕ} {eta W Q s0
     (hold : ∀ j ∈ E, ∀ i, (N : ℝ) ^ eta ≤ slot j i)
     (hcut : ∀ j ∈ E, (N : ℝ) ^ eta ≤ cutoff Q (B j) s0)
     (hweight : ∀ j ∈ E, |weight j| ≤ W) :
-    |groupedCoeff N cap Q s0 t E B weight m| ≤
+    (∑ a ∈ (singletonAtoms N cap Q s0 t E B).filter (fun a => fullModulus B a = m),
+      |signedWeight N cap Q s0 B weight a|) ≤
       W * (3 * ⌊1 / eta⌋₊ ^ rank * ⌊1 / eta⌋₊ : ℕ) := by
   let A := (singletonAtoms N cap Q s0 t E B).filter (fun a => fullModulus B a = m)
   let T := m.primeFactors.filter (fun p : ℕ => (N : ℝ) ^ eta ≤ p)
@@ -101,9 +102,8 @@ theorem groupedCoeff_abs_le_marked {ι : Type*} {rank N cap m : ℕ} {eta W Q s0
       simpa only [Fintype.card_prod, Fintype.card_fin, Fintype.card_pi_const,
         Fintype.card_coe, Nat.mul_assoc] using hc
     exact hc'.trans (Nat.mul_le_mul (Nat.mul_le_mul_left 3 (Nat.pow_le_pow_left ht rank)) ht)
-  change |∑ a ∈ A, signedWeight N cap Q s0 B weight a| ≤ _
+  change (∑ a ∈ A, |signedWeight N cap Q s0 B weight a|) ≤ _
   calc
-    _ ≤ ∑ a ∈ A, |signedWeight N cap Q s0 B weight a| := abs_sum_le_sum_abs _ _
     _ ≤ ∑ _a ∈ A, W := by
       apply sum_le_sum
       intro a ha
@@ -114,6 +114,98 @@ theorem groupedCoeff_abs_le_marked {ι : Type*} {rank N cap m : ℕ} {eta W Q s0
       simpa only [mul_one] using mul_le_mul hw hRosser (abs_nonneg _) hW
     _ = W * A.card := by simp [mul_comm]
     _ ≤ _ := mul_le_mul_of_nonneg_left (by exact_mod_cast hA) hW
+
+/-- Every labelled occurrence contributes at most its parent weight, and
+there are at most `3 * H ^ rank * H` active labels at a given modulus. -/
+theorem groupedCoeff_abs_le_marked {ι : Type*} {rank N cap m : ℕ} {eta W Q s0 : ℝ}
+    (t : Fin 3 → ℝ) (E : Finset ι) (B : ι → ℕ) (weight : ι → ℝ)
+    (slot : ι → Fin rank → ℕ) (hslots : Set.InjOn slot (E : Set ι))
+    (hN : 1 < N) (hm : 0 < m) (hmN : m ≤ N) (heta : 0 < eta) (hW : 0 ≤ W)
+    (hprod : ∀ j ∈ E, (∏ i, slot j i) = B j)
+    (hprime : ∀ j ∈ E, ∀ i, (slot j i).Prime)
+    (hold : ∀ j ∈ E, ∀ i, (N : ℝ) ^ eta ≤ slot j i)
+    (hcut : ∀ j ∈ E, (N : ℝ) ^ eta ≤ cutoff Q (B j) s0)
+    (hweight : ∀ j ∈ E, |weight j| ≤ W) :
+    |groupedCoeff N cap Q s0 t E B weight m| ≤
+      W * (3 * ⌊1 / eta⌋₊ ^ rank * ⌊1 / eta⌋₊ : ℕ) := by
+  unfold groupedCoeff
+  exact (abs_sum_le_sum_abs _ _).trans
+    (marked_atom_fibre_abs_sum_le t E B weight slot hslots hN hm hmN heta hW hprod hprime hold hcut hweight)
+
+/-- The classical estimate holds for the absolute contributions of the
+original marked atoms. In particular, a cut depending on the old marks,
+the window and the exact rough divisor can be applied after the cutoff
+and threshold have been chosen. -/
+theorem short_marked_singleton_atom_abs_sum_log_saving {ι : Type*} {rank : ℕ} {eta W U : ℝ}
+    (heta : 0 < eta) (hW : 0 ≤ W) (hU : 0 < U) :
+    ∃ D : ℝ, 0 < D ∧ ∃ C : ℝ, 0 < C ∧
+      ∀ᶠ N : ℕ in atTop, ∀ (cap : ℕ) (Q s0 : ℝ) (t : Fin 3 → ℝ)
+        (E : Finset ι) (B : ι → ℕ) (weight : ι → ℝ) (slot : ι → Fin rank → ℕ),
+        Q ≤ (N : ℝ) → Set.InjOn slot (E : Set ι) →
+        (∀ j ∈ E, (∏ i, slot j i) = B j) →
+        (∀ j ∈ E, ∀ i, (slot j i).Prime) →
+        (∀ j ∈ E, (B j).Coprime N) →
+        (∀ j ∈ E, ∀ i, (N : ℝ) ^ eta ≤ slot j i) →
+        (∀ j ∈ E, (N : ℝ) ^ eta ≤ cutoff Q (B j) s0) →
+        (∀ j ∈ E, |weight j| ≤ W) →
+        (∑ a ∈ (singletonAtoms N cap Q s0 t E B).filter
+              (fun a => fullModulus B a ≤ panModulusCutoff N D),
+            |signedWeight N cap Q s0 B weight a * primeAPError N (fullModulus B a) N|) ≤
+          C * (N : ℝ) / Real.log (N : ℝ) ^ U := by
+  obtain ⟨D, hD, K, hK, hBV⟩ := richert418 U hU
+  let M := W * (3 * ⌊1 / eta⌋₊ ^ rank * ⌊1 / eta⌋₊ : ℕ) + 1
+  have hM : 0 < M := by dsimp [M]; positivity
+  refine ⟨D, hD, M * K, mul_pos hM hK, ?_⟩
+  filter_upwards [hBV, eventually_ge_atTop (2 : ℕ)] with N hBVN hN
+  intro cap Q s0 t E B weight slot hQN hslots hprod hprime hcop hold hcut hweight
+  let A := singletonAtoms N cap Q s0 t E B
+  let S := A.filter fun a => fullModulus B a ≤ panModulusCutoff N D
+  let T := (A.image (fullModulus B)).filter fun m => m ≤ panModulusCutoff N D
+  have hB : ∀ j ∈ E, 0 < B j := by
+    intro j hj
+    rw [← hprod j hj]
+    exact prod_pos (fun i _ => (hprime j hj i).pos)
+  have hmod (m : ℕ) (hm : m ∈ T) : 0 < m ∧ m ≤ N ∧ m.Coprime N := by
+    obtain ⟨a, ha, rfl⟩ := mem_image.mp (mem_filter.mp hm).1
+    obtain ⟨hpos, hlt, hc⟩ := activeAtom_modulus ha hB hcop
+    exact ⟨hpos, by exact_mod_cast hlt.le.trans hQN, hc⟩
+  have hsubset : T ⊆ Icc 1 (panModulusCutoff N D) := fun m hm =>
+    mem_Icc.mpr ⟨(hmod m hm).1, (mem_filter.mp hm).2⟩
+  have hmaps (a : SingletonAtom ι) (ha : a ∈ S) : fullModulus B a ∈ T :=
+    mem_filter.mpr ⟨mem_image_of_mem _ (mem_filter.mp ha).1, (mem_filter.mp ha).2⟩
+  let f := fun a : SingletonAtom ι =>
+    |signedWeight N cap Q s0 B weight a * primeAPError N (fullModulus B a) N|
+  change (∑ a ∈ S, f a) ≤ _
+  rw [← sum_fiberwise_of_maps_to hmaps f]
+  calc
+    _ ≤ ∑ m ∈ T, M * primeAPPrefixMaxError N m := by
+      apply sum_le_sum
+      intro m hm
+      have ⟨hpos, hle, hc⟩ := hmod m hm
+      have hfibre : S.filter (fun a => fullModulus B a = m) =
+          A.filter (fun a => fullModulus B a = m) := by
+        ext a
+        simp only [S, mem_filter, and_assoc]
+        exact ⟨fun h => ⟨h.1, h.2.2⟩,
+          fun h => ⟨h.1, h.2 ▸ (mem_filter.mp hm).2, h.2⟩⟩
+      rw [hfibre]
+      calc
+        _ = (∑ a ∈ A.filter (fun a => fullModulus B a = m),
+            |signedWeight N cap Q s0 B weight a|) * |primeAPError N m N| := by
+          rw [sum_mul]
+          exact sum_congr rfl (fun a ha => by simp only [f, abs_mul, (mem_filter.mp ha).2])
+        _ ≤ _ := by
+          have hmass := marked_atom_fibre_abs_sum_le (cap := cap) t E B weight slot hslots
+            (by omega : 1 < N) hpos hle heta hW hprod hprime hold hcut hweight
+          exact mul_le_mul (hmass.trans (le_add_of_nonneg_right zero_le_one))
+            (abs_primeAPError_le_prefix N m hN hpos hc.symm) (abs_nonneg _) hM.le
+    _ ≤ M * ∑ m ∈ Icc 1 (panModulusCutoff N D), primeAPPrefixMaxError N m := by
+      rw [← mul_sum]
+      exact mul_le_mul_of_nonneg_left (sum_le_sum_of_subset_of_nonneg hsubset
+        (fun m _ _ => primeAPPrefixMaxError_nonneg N m)) hM.le
+    _ ≤ M * (K * (N : ℝ) / Real.log (N : ℝ) ^ U) :=
+      mul_le_mul_of_nonneg_left (hBVN hN) hM.le
+    _ = _ := by ring
 
 /-- Log saving in the classical range for the actual grouped native error.
 The threshold and constants precede all finite marked subfamilies, their
@@ -135,43 +227,32 @@ theorem short_marked_singleton_log_saving {ι : Type*} {rank : ℕ} {eta W U : �
               (fun m => m ≤ panModulusCutoff N D),
             groupedCoeff N cap Q s0 t E B weight m * primeAPError N m N| ≤
           C * (N : ℝ) / Real.log (N : ℝ) ^ U := by
-  obtain ⟨D, hD, K, hK, hBV⟩ := richert418 U hU
-  let M := W * (3 * ⌊1 / eta⌋₊ ^ rank * ⌊1 / eta⌋₊ : ℕ) + 1
-  have hM : 0 < M := by dsimp [M]; positivity
-  refine ⟨D, hD, M * K, mul_pos hM hK, ?_⟩
-  filter_upwards [hBV, eventually_ge_atTop (2 : ℕ)] with N hBVN hN
+  obtain ⟨D, hD, C, hC, hBV⟩ :=
+    short_marked_singleton_atom_abs_sum_log_saving (ι := ι) (rank := rank) heta hW hU
+  refine ⟨D, hD, C, hC, ?_⟩
+  filter_upwards [hBV] with N hN
   intro cap Q s0 t E B weight slot hQN hslots hprod hprime hcop hold hcut hweight
-  let A := ((singletonAtoms N cap Q s0 t E B).image (fullModulus B)).filter
-    (fun m => m ≤ panModulusCutoff N D)
-  have hB : ∀ j ∈ E, 0 < B j := by
-    intro j hj
-    rw [← hprod j hj]
-    exact prod_pos (fun i _ => (hprime j hj i).pos)
-  have ha (m : ℕ) (hm : m ∈ A) : 0 < m ∧ m ≤ N ∧ m.Coprime N := by
-    obtain ⟨a, h, rfl⟩ := mem_image.mp (mem_filter.mp hm).1
-    obtain ⟨hpos, hlt, hc⟩ := activeAtom_modulus h hB hcop
-    exact ⟨hpos, by exact_mod_cast hlt.le.trans hQN, hc⟩
-  have hsub : A ⊆ Icc 1 (panModulusCutoff N D) := fun m hm =>
-    mem_Icc.mpr ⟨(ha m hm).1, (mem_filter.mp hm).2⟩
-  change |∑ m ∈ A, groupedCoeff N cap Q s0 t E B weight m * primeAPError N m N| ≤ _
-  calc
-    _ ≤ ∑ m ∈ A, |groupedCoeff N cap Q s0 t E B weight m * primeAPError N m N| :=
-      abs_sum_le_sum_abs _ _
-    _ ≤ ∑ m ∈ A, M * primeAPPrefixMaxError N m := by
-      apply sum_le_sum
-      intro m hm
-      obtain ⟨hpos, hle, hc⟩ := ha m hm
-      have hcoeff := groupedCoeff_abs_le_marked (cap := cap) t E B weight slot hslots
-        (by omega : 1 < N) hpos hle heta hW hprod hprime hold hcut hweight
-      rw [abs_mul]
-      exact mul_le_mul (hcoeff.trans (le_add_of_nonneg_right zero_le_one))
-        (abs_primeAPError_le_prefix N m hN hpos hc.symm) (abs_nonneg _) hM.le
-    _ ≤ M * ∑ m ∈ Icc 1 (panModulusCutoff N D), primeAPPrefixMaxError N m := by
-      rw [← mul_sum]
-      exact mul_le_mul_of_nonneg_left (sum_le_sum_of_subset_of_nonneg hsub
-        (fun m _ _ => primeAPPrefixMaxError_nonneg N m)) hM.le
-    _ ≤ M * (K * (N : ℝ) / Real.log (N : ℝ) ^ U) := mul_le_mul_of_nonneg_left (hBVN hN) hM.le
-    _ = _ := by ring
+  let A := singletonAtoms N cap Q s0 t E B
+  let S := A.filter fun a => fullModulus B a ≤ panModulusCutoff N D
+  let T := (A.image (fullModulus B)).filter fun m => m ≤ panModulusCutoff N D
+  let f := fun a : SingletonAtom ι =>
+    signedWeight N cap Q s0 B weight a * primeAPError N (fullModulus B a) N
+  have hmaps (a : SingletonAtom ι) (ha : a ∈ S) : fullModulus B a ∈ T :=
+    mem_filter.mpr ⟨mem_image_of_mem _ (mem_filter.mp ha).1, (mem_filter.mp ha).2⟩
+  have hfibre (m : ℕ) (hm : m ∈ T) :
+      S.filter (fun a => fullModulus B a = m) = A.filter (fun a => fullModulus B a = m) := by
+    ext a
+    simp only [S, mem_filter, and_assoc]
+    exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, h.2 ▸ (mem_filter.mp hm).2, h.2⟩⟩
+  have heq (m : ℕ) (hm : m ∈ T) :
+      groupedCoeff N cap Q s0 t E B weight m * primeAPError N m N =
+        ∑ a ∈ S.filter (fun a => fullModulus B a = m), f a := by
+    rw [hfibre m hm, groupedCoeff, sum_mul]
+    exact sum_congr rfl (fun a ha => by simp only [f, (mem_filter.mp ha).2])
+  change |∑ m ∈ T, groupedCoeff N cap Q s0 t E B weight m * primeAPError N m N| ≤ _
+  rw [sum_congr rfl heq, sum_fiberwise_of_maps_to hmaps f]
+  exact (abs_sum_le_sum_abs _ _).trans (hN cap Q s0 t E B weight slot hQN hslots hprod
+    hprime hcop hold hcut hweight)
 
 /-- The three actual negative singleton lower main terms with the
 classical range paid and only the complementary signed sum retained. -/
