@@ -839,3 +839,36 @@ on $me$ above the same classical cutoff. The finite covering of the
 actual long sum by these cells, payment for uncovered gate strips,
 independent small beta approximation, and the restricted medium
 estimate remain open. [Verification receipt](f084-singleton-fixed-cell-receipt.json)
+
+### Exact affine gates and the signed mesh split
+
+For $Q=N^\ell$, the parent mass $S$ is the sum of the old prime log
+coordinates. The inserted log coordinate $u$ belongs to
+$[(\ell-S)/s_0,(\ell-S)/t)$. A rough coordinate belongs to
+$[\rho,(\ell-S)/s_0)$. The original native lower coefficient tests
+$S+u+\sum_j v_j<\ell$ and
+$S+u+\sum_{j<i}v_j+3v_i<\ell$ at odd zero-based residual indices.
+`arithmetic_iff_region` proves this dictionary with the original
+descending order, prime masks, and enumeration cap. On the fine
+prime alphabet, the cap and complete squarefree restriction determine
+the remaining arithmetic tests on a certified whole cell. There
+the rough coefficient has its literal sign $(-1)^r$ for residual
+rank $r$. [Arithmetic gates and sign](../../../ImbalancedChen/P2EnhancedSingletonAffineGate.lean)
+
+The unique half-open mesh cell of each actual nonzero term is computed
+on $[0,1)$, using the original strict modulus bound with $\ell\le1$.
+`mesh_iff_prime_labels` identifies this mesh with the alphabet used by
+the fixed-cell convolution. When a cell fails a whole-cell test, an
+actual nonconstant row $L$ has a strip of width $\|L\|\tau$ around its
+own gate, with $\tau$ the mesh width. The strip argument preserves both
+closed lower endpoints and strict upper endpoints.
+`signed_rows_inner_plus_crossing` gives the exact inner-cell plus
+crossing-row split of finite original admissible rows at fixed ranks.
+Both sums use the same physical modulus, parent weight, and native
+moving small-prime kernel. [Signed mesh split](../../../ImbalancedChen/P2EnhancedSingletonGateMesh.lean)
+
+The compiler audit checks the sign identity on a complete fine cell
+using the same prime alphabet as the tensor. An analytic bound on the
+crossing sum, assembly over the original parent policies and residual
+ranks, the independent small beta approximation, and the restricted
+medium estimate remain open. [Verification receipt](f084-singleton-gate-mesh-receipt.json)
