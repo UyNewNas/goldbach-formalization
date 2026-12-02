@@ -1,0 +1,7 @@
+# F041 spatial continuity through the actual Young finite cusp inversion
+
+The original `criticalD` is spatially continuous at each fixed `criticalPoint t`. Its Cramer numerator is a finite adjugate sum of the actual incoming profiles. The unchanged determinant and level factor are independent of the spatial point. This continuity step uses ordinary division by a constant and leaves the separately required determinant results available for other consequences of the inversion.
+
+The literal `continuedDAt` uses the original conductor slot. `channel_spatial` keeps the original primitive character and divisor carrier. `native_spatial` uses the same finite unit-character inverse on the original `Parameters`, including the inverse totient factor and the original character value at the inverse of `-u`. The proof invokes the exact incoming profile continuity on the already verified principal and nonprincipal branches. No automorphic descent or frame coefficient theorem is added by this slice.
+
+The module compiled with warnings treated as errors and passed independent `leanchecker` replay. All four audited roots use only `propext`, `Classical.choice`, and `Quot.sound`. Separate type and proof-value edges cover 115 project declarations. The native automorphic invariance, quotient profile, frame coefficients and complete B15 spectral pairing remain open. Newly closed frozen formulas, first-stage variants and numerical certificates are 0 / 0 / 0.
