@@ -264,3 +264,19 @@ partial integral bound and the integer credit summation theorem depend only on
 The 900-mesh Python replay of the full candidate remains external. Its finite
 geometry, separation, Q112 evaluation and strict aggregate are still needed
 for `I3(h_s) ≥ 3/32`. Frozen F089 and the S1 terminal remain open.
+
+### Grouping the full candidate
+
+`LowerGainThreeRow.sum_checked_credit_le_on_history_grid` proves that rows in
+distinct original 900-mesh boxes are coordinate separated. The full candidate
+fits into 4,836 such boxes. The largest group has 126 rows, and the external
+replay checked 89,238 within-group pairs. Rounding each row downward at Q160
+gives the candidate numerator
+`139150962662226430676214350228257305671816572967`, which still passes the
+strict integer comparison to `3 / 32` externally.
+
+The original `Block04FullCheck` now uses the qualified initializer and a
+single rewrite for the repeated slot 0. Its 4,096-step check passed strict
+compilation and a separate kernel replay. Its stored data and page arithmetic
+are unchanged. The full stored reader and the finite row checks still have
+to be assembled and tested against the original integral.

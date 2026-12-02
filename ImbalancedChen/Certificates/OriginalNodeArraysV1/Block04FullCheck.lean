@@ -16,6 +16,7 @@ namespace ImbalancedChen.OriginalU2StoredNodeBlock04FullSourceOnly
 
 open ImbalancedChen.OriginalU2StoredNodeBlockDataSourceOnly
 open ImbalancedChen.OriginalU2StoredNodeBlockCheckerSourceOnly
+open ImbalancedChen.OriginalU2StoredNodeCertificateSourceOnly (integerInitial)
 open ImbalancedChen.OriginalStoredDelayedPageTransferSourceOnly
 
 /-- At Block04's first step, the delayed input row is 32768, so the
@@ -491,7 +492,7 @@ theorem block04_all_pages_checked_same_table (blocks : Nat → Block)
       windowBlocks 4 (blocks (4-5)) (blocks (4-4))
         (blocks (4-1)) (blocks 4) blocks := by
     simp only [Nat.reduceSub]
-    rw [← h0, ← h0, ← h3, ← h4]
+    rw [← h0, ← h3, ← h4]
   have hwindow : windowBlocks 4 block00 block00 block03 block04 blocks = blocks := by
     rw [hslots]
     exact windowBlocks_eq_original 4 blocks
