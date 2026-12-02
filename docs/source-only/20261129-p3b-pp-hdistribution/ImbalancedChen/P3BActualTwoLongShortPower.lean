@@ -40,7 +40,7 @@ theorem eventually_occupied_shortPair_mass_le_power
   let D := 4 * Real.exp width
   let C := 9 * (2:ℝ)^10 * D^(30*zeta)
   have hD : 0 < D := by dsimp [D]; positivity
-  have hpow := eventually_const_mul_log_rpow_le_rpow C 10
+  have hpow := BrunScalarBounds.eventually_const_mul_log_rpow_le_rpow C 10
     (1/20 - 30*zeta) (sub_pos.mpr hgap)
   have ht : Tendsto (fun n : ℕ => (n:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
   filter_upwards [ht.eventually hpow, ht.eventually (Real.tendsto_log_atTop.eventually_ge_atTop 1),
