@@ -1,0 +1,9 @@
+# F041 native cusp indexing and exact Young inversion on the initial half-plane
+
+The original `cuspEisenstein` is the previously checked half of the primitive-row sum with the actual width factor. The frame change proofs transport the original allowed rows under left Γ₀ multiplication and right integral translation. For left multiplication, the two primitive widths are compared by the verified least-period property. For right translation, the lower-left entry is unchanged. Both identities use the original subgroup and scalar sum.
+
+The archive's signed primitive-row relation, frame equivalence and `nativeCuspEquiv` identify this row quotient with the actual Mathlib projective cusp orbit. `youngCuspEquiv` verifies the original divisor and unit-group indexing of that same orbit at every positive level. The level, finite divisor set, unit lift and lower-left divisibility retain the archive definitions.
+
+`original_cusp_initial_character_sum` proves the finite character inversion on the actual initial series of any integral frame. The proof keeps the original `D` from `Part3ActualYoungCuspCoefficients.lean`, reduces its character at the actual primitive conductor to the signed unit on the original band, and selects that cusp by orthogonality with inverse totient. This discharges the finite inversion and frame identification in the original `Part3ActualYoungCriticalCusps.cuspFamily_initial` chain. The analytic `continuedDAt_initial` equality between `criticalD` and this exact D-function for each conductor and divisor is still required. No continued critical-line cusp family or F041 full estimate is closed by this scope.
+
+The current suppliers are the exact verified initial all-cusp row sum and canonical quotient from B59. The finite quotient and divisor computations are newly verified on the pinned toolchain. No numerical certificate or frozen formula is newly closed.

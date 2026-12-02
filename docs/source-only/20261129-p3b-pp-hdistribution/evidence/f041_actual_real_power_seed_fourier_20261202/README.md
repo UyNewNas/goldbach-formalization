@@ -1,0 +1,7 @@
+# F041 the literal real power-seed Fourier integrals
+
+For the original height-\(y\) power seed \(y^s/(x^2+y^2)^s\), the normalized Gaussian–Laplace representation retains the actual factor \(\Gamma(s)^{-1}\). Its Fourier amplitude uses the original negative integer phase \(e^{-2\pi i n x}\). Product integrability justifies Fubini for positive \(y\) and real \(s>1/2\).
+
+The nonzero Fourier integral has the archived factor \(2\pi^s|n|^{s-1/2}\sqrt y/\Gamma(s)\) and the original real-order \(K\) function at \(2\pi |n|y\). The reciprocal Gaussian integral uses the actual positive-axis hyperbolic-cosine integral, which is also the real-order restriction of the accepted complex \(K\) function. The zero integral uses the same Fubini proof and gives the archived constant \(\sqrt\pi\,\Gamma(s-1/2)y^{1-s}/\Gamma(s)\).
+
+All five modules compiled with warnings treated as errors and passed independent `leanchecker` replay. Eight audited roots use only `propext`, `Classical.choice` and `Quot.sound`, with separate type and value edges covering 48 project declarations. These integrals supply the original fixed-first-coordinate Fourier calculation. The primitive lattice grouping and arithmetic Fourier assembly remain required for the actual `primitiveEisenstein_scalar_fourier` and completed principal real-ray identification. Newly closed frozen formulas, first-stage variants and numerical certificates are 0 / 0 / 0.
