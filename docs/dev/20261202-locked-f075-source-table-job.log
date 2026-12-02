@@ -1,0 +1,163 @@
+INDEPENDENT_REPLAY_PASS P5OriginalLowerSourceTable
+INDEPENDENT_REPLAY_PASS P5OriginalLowerSourceRestore
+ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_originalLowerSource_certified_physical_density
+  (delta epsilonMax : ℝ) (hd : 0 < delta) (hepsilonMax : 0 < epsilonMax) :
+  ∃ epsilon,
+    0 < epsilon ∧
+      epsilon < 1 / 10000 ∧
+        epsilon < epsilonMax ∧
+          ∀ (m : ℕ) (S : ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart) (e : ℚ),
+            0 < e →
+              ImbalancedChen.logPrimeMeshStep (↑S.epsilon)
+                    (↑(ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff S.start)) m <
+                  ↑e / 10 →
+                S.start = ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart.second →
+                  ↑S.epsilon ≤ 1 / 25 →
+                    ∃ rho,
+                      0 < rho ∧
+                        rho ≤ 1 / 2500 ∧
+                          ∀ (tauMax : ℝ),
+                            0 < tauMax →
+                              ∃ tau,
+                                0 < tau ∧
+                                  tau ≤ tauMax ∧
+                                    tau ≤
+                                        ImbalancedChen.P5OriginalStartsCommonBetaCount.ordinaryNu * epsilon ^ 2 /
+                                          10000 ∧
+                                      ∃ N0,
+                                        2 ≤ N0 ∧
+                                          ∀ (N : ℕ),
+                                            N0 ≤ N →
+                                              Even N →
+                                                have old :=
+                                                  ImbalancedChen.P2LowerCapPlanIntegerRetention.retainEven
+                                                    (ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.compactPlan
+                                                      S
+                                                      (ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSourceTable
+                                                        S m e rho)
+                                                      rho)
+                                                    (↑S.epsilon)
+                                                    (↑(ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff
+                                                        S.start))
+                                                    (ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.baselineCap
+                                                      rho)
+                                                    N;
+                                                have policy :=
+                                                  ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBankRestoredPolicyFromTable
+                                                    S
+                                                    (ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSourceTable
+                                                      S m e rho)
+                                                    rho N;
+                                                have carrier :=
+                                                  ImbalancedChen.P2LowerFiniteCellBetaCompiler.support N
+                                                    (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonCap N)
+                                                    (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonPresieve
+                                                      epsilon N)
+                                                    (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N);
+                                                have physicalRho :=
+                                                  ImbalancedChen.P2LowerFiniteCellBetaCompiler.rho policy N
+                                                    (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonCap N)
+                                                    (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonPresieve
+                                                      epsilon N)
+                                                    (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N) tau
+                                                    (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonBetaLevel
+                                                      epsilon N);
+                                                (∀ (n : ℤ),
+                                                    ImbalancedChen.physicalDivisorSum carrier physicalRho n.natAbs ≤
+                                                      ImbalancedChen.actualSmallRoughIndicator N
+                                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N) n) ∧
+                                                  (∀ (q : ℕ), |physicalRho q| ≤ 1) ∧
+                                                    ImbalancedChen.P5OriginalStartsCommonBetaCount.rawFullStart N
+                                                            (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N)
+                                                            old +
+                                                          (5900940623085383187303 / 2 ^ 80 - delta) *
+                                                              ImbalancedChen.singularSeries N /
+                                                            Real.log ↑N ≤
+                                                        ImbalancedChen.physicalDensitySum carrier physicalRho ∧
+                                                      ∀ (q : ℕ), physicalRho q ≠ 0 → ↑q < ↑N ^ (299 / 500)
+ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_originalLowerSource_restore {m : ℕ}
+  (S : ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart) (e : ℚ) (hepos : 0 < e)
+  (hmesh :
+    ImbalancedChen.logPrimeMeshStep (↑S.epsilon)
+        (↑(ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff S.start)) m <
+      ↑e / 10)
+  (hS : S.start = ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart.second)
+  (he : ↑S.epsilon ≤ 1 / 25) :
+  ∃ rho,
+    0 < rho ∧
+      rho ≤ 1 / 2500 ∧
+        have T := ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSourceTable S m e rho;
+        have old := fun N =>
+          ImbalancedChen.P2LowerCapPlanIntegerRetention.retainEven
+            (ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.compactPlan S T rho) (↑S.epsilon)
+            (↑(ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff S.start))
+            (ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.baselineCap rho) N;
+        Filter.Tendsto
+          (fun N =>
+            (ImbalancedChen.P5OriginalStartsCommonBetaCount.rawFullStart N
+                    (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N)
+                    (ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBankRestoredPolicyFromTable S T rho N) -
+                  ImbalancedChen.P5OriginalStartsCommonBetaCount.rawFullStart N
+                    (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N) (old N)) *
+                Real.log ↑N /
+              ImbalancedChen.singularSeries N)
+          (Filter.atTop ⊓ Filter.principal {N | 0 < N ∧ Even N})
+          (nhds
+            (∑ box ∈ ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBank,
+              ∫ (t : Fin 4 → ℝ) in
+                ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800Region box
+                  ↑(ImbalancedChen.P5OriginalRestoreThirdEnvelope.qA0 box)
+                  ↑(ImbalancedChen.P5OriginalRestoreThirdEnvelope.qA1 box),
+                ImbalancedChen.P5OriginalRestoreThirdEnvelope.restoreKernel
+                  (ImbalancedChen.P5OriginalRestoreThirdEnvelope.restoreCap box) t))
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerSourceIndex_some' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerSourceIndex_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSourceTable_third_row' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSourceTable_fourth_row' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSourceTable_fifth_row' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerSourceIndex_W_of_strict' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerSource_third_mask' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerSource_selected_W' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_originalLowerSource_physical_density_minorant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSource_cap3_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.actual_originalLowerSource_third_trace_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_originalLowerSource_restored_slab' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_originalLowerSource_restore' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_originalLowerSource_certified_raw_gain' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_originalLowerSource_certified_physical_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+4758d6d29c7d9547186df3eb8e8bee16ab88bcb633f9c2a227f79fd3a6fa9219  ImbalancedChen/P5OriginalLowerSourceTable.lean
+c2603cdca874cbc45f8a16bc93620bc9660ca1bb03fc15b4b0fe81e3e2190797  ImbalancedChen/P5OriginalLowerSourceRestore.lean
+4eaa31b03679381c58429b3f9d4e0d96f33916fc80c6716082423037848a868c  lib/ImbalancedChen/P5OriginalLowerSourceTable.olean
+9717bd745c3b5367a09003afade13f3d9ec92a3cda9b864fff4101dac4eefe19  lib/ImbalancedChen/P5OriginalLowerSourceRestore.olean
+a51438ad2863a43175832c53e9f733cbfa48462d130d369ac07556f57670c179  lib/ImbalancedChen/F073Auto/Final.olean
+972b1f79450961e1ed2522eac5af7a4e5fc81521a62bbb8ea4f506e8d7d2db1f  audit.log
