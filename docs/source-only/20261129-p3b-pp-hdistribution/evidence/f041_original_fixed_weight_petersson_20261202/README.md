@@ -1,0 +1,7 @@
+# F041 original fixed-weight Petersson trace
+
+The original fixed-weight Petersson formula holds on the infinity and cusp-one charts of the actual congruence quotient, with the full holomorphic cusp form orthonormal basis and the original unscaled measure. It applies at every positive integral weight index r, including weight two. The spectrum keeps the factor 4π Γ(2r−1). The geometric series is absolutely summable with the original modulus d√N and the original factor (−i)^(2r). The diagonal is precisely the level-one equal-frequency term.
+
+The proof identifies the original cusp-one scaling with the exact width-N slash action. It then attaches the previously verified common horizontal J coefficient to each signed denominator row and the original finite cusp sum. The exact Hecke Abel limit supplies the original Riesz vector and the fixed-weight normalization converted its Fourier coefficient to the full basis expression. The four public statement token sequences match the archived originals, up to whitespace. The warning-fatal compiler, explicit weight-two test, four transitive axiom checks and separate kernel replays passed.
+
+This pays the fixed-weight geometric identity used by the odd-J projection. The full compact positive test still needs that weighted projection and its original Maaß and Eisenstein remainder. F041 and the master signed bound remain open. No new frozen formula closes here.
