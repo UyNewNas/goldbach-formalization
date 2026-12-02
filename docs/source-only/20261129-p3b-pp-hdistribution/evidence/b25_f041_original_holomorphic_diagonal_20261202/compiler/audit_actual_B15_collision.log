@@ -1,0 +1,95 @@
+ImbalancedChen.Part3.OriginalFullModulusTestJets20261102.spectralTest_tsupport_strict (ell : D4 → ℤ) {Y : ℝ}
+  (hY : 0 < Y) : tsupport (spectralTest ell Y) ⊆ Set.Ioo (Y / 16) (16 * Y)
+ImbalancedChen.Part3.OriginalFullModulusTestJets20261102.spectralTest_div_q_integrable (ell : D4 → ℤ) {Y : ℝ}
+  (hY : 0 < Y) : MeasureTheory.Integrable (fun q => spectralTest ell Y q / ↑q) MeasureTheory.volume
+ImbalancedChen.Part3.ActualPositiveHolomorphicWeights20261112.moment_factorial (ell : D4 → ℤ) {Y : ℝ} (hY : 0 < Y) :
+  ∃ C, 0 ≤ C ∧ ∀ (n : ℕ), ‖moment n (spectralTest ell Y)‖ ≤ C * (8 * Y) ^ n / ↑n.factorial
+ImbalancedChen.Part3.ActualPositiveHolomorphicWeights20261112.intJ_three_term (n : ℕ) (q : ℝ) :
+  (↑n + 1) * intJ (n + 1) q = ↑(q / 2) * (intJ n q + intJ (n + 2) q)
+ImbalancedChen.Part3.ActualPositiveHolomorphicDiagonal20261112.positive_holomorphic_diagonal (ell : D4 → ℤ) {Y : ℝ}
+  (hY : 0 < Y) :
+  HasSum (fun j => ↑(2 * j + 1) * holWeight j (spectralTest ell Y)) (-2 * diagonalMoment 0 (spectralTest ell Y))
+ImbalancedChen.Part3.M001.f041ActualBeta_signedPoissonBlock_hasSum_fullCusp (a : MediumAtom) (k S : ℕ) (i : Fin 3)
+  (y : ImbalancedChen.Part3.E2GridIndex → ℕ) (p₁ : ℕ × ℕ) (t₀ : ZMod (f041FourierPeriod a)) (H : ℝ) (p : F041W4Block)
+  (Y Z : ℝ) (negativeU : Bool) (X : ℝ) (j J₀ : ℕ) (negativeM : Bool) (ha : a.residue ≠ 0) :
+  have T := f041SignedDyadicBetaCarrier a k S i y H p Y Z negativeU;
+  have β := f041ActualBeta a k S i y p₁ t₀ H p;
+  have D := 2 ^ p.1;
+  have C := 2 ^ p.2.1;
+  have P := 2 ^ j;
+  have A := ↑a.residue.natAbs;
+  have I := ImbalancedChen.Part3.CommonIntervalFourier.commonBlock (f041CommonPoissonCutoff D C X) j;
+  have σ := if negativeM = true then -1 else 1;
+  have Y₀ := spectralScale A P Y Z C;
+  HasSum
+    (fun l =>
+      P3Period64NativeReconstructionSourceOnly.actualCoeff (P * D / C) σ l * ↑(D * √Z) *
+        ∑ q ∈ T,
+          ∑ n ∈ I,
+            have u := ↑q.1.natAbs;
+            have z := ↑q.2;
+            have h := if negativeM = true then -(a.residue * q.1) else a.residue * q.1;
+            β q * P3Period64NativeReconstructionSourceOnly.e (↑(l 2) / 64 * (u / Y) + ↑(l 3) / 64 * (z / Z)) *
+                  P3Period64NativeReconstructionSourceOnly.e (-↑h / z) *
+                P3Period64NativeReconstructionSourceOnly.e (↑(l 1) / 64 * (↑n / P)) *
+              ∑' (c : ℕ),
+                if hgate : 0 < c ∧ q.2.Coprime c then
+                  ↑(1 / (↑c * √z)) *
+                      spectralTest l Y₀
+                        (ImbalancedChen.Part3.ActualPoissonNormalizedFSourceOnly.spectralArgument 1 (↑n) (↑h.natAbs) z
+                          ↑c) *
+                    ImbalancedChen.Part3.OriginalNonzeroCuspOneSource20261102.cuspOneMatrixSum q.2 c ⋯ (↑n) h
+                else 0)
+    (∑ q ∈ T, β q * f041BetaKernelSignedPoissonBlock a p q X j negativeM)
+ImbalancedChen.Part3.M001.f041ActualCuspTests_admissible_and_budget (d : ℕ) {ε : ℝ} (hε : 0 < ε) :
+  ∃ K x₀,
+    0 < K ∧
+      1 ≤ x₀ ∧
+        ∀ (a : MediumAtom) (k S : ℕ) (i : Fin 3) (y : ImbalancedChen.Part3.E2GridIndex → ℕ) (H : ℝ) (p : F041W4Block)
+          (Y Z : ℝ) (negativeU negativeM : Bool) (j : ℕ),
+          a.residue ≠ 0 →
+            x₀ ≤ a.scale →
+              have X := a.scale ^ (ε / ↑(P3ActualWeightedSpectralBudgetSourceOnly.budgetOrder d));
+              have T := f041SignedDyadicBetaCarrier a k S i y H p Y Z negativeU;
+              have D := 2 ^ p.1;
+              have C := 2 ^ p.2.1;
+              have P := 2 ^ j;
+              have A := ↑a.residue.natAbs;
+              have I := ImbalancedChen.Part3.CommonIntervalFourier.commonBlock (f041CommonPoissonCutoff D C X) j;
+              have σ := if negativeM = true then -1 else 1;
+              have Y₀ := spectralScale A P Y Z C;
+              T.Nonempty →
+                I.Nonempty →
+                  0 < Y₀ ∧
+                    (∀ (ell : D4 → ℤ),
+                        ContDiff ℝ (↑⊤) (spectralTest ell Y₀) ∧
+                          HasCompactSupport (spectralTest ell Y₀) ∧
+                            tsupport (spectralTest ell Y₀) ⊆ Set.Ioo (Y₀ / 16) (16 * Y₀) ∧
+                              MeasureTheory.Integrable (fun t => spectralTest ell Y₀ t / ↑t) MeasureTheory.volume ∧
+                                ∀ (t : ℝ) (n : ℕ),
+                                  t ≤ Y₀ / 16 ∨ 16 * Y₀ ≤ t → iteratedDeriv n (spectralTest ell Y₀) t = 0) ∧
+                      (Summable fun ell =>
+                          ‖P3Period64NativeReconstructionSourceOnly.actualCoeff (P * D / C) σ ell‖ *
+                            f041CuspModeJetSeminorm d ell Y₀) ∧
+                        (∑' (ell : D4 → ℤ),
+                              ‖P3Period64NativeReconstructionSourceOnly.actualCoeff (P * D / C) σ ell‖ *
+                                f041CuspModeJetSeminorm d ell Y₀) ^
+                            2 ≤
+                          K * a.scale ^ ε
+AuditHolomorphicDiagonal.lean:36:4: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+'ImbalancedChen.Part3.ActualPositiveHolomorphicWeights20261112.moment_factorial' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.ActualPositiveHolomorphicWeights20261112.intJ_three_term' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.ActualPositiveHolomorphicDiagonal20261112.positive_holomorphic_diagonal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+HOLOMORPHIC_DIAGONAL_DECLARATION_GRAPH_WRITTEN nodes=81
+
+real	0m13.288s
+user	0m9.940s
+sys	0m3.390s
