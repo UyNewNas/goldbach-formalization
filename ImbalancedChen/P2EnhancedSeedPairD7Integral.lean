@@ -1,11 +1,10 @@
 import ImbalancedChen.P2EnhancedSeedPairD7Domain
 
 /-!
-SOURCE ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
 The true D7 seed-model integral, with its actual moving profile. Exact
 support slicing is imported from the exclusive domain leaf. The single
 weak support boundary is removed only inside a one-dimensional Lebesgue
-slice, by integral_Ico_eq_integral_Ioo. Integrability precedes genuine
+slice, using singleton nullity. Integrability precedes genuine
 finite-coordinate Fubini. The logarithmic primitive is the frozen D6
 general primitive, applied to the proved moving endpoints. No target
 coefficient, numerical pass, H/h licence or final count bound is assumed.
@@ -77,7 +76,7 @@ theorem slice_integral_eq_open {u : ℝ} (hu : u ∈ Ioo supportStart uHi) :
       ∫ v in Ioo (lowerEndpoint u) uHi,pairKernel ![u,v] := by
   by_cases hc : u<boundaryCut
   · rw [slice_first ⟨hu.1,hc⟩,lowerEndpoint_first hc.le,
-      integral_Ico_eq_integral_Ioo]
+      ← restrict_Ioo_eq_restrict_Ico]
   · have huc : boundaryCut≤u := le_of_not_gt hc
     rw [slice_second ⟨huc,hu.2⟩,lowerEndpoint_second huc]
 
@@ -134,7 +133,7 @@ theorem D7_inner_log_slice {u : ℝ} (hu : u ∈ Icc supportStart uHi) :
   have hg := endpoint_geometry hu
   have h := pair_inner_log_integral hg.1 hg.2.1 hg.2.2.1 hg.2.2.2
   simpa only [pairKernel,Matrix.cons_val_zero,Matrix.cons_val_one,outerSlice,logArgument,
-    one_div,div_eq_mul_inv,mul_comm] using h
+    div_eq_mul_inv,one_mul,mul_comm] using h
 
 theorem logArgument_positive {u : ℝ} (hu : u ∈ Icc supportStart uHi) :
     0<logArgument u := by

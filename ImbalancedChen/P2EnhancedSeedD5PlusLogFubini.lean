@@ -1,7 +1,6 @@
 import ImbalancedChen.P2EnhancedSeedD5PlusGeometry
 
 /-!
-SOURCE ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
 The actual D5+ integral: integrability, genuine two-coordinate Fubini,
 the real inner logarithm, and the three rational affine outer pieces.
 The closed support wall is removed only inside a Lebesgue v-integral by
@@ -32,7 +31,7 @@ theorem continuousOn_pairKernel : ContinuousOn pairKernel closedRectangle := by
 
 theorem integrableOn_pairKernel : IntegrableOn pairKernel supportedD5 :=
   (continuousOn_pairKernel.integrableOn_compact isCompact_Icc).mono_set
-    (fun x hx => D5plus_subset_closed hx.1)
+    (fun _ hx => D5plus_subset_closed hx.1)
 
 /-- Seed support is applied to the original D5+ integrand before Fubini. -/
 theorem integral_feedback_support (J : ℝ) :
@@ -70,7 +69,7 @@ theorem inner_indicator_slice (u : ℝ) :
       have hh := supportedD5_u hx
       exact hu (by simpa only [Matrix.cons_val_zero] using hh)
     simp_rw [hz]
-    exact integral_zero
+    exact integral_zero ℝ ℝ
 
 /-- Actual finite-dimensional Lebesgue Fubini, justified by compact
 integrability of the true kernel on the supported original domain. -/
@@ -104,7 +103,7 @@ theorem inner_log {u : ℝ} (hu : u ∈ Icc a0 top) :
   have hg := slice_geometry hu
   have hh := pair_inner_log_integral hg.1 hg.2.1 hg.2.2.1 hg.2.2.2
   simpa only [pairKernel,Matrix.cons_val_zero,Matrix.cons_val_one,outerSlice,logSlice,
-    one_div,div_eq_mul_inv,mul_comm] using hh
+    div_eq_mul_inv,one_mul,mul_comm] using hh
 
 theorem continuousOn_outerSlice : ContinuousOn outerSlice (Icc a0 top) := by
   have hn : ContinuousOn (fun u : ℝ => upper u*(1-u-lower u)) (Icc a0 top) := by
@@ -130,7 +129,7 @@ theorem continuousOn_outerSlice : ContinuousOn outerSlice (Icc a0 top) := by
 theorem intervalIntegrable_outerSlice {l r : ℝ}
     (hl : a0≤l) (hlr : l≤r) (hr : r≤top) : IntervalIntegrable outerSlice volume l r :=
   (continuousOn_outerSlice.mono
-    (fun u hu => ⟨hl.trans hu.1,hu.2.trans hr⟩)).intervalIntegrable_of_Icc hlr
+    (fun _ hu => ⟨hl.trans hu.1,hu.2.trans hr⟩)).intervalIntegrable_of_Icc hlr
 
 theorem feedback_outer_log (J : ℝ) :
     (∫ x in D5plus,feedback J x)=J*(∫ u in Ioo a0 top,outerSlice u) := by
@@ -175,7 +174,7 @@ theorem feedback_three_affine_logs (J : ℝ) :
     rw [uIcc_of_le ho.2.2.le] at hu
     have hh := third_affine hu
     rw [outerSlice,hh.1,hh.2]
-  rw [feedback_outer_log,integral_Ioo_eq_integral_Ioc,
+  rw [feedback_outer_log,restrict_Ioo_eq_restrict_Ioc,
     ← intervalIntegral.integral_of_le (ho.1.le.trans (ho.2.1.le.trans ho.2.2.le)),
     ← intervalIntegral.integral_add_adjacent_intervals h02 h23,
     ← intervalIntegral.integral_add_adjacent_intervals h01 h12,hfirst,hsecond,hthird]

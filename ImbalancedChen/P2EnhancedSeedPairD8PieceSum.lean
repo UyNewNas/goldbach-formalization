@@ -1,11 +1,9 @@
 import ImbalancedChen.P2EnhancedSeedPairD8Integral
 
 /-!
-SOURCE ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
 The two literal affine D8 pieces as a sum of actual real integrals.
 There is no assumed cell bound, enhanced-count licence, lambda bound,
-table value or saved numerical pass. This is the final analytic D8 leaf;
-the positive-count analytic input and finite feedback gain remain OPEN.
+table value or saved numerical pass.
 -/
 
 namespace ImbalancedChen.P2EnhancedSeedPairD8PieceSum
@@ -25,7 +23,9 @@ theorem closed_slice_geometry {u : ℝ} (hu : u ∈ Icc uLo uHi) :
     dsimp [supportLine,vHi,uLo] at *
     linarith only [hu.1]
   have hl : lowerEndpoint u<vHi := max_lt literal_geometry.2.2.2.1 hline
-  exact ⟨hu0,by have hv : 0<vHi := by norm_num [vHi]; linarith only [hV,hv],
+  have hv : 0 < vHi := by norm_num [vHi]
+  have hu1 : 0 < 1-u := by linarith only [hV,hv]
+  exact ⟨hu0,hu1,
     lt_of_lt_of_le literal_geometry.2.2.1 (le_max_left _ _),hl,hV,by linarith only [hl,hV]⟩
 
 theorem continuousOn_outerSlice : ContinuousOn outerSlice (Icc uLo uHi) := by
@@ -97,7 +97,7 @@ theorem feedback_exact_two_integrals (J : ℝ) :
       Real.log (vHi*(1-u-vLo)/(vLo*(1-u-vHi)))/(u*(1-u)))) := by
   rw [feedback_outer_log,outerSlice_piece_sum]
   rw [← intervalIntegral.integral_of_le literal_geometry.1.le]
-  rw [integral_Ioo_eq_integral_Ioc,← intervalIntegral.integral_of_le literal_geometry.2.1.le]
+  rw [restrict_Ioo_eq_restrict_Ioc,← intervalIntegral.integral_of_le literal_geometry.2.1.le]
   rfl
 
 end

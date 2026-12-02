@@ -550,3 +550,38 @@ count estimates on the same admitted marked family, including unit
 counts, the four weighted feedback steps, and the H248 lease for the
 sixth pair. The F084 physical count, full F089 baseline, and S1
 `hLower` remain open. [Verification receipt](f084-seed-base-receipt.json)
+
+### Frozen short-seed feedback and the four scalar updates
+
+`actualFeedback_exact_seven_logs` identifies the original W2 feedback
+with the three singleton integrals and four supported pair integrals
+in `sv:seed-feedback-integral`. The two anchor terms vanish at the short
+seed. The four pair terms retain their fixed and moving profiles. Their
+support is precisely the original `E_i`, with only `D5+` used in the
+fifth term and the full `D6` rectangle retained. Splitting the two moving
+profiles and the fifth term into affine fibres gives eleven integrations.
+The common factor remains `1/5`. [Frozen manuscript](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/sieve-appendix.tex#L965)
+
+`manuscript_seed_feedback_certificate` proves the original lower
+endpoint `75057365825327405/576460752303423488` for `lambda`, which is
+strictly above `13/100`. Its directed Q80 calculation uses 421 midpoint
+cells and 88 curvature cells for the eleven pieces. The recorded lower
+integer for the feedback at `J0 = 1/50` is
+`3152810594401038633781` at scale `2^80`.
+
+`manuscriptSeedRound_paid` instantiates the previously proved seed
+base and the new integral feedback at each of the four directed seed
+values. The fourth directed value `23273777353/10^12` strictly exceeds
+`2327/100000`.
+
+The same-level geometry preserves the upper child cutoff and inherited
+ceiling in all four pair terms and all three nested singleton terms. The
+square inequalities continue to hold after removing the same selected
+old subproduct from the level and the marked prefix.
+
+The physical seed still needs the termwise ordinary and
+switched count estimates on the same admitted marked families, with
+the unit counts and signed remainder retained. Once those estimates
+are proved, the four physical feedback rounds can supply the H248 lower
+child of the sixth-prime consumer. F084, the complete F089 baseline and
+S1 `hLower` remain open. [Verification receipt](f084-seed-feedback-receipt.json)

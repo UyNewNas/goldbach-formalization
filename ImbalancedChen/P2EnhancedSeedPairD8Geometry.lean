@@ -1,7 +1,6 @@
 import ImbalancedChen.P2EnhancedSeedInheritedCellBounds
 
 /-!
-SOURCE ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
 Literal final pair D8 of the manuscript's seven-piece seed feedback.
 The support gate is a larger-S comparison for the SAME total Q, with
 physical cutoff Lu. It is not a max-two replacement. The original
@@ -12,7 +11,7 @@ namespace ImbalancedChen.P2EnhancedSeedPairD8Geometry
 
 noncomputable section
 open Set MeasureTheory Classical
-open P2EnhancedSeedSingletonPrimitive (S s0 parameters seedUpper)
+open P2EnhancedSeedSingletonPrimitive (s0 parameters seedUpper)
 open P5OriginalActionMassBound (Point)
 
 def uLo : ℝ := 50/227
@@ -42,7 +41,10 @@ theorem measurableSet_D8 : MeasurableSet D8 :=
   P5OriginalActionMassBound.W2Pair8_measurable parameters
 
 theorem measurableSet_support : MeasurableSet support := by
-  exact measurableSet_D8.inter (measurableSet_le (by unfold supportLine; fun_prop) (by fun_prop))
+  have hLine : Measurable (fun x : Point => supportLine (x 0)) := by
+    unfold supportLine
+    fun_prop
+  exact measurableSet_D8.inter (measurableSet_le hLine (measurable_pi_apply 1))
 
 theorem D8_subset_closed : D8 ⊆ closedRectangle := by
   intro x hx
@@ -75,16 +77,16 @@ theorem D8_profile_range {x : Point} (hx : x ∈ D8) :
     P2EnhancedSeedSingletonPrimitive.parameters_geometry (3 : Fin 4) hx
 
 theorem support_iff_profile {x : Point} (hx : x ∈ D8) :
-    x ∈ support ↔ profile x ∈ Icc (1 : ℝ) S := by
+    x ∈ support ↔ profile x ∈ Icc (1 : ℝ) P2EnhancedSeedSingletonPrimitive.S := by
   have hu := (closed_geometry (D8_subset_closed hx)).1
   have hr := D8_profile_range hx
-  simp only [support,mem_setOf_eq,hx,true_and,mem_Icc]
+  simp only [support,mem_ofPred_eq,hx,true_and,mem_Icc]
   constructor
   · intro h
-    exact ⟨hr.1.le,(div_le_iff₀ hu).mpr (by dsimp [supportLine,S] at *; linarith only [h])⟩
+    exact ⟨hr.1.le,(div_le_iff₀ hu).mpr (by dsimp [supportLine,P2EnhancedSeedSingletonPrimitive.S] at *; linarith only [h])⟩
   · intro h
     have hh := (div_le_iff₀ hu).mp h.2
-    dsimp [supportLine,S] at *
+    dsimp [supportLine,P2EnhancedSeedSingletonPrimitive.S] at *
     linarith only [hh]
 
 theorem support_cut_dictionary (u : ℝ) :
@@ -99,11 +101,11 @@ theorem literal_geometry : uLo<cut ∧ cut<uHi ∧
 /-- Both original affine subpieces are nonempty; the upper endpoint is
 the literal a2 on both, and the lower endpoint switches exactly at cut. -/
 theorem affine_subpieces {u : ℝ} (hu : u ∈ Ioo uLo uHi) :
-    (u≤cut → vLo≤supportLine u ∧ 0<supportLine u ∧ supportLine u<vHi) ∧
+    (u≤cut → vLo≤ supportLine u ∧ 0<supportLine u ∧ supportLine u<vHi) ∧
     (cut≤u → supportLine u≤vLo) := by
   constructor
   · intro hc
-    have hL : vLo≤supportLine u := by dsimp [vLo,supportLine,cut] at *; linarith only [hc]
+    have hL : vLo≤ supportLine u := by dsimp [vLo,supportLine,cut] at *; linarith only [hc]
     refine ⟨hL,lt_of_lt_of_le literal_geometry.2.2.1 hL,?_⟩
     dsimp [uLo,vHi,supportLine] at *
     linarith only [hu.1]
@@ -112,31 +114,33 @@ theorem affine_subpieces {u : ℝ} (hu : u ∈ Ioo uLo uHi) :
 /-- Total-Q conservation, physical prime ceiling, comparison cutoff,
 all pair square gates, actual range (including 1<rho<2), and real alpha. -/
 theorem sameQ_cutoff_and_squares {L chi alpha : ℝ} (hL : 0<L)
-    (hchi : L/S<chi) (ha : 2≤alpha) {x : Point} (hx : x ∈ support) :
+    (hchi : L/P2EnhancedSeedSingletonPrimitive.S<chi) (ha : 2≤alpha) {x : Point} (hx : x ∈ support) :
     L*(1-x 0-x 1)+L*x 0+L*x 1=L ∧
     0<L*(1-x 0-x 1) ∧
-    (L*(1-x 0-x 1))/S≤L*x 0 ∧
-    L*x 0<L*x 1 ∧ L*x 1<L/S ∧ L/S<chi ∧
+    (L*(1-x 0-x 1))/P2EnhancedSeedSingletonPrimitive.S≤L*x 0 ∧
+    L*x 0<L*x 1 ∧ L*x 1<L/P2EnhancedSeedSingletonPrimitive.S ∧ L/P2EnhancedSeedSingletonPrimitive.S<chi ∧
     2*x 1<1 ∧ x 1+2*x 0<1 ∧
-    1<profile x ∧ profile x≤S ∧
+    1<profile x ∧ profile x≤P2EnhancedSeedSingletonPrimitive.S ∧
     alpha≤P5OriginalFeedbackDomains.pairChildAlpha alpha x := by
   have hd := hx.1
   have h := (D8_dictionary x).mp hd
   have hg := closed_geometry (D8_subset_closed hd)
   have hp := (support_iff_profile hd).mp hx
-  have hcomp : (1-x 0-x 1)/S≤x 0 := by
-    apply (div_le_iff₀ (by norm_num [S] : 0<S)).mpr
-    dsimp [supportLine,S] at hx
-    linarith only [hx.2]
-  have hV : x 1<1/S := by dsimp [vHi,S] at *; linarith only [h.2.2.2]
+  have hcomp : (1-x 0-x 1)/P2EnhancedSeedSingletonPrimitive.S≤x 0 := by
+    apply (div_le_iff₀ (by norm_num [P2EnhancedSeedSingletonPrimitive.S] : 0<P2EnhancedSeedSingletonPrimitive.S)).mpr
+    have hline : supportLine (x 0) ≤ x 1 := hx.2
+    dsimp [supportLine] at hline
+    dsimp [P2EnhancedSeedSingletonPrimitive.S]
+    linarith only [hline]
+  have hV : x 1<1/P2EnhancedSeedSingletonPrimitive.S := by dsimp [vHi,P2EnhancedSeedSingletonPrimitive.S] at *; linarith only [h.2.2.2]
   have hs := P5OriginalFeedbackDomains.W2PairDomain_gates
     P2EnhancedSeedSingletonPrimitive.parameters_geometry (3 : Fin 4) hd
   have hA := P5OriginalFeedbackDomains.pairChildAlpha_ge_parent
     P2EnhancedSeedSingletonPrimitive.parameters_geometry (3 : Fin 4) ha hd
   refine ⟨by ring,mul_pos hL hg.2.2,?_,mul_lt_mul_of_pos_left hs.2.1 hL,
     ?_,hchi,hs.2.2.1,hs.2.2.2,(D8_profile_range hd).1,hp.2,hA⟩
-  · convert mul_le_mul_of_nonneg_left hcomp hL.le using 1 <;> ring
-  · convert mul_lt_mul_of_pos_left hV hL using 1 <;> ring
+  · simpa only [← mul_div_assoc] using mul_le_mul_of_nonneg_left hcomp hL.le
+  · simpa only [← mul_div_assoc, mul_one] using mul_lt_mul_of_pos_left hV hL
 
 /-- A literal positive-width sub-two region is preserved by the seed.
 This is not merely a nonempty boundary example. -/

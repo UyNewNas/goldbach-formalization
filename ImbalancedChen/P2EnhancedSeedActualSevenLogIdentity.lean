@@ -4,7 +4,6 @@ import ImbalancedChen.P2EnhancedSeedPairD7Integral
 import ImbalancedChen.P2EnhancedSeedPairD8PieceSum
 
 /-!
-SOURCE ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
 The literal original W2 feedback coefficient is the sum of its three
 singleton logarithmic integrals and FOUR actual pair logarithmic integrals.
 D5+ has its three rational affine pieces; D6 is untruncated; D7 retains
@@ -51,13 +50,16 @@ theorem pairTerm_raw (J : ℝ) (j : Fin 4) : pairTerm J j =
   intro x hx
   have hg := P5OriginalFeedbackDomains.W2PairDomain_geometry
     P2EnhancedSeedSingletonPrimitive.parameters_geometry j hx
+  dsimp only
   rw [P5OriginalActionMassBound.pairKernel_eq_raw hg.1 hg.2]
   dsimp [P2EnhancedSeedPairD6Primitive.pairKernel]
   ring
 
 theorem pairCoefficient_D5_logs : pairCoefficient 0=d5Logs := by
   calc
-    _ = pairTerm 1 0 := by rw [pairTerm_exact,one_mul]
+    _ = pairTerm 1 0 := by
+      rw [pairTerm_exact,one_mul]
+      rfl
     _ = ∫ x in P2EnhancedSeedD5PlusGeometry.D5plus,
         P2EnhancedSeedD5PlusGeometry.feedback 1 x := pairTerm_raw 1 0
     _ = _ := by
@@ -66,7 +68,9 @@ theorem pairCoefficient_D5_logs : pairCoefficient 0=d5Logs := by
 
 theorem pairCoefficient_D7_log : pairCoefficient 2=d7Log := by
   calc
-    _ = pairTerm 1 2 := by rw [pairTerm_exact,one_mul]
+    _ = pairTerm 1 2 := by
+      rw [pairTerm_exact,one_mul]
+      rfl
     _ = ∫ x in P2EnhancedSeedPairD7Domain.D7,
         P2EnhancedSeedPairD7Domain.feedback 1 x := pairTerm_raw 1 2
     _ = _ := by
@@ -75,7 +79,9 @@ theorem pairCoefficient_D7_log : pairCoefficient 2=d7Log := by
 
 theorem pairCoefficient_D8_logs : pairCoefficient 3=d8Logs := by
   calc
-    _ = pairTerm 1 3 := by rw [pairTerm_exact,one_mul]
+    _ = pairTerm 1 3 := by
+      rw [pairTerm_exact,one_mul]
+      rfl
     _ = ∫ x in P2EnhancedSeedPairD8Geometry.D8,
         P2EnhancedSeedPairD8Integral.feedback 1 x := pairTerm_raw 1 3
     _ = ∫ u in Ioo P2EnhancedSeedPairD8Geometry.uLo P2EnhancedSeedPairD8Geometry.uHi,
@@ -99,8 +105,7 @@ theorem actualFeedback_exact_seven_logs (J : ℝ) : actualFeedback J=
       d5Logs+d6Log+d7Log+d8Logs)/5) := by
   rw [actualFeedback_eq_mul_lambda,lambda_exact_seven_logs]
 
-/-- The original J=1/50 input. Evaluating this real expression with a
-passing rational certificate is still required for the claimed budget. -/
+/-- Exact specialization to the original initial defect `J=1/50`. -/
 theorem actualFeedback_one_fiftieth_exact : actualFeedback (1/50)=
     (singletonCoefficient 0+singletonCoefficient 1+singletonCoefficient 2+
       d5Logs+d6Log+d7Log+d8Logs)/250 := by

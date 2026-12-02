@@ -1,7 +1,6 @@
 import ImbalancedChen.P2EnhancedSeedPairD6Primitive
 
 /-!
-SOURCE ONLY / UNCOMPILED / NOT ROOT ACCEPTED.
 Two new bottom layers of the original seven-piece seed calculation:
 (1) ALL THREE original singleton lower children retain the same total Q,
 actual residual level, physical cutoff and old common ceiling after their
@@ -24,12 +23,12 @@ open P2EnhancedSeedPairD6Primitive (uLo uHi vLo vHi)
 /-- The physical lower-child cutoff is La0, not a newly imposed Lchild/S.
 Its own Buchstab children inherit the seed comparison legitimately. -/
 theorem three_singleton_nested_cutoff {L chi alpha : ℝ}
-    (hL : 0<L) (hchi : L/S<chi) (ha : 2≤alpha) (j : Fin 3) {u v : ℝ}
+    (hL : 0<L) (hchi : L/P2EnhancedSeedSingletonPrimitive.S<chi) (ha : 2≤alpha) (j : Fin 3) {u v : ℝ}
     (hu : u ∈ P5OriginalActionMassBound.W2SingletonDomain parameters j)
-    (hv : v ∈ Icc (profile u-1) S) :
+    (hv : v ∈ Icc (profile u-1) P2EnhancedSeedSingletonPrimitive.S) :
     0<L*(1-u) ∧
-      ((L*(1-u))*v/(v+1))/S≤(L*(1-u))/(v+1) ∧
-      (L*(1-u))/(v+1)≤L*a0 ∧ L*a0<L*u ∧ L*u<L/S ∧ L/S<chi ∧
+      ((L*(1-u))*v/(v+1))/P2EnhancedSeedSingletonPrimitive.S≤(L*(1-u))/(v+1) ∧
+      (L*(1-u))/(v+1)≤L*a0 ∧ L*a0<L*u ∧ L*u<L/P2EnhancedSeedSingletonPrimitive.S ∧ L/P2EnhancedSeedSingletonPrimitive.S<chi ∧
       2*((L*(1-u))/(v+1))≤L*(1-u) ∧
       (L*(1-u))/2≤(L*(1-u))*v/(v+1) ∧
       alpha≤P5OriginalFeedbackDomains.singletonChildAlpha alpha u ∧
@@ -44,7 +43,6 @@ theorem three_singleton_nested_cutoff {L chi alpha : ℝ}
   have hphys : (L*(1-u))/(profile u)=L*a0 := by
     dsimp [profile,s0,a0]
     field_simp [ne_of_gt (show 0<1-u by linarith only [huHi])]
-    <;> ring
   have huAmb : u ∈ P5OriginalActionMassBound.singletonAmbient := by
     have hmin : (1/5 : ℝ)<a0 := by norm_num [a0]
     exact ⟨hmin.le.trans hu.1.le,by linarith only [huHi]⟩
@@ -53,10 +51,11 @@ theorem three_singleton_nested_cutoff {L chi alpha : ℝ}
     lower_child_cutoff_admission hres hprofile.le hv
       (show (L*(1-u))/(profile u)≤L*a0 by rw [hphys]) (ha.trans hA)
   have hSmall : L*a0<L*u := mul_lt_mul_of_pos_left hu.1 hL
-  have hOld : L*u<L/S := by
+  have hOld : L*u<L/P2EnhancedSeedSingletonPrimitive.S := by
     have hm := mul_lt_mul_of_pos_left huHi hL
-    dsimp [S]
-    convert hm using 1 <;> ring
+    dsimp [P2EnhancedSeedSingletonPrimitive.S]
+    rw [div_div_eq_mul_div]
+    simpa only [← mul_div_assoc] using hm
   exact ⟨hres,hcompare,hqphys,hSmall,hOld,hchi,hsquare,hreslo,hA,hA2⟩
 
 def d6LogArgument (u : ℝ) : ℝ := vHi*(1-u-vLo)/(vLo*(1-u-vHi))
@@ -105,9 +104,11 @@ theorem d6_rational_cell_lower (terms : ℕ) (l r : ℚ)
     (hl : (50/227 : ℚ)≤l) (hlr : l≤r) (hr : r≤(100/353 : ℚ))
     {u : ℝ} (hu : u ∈ Icc (l : ℝ) (r : ℝ)) :
     (d6CellLower terms l r : ℝ)≤d6OuterSlice u := by
-  have hlR : uLo≤(l : ℝ) := by exact_mod_cast hl
+  have hlR : uLo≤(l : ℝ) := by
+    simpa [uLo] using (Rat.cast_le (K := ℝ).2 hl)
   have hlrR : (l : ℝ)≤r := by exact_mod_cast hlr
-  have hrR : (r : ℝ)≤uHi := by exact_mod_cast hr
+  have hrR : (r : ℝ)≤uHi := by
+    simpa [uHi] using (Rat.cast_le (K := ℝ).2 hr)
   have hL := d6_argument_positive ⟨hlR,hlrR.trans hrR⟩
   have heq : (d6RationalArgument l : ℝ)=d6LogArgument (l : ℝ) := by
     simp only [d6RationalArgument,d6LogArgument,vLo,vHi,Rat.cast_div,Rat.cast_sub,
@@ -146,14 +147,16 @@ theorem d6_rational_cell_integral_lower (terms : ℕ) (l r : ℚ)
     (hl : (50/227 : ℚ)≤l) (hlr : l≤r) (hr : r≤(100/353 : ℚ)) :
     (((r-l)*d6CellLower terms l r : ℚ) : ℝ)≤
       ∫ u in (l : ℝ)..(r : ℝ),d6OuterSlice u := by
-  have hlR : uLo≤(l : ℝ) := by exact_mod_cast hl
+  have hlR : uLo≤(l : ℝ) := by
+    simpa [uLo] using (Rat.cast_le (K := ℝ).2 hl)
   have hlrR : (l : ℝ)≤r := by exact_mod_cast hlr
-  have hrR : (r : ℝ)≤uHi := by exact_mod_cast hr
+  have hrR : (r : ℝ)≤uHi := by
+    simpa [uHi] using (Rat.cast_le (K := ℝ).2 hr)
   have hc := continuousOn_d6OuterSlice.mono
     (show Icc (l : ℝ) (r : ℝ) ⊆ Icc uLo uHi from fun u hu =>
       ⟨hlR.trans hu.1,hu.2.trans hrR⟩)
   have h := intervalIntegral.integral_mono_on hlrR intervalIntegrable_const
-    (hc.intervalIntegrable_of_Icc hlrR) (fun u hu => d6_rational_cell_lower terms l r hl hlr hr hu)
+    (hc.intervalIntegrable_of_Icc (μ := volume) hlrR) (fun u hu => d6_rational_cell_lower terms l r hl hlr hr hu)
   simpa only [intervalIntegral.integral_const,smul_eq_mul,Rat.cast_mul,Rat.cast_sub] using h
 
 end

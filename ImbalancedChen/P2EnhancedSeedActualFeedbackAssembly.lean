@@ -1,12 +1,12 @@
 import ImbalancedChen.P2EnhancedSeedInheritedCellBounds
 
 /-!
-SOURCE ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
 The actual second-seed W2 functional, with all three singleton and four
 pair contributions. The disjoint split is support versus its complement
 WITHIN each original term: the seven geometric domains need not be disjoint.
-This proves an exact real identity, not a count licence or a numerical
-lower bound on lambda. In particular lambda/50 > 13/5000 remains OPEN.
+The real identity supplies the coefficient lambda for the directed
+seed-feedback certificate. Its terms are integrals over the original
+sieve domains.
 -/
 
 namespace ImbalancedChen.P2EnhancedSeedActualFeedbackAssembly
@@ -29,7 +29,7 @@ def pairTerm (J : ℝ) (j : Fin 4) : ℝ :=
   ∫ x in W2PairDomain parameters j,
     P5OriginalActionMassBound.pairKernel x * seedUpper J (pairProfile parameters j x)
 
-def pairCut (j : Fin 4) : Set Point := {x | pairProfile parameters j x ≤ S}
+def pairCut (j : Fin 4) : Set Point := {x | pairProfile parameters j x ≤ P2EnhancedSeedSingletonPrimitive.S}
 def supportedPair (j : Fin 4) : Set Point := W2PairDomain parameters j ∩ pairCut j
 def excludedPair (j : Fin 4) : Set Point := W2PairDomain parameters j ∩ (pairCut j)ᶜ
 
@@ -45,7 +45,7 @@ theorem pair_support_union (j : Fin 4) :
 
 theorem pair_feedback_zero_off_support (J : ℝ) (j : Fin 4) {x : Point}
     (hx : x ∈ excludedPair j) : seedUpper J (pairProfile parameters j x)=0 := by
-  have hout : pairProfile parameters j x ∉ Icc (1 : ℝ) S := fun h => hx.2 h.2
+  have hout : pairProfile parameters j x ∉ Icc (1 : ℝ) P2EnhancedSeedSingletonPrimitive.S := fun h => hx.2 h.2
   exact indicator_of_notMem hout _
 
 theorem singletonTerm_exact (J : ℝ) (j : Fin 3) :
@@ -54,6 +54,7 @@ theorem singletonTerm_exact (J : ℝ) (j : Fin 3) :
     _ = ∫ u in W2SingletonDomain parameters j,singletonFeedback J u := by
       apply setIntegral_congr_fun (P5OriginalFeedbackDomains.measurableSet_W2SingletonDomain _ _)
       intro u hu
+      dsimp only
       rw [P5OriginalActionMassBound.singletonKernel_eq_raw
         (P5OriginalActionMassBound.W2SingletonDomain_subset parameters_geometry j hu)]
       dsimp [singletonFeedback]
@@ -71,12 +72,19 @@ theorem pairTerm_exact (J : ℝ) (j : Fin 4) :
       intro x hx
       have hg := P5OriginalFeedbackDomains.W2PairDomain_geometry parameters_geometry j hx
       have hp := (P5OriginalFeedbackDomains.W2PairDomain_profile_bounds parameters_geometry j hx).1
+      dsimp only
       rw [P5OriginalActionMassBound.pairKernel_eq_raw hg.1 hg.2]
-      by_cases hs : pairProfile parameters j x ≤ S
-      · rw [seedUpper,indicator_of_mem ⟨hp.le,hs⟩,indicator_of_mem hs]
+      by_cases hs : pairProfile parameters j x ≤ P2EnhancedSeedSingletonPrimitive.S
+      · have hi : pairProfile parameters j x ∈ Icc 1 P2EnhancedSeedSingletonPrimitive.S :=
+          ⟨hp.le, hs⟩
+        have hc : x ∈ pairCut j := hs
+        rw [seedUpper,indicator_of_mem hi,indicator_of_mem hc]
         dsimp [P2EnhancedSeedPairD6Primitive.pairKernel]
         ring
-      · rw [seedUpper,indicator_of_notMem (fun h => hs h.2),indicator_of_notMem hs,mul_zero]
+      · have hi : pairProfile parameters j x ∉ Icc 1 P2EnhancedSeedSingletonPrimitive.S :=
+          fun h => hs h.2
+        have hc : x ∉ pairCut j := hs
+        rw [seedUpper,indicator_of_notMem hi,indicator_of_notMem hc,mul_zero]
     _ = _ := by rw [setIntegral_indicator hcut,integral_const_mul]; rfl
 
 /-- Exactly the original W2 operator; the two unchanged-prefix point
@@ -84,8 +92,8 @@ masses vanish because both anchors exceed S. Division by five occurs once. -/
 theorem actualFeedback_seven_terms (J : ℝ) :
     actualFeedback J = (singletonTerm J 0 + singletonTerm J 1 + singletonTerm J 2 +
       pairTerm J 0 + pairTerm J 1 + pairTerm J 2 + pairTerm J 3)/5 := by
-  have h0 : seedUpper J parameters.s0=0 := by norm_num [seedUpper,parameters,S]
-  have h1 : seedUpper J parameters.phi1=0 := by norm_num [seedUpper,parameters,S]
+  have h0 : seedUpper J parameters.s0=0 := by norm_num [seedUpper,parameters,P2EnhancedSeedSingletonPrimitive.S]
+  have h1 : seedUpper J parameters.phi1=0 := by norm_num [seedUpper,parameters,P2EnhancedSeedSingletonPrimitive.S]
   unfold actualFeedback P5OriginalActionMassBound.W2FeedbackValue
   rw [h0,h1]
   change (4*0+0+singletonTerm J 0+singletonTerm J 1+singletonTerm J 2+
@@ -124,8 +132,8 @@ theorem D6_support_exact : supportedPair 1=P2EnhancedSeedPairD6Primitive.D6 := b
   · intro hx
     refine ⟨hx,?_⟩
     have hp := P2EnhancedSeedPairD6Primitive.D6_actual_profile hx
-    change P2EnhancedSeedPairD6Primitive.fixedProfile x ≤ S
-    exact hp.2.le.trans (by norm_num [S])
+    change P2EnhancedSeedPairD6Primitive.fixedProfile x ≤ P2EnhancedSeedSingletonPrimitive.S
+    exact hp.2.le.trans (by norm_num [P2EnhancedSeedSingletonPrimitive.S])
 
 /-- The untruncated D6 coefficient is its actual outer logarithm. -/
 theorem pairCoefficient_D6_log : pairCoefficient 1 =

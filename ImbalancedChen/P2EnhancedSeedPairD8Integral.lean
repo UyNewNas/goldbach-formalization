@@ -1,7 +1,6 @@
 import ImbalancedChen.P2EnhancedSeedPairD8Geometry
 
 /-!
-SOURCE ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
 Actual D8 seed-model integral, genuine finite-dimensional Fubini, and
 both rational affine logarithmic pieces. The support boundary is removed
 only inside a REAL one-dimensional integral by singleton nullity.
@@ -13,7 +12,7 @@ namespace ImbalancedChen.P2EnhancedSeedPairD8Integral
 noncomputable section
 open Set MeasureTheory Filter Classical
 open scoped Interval
-open P2EnhancedSeedSingletonPrimitive (S seedUpper)
+open P2EnhancedSeedSingletonPrimitive (seedUpper)
 open P2EnhancedSeedPairD8Geometry
 open P5OriginalActionMassBound (Point)
 
@@ -47,10 +46,9 @@ theorem feedback_eq_supported (J : ℝ) {x : Point} (hx : x ∈ D8) :
       zero_mul,indicator_of_notMem hs]
 
 theorem integrableOn_feedback (J : ℝ) : IntegrableOn (feedback J) D8 := by
-  have hi := ((integrableOn_pairKernel_D8.const_mul J).indicator measurableSet_support)
-  apply hi.congr_fun ?_ measurableSet_D8
-  intro x hx
-  exact (feedback_eq_supported J hx).symm
+  have hi : IntegrableOn (support.indicator (fun x => J * pairKernel x)) D8 :=
+    (integrableOn_pairKernel_D8.const_mul J).indicator measurableSet_support
+  exact hi.congr_fun (fun _ hx => (feedback_eq_supported J hx).symm) measurableSet_D8
 
 /-- This equality retains every literal supported pair, including the
 sub-two arguments. It asserts a model identity, not a count licence. -/
@@ -104,8 +102,7 @@ theorem integral_support_nested :
     have hd := supported_slice_dictionary hne
     by_cases hu : u ∈ Ioo uLo uHi <;>
       by_cases hv : v ∈ Ioo (lowerEndpoint u) vHi
-    all_goals simp_all only [F,Set.indicator_apply,if_true,if_false,and_true,true_and,
-      and_false,false_and,not_false_eq_true]
+    all_goals simp_all only [F,Set.indicator_apply,if_true,if_false,and_true,and_false]
   calc
     _ = ∫ x : Point,F x := (integral_indicator measurableSet_support).symm
     _ = ∫ u : ℝ,∫ v : ℝ,F ![u,v] := htwo
@@ -138,7 +135,7 @@ theorem actual_inner_log {u : ℝ} (hu : u ∈ Ioo uLo uHi) :
   obtain ⟨hu0,hl,hlr,hr⟩ := lowerEndpoint_geometry hu
   have h := P2EnhancedSeedPairD6Primitive.pair_inner_log_integral hu0 hl hlr.le hr
   simpa only [pairKernel,P2EnhancedSeedPairD6Primitive.pairKernel,outerSlice,logSlice,
-    Matrix.cons_val_zero,Matrix.cons_val_one,one_div,div_eq_mul_inv,mul_comm] using h
+    Matrix.cons_val_zero,Matrix.cons_val_one,div_eq_mul_inv,one_mul,mul_comm] using h
 
 /-- Exact untruncated D8 feedback integral, before the manuscript's /5. -/
 theorem feedback_outer_log (J : ℝ) :
@@ -151,7 +148,7 @@ theorem feedback_outer_log (J : ℝ) :
 
 theorem first_affine_piece {u : ℝ} (hu : u ∈ Icc uLo cut) :
     lowerEndpoint u=supportLine u ∧ outerSlice u=firstSlice u := by
-  have h : vLo≤supportLine u := by
+  have h : vLo ≤ supportLine u := by
     dsimp [vLo,supportLine,cut] at *
     linarith only [hu.2]
   have heq : lowerEndpoint u=supportLine u := max_eq_right h
@@ -176,6 +173,7 @@ theorem feedback_two_affine_pieces (J : ℝ) :
   congr 1
   apply setIntegral_congr_fun measurableSet_Ioo
   intro u hu
+  dsimp only
   by_cases hc : u≤cut
   · rw [if_pos hc]
     exact (first_affine_piece ⟨hu.1.le,hc⟩).2

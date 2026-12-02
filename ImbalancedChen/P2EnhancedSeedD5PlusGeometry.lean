@@ -1,7 +1,6 @@
 import ImbalancedChen.P2EnhancedSeedPairD6Primitive
 
 /-!
-SOURCE ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
 Literal D5+ from second-seed-finite-feedback.tex, with the constant seed
 support intersected before slicing. The physical cutoff is La0, the total
 level Q is unchanged, and rho is s0(1-u-v), including its rho<2 part.
@@ -13,7 +12,7 @@ namespace ImbalancedChen.P2EnhancedSeedD5PlusGeometry
 noncomputable section
 
 open Set MeasureTheory Classical
-open P2EnhancedSeedSingletonPrimitive (S s0 a0 parameters parameters_geometry seedUpper)
+open P2EnhancedSeedSingletonPrimitive (s0 a0 parameters parameters_geometry seedUpper)
 open P2EnhancedSeedPairD6Primitive (fixedProfile pairKernel)
 open P5OriginalActionMassBound (Point)
 
@@ -46,14 +45,14 @@ theorem actual_profile_bounds {x : Point} (hx : x ∈ D5plus) :
   have h := P5OriginalFeedbackDomains.W2PairDomain_profile_bounds parameters_geometry (0 : Fin 4) hx
   exact ⟨h.1,h.2.1⟩
 
-theorem support_iff (x : Point) : fixedProfile x≤S ↔ supportSum≤x 0+x 1 := by
-  dsimp [fixedProfile,s0,S,supportSum]
+theorem support_iff (x : Point) : fixedProfile x≤P2EnhancedSeedSingletonPrimitive.S ↔ supportSum≤x 0+x 1 := by
+  dsimp [fixedProfile,s0,P2EnhancedSeedSingletonPrimitive.S,supportSum]
   constructor <;> intro h <;> linarith only [h]
 
 theorem supportedD5_dictionary (x : Point) :
     x ∈ supportedD5 ↔ a0<x 0 ∧ x 0<x 1 ∧ x 1<cap ∧
       x 1+2*x 0<1 ∧ supportSum≤x 0+x 1 := by
-  simp only [supportedD5,mem_setOf_eq,D5plus_dictionary]
+  simp only [supportedD5,mem_ofPred_eq,D5plus_dictionary]
   tauto
 
 theorem supportedD5_vec (u v : ℝ) :
@@ -90,38 +89,38 @@ theorem closed_geometry {x : Point} (hx : x ∈ closedRectangle) :
 /-- The larger S comparison is BELOW the actual physical cutoff La0,
 not a new replacement of that cutoff. This covers the genuine rho<2 case. -/
 theorem cutoff_inheritance {L chi alpha : ℝ} (hL : 0<L)
-    (hchi : L/S<chi) (ha : 2≤alpha) {x : Point} (hx : x ∈ supportedD5) :
+    (hchi : L/P2EnhancedSeedSingletonPrimitive.S<chi) (ha : 2≤alpha) {x : Point} (hx : x ∈ supportedD5) :
     0<L*(1-x 0-x 1) ∧
-      (L*(1-x 0-x 1))/S≤L*a0 ∧
+      (L*(1-x 0-x 1))/P2EnhancedSeedSingletonPrimitive.S≤L*a0 ∧
       (L*(1-x 0-x 1))/(fixedProfile x)=L*a0 ∧
-      L*a0<L*x 0 ∧ L*x 0<L*x 1 ∧ L*x 1<L/S ∧ L/S<chi ∧
+      L*a0<L*x 0 ∧ L*x 0<L*x 1 ∧ L*x 1<L/P2EnhancedSeedSingletonPrimitive.S ∧ L/P2EnhancedSeedSingletonPrimitive.S<chi ∧
       2*x 1<1 ∧ x 1+2*x 0<1 ∧
       alpha≤P5OriginalFeedbackDomains.pairChildAlpha alpha x := by
   have h := (supportedD5_dictionary x).mp hx
   have hgeo := closed_geometry (D5plus_subset_closed hx.1)
   have hr : 0<1-x 0-x 1 := hgeo.2.2
-  have hscalar : (1-x 0-x 1)/S≤a0 := by
-    dsimp [S,a0,supportSum] at *
+  have hscalar : (1-x 0-x 1)/P2EnhancedSeedSingletonPrimitive.S≤a0 := by
+    dsimp [P2EnhancedSeedSingletonPrimitive.S,a0,supportSum] at *
     linarith only [h.2.2.2.2]
   have hcompare := mul_le_mul_of_nonneg_left hscalar hL.le
   have hphysical : (L*(1-x 0-x 1))/(fixedProfile x)=L*a0 := by
     dsimp [fixedProfile,s0,a0]
-    field_simp [hr.ne'] <;> ring
-  have hv : x 1<1/S := by
+    field_simp [hr.ne']
+  have hv : x 1<1/P2EnhancedSeedSingletonPrimitive.S := by
     have hc := h.2.2.1
     dsimp [cap] at hc
-    dsimp [S]
+    dsimp [P2EnhancedSeedSingletonPrimitive.S]
     linarith only [hc]
-  have hvL : L*x 1<L/S := by
+  have hvL : L*x 1<L/P2EnhancedSeedSingletonPrimitive.S := by
     have hm := mul_lt_mul_of_pos_left hv hL
-    convert hm using 1 <;> ring
+    simpa only [← mul_div_assoc, mul_one] using hm
   have hsquare : 2*x 1<1 := by
     have hc := h.2.2.1
     dsimp [cap] at hc
     linarith only [hc]
   have hA := P5OriginalFeedbackDomains.pairChildAlpha_ge_parent parameters_geometry
     (0 : Fin 4) ha hx.1
-  exact ⟨mul_pos hL hr,by convert hcompare using 1 <;> ring,hphysical,
+  exact ⟨mul_pos hL hr,by simpa only [← mul_div_assoc] using hcompare,hphysical,
     mul_lt_mul_of_pos_left h.1 hL,mul_lt_mul_of_pos_left h.2.1 hL,hvL,hchi,
     hsquare,h.2.2.2.1,hA⟩
 
@@ -140,9 +139,9 @@ theorem feedback_support (J : ℝ) {x : Point} (hx : x ∈ D5plus) :
     feedback J x=supportedD5.indicator (fun x => J*pairKernel x) x := by
   have hp := actual_profile_bounds hx
   by_cases hs : supportSum≤x 0+x 1
-  · have hm : fixedProfile x ∈ Icc (1 : ℝ) S := ⟨hp.1.le,(support_iff x).mpr hs⟩
+  · have hm : fixedProfile x ∈ Icc (1 : ℝ) P2EnhancedSeedSingletonPrimitive.S := ⟨hp.1.le,(support_iff x).mpr hs⟩
     rw [feedback,seedUpper,indicator_of_mem hm,indicator_of_mem (show x∈supportedD5 from ⟨hx,hs⟩)]
-  · have hm : fixedProfile x ∉ Icc (1 : ℝ) S := fun hh => hs ((support_iff x).mp hh.2)
+  · have hm : fixedProfile x ∉ Icc (1 : ℝ) P2EnhancedSeedSingletonPrimitive.S := fun hh => hs ((support_iff x).mp hh.2)
     rw [feedback,seedUpper,indicator_of_notMem hm,zero_mul,
       indicator_of_notMem (show x∉supportedD5 from fun hh => hs hh.2)]
 
@@ -168,7 +167,7 @@ theorem three_cut_order : a0<cutOne ∧ cutOne<cutTwo ∧ cutTwo<top := by
 
 theorem first_affine {u : ℝ} (hu : u ∈ Icc a0 cutOne) :
     lower u=supportSum-u ∧ upper u=cap := by
-  have hl : u≤supportSum-u := by dsimp [cutOne,supportSum] at *; linarith only [hu.2]
+  have hl : u≤ supportSum-u := by dsimp [cutOne,supportSum] at *; linarith only [hu.2]
   have hr : cap≤1-2*u := by dsimp [cutOne,cap] at *; linarith only [hu.2]
   exact ⟨max_eq_right hl,min_eq_left hr⟩
 
