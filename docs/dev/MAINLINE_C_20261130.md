@@ -1,6 +1,25 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
-## F089 原始 H_rem 整段上界（2026-12-02，当前增量）
+## F089 共同紧域积分与原 B_ord 下界（2026-12-02，当前增量）
+
+仍只保留用户校准后的三个终端检查。新增 P5OriginalLowerGainCompactLimit
+把完整原 parent history 的六项固定正 cutoff 积分接到同一有限 m/e/rho，
+保留 3+1 权重并在选定策略后消费既有 N 极限。第三/第四层 cap 逼近和
+六项固定策略极限没有重写。去 cutoff 与原六套数值证书的实际适用性仍待完成。
+
+新增 P5OriginalOrdinaryStartBound.original_ordinaryStartChange_le_Bord，
+无前提地证明原 B_ord 的实际 thirdTailLowerFactor 表达式支付现有
+ordinaryStartChange 下端点。原预算、负号和归一化不变；前轮 H_rem
+上界直接复用。最后同步已有 P1FourthNearOneKernel 的 proof-only
+兼容修复，使当前源字节与实际编译供应者一致，所有定义和类型保持。
+
+两个新目标与依赖修复严格编译、六个公开出口的精确类型/标准三公理检查、
+三个目标独立内核回放均通过。**新增完整 F 公式闭合数为 0；F089、
+实际 C_K0 基线及其对 F090 的供应仍 OPEN。**
+本轮没有新增六积分数值证书格覆盖，也没有声称原缺失 Python 脚本已复跑。
+详见[本轮结果与三个终端 delta](20261202-locked-f089-compact-bord.md)。
+
+## F089 原始 H_rem 整段上界（2026-12-02，前轮增量）
 
 严格保留校准后的 F089 三个终端检查。本轮只补第二项中的实际原始
 H_rem 上界：`P5OriginalRemovedH248Bound.original_removedH248_integral_le`
