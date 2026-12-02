@@ -1,0 +1,136 @@
+[
+  {
+    "task": {
+      "task_id": "job_5511ec7400a241f5a708e9fa24111012",
+      "job_id": "job_5511ec7400a241f5a708e9fa24111012",
+      "command": "set -eu\n. ./env.sh\npython3 - <<'PY'\nfrom pathlib import Path\nd = Path('original-lib/ImbalancedChen')\nwarm = Path('/workspace/p1a-s1-upper-20261202/lib/ImbalancedChen')\nlocal = Path('lib/ImbalancedChen')\nblue = Path('/workspace/blue-member-build/.lake/build/lib/lean/ImbalancedChen')\nfor root in (warm, local, blue):\n    for p in sorted(root.rglob('*.olean')):\n        q = d / p.relative_to(root)\n        if not q.exists() and not q.is_symlink():\n            q.parent.mkdir(parents=True, exist_ok=True)\n            q.symlink_to(p.resolve())\nprint('PROJECT_OBJECTS', len(list(d.rglob('*.olean'))))\nprint('ABOVE-MU', (d / 'Certificates/AboveMuSecondCoarse.olean').resolve())\nPY\nexport LEAN_PATH=\"$PWD/original-lib:$LEAN_PATH\"\nsha256sum ImbalancedChen/P3BOriginalFull87CoprimeMeanCorrection.lean AuditOriginalFull87.lean AuditOriginalGraph.lean\n\"$F044_LEAN/lean\" -j1 -DmaxRecDepth=100000 -DmaxHeartbeats=6000000 -o original-lib/ImbalancedChen/P3BOriginalFull87CoprimeMeanCorrection.olean ImbalancedChen/P3BOriginalFull87CoprimeMeanCorrection.lean\n\"$F044_LEAN/lean\" -j1 AuditOriginalFull87.lean\n\"$F044_LEAN/leanchecker\" --verbose ImbalancedChen.P3BOriginalFull87CoprimeMeanCorrection\nsha256sum original-lib/ImbalancedChen/P3BOriginalFull87CoprimeMeanCorrection.olean",
+      "cwd": "/workspace/line-b-f044-exact-full87-20261202-Mee06l",
+      "timeout_seconds": 600,
+      "memory_mb": 13000,
+      "cpu_threads": 1,
+      "status": "succeeded",
+      "submitted_at": 1796223138.0907533,
+      "started_at": 1796223138.1081097,
+      "finished_at": 1796223170.080691,
+      "exit_code": 0,
+      "memory_peak_bytes": 7856562176,
+      "cpu_time_seconds": 31.360000000000003,
+      "cpu_time_source": "sampled process tree CPU plus wait4 wrapper accounting; approximate lower bound for short-lived descendants",
+      "output_bytes": 4886,
+      "output_truncated": false,
+      "cancel_requested": false,
+      "memory_peak_source": "maximum of sampled aggregate RSS and wait4 per-process high-water RSS",
+      "runtime_seconds": 31.972581386566162
+    },
+    "output": {
+      "task_id": "job_5511ec7400a241f5a708e9fa24111012",
+      "offset": 0,
+      "next_offset": 4886,
+      "eof": true,
+      "output": "PROJECT_OBJECTS 1818\nABOVE-MU /workspace/blue-member-build/.lake/build/lib/lean/ImbalancedChen/Certificates/AboveMuSecondCoarse.olean\nff13e108ae9af708c23df6dc4ae3f00c85e4263cf3ef163d7094b93f6a3b8ccc  ImbalancedChen/P3BOriginalFull87CoprimeMeanCorrection.lean\nb3f9288cc321444cd32d0ba83bc774a13154610d803f72eb0f0c010d39484ac0  AuditOriginalFull87.lean\n1a315039a3e6673756e8cee1fdb706af339ef9f9e1fa73e2881494496f5e7f25  AuditOriginalGraph.lean\n@ImbalancedChen.P3BActualCoprimeMeanCorrection.eventually_original_full87_coprime_correction : ∀ {ι : Type u_1}\n  (family : Finset ι) (rank : ι → ℕ) (rankBound : ℕ),\n  (∀ i ∈ family, rank i ≤ rankBound) →\n    ∀ (r n : ℕ) (e : ℚ),\n      0 ≤ e →\n        ∀ (q0 : ℕ) (chi omega : ℝ) (m : ℕ) (nu beta aStar J : ℝ),\n          0 < nu →\n            0 < beta →\n              nu * beta < 1 / 1000 →\n                0 < aStar →\n                  ∀ (P : ι → ℕ → ℕ) (W : (i : ι) → (N : ℕ) → (Fin (rank i) → Fin (P i N + 1)) → ℝ),\n                    (∀ᶠ (N : ℕ) in Filter.atTop,\n                        Even N →\n                          ∀ i ∈ family, ∀ t ∈ ImbalancedChen.Part3.labelledPrimeTuples (rank i) (P i N), 0 ≤ W i N t) →\n                      (∀ᶠ (N : ℕ) in Filter.atTop,\n                          Even N →\n                            ∀ i ∈ family,\n                              ∀ t ∈ ImbalancedChen.Part3.labelledPrimeTuples (rank i) (P i N),\n                                W i N t ≠ 0 → ∀ (j : Fin (rank i)), ↑N ^ aStar ≤ ↑↑(t j)) →\n                        Filter.limsup\n                              (fun N =>\n                                ↑(Real.log ↑N / ↑N *\n                                    ∑ i ∈ family,\n                                      ∑ t ∈ ImbalancedChen.Part3.labelledPrimeTuples (rank i) (P i N), W i N t))\n                              (Filter.atTop ⊓ Filter.principal {N | Even N}) ≤\n                            ↑J →\n                          have d :=\n                            ImbalancedChen.P1HistoricalFifthCommonSourceData.sourceData\n                              ImbalancedChen.P1OriginalFourthArchiveWireSource.originalRows4\n                              ImbalancedChen.P1OriginalFourthArchiveWireSource.originalAdmission4 e q0 chi omega;\n                          ∃ tau0,\n                            0 < tau0 ∧\n                              ∀ (tau : ℝ),\n                                0 < tau →\n                                  tau ≤ tau0 →\n                                    have X := fun N =>\n                                      ∑ i ∈ family,\n                                        ∑ t ∈ ImbalancedChen.Part3.labelledPrimeTuples (rank i) (P i N), W i N t;\n                                    have Xq := fun N q =>\n                                      ∑ i ∈ family,\n                                        ∑ t ∈ ImbalancedChen.Part3.labelledPrimeTuples (rank i) (P i N),\n                                          if (ImbalancedChen.Part3.labelledProduct t).Coprime q then W i N t else 0;\n                                    have E := fun N =>\n                                      have w := ↑N ^ (nu * beta ^ 2);\n                                      have z := ↑N ^ (19 / 96);\n                                      have L := ↑N ^ (nu * beta);\n                                      have Q := ImbalancedChen.P4AUpperTaggedBetaAttachment.support N N w z;\n                                      have rho :=\n                                        ImbalancedChen.P1Full87ActualTaggedCoefficient.rho\n                                          (ImbalancedChen.P4AOriginalFull87HistoryCore.width r) n d m N N w z tau L;\n                                      ∑ q ∈ Q, rho q * ((Xq N q - X N) / ↑q.totient);\n                                    (∀ᶠ (N : ℕ) in Filter.atTop,\n                                        Even N → |E N| ≤ 8 * ↑rankBound * X N * ↑N ^ (-aStar) * (1 + Real.log ↑N)) ∧\n                                      ∀ (tolerance : ℝ),\n                                        0 < tolerance →\n                                          ∀ᶠ (N : ℕ) in Filter.atTop,\n                                            Even N → |E N| ≤ tolerance * ImbalancedChen.singularNormalization N\n'ImbalancedChen.P3BActualCoprimeMeanCorrection.eventually_original_full87_coprime_correction' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'ImbalancedChen.P3BActualCoprimeMeanCorrection.labelled_coprime_correction_le_power_budget' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\nreplaying ImbalancedChen.P3BOriginalFull87CoprimeMeanCorrection\n4b54d058b3458b356496db9be1a398bbb9599f0634eba8ef26657a26b42811e1  original-lib/ImbalancedChen/P3BOriginalFull87CoprimeMeanCorrection.olean\n",
+      "bytes": 4886,
+      "output_truncated": false,
+      "stream": "stdout_and_stderr_interleaved"
+    }
+  },
+  {
+    "task": {
+      "task_id": "job_413e0216fc044237a16ac64e2af8c5b5",
+      "job_id": "job_413e0216fc044237a16ac64e2af8c5b5",
+      "command": "set -eu\n. ./env.sh\nexport LEAN_PATH=\"$PWD/original-lib:$LEAN_PATH\"\nprintf '%s\\n' \"$LEAN_PATH\" > original_ordered_lean_path.txt\n\"$F044_LEAN/lean\" -j1 -DmaxRecDepth=100000 -DmaxHeartbeats=6000000 AuditOriginalGraph.lean\npython3 - <<'PY'\nimport hashlib\nimport json\nimport os\nfrom pathlib import Path\n\ngraph = json.loads(Path('original_full87_declaration_graph.json').read_text())\ncompiler_paths = [Path(p) for p in os.environ['LEAN_PATH'].split(':')]\nnames = sorted({node['module'] for node in graph['nodes']})\nrows = []\nfor name in names:\n    rel = Path(*name.split('.')).with_suffix('.olean')\n    for index, root in enumerate(compiler_paths):\n        # Lean resolves the first matching package root.\n        if not (root / rel.parts[0]).is_dir():\n            continue\n        path = root / rel\n        if not path.is_file():\n            raise RuntimeError(f'First namespace root missing {path}')\n        with path.open('rb') as f:\n            digest = hashlib.file_digest(f, 'sha256').hexdigest()\n        rows.append({'module': name, 'lean_path_index': index, 'object': str(path),\n            'realpath': str(path.resolve()), 'bytes': path.stat().st_size, 'sha256': digest})\n        break\n    else:\n        raise RuntimeError(f'Missing object for {name}')\nPath('original_reachable_object_bindings.json').write_text(json.dumps(\n    {'ordered_lean_path': [str(p) for p in compiler_paths], 'modules': rows},\n    indent=2, ensure_ascii=False) + '\\n')\nprint('GRAPH', len(graph['nodes']), 'OBJECTS', len(rows))\nfor item in rows:\n    if item['module'].rsplit('.', 1)[1] in {'PowerErrorBudget', 'P1HistoricalFifthOriginalByteLiteral',\n            'P5OriginalFifthPhysicalRange', 'P4AOriginalSavedSixthArchive', 'P1OriginalFourthArchiveWireSource'}:\n        print(item)\nPY\ngzip -c -n original_full87_declaration_graph.json > original_full87_declaration_graph.json.gz\nsha256sum original_ordered_lean_path.txt original_full87_declaration_graph.json* original_reachable_object_bindings.json",
+      "cwd": "/workspace/line-b-f044-exact-full87-20261202-Mee06l",
+      "timeout_seconds": 300,
+      "memory_mb": 12500,
+      "cpu_threads": 1,
+      "status": "succeeded",
+      "submitted_at": 1796223205.0370831,
+      "started_at": 1796223222.6194382,
+      "finished_at": 1796223247.9012105,
+      "exit_code": 0,
+      "memory_peak_bytes": 8302338048,
+      "cpu_time_seconds": 24.81,
+      "cpu_time_source": "sampled process tree CPU plus wait4 wrapper accounting; approximate lower bound for short-lived descendants",
+      "output_bytes": 2603,
+      "output_truncated": false,
+      "cancel_requested": false,
+      "memory_peak_source": "maximum of sampled aggregate RSS and wait4 per-process high-water RSS",
+      "runtime_seconds": 25.28177237510681
+    },
+    "output": {
+      "task_id": "job_413e0216fc044237a16ac64e2af8c5b5",
+      "offset": 0,
+      "next_offset": 2603,
+      "eof": true,
+      "output": "ORIGINAL_FULL87_DECLARATION_GRAPH_WRITTEN nodes=1770\nGRAPH 1770 OBJECTS 247\n{'module': 'ImbalancedChen.P1HistoricalFifthOriginalByteLiteral', 'lean_path_index': 0, 'object': '/workspace/line-b-f044-exact-full87-20261202-Mee06l/original-lib/ImbalancedChen/P1HistoricalFifthOriginalByteLiteral.olean', 'realpath': '/workspace/blue-member-build/.lake/build/lib/lean/ImbalancedChen/P1HistoricalFifthOriginalByteLiteral.olean', 'bytes': 373120, 'sha256': '7791bf828e0d8c10cdcb996630441b17d98558cba08a63c1a9f175016e111950'}\n{'module': 'ImbalancedChen.P1OriginalFourthArchiveWireSource', 'lean_path_index': 0, 'object': '/workspace/line-b-f044-exact-full87-20261202-Mee06l/original-lib/ImbalancedChen/P1OriginalFourthArchiveWireSource.olean', 'realpath': '/workspace/p1a-f037-blocks-20261201/lib/ImbalancedChen/P1OriginalFourthArchiveWireSource.olean', 'bytes': 126026120, 'sha256': 'ae7964bf3bf7c2b351a2641a88f7c02a207874a3c467a892e6d5095d00654114'}\n{'module': 'ImbalancedChen.P4AOriginalSavedSixthArchive', 'lean_path_index': 0, 'object': '/workspace/line-b-f044-exact-full87-20261202-Mee06l/original-lib/ImbalancedChen/P4AOriginalSavedSixthArchive.olean', 'realpath': '/workspace/p1a-line-a-20261130/changed-parent-range-next/lib/ImbalancedChen/P4AOriginalSavedSixthArchive.olean', 'bytes': 591578344, 'sha256': '080d9ba3f440644a0ab29e575ce7810e6dd58b1ac4350c1cfe4aa4d09c9ab4f9'}\n{'module': 'ImbalancedChen.P5OriginalFifthPhysicalRange', 'lean_path_index': 0, 'object': '/workspace/line-b-f044-exact-full87-20261202-Mee06l/original-lib/ImbalancedChen/P5OriginalFifthPhysicalRange.olean', 'realpath': '/workspace/p1a-line-a-20261130/changed-parent-range-next/lib/ImbalancedChen/P5OriginalFifthPhysicalRange.olean', 'bytes': 424376, 'sha256': '28f6e463bfee8fe278aa2e9e30a6c80696f5063b60ce4318c211917acb243a21'}\n{'module': 'ImbalancedChen.PowerErrorBudget', 'lean_path_index': 0, 'object': '/workspace/line-b-f044-exact-full87-20261202-Mee06l/original-lib/ImbalancedChen/PowerErrorBudget.olean', 'realpath': '/workspace/blue-member-build/.lake/build/lib/lean/ImbalancedChen/PowerErrorBudget.olean', 'bytes': 279680, 'sha256': '957a033202f3e54bcfebf3417e91dd447e3022bce53d941d407ca0a43f82c6a8'}\n91cde59d66643d91e5639a6ade366f589cdbbe2ace55645b7ccad55922bcd4ad  original_ordered_lean_path.txt\n2894f30618b3085626b1cfea6f95651b689f887785d2993695b33382c61ef1b6  original_full87_declaration_graph.json\ncf734f5527fb5f317be0fcaed6355e78d19db89b3646fa2f9270f64637a20573  original_full87_declaration_graph.json.gz\n596fa714888f3d7e906f92966bcfd878b6553bac54951f3c2e48d52d59f23d02  original_reachable_object_bindings.json\n",
+      "bytes": 2603,
+      "output_truncated": false,
+      "stream": "stdout_and_stderr_interleaved"
+    }
+  },
+  {
+    "task": {
+      "task_id": "job_4ad2c82cb611416a89091a05f6fa1b88",
+      "job_id": "job_4ad2c82cb611416a89091a05f6fa1b88",
+      "cwd": "/workspace/line-b-f044-exact-full87-20261202-Mee06l",
+      "timeout_seconds": 300,
+      "memory_mb": 11500,
+      "cpu_threads": 1,
+      "status": "failed",
+      "submitted_at": 1796223284.1659021,
+      "started_at": 1796223373.333707,
+      "finished_at": 1796223386.7176185,
+      "exit_code": 1,
+      "memory_peak_bytes": 6797946880,
+      "cpu_time_seconds": 13.12,
+      "cpu_time_source": "sampled process tree CPU plus wait4 wrapper accounting; approximate lower bound for short-lived descendants",
+      "output_bytes": 2915,
+      "output_truncated": false,
+      "cancel_requested": false,
+      "memory_peak_source": "maximum of sampled aggregate RSS and wait4 per-process high-water RSS",
+      "runtime_seconds": 13.383911371231079
+    },
+    "output": {
+      "task_id": "job_4ad2c82cb611416a89091a05f6fa1b88",
+      "offset": 0,
+      "next_offset": 2915,
+      "eof": true,
+      "output": "080d9ba3f440644a0ab29e575ce7810e6dd58b1ac4350c1cfe4aa4d09c9ab4f9  original-lib/ImbalancedChen/P4AOriginalSavedSixthArchive.olean\n957a033202f3e54bcfebf3417e91dd447e3022bce53d941d407ca0a43f82c6a8  original-lib/ImbalancedChen/PowerErrorBudget.olean\n178f8b11a0dc3c6cafc65e5360c09eabb2cecffef20977caaad51cbb6e36d60b  original-lib/ImbalancedChen/SingularSeries.olean\nVerifyArchivePayload.lean:35:23: error(lean.synthInstanceFailed): failed to synthesize instance of type class\n  OfNat MessageData 0\nnumerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is\n  MessageData\ndue to the absence of the instance above\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.\nVerifyArchivePayload.lean:62:19: error(lean.synthInstanceFailed): failed to synthesize instance of type class\n  HAdd MessageData ℕ MessageData\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.\nVerifyArchivePayload.lean:54:25: error(lean.invalidField): Invalid field `natLit?`: The environment does not contain `Lean.Expr.natLit?`, so it is not possible to project the field `natLit?` from an expression\n  dl\nof type `Expr`\nVerifyArchivePayload.lean:54:25: error(lean.invalidField): Invalid field `natLit?`: The environment does not contain `Lean.Expr.natLit?`, so it is not possible to project the field `natLit?` from an expression\n  dl\nof type `Expr`\nVerifyArchivePayload.lean:55:25: error(lean.invalidField): Invalid field `natLit?`: The environment does not contain `Lean.Expr.natLit?`, so it is not possible to project the field `natLit?` from an expression\n  dr\nof type `Expr`\nVerifyArchivePayload.lean:55:25: error(lean.invalidField): Invalid field `natLit?`: The environment does not contain `Lean.Expr.natLit?`, so it is not possible to project the field `natLit?` from an expression\n  dr\nof type `Expr`\nVerifyArchivePayload.lean:59:17: error(lean.synthInstanceFailed): failed to synthesize instance of type class\n  BEq MessageData\n\nHint: Adding the command `deriving instance BEq for Lean.MessageData` may allow Lean to derive the missing instance.\nVerifyArchivePayload.lean:57:20: error(lean.synthInstanceFailed): failed to synthesize instance of type class\n  HMod ℕ ℕ MessageData\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.\nVerifyArchivePayload.lean:58:20: error(lean.synthInstanceFailed): failed to synthesize instance of type class\n  HMod ℕ ℕ MessageData\n\nHint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.\nVerifyArchivePayload.lean:68:0: error: elaboration function for `«command#verify_original_sixth_payload_»` has not been implemented\nVERIFIED VerifyArchiveDefinitions.lean\n",
+      "bytes": 2915,
+      "output_truncated": false,
+      "stream": "stdout_and_stderr_interleaved"
+    }
+  },
+  {
+    "task": {
+      "task_id": "job_08b64fdf46a84229a0bd70368031180c",
+      "job_id": "job_08b64fdf46a84229a0bd70368031180c",
+      "cwd": "/workspace/line-b-f044-exact-full87-20261202-Mee06l",
+      "timeout_seconds": 300,
+      "memory_mb": 11000,
+      "cpu_threads": 1,
+      "status": "failed",
+      "submitted_at": 1796223523.8130565,
+      "started_at": 1796223523.856824,
+      "finished_at": 1796223567.226382,
+      "exit_code": 1,
+      "memory_peak_bytes": 7023489024,
+      "cpu_time_seconds": 43.17,
+      "cpu_time_source": "sampled process tree CPU plus wait4 wrapper accounting; approximate lower bound for short-lived descendants",
+      "output_bytes": 169,
+      "output_truncated": false,
+      "cancel_requested": false,
+      "memory_peak_source": "maximum of sampled aggregate RSS and wait4 per-process high-water RSS",
+      "runtime_seconds": 43.36955809593201
+    },
+    "output": {
+      "task_id": "job_08b64fdf46a84229a0bd70368031180c",
+      "offset": 0,
+      "next_offset": 169,
+      "eof": true,
+      "output": "VerifyArchivePayload.lean:68:0: error: unexpected byte-literal constructor at 000000: ImbalancedChen.P4AOriginalSavedSixthArchive.originalPart000✝ vs ByteLiteral.node\n",
+      "bytes": 169,
+      "output_truncated": false,
+      "stream": "stdout_and_stderr_interleaved"
+    }
+  }
+]

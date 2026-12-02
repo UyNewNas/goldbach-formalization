@@ -1,0 +1,11 @@
+import ImbalancedChen.P3BOriginalFull87CoprimeMeanCorrection
+import Lean
+
+set_option maxRecDepth 100000
+set_option maxHeartbeats 6000000
+set_option pp.proofs false
+
+#check @ImbalancedChen.P3BActualCoprimeMeanCorrection.eventually_original_full87_coprime_correction
+#print axioms ImbalancedChen.P3BActualCoprimeMeanCorrection.eventually_original_full87_coprime_correction
+#print axioms ImbalancedChen.P3BActualCoprimeMeanCorrection.labelled_coprime_correction_le_power_budget
+
