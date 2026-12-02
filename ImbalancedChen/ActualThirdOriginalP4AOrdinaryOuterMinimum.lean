@@ -171,7 +171,7 @@ theorem actual_new_mean_le_lower_corner (a b : BoxPoint)
     have hnum : thirdPrefixTheta-t 0-t 1≤thirdPrefixTheta-a 0-a 1 := by
       linarith [ht.1 0,ht.1 1]
     have hdiv := div_le_div₀ (hn.trans hnum) hnum (ha 2) (ht.1 2)
-    simpa only [affineArgument,neg_one_mul,sub_eq_add_neg] using add_le_add_right hdiv (-1)
+    simpa only [affineArgument,neg_one_mul,sub_eq_add_neg,add_comm (-1 : ℝ)] using add_le_add_right hdiv (-1)
   have hh := integral_mono_ae hi (integrable_const ((thirdPrefixTheta-a 0-a 1)/a 2-1))
     ((boxProbability_ae_mem a b).mono (fun t ht => hpoint t ht))
   rw [boxProbability_affine_mean a b ha hab thirdPrefixTheta (-1) (-1) (-1)] at hh
@@ -180,7 +180,6 @@ theorem actual_new_mean_le_lower_corner (a b : BoxPoint)
   have he : (thirdPrefixTheta-a 0-a 1)/a 2-1=
       (thirdPrefixTheta-a 0-a 1-a 2)/a 2 := by
     field_simp [(ha 2).ne']
-    ring
   have hh' : (thirdPrefixTheta-boxEX a b-boxEY a b)*boxEZInv a b-1≤
       (thirdPrefixTheta-a 0-a 1)/a 2-1 := by
     simpa only [sub_eq_add_neg] using hh
@@ -192,18 +191,17 @@ theorem original_new_endpoint_cast (lo : Fin 3 → ℤ) (a : Fin 3 → ℚ)
     (newUpperNumerator lo:ℝ)/(lo 2:ℝ)=
       (thirdPrefixTheta-realBox a 0-realBox a 1-realBox a 2)/realBox a 2 := by
   have hal := realBox_grid_binding lo a haBind
-  have hD : (0:ℝ)<(D₀:ℝ) := by norm_num
   have hz0 : (lo 2:ℝ)≠0 := by
     intro h
     have hbad : realBox a 2=0 := by rw [hal 2,h]; simp
     exact (ne_of_gt hz) hbad
-  have htheta : (T₀:ℝ)=(D₀:ℝ)*thirdPrefixTheta := by norm_num [thirdPrefixTheta]
+  have htheta : (481573208064 : ℝ) = 805306368000 * thirdPrefixTheta := by
+    norm_num [thirdPrefixTheta]
   rw [hal 0,hal 1,hal 2]
   unfold newUpperNumerator
   push_cast
   rw [htheta]
-  field_simp [hD.ne',hz0]
-  ring
+  field_simp [hz0]
 
 theorem original_raw_fallback_clamped (table : CheckedBlockTable)
     (lo hi : Fin 3 → ℤ) (hclamp : oldLowerNumerator lo hi≤2*hi 2) :
