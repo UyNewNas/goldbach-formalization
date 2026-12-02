@@ -260,7 +260,7 @@ theorem mainSum_lambdaSquared_finiteSelbergWeight
           exact_mod_cast ArithmeticFunction.moebius_sq_eq_one_of_squarefree
             (BoundingSieve.squarefree_of_dvd_prodPrimes (s := s) hmP)
         rw [div_pow, mul_pow, hmu, one_mul]
-        field_simp [hh, hG] <;> ring
+        field_simp [hh, hG]
       · simp [hmL]
     _ = 1 / finiteSelbergNormalizer s L := by
       change finiteSelbergNormalizer s L / (finiteSelbergNormalizer s L) ^ 2 = _

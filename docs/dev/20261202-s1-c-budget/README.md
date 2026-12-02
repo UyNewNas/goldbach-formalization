@@ -964,3 +964,38 @@ signed inequality needs this estimate for the upper boundary counts
 and the lower boundary loss. Ordinary one-condition prime AP
 bounds do not supply the simultaneous sifting of the quotient.
 The restricted medium estimate, F084, F089 and S1 `hLower` remain open.
+
+### Finite Selberg bound on the same two quotient conditions
+
+On the literal quotient interval, each sieve prime has one forbidden
+class from the receiver `N-M*k`. A prime in the inherited quotient mask
+also has the forbidden class `k=0`. The two classes are distinct because
+the mask excludes primes dividing `N`. For each squarefree sieve
+divisor the Chinese remainder theorem gives the exact product of the
+local class counts. The integer interval remainder is at most that
+same product. [CRT and finite remainder](../../../ImbalancedChen/P2EnhancedSingletonTwoFormCRT.lean)
+
+The actual finite Selberg sieve uses these local classes on the same
+quotient interval. With `z` the strict prime cap, `L` the inclusive
+coefficient level and `G(L)` the genuine truncated normalizer, the
+original positive sifted count is at most
+`(⌊N/M⌋+1)/G(L) + L^8 + z`. The term `z` covers small prime
+receivers. The finite error uses the proved unit bound on the base
+Selberg weights. The joint Euler product splits exactly into the
+progression Euler product and the factors `1-1/(p-1)` for the primes
+in the original mask that are below `z`.
+[Finite inequality and Euler identity](../../../ImbalancedChen/P2EnhancedSingletonTwoFormSelberg.lean)
+
+The finite log-moment identity proves that `G(L)` retains at least
+half the full inverse Euler product whenever
+`2 * ∑ p, ν(p) * log p ≤ log L`. The original two-condition count
+therefore has an explicit upper bound with both Euler factors and
+the same `L^8 + z` error. The next analytic step is to select
+power-scale cutoffs satisfying the displayed moment, compare both
+Euler factors to the full smaller-cutoff scale, and absorb the finite
+error uniformly over the original boundary moduli.
+[Truncated normalizer and Euler upper bound](../../../ImbalancedChen/P2EnhancedSingletonTwoFormNormalizer.lean)
+
+The restricted medium estimate and the complete F084, F089 and S1
+terminal remain open.
+[Verification receipt](f084-singleton-two-form-selberg-receipt.json)

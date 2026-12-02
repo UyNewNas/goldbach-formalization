@@ -124,17 +124,15 @@ theorem halfProductBoundingSieve_errSum_lambdaSquared_sq_le_of_unweighted_logBou
     _ ≤ (((Real.log (N : ℝ)) ^ J) ^ 4 *
         (3 * (N : ℝ) * (8 * Real.log (N : ℝ)) ^ 16)) *
         (C * (N : ℝ) / (Real.log (N : ℝ)) ^ (2 * A + 16 + 4 * J)) :=
-      mul_le_mul hcost hdistribution
-        (Finset.sum_nonneg fun _d _hd => abs_nonneg _)
-        (mul_nonneg (pow_nonneg hW 4)
-          (mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg N))
-            (pow_nonneg (mul_nonneg (by norm_num) hlogpos.le) 16)))
+      (mul_le_mul_of_nonneg_left hdistribution (by positivity)).trans
+        (mul_le_mul_of_nonneg_right hcost
+          (div_nonneg (mul_nonneg hC (Nat.cast_nonneg N)) (pow_nonneg hlogpos.le _)))
     _ = _ := by
       rw [← pow_mul, mul_pow (8 : ℝ) (Real.log (N : ℝ)) 16,
         show 2 * A + 16 + 4 * J = (J * 4 + 16) + 2 * A by omega,
         pow_add (Real.log (N : ℝ)) (J * 4 + 16) (2 * A),
         pow_add (Real.log (N : ℝ)) (J * 4) 16]
-      field_simp [hlogpos.ne'] <;> ring
+      field_simp [hlogpos.ne']
 
 end
 
