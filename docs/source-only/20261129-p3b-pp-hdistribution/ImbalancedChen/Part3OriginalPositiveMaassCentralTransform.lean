@@ -1,5 +1,6 @@
 import ImbalancedChen.Part3OriginalFullModulusTestJets
 import ImbalancedChen.Part3ActualJCriticalLogBound
+import ImbalancedChen.Part3ImaginaryOrderKPositiveAxis
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
@@ -155,6 +156,49 @@ theorem printedPlus_tendsto_zero (ell : D4 → ℤ) {Y : ℝ} (hY : 0 < Y) :
   apply (h.tendsto.mono_left nhdsWithin_le_nhds).congr'
   filter_upwards [self_mem_nhdsWithin] with t ht
   exact plusTransform_eq_printed ell Y ht
+
+open ImaginaryOrderKBesselSourceOnly ImaginaryOrderKExplicitMajorantSourceOnly
+open ComplexOrderKBridgeSourceOnly
+
+def KIntegral (ell : D4 → ℤ) (Y t : ℝ) : ℂ :=
+  ∫ q in Ioi (0 : ℝ), (imaginaryOrderK t q : ℂ) * (spectralTest ell Y q / (q : ℂ))
+
+theorem KIntegral_eq_complexOrderK (ell : D4 → ℤ) (Y t : ℝ) :
+    KIntegral ell Y t =
+      ∫ q in Ioi (0 : ℝ), complexOrderK (((2*t : ℝ) : ℂ) * Complex.I) q *
+        (spectralTest ell Y q / (q : ℂ)) := by
+  simp only [KIntegral, complexOrderK_imaginary]
+
+/-- The native parameter t already denotes order 2it in imaginaryOrderK.
+This is the printed negative-sign dq/q integral on the same mode test. -/
+theorem KIntegral_integrable (ell : D4 → ℤ) {Y : ℝ} (hY : 0 < Y) (t : ℝ) :
+    IntegrableOn (fun q : ℝ => (imaginaryOrderK t q : ℂ) * (spectralTest ell Y q / (q : ℂ)))
+      (Ioi 0) := by
+  have hk : Measurable (fun q : ℝ => (imaginaryOrderK t q : ℂ)) := by
+    simpa only [← complexOrderK_imaginary] using
+      k_measurable (((2*t : ℝ) : ℂ) * Complex.I)
+  have ht : Measurable (fun q : ℝ => spectralTest ell Y q / (q : ℂ)) :=
+    (spectralTest_contDiff ell Y).continuous.measurable.div Complex.continuous_ofReal.measurable
+  have hb := ((spectralTest_div_q_integrable ell hY).norm.const_mul (2/(Y/16))).integrableOn
+    (s := Ioi (0 : ℝ))
+  apply hb.mono' (hk.mul ht).aestronglyMeasurable
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with q hq
+  by_cases hf : spectralTest ell Y q = 0
+  · simp [hf]
+  · rw [Pi.mul_apply, norm_mul, Complex.norm_real, Real.norm_eq_abs]
+    apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+    exact (imaginaryOrderK_abs_le t hq).trans
+      (div_le_div_of_nonneg_left (by norm_num) (by positivity) (spectralTest_tsupport_strict ell hY (subset_tsupport _ hf)).1.le)
+
+def signedRegularTransform (negative : Bool) (ell : D4 → ℤ) (Y t : ℝ) : ℂ :=
+  if negative then 8 * (Real.cosh (Real.pi*t) : ℂ) * KIntegral ell Y t
+  else plusTransform ell Y t
+
+/-- The original J/K scalar multiplying the native central row. -/
+theorem signedRegularTransform_zero (negative : Bool) (ell : D4 → ℤ) (Y : ℝ) :
+    signedRegularTransform negative ell Y 0 / (Real.cosh (Real.pi * 0) : ℂ) =
+      (if negative then 8 * KIntegral ell Y 0 else -8 * orderDerivativeIntegral ell Y) := by
+  cases negative <;> simp [signedRegularTransform, plusTransform_zero]
 
 end
 end ImbalancedChen.Part3.OriginalPositiveMaassCentralTransform20261110
