@@ -1,0 +1,7 @@
+import ImbalancedChen.P3BSharpTwoLongReserve
+
+open ImbalancedChen.P3BSharpTwoLongReserve
+
+#check @eventually_twoLongJointSignedError_logAccuracy
+#print axioms eventually_twoLongJointSignedError_logAccuracy
+#print axioms eventually_actual_attached_twoLongJointSignedError_logAccuracy

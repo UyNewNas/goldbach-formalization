@@ -1,0 +1,34 @@
+replaying ImbalancedChen.Part3BrunScalarBounds
+eventually_twoLongJointSignedError_logAccuracy : ∀ (A K : ℕ) (C : ℝ),
+  0 ≤ C →
+    ∀ᶠ (N : ℕ) in Filter.atTop,
+      ∀ (Q : Finset ℕ) (rho : ℕ → ℂ) (L H M V z : ℕ) (S P : Finset ℕ) (alpha f g : ℕ → ℂ),
+        Q ⊆ Finset.Ioc 0 ⌊↑N ^ (3 / 5)⌋₊ →
+          (∀ q ∈ Q, N.Coprime q) →
+            (∀ q ∈ Q, ‖rho q‖ ≤ 1) →
+              1 ≤ z →
+                ↑z ≤ ↑N ^ (2 / Real.log (Real.log ↑N) ^ 3) →
+                  (∀ p ∈ P, Nat.Prime p ∧ p ≤ z) →
+                    (∀ n ∈ Finset.Ioc L H, ‖f n‖ ≤ 1) →
+                      (∀ n ∈ Finset.Ioc M V, ‖g n‖ ≤ 1) →
+                        ImbalancedChen.P3BSharpTwoLongMellin.intervalVariation L H f *
+                              ImbalancedChen.P3BSharpTwoLongMellin.intervalVariation M V g ≤
+                            C * Real.log ↑N ^ K →
+                          ∑ m ∈ S, ‖alpha m‖ ≤ ↑N ^ (1 / 20) →
+                            (∑ m ∈ S, ‖alpha m‖) * ↑H * ↑V ≤ C * ↑N * Real.log ↑N ^ K →
+                              ‖ImbalancedChen.Part3.twoLongJointSignedError Q S (Finset.Ioc L H) (Finset.Ioc M V) N rho
+                                    fun m n v =>
+                                    alpha m * f n * g v *
+                                      ↑(ImbalancedChen.Part3.brunRoughIndicator P n *
+                                          ImbalancedChen.Part3.brunRoughIndicator P v)‖ ≤
+                                ↑N / Real.log ↑N ^ A
+'ImbalancedChen.P3BSharpTwoLongReserve.eventually_twoLongJointSignedError_logAccuracy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P3BSharpTwoLongReserve.eventually_actual_attached_twoLongJointSignedError_logAccuracy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+d45573edf028af9d34af5252dce972ea1890f573a3a48ed83e9c6d2ca08fd5ff  ImbalancedChen/Part3BrunScalarBounds.lean
+304d92965dbc4835baf3fb769a98364e3e0d290dd65b9872de1497444e6f7d2c  ImbalancedChen/P3BSharpTwoLongReserve.lean
+1c0ea968afa5d124536f3d7d0542d6b484efebb46af965eb4f9e7d05121caa00  lib/ImbalancedChen/Part3BrunScalarBounds.olean
+bf12b84b0629993bf1217d49fc0b7ac77a1e91b358c77aec3f76541ce51472e4  lib/ImbalancedChen/P3BSharpTwoLongReserve.olean
