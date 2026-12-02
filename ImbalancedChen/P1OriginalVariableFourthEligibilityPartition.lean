@@ -62,7 +62,7 @@ theorem wallAtom_compare_iff {rows : Finset ProducerRow} {s : Pattern rows}
   have hk := ht k
   cases h : s k
   · simp only [h, Bool.false_eq_true, if_false] at hk
-    simp only [h, Bool.false_eq_true, iff_false]
+    simp only [Bool.false_eq_true, iff_false]
     exact not_le.mpr hk
   · simp only [h, if_true] at hk
     simpa [h] using hk
@@ -290,7 +290,7 @@ theorem tendsto_test_original_source_wallAtom
       exact ⟨fun i => (mem_logPrimeBox.mp ht.1 i).1,
         fun i => (mem_logPrimeBox.mp ht.1 i).2.le, fun k => (ht.2 k).le⟩
   · simp only [if_neg hs, empty_inter, inter_empty, indicator_empty,
-      actualPrimeBoxTestSum, Pi.zero_apply, mul_zero, Finset.sum_const_zero, MeasureTheory.setIntegral_empty]
+      actualPrimeBoxTestSum, mul_zero, Finset.sum_const_zero, MeasureTheory.setIntegral_empty]
     exact tendsto_const_nhds
 
 /-- Refined continuous tests now have a proved source limit without an
