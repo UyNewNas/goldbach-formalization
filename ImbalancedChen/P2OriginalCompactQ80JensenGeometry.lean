@@ -14,6 +14,7 @@ open P2OriginalCompactQ80EncloserSourceOnly
 open P2OriginalCompactQ80ArithmeticSourceOnly
 open P2OriginalCompactQ80LeafSourceOnly
 open P4AOriginalInitialSeedInventorySourceOnly
+open P4AClosedTreeCoordinatePropagationSourceOnly
 open P2OriginalCompactQ80SymmetrySourceOnly
 open P2OriginalCompactQ80JensenMomentsSourceOnly
 open P2OriginalCompactQ80JensenSelectionSourceOnly
@@ -49,13 +50,10 @@ theorem raw_moments_eq_physical (box : RawBox) (g : Geometry box) :
   refine ⟨?_,?_,?_,?_⟩
   · simp only [realXMean,boxEX,decode_binding,hratio]
     field_simp [hD,hlog 0]
-    ring
   · simp only [realYMean,boxEY,decode_binding,hratio]
     field_simp [hD,hlog 1]
-    ring
   · simp only [realInvZMean,boxEZInv,decode_binding]
     field_simp [hD,hz0,hz1]
-    ring
   · simp only [realMaxMean,OriginalThirdTriangleMomentsSourceOnly.maxMean,
       decode_binding,hratio]
     field_simp [hD,hlog 0]
@@ -69,19 +67,17 @@ theorem ordinary_old_mean_eq (box : RawBox) (g : Geometry box) (p : SourcePlane)
   simp only [realOldMean,if_neg hs,hx,hy,hz,oldAffineMean,planeA,planeB,planeC,planeE]
   field_simp [show (p.e : ℝ)≠0 by exact_mod_cast hp.ne',
     show (denominator : ℝ)≠0 by norm_num [denominator]]
-  ring
 
 theorem planeOld_endpoint (v : Fin 3 → ℤ) (p : SourcePlane)
     (hp : 0 < p.e) (hz : 0 < v 2) :
-    (((p.a*denominator+(p.b-p.e)*v 0+(p.c-p.e)*v 1+(p.d-p.e)*v 2 : ℤ) : ℚ)/
-      ((p.e*v 2 : ℤ) : ℚ) : ℝ)=planeOld p (decodeCoordinates v) := by
+    (((((p.a*denominator+(p.b-p.e)*v 0+(p.c-p.e)*v 1+(p.d-p.e)*v 2 : ℤ) : ℚ)/
+      ((p.e*v 2 : ℤ) : ℚ)) : ℚ) : ℝ)=planeOld p (decodeCoordinates v) := by
   simp only [Rat.cast_div,Rat.cast_intCast,planeOld,affineArgument,planeA,planeB,
     planeC,planeE,decode_binding]
   push_cast
   field_simp [show (p.e : ℝ)≠0 by exact_mod_cast hp.ne',
     show (v 2 : ℝ)≠0 by exact_mod_cast hz.ne',
     show (denominator : ℝ)≠0 by norm_num [denominator]]
-  ring
 
 theorem planeOld_endpoints (box : RawBox) (g : Geometry box) (p : SourcePlane)
     (hp : 0 < p.e) :
@@ -105,12 +101,14 @@ theorem planeOld_range (box : RawBox) (g : Geometry box) (p : SourcePlane)
       (p.c-p.e)*box.2 1 : ℤ) : ℝ) := by exact_mod_cast he.2.2.1
     have hD : (0 : ℝ)<denominator := by norm_num [denominator]
     have hh := div_pos hn (mul_pos heR hD)
-    convert hh using 1
-    dsimp [n,planeA,planeB,planeC]
-    simp only [decode_binding]
-    push_cast
-    field_simp [heR.ne',hD.ne']
-    ring
+    have hnEq : n (decodeCoordinates box.2) =
+        ((p.a*denominator+(p.b-p.e)*box.2 0+
+          (p.c-p.e)*box.2 1 : ℤ) : ℝ) / ((p.e : ℝ) * (denominator : ℝ)) := by
+      simp only [n,planeA,planeB,planeC,decode_binding]
+      push_cast
+      field_simp [heR.ne',hD.ne']
+    rw [hnEq]
+    exact hh
   have hl : n (decodeCoordinates box.2)≤n t := by
     dsimp [n]
     linarith only [mul_le_mul_of_nonpos_left (ht.2 0) hB,
@@ -124,12 +122,17 @@ theorem planeOld_range (box : RawBox) (g : Geometry box) (p : SourcePlane)
   have hh' := div_le_div₀ ((hres.le.trans hl).trans hh) hh (g.positive 2) (ht.1 2)
   obtain ⟨hlo,hhi⟩ := planeOld_endpoints box g p hp
   rw [hlo,hhi]
-  exact ⟨add_le_add_right hl' (planeE p),add_le_add_right hh' (planeE p)⟩
+  constructor
+  · change n (decodeCoordinates box.2) / decodeCoordinates box.2 2 + planeE p ≤
+      n t / t 2 + planeE p
+    linarith only [hl']
+  · change n t / t 2 + planeE p ≤ n (decodeCoordinates box.1) / decodeCoordinates box.1 2 + planeE p
+    linarith only [hh']
 
 theorem ordinary_old_mean_mem_range (box : RawBox) (g : Geometry box) (p : SourcePlane)
     (hp : 0 < p.e) (he : jensenEligible box p) (hs : ¬aboveSymmetric box) :
     realOldMean box p∈Icc (oldLow box p : ℝ) (oldHigh box p : ℝ) := by
-  letI := boxProbability_isProbability _ _ g.positive g.real_width
+  let _ := boxProbability_isProbability _ _ g.positive g.real_width
   have hr : ∀ᵐ t∂boxProbability (decodeCoordinates box.1) (decodeCoordinates box.2),
       planeOld p t∈Icc (oldLow box p : ℝ) (oldHigh box p : ℝ) :=
     (boxProbability_ae_mem _ _).mono (fun t ht => planeOld_range box g p hp he ht)
@@ -140,9 +143,14 @@ theorem ordinary_old_mean_mem_range (box : RawBox) (g : Geometry box) (p : Sourc
       (|(oldLow box p : ℝ)|+|(oldHigh box p : ℝ)|)
     filter_upwards [hr] with t ht
     rw [Real.norm_eq_abs]
-    exact abs_le.mpr ⟨by linarith only [neg_abs_le (oldLow box p : ℝ),
-      abs_nonneg (oldHigh box p : ℝ),ht.1],
-      by linarith only [le_abs_self (oldHigh box p : ℝ),abs_nonneg (oldLow box p : ℝ),ht.2]⟩
+    apply abs_le.mpr
+    constructor
+    · have ha := neg_abs_le (oldLow box p : ℝ)
+      have hb := abs_nonneg (oldHigh box p : ℝ)
+      linarith only [ha,hb,ht.1]
+    · have ha := le_abs_self (oldHigh box p : ℝ)
+      have hb := abs_nonneg (oldLow box p : ℝ)
+      linarith only [ha,hb,ht.2]
   have hlo := integral_mono_ae (integrable_const (oldLow box p : ℝ)) hint
     (hr.mono (fun _ h => h.1))
   have hhi := integral_mono_ae hint (integrable_const (oldHigh box p : ℝ))
@@ -194,12 +202,14 @@ theorem below_mu_of_not_above (box : RawBox) (g : Geometry box)
     (hm : ¬muInteger≤box.1 0) : decodeCoordinates box.2 0≤VariableEnvelope.mu := by
   have hh := g.muCut.resolve_right hm
   have hd := decode_le_decode (w := fun _ => muInteger) (j := (0 : Fin 3)) hh
-  simpa [decode_binding,muInteger,denominator,VariableEnvelope.mu] using hd
+  norm_num [decode_binding,muInteger,denominator,VariableEnvelope.mu] at hd ⊢
+  exact hd
 
 theorem above_mu_real (box : RawBox) (hm : muInteger≤box.1 0) :
     VariableEnvelope.mu≤decodeCoordinates box.1 0 := by
   have hd := decode_le_decode (v := fun _ => muInteger) (i := (0 : Fin 3)) hm
-  simpa [decode_binding,muInteger,denominator,VariableEnvelope.mu] using hd
+  norm_num [decode_binding,muInteger,denominator,VariableEnvelope.mu] at hd ⊢
+  exact hd
 
 /-- For an ordinary full cell, the actual selected old argument is a
 minorant of the genuine cap/history kernel. -/
@@ -226,7 +236,7 @@ theorem selected_old_minorant_ordinary (box : RawBox) (g : Geometry box)
     apply div_le_div_of_nonneg_right _ hz.le
     have heq : tentPlane .x .fall t=VariableEnvelope.C (t 0) := by
       simp [tentPlane,planeConst,planeSlope,tentSum,sumX,sumY,sumZ,VariableEnvelope.C]
-      <;> ring
+      ring
     rw [heq]
     linarith only [hcap]
   · have hmu := below_mu_of_not_above box g hm
@@ -291,7 +301,6 @@ theorem above_symmetric_mean_endpoints (box : RawBox) (g : Geometry box) (p : So
             (decodeCoordinates box.1 0) (decodeCoordinates box.2 0))*
           boxEZInv (decodeCoordinates box.1) (decodeCoordinates box.2)-1 := by
         field_simp [show (denominator : ℝ)≠0 by norm_num [denominator]]
-        ring
       _ = _ := by
         simp only [OriginalThirdSymmetricJensenSourceOnly.oldMean,
           ←hsum,OriginalThirdSymmetricJensenSourceOnly.invZMean,boxEZInv]
