@@ -872,3 +872,37 @@ using the same prime alphabet as the tensor. An analytic bound on the
 crossing sum, assembly over the original parent policies and residual
 ranks, the independent small beta approximation, and the restricted
 medium estimate remain open. [Verification receipt](f084-singleton-gate-mesh-receipt.json)
+
+### The signed uncut centre on the original crossing rows
+
+For a fixed window and rough rank, write `m = (B*p)*d` for the rough
+part of the physical modulus `m*e`, with the original marks, inserted
+prime, and decreasing rough word. For every positive reserve the same
+crossing rows as in the signed mesh split have arbitrarily small
+`∑ 1/φ(m)`. The mesh can be fixed before the target threshold. This
+uses the original gate norms, the target-deleted prime box, and a
+one-to-one recording of the labelled rows by their prime slots. The
+marked primes and the inserted window lie on or above the common
+cutoff `w = N^ρ`. [Actual crossing totient mass](../../../ImbalancedChen/P2EnhancedSingletonGateMass.lean)
+
+The original insertion gate and native cubes give `Q/m ≥ w^2` at
+even rough ranks and `Q/m ≥ w` at odd ranks. The last cube controls
+positive even rank. The penultimate cube and decreasing order control
+odd ranks at least three. The insertion window controls ranks zero and
+one. The existing compact lower and endpoint-inclusive upper Rosser
+bounds therefore estimate the full signed small density at the actual
+moving level `Q/m`. For parent weights of absolute value at most one,
+`exists_singleton_crossing_uncut_centre_le` bounds the absolute
+crossing centre by any prescribed positive multiple of
+`li(N) * singularSeries N / log N`. It keeps the original rough
+coefficient and uses the parity of the actual `d.primeFactors.card`.
+[Exact level and signed centre](../../../ImbalancedChen/P2EnhancedSingletonGateCentre.lean)
+
+For the literal cutoff `X < m*e`, the native error is exactly the
+signed long AP count plus the signed centre on `m*e ≤ X`, minus the
+full small-prime centre. Only the last term receives the new estimate.
+The remaining signed terms, aggregate parent-family and rank
+assembly, and the restricted medium estimate are still needed for
+the full crossing payment. The complete F084 formula, F089 baseline
+and S1 `hLower` remain open.
+[Verification receipt](f084-singleton-gate-centre-receipt.json)

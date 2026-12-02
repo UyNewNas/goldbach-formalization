@@ -1,0 +1,130 @@
+{
+  "goal": "F084 original singleton crossing rows, native signed uncut centre",
+  "base_commit": "13319254cc95884dd2678e6d5de0c281eeda6b0e",
+  "frozen_manuscript": "UyNewNas/chen-imbalanced-semiprimes@b09e5791235ea2249ebc100db9d728251b276efa",
+  "frozen_sources": [
+    {
+      "path": "paper/release-20261106/en/sieve-appendix.tex",
+      "sha256": "15c9f561b870edb43ec1de3a8adf88b0b4561982f0617b58b26b1de966f9f9d8",
+      "labels": [
+        "sv:negative-singleton-base"
+      ]
+    },
+    {
+      "path": "paper/release-20261106/en/coefficient-appendix.tex",
+      "sha256": "267af54481f344e806d4cb3ad602aa7f32020b930845e2aa152b7daaa2f9a440",
+      "sections": [
+        "Finite approximation and strict margins",
+        "The coefficient identity and squarefree restriction"
+      ]
+    }
+  ],
+  "lean": "leanprover/lean4:v4.33.0-rc1",
+  "dependency_revisions": {
+    "goldbach": "09b97db5764ade1246bfb77206baa1b124760958",
+    "mathlib": "e4c91783ca8e6a7c693ae624ade32fd22d4e43c1"
+  },
+  "compile_flags": [
+    "-t0",
+    "-j1",
+    "-M8000",
+    "-DwarningAsError=true",
+    "-DautoImplicit=false"
+  ],
+  "verification_scope": "Two new modules and one compatibility repair were strictly compiled and independently kernel-replayed. Both direct predecessor source and object hashes match. Remaining imports use the pinned build objects.",
+  "strict_compile_count": 3,
+  "independent_kernel_replay_count": 3,
+  "predecessor_source_and_olean_pairs_matched": [
+    "ImbalancedChen.P2EnhancedSingletonAffineGate",
+    "ImbalancedChen.P2EnhancedSingletonGateMesh"
+  ],
+  "type_check_source": "F084SingletonGateCentreAudit.lean",
+  "type_check_source_sha256": "8e08adc2f05d13526e07e7e079e5c47fae8724c63f99ac6d24aff881c5830ae1",
+  "type_check_flags": [
+    "-t0",
+    "-j1",
+    "-M8800",
+    "-DwarningAsError=true",
+    "-DautoImplicit=false"
+  ],
+  "type_check_count": 5,
+  "type_checks": [
+    "Arbitrary rough totient reserve on the original crossing subset",
+    "Long AP counts plus the short centre minus the full signed centre",
+    "Native residual lower exponent at both parities",
+    "Absolute uncut centre bound on crossing rows with the moving level and physical residual rank",
+    "Rank one instance includes the upper density endpoint"
+  ],
+  "axioms": {
+    "ImbalancedChen.exists_p1_actualSmallRosserPlusDensity_endpoint_normalized_bound": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonAffineGate.exists_singleton_crossing_totient_mass_lt": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonSignedAP.singletonCellSmallTest_eq_long_count_add_short_centre_sub_centre": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonSignedAP.exists_singleton_uncut_centre_reserve": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonAffineGate.region_residual_exponent": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonAffineGate.exists_singleton_crossing_uncut_centre_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "modules": [
+    {
+      "module": "ImbalancedChen.P1ActualUpperNearOneBound",
+      "source": "ImbalancedChen/P1ActualUpperNearOneBound.lean",
+      "source_sha256": "e2cd0184207d94fe509ba7b9e2295c07ba0aa505f12dffcefd5a5182806903e4",
+      "olean_sha256": "b60737c5381f6fcb25b41af4ddc177e8cf469fb688f6a6753e0a6f39cc2ca833",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedSingletonGateCentre",
+      "source": "ImbalancedChen/P2EnhancedSingletonGateCentre.lean",
+      "source_sha256": "c9c1efc18c7a0268bb17b175daa3637ffd5f5699687a98b3732698a33a274b7a",
+      "olean_sha256": "813b76e44d4049cfedf51a8204d643d4fb3fd1c1b443a4166dcdeb041e423b0f",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedSingletonGateMass",
+      "source": "ImbalancedChen/P2EnhancedSingletonGateMass.lean",
+      "source_sha256": "33d9fce46e5aa4ee053964de8d9275fa82a564fdfa4584f0a07db30384c75abe",
+      "olean_sha256": "45c4af45730ce339352668b03d6205c7247c50a729722ee9b8c7fd2a558aeb36",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    }
+  ],
+  "existing_proof_repair": "One division equivalence was corrected inside P1ActualUpperNearOneBound. All declaration statements are unchanged.",
+  "closed": [
+    "Actual rough totient reserve on crossing rows for a fixed native window and rank with a one-to-one prime-slot recording of the labels",
+    "Parity-specific residual level bounds from the insertion and native cube gates",
+    "Small-prime signed uncut centre on the same crossing rows in li(N) singularSeries(N)/log(N), with actual rough coefficient and residual prime-factor count",
+    "Exact decomposition of the native long-modulus AP error into long AP counts, short centre and uncut centre"
+  ],
+  "open": [
+    "Signed long counts together with the compensating short centre and assembly over the original parent and rank families",
+    "Restricted medium distribution and complete crossing payment in the original same-Q normalization",
+    "One-sided full-range F084 signed AP estimate, H248, F089 baseline and S1 hLower"
+  ],
+  "new_complete_frozen_formulas": 0,
+  "new_certified_numerical_cells": 0
+}
