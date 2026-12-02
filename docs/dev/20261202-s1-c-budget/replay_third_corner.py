@@ -84,13 +84,17 @@ def main():
     table = OriginalNumeratorTable(producer)
     argument_max = table.maximum
     boxes, _ = producer.histories(cutoff, history_mesh, 8)
+    active_boxes = []
     total = 0
     used = set()
-    for box, diagonal in boxes:
+    for box, diagonal in sorted(boxes):
         (xl, xr), (yl, yr) = box
         assert 0 < xl < xr <= cutoff and 0 < yl < yr <= cutoff
         assert xr + 3 * yr < producer.NU
         assert (xl >= yr if not diagonal else (xl, xr) == (yl, yr))
+        active_boxes = [entry for entry in active_boxes if xl < entry[0]]
+        assert all(right <= yl or yr <= left for _, left, right in active_boxes)
+        active_boxes.append((xr, yl, yr))
         first_log = log_lower(xr / xl)
         second_log = log_lower(yr / yl)
         assert first_log > 0 and second_log > 0
@@ -131,7 +135,7 @@ def main():
 
     assert 32 * total > 3 * producer.P
     print(json.dumps({
-        "scope": "exact-rational external replay, pending Lean integration and row certification",
+        "scope": "exact-rational external replay, pending Lean certification of the finite rows",
         "input_sha256": {name: hashlib.sha256((SOURCE / name).read_bytes()).hexdigest()
                          for name in ("generator-0781.py", "generator-0593.py", "generator-0580.py")}
         | {name: hashlib.sha256((LEAN_SOURCE / name).read_bytes()).hexdigest()

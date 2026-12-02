@@ -214,8 +214,33 @@ replay. The four existing downstream modules ending at
 passed its own replay. The exported theorems use only `propext`,
 `Classical.choice`, and `Quot.sound`.
 
-The Python replay supplies reproducible candidate data. The actual ordered
-outer integration and disjoint assembly, the finite Q112 and logarithm checks, and the strict
-aggregate in Lean are still required before applying the floor to
-`exists_originalLowerSource_full_baseline_physical`. This adds no accepted
-numerical slabs and does not close frozen F089 or the S1 terminal.
+### Ordered integration and finite row assembly
+
+`lowerGainThree_slab_integral_ge` transports the original kernel to the
+product measure using the existing `finPrismEquiv` and applies Fubini to the
+certified third-coordinate slice. The two outer coordinates have mass
+`log(xr / xl) * log(yr / yl)` on a rectangle. The strict diagonal region has
+mass `log(xr / xl)^2 / 2`. The diagonal proof reuses the original closed
+triangle formula after removing its null edges. Open slab boundaries make
+interval separation sufficient for ordinary disjointness.
+
+`LowerGainThreeRow.Valid.credit_le` uses the rational cutoff and history
+conditions, the original cap-plane endpoints, the Q112 slice floor and
+`logLower 8` to bound the actual integral of an admitted row.
+`LowerGainThreeRow.sum_credit_le` puts any finite collection of such
+coordinate-separated rows into `lowerGainFullThreeIntegral S`. The same
+positive box, third-layer cap and factor 4 occur in the physical baseline.
+
+All four changed Lean modules and the physical-baseline consumer passed
+strict compilation and separate kernel replays. The nine checked interfaces
+use only `propext`, `Classical.choice`, and `Quot.sound`. The external replay
+also checks separation of its outer boxes and retains the same exact total.
+Lean checked the geometry of one rectangular and one diagonal replay row,
+including their disjointness at the shared endpoint `43 / 900`. Their Q112
+numerical credits were outside that check.
+
+The Python replay supplies reproducible candidate data. The actual rows
+still need finite Q112 and logarithm checks, geometry and separation
+certificates, and a strict rational aggregate in Lean. This step adds no
+accepted numerical slabs. The numerical floor, frozen F089 and the S1
+terminal remain open.

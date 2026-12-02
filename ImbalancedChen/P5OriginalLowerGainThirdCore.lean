@@ -15,7 +15,7 @@ private theorem affine_le_on_interval {a b c d l r z : ℝ}
   · nlinarith only [hl, mul_nonneg (sub_nonneg.mpr h) (sub_nonneg.mpr hz.1)]
   · nlinarith only [hr, mul_nonneg (sub_nonneg.mpr (le_of_not_ge h)) (sub_nonneg.mpr hz.2)]
 
-private theorem third_mask_sum (S : CompactStart) (mask : Finset (Fin 5))
+theorem lowerGainThree_mask_sum (S : CompactStart) (mask : Finset (Fin 5))
     (hm : ∀ i ∈ mask, i.val < 3) (x y z : ℝ) :
     (∑ i ∈ mask, lowerGainPoint S ![x, y, z] i) =
       (if (0 : Fin 5) ∈ mask then x else 0) +
@@ -60,7 +60,7 @@ theorem lowerGainThree_constantCore_tent_le_ideal (S : CompactStart)
   let slope : ℝ := if (2 : Fin 5) ∈ mask then 1 else 0
   have hsum (u v w : ℝ) : (∑ i ∈ mask, lowerGainPoint S ![u, v, w] i) =
       (if (0 : Fin 5) ∈ mask then u else 0) + (if (1 : Fin 5) ∈ mask then v else 0) + slope * w := by
-    rw [third_mask_sum S mask hm]
+    rw [lowerGainThree_mask_sum S mask hm]
     dsimp [slope]
     split_ifs <;> simp
   have hlo (u : ℝ) (hu : u ∈ ({l, r} : Set ℝ)) :
