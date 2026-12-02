@@ -1,0 +1,7 @@
+# Use one Young family for the original critical and initial calculations
+
+The native spatial module had its own declarations of the arithmetic used by its Cramer formula. The accepted initial matrix and the verified cusp indexing now provide those literal definitions directly. The original `criticalD`, slots, finite parameter family and all spatial proof bodies are retained verbatim. The band, original finite parameters, twists, kernel, level factor and dilation are imported from their accepted modules. Each removed declaration's body is checked against that provider.
+
+The targeted verification imports the rebuilt spatial family and the original principal half-plane identity in the same Lean environment. Its two terminal checks reference the original principal initial formula and the original D-vector's Cramer equality. The four original spatial continuity statements replay in that environment. The type/proof graph records the common matrix and divisor ownership. The same source now proves the original ordinary initial equality for conductor one, the resulting `criticalD` equality and its transport to the exact `continuedDAt` slot at every level.
+
+This integration gives the original critical family's formula the same objects as the verified initial matrix. Full continuation and identification of the nonprincipal ordinary inputs remain open. F041 and its spectral estimates remain open, with no newly closed frozen formula or numerical certificate.

@@ -1,4 +1,6 @@
 import ImbalancedChen.Part3ActualIncomingSpatialContinuity
+import ImbalancedChen.Part3ActualYoungInitialMatrix
+import ImbalancedChen.Part3ActualCompletedPrincipalInitialHalfPlane
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 
@@ -7,46 +9,10 @@ Every Cramer coefficient and incoming cusp index is kept unchanged. -/
 noncomputable section
 open scoped UpperHalfPlane MatrixGroups BigOperators
 
-namespace ImbalancedChen.Part3.ActualCuspDenominatorClasses20261110
-
-def band (N f : ℕ) : ℕ := f.gcd (N / f)
-
-abbrev Parameters (N : ℕ) := (f : {f : ℕ // f ∈ N.divisors}) × (ZMod (band N f.1))ˣ
-
-end ImbalancedChen.Part3.ActualCuspDenominatorClasses20261110
-
-namespace ImbalancedChen.Part3.ActualYoungCuspCoefficients20261110
-open ActualCuspDenominatorClasses20261110
-
-def posPower (x : ℝ) (s : ℂ) := Complex.exp (s * (Real.log x : ℂ))
-
-def twist {q : ℕ} (χ : DirichletCharacter ℂ q) (s : ℂ) (n : ℕ) : ℂ :=
-  χ (n : ZMod q) * posPower n (-s)
-
-def divisorKernel {q : ℕ} (χ : DirichletCharacter ℂ q) (s : ℂ) (a b : ℕ) : ℂ :=
-  twist χ s (a / a.gcd b) * twist χ s (b / a.gcd b)
-
-def levelFactor (N f : ℕ) (s : ℂ) : ℂ := posPower ((N : ℝ) / (band N f : ℝ)) s
-
-end ImbalancedChen.Part3.ActualYoungCuspCoefficients20261110
-
-namespace ImbalancedChen.Part3.ActualYoungDilationInverse20261110
-open ActualYoungCuspCoefficients20261110
-
-abbrev Div (L : ℕ) := {d : ℕ // d ∈ L.divisors}
-
-def kernelMatrix {q : ℕ} (χ : DirichletCharacter ℂ q) (s : ℂ) (L : ℕ) :
-    Matrix (Div L) (Div L) ℂ := fun i j => divisorKernel χ s i.1 j.1
-
-end ImbalancedChen.Part3.ActualYoungDilationInverse20261110
-
 namespace ImbalancedChen.Part3.ActualYoungCriticalD20261110
 open ActualYoungCuspCoefficients20261110 ActualYoungDilationInverse20261110
 open ActualCriticalCuspEvaluation20261110 ActualOrdinaryContinuousModes20261110
 open ActualContinuousSpatialProfiles20261110 Gamma0DegeneracyMapSourceOnly
-
-def dilation {L : ℕ} (hL : 0 < L) (b : Div L) : ℕ+ :=
-  ⟨b.1, Nat.pos_of_dvd_of_pos (Nat.mem_divisors.mp b.2).1 hL⟩
 
 def criticalD {q L : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hL : 0 < L)
     (j : Div L) (s : ℂ) (z : ℍ) : ℂ :=
@@ -165,3 +131,77 @@ theorem native_spatial {N : ℕ} [NeZero N] (a : Parameters N) (t : ℝ) :
 
 end ImbalancedChen.Part3.ActualContinuousSpatialProfiles20261110
 end
+
+/-! The conductor-one branch of the original Young continuation agrees
+with the original normalized (D)-function on its initial half-plane. -/
+namespace ImbalancedChen.Part3.ActualYoungCriticalD20261110
+
+noncomputable section
+open UpperHalfPlane
+open scoped MatrixGroups UpperHalfPlane
+open PrimitiveEisensteinParameterAnalytic
+open CharacterEisensteinSeries CharacterEisensteinRowAction
+open Gamma0DegeneracyMapSourceOnly OriginalCharacterPairDilation20261102s
+open ActualYoungCuspCoefficients20261110 ActualYoungDilationInverse20261110
+
+/-- The ordinary family uses exactly the original character series in
+the conductor-one branch. -/
+theorem ordinary_initial_conductor_one (χ : DirichletCharacter ℂ 1)
+    (s : ℂ) (hs : 1 < s.re) (z : ℍ) :
+    ordinary χ s z = characterEisenstein Nat.one_pos χ s z := by
+  rw [ordinary, if_pos rfl, principalOrdinary_eq_initial s hs]
+  have hχ (t : ZMod 1) : χ t = 1 := by
+    rw [Subsingleton.elim t 1, map_one]
+  have hz : scaledPoint 1 Nat.one_pos z = z := by
+    apply UpperHalfPlane.ext
+    simp only [scaledPoint_coe, Nat.cast_one, one_mul]
+  simp only [characterEisenstein, primitiveComplexEisenstein, characterSeed,
+    primitiveWeight, characterWeight, hχ, hz, one_mul]
+
+/-- Original Cramer continuation in the conductor-one character slot. -/
+theorem criticalD_initial_conductor_one {L : ℕ} (hL : 0 < L) (χ : DirichletCharacter ℂ 1)
+    (s : ℂ) (hs : 1 < s.re) (j : ActualYoungDilationInverse20261110.Div L) (z : ℍ) :
+    letI : NeZero ((1 : ℕ)^2*L) := ⟨mul_ne_zero (pow_ne_zero _ Nat.one_ne_zero) hL.ne'⟩
+    criticalD χ hL j s z = D χ (lifted Nat.one_pos hL j) s z := by
+  have hV : (fun b : ActualYoungDilationInverse20261110.Div L =>
+      ordinary χ s (degeneracyDiagonal (dilation hL b) (dilation hL b).pos • z)) =
+      (fun b => characterLatticeOldform Nat.one_pos χ (dilation hL b) s z) := by
+    funext b
+    exact ordinary_initial_conductor_one χ s hs _
+  unfold criticalD
+  rw [hV]
+  exact original_D_eq_oldform_cramer Nat.one_pos hL χ s hs j z
+
+end
+end ImbalancedChen.Part3.ActualYoungCriticalD20261110
+
+
+namespace ImbalancedChen.Part3.ActualYoungCriticalCusps20261110
+
+noncomputable section
+open UpperHalfPlane
+open ActualCuspDenominatorClasses20261110
+open ActualYoungDilationInverse20261110 ActualYoungCuspCoefficients20261110
+open ActualYoungCriticalD20261110
+
+private theorem relevel_conductor_one {L N : ℕ} [NeZero N] (hL : 0 < L)
+    (χ : DirichletCharacter ℂ 1) (j : ActualYoungDilationInverse20261110.Div L)
+    (f : ActualYoungDilationInverse20261110.Div N)
+    (hN : (1 : ℕ)^2*L = N) (hf : (1 : ℕ)*j.1 = f.1)
+    (s : ℂ) (hs : 1 < s.re) (z : ℍ) :
+    criticalD χ hL j s z = D χ f s z := by
+  subst N
+  have he : lifted Nat.one_pos hL j = f := Subtype.ext hf
+  simpa only [he] using criticalD_initial_conductor_one hL χ s hs j z
+
+/-- The original continued component at any occupied level agrees with
+the original conductor-one (D) at the same denominator. -/
+theorem continuedDAt_initial_conductor_one {N : ℕ} [NeZero N]
+    (χ : DirichletCharacter ℂ 1) (f : ActualYoungDilationInverse20261110.Div N)
+    (hd : 1 ∣ band N f.1) (s : ℂ) (hs : 1 < s.re) (z : ℍ) :
+    continuedDAt χ f hd s z = D χ f s z := by
+  let S := slot Nat.one_pos f hd
+  exact relevel_conductor_one S.pos χ S.j f S.level S.denominator s hs z
+
+end
+end ImbalancedChen.Part3.ActualYoungCriticalCusps20261110
