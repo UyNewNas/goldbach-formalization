@@ -15,22 +15,22 @@ open Filter Topology
 open scoped Classical BigOperators
 open P2LowerFiniteCellRounding P2OriginalLowerCompactStartCapConstructor
 open P2OriginalLowerWholeBoxBranchSelect
+open P2OriginalLowerSelectedCapConstructor (BranchTable)
 open P5OriginalStartsCommonBetaCount
 
 /-- One fixed positive beta parameter and then one fixed fine mesh give
 the pointwise minorant, unit coefficient bound, full-policy density
 reserve and strict physical support for the same actual restored rho.
 The mesh is chosen after the coarse policy and before the target. -/
-theorem exists_sourceBank_restored_physical_density_minorant
+theorem exists_sourceBank_restored_physical_density_minorant_of_table
     (delta epsilonMax : ℝ) (hd : 0 < delta) (hepsilonMax : 0 < epsilonMax) :
     ∃ epsilon : ℝ, 0 < epsilon ∧ epsilon < 1 / 10000 ∧ epsilon < epsilonMax ∧
-      ∀ (m : ℕ) (S : CompactStart) (bank : CandidateBank m)
-        (buffer : ℚ) (rho tauMax : ℝ),
+      ∀ (m : ℕ) (S : CompactStart) (table : BranchTable m) (rho tauMax : ℝ),
         0 ≤ rho → rho ≤ 1 / 2500 → 0 < tauMax →
         ∃ tau : ℝ, 0 < tau ∧ tau ≤ tauMax ∧
           tau ≤ ordinaryNu * epsilon ^ 2 / 10000 ∧
         ∃ N0 : ℕ, 2 ≤ N0 ∧ ∀ N : ℕ, N0 ≤ N → Even N →
-        let policy := sourceBankRestoredPolicy S bank buffer rho N
+        let policy := sourceBankRestoredPolicyFromTable S table rho N
         let carrier := P2LowerFiniteCellBetaCompiler.support N (commonCap N)
           (commonPresieve epsilon N) (cutoffH N)
         let physicalRho := P2LowerFiniteCellBetaCompiler.rho policy N (commonCap N)
@@ -63,9 +63,9 @@ theorem exists_sourceBank_restored_physical_density_minorant
   obtain ⟨Nd, hNd⟩ := eventually_atTop.mp
     (hpower.eventually (eventually_ge_atTop D0))
   refine ⟨epsilon, he, heSmall, heMax.trans_le (min_le_right _ _), ?_⟩
-  intro m S bank buffer rho tauMax hrho hrhoMax htMax
+  intro m S table rho tauMax hrho hrhoMax htMax
   obtain ⟨tau0, htau0, Nr, hNr, hround⟩ :=
-    exists_sourceBank_restored_roundingLoss_paid S bank buffer rho alpha (delta / 2)
+    exists_sourceBank_restored_roundingLoss_paid_of_table S table rho alpha (delta / 2)
       hrho hrhoMax ha haH (by positivity)
   let tau := min tau0 (min tauMax (alpha / 10000))
   have ht : 0 < tau := lt_min htau0 (lt_min htMax (by positivity))
@@ -83,7 +83,7 @@ theorem exists_sourceBank_restored_physical_density_minorant
   have hNposR : 0 < (N : ℝ) := zero_lt_one.trans hN1
   have hlog := Real.log_pos hN1
   obtain ⟨hL, hwL, _hwA, hwH, _haCap, hhCap⟩ := original_common_gates he he8 hN2
-  let policy := sourceBankRestoredPolicy S bank buffer rho N
+  let policy := sourceBankRestoredPolicyFromTable S table rho N
   let carrier := P2LowerFiniteCellBetaCompiler.support N (commonCap N)
     (commonPresieve epsilon N) (cutoffH N)
   let physicalRho := P2LowerFiniteCellBetaCompiler.rho policy N (commonCap N)
@@ -133,8 +133,38 @@ theorem exists_sourceBank_restored_physical_density_minorant
     rw [hhalf] at hbeta hroundN
     linarith only [hbeta, hroundN]
   · intro q hq
-    exact sourceBank_restored_physical_modulus_lt_theta S bank buffer rho
+    exact sourceBank_restored_physical_modulus_lt_theta_of_table S table rho
       hrho hrhoMax hN2 epsilon tau he heSmall ht htP hq
+
+
+/-- Compatibility with the existing boxed tent selection. -/
+theorem exists_sourceBank_restored_physical_density_minorant
+    (delta epsilonMax : ℝ) (hd : 0 < delta) (hepsilonMax : 0 < epsilonMax) :
+    ∃ epsilon : ℝ, 0 < epsilon ∧ epsilon < 1 / 10000 ∧ epsilon < epsilonMax ∧
+      ∀ (m : ℕ) (S : CompactStart) (bank : CandidateBank m)
+        (buffer : ℚ) (rho tauMax : ℝ),
+        0 ≤ rho → rho ≤ 1 / 2500 → 0 < tauMax →
+        ∃ tau : ℝ, 0 < tau ∧ tau ≤ tauMax ∧
+          tau ≤ ordinaryNu * epsilon ^ 2 / 10000 ∧
+        ∃ N0 : ℕ, 2 ≤ N0 ∧ ∀ N : ℕ, N0 ≤ N → Even N →
+        let policy := sourceBankRestoredPolicy S bank buffer rho N
+        let carrier := P2LowerFiniteCellBetaCompiler.support N (commonCap N)
+          (commonPresieve epsilon N) (cutoffH N)
+        let physicalRho := P2LowerFiniteCellBetaCompiler.rho policy N (commonCap N)
+          (commonPresieve epsilon N) (cutoffH N) tau (commonBetaLevel epsilon N)
+        (∀ n : ℤ, physicalDivisorSum carrier physicalRho n.natAbs ≤
+          actualSmallRoughIndicator N (cutoffH N) n) ∧
+        (∀ q : ℕ, |physicalRho q| ≤ 1) ∧
+        (rawFullStart N (cutoffH N) policy -
+          delta * singularSeries N / Real.log (N : ℝ) ≤
+            physicalDensitySum carrier physicalRho) ∧
+        (∀ q : ℕ, physicalRho q ≠ 0 →
+          (q : ℝ) < (N : ℝ) ^ (299 / 500 : ℝ)) := by
+  obtain ⟨epsilon, he, heSmall, heMax, h⟩ :=
+    exists_sourceBank_restored_physical_density_minorant_of_table delta epsilonMax hd hepsilonMax
+  refine ⟨epsilon, he, heSmall, heMax, ?_⟩
+  intro m S bank buffer rho tauMax hrho hrhoMax htauMax
+  exact h m S (boxedTable S (select S bank buffer) buffer) rho tauMax hrho hrhoMax htauMax
 
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope

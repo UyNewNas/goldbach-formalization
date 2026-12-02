@@ -1,0 +1,106 @@
+ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_sourceBank_restored_physical_density_minorant_of_table
+  (delta epsilonMax : ℝ) (hd : 0 < delta) (hepsilonMax : 0 < epsilonMax) :
+  ∃ epsilon,
+    0 < epsilon ∧
+      epsilon < 1 / 10000 ∧
+        epsilon < epsilonMax ∧
+          ∀ (m : ℕ) (S : ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart)
+            (table : ImbalancedChen.P2OriginalLowerSelectedCapConstructor.BranchTable m) (rho tauMax : ℝ),
+            0 ≤ rho →
+              rho ≤ 1 / 2500 →
+                0 < tauMax →
+                  ∃ tau,
+                    0 < tau ∧
+                      tau ≤ tauMax ∧
+                        tau ≤ ImbalancedChen.P5OriginalStartsCommonBetaCount.ordinaryNu * epsilon ^ 2 / 10000 ∧
+                          ∃ N0,
+                            2 ≤ N0 ∧
+                              ∀ (N : ℕ),
+                                N0 ≤ N →
+                                  Even N →
+                                    have policy :=
+                                      ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBankRestoredPolicyFromTable S
+                                        table rho N;
+                                    have carrier :=
+                                      ImbalancedChen.P2LowerFiniteCellBetaCompiler.support N
+                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonCap N)
+                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonPresieve epsilon N)
+                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N);
+                                    have physicalRho :=
+                                      ImbalancedChen.P2LowerFiniteCellBetaCompiler.rho policy N
+                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonCap N)
+                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonPresieve epsilon N)
+                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N) tau
+                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonBetaLevel epsilon N);
+                                    (∀ (n : ℤ),
+                                        ImbalancedChen.physicalDivisorSum carrier physicalRho n.natAbs ≤
+                                          ImbalancedChen.actualSmallRoughIndicator N
+                                            (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N) n) ∧
+                                      (∀ (q : ℕ), |physicalRho q| ≤ 1) ∧
+                                        ImbalancedChen.P5OriginalStartsCommonBetaCount.rawFullStart N
+                                                (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N) policy -
+                                              delta * ImbalancedChen.singularSeries N / Real.log ↑N ≤
+                                            ImbalancedChen.physicalDensitySum carrier physicalRho ∧
+                                          ∀ (q : ℕ), physicalRho q ≠ 0 → ↑q < ↑N ^ (299 / 500)
+ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_sourceBank_restored_physical_density_minorant
+  (delta epsilonMax : ℝ) (hd : 0 < delta) (hepsilonMax : 0 < epsilonMax) :
+  ∃ epsilon,
+    0 < epsilon ∧
+      epsilon < 1 / 10000 ∧
+        epsilon < epsilonMax ∧
+          ∀ (m : ℕ) (S : ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart)
+            (bank : ImbalancedChen.P2OriginalLowerWholeBoxBranchSelect.CandidateBank m) (buffer : ℚ) (rho tauMax : ℝ),
+            0 ≤ rho →
+              rho ≤ 1 / 2500 →
+                0 < tauMax →
+                  ∃ tau,
+                    0 < tau ∧
+                      tau ≤ tauMax ∧
+                        tau ≤ ImbalancedChen.P5OriginalStartsCommonBetaCount.ordinaryNu * epsilon ^ 2 / 10000 ∧
+                          ∃ N0,
+                            2 ≤ N0 ∧
+                              ∀ (N : ℕ),
+                                N0 ≤ N →
+                                  Even N →
+                                    have policy :=
+                                      ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBankRestoredPolicy S bank
+                                        buffer rho N;
+                                    have carrier :=
+                                      ImbalancedChen.P2LowerFiniteCellBetaCompiler.support N
+                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonCap N)
+                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonPresieve epsilon N)
+                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N);
+                                    have physicalRho :=
+                                      ImbalancedChen.P2LowerFiniteCellBetaCompiler.rho policy N
+                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonCap N)
+                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonPresieve epsilon N)
+                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N) tau
+                                        (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonBetaLevel epsilon N);
+                                    (∀ (n : ℤ),
+                                        ImbalancedChen.physicalDivisorSum carrier physicalRho n.natAbs ≤
+                                          ImbalancedChen.actualSmallRoughIndicator N
+                                            (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N) n) ∧
+                                      (∀ (q : ℕ), |physicalRho q| ≤ 1) ∧
+                                        ImbalancedChen.P5OriginalStartsCommonBetaCount.rawFullStart N
+                                                (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N) policy -
+                                              delta * ImbalancedChen.singularSeries N / Real.log ↑N ≤
+                                            ImbalancedChen.physicalDensitySum carrier physicalRho ∧
+                                          ∀ (q : ℕ), physicalRho q ≠ 0 → ↑q < ↑N ^ (299 / 500)
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBank_restored_raw_modulus_le_topCap_of_table' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBank_restored_physical_modulus_lt_theta_of_table' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBank_rounding_difference_in_wall_of_table' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_sourceBank_restored_roundingLoss_paid_of_table' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_sourceBank_restored_physical_density_minorant_of_table' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_sourceBank_restored_physical_density_minorant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

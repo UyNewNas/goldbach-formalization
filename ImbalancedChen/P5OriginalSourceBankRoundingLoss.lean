@@ -15,6 +15,7 @@ open scoped Classical BigOperators List
 open P2PhysicalIncomingPrefixCells P2LowerCapPlanIntegerRetention
 open P2LowerFiniteCellRounding P2LowerCanonicalRetainedTrace
 open P2OriginalLowerCompactStartCapConstructor P2OriginalLowerWholeBoxBranchSelect
+open P2OriginalLowerSelectedCapConstructor (BranchTable)
 open P5OriginalStartsCommonBetaCount
 
 /-- A finite witness that the fourth ancestor exists. The type is empty
@@ -54,6 +55,11 @@ def sourceBankRoundingForms (r m : ℕ) :
     Fin (sourceBankRoundingWallCount r m) → (Fin r → ℝ) →L[ℝ] ℝ :=
   fun j => sourceBankWallLinear ((sourceBankRoundingWallEnum r m).symm j)
 
+def sourceBankRoundingHeightsOfTable {m : ℕ} (S : CompactStart) (table : BranchTable m) (rho : ℝ) (r : ℕ) : Fin (sourceBankRoundingWallCount r m) → ℝ :=
+  fun j => sourceBankWallHeight (compactPlan S table rho)
+    (S.epsilon : ℝ) (startCutoff S.start : ℝ) (baselineCap rho)
+    ((sourceBankRoundingWallEnum r m).symm j)
+
 def sourceBankRoundingHeights {m : ℕ} (S : CompactStart) (bank : CandidateBank m)
     (buffer : ℚ) (rho : ℝ) (r : ℕ) : Fin (sourceBankRoundingWallCount r m) → ℝ :=
   fun j => sourceBankWallHeight (boxedPlan S (select S bank buffer) buffer rho)
@@ -71,12 +77,12 @@ theorem sourceBankRoundingForms_ne_zero (r m : ℕ)
   exact h ((sourceBankRoundingWallEnum r m).symm j)
 
 private theorem sourceBank_wall_avoidance {r m : ℕ}
-    (S : CompactStart) (bank : CandidateBank m) (buffer : ℚ) (rho delta : ℝ)
+    (S : CompactStart) (table : BranchTable m) (rho delta : ℝ)
     (x : Fin r → ℝ)
     (haway : x ∉ primeAffineWallStrip (sourceBankRoundingForms r m)
-      (sourceBankRoundingHeights S bank buffer rho r) delta) :
+      (sourceBankRoundingHeightsOfTable S table rho r) delta) :
     (x ∉ primeAffineWallStrip (compactPolicyWallForms r m)
-      (compactPolicyWallHeights (boxedPlan S (select S bank buffer) buffer rho)
+      (compactPolicyWallHeights (compactPlan S table rho)
         (S.epsilon : ℝ) (startCutoff S.start : ℝ) (baselineCap rho)) delta) ∧
     (∀ hr : 4 ≤ r,
       x ∉ primeAffineWallStrip (sourcePickForms hr) sourcePickHeights delta) ∧
@@ -84,12 +90,12 @@ private theorem sourceBank_wall_avoidance {r m : ℕ}
       (restoredRosserHeights r sourceBankCaps) delta) := by
   have hn (i : SourceBankRoundingWallIndex r m) :
       ¬ |sourceBankWallLinear i x -
-        sourceBankWallHeight (boxedPlan S (select S bank buffer) buffer rho)
+        sourceBankWallHeight (compactPlan S table rho)
           (S.epsilon : ℝ) (startCutoff S.start : ℝ) (baselineCap rho) i| ≤ delta := by
     intro hi
     apply haway
     refine ⟨sourceBankRoundingWallEnum r m i, ?_⟩
-    simpa only [sourceBankRoundingForms, sourceBankRoundingHeights,
+    simpa only [sourceBankRoundingForms, sourceBankRoundingHeightsOfTable,
       Equiv.symm_apply_apply] using hi
   refine ⟨?_, ?_, ?_⟩
   · rintro ⟨j, hj⟩
@@ -115,19 +121,19 @@ private theorem rounding_tuple_log_word {N r d : ℕ}
 
 /-- A changed rounded coefficient for the actual restored policy lies
 on one of its fixed walls. There is no residual policy-stability premise. -/
-theorem sourceBank_rounding_difference_in_wall {r m N cap d : ℕ}
-    (S : CompactStart) (bank : CandidateBank m) (buffer : ℚ)
+theorem sourceBank_rounding_difference_in_wall_of_table {r m N cap d : ℕ}
+    (S : CompactStart) (table : BranchTable m)
     (rho alpha tau delta : ℝ) (hrMax : rho ≤ 1 / 2500)
     (hN : 2 ≤ N) (ht : 0 < tau) (hwidth : ((r : ℝ) + 6) * tau ≤ delta)
     (hd : d ∈ «universe» N cap ((N : ℝ) ^ alpha) (cutoffH N))
     (hrd : roundingDivisorRank d = r)
-    (hbad : coefficient (sourceBankRestoredPolicy S bank buffer rho N)
+    (hbad : coefficient (sourceBankRestoredPolicyFromTable S table rho N)
       N cap ((N : ℝ) ^ alpha) (cutoffH N) tau d ≠
-        raw (sourceBankRestoredPolicy S bank buffer rho N)
+        raw (sourceBankRestoredPolicyFromTable S table rho N)
           N cap ((N : ℝ) ^ alpha) (cutoffH N) d) :
     actualPrimeTupleLog N (roundingDivisorTuple r d) ∈
       primeAffineWallStrip (sourceBankRoundingForms r m)
-        (sourceBankRoundingHeights S bank buffer rho r) delta := by
+        (sourceBankRoundingHeightsOfTable S table rho r) delta := by
   obtain ⟨e, he, hl, hopp⟩ :=
     rounding_difference_has_mixed_witness _ N cap _ _ tau hd hbad
   have hre : roundingDivisorRank e = r := (rounding_label_rank_eq hl).symm.trans hrd
@@ -153,8 +159,8 @@ theorem sourceBank_rounding_difference_in_wall {r m N cap d : ℕ}
       (baselineCap rho) hmargin (roundingDivisorTuple_mem_carrier _ _ he hre i)
   by_contra hwall
   obtain ⟨hcompact, hpickAway, hrosser⟩ :=
-    sourceBank_wall_avoidance S bank buffer rho delta x hwall
-  let P := boxedPlan S (select S bank buffer) buffer rho
+    sourceBank_wall_avoidance S table rho delta x hwall
+  let P := compactPlan S table rho
   let old := retainEven P (S.epsilon : ℝ) (startCutoff S.start : ℝ) (baselineCap rho) N
   let pick := restoreFamilyPick sourceBank
     (fun box => slabPick N (m800Region box (qA0 box : ℝ) (qA1 box : ℝ)))
@@ -192,6 +198,70 @@ theorem sourceBank_rounding_difference_in_wall {r m N cap d : ℕ}
 
 /-- The actual source-bank restored rounding loss is arbitrarily small.
 The mesh is chosen before the target, uniformly over enumeration caps. -/
+theorem exists_sourceBank_restored_roundingLoss_lt_of_table {m : ℕ}
+    (S : CompactStart) (table : BranchTable m)
+    (rho alpha eta : ℝ) (hr : 0 ≤ rho) (hrMax : rho ≤ 1 / 2500)
+    (ha : 0 < alpha) (haw : alpha < 19 / 125) (heta : 0 < eta) :
+    ∃ tau0 : ℝ, 0 < tau0 ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧
+      ∀ N : ℕ, N0 ≤ N → ∀ cap : ℕ, ∀ tau : ℝ, 0 < tau → tau ≤ tau0 →
+        roundingLoss (sourceBankRestoredPolicyFromTable S table rho N)
+          N cap ((N : ℝ) ^ alpha) (cutoffH N) tau < eta := by
+  apply exists_policy_roundingLoss_lt_of_affine_walls
+    (sourceBankRestoredPolicyFromTable S table rho) alpha (19 / 125) eta
+    (fun r => sourceBankRoundingWallCount r m) (fun r => sourceBankRoundingForms r m)
+    (sourceBankRoundingHeightsOfTable S table rho) ha haw heta
+    (fun r j => sourceBankRoundingForms_ne_zero r m j)
+  · intro N hN cap d hd
+    have hNr : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
+    exact sourceBank_restored_raw_modulus_le_topCap_of_table S table rho hr hrMax hNr cap _ hd
+  · intro r N cap tau delta d hN ht hw hd hrd hbad
+    exact sourceBank_rounding_difference_in_wall_of_table S table rho alpha tau delta
+      hrMax hN ht hw hd hrd hbad
+
+/-- The same actual restored loss is paid at the original singular-series
+scale. No numerical replay or separate stability hypothesis is used. -/
+theorem exists_sourceBank_restored_roundingLoss_paid_of_table {m : ℕ}
+    (S : CompactStart) (table : BranchTable m)
+    (rho alpha delta : ℝ) (hr : 0 ≤ rho) (hrMax : rho ≤ 1 / 2500)
+    (ha : 0 < alpha) (haw : alpha < 19 / 125) (hd : 0 < delta) :
+    ∃ tau0 : ℝ, 0 < tau0 ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧
+      ∀ N : ℕ, N0 ≤ N → Even N → ∀ cap : ℕ, (N : ℝ) ^ alpha ≤ (cap : ℝ) →
+        ∀ tau : ℝ, 0 < tau → tau ≤ tau0 →
+          actualSmallEulerProduct N cap ((N : ℝ) ^ alpha) *
+            roundingLoss (sourceBankRestoredPolicyFromTable S table rho N)
+              N cap ((N : ℝ) ^ alpha) (cutoffH N) tau ≤
+            delta * singularSeries N / Real.log (N : ℝ) := by
+  apply exists_policy_roundingLoss_paid_of_affine_walls
+    (sourceBankRestoredPolicyFromTable S table rho) alpha (19 / 125) delta
+    (fun r => sourceBankRoundingWallCount r m) (fun r => sourceBankRoundingForms r m)
+    (sourceBankRoundingHeightsOfTable S table rho) ha haw hd
+    (fun r j => sourceBankRoundingForms_ne_zero r m j)
+  · intro N hN cap d hd
+    have hNr : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
+    exact sourceBank_restored_raw_modulus_le_topCap_of_table S table rho hr hrMax hNr cap _ hd
+  · intro r N cap tau width d hN ht hw hd hrd hbad
+    exact sourceBank_rounding_difference_in_wall_of_table S table rho alpha tau width
+      hrMax hN ht hw hd hrd hbad
+
+
+/-- Compatibility with the existing boxed tent selection. -/
+theorem sourceBank_rounding_difference_in_wall {r m N cap d : ℕ}
+    (S : CompactStart) (bank : CandidateBank m) (buffer : ℚ)
+    (rho alpha tau delta : ℝ) (hrMax : rho ≤ 1 / 2500)
+    (hN : 2 ≤ N) (ht : 0 < tau) (hwidth : ((r : ℝ) + 6) * tau ≤ delta)
+    (hd : d ∈ «universe» N cap ((N : ℝ) ^ alpha) (cutoffH N))
+    (hrd : roundingDivisorRank d = r)
+    (hbad : coefficient (sourceBankRestoredPolicy S bank buffer rho N)
+      N cap ((N : ℝ) ^ alpha) (cutoffH N) tau d ≠
+        raw (sourceBankRestoredPolicy S bank buffer rho N)
+          N cap ((N : ℝ) ^ alpha) (cutoffH N) d) :
+    actualPrimeTupleLog N (roundingDivisorTuple r d) ∈
+      primeAffineWallStrip (sourceBankRoundingForms r m)
+        (sourceBankRoundingHeights S bank buffer rho r) delta := by
+  exact sourceBank_rounding_difference_in_wall_of_table S (boxedTable S (select S bank buffer) buffer) rho alpha tau delta hrMax hN ht hwidth hd hrd hbad
+
+
+/-- Compatibility with the existing boxed tent selection. -/
 theorem exists_sourceBank_restored_roundingLoss_lt {m : ℕ}
     (S : CompactStart) (bank : CandidateBank m) (buffer : ℚ)
     (rho alpha eta : ℝ) (hr : 0 ≤ rho) (hrMax : rho ≤ 1 / 2500)
@@ -200,20 +270,10 @@ theorem exists_sourceBank_restored_roundingLoss_lt {m : ℕ}
       ∀ N : ℕ, N0 ≤ N → ∀ cap : ℕ, ∀ tau : ℝ, 0 < tau → tau ≤ tau0 →
         roundingLoss (sourceBankRestoredPolicy S bank buffer rho N)
           N cap ((N : ℝ) ^ alpha) (cutoffH N) tau < eta := by
-  apply exists_policy_roundingLoss_lt_of_affine_walls
-    (sourceBankRestoredPolicy S bank buffer rho) alpha (19 / 125) eta
-    (fun r => sourceBankRoundingWallCount r m) (fun r => sourceBankRoundingForms r m)
-    (sourceBankRoundingHeights S bank buffer rho) ha haw heta
-    (fun r j => sourceBankRoundingForms_ne_zero r m j)
-  · intro N hN cap d hd
-    have hNr : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
-    exact sourceBank_restored_raw_modulus_le_topCap S bank buffer rho hr hrMax hNr cap _ hd
-  · intro r N cap tau delta d hN ht hw hd hrd hbad
-    exact sourceBank_rounding_difference_in_wall S bank buffer rho alpha tau delta
-      hrMax hN ht hw hd hrd hbad
+  exact exists_sourceBank_restored_roundingLoss_lt_of_table S (boxedTable S (select S bank buffer) buffer) rho alpha eta hr hrMax ha haw heta
 
-/-- The same actual restored loss is paid at the original singular-series
-scale. No numerical replay or separate stability hypothesis is used. -/
+
+/-- Compatibility with the existing boxed tent selection. -/
 theorem exists_sourceBank_restored_roundingLoss_paid {m : ℕ}
     (S : CompactStart) (bank : CandidateBank m) (buffer : ℚ)
     (rho alpha delta : ℝ) (hr : 0 ≤ rho) (hrMax : rho ≤ 1 / 2500)
@@ -225,17 +285,7 @@ theorem exists_sourceBank_restored_roundingLoss_paid {m : ℕ}
             roundingLoss (sourceBankRestoredPolicy S bank buffer rho N)
               N cap ((N : ℝ) ^ alpha) (cutoffH N) tau ≤
             delta * singularSeries N / Real.log (N : ℝ) := by
-  apply exists_policy_roundingLoss_paid_of_affine_walls
-    (sourceBankRestoredPolicy S bank buffer rho) alpha (19 / 125) delta
-    (fun r => sourceBankRoundingWallCount r m) (fun r => sourceBankRoundingForms r m)
-    (sourceBankRoundingHeights S bank buffer rho) ha haw hd
-    (fun r j => sourceBankRoundingForms_ne_zero r m j)
-  · intro N hN cap d hd
-    have hNr : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
-    exact sourceBank_restored_raw_modulus_le_topCap S bank buffer rho hr hrMax hNr cap _ hd
-  · intro r N cap tau width d hN ht hw hd hrd hbad
-    exact sourceBank_rounding_difference_in_wall S bank buffer rho alpha tau width
-      hrMax hN ht hw hd hrd hbad
+  exact exists_sourceBank_restored_roundingLoss_paid_of_table S (boxedTable S (select S bank buffer) buffer) rho alpha delta hr hrMax ha haw hd
 
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope

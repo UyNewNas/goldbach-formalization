@@ -16,10 +16,23 @@ open scoped Classical BigOperators Topology
 open P2LowerCapPlanIntegerRetention P2LowerFiniteCellRounding
 open P2OriginalLowerCompactStartCapConstructor
 open P2OriginalLowerWholeBoxBranchSelect
+open P2OriginalLowerSelectedCapConstructor (BranchTable)
 open P5OriginalStartsCommonBetaCount
 
 /-- The literal restored policy in the accepted source-bank density
 limit. The old selector remains the existing boxed tent selector. -/
+def sourceBankRestoredPolicyFromTable {m : ℕ} (S : CompactStart)
+    (table : BranchTable m) (rho : ℝ) (N : ℕ) : List ℕ → Bool :=
+  restoredStartRetain
+    (retainEven (compactPlan S table rho)
+      (S.epsilon : ℝ) (startCutoff S.start : ℝ) (baselineCap rho) N)
+    (restoreFamilyPick sourceBank
+      (fun box => slabPick N (m800Region box (qA0 box : ℝ) (qA1 box : ℝ))))
+    (restoreFamilyLevel sourceBank
+      (fun box => slabPick N (m800Region box (qA0 box : ℝ) (qA1 box : ℝ)))
+      (fun box (_ : List ℕ) => (N : ℝ) ^ (qCap box (winningCode box) : ℝ)))
+
+/-- The original tent-only entry point is retained without a change of coefficient. -/
 def sourceBankRestoredPolicy {m : ℕ} (S : CompactStart)
     (bank : CandidateBank m) (buffer : ℚ) (rho : ℝ) (N : ℕ) : List ℕ → Bool :=
   restoredStartRetain
@@ -33,11 +46,11 @@ def sourceBankRestoredPolicy {m : ℕ} (S : CompactStart)
 
 /-- Every actual retained modulus of the source-bank restored policy
 satisfies the original top cap, including odd terminal histories. -/
-theorem sourceBank_restored_raw_modulus_le_topCap
-    {m : ℕ} (S : CompactStart) (bank : CandidateBank m) (buffer : ℚ)
+theorem sourceBank_restored_raw_modulus_le_topCap_of_table
+    {m : ℕ} (S : CompactStart) (table : BranchTable m)
     (rho : ℝ) (hr : 0 ≤ rho) (hrMax : rho ≤ 1 / 2500)
     {N : ℕ} (hN : 1 < (N : ℝ)) (cap : ℕ) (z0 : ℝ) {d : ℕ}
-    (hd : d ∈ rawSupport (sourceBankRestoredPolicy S bank buffer rho N)
+    (hd : d ∈ rawSupport (sourceBankRestoredPolicyFromTable S table rho N)
       N cap z0 (cutoffH N)) :
     (d : ℝ) ≤ (N : ℝ) ^ topCap := by
   have hmargin : 2 * (19 / 125 : ℝ) < baselineCap rho := by
@@ -46,15 +59,42 @@ theorem sourceBank_restored_raw_modulus_le_topCap
   have hbase : baselineCap rho ≤ topCap := by
     norm_num [baselineCap, topCap]
     linarith
-  unfold sourceBankRestoredPolicy at hd
+  unfold sourceBankRestoredPolicyFromTable at hd
   rcases restored_raw_modulus_cases _ _ _ N cap z0 (cutoffH N) hd with hold | hrest
-  · exact compact_raw_modulus_le_topCap S (boxedTable S (select S bank buffer) buffer)
+  · exact compact_raw_modulus_le_topCap S table
       rho hN cap z0 (19 / 125) hmargin hbase hold
   · exact hrest.le.trans (sourceBank_restoreFamilyLevel_le_topCap N hN.le _)
 
 /-- The actual rounded, small-beta-attached coefficient of the restored
 source-bank policy has the required strict physical level. No raw-support
 bound or replacement coefficient is left as a hypothesis. -/
+theorem sourceBank_restored_physical_modulus_lt_theta_of_table
+    {m : ℕ} (S : CompactStart) (table : BranchTable m)
+    (rho : ℝ) (hr : 0 ≤ rho) (hrMax : rho ≤ 1 / 2500)
+    {N : ℕ} (hN : 2 ≤ N) (epsilon tau : ℝ)
+    (he : 0 < epsilon) (heMax : epsilon < 1 / 10000)
+    (htau : 0 < tau) (htauMax : tau ≤ ordinaryNu * epsilon ^ 2 / 10000)
+    {q : ℕ}
+    (hq : P2LowerFiniteCellBetaCompiler.rho (sourceBankRestoredPolicyFromTable S table rho N)
+      N (commonCap N) (commonPresieve epsilon N) (cutoffH N) tau
+      (commonBetaLevel epsilon N) q ≠ 0) :
+    (q : ℝ) < (N : ℝ) ^ (299 / 500 : ℝ) := by
+  have hNr : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
+  exact common_rounded_physical_modulus_lt_theta_of_raw_bound
+    (sourceBankRestoredPolicyFromTable S table rho N) hN epsilon (cutoffH N) tau
+    he heMax htau htauMax
+    (fun d hd => sourceBank_restored_raw_modulus_le_topCap_of_table S table rho
+      hr hrMax hNr (commonCap N) (commonPresieve epsilon N) hd) hq
+
+theorem sourceBank_restored_raw_modulus_le_topCap
+    {m : ℕ} (S : CompactStart) (bank : CandidateBank m) (buffer : ℚ)
+    (rho : ℝ) (hr : 0 ≤ rho) (hrMax : rho ≤ 1 / 2500)
+    {N : ℕ} (hN : 1 < (N : ℝ)) (cap : ℕ) (z0 : ℝ) {d : ℕ}
+    (hd : d ∈ rawSupport (sourceBankRestoredPolicy S bank buffer rho N)
+      N cap z0 (cutoffH N)) :
+    (d : ℝ) ≤ (N : ℝ) ^ topCap := by
+  exact sourceBank_restored_raw_modulus_le_topCap_of_table S (boxedTable S (select S bank buffer) buffer) rho hr hrMax hN cap z0 hd
+
 theorem sourceBank_restored_physical_modulus_lt_theta
     {m : ℕ} (S : CompactStart) (bank : CandidateBank m) (buffer : ℚ)
     (rho : ℝ) (hr : 0 ≤ rho) (hrMax : rho ≤ 1 / 2500)
@@ -66,12 +106,7 @@ theorem sourceBank_restored_physical_modulus_lt_theta
       N (commonCap N) (commonPresieve epsilon N) (cutoffH N) tau
       (commonBetaLevel epsilon N) q ≠ 0) :
     (q : ℝ) < (N : ℝ) ^ (299 / 500 : ℝ) := by
-  have hNr : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
-  exact common_rounded_physical_modulus_lt_theta_of_raw_bound
-    (sourceBankRestoredPolicy S bank buffer rho N) hN epsilon (cutoffH N) tau
-    he heMax htau htauMax
-    (fun d hd => sourceBank_restored_raw_modulus_le_topCap S bank buffer rho
-      hr hrMax hNr (commonCap N) (commonPresieve epsilon N) hd) hq
+  exact sourceBank_restored_physical_modulus_lt_theta_of_table S (boxedTable S (select S bank buffer) buffer) rho hr hrMax hN epsilon tau he heMax htau htauMax hq
 
 /-- One common source buffer supplies both the already established actual
 restoration density limit and the physical support bound for that exact
