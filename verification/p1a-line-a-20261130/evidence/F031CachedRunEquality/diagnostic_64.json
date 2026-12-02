@@ -1,0 +1,20 @@
+{
+  "formula": "F031",
+  "status": "EXECUTABLE_DIAGNOSTIC_ONLY",
+  "source_head": "954e7d92a36b574c44797226dd97b2119e59fff5",
+  "symbolic_receipt_commit": "fdb32532906a23922ec04806ce34e689ec303fe4",
+  "workspace": "/workspace/p1a-f031-q80-cache-20261202",
+  "diagnostic_source": "src/DiagnosticActualCached.lean",
+  "toolchain": "leanprover/lean4:v4.33.0-rc1",
+  "job_id": "job_acaf8d31c7594c9a9c961f32fa1ab294",
+  "exit_code": 0,
+  "runtime_seconds": 6.368462562561035,
+  "memory_peak_bytes": 4148903936,
+  "command": "set -euo pipefail\nd=/workspace/p1a-f031-q80-cache-20261202\ncd \"$d/src\"\nexport LEAN_PATH=\"$d/lib:$(python3 -c 'import json;print(\":\".join(json.load(open(\"/workspace/p1a-f033-complete-tail-20261202/CONTEXT.json\"))[\"LEAN_PATH\"]))')\"\ncat > DiagnosticActualCached.lean <<'EOF'\nimport ImbalancedChen.P2OriginalCompactCachedRun\nopen ImbalancedChen\nopen P2OriginalCompactQ80CacheEncloserSourceOnly\nopen P2OriginalCompactConcreteRunSourceOnly\nopen P2OriginalCompactConcreteLoopSourceOnly\nopen P2OriginalCompactCachedRunSourceOnly\nopen P2OriginalEfficientPriorityHeapSourceOnly\nopen P2OriginalPrioritySerialQueueSourceOnly\nopen P2OriginalPriorityForestLedgerSourceOnly\n-- Executable diagnostic ONLY. Neither this evaluation nor its output is a proof.\ndef diagnostic : IO Unit := do\n  let nodes := P2OriginalCompactQ80ArrayTableSourceOnly.tableArray\n  IO.println s!\"TABLE_SIZE {nodes.size}\"\n  IO.println s!\"TABLE_GUARDS {tableAssertionsWith nodes}\"\n  let fixed := fixedUpperWith nodes\n  IO.println s!\"FIXED_UPPER {fixed}\"\n  IO.println s!\"ARCHIVED_MATCH {decide (fixed + (historicalUpper : ℚ) / (2^80 : ℚ) = (1230679674488580033396846301 / 180734410032387061618573312 : ℚ))}\"\n  let st := cachedInitialState nodes\n  IO.println s!\"INITIAL_SPLITS {st.splits} LOWER {st.totalLower} UPPER {st.totalUpper} HEAP {Batteries.PairingHeap.size st.queue} GUARDS {st.assertionsPassed}\"\n  let r := cachedRunFuel nodes fixed 64 st\n  match r with\n  | .stopped reason _ => IO.println s!\"STOP {repr reason}\"\n  | .failed reason _ => IO.println s!\"STOP {repr reason}\"\n  let f := r.state\n  let es := cachedEntries nodes f.forest\n  IO.println s!\"SPLITS {f.splits} LOWER {f.totalLower} UPPER {f.totalUpper} HEAP {Batteries.PairingHeap.size f.queue} GUARDS {f.assertionsPassed}\"\n  IO.println s!\"COMPLETE_LEAF_COUNT {es.length} SUM_LOWER {(es.map fun p => p.bounds.lower).sum} SUM_UPPER {(es.map fun p => p.bounds.upper).sum}\"\n#eval diagnostic\nEOF\n/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean DiagnosticActualCached.lean 2>&1 | tee \"$d/logs/actual.cached.diagnostic.log\"",
+  "output": "TABLE_SIZE 196609\nTABLE_GUARDS true\nFIXED_UPPER 2418126738823699595515449621/361468820064774123237146624\nARCHIVED_MATCH true\nINITIAL_SPLITS 0 LOWER 0 UPPER 41259036294761944591458299 HEAP 15 GUARDS true\nSTOP ImbalancedChen.P2OriginalCompactConcreteRunSourceOnly.DriverFailure.exhaustedFuel\nSPLITS 64 LOWER 36498147998871007219 UPPER 2736436088363730301746449 HEAP 65 GUARDS true\nCOMPLETE_LEAF_COUNT 85 SUM_LOWER 36498147998871007219 SUM_UPPER 2736436088363730301746449\n",
+  "interpretation": "One shared array built using the actual original Q80 recurrence. Existing table assertion predicate returned true. Exact archived total comparison using the historical compact integer returned true; this does not establish that the historical integer is the run total. The fuel=64 diagnostic stopped with expected exhaustedFuel, 64 successful splits and 85 complete leaves. The complete lower and upper sum values matched the cache counters. These are evaluator observations only, not kernel certificates of numeric facts.",
+  "kernel_numeric_credit": false,
+  "new_verified_actual_leaf_records": 0,
+  "new_closed_formulas": 0,
+  "remaining": "Proof-producing full table/guard evaluation and full concrete historical run endpoint plus final consumer. No full two-million-step run performed."
+}
