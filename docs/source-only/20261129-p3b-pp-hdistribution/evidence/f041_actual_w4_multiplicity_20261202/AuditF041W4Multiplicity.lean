@@ -1,0 +1,10 @@
+import ImbalancedChen.P3BM001ActualSquareE2W4MultiplicitySubpower
+#print axioms ImbalancedChen.Part3.LichtmanSignedDifferenceMultiplicity.signedDifference_multiplicityL2_bound
+#print axioms ImbalancedChen.Part3.M001.f041ActualBeta_eq_active
+#print axioms ImbalancedChen.Part3.M001.f041BetaPositiveTuple_output
+#print axioms ImbalancedChen.Part3.M001.f041BetaPositiveTuple_mem
+#print axioms ImbalancedChen.Part3.M001.f041ActualBeta_norm_le_twice_multiplicity
+#print axioms ImbalancedChen.Part3.M001.f041ActualBetaL2_le_four_source
+#print axioms ImbalancedChen.Part3.M001.f041ActualBetaL2_bound
+#print axioms ImbalancedChen.Part3.M001.f041MultiplicityCost_subpower
+#print axioms ImbalancedChen.Part3.M001.f041ActualBetaL2_subpower
