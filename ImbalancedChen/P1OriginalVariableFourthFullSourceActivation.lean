@@ -88,7 +88,7 @@ theorem seedExponent_eq_coordinateSeed (e chi : ℝ) (m : ℕ) (omega : ℝ)
     · have hs : ¬ P1ThirdFallbackSupport.supported e chi m omega (N : ℝ) (history3 p) := by
         intro hs
         apply hc
-        simpa only [P1ThirdFallbackSupport.jointCells, hcoords, mem_setOf_eq] using hs.2
+        simpa only [P1ThirdFallbackSupport.jointCells, hcoords, mem_ofPred_eq] using hs.2
       rw [if_neg hs, if_pos ha]
       symm
       exact exponent_outside e chi m _ (fun j hj ht => hc ⟨j, hj, ht⟩)
@@ -105,10 +105,10 @@ theorem coordinateSeed_on_meshBranch (e chi : ℝ) (m : ℕ) (omega : ℝ)
     mem_logPrimeMeshCell_historicalPrefixProject (by omega : 3 ≤ 4) ht.1
   have ha := ht.2
   cases hflag : label.2
-  · simp only [activationRegion, mem_setOf_eq, hflag, Bool.false_eq_true, if_false] at ha
+  · simp only [activationRegion, mem_ofPred_eq, hflag, Bool.false_eq_true, if_false] at ha
     simp only [coordinateSeed, if_neg (not_le.mpr ha), branchSeed, hflag,
       Bool.false_eq_true, false_and, if_false]
-  · simp only [activationRegion, mem_setOf_eq, hflag, if_true] at ha
+  · simp only [activationRegion, mem_ofPred_eq, hflag, if_true] at ha
     rw [coordinateSeed, if_pos ha]
     by_cases hj : prefix3 label.1 ∈ cells e chi m
     · simpa [branchSeed, hflag, hj] using exponent_on_cell e chi m _ _ hj ht3
@@ -159,10 +159,10 @@ theorem meshBranch_unique (m : ℕ) (omega : ℝ) {l r : Label m} {t : Point}
     have har := hr.2
     cases hleft : l.2 <;> cases hright : r.2
     · rfl
-    · simp only [activationRegion, mem_setOf_eq, hleft, hright, Bool.false_eq_true,
+    · simp only [activationRegion, mem_ofPred_eq, hleft, hright, Bool.false_eq_true,
         if_false, if_true] at hal har
       exact (not_lt_of_ge har hal).elim
-    · simp only [activationRegion, mem_setOf_eq, hleft, hright, Bool.false_eq_true,
+    · simp only [activationRegion, mem_ofPred_eq, hleft, hright, Bool.false_eq_true,
         if_false, if_true] at hal har
       exact (not_lt_of_ge hal har).elim
     · rfl

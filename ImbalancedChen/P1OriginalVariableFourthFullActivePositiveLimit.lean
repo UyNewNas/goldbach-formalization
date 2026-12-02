@@ -71,7 +71,7 @@ theorem tendsto_active_source_atom_test
         (activeBounds (initial e) seed omega) t).mp ht
       have hg' : (∀ i : Fin 6, gateForms i t < gateBounds (initial e) seed i) ∧
           (∀ _ : Fin 1, omega < t 2) := by
-        simpa only [primeAffineGateRegion, mem_setOf_eq, activeForms, activeBounds,
+        simpa only [primeAffineGateRegion, mem_ofPred_eq, activeForms, activeBounds,
           Fin.forall_fin_add, Fin.append_left, Fin.append_right, neg_apply,
           ContinuousLinearMap.proj_apply, neg_lt_neg_iff] using hg
       exact ⟨⟨mem_logPrimeBox.mpr (fun i => ⟨(hb i).1.le, (hb i).2⟩),
@@ -86,9 +86,10 @@ theorem tendsto_active_source_atom_test
         Fin.append_left, Fin.append_right, neg_apply,
         ContinuousLinearMap.proj_apply, neg_le_neg_iff]
       exact ⟨fun i => (mem_logPrimeBox.mp ht.1.1 i).1,
-        fun i => (mem_logPrimeBox.mp ht.1.1 i).2.le, hactive⟩
+        fun i => (mem_logPrimeBox.mp ht.1.1 i).2.le,
+        ⟨fun i => hactive _, fun i => hactive _⟩⟩
   · simp only [if_neg hs, empty_inter, inter_empty, indicator_empty,
-      actualPrimeBoxTestSum, Pi.zero_apply, mul_zero, Finset.sum_const_zero, integral_empty]
+      actualPrimeBoxTestSum, mul_zero, Finset.sum_const_zero, MeasureTheory.setIntegral_empty]
     exact tendsto_const_nhds
 
 /-- Actual original source gates give strict legal PLUS residuals, without
@@ -100,7 +101,7 @@ theorem sourceBranch_plus_legal (e chi : ℝ) (m : ℕ) (omega : ℝ) (label : L
   have h32 := hg.1 (by decide : (2 : Fin 4) < 3)
   have hsum : (∑ i, t i) = t 0 + t 1 + t 2 + t 3 := by
     simp [Fin.sum_univ_succ, add_assoc]
-  rw [hsum]
+  rw [hsum, show (Fin.last 3 : Fin 4) = 3 by decide]
   linarith [hg.2.2.2]
 
 /-- Exact finite integral over the row-wall refinement of one full branch. -/
@@ -167,12 +168,10 @@ theorem tendsto_branchResidualSum_sub_actual_test
     rw [← Finset.sum_sub_distrib]
     apply Finset.sum_congr rfl
     intro p hp
-    by_cases hs : actualPrimeTupleLog N p ∈ R
-    · simp only [R] at hs
-      simp only [if_pos hs]
+    by_cases hs : actualPrimeTupleLog N p ∈ sourceBranch e chi m omega label
+    · simp only [R, seed, profile, if_pos hs]
       ring
-    · simp only [R] at hs
-      simp only [if_neg hs, mul_zero, sub_self]
+    · simp only [R, if_neg hs, mul_zero, sub_self]
   have htest : actualPrimeBoxTestSum N (fun _ : Fin 4 => a) (fun _ => (19 / 96 : ℝ))
       ((sourceBranch e chi m omega label).indicator (fun t => extendedProfile seed t -
         extendedProfile (profile t) t)) =
@@ -184,12 +183,19 @@ theorem tendsto_branchResidualSum_sub_actual_test
     rw [← Finset.sum_sub_distrib]
     apply Finset.sum_congr rfl
     intro p hp
-    by_cases hs : actualPrimeTupleLog N p ∈ R
-    · simp only [R] at hs
-      simp only [indicator_of_mem hs]
+    by_cases hs : actualPrimeTupleLog N p ∈ sourceBranch e chi m omega label
+    · simp only [R, Set.indicator_of_mem hs]
       ring
-    · simp only [R] at hs
-      simp only [indicator_of_not_mem hs, mul_zero, sub_self]
+    · simp only [R, Set.indicator_of_notMem hs, mul_zero, sub_self]
+  change (movingBoxResidualSum N (cap N) a (19 / 96) R (fun _ => seed) -
+    actualPrimeBoxTestSum N (fun _ : Fin 4 => a) (fun _ => (19 / 96 : ℝ))
+      (R.indicator (extendedProfile seed))) -
+    (movingBoxResidualSum N (cap N) a (19 / 96) R profile -
+      actualPrimeBoxTestSum N (fun _ : Fin 4 => a) (fun _ => (19 / 96 : ℝ))
+        (R.indicator (fun t => extendedProfile (profile t) t))) =
+    branchResidualSum e chi m omega a rows licensed N (cap N) label -
+      actualPrimeBoxTestSum N (fun _ : Fin 4 => a) (fun _ => (19 / 96 : ℝ))
+        (R.indicator (fun t => extendedProfile seed t - extendedProfile (profile t) t))
   rw [hbranch, htest]
   ring
 

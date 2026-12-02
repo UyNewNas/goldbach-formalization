@@ -97,7 +97,7 @@ theorem activeAdopted_source_rough (e chi : ℝ) (m : ℕ) (omega : ℝ) (label 
     (ht : t ∈ sourceBranch e chi m omega label) : omega ≤ t 2 := by
   have hflag := ((mem_activeAdoptedLabels e chi m label).mp hl).1
   have ha := ht.1.2
-  simpa only [activationRegion, mem_setOf_eq, hflag, if_true] using ha
+  simpa only [activationRegion, mem_ofPred_eq, hflag, if_true] using ha
 
 /-- Exact arithmetic contribution of one full-source branch. -/
 def branchResidualSum (e chi : ℝ) (m : ℕ) (omega a : ℝ)
