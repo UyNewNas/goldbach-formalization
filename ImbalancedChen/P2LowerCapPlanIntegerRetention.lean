@@ -167,7 +167,7 @@ theorem even_rank_cube {depth m : ℕ} (P : CapPlan depth m)
       (physicalWord N history).sum+3*coordinate N p<
         (integerTrace P a b seedCap N history).cap := by
   have hlen : (physicalWord N history).length=history.length := by simp [physicalWord]
-  simp only [admission,integerTrace_word,hlen,show history.length≠0 by omega,
+  simp only [admission,integerTrace_word,hlen,show history.length≠0 from Nat.ne_of_gt hpos,
     if_false,heven,if_true]
 
 /-- Positive incoming history at an odd full rank receives no extra own

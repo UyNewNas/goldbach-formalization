@@ -1,0 +1,88 @@
+--- a/ImbalancedChen/P1ActualUpperClosedParameterUniformity.lean
++++ b/ImbalancedChen/P1ActualUpperClosedParameterUniformity.lean
+@@ -46,7 +46,7 @@
+   calc
+     (2 * Real.exp (-Real.eulerMascheroniConstant) / u) * (A / (beta / u)) =
+         ((2 * Real.exp (-Real.eulerMascheroniConstant)) * A) / beta := by
+-      field_simp [hu.ne', hbeta.ne'] <;> ring
++      field_simp [hu.ne', hbeta.ne']
+     _ = 4 / beta := by rw [P1FourthNearOneKernel.normalization]
+ 
+ /-- The exact first-cube reduction upgrades the existing residual-three
+@@ -115,11 +115,11 @@
+     intro p hp
+     have hu := (hparam p hp.1).1
+     have hub := (hparam p hp.1).2
+-    exact ⟨hu, hu.trans_le hub, by linarith [hp.2]⟩
++    exact ⟨hu, hu.trans_le hub, by linarith [show p.1 ≤ 2 * p.2 from hp.2]⟩
+   have hhiParam : ∀ p ∈ Thi, 0 < p.2 ∧ p.2 < p.1 := by
+     intro p hp
+     have hu := (hparam p hp.1).1
+-    exact ⟨hu, by linarith [hp.2]⟩
++    exact ⟨hu, by linarith [show 2 * p.2 ≤ p.1 from hp.2]⟩
+   obtain ⟨L, hL, hlo⟩ :=
+     exists_p1_actualSmallRosserPlusDensity_cube_compact_normalized_threshold
+       Tlo hTlo hloParam eta heta
+--- a/ImbalancedChen/P1HistoricalFifthJointIntegralSign.lean
++++ b/ImbalancedChen/P1HistoricalFifthJointIntegralSign.lean
+@@ -29,7 +29,7 @@
+   unfold primeTupleMinusProfile actualExtendedThirdLowerFactor thirdTailLowerFactor
+   rw [Real.exp_neg]
+   field_simp [ne_of_gt ht, ne_of_gt (Real.exp_pos Real.eulerMascheroniConstant)]
+-  <;> ring
++  ring
+ 
+ theorem p1PrimeTupleMinusProfile_nonneg {k : ℕ} (lambda : ℝ)
+     (t : Fin (k + 1) → ℝ) (ht : 0 < t (Fin.last k)) :
+@@ -125,7 +125,9 @@
+     (t : Fin 5 → ℝ) : 0 ≤ D.p1FifthCorrectionKernel t := by
+   by_cases ht : t ∈ D.p1FifthJointUnion
+   · obtain ⟨j, hj, htj⟩ : ∃ j ∈ D.cells5, t ∈ D.p1FifthJointCell j := by
+-      simpa only [p1FifthJointUnion, Set.mem_iUnion] using ht
++      obtain ⟨j, hrest⟩ := Set.mem_iUnion.mp ht
++      obtain ⟨hj, htj⟩ := Set.mem_iUnion.mp hrest
++      exact ⟨j, hj, htj⟩
+     rw [D.p1FifthCorrectionKernel_on_jointCell hab.le j hj t htj]
+     exact D.p1FifthCellProfile_nonneg ha hab hcheck j hj t htj
+   · rw [D.p1FifthCorrectionKernel_outside_union hab.le t ht]
+@@ -209,8 +211,10 @@
+         primeTupleMinusProfile (D.old5 j : ℝ) t) * ∏ i, 1 / t i := by
+   have hlevel : (D.old5 j : ℝ) ≤ D.cap5 j := by
+     exact_mod_cast (D.levelCheck_sound hcheck).2.2 j hj
+-  simp only [p1FifthCellProfile, primeOwnCubeGatedProfile,
+-    if_pos (ht.2.trans_le hlevel), if_pos ht.2]
++  have hold : primeTupleOwnCubeForm t < (D.old5 j : ℝ) := ht.2
++  have hnew : primeTupleOwnCubeForm t < (D.cap5 j : ℝ) := hold.trans_le hlevel
++  unfold p1FifthCellProfile primeOwnCubeGatedProfile
++  rw [if_pos hnew, if_pos hold]
+ 
+ theorem integrableOn_p1FifthRawWeightedProfile (D : HistoricalPrefixCapData)
+     (ha : 0 < D.a) (hab : D.a < D.b) (lambda : ℝ)
+@@ -235,7 +239,7 @@
+       D.p1FifthJointCell j ∩ {t | primeTupleOwnCubeForm t < lambda} := by
+     ext t
+     simp only [p1FifthJointCell, Set.mem_inter_iff,
+-      mem_primeOwnCubeGateRegion, Set.mem_setOf_eq]
++      mem_primeOwnCubeGateRegion, Set.mem_ofPred_eq]
+     tauto
+   rw [hset]
+ 
+@@ -268,6 +272,7 @@
+     setIntegral_union (D.p1FifthOwnCubeAnnulus_disjoint_overlap j)
+       (D.measurableSet_p1FifthOwnCubeOverlap j) hnA hnO,
+     hoverlap, p1FifthAnnulusGainIntegral]
++  simp only [p1FifthOwnCubeOverlap]
+   change (_ + _) - _ = _ + (_ - _)
+   ring
+ 
+--- a/ImbalancedChen/P2LowerCapPlanIntegerRetention.lean
++++ b/ImbalancedChen/P2LowerCapPlanIntegerRetention.lean
+@@ -167,7 +167,7 @@
+       (physicalWord N history).sum+3*coordinate N p<
+         (integerTrace P a b seedCap N history).cap := by
+   have hlen : (physicalWord N history).length=history.length := by simp [physicalWord]
+-  simp only [admission,integerTrace_word,hlen,show history.length≠0 by omega,
++  simp only [admission,integerTrace_word,hlen,show history.length≠0 from Nat.ne_of_gt hpos,
+     if_false,heven,if_true]
+ 
+ /-- Positive incoming history at an odd full rank receives no extra own

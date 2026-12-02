@@ -1,0 +1,166 @@
+# S1 C-line exact budget audit
+
+Status: **exact rational scheduling evidence only**. This does not prove an
+actual root integral, a historical integral floor, `hLower`, or frozen F089.
+This arithmetic audit adds no numerical cell. Lean verification of the same-policy
+nonnegativity and physical-density handoff is recorded separately in
+[the baseline receipt](../20261202-s1-c-baseline/README.md).
+
+## Source bindings
+
+The authoritative arithmetic file is
+`UyNewNas/goldbach-formalization@b6a454b7e12d9b3bb4834a3e9c4abec455c1cb0f`,
+`ImbalancedChen/P5OriginalCoefficientArithmetic.lean`, blob
+`6836653337106815e5a2fe2bde6691d7689a136e`.
+The frozen paper is
+`UyNewNas/chen-imbalanced-semiprimes@b09e5791235ea2249ebc100db9d728251b276efa`,
+`paper/release-20261106/en/numerical-appendix.tex`, blob
+`428e5fb4cd92b01b72119d795b8eeb01c67e3ccd`.
+The stage map is `short@3d34cbc3cd9982c6664e3666f6edf6299f45a458`.
+The exact six archived values were compared with
+`f089-source/record-0572.json` (SHA-256 is reproduced in the JSON output).
+
+## Direct signed calculation
+
+Using all ten stored endpoints for the eleven occurrences, with weights
+`3,1,1,1,-1,-1,-2,-1,-1,-1`, let
+
+`B = savedRoot + (ordinaryStartChange - removedH248)/4 - 2*baselineReserve`.
+
+This is evaluated directly, without an assumption about `R_base` and without
+back-subtracting any K-feedback or pairing credit:
+
+`B = 5271085630451777928719348359171257541801824013 /
+2742952509978644604793778369418231808000000000`
+
+or approximately `1.921683153928471`.
+
+Here `ordinaryStartChange` is **negative**, approximately
+`-0.05438000377287676`; `removedH248` is positive, approximately
+`0.01663942998941066`, and is subtracted. Both original reserves are retained.
+No negative cost or negative-domain coverage is omitted.
+
+For candidate `c1 = 973/500 = 1.946`, the following alternatives have positive
+strict scalar slack, if the actual corresponding suppliers are proved:
+
+| I3(h_s) lower floor | Existing restoration used | Saved endpoint after both reserves | Slack above c1 |
+| --- | --- | --- | --- |
+| 1/10 | No | 1.946683153928471 | 0.000683153928471 |
+| 1/10 | Yes | 1.947903439848282 | 0.001903439848282 |
+| 19/200 | Yes | 1.946653439848282 | 0.000653439848282 |
+| 3/32 | Yes | 1.946340939848282 | 0.000340939848282 |
+
+The restoration is the previously kernel-certified actual sourceBank floor
+`5900940623085383187303 / 2^80`, entering once with coefficient `1/4`.
+The exact I3(h_s) threshold with this restoration is
+
+`63352767640028105333818774253638900566175987 /
+685738127494661151198444592354557952000000000`
+
+or approximately `0.09238624060687269`. Without restoration it is
+`0.09726738428611550`. The original saved I3(h_s) value is approximately
+`0.10757961993334506`.
+
+Accordingly, a coarse same-policy I3(h_s) certificate can potentially avoid
+the high precision certificates for I3(a_s), both I4 terms, and both I5 terms
+in S1. The omitted five terms have now been proved nonnegative for the same actual
+historical policy and are omitted through the compiled
+`ordinary_third_restore_le_full_baseline` inequality. The original
+full six-term F089 remains unchanged and open. The already accepted common
+history, inherited caps and full limit machinery should be reused verbatim.
+
+Priority P and the two table-increment credits are also absent from these
+candidates. This requires taking the actual baseline cover and H248 costs,
+or proving that retaining the stronger policy and omitting its positive credit
+is valid. It does not license setting physical signed contributions to zero.
+
+For comparison, retaining the original I3(h_s) and I4(h_s) alone gives
+`1.955659994126834`, so the larger candidate c1=1.955 would still need a second
+substantial historical numerical supplier. There is no need to insist on it
+if the user-authorized S1 goal can be supplied with c1=1.946.
+
+## Numerical margin to the S1 transfer
+
+For `K1 = 3380883/500000`, the four-term positive log-series upper candidate is
+
+`L4 = 1791104291/6225985080`.
+
+The rational comparison is
+
+`c1 - K1*L4 = 789811390349/1037664180000000 > 0`,
+
+approximately `0.000761143542942`. This calculation presupposes a proved
+directed log bound and actual A/B `hUpper(K1)`; it is not the terminal theorem.
+The strict action compatibility `K1 < 6761767/1000000` is also checked.
+
+## Actual root coefficients remain essential
+
+`savedL6` is a real-number constant, not a theorem about the corrected Runbo
+ordinary integral. The arithmetic file explicitly keeps
+`correctedOrdinarySixth` distinct. Its `correctedOrdinarySixth_gap_exact`
+is only an algebraic identity.
+
+The frozen F084 L6 integrand has residual `V(t,u)-t-u` with the admitted
+enhanced cap. `correctedOrdinarySixth` uses the fixed ordinary residual
+`1/2-t-u` on its original product domain. The two cannot be identified by
+naming, by a scalar budget, or by a file import.
+
+Inspected current U6 suppliers:
+
+| File | Blob | Remaining boundary |
+| --- | --- | --- |
+| P5U6AdoptedH248Binding.lean | f49101a5a0dc70f6c6e6083e0f028b07262506f2 | Integral identities and buffer limit; no scalar floor license, numerical endpoint, or physical mean. |
+| P5U6OriginalRationalIntegralCertificates.lean | 507fbd2b26885b5ac813068020f004fc161ff500 | Generic rational enclosure; directedCheck_sound requires hcheck; no instantiated savedL6 comparison. |
+| P5U6OriginalH248ClosedCellLicense.lean | dda2e0888de996e375a635578b4a8edad8b04d60 | OriginalClosedCellBounds h remains an explicit input; result reaches harmonic main, not the physical Y6 count. |
+| P5OriginalFixedDensitySupplierAssembly.lean | c40decdd7a0ad7ed2543876c689678050899b28a | h6 remains the actual retained sixth-count estimate as a premise; original assembly also contains pairing credits. |
+
+The same obligation applies to all other root slots. One cannot infer the
+actual C11 lower bound from the stored rational `savedRoot_value`.
+
+If a root coefficient is replaced by a genuinely proved weaker endpoint,
+charge its signed discrepancy before choosing the S1 candidate. The original
+root charge is
+
+`Q = 3*(savedL1-L1)+(savedL2-L2)+(savedL5-L5)+(savedL6-L6)
++(U3-savedU3)+(U4-savedU4)+2*(U7-savedU7)
++(U8-savedU8)+(U9-savedU9)+(U1011-savedU1011)`.
+
+The counted endpoint decreases by `Q/4`. With I3(h_s)>=1/10 and restoration,
+the available signed root-charge budget above c1 is approximately
+`0.00761375939312731`; with 19/200 it is only `0.00261375939312731`.
+The full exact comparisons are in `s1_budget_audit.json`.
+
+## Exact start identity and historical-record caveat
+
+The frozen reference values are
+
+`L1 = (4/a_s) fbar(nu/a_s)`,
+
+`L2 = 4*((1/h_s+1)*fbar((1+h_s)/(2*h_s))-fbar(249/50)) + Hrem`.
+
+Thus `L2+Bord-Hrem = (4/h_s)*fbar(nu/h_s)` exactly as a mathematical formula.
+The raw stage-two start density still needs its real limit connected to this
+ordinary expression and the numerical endpoints. FullRestore supplies the
+new gains and same-rho restoration, not that original baseline by itself.
+
+The historical record-0572 independently assembled coefficient is not the
+current `directAtK0`. Their exact difference is
+
+`Rest/4 + 1/2^81`.
+
+The script checks this residual explicitly; it does not normalize it away
+or assume that historical raw_c already includes the later restoration.
+
+## Reproduction and acceptance level
+
+Run `python c-s1-budget/audit.py` from the shared scratch workspace. All
+decisions use Python Fraction; decimal values are display only. The script
+reconstructs `savedRoot` and `directAtK0` exactly and checks both against the
+literal Lean arithmetic values. Its first bridge assertion identified the
+1/2^81 difference above and was corrected to preserve that exact residual.
+
+This is a read-only source and rational audit. It establishes a cheaper
+candidate numerical threshold and a precise debit ledger. It adds **0**
+kernel-certified numerical cells, **0** S1 terminal closures and **0** frozen
+formula closures. All physical mean, distribution, policy identity and
+independent-error obligations remain explicit.

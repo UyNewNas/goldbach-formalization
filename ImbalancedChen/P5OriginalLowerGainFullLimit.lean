@@ -879,6 +879,26 @@ theorem integrableOn_lowerGainIdealFiveKernel (S : CompactStart) :
   rw [Real.norm_eq_abs,abs_of_nonneg h.1]
   exact h.2
 
+/-- Public nonnegativity for the actual full-history third gain.  This
+exposes the already proved same-cap kernel bound for the S1 consumer. -/
+theorem lowerGainFullThreeIntegral_nonneg (S : CompactStart) :
+    0 ≤ lowerGainFullThreeIntegral S := by
+  exact setIntegral_nonneg (full_measurable_positiveBox S 3)
+    (fun t ht => (f089_three_bound S t ht).1)
+
+/-- The actual fourth gain can be left uncredited without changing its
+inherited third cap or replacing its historical support. -/
+theorem lowerGainFullFourIntegral_nonneg (S : CompactStart) :
+    0 ≤ lowerGainFullFourIntegral S := by
+  exact setIntegral_nonneg (full_measurable_positiveBox S 4)
+    (fun t ht => (f089_four_bound S t ht).1)
+
+/-- The actual fifth gain has the same nonnegative-credit interpretation. -/
+theorem lowerGainFullFiveIntegral_nonneg (S : CompactStart) :
+    0 ≤ lowerGainFullFiveIntegral S := by
+  exact setIntegral_nonneg (full_measurable_positiveBox S 5)
+    (fun t ht => (f089_five_bound S t ht).1)
+
 /-- Both original starts use exactly the same positive rational cutoff.
 Only the cutoff changes; the start label and its full ideal history remain
 the original ones. -/

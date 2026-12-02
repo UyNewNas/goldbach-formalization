@@ -1,5 +1,39 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## F089 原完整起点基线进入实际物理系数（2026-12-02，当前增量）
+
+**已闭合一个必要祖先：原普通根＋原六项完整历史积分＋同 rho 原恢复项，
+共同供给同一对实际物理下筛系数。原 F089 的完整 C_K0、S1 的 hLower 仍为 OPEN。**
+
+新增 `P5OriginalLowerGainRawLimit`、`P5OriginalLowerGainBaseline`、
+`P5OriginalLowerSourceCommonPhysical`、`P5OriginalLowerSourceFullBaseline`。
+主出口 `exists_originalLowerSource_full_baseline_physical` 对相同的实际系数同时给出
+完整六项下界与 S1 只计 I3(h_s) 及既有恢复证书的较弱下界，还提供 minorant、
+单位系数界与严格支撑。beta、有限策略参数、舍入与最终 N 阈值依既有一致性次序选取。
+
+已验收的第三／第四层逼近和六项 N 极限保持复用；
+`P5OriginalLowerGainFullLimit` 仅增三条非负推论。
+三份旧依赖只修正 proof elaboration/linter，58 个公开声明头、定义与结构正文均不变。
+本轮六个直接目标严格编译通过，十个类型实例及传递公理检查通过，14 个不同模块独立内核回放通过。
+最终实际 type/proof 声明图含 19,186 个项目／Goldbach 声明、586 个模块；
+336 个项目模块源码全部绑定，其中 119 个生成模块同时匹配既有 F073 源码和对象证书。
+
+预算排程已缩小到候选 I3(h_s) ≥ 3/32：在实际原根项定向供应齐备并保留两份原预算时，
+既有恢复下界可使保存端点预算为 1.9463409398482818 > 1.946。
+**3/32 尚未得到数值积分证明；此数值比较不是 hLower。**
+实际原第六项 L6/Y6、负费用覆盖、完整有符号账本和同系数 signed PP 仍须供应。
+
+原 F089 严格保留用户校准式：
+C_K0 = C11 + P + (B_ord - H_rem + Σ(r=3..5)(3 I_r(a_s)+I_r(h_s)) + T_hs)/4，
+K0 = 6.7619。S1 b=3/4 的较弱消费者单独记录，不替换原公式。
+本轮新增原冻结公式闭合 **0**、S1 终端闭合 **0**、新增数值格 **0**；
+实际闭合必要祖先 **1**。
+
+详见 [完整数学结果与三个终端边界](20261202-s1-c-baseline/README.md)、
+[验收与源码证据](20261202-s1-c-baseline/receipt.json)、
+[精确预算审计](20261202-s1-c-budget/README.md)。
+
+
 ## F089 完整历史积分与同 rho 原恢复项（2026-12-02，当前增量）
 
 新增 P5OriginalLowerGainFullLimit：原三种 gain kernel 的绝对可积性、两个起点六项积分的共同去 cutoff，以及允许给定任意正 rho 上界的同一有限 m/e/rho 逼近。起点、全历史 parent cap、3+1 权重和策略先于 N 的次序保持；已有第三/第四层 cap 逼近与六个固定策略 N 极限直接复用。
