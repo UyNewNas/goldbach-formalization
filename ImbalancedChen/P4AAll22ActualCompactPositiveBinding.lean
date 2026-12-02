@@ -1,5 +1,6 @@
 import ImbalancedChen.P4AOrdinaryRootAll22Dictionary
 import ImbalancedChen.Part4ActualThirdFiniteDensityReserve
+import ImbalancedChen.P4AActualFirstIntegralSelectedK
 
 /-!
 SOURCEONLY / UNCOMPILED / NOT ROOT ACCEPTED.
@@ -75,6 +76,7 @@ theorem fourSupplierLedger_eq_actual_positive_minus_remaining_savings :
           640339 / 15210735000 - actualCoarseSecondSaving := by
   unfold fourSupplierLedger threeSupplierLedger twoSupplierLedger
     quotedCompactThird actualPositiveFour
+  rw [ordinary_root_normalization]
   ring
 
 /-- This exact root-correction form identifies both actual positive
@@ -93,6 +95,28 @@ theorem fourSupplierLedger_reserved_le_K_plus_unpaid_excesses :
       currentK + firstIntegralCoarseExcess + compactThirdExcess := by
   rw [fourSupplierLedger_exact_replacement]
   linarith only [threeSupplierLedger_reserved_le_K_plus_explicit_excess]
+
+/-- F031: the actual ordinary root and full third functional are the
+four positive terms of the frozen ledger; the tail is included exactly once. -/
+theorem actualPositiveFour_eq_original_root_add_third :
+    actualPositiveFour =
+      P4ASameRhoCompact.originalOrdinaryRoot + actualExtendedThirdIdealFunctional := by
+  rw [actualPositiveFour_eq_root_compact_tail,
+    OriginalThirdFiniteReserveSourceOnly.idealFunctional_eq_compact_add_original_tail]
+  unfold actualCompactThird actualOriginalThirdTail
+  ring
+
+/-- F031: the three certified positive costs fit their original endpoints.
+The full actual compact integral remains on the right, without a quoted
+compact enclosure or a numerical hypothesis. -/
+theorem actualPositiveFour_le_certified_costs_add_actual_compact :
+    actualPositiveFour ≤
+      (2000 / 299 + 7179974843999672947 / 2^73 +
+        319683857488126290909150567 / 2^111 : ℝ) + actualCompactThird := by
+  unfold actualPositiveFour
+  linarith only [ordinary_root_normalization,
+    P4AActualFirstIntegralSelectedK.actual_first_integral_le_original_slot,
+    actualOriginalThirdTail_le]
 
 end
 end ImbalancedChen.P4AAll22ActualCompactPositiveBindingSourceOnly
