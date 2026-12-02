@@ -1,4 +1,5 @@
 import ImbalancedChen.P2OriginalCompactQ80Symmetry
+import ImbalancedChen.P2OriginalCompactQ80LowerDifference
 
 /-!
 SOURCE ONLY / UNCOMPILED. Literal final selection and Q80 rounding.
@@ -24,8 +25,7 @@ open OriginalThirdP4AOriginalClippedGapSourceOnly
 open OriginalU2CoupledRecurrenceSourceOnly
 
 theorem lowerDifference_nonnegative (box : RawBox) : 0 ≤ lowerDifference box := by
-  unfold lowerDifference
-  split_ifs <;> omega
+  exact P2OriginalCompactQ80PhiBoundsSourceOnly.lowerDifference_nonnegative box
 
 theorem lowerDifference_value_nonnegative (box : RawBox) :
     0 ≤ val (lowerDifference box) := by
