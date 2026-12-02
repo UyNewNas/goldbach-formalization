@@ -41,8 +41,11 @@ structure Geometry (box : RawBox) : Prop where
   muCut : box.2 0 ≤ muInteger ∨ muInteger ≤ box.1 0
 
 theorem geometry_recordAt (i : Fin 21) : Geometry (recordAt i) := by
-  fin_cases i <;> constructor <;> try (intro j; fin_cases j) <;>
-    norm_num [recordAt,records,H,M,R,cutoffInteger,rhoInteger,muInteger]
+  have h : ∀ k : Fin 21, (∀ j : Fin 3, cutoffInteger ≤ (recordAt k).1 j) ∧
+      (∀ j : Fin 3, (recordAt k).2 j ≤ rhoInteger) ∧
+      (∀ j : Fin 3, (recordAt k).1 j < (recordAt k).2 j) ∧
+      ((recordAt k).2 0 ≤ muInteger ∨ muInteger ≤ (recordAt k).1 0) := by decide
+  exact ⟨(h i).1, (h i).2.1, (h i).2.2.1, (h i).2.2.2⟩
 
 theorem Geometry.of_subbox {parent child : RawBox} (g : Geometry parent)
     (hl : parent.1 ≤ child.1) (hu : child.2 ≤ parent.2)
@@ -109,9 +112,10 @@ theorem Geometry.real_width {box : RawBox} (g : Geometry box) (i : Fin 3) :
 and each rising/falling endpoint is floor-rounded before min/max. -/
 theorem phiRange_lower_eq_author (box : RawBox) :
     (phiRange box).lo = authorCapLower box.1 box.2 := by
-  simp [phiRange,authorCapLower,authorBelowCapLower,authorSums,sumRanges,
-    vLower,sourceVLower,rawSum,literalTentX,literalTentY,literalTentZ,
-    denominator,thetaInteger,muInteger]
+  by_cases h : (157286400000 : ℤ) ≤ box.1 0 <;>
+    simp [phiRange,authorCapLower,authorBelowCapLower,authorSums,sumRanges,
+      vLower,sourceVLower,rawSum,literalTentX,literalTentY,literalTentZ,
+      denominator,thetaInteger,muInteger,h]
 
 theorem phiRange_lower_le_theta (box : RawBox) : (phiRange box).lo ≤ thetaInteger := by
   rw [phiRange_lower_eq_author]
@@ -143,7 +147,8 @@ theorem raw_constraints_of_mem (box : RawBox) {t : Point} (ht : t ∈ rootCell b
   have hxy : t 1 ≤ t 0 := ht.1.1.1.2.2.2.1
   have hyz : t 2 ≤ t 1 := ht.1.1.1.2.2.1
   have hcube : t 0+t 1+3*t 2 ≤ thirdPrefixTheta := by
-    simpa only [mul_zero,sub_zero] using ht.1.1.2
+    have h : t 0+t 1+3*t 2 ≤ thirdPrefixTheta - 2 * 0 := ht.1.1.2
+    simpa only [mul_zero,sub_zero] using h
   have hxy' := (ht.2.1 1).trans (hxy.trans (ht.2.2 0))
   have hyz' := (ht.2.1 2).trans (hyz.trans (ht.2.2 1))
   rw [decode_binding,decode_binding] at hxy' hyz'
@@ -236,7 +241,7 @@ theorem pairedUpper_source_formula (box : RawBox) :
 theorem source_upperBeforeJensen_le_paired (box : RawBox) :
     upperBeforeJensen box ≤ pairedUpper box := by
   rw [pairedUpper_source_formula]
-  unfold upperBeforeJensen
+  simp only [upperBeforeJensen]
   split_ifs <;> omega
 
 theorem pairedUpper_nonneg (box : RawBox) : 0 ≤ val (pairedUpper box) := by
@@ -262,6 +267,7 @@ theorem pairedUpper_pointwise (box : RawBox) (g : Geometry box)
   have hgap := argument_gap_le_original_delta box.1 box.2 ca
     (decodeCoordinates box.1) (decodeCoordinates box.2)
     (decode_binding box.1) g.positive hc ht.2 hcap
+  change newArgument t - actualOldArgument t ≤ ((thetaInteger-ca : ℤ) : ℝ)/(box.1 2 : ℝ) at hgap
   have hs := shifted_gap (t := newArgument t) hold hd (by linarith only [hgap])
   have hargs := clipped_query_arguments box.1 box.2 ca hz0 hz1
   have hqh := ((contains_iff _ _).1 (point_contains_actual
@@ -336,14 +342,12 @@ theorem new_argument_le_source_upper (box : RawBox) (g : Geometry box)
   have heL : newArgument t = (thirdPrefixTheta-t 0-t 1)/t 2-1 := by
     unfold newArgument
     field_simp [hz.ne']
-    ring
   have heR : (((thetaInteger-box.1 0-box.1 1 : ℤ) : ℝ)/(denominator : ℝ))/
       decodeCoordinates box.1 2-1 =
       ((thetaInteger-box.1 0-box.1 1-box.1 2 : ℤ) : ℝ)/(box.1 2 : ℝ) := by
     rw [decode_binding]
     push_cast
     field_simp [hD.ne',hz0.ne']
-    ring
   rw [heL,←heR]
   exact sub_le_sub_right hq 1
 
@@ -500,7 +504,8 @@ theorem pairedUpper_integral (box : RawBox) (g : Geometry box) :
   let f : Point → ℝ := fun t => 4*(boxWeight t*val (pairedUpper box))
   have hc : ContinuousOn f (Icc (decodeCoordinates box.1) (decodeCoordinates box.2)) :=
     continuousOn_const.mul ((boxWeight_continuousOn box g).mul continuousOn_const)
-  have hf := hc.integrableOn_compact isCompact_Icc
+  have hf : IntegrableOn f (Icc (decodeCoordinates box.1) (decodeCoordinates box.2)) volume :=
+    hc.integrableOn_compact isCompact_Icc
   have hk : IntegrableOn compactKernel (rootCell box) :=
     integrableOn_compactKernel.mono_set inter_subset_left
   have hmono : (∫ t in rootCell box,compactKernel t) ≤ ∫ t in rootCell box,f t := by
@@ -515,8 +520,9 @@ theorem pairedUpper_integral (box : RawBox) (g : Geometry box) :
     filter_upwards [ae_restrict_mem measurableSet_Icc] with t ht
     exact mul_nonneg (by norm_num)
       (mul_nonneg (boxWeight_nonneg box g ht) (pairedUpper_nonneg box))
-  have hlarge := setIntegral_mono_set hf hnonneg
-    (Filter.Eventually.of_forall (fun t (ht : t ∈ rootCell box) => ht.2))
+  have hsubset : rootCell box ≤ᵐ[volume] (Icc (decodeCoordinates box.1) (decodeCoordinates box.2) : Set Point) :=
+    Filter.Eventually.of_forall (fun t (ht : t ∈ rootCell box) => ht.2)
+  have hlarge := setIntegral_mono_set hf hnonneg hsubset
   have hfull : (∫ t in Icc (decodeCoordinates box.1) (decodeCoordinates box.2),f t) =
       4*boxMass (decodeCoordinates box.1) (decodeCoordinates box.2)*val (pairedUpper box) := by
     have he : f = fun t => (4*val (pairedUpper box))*boxWeight t := by
@@ -545,7 +551,6 @@ theorem densityMass_contains_boxMass (box : RawBox) (g : Geometry box) :
     rw [decode_binding,decode_binding]
     push_cast
     field_simp [hD,hn 2,hnh 2]
-    ring
   have he : Real.log ((box.2 0 : ℝ)/(box.1 0 : ℝ))*
       Real.log ((box.2 1 : ℝ)/(box.1 1 : ℝ))*
       ((4*denominator*(box.2 2-box.1 2) : ℤ) : ℝ)/((box.1 2*box.2 2 : ℤ) : ℝ) =
@@ -629,7 +634,8 @@ theorem beforeJensen_integral (box : RawBox) (g : Geometry box) :
   let f : Point → ℝ := fun t => 4*(boxWeight t*val (upperBeforeJensen box))
   have hc : ContinuousOn f (Icc (decodeCoordinates box.1) (decodeCoordinates box.2)) :=
     continuousOn_const.mul ((boxWeight_continuousOn box g).mul continuousOn_const)
-  have hf := hc.integrableOn_compact isCompact_Icc
+  have hf : IntegrableOn f (Icc (decodeCoordinates box.1) (decodeCoordinates box.2)) volume :=
+    hc.integrableOn_compact isCompact_Icc
   have hk : IntegrableOn compactKernel (rootCell box) :=
     integrableOn_compactKernel.mono_set inter_subset_left
   have hmono : (∫ t in rootCell box,compactKernel t) ≤ ∫ t in rootCell box,f t := by
@@ -644,8 +650,9 @@ theorem beforeJensen_integral (box : RawBox) (g : Geometry box) :
     filter_upwards [ae_restrict_mem measurableSet_Icc] with t ht
     exact mul_nonneg (by norm_num)
       (mul_nonneg (boxWeight_nonneg box g ht) (upperBeforeJensen_nonnegative box g))
-  have hlarge := setIntegral_mono_set hf hnonneg
-    (Filter.Eventually.of_forall (fun t (ht : t ∈ rootCell box) => ht.2))
+  have hsubset : rootCell box ≤ᵐ[volume] (Icc (decodeCoordinates box.1) (decodeCoordinates box.2) : Set Point) :=
+    Filter.Eventually.of_forall (fun t (ht : t ∈ rootCell box) => ht.2)
+  have hlarge := setIntegral_mono_set hf hnonneg hsubset
   have hfull : (∫ t in Icc (decodeCoordinates box.1) (decodeCoordinates box.2),f t) =
       4*boxMass (decodeCoordinates box.1) (decodeCoordinates box.2)*val (upperBeforeJensen box) := by
     have he : f = fun t => (4*val (upperBeforeJensen box))*boxWeight t := by
