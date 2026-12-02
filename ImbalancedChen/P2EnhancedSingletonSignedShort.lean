@@ -18,7 +18,7 @@ open AnalyticNumberTheory.LargeSieve.Bombieri1965Richert418
 open MathlibNt.SieveTheory.LiuWeight (panModulusCutoff)
 open scoped Classical Topology
 
-private theorem largePrimeDivisors_card_le {N m : ℕ} {eta : ℝ}
+theorem largePrimeDivisors_card_le {N m : ℕ} {eta : ℝ}
     (hN : 1 < N) (hm : 0 < m) (hmN : m ≤ N) (heta : 0 < eta) :
     (m.primeFactors.filter (fun p : ℕ => (N : ℝ) ^ eta ≤ p)).card ≤ ⌊1 / eta⌋₊ := by
   let T := m.primeFactors.filter (fun p : ℕ => (N : ℝ) ^ eta ≤ p)

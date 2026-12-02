@@ -1030,3 +1030,34 @@ uncut centre and the masked short discrepancy. The transport to the
 original parent, window and rank sums and the restricted medium
 estimate remain open, as do F084/H248, the F089 baseline and S1 `hLower`.
 [Verification receipt](f084-singleton-crossing-count-receipt.json)
+
+### Long-modulus crossing error on the original grouped singleton sum
+
+`long_remainder_eq_sum_roughAtoms` regroups the literal long physical
+modulus sum into the original marked parents, three windows, inserted
+primes and nonzero rough divisors. The small sum still tests `X < m*e`
+on the complete modulus and uses the original sign and level `Q/m`.
+Only rough terms with zero coefficient are omitted.
+[Exact regrouping](../../../ImbalancedChen/P2EnhancedSingletonCrossingLong.lean#L242)
+
+In each window and residual rank, the decreasing prime-factor word of
+the actual squarefree rough divisor supplies the mesh coordinates. The
+signed count, uncut centre and masked short discrepancy are evaluated
+on the same crossing atoms. The short discrepancy is `O(N/log³ N)`
+and each of the three bounds receives one third of the chosen error.
+[Fixed window and rank](../../../ImbalancedChen/P2EnhancedSingletonCrossingLong.lean#L79)
+
+For `w=N^ρ`, every active row has at most `⌊1/ρ⌋` rough primes. A
+single Pan cutoff and common thresholds therefore cover all three
+windows and every occurring rank. The full long grouped sum equals the
+whole-cell sum plus the crossing sum, with the latter bounded in
+absolute value by `eps * li(N) * 𝔖(N) / log N`. The mesh threshold
+precedes the target and the actual marked family.
+[All-window, all-rank theorem](../../../ImbalancedChen/P2EnhancedSingletonCrossingLong.lean#L270)
+
+The direct open part is the whole-cell contribution on the same
+physical coefficient. It still needs the actual parent cell weights,
+independent small Rosser approximation, and the restricted medium
+estimate. The final lower-count application must pay the full short
+part at the same cutoff. F084/H248, the F089 baseline and S1 `hLower`
+remain open. [Verification receipt](f084-singleton-crossing-long-receipt.json)
