@@ -1,0 +1,89 @@
+compile exit 0 seconds 9.621
+
+kernel exit 0 seconds 9.54
+
+audit exit 0 seconds 5.269
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerSource_candidate_idealSupport' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFourNew_le_ideal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFiveNew_le_ideal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFour_ideal_enclosure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFive_ideal_enclosure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGain_joint_caps' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_actualLowerStageGain_three_normalized
+  (S : ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ)
+  (hrho : rho ≤ 1 / 2500) :
+  Filter.Tendsto
+    (fun N =>
+      ImbalancedChen.P5OriginalRestoreThirdEnvelope.actualLowerStageGain S m e rho
+            (↑(ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff S.start)) 2 N *
+          Real.log ↑N /
+        ImbalancedChen.singularSeries N)
+    (Filter.atTop ⊓ Filter.principal {N | 0 < N ∧ Even N})
+    (nhds (ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainThreeIntegral S m e rho))
+ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_actualLowerStageGain_four_normalized
+  (S : ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ)
+  (hrho : rho ≤ 1 / 2500) :
+  Filter.Tendsto
+    (fun N =>
+      ImbalancedChen.P5OriginalRestoreThirdEnvelope.actualLowerStageGain S m e rho
+            (↑(ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff S.start)) 3 N *
+          Real.log ↑N /
+        ImbalancedChen.singularSeries N)
+    (Filter.atTop ⊓ Filter.principal {N | 0 < N ∧ Even N})
+    (nhds (ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFourIntegral S m e rho))
+ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_actualLowerStageGain_five_normalized
+  (S : ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ)
+  (hrho : rho ≤ 1 / 2500) :
+  Filter.Tendsto
+    (fun N =>
+      ImbalancedChen.P5OriginalRestoreThirdEnvelope.actualLowerStageGain S m e rho
+            (↑(ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff S.start)) 4 N *
+          Real.log ↑N /
+        ImbalancedChen.singularSeries N)
+    (Filter.atTop ⊓ Filter.principal {N | 0 < N ∧ Even N})
+    (nhds (ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFiveIntegral S m e rho))
+ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_actualLowerStageGain_grouped_normalized
+  (Sa Sh : ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ)
+  (hSa : Sa.start = ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart.first)
+  (hSh : Sh.start = ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart.second)
+  (hrho : rho ≤ 1 / 2500) :
+  Filter.Tendsto
+    (fun N =>
+      (3 *
+              (ImbalancedChen.P5OriginalRestoreThirdEnvelope.actualLowerStageGain Sa m e rho (417 / 5000) 2 N +
+                  ImbalancedChen.P5OriginalRestoreThirdEnvelope.actualLowerStageGain Sa m e rho (417 / 5000) 3 N +
+                ImbalancedChen.P5OriginalRestoreThirdEnvelope.actualLowerStageGain Sa m e rho (417 / 5000) 4 N) +
+            (ImbalancedChen.P5OriginalRestoreThirdEnvelope.actualLowerStageGain Sh m e rho (19 / 125) 2 N +
+                ImbalancedChen.P5OriginalRestoreThirdEnvelope.actualLowerStageGain Sh m e rho (19 / 125) 3 N +
+              ImbalancedChen.P5OriginalRestoreThirdEnvelope.actualLowerStageGain Sh m e rho (19 / 125) 4 N)) *
+          Real.log ↑N /
+        ImbalancedChen.singularSeries N)
+    (Filter.atTop ⊓ Filter.principal {N | 0 < N ∧ Even N})
+    (nhds
+      (3 *
+          (ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainThreeIntegral Sa m e rho +
+              ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFourIntegral Sa m e rho +
+            ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFiveIntegral Sa m e rho) +
+        (ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainThreeIntegral Sh m e rho +
+            ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFourIntegral Sh m e rho +
+          ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFiveIntegral Sh m e rho)))
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_actualLowerStageGain_grouped_normalized' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainDensity_old_eq_ordinary_add_gains' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+
+VERIFICATION_JSON {"base_commit": "4d3db72fdd888204bd8e94b71675e1237a6994ee", "source_sha256": "4bced705ddda74411bad2e1e6a4882d7d2df79a3ba3b1148c85225bfaed75955", "parent_source_sha256": "465dd5194a92ea24588b4f1cb8389db75fed8a20caf05c0625b66ba1ef7bd4fd", "mathlib_revision": "e4c91783ca8e6a7c693ae624ade32fd22d4e43c1", "lean_version": "Lean (version 4.33.0-rc1, x86_64-unknown-linux-gnu, commit 62eed1db4d67327ec8120be05f1a1b0847d74561, Release)", "forbidden_screen": "PASS", "new_closed_F_formulas": 0, "checks": [{"name": "compile", "command": ["lean", "-j1", "-M14000", "-DwarningAsError=true", "-DautoImplicit=false", "-o", "lib/ImbalancedChen/P5OriginalLowerGainIdealSuccessors.olean", "ImbalancedChen/P5OriginalLowerGainIdealSuccessors.lean"], "exit_code": 0, "seconds": 9.620772283989936}, {"name": "kernel", "command": ["leanchecker", "ImbalancedChen.P5OriginalLowerGainIdealSuccessors"], "exit_code": 0, "seconds": 9.540054499011603}, {"name": "audit", "command": ["lean", "-j1", "-M14000", "-DwarningAsError=true", "-DautoImplicit=false", "F089IdealSuccessorsAudit.lean"], "exit_code": 0, "seconds": 5.268588705002912}], "axiom_declarations": 8, "allowed_axioms": ["Classical.choice", "Quot.sound", "propext"], "olean_sha256": "3e4bc246c85af8ee2564aeb8ae01df2d93e0e271eec963b5e08f5aa7dce628bf", "git_blob": "ed1f373078424949dd6a5ace7fa61a3479cb23b2"}
