@@ -1,0 +1,22 @@
+P3CuspTranslationFourierPhaseSourceOnly.fourierCoeff_translated (f : UnitAddCircle → ℂ) (a : UnitAddCircle) (n : ℤ) :
+  fourierCoeff (translated f a) n = (fourier n) a * fourierCoeff f n
+ImbalancedChen.Part3.ActualCuspFourierSectionSourceOnly.oldFourierCoeff_phase (N : ℕ) (hN : 0 < N)
+  (f : UpperHalfPlane → ℂ) (hfΓ : ∀ γ ∈ CongruenceSubgroup.Gamma0 N, ∀ (z : UpperHalfPlane), f (γ • z) = f z) (y : ℝ)
+  (hy : 0 < y) (n : ℤ) :
+  oldFourierCoeff N hN f hfΓ y hy n = (fourier n) (cuspShift N) * newFourierCoeff N hN f hfΓ y hy n
+ImbalancedChen.Part3.M001.f041SignedCuspPhase_mul_actualOldFourierCoeff (a : ImbalancedChen.Part3.MediumAtom)
+  (q : F041BetaKey) (negativeM : Bool) (hz : 0 < q.2) (f : UpperHalfPlane → ℂ)
+  (hfΓ : ∀ γ ∈ CongruenceSubgroup.Gamma0 q.2, ∀ (w : UpperHalfPlane), f (γ • w) = f w) (y : ℝ) (hy : 0 < y) :
+  have h := if negativeM = true then -(a.residue * q.1) else a.residue * q.1;
+  P3Period64NativeReconstructionSourceOnly.e (-↑h / ↑q.2) * oldFourierCoeff q.2 hz f hfΓ y hy h =
+    newFourierCoeff q.2 hz f hfΓ y hy h
+'P3CuspTranslationFourierPhaseSourceOnly.fourierCoeff_translated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.ActualCuspFourierSectionSourceOnly.oldFourierCoeff_phase' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.M001.f041SignedCuspPhase_mul_actualOldFourierCoeff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CUSP_FOURIER_DECLARATION_GRAPH_WRITTEN nodes=60
