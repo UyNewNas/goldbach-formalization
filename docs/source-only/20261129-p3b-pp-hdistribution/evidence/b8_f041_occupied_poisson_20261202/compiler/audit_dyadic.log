@@ -1,0 +1,19 @@
+ImbalancedChen.Part3.M001.f041BetaKernelSignedPoissonBlock (a : ImbalancedChen.Part3.MediumAtom) (p : F041W4Block)
+  (q : F041BetaKey) (X : ℝ) (j : ℕ) (negative : Bool) : ℂ
+ImbalancedChen.Part3.M001.f041BetaKernelCommonNonzeroPoisson_eq_sum_signed_dyadic (a : ImbalancedChen.Part3.MediumAtom)
+  (p : F041W4Block) (q : F041BetaKey) (X : ℝ) :
+  have J := f041CommonPoissonCutoff (2 ^ p.1) (2 ^ p.2.1) X;
+  f041BetaKernelCommonNonzeroPoisson a p q X =
+    ∑ j ∈ Finset.range (Nat.log 2 J + 1),
+      (f041BetaKernelSignedPoissonBlock a p q X j false + f041BetaKernelSignedPoissonBlock a p q X j true)
+ImbalancedChen.Part3.M001.f041_occupied_commonPoissonBlock_scale (p : F041W4Block) {X : ℝ} (hX : 0 ≤ X) (j : ℕ)
+  (hj :
+    (ImbalancedChen.Part3.CommonIntervalFourier.commonBlock (f041CommonPoissonCutoff (2 ^ p.1) (2 ^ p.2.1) X)
+        j).Nonempty) :
+  0 < 2 ^ j ∧ 2 ^ j * 2 ^ p.1 / 2 ^ p.2.1 ≤ X
+'ImbalancedChen.Part3.M001.f041BetaKernelCommonNonzeroPoisson_eq_sum_signed_dyadic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.M001.f041_occupied_commonPoissonBlock_scale' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
