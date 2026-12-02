@@ -1,0 +1,7 @@
+# F041 the signed principal lattice and its positive rows
+
+The actual real seed has summable integer translates on compact horizontal intervals. Its period-one Fourier integral unfolds to the verified Fourier integral of that seed on the line, with the original negative integer phase.
+
+The complete unrestricted integer-pair sum at $s>1$ splits into the $c=0$ row and twice the positive-$c$ rows. The pairing sends $(c,d)$ to $(-c,-d)$. For each positive $c$, the equivalence with $\mathbb Z/c\mathbb Z\times\mathbb Z$ keeps every signed $d$ and gives the periodized seed at the actual residue shifts. The finite shift phases sum to $c$ when $c\mid n$ and to zero otherwise. Inserting the two verified seed integrals gives the exact zero Gamma term and the signed nonzero $K$ term, each with its correct factor $c^{1-2s}$ when $c\mid n$.
+
+Both modules compiled with warnings treated as errors and passed independent `leanchecker` replay. Nine audited roots use only `propext`, `Classical.choice` and `Quot.sound`, with separate type and value edges covering 86 project declarations. The original primitive coefficient still requires the zero row evaluation, the interchange of the Fourier integral with the positive-row series and the resulting arithmetic summations. The completed real-ray identification and F041 remain open. Newly closed frozen formulas, first-stage variants and numerical certificates are 0 / 0 / 0.
