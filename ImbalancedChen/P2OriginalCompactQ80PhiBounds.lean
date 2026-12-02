@@ -53,8 +53,9 @@ theorem rawValue_up (n d : ℤ) (hd : 0 < d) :
   have h := div_le_div_of_nonneg_right
     (Certificates.P2HistoricLogPointInterpreter.real_le_ceilDiv n d hd)
     denominator_real_pos.le
-  convert h using 1 <;> dsimp [rawValue,up,
-    Certificates.P2HistoricLogPointInterpreter.ceilDiv] <;> ring
+  change (n : ℝ) / (d : ℝ) / (denominator : ℝ) ≤ rawValue (up n d) at h
+  rw [rawValue, div_div, mul_comm (denominator : ℝ) (d : ℝ), ← div_div]
+  exact h
 
 theorem rawValue_theta : rawValue thetaInteger = thirdPrefixTheta := by
   norm_num [rawValue,thetaInteger,denominator,thirdPrefixTheta]
@@ -71,11 +72,17 @@ theorem vPointUpper_sound (n : ℤ) :
   rw [vPointUpper,rawValue_min,VariableEnvelope.v_eq_min]
   apply min_le_min
   · have h := rawValue_up (denominator+n) 2 (by norm_num)
-    convert h using 1 <;> dsimp [VariableEnvelope.A,rawValue] <;>
-      push_cast <;> field_simp [denominator_real_pos.ne'] <;> ring
+    have he : VariableEnvelope.A (rawValue n) = rawValue (denominator+n) / (2 : ℝ) := by
+      norm_num [VariableEnvelope.A, rawValue, denominator]
+      ring
+    rw [he]
+    exact h
   · have h := rawValue_up (57*denominator-96*n) 64 (by norm_num)
-    convert h using 1 <;> dsimp [VariableEnvelope.C,rawValue] <;>
-      push_cast <;> field_simp [denominator_real_pos.ne'] <;> ring
+    have he : VariableEnvelope.C (rawValue n) = rawValue (57*denominator-96*n) / (64 : ℝ) := by
+      norm_num [VariableEnvelope.C, rawValue, denominator]
+      ring
+    rw [he]
+    exact h
 
 /-- The original peak test includes either endpoint equal to mu. -/
 theorem vUpper_sound (lo hi : ℤ) {x : ℝ}
@@ -88,6 +95,7 @@ theorem vUpper_sound (lo hi : ℤ) {x : ℝ}
       dsimp [rawValue,VariableEnvelope.cap]
       push_cast
       field_simp [denominator_real_pos.ne']
+    change rawValue (153*denominator)/(256 : ℝ) ≤ rawValue (up (153*denominator) 256) at hp
     rw [he] at hp
     exact (VariableEnvelope.v_le_cap x).trans hp
   · rw [vUpper,if_neg hm]
@@ -139,7 +147,9 @@ theorem B_upper_sound (lo : Fin 3 → ℤ) {t : Point}
     rw [decode_eq_rawValue]
     dsimp [rawValue,VariableEnvelope.B,VariableEnvelope.cap]
     push_cast
-    field_simp [denominator_real_pos.ne'] <;> ring
+    field_simp [denominator_real_pos.ne']
+    ring
+  change rawValue (153*denominator-96*lo 2)/(256 : ℝ) ≤ rawValue (up (153*denominator-96*lo 2) 256) at h
   rw [he] at h
   exact (show VariableEnvelope.B (t 2) ≤ VariableEnvelope.B (decodeCoordinates lo 2) from by
     dsimp [VariableEnvelope.B]
@@ -155,7 +165,7 @@ theorem six_le_belowUpper (box : RawBox) {t : Point}
   have hs (s : TentSum) : VariableEnvelope.v (tentSum s t) ≤ rawValue (belowUpper box) := by
     have hb (v : Fin 3 → ℤ) : rawValue (rawSum s v) = tentSum s (decodeCoordinates v) :=
       rawSum_real_binding v (decodeCoordinates v) (decode_binding v) s
-    have hv := vUpper_sound (rawSum s box.1) (rawSum s box.2)
+    have hv := vUpper_sound (rawSum s box.1) (rawSum s box.2) (x := tentSum s t)
       (by rw [hb]; exact tentSum_mono s ht.1)
       (by rw [hb]; exact tentSum_mono s ht.2)
     apply hv.trans
