@@ -1,7 +1,7 @@
-import ImbalancedChen.P5OriginalOrdinaryConditionalPrefix
+import ImbalancedChen.RosserSeparatedSupport
 
 /-!
-SOURCE_ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
+Verification record: docs/dev/20261202-s1-c-budget/f084-singleton-rough-small-receipt.json.
 
 Exact LOWER native e*d state, complementing the existing upper dictionary.
 The old actual upper dictionary and its separated rough/small prefix
@@ -105,9 +105,10 @@ theorem actual_lower_gates {N cap e d : ℕ} {w Z L : ℝ}
   have hdR := roughSupport_rough hd
   have hdSF := Squarefree.squarefree_of_dvd (Nat.mem_divisors.mp hd).1
     (roughProduct_squarefree N cap w Z)
+  have hprod : d.primeFactors.prod id = d := Nat.prod_primeFactors_of_squarefree hdSF
   rw [Nat.primeFactors_mul heS.1 hdR.1, Finset.union_comm]
   have hh := lowerAdmissible_union_iff hdR.2 heS.2 (L := L)
-  rwa [Nat.prod_primeFactors_of_squarefree hdSF] at hh
+  simpa only [hprod] using hh
 
 theorem actual_lower_gates_even {N cap e d : ℕ} {w Z L : ℝ}
     (he : e ∈ actualSmallRosserSupport N cap w) (hd : d ∈ roughSupport N cap w Z)
@@ -116,11 +117,12 @@ theorem actual_lower_gates_even {N cap e d : ℕ} {w Z L : ℝ}
       LowerAdmissibleSet L d.primeFactors ∧ LowerAdmissibleSet (L / (d : ℝ)) e.primeFactors := by
   have hdSF := Squarefree.squarefree_of_dvd (Nat.mem_divisors.mp hd).1
     (roughProduct_squarefree N cap w Z)
+  have hprod : d.primeFactors.prod id = d := Nat.prod_primeFactors_of_squarefree hdSF
   have hpos : 0 < ((d.primeFactors.prod id : ℕ) : ℝ) := by
-    rw [Nat.prod_primeFactors_of_squarefree hdSF]
+    rw [hprod]
     exact_mod_cast Nat.pos_of_ne_zero hdSF.ne_zero
   have hc := lower_even_state_small_gates (B := e.primeFactors) (L := L) hpos hEven
-  rw [Nat.prod_primeFactors_of_squarefree hdSF] at hc
+  rw [hprod] at hc
   rw [actual_lower_gates he hd, hc]
 
 theorem actual_lower_gates_odd {N cap e d : ℕ} {w Z L : ℝ}
@@ -130,11 +132,12 @@ theorem actual_lower_gates_odd {N cap e d : ℕ} {w Z L : ℝ}
       LowerAdmissibleSet L d.primeFactors ∧ UpperAdmissibleSet (L / (d : ℝ)) e.primeFactors := by
   have hdSF := Squarefree.squarefree_of_dvd (Nat.mem_divisors.mp hd).1
     (roughProduct_squarefree N cap w Z)
+  have hprod : d.primeFactors.prod id = d := Nat.prod_primeFactors_of_squarefree hdSF
   have hpos : 0 < ((d.primeFactors.prod id : ℕ) : ℝ) := by
-    rw [Nat.prod_primeFactors_of_squarefree hdSF]
+    rw [hprod]
     exact_mod_cast Nat.pos_of_ne_zero hdSF.ne_zero
   have hc := lower_odd_state_small_gates (B := e.primeFactors) (L := L) hpos hOdd
-  rw [Nat.prod_primeFactors_of_squarefree hdSF] at hc
+  rw [hprod] at hc
   rw [actual_lower_gates he hd, hc]
 
 /-- Literal actual lower coefficient, with its complete strict level test,
@@ -161,7 +164,7 @@ theorem actual_native_lower_conditional_value {N cap e d : ℕ} {w Z L : ℝ}
   have hmem' : e * d ∈ (actualSmallPrimeProduct N cap Z).divisors := hmem
   change lowerWeight (actualSmallPrimeProduct N cap Z) L (e * d) = _
   rw [lowerWeight_apply]
-  simp only [hmem', true_and, actual_lower_gates he hd, hcard, and_assoc]
+  simp only [hmem', true_and, actual_lower_gates he hd, hcard]
 
 end
 end ImbalancedChen.P2EnhancedNativeLowerConditionalPrefix

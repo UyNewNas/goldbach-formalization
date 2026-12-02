@@ -19,44 +19,6 @@ open Classical
 open OriginalOrdinaryBetaRegroup
 open MathlibNt.SieveTheory.LiLiuPrereqWF.SmallRosser
 
-/-- At a rough prime, the small part contributes nothing to the prefix. -/
-theorem rough_prefix_filter {A B : Finset ℕ} {w : ℝ}
-    (hA : ∀ q∈A,w≤(q:ℝ)) (hB : ∀ q∈B,(q:ℝ)<w)
-    {p : ℕ} (hp : p∈A) :
-    (A∪B).filter (fun q=>p≤q)=A.filter (fun q=>p≤q) := by
-  ext q
-  simp only [Finset.mem_filter,Finset.mem_union]
-  constructor
-  · rintro ⟨hq,hpq⟩
-    rcases hq with hq|hq
-    · exact ⟨hq,hpq⟩
-    · have hpqR : (p:ℝ)≤q := by exact_mod_cast hpq
-      exact ((not_lt_of_ge ((hA p hp).trans hpqR)) (hB q hq)).elim
-  · rintro ⟨hq,hpq⟩
-    exact ⟨Or.inl hq,hpq⟩
-
-/-- At a small prime, the whole rough part is already in the prefix. -/
-theorem small_prefix_filter {A B : Finset ℕ} {w : ℝ}
-    (hA : ∀ q∈A,w≤(q:ℝ)) (hB : ∀ q∈B,(q:ℝ)<w)
-    {p : ℕ} (hp : p∈B) :
-    (A∪B).filter (fun q=>p≤q)=A∪B.filter (fun q=>p≤q) := by
-  ext q
-  simp only [Finset.mem_filter,Finset.mem_union]
-  constructor
-  · rintro ⟨hq,hpq⟩
-    exact hq.elim Or.inl (fun hq=>Or.inr ⟨hq,hpq⟩)
-  · rintro (hq|⟨hq,hpq⟩)
-    · refine ⟨Or.inl hq,?_⟩
-      have h : (p:ℝ)<q := (hB p hp).trans_le (hA q hq)
-      exact_mod_cast h.le
-    · exact ⟨Or.inr hq,hpq⟩
-
-theorem separated_disjoint {A B : Finset ℕ} {w : ℝ}
-    (hA : ∀ q∈A,w≤(q:ℝ)) (hB : ∀ q∈B,(q:ℝ)<w) : Disjoint A B := by
-  apply Finset.disjoint_left.mpr
-  intro p hpA hpB
-  exact (not_lt_of_ge (hA p hpA)) (hB p hpB)
-
 /-- Exact finite state of the original odd-prefix gates. The second
 conjunct displays the real state: card A and prod A, with no target gate
 assumed as a hypothesis. -/

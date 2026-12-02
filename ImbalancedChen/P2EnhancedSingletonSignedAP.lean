@@ -41,20 +41,25 @@ def groupedCoeff {ι : Type*} (N cap : ℕ) (Q s0 : ℝ) (t : Fin 3 → ℝ)
   ∑ a ∈ (singletonAtoms N cap Q s0 t E B).filter (fun a => fullModulus B a = m),
     signedWeight N cap Q s0 B weight a
 
-/-- The exact signed error in the three-count theorem. Each old label is
-summed with its own weight, even when products or windows coincide. -/
-theorem weighted_remainder_eq_grouped {ι : Type*} (N cap : ℕ) (Q s0 : ℝ)
-    (t : Fin 3 → ℝ) (E : Finset ι) (B : ι → ℕ) (weight : ι → ℝ) :
-    (∑ j ∈ E, weight j * ∑ i : Fin 3, singletonRemainder N (B j) cap Q s0 (t i)) =
+/-- The actual grouped coefficient acts on any test of the physical
+modulus, including a test supported only above the classical cutoff. -/
+theorem weighted_test_eq_grouped {ι : Type*} (N cap : ℕ) (Q s0 : ℝ)
+    (t : Fin 3 → ℝ) (E : Finset ι) (B : ι → ℕ) (weight : ι → ℝ) (F : ℕ → ℝ) :
+    (∑ j ∈ E, weight j * ∑ i : Fin 3,
+      ∑ p ∈ primeWindow (B j * N) (cutoff Q (B j) s0) (cutoff Q (B j) (t i)),
+        ∑ k ∈ actualSmallRosserSupport ((B j * p) * N) cap (cutoff Q (B j) s0),
+          atomRosser N (B j) cap p Q (cutoff Q (B j) s0) k * F ((B j * p) * k)) =
       ∑ m ∈ (singletonAtoms N cap Q s0 t E B).image (fullModulus B),
-        groupedCoeff N cap Q s0 t E B weight m * primeAPError N m N := by
+        groupedCoeff N cap Q s0 t E B weight m * F m := by
   let A := singletonAtoms N cap Q s0 t E B
-  let F := fun a : SingletonAtom ι => signedWeight N cap Q s0 B weight a *
-    primeAPError N (fullModulus B a) N
-  have hsum : (∑ a ∈ A, F a) =
-      ∑ j ∈ E, weight j * ∑ i : Fin 3, singletonRemainder N (B j) cap Q s0 (t i) := by
+  let G := fun a : SingletonAtom ι => signedWeight N cap Q s0 B weight a * F (fullModulus B a)
+  have hsum : (∑ a ∈ A, G a) =
+      ∑ j ∈ E, weight j * ∑ i : Fin 3,
+        ∑ p ∈ primeWindow (B j * N) (cutoff Q (B j) s0) (cutoff Q (B j) (t i)),
+          ∑ k ∈ actualSmallRosserSupport ((B j * p) * N) cap (cutoff Q (B j) s0),
+            atomRosser N (B j) cap p Q (cutoff Q (B j) s0) k * F ((B j * p) * k) := by
     dsimp only [A, singletonAtoms]
-    simp only [sum_sigma, singletonRemainder, nativeRemainder, mul_sum]
+    simp only [sum_sigma, mul_sum]
     apply sum_congr rfl
     intro j _
     apply sum_congr rfl
@@ -63,20 +68,20 @@ theorem weighted_remainder_eq_grouped {ι : Type*} (N cap : ℕ) (Q s0 : ℝ)
     intro p _
     calc
       _ = ∑ k ∈ actualSmallRosserSupport ((B j * p) * N) cap (cutoff Q (B j) s0),
-          F ⟨j, i, p, k⟩ := by
+          G ⟨j, i, p, k⟩ := by
         apply sum_subset (filter_subset _ _)
         intro k hk hk'
         have hzero : atomRosser N (B j) cap p Q (cutoff Q (B j) s0) k = 0 := by
           by_contra hn
           exact hk' (mem_filter.mpr ⟨hk, hn⟩)
-        simp only [F, signedWeight, hzero, mul_zero, zero_mul]
+        simp only [G, signedWeight, hzero, mul_zero, zero_mul]
       _ = _ := by
         apply sum_congr rfl
         intro k _
-        simp only [F, signedWeight, fullModulus, atomRosser, mul_assoc]
+        simp only [G, signedWeight, fullModulus, mul_assoc]
   rw [← hsum]
   have hf := Finset.sum_fiberwise_of_maps_to (s := A) (t := A.image (fullModulus B))
-    (g := fullModulus B) (fun a ha => mem_image_of_mem _ ha) F
+    (g := fullModulus B) (fun a ha => mem_image_of_mem _ ha) G
   rw [← hf]
   apply sum_congr rfl
   intro m _
@@ -84,7 +89,16 @@ theorem weighted_remainder_eq_grouped {ι : Type*} (N cap : ℕ) (Q s0 : ℝ)
   rw [sum_mul]
   apply sum_congr rfl
   intro a ha
-  simp only [F, (mem_filter.mp ha).2]
+  simp only [G, (mem_filter.mp ha).2]
+
+/-- The exact signed error in the three-count theorem. Each old label is
+summed with its own weight, even when products or windows coincide. -/
+theorem weighted_remainder_eq_grouped {ι : Type*} (N cap : ℕ) (Q s0 : ℝ)
+    (t : Fin 3 → ℝ) (E : Finset ι) (B : ι → ℕ) (weight : ι → ℝ) :
+    (∑ j ∈ E, weight j * ∑ i : Fin 3, singletonRemainder N (B j) cap Q s0 (t i)) =
+      ∑ m ∈ (singletonAtoms N cap Q s0 t E B).image (fullModulus B),
+        groupedCoeff N cap Q s0 t E B weight m * primeAPError N m N :=
+  weighted_test_eq_grouped N cap Q s0 t E B weight (fun m => primeAPError N m N)
 
 theorem activeAtom_modulus {ι : Type*} {N cap : ℕ} {Q s0 : ℝ} {t : Fin 3 → ℝ}
     {E : Finset ι} {B : ι → ℕ} {a : SingletonAtom ι}

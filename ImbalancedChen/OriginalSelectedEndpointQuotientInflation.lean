@@ -1,7 +1,7 @@
 import ImbalancedChen.ActualRoughVectorEndpointBudget
 
 /-!
-SOURCE_ONLY / UNCOMPILED / ZERO_FORMAL_CREDIT.
+Verification record: docs/dev/20261202-s1-c-budget/f084-singleton-rough-small-receipt.json.
 
 The missing SELECTED endpoint budget: both the selected natural product
 and every chronological complementary square are inflated. At remainder
@@ -20,7 +20,7 @@ namespace ImbalancedChen.OriginalSelectedEndpointQuotientInflation20261026b
 noncomputable section
 open scoped Classical
 
-private theorem endpoint_product_bound (x tau : ℝ) (hx : 0 < x) (upper : ℕ → ℕ)
+private theorem endpoint_product_bound (x tau : ℝ) (_hx : 0 < x) (upper : ℕ → ℕ)
     (input : List ℕ) (hsize : ∀ p ∈ input, (upper p : ℝ) ≤ x ^ tau * (p : ℝ)) :
     ((input.map upper).prod : ℝ) ≤ (x ^ tau) ^ input.length * (input.prod : ℝ) := by
   have h := List.prod_map_le_prod_map₀ (fun p : ℕ => (upper p : ℝ))

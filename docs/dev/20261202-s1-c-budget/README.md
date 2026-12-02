@@ -772,3 +772,38 @@ The remaining signed sum above the classical cutoff still needs
 the whole-atom, endpoint-dependent factorization and the restricted
 medium distribution estimate. The one-sided full-range bound, physical
 F084/H248 supply, F089 baseline and S1 `hLower` remain open. [Verification receipt](f084-singleton-signed-receipt.json)
+
+### Exact small and rough factors of the long singleton remainder
+
+`long_remainder_eq_rough_small` rewrites the complementary sum from
+`three_negative_singletons_with_long_remainder` on the original labels.
+For a parent $B$ and its inserted prime $p$, the native divisor splits
+uniquely as a small factor $e$ and a rough factor $r$. The cutoff $w$
+belongs to the rough range. Since all primes in $Bp$ are at least $w$,
+the small prime universe below $w$ uses only the target mask $N$. The
+rough coefficient still uses the mask $(Bp)N$ and level $Q/(Bp)$. The
+small coefficient uses the residual level $Q/(Bpr)$, with the lower
+weight at even rough rank and the upper weight at odd rough rank. Both
+the strict long-modulus cutoff and the AP error use the complete modulus
+$(Bpr)e$. [Exact coefficient identity](../../../ImbalancedChen/P2EnhancedSingletonSignedFactor.lean)
+
+With small factor $1$, every active rough coefficient is the original
+native coefficient. This reuses the full and selected square tests on
+the actual prime vector of $Bpr$. `active_rough_endpoint_support` then
+counts the marked, inserted and residual rough slots together. For an
+upper endpoint map of log width $\tau$, the budget $(R+1)\tau$ pays both
+the full and selected-complement tests, where $R$ bounds the full rough
+rank. The latter test uses the product of the original selected slots'
+upper endpoints. [Endpoint support](../../../ImbalancedChen/P2EnhancedSingletonRoughEndpoints.lean)
+
+The original upper modules import the shared support and prefix
+declarations under their established names. The direct F084 dependency
+path uses the shared module and the original lower coefficient. The
+application of the new long-sum
+identity to the prior three-count inequality is checked in Lean with
+$w=N^\eta$. [Interface checks](F084SingletonRoughSmallAudit.lean)
+
+The fixed finite boxes, their single endpoint assignment, the common
+small beta approximation with its error budget, and the restricted
+medium estimate remain necessary for the full signed bound. F084/H248,
+F089 and S1 `hLower` remain open. [Verification receipt](f084-singleton-rough-small-receipt.json)

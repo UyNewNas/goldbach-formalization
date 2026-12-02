@@ -1,6 +1,6 @@
 import ImbalancedChen.P5ZU1011OriginalFifteenNearCapNative
 import ImbalancedChen.P5ZU1011OriginalSixteenJointNearCapModulusConvolution
-import ImbalancedChen.SmallRoughAttachment
+import ImbalancedChen.RosserSeparatedSupport
 
 /-!
 SOURCE_ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
@@ -22,98 +22,6 @@ open Classical
 open U1011OriginalSixteenPolicyBank
 open U1011OriginalSixteenPolicyBank.BoxCertificates
 open U1011OriginalSixteenArithmeticProducts
-
-def roughProduct (N cap : ℕ) (w Z : ℝ) : ℕ :=
-  (roughPrimeFinset N cap w Z).prod id
-
-def roughSupport (N cap : ℕ) (w Z : ℝ) : Finset ℕ :=
-  (roughProduct N cap w Z).divisors
-
-theorem prime_partition (N cap : ℕ) {w Z : ℝ} (hwZ : w ≤ Z) :
-    actualSmallPrimeFinset N cap Z =
-      actualSmallPrimeFinset N cap w ∪ roughPrimeFinset N cap w Z := by
-  ext p
-  simp only [mem_actualSmallPrimeFinset, Finset.mem_union, mem_roughPrimeFinset]
-  constructor
-  · rintro ⟨hp,hprime,hcop,hZ⟩
-    by_cases hw : (p : ℝ) < w
-    · exact Or.inl ⟨hp,hprime,hcop,hw⟩
-    · exact Or.inr ⟨hp,hprime,hcop,le_of_not_gt hw,hZ⟩
-  · rintro (⟨hp,hprime,hcop,hw⟩ | ⟨hp,hprime,hcop,_,hZ⟩)
-    · exact ⟨hp,hprime,hcop,hw.trans_le hwZ⟩
-    · exact ⟨hp,hprime,hcop,hZ⟩
-
-theorem prime_partition_disjoint (N cap : ℕ) (w Z : ℝ) :
-    Disjoint (actualSmallPrimeFinset N cap w) (roughPrimeFinset N cap w Z) := by
-  apply Finset.disjoint_left.mpr
-  intro p hs hr
-  exact (not_lt_of_ge (mem_roughPrimeFinset.mp hr).2.2.2.1)
-    (mem_actualSmallPrimeFinset.mp hs).2.2.2
-
-theorem product_partition (N cap : ℕ) {w Z : ℝ} (hwZ : w ≤ Z) :
-    actualSmallPrimeProduct N cap Z =
-      actualSmallPrimeProduct N cap w * roughProduct N cap w Z := by
-  unfold actualSmallPrimeProduct roughProduct
-  rw [prime_partition N cap hwZ, Finset.prod_union (prime_partition_disjoint N cap w Z)]
-
-theorem roughProduct_squarefree (N cap : ℕ) (w Z : ℝ) :
-    Squarefree (roughProduct N cap w Z) := by
-  apply MathlibNt.SieveTheory.LiLiuPrereqWF.SmallRosser.primeProduct_squarefree
-  intro p hp
-  exact (mem_roughPrimeFinset.mp hp).2.1
-
-theorem roughSupport_rough {N cap d : ℕ} {w Z : ℝ}
-    (hd : d ∈ roughSupport N cap w Z) : RoughPrimeSupportedAt w d := by
-  have hM := roughProduct_squarefree N cap w Z
-  have hdM : d ∣ roughProduct N cap w Z := (Nat.mem_divisors.mp hd).1
-  have hd0 := (Squarefree.squarefree_of_dvd hdM hM).ne_zero
-  refine ⟨hd0,?_⟩
-  intro p hp
-  have hpM := Nat.primeFactors_mono hdM hM.ne_zero hp
-  have hprime : ∀ p ∈ roughPrimeFinset N cap w Z, Nat.Prime p :=
-    fun p hp => (mem_roughPrimeFinset.mp hp).2.1
-  have heq : (roughProduct N cap w Z).primeFactors = roughPrimeFinset N cap w Z := by
-    simpa only [roughProduct,id_eq] using Nat.primeFactors_prod hprime
-  rw [heq] at hpM
-  exact (mem_roughPrimeFinset.mp hpM).2.2.2.1
-
-/-- Exact divisor carrier, including the empty rough range and divisor 1.
-The presieve wall belongs to the rough range. -/
-theorem nativeSupport_eq_products (N cap : ℕ) {w Z : ℝ} (hwZ : w ≤ Z) :
-    actualSmallRosserSupport N cap Z =
-      smallRoughModuli (actualSmallRosserSupport N cap w) (roughSupport N cap w Z) := by
-  have hs0 := actualSmallPrimeProduct_ne_zero N cap w
-  have hr0 := (roughProduct_squarefree N cap w Z).ne_zero
-  have hp := product_partition N cap hwZ
-  ext d
-  constructor
-  · intro hd
-    have hdM := (Nat.mem_divisors.mp hd).1
-    rw [hp] at hdM
-    obtain ⟨e,r,he,hr,her⟩ := Nat.dvd_mul.mp hdM
-    exact Finset.mem_image.mpr ⟨(e,r),Finset.mem_product.mpr
-      ⟨Nat.mem_divisors.mpr ⟨he,hs0⟩,Nat.mem_divisors.mpr ⟨hr,hr0⟩⟩,her⟩
-  · intro hd
-    obtain ⟨⟨e,r⟩,her,rfl⟩ := Finset.mem_image.mp hd
-    obtain ⟨he,hr⟩ := Finset.mem_product.mp her
-    apply Nat.mem_divisors.mpr
-    refine ⟨?_,actualSmallPrimeProduct_ne_zero N cap Z⟩
-    rw [hp]
-    exact mul_dvd_mul (Nat.mem_divisors.mp he).1 (Nat.mem_divisors.mp hr).1
-
-/-- Full signed disintegration. The native coefficient is evaluated at
-the full product e*d, with every Rosser prefix test unchanged. -/
-theorem native_sum_split (N cap : ℕ) {w Z : ℝ} (hwZ : w ≤ Z)
-    (L : ℝ) (F : ℕ → ℝ) :
-    (∑ q ∈ actualSmallRosserSupport N cap Z,
-      actualSmallRosserPlus N cap Z L q * F q) =
-    ∑ e ∈ actualSmallRosserSupport N cap w, ∑ d ∈ roughSupport N cap w Z,
-      actualSmallRosserPlus N cap Z L (e*d) * F (e*d) := by
-  rw [nativeSupport_eq_products N cap hwZ]
-  rw [sum_smallRoughModuli
-    (fun d hd => actualSmallRosserSupport_smallPrimeSupportedAt N cap w hd)
-    (fun d hd => roughSupport_rough hd)]
-  exact Finset.sum_product _ _ _
 
 /-- The multiplication carrier uses the full original four-prime prefix;
 no quotient scale or selected subproduct is substituted. -/

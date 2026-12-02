@@ -1,8 +1,7 @@
 import ImbalancedChen.P2EnhancedNativeLowerConditionalPrefix
-import ImbalancedChen.P5OriginalOrdinaryResidualArithmeticFactor
 
 /-!
-SOURCE_ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
+Verification record: docs/dev/20261202-s1-c-budget/f084-singleton-rough-small-receipt.json.
 
 The literal LOWER native coefficient factors conditionally at the actual
 rough product d. Its small level is L/d. Even rough prime-factor rank
@@ -66,23 +65,13 @@ theorem native_lower_residual_factor_on_support {N cap e d : ℕ} {w Z L : ℝ}
     simp only [lowerRoughWeight, lowerResidualSmallWeight, if_pos hp,
       actualSmallRosserMinus, ActualSmallRosserProvider.lowerWeight, lowerWeight_apply,
       hmemE, hmemD, hmemZ, true_and, hg, hcut, hcard, pow_add]
-    by_cases hc : ((e * d : ℕ) : ℝ) < L
-    · have hr := hroughcut hc
-      by_cases hu : LowerAdmissibleSet L d.primeFactors <;>
-        by_cases hv : LowerAdmissibleSet (L / (d : ℝ)) e.primeFactors <;>
-        simp [hc, hr, hu, hv]
-    · simp [hc]
+    exact redundant_cutoff_factor hroughcut _ _
   · have hg := actual_lower_gates_odd (L := L) he hd hp
     simp only [lowerRoughWeight, lowerResidualSmallWeight, if_neg hp,
       actualSmallRosserMinus, actualSmallRosserPlus, ActualSmallRosserProvider.lowerWeight,
       ActualSmallRosserProvider.upperWeight, lowerWeight_apply, upperWeight_apply,
       hmemE, hmemD, hmemZ, true_and, hg, hcut, hcard, pow_add]
-    by_cases hc : ((e * d : ℕ) : ℝ) < L
-    · have hr := hroughcut hc
-      by_cases hu : LowerAdmissibleSet L d.primeFactors <;>
-        by_cases hv : UpperAdmissibleSet (L / (d : ℝ)) e.primeFactors <;>
-        simp [hc, hr, hu, hv]
-    · simp [hc]
+    exact redundant_cutoff_factor hroughcut _ _
 
 theorem lowerResidualSmallWeight_eq_zero_of_not_mem {N cap d e : ℕ} {w L : ℝ}
     (he : e ∉ actualSmallRosserSupport N cap w) :
@@ -140,6 +129,39 @@ theorem native_lower_residual_factor_total {N cap e d : ℕ} {w Z L : ℝ}
   rcases hd with rfl | hd
   · exact native_lower_residual_factor_zero_right N cap e w Z L
   exact native_lower_residual_factor hwZ he hd
+
+/-- Exact signed action after splitting the lower Rosser carrier. The
+small weight has level `L/d` and takes the parity of the rough state. -/
+theorem native_lower_test_residual_factor (N cap : ℕ) {w Z : ℝ} (hwZ : w ≤ Z)
+    (L : ℝ) (F : ℕ → ℝ) :
+    (∑ q ∈ actualSmallRosserSupport N cap Z, actualSmallRosserMinus N cap Z L q * F q) =
+      ∑ d ∈ roughSupport N cap w Z, lowerRoughWeight N cap w Z L d *
+        ∑ e ∈ actualSmallRosserSupport N cap w, lowerResidualSmallWeight N cap w L d e * F (e * d) := by
+  rw [native_carrier_sum_split N cap hwZ, Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro d hd
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro e he
+  rw [native_lower_residual_factor_on_support hwZ he hd, mul_assoc]
+
+/-- A nonzero rough coefficient is the original native coefficient with
+small factor one. Its rough modulus therefore inherits native support. -/
+theorem native_lower_at_active_rough {N cap r : ℕ} {w Z L : ℝ}
+    (hwZ : w ≤ Z) (hr : r ∈ roughSupport N cap w Z)
+    (h : lowerRoughWeight N cap w Z L r ≠ 0) :
+    actualSmallRosserMinus N cap Z L r = lowerRoughWeight N cap w Z L r := by
+  have hr0 : 0 < (r : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (roughSupport_rough hr).1)
+  have hL : 1 < L / (r : ℝ) := (one_lt_div hr0).mpr (lowerWeight_active h).2.1
+  have hM := actualSmallPrimeProduct_ne_zero N cap w
+  have h1 : 1 ∈ actualSmallRosserSupport N cap w := Nat.mem_divisors.mpr ⟨one_dvd _, hM⟩
+  have hf := native_lower_residual_factor_on_support hwZ h1 hr (L := L)
+  have hs : lowerResidualSmallWeight N cap w L r 1 = 1 := by
+    unfold lowerResidualSmallWeight
+    split_ifs
+    · exact lowerWeight_one hM hL
+    · exact upperWeight_one hM hL
+  simpa only [hs, one_mul, mul_one] using hf
 
 end
 end ImbalancedChen.P2EnhancedNativeLowerResidualFactor

@@ -27,36 +27,6 @@ def residualSmallWeight (N cap : ℕ) (w L : ℝ) (d e : ℕ) : ℝ :=
   if Even d.primeFactors.card then actualSmallRosserPlus N cap w (L/(d:ℝ)) e
   else actualSmallRosserMinus N cap w (L/(d:ℝ)) e
 
-/-- Separation determines support exactly, even for nonsquarefree factors.
-This is the reason no omitted or repeated-prime row can survive the split. -/
-theorem separated_support_iff {N cap e d : ℕ} {w Z : ℝ}
-    (hwZ : w≤Z) (he : SmallPrimeSupportedAt w e) (hd : RoughPrimeSupportedAt w d) :
-    e*d∈actualSmallRosserSupport N cap Z ↔
-      e∈actualSmallRosserSupport N cap w ∧ d∈roughSupport N cap w Z := by
-  rw [nativeSupport_eq_products N cap hwZ]
-  constructor
-  · intro h
-    obtain ⟨⟨a,b⟩,hab,hprod⟩ := Finset.mem_image.mp h
-    obtain ⟨ha,hb⟩ := Finset.mem_product.mp hab
-    have hp : (a,b)=(e,d) := smallRough_factorization_unique
-      (actualSmallRosserSupport_smallPrimeSupportedAt N cap w ha)
-      (roughSupport_rough hb) he hd hprod
-    have haeq : a=e := congrArg Prod.fst hp
-    have hbeq : b=d := congrArg Prod.snd hp
-    exact ⟨by simpa only [haeq] using ha,by simpa only [hbeq] using hb⟩
-  · rintro ⟨he,hd⟩
-    exact Finset.mem_image.mpr ⟨(e,d),Finset.mem_product.mpr ⟨he,hd⟩,rfl⟩
-
-private theorem redundant_cutoff_factor {c r u v : Prop}
-    [Decidable c] [Decidable r] [Decidable u] [Decidable v]
-    (h : c→r) (a b : ℝ) :
-    (if c∧u∧v then a*b else 0)=
-      (if r∧u then a else 0)*(if c∧v then b else 0) := by
-  by_cases hc : c
-  · have hr := h hc
-    by_cases hu : u <;> by_cases hv : v <;> simp [hc,hr,hu,hv]
-  · simp [hc]
-
 /-- Supported form of the exact coefficient identity, with no active-row
 assumption. Strict level failures and all upper/lower prefix failures remain. -/
 theorem native_upper_residual_factor_on_support {N cap e d : ℕ} {w Z L : ℝ}
