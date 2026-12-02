@@ -150,7 +150,7 @@ theorem orderedCharges_length :
 
 /-- The original source integral, not a later independent partition or kernel. -/
 theorem originalRun_source_integral :
-    OriginalThirdCompactPartitionSourceOnly.originalCompactThirdCorrection =
+    OriginalThirdFiniteReserveSourceOnly.originalCompactThirdCorrection =
       ((entries originalRun.state.forest).map (fun p =>
         ∫ t in rootCell p.cell, OriginalThirdCompactPartitionSourceOnly.compactKernel t)).sum :=
   complete_integral_identity originalRun.state.forest
@@ -160,30 +160,36 @@ def historicalUpper : ℤ := 144590669409566793572719
 /-- The entire decisive finite claim. `true` requires the actual original
 stop/budget computation to finish without failure at 2M, with the historical
 upper sum and heap occupancy. No cached result is imported from JSON. -/
-def historicalEndpointCheck : Bool :=
-  match originalRun with
+def endpointCheck (result : Result) : Bool :=
+  match result with
   | .stopped .budget st =>
       decide (st.splits = maxSplits ∧ st.totalUpper = historicalUpper ∧
         Batteries.PairingHeap.size st.queue = 1852040 ∧ st.assertionsPassed = true)
   | _ => false
 
-/-- Logical extraction only; the separate candidate file supplies the closed
-finite proof term, left UNEVALUATED for user-owned compilation. -/
+def historicalEndpointCheck : Bool := endpointCheck originalRun
+
+/-- Logical extraction only. The exact finite run is still a separate
+obligation. Generalize over the result to avoid evaluating the closed run
+during kernel conversion. -/
+private theorem endpointCheck_fields (result : Result) (hc : endpointCheck result = true) :
+    result.state.splits = maxSplits ∧
+    result.state.totalUpper = historicalUpper ∧
+    Batteries.PairingHeap.size result.state.queue = 1852040 ∧
+    result.state.assertionsPassed = true := by
+  cases result with
+  | failed reason st => simp [endpointCheck] at hc
+  | stopped reason st =>
+      cases reason with
+      | belowTarget => simp [endpointCheck] at hc
+      | budget => simpa only [endpointCheck,decide_eq_true_eq,Result.state] using hc
+
 theorem historical_check_fields (hc : historicalEndpointCheck = true) :
     originalRun.state.splits = maxSplits ∧
     originalRun.state.totalUpper = historicalUpper ∧
     Batteries.PairingHeap.size originalRun.state.queue = 1852040 ∧
     originalRun.state.assertionsPassed = true := by
-  unfold historicalEndpointCheck at hc
-  cases hr : originalRun with
-  | failed reason st => simp [hr] at hc
-  | stopped reason st =>
-      cases reason with
-      | belowTarget => simp [hr] at hc
-      | budget =>
-          have hd : st.splits = maxSplits ∧ st.totalUpper = historicalUpper ∧
-              Batteries.PairingHeap.size st.queue = 1852040 ∧ st.assertionsPassed = true := by simpa [hr] using hc
-          simpa [hr,Result.state] using hd
+  exact endpointCheck_fields originalRun hc
 
 theorem historical_ordered_charge_fields (hc : historicalEndpointCheck = true) :
     orderedUpperCharges.sum = historicalUpper ∧
@@ -196,26 +202,43 @@ theorem historical_ordered_charge_fields (hc : historicalEndpointCheck = true) :
 
 /-- Shape-preserving attachment at the concrete complete original forest.
 This includes zero-error leaves that never enter the active heap. -/
-def originalChargeTree : P4AOriginalClosedTreeStructuralAggregationSourceOnly.ChargedCutTree :=
+noncomputable def driverChargeTree (st : DriverState) :
+    P4AOriginalClosedTreeStructuralAggregationSourceOnly.ChargedCutTree :=
   (P4AClosedCutTreePositionalChargeBindingSourceOnly.attachCharges
-    (completeTree originalRun.state.forest) orderedUpperCharges (by
+    (completeTree st.forest) ((entries st.forest).map fun p => p.bounds.upper) (by
       have hlen := P4AOriginalClosedTreeStructuralAggregationSourceOnly.closedLeaves_length
-        (completeTree originalRun.state.forest) OriginalThirdCompactPartitionSourceOnly.compactRegion
+        (completeTree st.forest) OriginalThirdCompactPartitionSourceOnly.compactRegion
       rw [completeTree_closedLeaves,List.length_map] at hlen
-      simpa only [orderedUpperCharges,List.length_map] using hlen)).val
+      simpa only [List.length_map] using hlen)).val
+
+noncomputable def originalChargeTree :
+    P4AOriginalClosedTreeStructuralAggregationSourceOnly.ChargedCutTree :=
+  driverChargeTree originalRun.state
+
+private theorem driverChargeTree_total (st : DriverState) (h : LedgerInvariant st) :
+    P4AOriginalClosedTreeStructuralAggregationSourceOnly.totalCharge (driverChargeTree st) =
+      st.totalUpper := by
+  rw [P4AClosedCutTreePositionalChargeBindingSourceOnly.totalCharge_eq_leafCharges_sum]
+  unfold driverChargeTree
+  rw [P4AClosedCutTreePositionalChargeBindingSourceOnly.attachCharges_list]
+  exact h.2.symm
 
 theorem originalChargeTree_total :
     P4AOriginalClosedTreeStructuralAggregationSourceOnly.totalCharge originalChargeTree =
       originalRun.state.totalUpper := by
-  rw [P4AClosedCutTreePositionalChargeBindingSourceOnly.totalCharge_eq_leafCharges_sum]
   unfold originalChargeTree
-  rw [P4AClosedCutTreePositionalChargeBindingSourceOnly.attachCharges_list]
-  exact orderedUpperCharges_sum
+  exact driverChargeTree_total originalRun.state originalRun_ledger
+
+private theorem driverChargeTree_erase (st : DriverState) :
+    P4AOriginalClosedTreeStructuralAggregationSourceOnly.eraseCharges (driverChargeTree st) =
+      completeTree st.forest :=
+  P4AClosedCutTreePositionalChargeBindingSourceOnly.attachCharges_erase _ _ _
 
 theorem originalChargeTree_erase :
     P4AOriginalClosedTreeStructuralAggregationSourceOnly.eraseCharges originalChargeTree =
-      completeTree originalRun.state.forest :=
-  P4AClosedCutTreePositionalChargeBindingSourceOnly.attachCharges_erase _ _ _
+      completeTree originalRun.state.forest := by
+  unfold originalChargeTree
+  exact driverChargeTree_erase originalRun.state
 
 /-- The complete computation proves active-serial uniqueness, including
 multiplicity. Python's later cell/lo/hi tuple fields can never break a tie. -/
