@@ -57,9 +57,9 @@ theorem sourceVLower_eq_endpoint_min (l u : ℤ) (hlu : l≤u) :
 
 theorem rawSum_mono (s : TentSum) {lo hi : Fin 3 → ℤ} (h : lo≤hi) :
     rawSum s lo≤rawSum s hi := by
-  have h0 := h 0
-  have h1 := h 1
-  have h2 := h 2
+  have h0 : lo 0 ≤ hi 0 := h 0
+  have h1 : lo 1 ≤ hi 1 := h 1
+  have h2 : lo 2 ≤ hi 2 := h 2
   cases s <;>
     simp only [rawSum,literalTentX,literalTentY,literalTentZ,
       one_mul,zero_mul,zero_add,add_zero] <;> omega
@@ -122,8 +122,10 @@ theorem boundary_B_floor (hi : Fin 3 → ℤ) (b : BoxPoint)
     (hb : ∀ i, b i=(hi i:ℝ)/(D₀:ℝ))
     {t : BoxPoint} (ht : t≤b) :
     ((((153*D₀-96*hi 2)/256:ℤ):ℝ)/(D₀:ℝ))≤VariableEnvelope.B (t 2) := by
-  have hh := div_le_div_of_nonneg_right
-    (integer_floor_div_cast_le (153*D₀-96*hi 2) 256 (by norm_num)) scale_pos.le
+  have hh : ((((153*D₀-96*hi 2)/256:ℤ):ℝ)/(D₀:ℝ)) ≤
+      (((153*D₀-96*hi 2:ℤ):ℝ)/(256:ℝ))/(D₀:ℝ) := by
+    simpa only [Int.cast_ofNat] using div_le_div_of_nonneg_right
+      (integer_floor_div_cast_le (153*D₀-96*hi 2) 256 (by norm_num)) scale_pos.le
   have he : (((153*D₀-96*hi 2:ℤ):ℝ)/(256:ℝ))/(D₀:ℝ)=
       VariableEnvelope.B (b 2) := by
     rw [hb 2]
@@ -155,13 +157,14 @@ theorem below_mu_boundary_cap_floor (lo hi : Fin 3 → ℤ) (a b : BoxPoint)
     obtain ⟨s,hs,rfl⟩ := List.mem_map.mp hq
     exact (boundary_tent_floor lo hi a b ha hb s ht.2).trans (tent_v_le_six s ho)
   have hfold := normalized_foldr_max_le _ _ _ hbase hterms
+  have hRI : sourceCapLower lo hi ≤
+      ((sourceSums.map (fun s =>
+        min (rawTentLower (rawSum s lo)) (rawTentLower (rawSum s hi)))).foldr max
+          ((153*D₀-96*hi 2)/256)) := min_le_right _ _
   have hR : (sourceCapLower lo hi:ℝ)≤
       (((sourceSums.map (fun s =>
         min (rawTentLower (rawSum s lo)) (rawTentLower (rawSum s hi)))).foldr max
-          ((153*D₀-96*hi 2)/256):ℤ):ℝ) := by
-    exact_mod_cast (min_le_right T₀
-      ((sourceSums.map (fun s => min (rawTentLower (rawSum s lo))
-        (rawTentLower (rawSum s hi)))).foldr max ((153*D₀-96*hi 2)/256)))
+          ((153*D₀-96*hi 2)/256):ℤ):ℝ) := by exact_mod_cast hRI
   have hL : (sourceCapLower lo hi:ℝ)≤(T₀:ℝ) := by
     exact_mod_cast (show sourceCapLower lo hi≤T₀ from min_le_left _ _)
   have htheta : (T₀:ℝ)/(D₀:ℝ)=thirdPrefixTheta := by norm_num [thirdPrefixTheta]
@@ -247,7 +250,7 @@ theorem author_boundary_cap_floor (lo hi : Fin 3 → ℤ) (a b : BoxPoint)
   · rw [authorCapLower,if_pos hm,sourceVLower_eq_endpoint_min _ _ (hwidth 0)]
     have hf := boundary_tent_floor lo hi a b ha hb .x ht.2
     simp only [rawSum,literalTentX,literalTentY,literalTentZ,tentSum,sumX,sumY,sumZ,
-      one_mul,zero_mul,zero_add,add_zero] at hf
+      one_mul,zero_mul,add_zero] at hf
     have hscalar := hf.trans (v_x_le_actual_envelope ht.1)
     have hfloor : ((min T₀ (min (rawTentLower (lo 0)) (rawTentLower (hi 0))):ℤ):ℝ)/(D₀:ℝ)≤
         ((min (rawTentLower (lo 0)) (rawTentLower (hi 0)):ℤ):ℝ)/(D₀:ℝ) := by
