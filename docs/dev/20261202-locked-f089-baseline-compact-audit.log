@@ -1,0 +1,136 @@
+ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainDensity_two_eq_actualMinus
+  (S : ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart) (m : ℕ) (e : ℚ) (rho w : ℝ) (N : ℕ)
+  (hN : 1 < ↑N) (hw : 0 < w)
+  (hmargin : 2 * w < ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.baselineCap rho) :
+  ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainDensity S m e rho 2 N (↑N ^ w) =
+    ImbalancedChen.actualSmallRosserMinusDensity N (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonCap N) (↑N ^ w)
+      (↑N ^ ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.baselineCap rho)
+ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainDensity_two_normalized
+  (S : ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart) (m : ℕ) (e : ℚ) (rho w : ℝ) (hw : 0 < w)
+  (hwH : w ≤ 19 / 125) (hmargin : 2 * w < ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.baselineCap rho) :
+  Filter.Tendsto
+    (fun N =>
+      ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainDensity S m e rho 2 N (↑N ^ w) * Real.log ↑N /
+        ImbalancedChen.singularSeries N)
+    (Filter.atTop ⊓ Filter.principal {N | 0 < N ∧ Even N})
+    (nhds
+      (2 * Real.exp (-Real.eulerMascheroniConstant) / w *
+        MathlibNt.SieveTheory.suzukiContinuousLowerFactor
+          (ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.baselineCap rho / w)))
+ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainDensity_grouped_two_normalized
+  (Sa Sh : ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ)
+  (hrho : rho ≤ 1 / 2500) :
+  Filter.Tendsto
+    (fun N =>
+      (3 *
+              ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainDensity Sa m e rho 2 N
+                (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffA N) +
+            ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainDensity Sh m e rho 2 N
+              (ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH N)) *
+          Real.log ↑N /
+        ImbalancedChen.singularSeries N)
+    (Filter.atTop ⊓ Filter.principal {N | 0 < N ∧ Even N})
+    (nhds
+      (3 *
+          (2 * Real.exp (-Real.eulerMascheroniConstant) / (417 / 5000) *
+            MathlibNt.SieveTheory.suzukiContinuousLowerFactor
+              (ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.baselineCap rho / (417 / 5000))) +
+        2 * Real.exp (-Real.eulerMascheroniConstant) / (19 / 125) *
+          MathlibNt.SieveTheory.suzukiContinuousLowerFactor
+            (ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.baselineCap rho / (19 / 125))))
+ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainDensity_old_eq_ordinary_add_gains
+  (S : ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart) (m : ℕ) (e : ℚ) (rho w : ℝ) (N : ℕ)
+  (hN : 1 < ↑N) (hw : 0 < w)
+  (hmargin : 2 * w < ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.baselineCap rho) :
+  ImbalancedChen.P5OriginalStartsCommonBetaCount.rawFullStart N (↑N ^ w)
+      (ImbalancedChen.P2LowerCapPlanIntegerRetention.retainEven
+        (ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.compactPlan S
+          (ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSourceTable S m e rho) rho)
+        (↑S.epsilon) (↑(ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff S.start))
+        (ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.baselineCap rho) N) =
+    ImbalancedChen.actualSmallRosserMinusDensity N (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonCap N) (↑N ^ w)
+            (↑N ^ ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.baselineCap rho) +
+          ImbalancedChen.P5OriginalRestoreThirdEnvelope.actualLowerStageGain S m e rho w 2 N +
+        ImbalancedChen.P5OriginalRestoreThirdEnvelope.actualLowerStageGain S m e rho w 3 N +
+      ImbalancedChen.P5OriginalRestoreThirdEnvelope.actualLowerStageGain S m e rho w 4 N
+ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGain_ordinary_term_eq_of_noncompact
+  (S : ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ) (k N : ℕ)
+  (pre : List ℕ) (hk : 2 ≤ k) (hk5 : k + 1 ≤ 5) (hlen : pre.length = k + 1) (i : Fin 5) (hi : ↑i < pre.length)
+  (hout :
+    (ImbalancedChen.P2LowerCapPlanIntegerRetention.physicalWord N pre).getD ↑i
+        ↑(ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff S.start) ∉
+      Set.Ico ↑S.epsilon ↑(ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff S.start)) :
+  ImbalancedChen.actualFrozenFrontierDensityTerm true N (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonCap N)
+        (ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainLevel S m e rho (k + 1) N) pre -
+      ImbalancedChen.actualFrozenFrontierDensityTerm true N (ImbalancedChen.P5OriginalStartsCommonBetaCount.commonCap N)
+        (ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainLevel S m e rho k N) pre =
+    0
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerSourceIndex_some_compact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerSourceRow_none_of_missing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSourceTable_no_row_of_missing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerSourceIndex_some' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerSourceIndex_exists' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerSource_selected_W' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSourceTable_third_row' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSourceTable_fourth_row' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSourceTable_fifth_row' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSource_cap3_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_originalLowerSource_restore' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_originalLowerSource_certified_physical_density' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainDensity_three_four_five' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGain_stage_trace_admissible' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainDensity_stage_ordinary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainDensity_three_four_five_ordinary' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainStage_two_cap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainDensity_two_eq_actualMinus' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainDensity_two_normalized' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainDensity_old_eq_ordinary_add_gains' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainLevel_eq_of_noncompact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGain_ordinary_term_eq_of_noncompact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainDensity_grouped_two_normalized' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

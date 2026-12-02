@@ -50,7 +50,8 @@ def lowerSourceCandidates (S : CompactStart) {m : ℕ} (rank : Fin 6)
     branchGates S rank parent (lowerSourceCap S code e k : ℝ) code ∧
     let slots := ownPrefixSlots S rank code (if k = 32 then ∅ else lowerSourceMask k)
     strictSquareGates (lowerSourceCap S code e k : ℝ)
-      (selectedWord slots).sum (remainingWord slots)
+      (selectedWord slots).sum (remainingWord slots) ∧
+      (∀ i : Fin 5, i.val < rank.val → (code i).1 ≠ none)
 
 def lowerSourceWinners (S : CompactStart) {m : ℕ} (rank : Fin 6)
     (code : Code m) (e : ℚ) (parent : ℝ) : Finset ℕ :=
@@ -104,6 +105,24 @@ structural query label, not a new numerical sieve-function value. -/
 def lowerSourceRow (S : CompactStart) {m : ℕ} (rank : Fin 6)
     (code : Code m) (e : ℚ) (parent : ℝ) : Option (ℚ × ℚ) :=
   (lowerSourceIndex S rank code e parent).map (fun k => (lowerSourceCap S code e k, 2))
+
+
+/-- The padding code is not a physical lower cell. Every genuinely
+selected slot of an active row must lie in the compact mesh. -/
+theorem lowerSourceIndex_some_compact (S : CompactStart) {m : ℕ} (rank : Fin 6)
+    (code : Code m) (e : ℚ) (parent : ℝ) (k : ℕ)
+    (h : lowerSourceIndex S rank code e parent = some k) :
+    ∀ i : Fin 5, i.val < rank.val → (code i).1 ≠ none :=
+  (Finset.mem_filter.mp (lowerSourceIndex_some S rank code e parent k h).1).2.2.2.2
+
+theorem lowerSourceRow_none_of_missing (S : CompactStart) {m : ℕ} (rank : Fin 6)
+    (code : Code m) (e : ℚ) (parent : ℝ) (i : Fin 5)
+    (hi : i.val < rank.val) (hmiss : (code i).1 = none) :
+    lowerSourceRow S rank code e parent = none := by
+  unfold lowerSourceRow
+  cases h : lowerSourceIndex S rank code e parent with
+  | none => rfl
+  | some k => exact False.elim (lowerSourceIndex_some_compact S rank code e parent k h i hi hmiss)
 
 def lowerThirdTable (S : CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ) : BranchTable m :=
   ⟨fun rank code => if rank = 3 then
@@ -159,6 +178,30 @@ theorem originalLowerSourceTable_fifth_row (S : CompactStart) {m : ℕ}
         (cap4 S (originalLowerSourceTable S m e rho) rho code) := by
   simp [originalLowerSourceTable, lowerFourthTable, lowerThirdTable,
     cap4, cap3, checkedCap, checkedChoice, source_prefix_nested]
+
+
+/-- A missing physical slot in a used prefix prevents a fresh row, even
+when later prefixes are padded by the same code. The already fixed
+ancestor row is not changed. -/
+theorem originalLowerSourceTable_no_row_of_missing (S : CompactStart) {m : ℕ}
+    (e : ℚ) (rho : ℝ) (rank : Fin 6) (code : Code m) (i : Fin 5)
+    (hi : i.val < rank.val) (hmiss : (code i).1 = none) :
+    (originalLowerSourceTable S m e rho).row rank (prefixCode rank.val code) = none := by
+  have hp : ((prefixCode rank.val code) i).1 = none := by
+    simpa only [prefixCode,if_pos hi] using hmiss
+  by_cases h3 : rank = 3
+  · subst rank
+    rw [show (3:Fin 6).val = 3 from rfl, originalLowerSourceTable_third_row]
+    exact lowerSourceRow_none_of_missing S 3 _ e _ i hi hp
+  by_cases h4 : rank = 4
+  · subst rank
+    rw [show (4:Fin 6).val = 4 from rfl, originalLowerSourceTable_fourth_row]
+    exact lowerSourceRow_none_of_missing S 4 _ e _ i hi hp
+  by_cases h5 : rank = 5
+  · subst rank
+    rw [show (5:Fin 6).val = 5 from rfl, originalLowerSourceTable_fifth_row]
+    exact lowerSourceRow_none_of_missing S 5 _ e _ i hi hp
+  simp [originalLowerSourceTable,lowerFourthTable,lowerThirdTable,h3,h4,h5]
 
 /-- A legal W row that strictly exceeds the other legal caps cannot
 disappear from the actual finite selection. -/

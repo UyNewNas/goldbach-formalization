@@ -1,11 +1,13 @@
 import ImbalancedChen.P5OriginalLowerGainTelescope
 import ImbalancedChen.RosserShortPrefixAdmissibility
+import ImbalancedChen.ActualRosserLowerLimit
 
 /-! F089 ordinary residual dictionary for the exact frozen lower trace.
 No asymptotic or historical numerical certificate is used here. -/
 namespace ImbalancedChen.P5OriginalRestoreThirdEnvelope
 noncomputable section
-open scoped Classical BigOperators List
+open scoped Classical BigOperators List Topology
+open Filter Topology
 open P2PhysicalIncomingPrefixCells P2LowerCapPlanIntegerRetention
 open P2OriginalLowerCompactStartCapConstructor
 open P2OriginalLowerSelectedCapConstructor (BranchTable Code prefixCode)
@@ -291,14 +293,27 @@ theorem lowerGain_stage_trace_admissible (S : CompactStart) {m : ℕ}
       (lowerGain_stage_step_cap_mono S T rho k hk N p pre)
 
 
-/-- Below a frozen positive-rank prefix, the actual stage policy is
+
+/-- At the ordinary start every cap is inherited, including the first
+two slots and every later descendant. -/
+theorem lowerGainStage_two_cap {m : ℕ} (P : CapPlan 5 m)
+    (a b seed : ℝ) (N : ℕ) (pre : List ℕ) :
+    (integerTrace (lowerGainStagePlan P 2) a b seed N pre).cap = seed := by
+  induction pre with
+  | nil => rfl
+  | cons p pre ih =>
+    rw [integerTrace_cons]
+    simp only [step, lowerGainStagePlan_two_choice, CapChoice.freeze]
+    exact ih
+
+/-- Below a frozen prefix (or at the unchanged ordinary root), the actual stage policy is
 exactly the ordinary lower parity continuation at that frozen level.
 The full prior admissibility is obtained from the checked trace. -/
 private theorem lowerGain_stage_frozen_polynomial (S : CompactStart) {m : ℕ}
     (T : BranchTable m) (rho : ℝ) (k : ℕ) (hk : k ≤ 5) (N : ℕ)
     (hN : 1 < (N:ℝ)) (hseed : 0 < baselineCap rho)
     (pre remaining : List ℕ) (positive : Bool) (mass : ℝ)
-    (hdepth : k ≤ pre.length) (hne : 0 < pre.length)
+    (hdepth : k ≤ pre.length ∨ k = 2)
     (hsign : positive = evenListLength pre)
     (hprime : ∀ p ∈ remaining.reverse ++ pre, p.Prime)
     (hsort : (remaining.reverse ++ pre).Pairwise (· < ·))
@@ -354,6 +369,10 @@ private theorem lowerGain_stage_frozen_polynomial (S : CompactStart) {m : ℕ}
           have hs := hsign.symm
           rw [hp,lowerGain_parity] at hs
           exact of_decide_eq_false hs
+        have hne : 0 < pre.length := by
+          by_contra hn
+          have hz : pre.length = 0 := by omega
+          exact he (by simp [hz])
         have heven : Even (q::pre).length := by
           rw [List.length_cons,Nat.even_add_one]
           exact he
@@ -369,9 +388,12 @@ private theorem lowerGain_stage_frozen_polynomial (S : CompactStart) {m : ℕ}
         cases hr : retainEven P a b seed N (q::pre)
         · exact (decide_eq_false (fun h => by simpa [hr] using htest.mpr h)).symm
         · exact (decide_eq_true (htest.mp hr)).symm
-    have hfreeze : (integerTrace P a b seed N (q::pre)).cap = C :=
-      lowerGainStage_cap_after _ k _ _ _ N q pre hdepth
-    have hskip := ih pre positive mass hdepth hne hsign
+    have hfreeze : (integerTrace P a b seed N (q::pre)).cap = C := by
+      rcases hdepth with hd | htwo
+      · exact lowerGainStage_cap_after _ k _ _ _ N q pre hd
+      · dsimp only [P, C]
+        rw [htwo, lowerGainStage_two_cap, lowerGainStage_two_cap]
+    have hskip := ih pre positive mass hdepth hsign
       (fun p hp => hprime' p (hsub.subset hp)) (hsort'.sublist hsub)
       (fun p hp => hinit' p (hsub.subset hp)) hret
     change firstExitRetainedPolynomial (evenFirstExitPolicy (retainEven P a b seed N))
@@ -393,9 +415,17 @@ private theorem lowerGain_stage_frozen_polynomial (S : CompactStart) {m : ℕ}
           have hodd : (pre.length+1)%2≠0 := by
             rw [Nat.even_iff] at he
             omega
-          exact (odd_rank_bypass P a b seed N q pre hne hodd).mpr hret
+          by_cases hn : pre = []
+          · subst pre
+            rw [retainEven_cons_iff]
+            exact ⟨hret, by
+              simpa only [integerTrace,physicalWord,List.reverse_nil,List.map_nil,
+                run,List.foldl_nil,root,admission,List.length_nil,if_pos rfl,ite_true]
+                using hinit' q (by simp)⟩
+          · exact (odd_rank_bypass P a b seed N q pre (List.length_pos_iff.mpr hn) hodd).mpr hret
       have hselect := ih (q::pre) (!positive) (mass*h q)
-        (by simp; omega) (by simp) (by rw [hsign]; rfl) hprime' hsort' hinit' hr
+        (by rcases hdepth with hd|hd; exact Or.inl (by simp; omega); exact Or.inr hd)
+        (by rw [hsign]; rfl) hprime' hsort' hinit' hr
       rw [hfreeze] at hselect
       simp only [if_pos ht,hselect]
       rfl
@@ -475,7 +505,7 @@ private theorem lowerGain_actual_frontier_residual (S : CompactStart) (m : ℕ)
   have hpre := lowerGain_stage_trace_admissible S T rho j hj5 N hN hseed state.selectedPrefix
     (fun p hp => hprime p (by simp [hp])) hsort (fun p hp => hinit p (by simp [hp])) hretj
   have hpoly := lowerGain_stage_frozen_polynomial S T rho j hj5 N hN hseed
-    state.selectedPrefix state.remaining state.positive state.mass hjlen (by omega)
+    state.selectedPrefix state.remaining state.positive state.mass (Or.inl hjlen)
     hsign hprime hsort' hinit hretj
   dsimp only at hpoly
   change firstExitRetainedPolynomial (evenFirstExitPolicy (lowerGainPolicy S m e rho j N))
@@ -545,6 +575,203 @@ theorem lowerGainDensity_three_four_five_ordinary (S : CompactStart) (m : ℕ)
     lowerGainDensity S m e rho 2 N ((N:ℝ)^w) = _
   linarith only [h3,h4,h5]
 
+
+/-- Exact ordinary density at the same stage-two root as the actual
+three-layer telescope. No free ordinary density or coefficient is used. -/
+theorem lowerGainDensity_two_eq_actualMinus (S : CompactStart) (m : ℕ)
+    (e : ℚ) (rho w : ℝ) (N : ℕ) (hN : 1 < (N:ℝ))
+    (hw : 0 < w) (hmargin : 2*w < baselineCap rho) :
+    lowerGainDensity S m e rho 2 N ((N:ℝ)^w) =
+      actualSmallRosserMinusDensity N (commonCap N) ((N:ℝ)^w)
+        ((N:ℝ)^baselineCap rho) := by
+  let carrier := roughPrimeUniverse N (commonCap N) 0 ((N:ℝ)^w)
+  have hseed : 0 < baselineCap rho := by linarith
+  have hprime : ∀ p ∈ carrier.reverse ++ [], p.Prime := by
+    intro p hp
+    exact mem_roughPrimeUniverse_prime (by simpa only [List.append_nil,List.mem_reverse] using hp)
+  have hsort : (carrier.reverse ++ []).Pairwise (· < ·) := by
+    rw [List.append_nil,List.pairwise_reverse]
+    exact roughPrimeUniverse_pairwise_gt N (commonCap N) 0 ((N:ℝ)^w)
+  have hinit : ∀ p ∈ carrier.reverse ++ [], 2*coordinate N p < baselineCap rho := by
+    intro p hp
+    exact P2LowerIntegerRetainedSupport.actual_prime_initial_square hN 0 w _ hmargin
+      (by simpa only [List.append_nil,List.mem_reverse] using hp)
+  have hpoly := lowerGain_stage_frozen_polynomial S (originalLowerSourceTable S m e rho)
+    rho 2 (by decide) N hN hseed [] carrier true 1 (Or.inr rfl) rfl hprime hsort hinit rfl
+  change firstExitRetainedPolynomial (evenFirstExitPolicy (lowerGainPolicy S m e rho 2 N))
+    (fun p : ℕ => 1/((p:ℝ)-1)) [] true 1 carrier =
+    firstExitRetainedPolynomial (ordinaryParityRosserPolicy true ((N:ℝ)^baselineCap rho))
+      (fun p : ℕ => 1/((p:ℝ)-1)) [] true 1 carrier at hpoly
+  unfold lowerGainDensity rawFullStart
+  rw [← evenFirstExitRetainedPolynomial_eq_fixedEvenRoughDensity]
+  unfold evenFirstExitRetainedPolynomial
+  rw [hpoly]
+  have hlevel : (N:ℝ)^w ≤ (N:ℝ)^baselineCap rho :=
+    Real.rpow_le_rpow_of_exponent_le hN.le (by linarith)
+  exact firstExitRetainedPolynomial_ordinaryParityRosser_eq_actualDensity true N (commonCap N)
+    ((N:ℝ)^w) ((N:ℝ)^baselineCap rho) (Real.one_lt_rpow hN hseed) (fun _ => hlevel)
+
+/-- F089 ordinary start, at each fixed positive root buffer. The
+normalization is the very same C_N/log N as the actual restored density. -/
+theorem tendsto_lowerGainDensity_two_normalized (S : CompactStart) (m : ℕ)
+    (e : ℚ) (rho w : ℝ) (hw : 0 < w) (hwH : w ≤ 19/125)
+    (hmargin : 2*w < baselineCap rho) :
+    Filter.Tendsto (fun N : ℕ =>
+      lowerGainDensity S m e rho 2 N ((N:ℝ)^w) *
+        Real.log (N:ℝ) / singularSeries N)
+      (Filter.atTop ⊓ Filter.principal {N : ℕ | 0 < N ∧ Even N})
+      (nhds ((2 * Real.exp (-Real.eulerMascheroniConstant) / w) *
+        MathlibNt.SieveTheory.suzukiContinuousLowerFactor
+          (baselineCap rho / w))) := by
+  let f : Filter ℕ := Filter.atTop ⊓ Filter.principal {N : ℕ | 0 < N ∧ Even N}
+  have h2 : 2 ≤ baselineCap rho / w := (le_div_iff₀ hw).mpr (by linarith)
+  have hN : ∀ᶠ N : ℕ in f, 2 ≤ N := (Filter.eventually_ge_atTop 2).filter_mono inf_le_left
+  have hcap : ∀ᶠ N : ℕ in f, (N:ℝ)^w ≤ (commonCap N:ℝ) := by
+    filter_upwards [hN] with N hN
+    have hn : (1:ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
+    exact (Real.rpow_le_rpow_of_exponent_le hn hwH).trans (Nat.le_ceil _)
+  have hlim := tendsto_actualSmallRosserMinusDensity_normalized w hw
+    (baselineCap rho/w) h2 commonCap hcap
+  have heq : baselineCap rho / w * w = baselineCap rho := div_mul_cancel₀ _ hw.ne'
+  rw [heq] at hlim
+  apply hlim.congr'
+  filter_upwards [hN] with N hn
+  rw [lowerGainDensity_two_eq_actualMinus S m e rho w N
+    (by exact_mod_cast (show 1 < N by omega)) hw hmargin]
+
+/-- Exact actual base plus all three signed residual gains, with no
+unidentified base density. The historical integral inequalities are
+separate from this finite identity. -/
+theorem lowerGainDensity_old_eq_ordinary_add_gains (S : CompactStart) (m : ℕ)
+    (e : ℚ) (rho w : ℝ) (N : ℕ) (hN : 1 < (N:ℝ))
+    (hw : 0 < w) (hmargin : 2*w < baselineCap rho) :
+    rawFullStart N ((N:ℝ)^w)
+      (retainEven (compactPlan S (originalLowerSourceTable S m e rho) rho)
+        (S.epsilon:ℝ) (startCutoff S.start:ℝ) (baselineCap rho) N) =
+      actualSmallRosserMinusDensity N (commonCap N) ((N:ℝ)^w)
+        ((N:ℝ)^baselineCap rho) +
+      actualLowerStageGain S m e rho w 2 N +
+      actualLowerStageGain S m e rho w 3 N +
+      actualLowerStageGain S m e rho w 4 N := by
+  have h := lowerGainDensity_three_four_five_ordinary S m e rho w N hN hw hmargin
+  rw [lowerGainDensity_two_eq_actualMinus S m e rho w N hN hw hmargin] at h
+  linarith only [h]
+
+/-- No source row is selected for a genuine missing slot. This is a
+statement about the actual plan, not merely the candidate predicate. -/
+private theorem lowerGain_full_choice_missing (S : CompactStart) (m : ℕ)
+    (e : ℚ) (rho : ℝ) (word : List ℝ) (i : Fin 5)
+    (hi : i.val < word.length) (hr : 3 ≤ word.length) (hr5 : word.length ≤ 5)
+    (hmiss : ((codeAt S m word.length word) i).1 = none) :
+    planChoice (compactPlan S (originalLowerSourceTable S m e rho) rho)
+      (S.epsilon:ℝ) (startCutoff S.start:ℝ) word = CapChoice.inherit 2 := by
+  let T := originalLowerSourceTable S m e rho
+  have hcases : word.length = 3 ∨ word.length = 4 ∨ word.length = 5 := by omega
+  rcases hcases with h3|h4|h5
+  · rw [P2OriginalLowerCompactTraceBinding.compact_choice_three S T rho word h3]
+    rw [h3] at hi hmiss
+    unfold checkedChoice
+    rw [originalLowerSourceTable_no_row_of_missing S e rho 3
+      (codeAt S m 3 word) i hi hmiss]
+  · rw [P2OriginalLowerCompactTraceBinding.compact_choice_four S T rho word h4]
+    rw [h4] at hi hmiss
+    unfold checkedChoice
+    rw [originalLowerSourceTable_no_row_of_missing S e rho 4
+      (codeAt S m 4 word) i hi hmiss]
+  · rw [P2OriginalLowerCompactTraceBinding.compact_choice_five S T rho word h5]
+    rw [h5] at hi hmiss
+    unfold checkedChoice
+    rw [originalLowerSourceTable_no_row_of_missing S e rho 5
+      (codeAt S m 5 word) i hi hmiss]
+
+/-- F089: when an actual prefix lies outside the positive compact mesh,
+the new rank inherits its parent and its signed density change is zero.
+The same default code is never misread as a high physical coordinate. -/
+theorem lowerGainLevel_eq_of_noncompact (S : CompactStart) (m : ℕ)
+    (e : ℚ) (rho : ℝ) (k N : ℕ) (pre : List ℕ)
+    (hk : 2 ≤ k) (hk5 : k+1 ≤ 5) (hlen : pre.length = k+1)
+    (i : Fin 5) (hi : i.val < pre.length)
+    (hout : (physicalWord N pre).getD i.val (startCutoff S.start:ℝ) ∉
+      Set.Ico (S.epsilon:ℝ) (startCutoff S.start:ℝ)) :
+    lowerGainLevel S m e rho (k+1) N pre = lowerGainLevel S m e rho k N pre := by
+  let T := originalLowerSourceTable S m e rho
+  let P := compactPlan S T rho
+  let a : ℝ := S.epsilon
+  let b : ℝ := startCutoff S.start
+  let seed := baselineCap rho
+  let word := physicalWord N pre
+  have hword : word.length = pre.length := by simp [word,physicalWord]
+  have hiw : i.val < word.length := hword.symm ▸ hi
+  have hm : ((codeAt S m word.length word) i).1 = none := by
+    unfold codeAt incomingCode physicalCode marked
+    rw [List.take_of_length_le (by simp)]
+    have hp : ((word.map (fun x : ℝ => (x,false))).getD i.val (b,false)).1 =
+        word.getD i.val b := by
+      rw [List.getD_eq_getElem _ _ (by simpa using hiw),List.getD_eq_getElem _ _ hiw]
+      simp only [List.getElem_map]
+    change exponentCode a b m
+      (((word.map (fun x : ℝ => (x,false))).getD i.val (b,false)).1) = none
+    rw [hp]
+    unfold exponentCode
+    exact dif_neg hout
+  have hc := lowerGain_full_choice_missing S m e rho word i hiw (by omega) (by omega) hm
+  cases pre with
+  | nil => simp at hlen
+  | cons p pre =>
+    have hpre : pre.length = k := by simp only [List.length_cons] at hlen; omega
+    unfold lowerGainLevel
+    change (N:ℝ)^(integerTrace (lowerGainStagePlan P (k+1)) a b seed N (p::pre)).cap =
+      (N:ℝ)^(integerTrace (lowerGainStagePlan P k) a b seed N (p::pre)).cap
+    rw [lowerGainStage_trace_agree P (k+1) 5 a b seed N (p::pre)
+        (by omega) (by omega),lowerGainStagePlan_five,
+      lowerGainStage_cap_after P k a b seed N p pre (by omega),
+      lowerGainStage_trace_agree P k 5 a b seed N pre (by omega) (by omega),
+      lowerGainStagePlan_five]
+    congr 1
+    rw [integerTrace_cons]
+    change (planChoice P a b ((integerTrace P a b seed N pre).word ++ [coordinate N p])).freeze
+      (integerTrace P a b seed N pre).cap = (integerTrace P a b seed N pre).cap
+    rw [integerTrace_word, ← physicalWord_cons]
+    change (planChoice P a b word).freeze _ = _
+    rw [hc]
+    rfl
+
+/-- Exact compact support of every signed summand in the actual three
+stage gains, on its genuine frontier rank. -/
+theorem lowerGain_ordinary_term_eq_of_noncompact (S : CompactStart) (m : ℕ)
+    (e : ℚ) (rho : ℝ) (k N : ℕ) (pre : List ℕ)
+    (hk : 2 ≤ k) (hk5 : k+1 ≤ 5) (hlen : pre.length = k+1)
+    (i : Fin 5) (hi : i.val < pre.length)
+    (hout : (physicalWord N pre).getD i.val (startCutoff S.start:ℝ) ∉
+      Set.Ico (S.epsilon:ℝ) (startCutoff S.start:ℝ)) :
+    actualFrozenFrontierDensityTerm true N (commonCap N)
+      (lowerGainLevel S m e rho (k+1) N) pre -
+    actualFrozenFrontierDensityTerm true N (commonCap N)
+      (lowerGainLevel S m e rho k N) pre = 0 := by
+  have heq := lowerGainLevel_eq_of_noncompact S m e rho k N pre hk hk5 hlen i hi hout
+  unfold actualFrozenFrontierDensityTerm
+  rw [heq,sub_self]
+
+/-- Both literal ordinary starts share a single fixed root buffer
+and the original multiplicities 3+1, not independently chosen caps. -/
+theorem tendsto_lowerGainDensity_grouped_two_normalized
+    (Sa Sh : CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ)
+    (hrho : rho ≤ 1/2500) :
+    Filter.Tendsto (fun N : ℕ =>
+      (3 * lowerGainDensity Sa m e rho 2 N (cutoffA N) +
+        lowerGainDensity Sh m e rho 2 N (cutoffH N)) *
+        Real.log (N:ℝ) / singularSeries N)
+      (Filter.atTop ⊓ Filter.principal {N : ℕ | 0 < N ∧ Even N})
+      (nhds (3 * ((2 * Real.exp (-Real.eulerMascheroniConstant) / (417/5000:ℝ)) *
+        MathlibNt.SieveTheory.suzukiContinuousLowerFactor (baselineCap rho / (417/5000:ℝ))) +
+        (2 * Real.exp (-Real.eulerMascheroniConstant) / (19/125:ℝ)) *
+        MathlibNt.SieveTheory.suzukiContinuousLowerFactor (baselineCap rho / (19/125:ℝ)))) := by
+  have ha := tendsto_lowerGainDensity_two_normalized Sa m e rho (417/5000)
+    (by norm_num) (by norm_num) (by unfold baselineCap; linarith)
+  have hh := tendsto_lowerGainDensity_two_normalized Sh m e rho (19/125)
+    (by norm_num) (by norm_num) (by unfold baselineCap; linarith)
+  apply ((ha.const_mul 3).add hh).congr'
+  exact Filter.Eventually.of_forall (fun N => by dsimp [cutoffA,cutoffH]; ring)
 
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope

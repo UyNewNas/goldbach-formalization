@@ -1,0 +1,17 @@
+# F089 — actual ordinary root and compact support
+
+Base `80f041ca98491d24fb6e5d32de27c043f208dc83`; frozen manuscript `b09e5791235ea2249ebc100db9d728251b276efa`, numerical-appendix.tex, num:ordinary-start-difference, num:third-lower-gain through num:fifth-lower-gain.
+
+## Actual root
+
+`lowerGainDensity_two_eq_actualMinus` identifies the literal stage-2 generated-policy density with actualSmallRosserMinusDensity at N^(249/448-rho), N^w, for N>1, w>0, 2w<baselineCap rho. Reuse the actual frozen continuation induction, allowing the unchanged stage-2 root including the empty prefix (the actual initial square is paid, not omitted). `tendsto_lowerGainDensity_two_normalized` uses the existing actual same-coefficient Rosser limit with the real commonCap coverage proved: fixed buffer, w<=19/125, limit (2 exp(-gamma)/w)*suzukiContinuousLowerFactor((249/448-rho)/w). `tendsto_lowerGainDensity_grouped_two_normalized` proves the common-buffer 3+1 ordinary start limit for w=417/5000 and 19/125. `lowerGainDensity_old_eq_ordinary_add_gains` is the exact finite actual original old-policy root + three genuine signed ordinary residual gains. No new density premise.
+
+## Critical compact support correction
+
+Existing exponentCode maps a coordinate outside Ico(epsilon,w) to none; the box constructor also uses none for the padding/top singleton. The preceding generated table did not exclude none among genuinely used slots, so outside-compact histories could not be interpreted as actual physical boxes. Add one conjunct to lowerSourceCandidates, requiring every used slot to have a non-none code. Unused padded coordinates are untouched; inherited choices remain unchanged. `lowerSourceIndex_some_compact`, `lowerSourceRow_none_of_missing`, `originalLowerSourceTable_no_row_of_missing` verify the actual table behavior. `lowerGainLevel_eq_of_noncompact` proves the actual new and old caps coincide at any genuine rank-3/4/5 prefix outside the compact mesh. `lowerGain_ordinary_term_eq_of_noncompact` proves the corresponding exact ordinary residual gain summand is zero. This is a conservative truncation of the generated policy, not a claim that historical saved gain values are preserved. It avoids interpreting a small prime as an upper-endpoint slot. It supplies compact support for the upcoming six gain-integral limits.
+
+## Verification and boundaries
+
+Two existing files changed: P5OriginalLowerSourceTable and P5OriginalLowerGainResidual. P5OriginalLowerSourceRestore and P5OriginalLowerGainTelescope rebuilt from byte-identical branch sources after the guard change, along with both modified files. Strict compile, independent target replay, 23 selected declaration axiom checks pass. Only propext, Classical.choice, Quot.sound. Previously accepted F073 Final object remains identical (no recomputation); the same-source restoration/physical-density theorem was rebuilt and audited. Initial namespace error in the lower factor was corrected. No full repository rebuild or final root DAG recomputation.
+
+Not closed: historical six normalized integral limits and exact saved lower bounds, complete B_ord least-prime subtraction and unbuffered matching, complete original strategy admission under F043, actual eight groups and F101/hLower. F089 remains partial; no new entire locked F formula closure. The fixed rho limit is not a proof of the unbuffered historical baseline or all six numerical gain certificates. See receipts and audit.
