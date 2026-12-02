@@ -34,6 +34,7 @@ open P4AOriginalInitialSeedInventorySourceOnly
 open P4AClosedTreeCoordinatePropagationSourceOnly
 open P4AOriginalClosedTreeStructuralAggregationSourceOnly
 open OriginalThirdCompactPartitionSourceOnly
+open OriginalThirdFiniteReserveSourceOnly
 
 /-- Both ends of the actual original enclosure, with every source min,
 zero exit, ordered/symmetric case and final integer round preserved. -/
@@ -147,7 +148,7 @@ private theorem list_local_charges (xs : List Entry)
   | cons p ps ih =>
       intro h
       apply List.Forall₂.cons
-      · simpa only [val,scale] using h p (by simp)
+      · simpa only [val,scale,Int.cast_pow,Int.cast_ofNat] using h p (by simp)
       · exact ih (fun q hq => h q (by simp [hq]))
 
 /-- The exact positional K charge tree is locally paid by the actual Q80
