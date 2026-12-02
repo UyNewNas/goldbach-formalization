@@ -1061,3 +1061,28 @@ independent small Rosser approximation, and the restricted medium
 estimate. The final lower-count application must pay the full short
 part at the same cutoff. F084/H248, the F089 baseline and S1 `hLower`
 remain open. [Verification receipt](f084-singleton-crossing-long-receipt.json)
+
+### Original three-count lower bound with only the whole-cell error
+
+The full grouped short error and the masked short correction on native
+crossing rows are bounded by the same sum of absolute original marked
+atoms, at one Pan cutoff `X`. The partition uses `m ≤ X` for the full
+short contribution and `X < m` for the long part of the same physical
+modulus sum. The existing separate short and crossing interfaces are
+projections of this shared estimate.
+[Shared short estimate](../../../ImbalancedChen/P2EnhancedSingletonCrossingShort.lean#L65)
+
+`three_negative_singletons_with_whole_cell_remainder` applies the
+existing original three-count lower bound and replaces its complete
+signed error by the exact whole-cell sum, with a total allowance
+`epsError * li(N) * 𝔖(N) / log N`. The full short contribution and long
+crossing contribution each receive half of that allowance. The original
+three integrals, normalization, count, and nonnegative parent weights
+are preserved. Their integral loss `epsMain` is chosen independently.
+[Original count consumer](../../../ImbalancedChen/P2EnhancedSingletonWholeCellLower.lean#L24)
+
+The remaining local estimate is a lower bound on that signed whole-cell
+sum. It must use the original parent weights and physical coefficient,
+including the small Rosser approximation and restricted medium input.
+The complete F084/H248, the F089 baseline and S1 `hLower` remain open.
+[Verification receipt](f084-singleton-whole-cell-lower-receipt.json)

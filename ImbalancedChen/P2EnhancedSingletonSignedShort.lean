@@ -207,6 +207,35 @@ theorem short_marked_singleton_atom_abs_sum_log_saving {ι : Type*} {rank : ℕ}
       mul_le_mul_of_nonneg_left (hBVN hN) hM.le
     _ = _ := by ring
 
+/-- Grouping the actual short atoms by physical modulus costs at most
+ their original absolute mass, at the same arbitrary cutoff. -/
+theorem grouped_short_abs_le_atom_abs_sum {ι : Type*} (N cap X : ℕ) (Q s0 : ℝ)
+    (t : Fin 3 → ℝ) (E : Finset ι) (B : ι → ℕ) (weight : ι → ℝ) :
+    |∑ m ∈ ((singletonAtoms N cap Q s0 t E B).image (fullModulus B)).filter (fun m => m ≤ X),
+      groupedCoeff N cap Q s0 t E B weight m * primeAPError N m N| ≤
+      ∑ a ∈ (singletonAtoms N cap Q s0 t E B).filter (fun a => fullModulus B a ≤ X),
+        |signedWeight N cap Q s0 B weight a * primeAPError N (fullModulus B a) N| := by
+  let A := singletonAtoms N cap Q s0 t E B
+  let S := A.filter fun a => fullModulus B a ≤ X
+  let T := (A.image (fullModulus B)).filter fun m => m ≤ X
+  let f := fun a : SingletonAtom ι =>
+    signedWeight N cap Q s0 B weight a * primeAPError N (fullModulus B a) N
+  have hmaps (a : SingletonAtom ι) (ha : a ∈ S) : fullModulus B a ∈ T :=
+    mem_filter.mpr ⟨mem_image_of_mem _ (mem_filter.mp ha).1, (mem_filter.mp ha).2⟩
+  have hfibre (m : ℕ) (hm : m ∈ T) :
+      S.filter (fun a => fullModulus B a = m) = A.filter (fun a => fullModulus B a = m) := by
+    ext a
+    simp only [S, mem_filter, and_assoc]
+    exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, h.2 ▸ (mem_filter.mp hm).2, h.2⟩⟩
+  have heq (m : ℕ) (hm : m ∈ T) :
+      groupedCoeff N cap Q s0 t E B weight m * primeAPError N m N =
+        ∑ a ∈ S.filter (fun a => fullModulus B a = m), f a := by
+    rw [hfibre m hm, groupedCoeff, sum_mul]
+    exact sum_congr rfl (fun a ha => by simp only [f, (mem_filter.mp ha).2])
+  change |∑ m ∈ T, groupedCoeff N cap Q s0 t E B weight m * primeAPError N m N| ≤ _
+  rw [sum_congr rfl heq, sum_fiberwise_of_maps_to hmaps f]
+  exact abs_sum_le_sum_abs _ _
+
 /-- Log saving in the classical range for the actual grouped native error.
 The threshold and constants precede all finite marked subfamilies, their
 windows and the real original level. The Richert remainder uses the same
@@ -232,27 +261,8 @@ theorem short_marked_singleton_log_saving {ι : Type*} {rank : ℕ} {eta W U : �
   refine ⟨D, hD, C, hC, ?_⟩
   filter_upwards [hBV] with N hN
   intro cap Q s0 t E B weight slot hQN hslots hprod hprime hcop hold hcut hweight
-  let A := singletonAtoms N cap Q s0 t E B
-  let S := A.filter fun a => fullModulus B a ≤ panModulusCutoff N D
-  let T := (A.image (fullModulus B)).filter fun m => m ≤ panModulusCutoff N D
-  let f := fun a : SingletonAtom ι =>
-    signedWeight N cap Q s0 B weight a * primeAPError N (fullModulus B a) N
-  have hmaps (a : SingletonAtom ι) (ha : a ∈ S) : fullModulus B a ∈ T :=
-    mem_filter.mpr ⟨mem_image_of_mem _ (mem_filter.mp ha).1, (mem_filter.mp ha).2⟩
-  have hfibre (m : ℕ) (hm : m ∈ T) :
-      S.filter (fun a => fullModulus B a = m) = A.filter (fun a => fullModulus B a = m) := by
-    ext a
-    simp only [S, mem_filter, and_assoc]
-    exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, h.2 ▸ (mem_filter.mp hm).2, h.2⟩⟩
-  have heq (m : ℕ) (hm : m ∈ T) :
-      groupedCoeff N cap Q s0 t E B weight m * primeAPError N m N =
-        ∑ a ∈ S.filter (fun a => fullModulus B a = m), f a := by
-    rw [hfibre m hm, groupedCoeff, sum_mul]
-    exact sum_congr rfl (fun a ha => by simp only [f, (mem_filter.mp ha).2])
-  change |∑ m ∈ T, groupedCoeff N cap Q s0 t E B weight m * primeAPError N m N| ≤ _
-  rw [sum_congr rfl heq, sum_fiberwise_of_maps_to hmaps f]
-  exact (abs_sum_le_sum_abs _ _).trans (hN cap Q s0 t E B weight slot hQN hslots hprod
-    hprime hcop hold hcut hweight)
+  exact (grouped_short_abs_le_atom_abs_sum N cap (panModulusCutoff N D) Q s0 t E B weight).trans
+    (hN cap Q s0 t E B weight slot hQN hslots hprod hprime hcop hold hcut hweight)
 
 /-- The three actual negative singleton lower main terms with the
 classical range paid and only the complementary signed sum retained. -/

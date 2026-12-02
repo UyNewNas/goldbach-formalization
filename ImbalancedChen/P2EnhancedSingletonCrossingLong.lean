@@ -73,10 +73,9 @@ private theorem singletonRoughSlots_spec {d r : ℕ} (hsf : Squarefree d)
     rw [hlist, List.prod_reverse]
     exact Nat.prod_primeFactorsList hsf.ne_zero
 
-/-- One common Pan cutoff pays the short part uniformly in the residual
-rank and window. The other two bounds are applied on the selected
-native rows using their original marked slots. -/
-theorem exists_singleton_actual_crossing_long_abs_le {ι : Type} {k : ℕ} {ρ : ℝ}
+/-- Each fixed window and rank uses the same full grouped short error
+as the masked estimate for its crossing rows. -/
+private theorem exists_singleton_actual_crossing_long_abs_le_with_short {ι : Type} {k : ℕ} {ρ : ℝ}
     (hρ : 0 < ρ) (hρ₁ : ρ < 1) (ell s₀ : ℝ) (hell : ell < 1) (hs : 0 < s₀)
     (t : Fin 3 → ℝ) (ht : ∀ i, 0 < t i) (hgate : ∀ i, 2 ≤ s₀ * (1 - 1 / t i))
     (eps : ℝ) (heps : 0 < eps) :
@@ -102,11 +101,15 @@ theorem exists_singleton_actual_crossing_long_abs_le {ι : Type} {k : ℕ} {ρ :
         ∀ assign : SingletonAtom ι → Grid k r n,
         (∀ a ∈ R, actualPrimeTupleLog N (primeSlots (b a.1) (p a) (singletonRoughSlots (d a) r)) ∈
           logPrimeMeshCell 0 1 n (assign a)) →
-        |∑ a ∈ R.filter (fun a => assign a ∉ innerCells k r n ρ ell s₀ (t i)),
+        (|∑ a ∈ R.filter (fun a => assign a ∉ innerCells k r n ρ ell s₀ (t i)),
           weight a.1 * coeff a * singletonCellSmallTest N cap (panModulusCutoff N D)
             (d a).primeFactors.card Q w (fullModulus B a)| ≤
-          eps * (logarithmicIntegral N * singularSeries N / Real.log (N : ℝ)) := by
-  obtain ⟨D, hD, C, _, hShort⟩ := short_native_rough_rows_log_saving (ι := ι) (rank := k)
+          eps * (logarithmicIntegral N * singularSeries N / Real.log (N : ℝ))) ∧
+        (|∑ m ∈ ((singletonAtoms N cap Q s₀ t E B).image (fullModulus B)).filter
+            (fun m => m ≤ panModulusCutoff N D),
+          groupedCoeff N cap Q s₀ t E B weight m * primeAPError N m N| ≤
+          (eps / 3) * (logarithmicIntegral N * singularSeries N / Real.log (N : ℝ))) := by
+  obtain ⟨D, hD, C, _, hShort⟩ := short_native_rough_rows_log_saving_with_grouped (ι := ι) (rank := k)
     (W := 1) (U := 3) hρ (by norm_num) (by norm_num)
   refine ⟨D, hD, ?_⟩
   intro r i
@@ -206,15 +209,57 @@ theorem exists_singleton_actual_crossing_long_abs_le {ι : Type} {k : ℕ} {ρ :
   have hshort := (hN₃ N hN₃').1 cap Q s₀ t E B weight b S hQ hbInj (fun _ _ => rfl)
     (fun j hj u => (hb j hj u).1) hcop (fun j hj u => (hb j hj u).2.2) hB hcut hw hS
   have hsmt : |∑ a ∈ S, A a * (P a - V a - L a)| ≤ (eps / 3) * H :=
-    hshort.trans (hN₃ N hN₃').2
+    hshort.1.trans (hN₃ N hN₃').2
   have heq : (∑ a ∈ S, A a * L a) =
       (∑ a ∈ S, A a * P a) - (∑ a ∈ S, A a * V a) - (∑ a ∈ S, A a * (P a - V a - L a)) := by
     rw [← sum_sub_distrib, ← sum_sub_distrib]
     exact sum_congr rfl fun a _ => by ring
+  refine ⟨?_, hshort.2.trans (hN₃ N hN₃').2⟩
   change |∑ a ∈ S, A a * L a| ≤ eps * H
   rw [heq]
   refine (abs_sub _ _).trans (add_le_add ((abs_sub _ _).trans (add_le_add hpmt hvmt)) hsmt) |>.trans_eq ?_
   ring
+
+/-- One common Pan cutoff pays the short part uniformly in the residual
+rank and window. The other two bounds are applied on the selected
+native rows using their original marked slots. -/
+theorem exists_singleton_actual_crossing_long_abs_le {ι : Type} {k : ℕ} {ρ : ℝ}
+    (hρ : 0 < ρ) (hρ₁ : ρ < 1) (ell s₀ : ℝ) (hell : ell < 1) (hs : 0 < s₀)
+    (t : Fin 3 → ℝ) (ht : ∀ i, 0 < t i) (hgate : ∀ i, 2 ≤ s₀ * (1 - 1 / t i))
+    (eps : ℝ) (heps : 0 < eps) :
+    ∃ D : ℝ, 0 < D ∧ ∀ r : ℕ, ∀ i : Fin 3,
+      ∃ n₀ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ n₀, ∀ N ≥ N₀, Even N →
+        ∀ cap : ℕ, (N : ℝ) ^ ρ ≤ (cap : ℝ) →
+        ∀ (E : Finset ι) (b : ι → Fin k → ℕ) (weight : ι → ℝ)
+          (R : Finset (SingletonAtom ι)),
+        let B := fun j => ∏ u, b j u
+        let Q := (N : ℝ) ^ ell
+        let w := (N : ℝ) ^ ρ
+        let p := fun (a : SingletonAtom ι) => a.2.2.1
+        let d := fun (a : SingletonAtom ι) => a.2.2.2
+        let coeff := fun (a : SingletonAtom ι) =>
+          lowerRoughWeight ((B a.1 * p a) * N) cap w (cutoff Q (B a.1) s₀)
+            (Q / ((B a.1 * p a : ℕ) : ℝ)) (d a)
+        Set.InjOn b (E : Set ι) →
+        (∀ j ∈ E, |weight j| ≤ 1) →
+        (∀ j ∈ E, ∀ u, (b j u).Prime ∧ ¬b j u ∣ N ∧ w ≤ (b j u : ℝ)) →
+        (∀ j ∈ E, w ≤ cutoff Q (B j) s₀) →
+        (∀ a ∈ R, a.2.1 = i ∧ a ∈ singletonAtoms N cap Q s₀ t E B ∧
+          (d a).primeFactors.card = r ∧ coeff a ≠ 0) →
+        ∀ assign : SingletonAtom ι → Grid k r n,
+        (∀ a ∈ R, actualPrimeTupleLog N (primeSlots (b a.1) (p a) (singletonRoughSlots (d a) r)) ∈
+          logPrimeMeshCell 0 1 n (assign a)) →
+        |∑ a ∈ R.filter (fun a => assign a ∉ innerCells k r n ρ ell s₀ (t i)),
+          weight a.1 * coeff a * singletonCellSmallTest N cap (panModulusCutoff N D)
+            (d a).primeFactors.card Q w (fullModulus B a)| ≤
+          eps * (logarithmicIntegral N * singularSeries N / Real.log (N : ℝ)) := by
+  obtain ⟨D, hD, h⟩ := exists_singleton_actual_crossing_long_abs_le_with_short
+    (ι := ι) (k := k) hρ hρ₁ ell s₀ hell hs t ht hgate eps heps
+  refine ⟨D, hD, fun r i => ?_⟩
+  obtain ⟨n₀, N₀, hN₀, h⟩ := h r i
+  refine ⟨n₀, N₀, hN₀, ?_⟩
+  intro n hn N hN hEven cap hcap E b weight R B Q w p d coeff hinj hw hb hcut hR assign hmesh
+  exact (h n hn N hN hEven cap hcap E b weight R hinj hw hb hcut hR assign hmesh).1
 
 /-- The original lower Rosser rough weight at a marked singleton
 row's moving residual level. -/
@@ -264,10 +309,9 @@ theorem long_remainder_eq_sum_roughAtoms {ι : Type} (N cap X : ℕ) (Q s₀ w :
     simp only [singletonRoughAtomWeight] at hd
     simp only [hd, zero_mul, mul_zero, sum_const_zero]
 
-/-- On all three original windows and all occurring residual ranks, the
-literal long grouped error is the whole-cell sum plus a crossing sum
-that is arbitrarily small in the main-term normalization. -/
-theorem exists_singleton_long_grouped_eq_cells_add_crossing {ι : Type} {k : ℕ} {ρ : ℝ}
+/-- The same cutoff pays the full grouped short error and splits the
+long error into whole cells and an arbitrarily small crossing sum. -/
+theorem exists_singleton_grouped_short_and_long_cells {ι : Type} {k : ℕ} {ρ : ℝ}
     (hρ : 0 < ρ) (hρ₁ : ρ < 1) (ell s₀ : ℝ) (hell : ell < 1) (hs : 0 < s₀)
     (t : Fin 3 → ℝ) (ht : ∀ i, 0 < t i) (hgate : ∀ i, 2 ≤ s₀ * (1 - 1 / t i))
     (eps : ℝ) (heps : 0 < eps) :
@@ -286,7 +330,7 @@ theorem exists_singleton_long_grouped_eq_cells_add_crossing {ι : Type} {k : ℕ
       (∀ j ∈ E, |weight j| ≤ 1) →
       (∀ j ∈ E, ∀ u, (b j u).Prime ∧ ¬b j u ∣ N ∧ w ≤ (b j u : ℝ)) →
       (∀ j ∈ E, w ≤ cutoff Q (B j) s₀) →
-      ∃ assign : (u : J) → SingletonAtom ι → Grid k u.2.val n,
+      (∃ assign : (u : J) → SingletonAtom ι → Grid k u.2.val n,
         (∀ u a, a ∈ R u → actualPrimeTupleLog N
           (primeSlots (b a.1) a.2.2.1 (singletonRoughSlots a.2.2.2 u.2.val)) ∈
             logPrimeMeshCell 0 1 n (assign u a)) ∧
@@ -295,13 +339,16 @@ theorem exists_singleton_long_grouped_eq_cells_add_crossing {ι : Type} {k : ℕ
         (∑ m ∈ ((singletonAtoms N cap Q s₀ t E B).image (fullModulus B)).filter (fun m => X < m),
           groupedCoeff N cap Q s₀ t E B weight m * primeAPError N m N) =
           (∑ u : J, ∑ g ∈ inner u, ∑ a ∈ (R u).filter (fun a => assign u a = g), F a) + cross ∧
-        |cross| ≤ eps * (logarithmicIntegral N * singularSeries N / Real.log (N : ℝ)) := by
+        |cross| ≤ eps * (logarithmicIntegral N * singularSeries N / Real.log (N : ℝ))) ∧
+      (|∑ m ∈ ((singletonAtoms N cap Q s₀ t E B).image (fullModulus B)).filter (fun m => m ≤ X),
+        groupedCoeff N cap Q s₀ t E B weight m * primeAPError N m N| ≤
+        eps * (logarithmicIntegral N * singularSeries N / Real.log (N : ℝ))) := by
   let J := Fin 3 × Fin (⌊1 / ρ⌋₊ + 1)
   change ∃ D : ℝ, _
   let loss := eps / (Fintype.card J : ℝ)
   have hJ : 0 < Fintype.card J := Fintype.card_pos_iff.mpr ⟨⟨0, 0⟩⟩
   have hloss : 0 < loss := div_pos heps (Nat.cast_pos.mpr hJ)
-  obtain ⟨D, hD, hFixed⟩ := exists_singleton_actual_crossing_long_abs_le
+  obtain ⟨D, hD, hFixed⟩ := exists_singleton_actual_crossing_long_abs_le_with_short
     (ι := ι) (k := k) hρ hρ₁ ell s₀ hell hs t ht hgate loss hloss
   have hper (u : J) := hFixed u.2.val u.1
   choose nᵤ Nᵤ hNu hper using hper
@@ -409,22 +456,71 @@ theorem exists_singleton_long_grouped_eq_cells_add_crossing {ι : Type} {k : ℕ
     · exact sum_congr rfl fun g _ => sum_congr rfl fun a ha => heq a (mem_filter.mp ha).1
     · exact sum_congr rfl fun a ha => heq a (mem_filter.mp ha).1
   choose assign hmesh hsplit using hcells
-  refine ⟨assign, hmesh, ?_, ?_⟩
+  have hpay (u : J) :=
+    hper u n (hn' u) N (hN' u) hEven cap hcap E b weight (R u) hinj hw hb hcut
+      (fun a ha => ⟨(hR u a ha).1, hAtoms a (hR u a ha).2.1, (hR u a ha).2.2,
+        (hA a (hR u a ha).2.1).2.2.2⟩) (assign u) (hmesh u)
+  refine ⟨⟨assign, hmesh, ?_, ?_⟩, ?_⟩
   · rw [long_remainder_eq_sum_roughAtoms N cap X Q s₀ w t E B weight hB hcut, hsum]
     rw [sum_congr rfl (fun u _ => hsplit u), sum_add_distrib]
   · let H := logarithmicIntegral N * singularSeries N / Real.log (N : ℝ)
     let sums := fun u : J => ∑ a ∈ (R u).filter (fun a => assign u a ∉ inner u), F a
     change |∑ u : J, sums u| ≤ eps * H
-    have hcross (u : J) : |sums u| ≤ loss * H :=
-      hper u n (hn' u) N (hN' u) hEven cap hcap E b weight (R u) hinj hw hb hcut
-        (fun a ha => ⟨(hR u a ha).1, hAtoms a (hR u a ha).2.1, (hR u a ha).2.2,
-          (hA a (hR u a ha).2.1).2.2.2⟩) (assign u) (hmesh u)
+    have hcross (u : J) : |sums u| ≤ loss * H := (hpay u).1
     calc
       _ ≤ ∑ u : J, |sums u| := abs_sum_le_sum_abs _ _
       _ ≤ ∑ _u : J, loss * H := sum_le_sum fun u _ => hcross u
       _ = eps * H := by
         simp only [sum_const, card_univ, nsmul_eq_mul, loss]
         field_simp [Nat.cast_ne_zero.mpr hJ.ne']
+  · have hlog : 0 < Real.log (N : ℝ) := Real.log_pos (by exact_mod_cast hNpos)
+    have hli : 0 ≤ logarithmicIntegral N :=
+      (by positivity : 0 ≤ (N : ℝ) / (2 * Real.log (N : ℝ))).trans (box_trueLi_lower hN4)
+    have hCard : (1 : ℝ) ≤ Fintype.card J := by exact_mod_cast hJ
+    have hLoss : loss / 3 ≤ eps := by
+      have h := div_le_self heps.le hCard
+      change loss ≤ eps at h
+      linarith
+    exact (hpay (0, 0)).2.trans (mul_le_mul_of_nonneg_right hLoss
+      (div_nonneg (mul_nonneg hli (singularSeries_pos N).le) hlog.le))
+
+/-- On all three original windows and all occurring residual ranks, the
+literal long grouped error is the whole-cell sum plus a crossing sum
+that is arbitrarily small in the main-term normalization. -/
+theorem exists_singleton_long_grouped_eq_cells_add_crossing {ι : Type} {k : ℕ} {ρ : ℝ}
+    (hρ : 0 < ρ) (hρ₁ : ρ < 1) (ell s₀ : ℝ) (hell : ell < 1) (hs : 0 < s₀)
+    (t : Fin 3 → ℝ) (ht : ∀ i, 0 < t i) (hgate : ∀ i, 2 ≤ s₀ * (1 - 1 / t i))
+    (eps : ℝ) (heps : 0 < eps) :
+    let J := Fin 3 × Fin (⌊1 / ρ⌋₊ + 1)
+    ∃ D : ℝ, 0 < D ∧ ∃ n₀ N₀ : ℕ, 4 ≤ N₀ ∧ ∀ n ≥ n₀, ∀ N ≥ N₀, Even N →
+      ∀ cap : ℕ, (N : ℝ) ^ ρ ≤ (cap : ℝ) →
+      ∀ (E : Finset ι) (b : ι → Fin k → ℕ) (weight : ι → ℝ),
+      let B := fun j => ∏ u, b j u
+      let Q := (N : ℝ) ^ ell
+      let w := (N : ℝ) ^ ρ
+      let X := panModulusCutoff N D
+      let R := fun u : J => (singletonRoughAtoms N cap Q s₀ w t E B).filter
+        (fun a => a.2.1 = u.1 ∧ a.2.2.2.primeFactors.card = u.2.val)
+      let F := singletonRoughLongValue N cap X Q s₀ w B weight
+      Set.InjOn b (E : Set ι) →
+      (∀ j ∈ E, |weight j| ≤ 1) →
+      (∀ j ∈ E, ∀ u, (b j u).Prime ∧ ¬b j u ∣ N ∧ w ≤ (b j u : ℝ)) →
+      (∀ j ∈ E, w ≤ cutoff Q (B j) s₀) →
+      ∃ assign : (u : J) → SingletonAtom ι → Grid k u.2.val n,
+        (∀ u a, a ∈ R u → actualPrimeTupleLog N
+          (primeSlots (b a.1) a.2.2.1 (singletonRoughSlots a.2.2.2 u.2.val)) ∈
+            logPrimeMeshCell 0 1 n (assign u a)) ∧
+        let inner := fun u : J => innerCells k u.2.val n ρ ell s₀ (t u.1)
+        let cross := ∑ u : J, ∑ a ∈ (R u).filter (fun a => assign u a ∉ inner u), F a
+        (∑ m ∈ ((singletonAtoms N cap Q s₀ t E B).image (fullModulus B)).filter (fun m => X < m),
+          groupedCoeff N cap Q s₀ t E B weight m * primeAPError N m N) =
+          (∑ u : J, ∑ g ∈ inner u, ∑ a ∈ (R u).filter (fun a => assign u a = g), F a) + cross ∧
+        |cross| ≤ eps * (logarithmicIntegral N * singularSeries N / Real.log (N : ℝ)) := by
+  obtain ⟨D, hD, n₀, N₀, hN₀, h⟩ := exists_singleton_grouped_short_and_long_cells
+    (ι := ι) (k := k) hρ hρ₁ ell s₀ hell hs t ht hgate eps heps
+  refine ⟨D, hD, n₀, N₀, hN₀, ?_⟩
+  intro n hn N hN hEven cap hcap E b weight B Q w X R F hinj hw hb hcut
+  exact (h n hn N hN hEven cap hcap E b weight hinj hw hb hcut).1
 
 end
 end ImbalancedChen.P2EnhancedSingletonAffineGate

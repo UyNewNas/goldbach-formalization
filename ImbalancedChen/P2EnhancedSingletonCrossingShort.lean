@@ -59,11 +59,10 @@ theorem singletonCellUncutTest_eq_count_sub_centre
   by_cases hr : Even rank <;>
     simp only [beta, hr, if_true, if_false, div_eq_mul_inv, mul_inv_rev] <;> ring
 
-/-- On any subset of literal native rough rows, deleting the complete
-short moduli changes the signed AP error by a classical logarithmic
-saving. The choice of cutoff and threshold precedes the rough subset,
-so the subset may consist of the actual mesh crossing rows. -/
-theorem short_native_rough_rows_log_saving {ι : Type*} {rank : ℕ} {rho W U : ℝ}
+/-- The complete grouped classical error and the masked error on the
+selected rough rows are bounded at the same Pan cutoff. Both are
+charged to the same absolute sum of original marked atoms. -/
+theorem short_native_rough_rows_log_saving_with_grouped {ι : Type*} {rank : ℕ} {rho W U : ℝ}
     (hrho : 0 < rho) (hW : 0 ≤ W) (hU : 0 < U) :
     ∃ D : ℝ, 0 < D ∧ ∃ C : ℝ, 0 < C ∧
       ∀ᶠ N : ℕ in atTop, ∀ (cap : ℕ) (Q s0 : ℝ) (t : Fin 3 → ℝ)
@@ -81,7 +80,7 @@ theorem short_native_rough_rows_log_saving {ι : Type*} {rank : ℕ} {rho W U : 
         (∀ j ∈ E, |weight j| ≤ W) →
         (∀ a ∈ R, a ∈ singletonAtoms N cap Q s0 t E B ∧
           a.2.2.2 ∈ roughSupport ((B a.1 * a.2.2.1) * N) cap w (cutoff Q (B a.1) s0)) →
-        |∑ a ∈ R,
+        (|∑ a ∈ R,
           let m := fullModulus B a
           let z := cutoff Q (B a.1) s0
           let m₀ := (B a.1 * a.2.2.1)
@@ -91,7 +90,10 @@ theorem short_native_rough_rows_log_saving {ι : Type*} {rank : ℕ} {rho W U : 
               logarithmicIntegral N / Nat.totient m *
                 singletonCellSmallDensity N cap d.primeFactors.card w (Q / (m : ℝ)) -
               singletonCellSmallTest N cap X d.primeFactors.card Q w m)| ≤
-          C * (N : ℝ) / Real.log (N : ℝ) ^ U := by
+          C * (N : ℝ) / Real.log (N : ℝ) ^ U) ∧
+        (|∑ m ∈ ((singletonAtoms N cap Q s0 t E B).image (fullModulus B)).filter (fun m => m ≤ X),
+          groupedCoeff N cap Q s0 t E B weight m * primeAPError N m N| ≤
+          C * (N : ℝ) / Real.log (N : ℝ) ^ U) := by
   obtain ⟨D, hD, C, hC, hBV⟩ :=
     short_marked_singleton_atom_abs_sum_log_saving (ι := ι) (rank := rank) hrho hW hU
   refine ⟨D, hD, C, hC, ?_⟩
@@ -101,6 +103,8 @@ theorem short_native_rough_rows_log_saving {ι : Type*} {rank : ℕ} {rho W U : 
   intro hQN hslot hprod hp hcop hsize hB hz hw hR
   let w := (N : ℝ) ^ rho
   let X := panModulusCutoff N D
+  have hAtomBudget := hN cap Q s0 t E B weight slot hQN hslot hprod hp hcop hsize hz hw
+  refine ⟨?_, (grouped_short_abs_le_atom_abs_sum N cap X Q s0 t E B weight).trans hAtomBudget⟩
   let S := actualSmallRosserSupport N cap w
   let merge := fun (x : SingletonAtom ι × ℕ) =>
     (⟨x.1.1, x.1.2.1, x.1.2.2.1, x.1.2.2.2 * x.2⟩ : SingletonAtom ι)
@@ -223,7 +227,49 @@ theorem short_native_rough_rows_log_saving {ι : Type*} {rank : ℕ} {rho W U : 
       sum_le_sum_of_subset_of_nonneg (fun a ha => by
         obtain ⟨x, hx, rfl⟩ := mem_image.mp ha
         exact hAtom x hx) (fun a _ _ => abs_nonneg _)
-    _ ≤ _ := hN cap Q s0 t E B weight slot hQN hslot hprod hp hcop hsize hz hw
+    _ ≤ _ := hAtomBudget
+
+/-- On any subset of literal native rough rows, deleting the complete
+short moduli changes the signed AP error by a classical logarithmic
+saving. The choice of cutoff and threshold precedes the rough subset,
+so the subset may consist of the actual mesh crossing rows. -/
+theorem short_native_rough_rows_log_saving {ι : Type*} {rank : ℕ} {rho W U : ℝ}
+    (hrho : 0 < rho) (hW : 0 ≤ W) (hU : 0 < U) :
+    ∃ D : ℝ, 0 < D ∧ ∃ C : ℝ, 0 < C ∧
+      ∀ᶠ N : ℕ in atTop, ∀ (cap : ℕ) (Q s0 : ℝ) (t : Fin 3 → ℝ)
+        (E : Finset ι) (B : ι → ℕ) (weight : ι → ℝ) (slot : ι → Fin rank → ℕ)
+        (R : Finset (SingletonAtom ι)),
+        let w := (N : ℝ) ^ rho
+        let X := panModulusCutoff N D
+        Q ≤ (N : ℝ) → Set.InjOn slot (E : Set ι) →
+        (∀ j ∈ E, (∏ i, slot j i) = B j) →
+        (∀ j ∈ E, ∀ i, (slot j i).Prime) →
+        (∀ j ∈ E, (B j).Coprime N) →
+        (∀ j ∈ E, ∀ i, w ≤ slot j i) →
+        (∀ j ∈ E, RoughPrimeSupportedAt w (B j)) →
+        (∀ j ∈ E, w ≤ cutoff Q (B j) s0) →
+        (∀ j ∈ E, |weight j| ≤ W) →
+        (∀ a ∈ R, a ∈ singletonAtoms N cap Q s0 t E B ∧
+          a.2.2.2 ∈ roughSupport ((B a.1 * a.2.2.1) * N) cap w (cutoff Q (B a.1) s0)) →
+        |∑ a ∈ R,
+          let m := fullModulus B a
+          let z := cutoff Q (B a.1) s0
+          let m₀ := (B a.1 * a.2.2.1)
+          let d := a.2.2.2
+          weight a.1 * lowerRoughWeight (m₀ * N) cap w z (Q / (m₀ : ℝ)) d *
+            (singletonCellSignedCount N cap d.primeFactors.card Q w m -
+              logarithmicIntegral N / Nat.totient m *
+                singletonCellSmallDensity N cap d.primeFactors.card w (Q / (m : ℝ)) -
+              singletonCellSmallTest N cap X d.primeFactors.card Q w m)| ≤
+          C * (N : ℝ) / Real.log (N : ℝ) ^ U := by
+  obtain ⟨D, hD, C, hC, hshort⟩ :=
+    short_native_rough_rows_log_saving_with_grouped (ι := ι) (rank := rank) hrho hW hU
+  refine ⟨D, hD, C, hC, ?_⟩
+  filter_upwards [hshort] with N hN
+  intro cap Q s0 t E B weight slot R
+  dsimp only
+  intro hQN hslot hprod hp hcop hsize hB hz hw hR
+  exact (hN cap Q s0 t E B weight slot R hQN hslot hprod hp hcop hsize hB hz hw hR).1
 
 end
 end ImbalancedChen.P2EnhancedSingletonSignedAP
