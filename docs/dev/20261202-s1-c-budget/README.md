@@ -696,3 +696,36 @@ next analytic inputs are the signed ordinary estimates beginning with
 the switched-product estimates on the same admitted marked families.
 The four physical feedback rounds, H248 supply for the actual sixth
 pair, F084, the full F089 baseline and S1 `hLower` remain open.
+
+### The three negative singleton main terms on the same marked family
+
+`three_negative_singletons_with_signed_remainder` gives a lower bound
+for the actual sum of the three cleaned singleton counts in the
+twenty-one-term inequality. For a window with upper exponent `c=1/t`,
+its coefficient is the manuscript integral
+`∫_(1/s0)^(1/t) log(s0*(1-u)-1)/(u*(1-u)) du`. At the seed the verified
+specialization uses `s0 = 227/50`, `t = 11/5, 29/10, 61/25`. The sum of
+the three coefficients is multiplied by the original `Theta_Q`. A
+single large-target threshold works for all admissible windows and
+all the weights on the actual labelled family.
+[Frozen source](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/sieve-appendix.tex#L746)
+
+For each inserted prime `p`, `native_log_lower` uses the actual native
+lower Rosser coefficient at `Q/(B*p)` and the original cutoff
+`(Q/B)^(1/s0)`. Its coordinate is exactly `s0*(1-log p/log(Q/B))`.
+The imported compact density limit supplies the `log(s-1)` branch
+throughout `[2,4]`. The exact change of singular-series and totient
+weights gives `1/(p-2)`. The same-level logarithm supplies the factor
+`1/(1-u)`. The existing uniform prime quadrature for half-open windows
+and the change of variable `v=1/u-1` give the original integral.
+
+The estimates for shared factors and squareful marked quotients pass
+from the native masked count to the exact `manuscriptSingle` carrier.
+These losses and the ordinary main-term approximation are paid from
+`epsilon * Theta_Q`. The signed AP remainder remains in the lower bound,
+with the same coefficient and the actual modulus `B*p*k < Q` on every
+active term. A one-sided lower estimate for its sum on the admitted
+enhanced family is still needed to obtain the full physical lower
+bound for the three negative singleton terms. The positive ordinary
+and switched estimates, four physical feedback rounds, and actual H248
+supply also remain open. [Verification receipt](f084-negative-singleton-receipt.json)
