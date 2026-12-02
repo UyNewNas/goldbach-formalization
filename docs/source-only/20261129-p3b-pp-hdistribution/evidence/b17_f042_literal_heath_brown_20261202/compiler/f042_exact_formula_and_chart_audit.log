@@ -1,0 +1,73 @@
+heathBrownTruncatedMoebius_apply : ∀ (z : ℝ) (n : ℕ), (heathBrownTruncatedMoebius z) n = if ↑n ≤ z then ↑(μ n) else 0
+@heathBrown_three_at_original_scale : ∀ {R : ℝ},
+  0 ≤ R → ∀ {n : ℕ}, ↑n ≤ 2 * R → Λ n = heathBrownThree ((2 * R) ^ (1 / 3)) n
+@heathBrown_three_windowed : ∀ {R : ℝ},
+  0 ≤ R →
+    ∀ (w : ℕ → ℝ),
+      (∀ (n : ℕ), w n ≠ 0 → ↑n ≤ 2 * R) → ∀ (n : ℕ), w n * Λ n = w n * heathBrownThree ((2 * R) ^ (1 / 3)) n
+primeProductSignedError_eq_heathBrownOrders_sub_properPower : ∀ (k P N : ℕ) (Q B : Finset ℕ) (ρ : ℕ → ℝ) (R : Fin k → ℝ)
+  (W : (Fin k → Fin (P + 1)) → ℝ),
+  (∀ t ∈ labelledPrimeTuples k P, W t ≠ 0 → labelledProduct t ∈ B) →
+    (∀ (i : Fin k), 0 ≤ R i) →
+      (∀ (t : Fin k → Fin (P + 1)), W t ≠ 0 → ∀ (i : Fin k), ↑↑(t i) ≤ 2 * R i) →
+        ↑(primeProductSignedError k P N Q ρ W) =
+          ∑ j, finiteProductSignedError B Q N (fun q => ↑(ρ q)) (labelledHeathBrownOrderMass k P R W j) -
+            finiteProductSignedError B Q N (fun q => ↑(ρ q)) (labelledProperPowerResidual k P W)
+@ImbalancedChen.P5Z.LiteralHeathBrownOccurrenceWords.literal_order_three_identity : ∀ {y : ℝ},
+  0 ≤ y →
+    ∀ {n : ℕ},
+      ↑n ≤ y ^ 3 →
+        Λ n =
+          ∑ j ∈ Finset.range 3,
+            (-1) ^ j * ↑(Nat.choose 3 (j + 1)) *
+              ∑ ps ∈ ImbalancedChen.P5Z.LiteralHeathBrownOccurrenceWords.factorTuples (2 * (j + 1)) n,
+                ImbalancedChen.P5Z.LiteralHeathBrownOccurrenceWords.tupleWeight
+                  (ImbalancedChen.P5Z.LiteralHeathBrownOccurrenceWords.hbWord y j) ps
+eventually_primeProductSignedError_eq_projected_heathBrown_charts : ∀ (K : ℕ) {b kappa nu r epsilon width a : ℝ},
+  0 < b →
+    0 < a →
+      0 < width →
+        2 * width ≤ ImbalancedChen.P4BOuterRampRoughness.baseline b kappa - a →
+          ∀ (retain : ℕ → List ℕ → Bool) (cap : ℕ → ℕ),
+            ∀ᶠ (N : ℕ) in Filter.atTop,
+              have X := Real.exp width * ↑N;
+              have B := Finset.Icc 1 ⌈X⌉₊;
+              have Q := ImbalancedChen.attachedUpperModuli nu r epsilon retain cap N;
+              have rho := ImbalancedChen.attachedUpperCoefficient nu r epsilon retain cap N;
+              have V :=
+                ImbalancedChen.P4B.smoothPhysicalPairOuterRamp b N (ImbalancedChen.manuscriptHalfProductCutoff kappa N)
+                  width;
+              ↑(primeProductSignedError 2 N N Q rho V) =
+                ∑ j ∈ ProperPowerChartSum.originalChartBank 2 X,
+                    ∑ order,
+                      finiteProductSignedError B Q N (fun q => ↑(rho q))
+                        (labelledHeathBrownOrderMass 2 N (fun i => 2 ^ j i) (projectedChartWeight K b kappa width N j)
+                          order) -
+                  ∑ j ∈ ProperPowerChartSum.originalChartBank 2 X,
+                    finiteProductSignedError B Q N (fun q => ↑(rho q))
+                      (labelledProperPowerResidual 2 N (projectedChartWeight K b kappa width N j))
+projectedChartOrderMass_eq_sum_rough_order_words : ∀ (K : ℕ) (b kappa width : ℝ) (N m : ℕ) (j : Fin 2 → ℕ)
+  (order : Fin 2 → Fin 3),
+  have z := ImbalancedChen.P3BActualSmoothRoughCutoff.chartRoughness K j;
+  have R := fun i => 2 ^ j i;
+  labelledHeathBrownOrderMass 2 N R (projectedChartWeight K b kappa width N j) order m =
+    ∑ t,
+      if labelledProduct t = m then
+        ↑(ImbalancedChen.P3BActualSmoothChartPartition.chartWeight b kappa width N j t) *
+          ∏ i, roughOrderWordSum z ((2 * R i) ^ (1 / 3)) (order i) ↑(t i) / ↑(Real.log ↑↑(t i))
+      else 0
+'ImbalancedChen.Part3.heathBrown_three_at_original_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.Part3.heathBrown_three_windowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.Part3.primeProductSignedError_eq_heathBrownOrders_sub_properPower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5Z.LiteralHeathBrownOccurrenceWords.literal_order_three_identity' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P3BActualSmoothProjectedCharts.eventually_primeProductSignedError_eq_projected_heathBrown_charts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P3BActualSmoothProjectedOrderWords.projectedChartOrderMass_eq_sum_rough_order_words' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+F042_DECLARATION_GRAPH_WRITTEN nodes=236
