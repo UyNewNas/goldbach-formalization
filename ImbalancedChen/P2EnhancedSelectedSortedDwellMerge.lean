@@ -1,7 +1,7 @@
 import ImbalancedChen.P2EnhancedSortedDwellMerge
 
 /-!
-SOURCE_ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
+Verification record: docs/dev/20261202-s1-c-budget/f084-singleton-signed-receipt.json.
 
 The selected labels are the original old-prime subset. Residual primes
 are unselected. Filtering the actual canonical sorted union gives EXACTLY
@@ -117,7 +117,6 @@ theorem remaining_sortedUnion_well {Q : ℝ} (old residual : List ℕ) (S : ℕ 
       Q / ((selected old S).prod : ℝ) := by
     rw [← hprod]
     field_simp [hA.ne', hC.ne']
-    <;> ring
   exact heq.le
 
 /-- Full and selected support coexist on one actual merged list, with

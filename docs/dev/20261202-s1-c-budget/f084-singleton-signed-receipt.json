@@ -1,0 +1,177 @@
+{
+  "goal": "Exact signed negative singleton coefficient and classical-range payment on the F084 marked family",
+  "base_commit": "9103d413e8e0e221eeaf1b333cbe83e02a0a5d83",
+  "frozen_manuscript": "UyNewNas/chen-imbalanced-semiprimes@b09e5791235ea2249ebc100db9d728251b276efa",
+  "frozen_sources": [
+    {
+      "path": "paper/release-20261106/en/sieve-appendix.tex",
+      "sha256": "15c9f561b870edb43ec1de3a8adf88b0b4561982f0617b58b26b1de966f9f9d8",
+      "labels": [
+        "sv:negative-singleton-base"
+      ]
+    },
+    {
+      "path": "paper/release-20261106/en/coefficient-appendix.tex",
+      "sha256": "267af54481f344e806d4cb3ad602aa7f32020b930845e2aa152b7daaa2f9a440",
+      "labels": [
+        "coef:full-squares",
+        "coef:selected-squares",
+        "coef:prime-product-insertion"
+      ]
+    }
+  ],
+  "lean": "leanprover/lean4:v4.33.0-rc1",
+  "dependency_revisions": {
+    "goldbach": "09b97db5764ade1246bfb77206baa1b124760958",
+    "mathlib": "e4c91783ca8e6a7c693ae624ade32fd22d4e43c1"
+  },
+  "compile_flags": [
+    "-t0",
+    "-j1",
+    "-M8000",
+    "-DwarningAsError=true",
+    "-DautoImplicit=false"
+  ],
+  "verification_scope": "Three new modules and four existing support modules rebuilt and kernel-replayed. The twenty-three earlier source and object pairs match their published receipts. Other imports use compiled pinned objects.",
+  "strict_compile_count": 7,
+  "independent_kernel_replay_count": 7,
+  "prior_receipt_source_and_olean_pairs_verified": {
+    "f084-twenty-one-receipt.json": 14,
+    "f084-literal-twenty-one-receipt.json": 3,
+    "f084-manuscript-twenty-one-receipt.json": 3,
+    "f084-negative-singleton-receipt.json": 3
+  },
+  "type_check_source": "F084SingletonSignedAudit.lean",
+  "type_check_source_sha256": "058bf9797a7d645807f96351caa817f092b18679760baa70246ada59974c84e2",
+  "type_check_flags": [
+    "-t0",
+    "-j1",
+    "-M8800",
+    "-DwarningAsError=true",
+    "-DautoImplicit=false"
+  ],
+  "type_check_count": 8,
+  "type_checks": [
+    "Literal grouping weight at the exact target, real child level and sieve cutoff",
+    "Weighted three-window error equals the sum on the actual moduli with all labels retained",
+    "Active modulus is positive, coprime to N and strictly below physical Q",
+    "The cutoff splits the signed sum without changing the coefficient on either side",
+    "Full and selected square tests on the actual sorted squarefree vector at D >= Q",
+    "Uniform coefficient bound with explicit marked fibre multiplicity",
+    "Arbitrary log saving below the classical cutoff with the literal Li centre",
+    "Three literal negative singleton counts with the original Theta_Q, short error paid and complementary signed term retained"
+  ],
+  "axioms": {
+    "ImbalancedChen.P2EnhancedSingletonSignedAP.weighted_remainder_eq_grouped": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonSignedAP.activeAtom_modulus": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonSignedAP.grouped_sum_split": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonSignedAP.activeAtom_full_and_selected": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonSignedAP.groupedCoeff_abs_le_marked": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonSignedAP.short_marked_singleton_log_saving": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonSignedAP.three_negative_singletons_with_long_remainder": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "AnalyticNumberTheory.LargeSieve.Bombieri1965Richert418.richert418": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "modules": [
+    {
+      "module": "ImbalancedChen.P2EnhancedNativeLowerAtomSupport",
+      "source": "ImbalancedChen/P2EnhancedNativeLowerAtomSupport.lean",
+      "source_sha256": "a34f3534c213d968e0117b3fef7d4d99edffa97e98af915255e385778f02a49f",
+      "olean_sha256": "f53b831a0b0801b9404cfdbafdf2d4f9a5f2632c7ecb32222c6aac95edaaf389",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedPrimeAtomSortedMerge",
+      "source": "ImbalancedChen/P2EnhancedPrimeAtomSortedMerge.lean",
+      "source_sha256": "78ded8c9a36a8950b5df860cd4f723bff60f55e071c56b69fd6ac4cfcdf2e18d",
+      "olean_sha256": "5cbde3c4d7d3935bbae2160cce26989c375ecee7ec59985123560ea499cb7438",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedSelectedSortedDwellMerge",
+      "source": "ImbalancedChen/P2EnhancedSelectedSortedDwellMerge.lean",
+      "source_sha256": "052645a5f3d7135039b89d19a7a5d2a1e2739bf503ace8c3747d7c7dcd61479b",
+      "olean_sha256": "cb6499fd0d6ac6253fedc5d0e4b9aac465e4d7365580bda8826f8d067b534feb",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedSingletonSignedAP",
+      "source": "ImbalancedChen/P2EnhancedSingletonSignedAP.lean",
+      "source_sha256": "ec00b44b332e9ffd3dc56263829feabca0a868bfd34d7649937721bf09faf328",
+      "olean_sha256": "b736cc0befc76d1e1ba50df80dce6e64d56d2cf629bdb707e39ba0fd62b14a5b",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedSingletonSignedShort",
+      "source": "ImbalancedChen/P2EnhancedSingletonSignedShort.lean",
+      "source_sha256": "5d2be951723e5ea87a000c08192be870b5e149bd1e2d2c2482fca7db4fd6f984",
+      "olean_sha256": "b79fbeabacf39c60fd6b0c9f0ec9f5afe784f5b553c3a0a2d78bfd816775d0b4",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedSingletonSignedSupport",
+      "source": "ImbalancedChen/P2EnhancedSingletonSignedSupport.lean",
+      "source_sha256": "36b181ae381468452c2aa82f7254bb817ca582ce081aac560dec3a6ca453e908",
+      "olean_sha256": "eccd597a0d35b335967ad3823cba71070969f0e2f8302fc8218d31742e2a1b42",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedSortedDwellMerge",
+      "source": "ImbalancedChen/P2EnhancedSortedDwellMerge.lean",
+      "source_sha256": "0eeb7333d2975a2aad2c820c58ad67686ef43d1b9c303d0063989e2a52cdbe69",
+      "olean_sha256": "730b2b153ca196691dfe8db1e7d8e0e048709b9a0108b097cb07aa7dbf31ca96",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    }
+  ],
+  "closed": [
+    "Exact signed physical modulus sum of the three literal remainders",
+    "Full and selected-complement square support for each active singleton atom from its admitted old prefix",
+    "Explicit fixed-rank coefficient multiplicity bound and unconditional short-range log saving",
+    "Short-range error paid in the original three-window lower bound, with the long range still present"
+  ],
+  "open": [
+    "Whole-atom endpoint factorization and the restricted medium distribution needed on the complementary support",
+    "One-sided full-range estimate for the original enhanced signed AP remainder",
+    "Physical F084/H248 supply, F089 baseline and S1 hLower"
+  ],
+  "new_complete_frozen_formulas": 0,
+  "new_certified_numerical_cells": 0
+}

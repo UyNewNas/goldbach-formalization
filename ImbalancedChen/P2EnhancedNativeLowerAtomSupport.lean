@@ -3,7 +3,7 @@ import ImbalancedChen.Part3ActualCompactAllRankSupport
 import ImbalancedChen.ActualSmallRosser
 
 /-!
-SOURCE_ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
+Verification record: docs/dev/20261202-s1-c-budget/f084-singleton-signed-receipt.json.
 
 The actual LOWER native Rosser coefficient has even one-based set-prefix
 tests. These produce the lower/odd zero-based indexed cubes, while its

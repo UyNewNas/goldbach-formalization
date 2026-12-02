@@ -729,3 +729,46 @@ enhanced family is still needed to obtain the full physical lower
 bound for the three negative singleton terms. The positive ordinary
 and switched estimates, four physical feedback rounds, and actual H248
 supply also remain open. [Verification receipt](f084-negative-singleton-receipt.json)
+
+### The same singleton coefficient on short and remaining moduli
+
+`weighted_remainder_eq_grouped` regroups the exact signed error in the
+three-window lower bound by the physical modulus $m=(Bp)k$. Its
+coefficient at $m$ sums each parent weight times the literal lower
+Rosser coefficient at $Q/(Bp)$. The parent label and window index remain
+in this sum. Zero Rosser terms contribute zero, and each active modulus
+is positive, strictly below $Q$, and coprime to $N$ for a coprime
+parent. [Coefficient and regrouping](../../../ImbalancedChen/P2EnhancedSingletonSignedAP.lean)
+
+`activeAtom_full_and_selected` transports the manuscript square tests
+to the decreasing factor vector of this exact modulus. The window
+condition bounds $p^2$ by $Q/B$, and the child gate bounds the square
+of the original sifting cutoff by $Q/(Bp)$. These fit the inserted
+prime and its native residual tail. Given the old tests at a covering
+level $D\ge Q$, the merged squarefree vector satisfies the full tests
+at $D$. It retains the same selected list and the complement satisfies
+the square tests at $D/A$, with its product multiplied by exactly
+$pk$. Here $A$ is the old selected product. All coefficient arguments
+stay at the physical level. This applies to the singleton atoms of
+`sv:negative-singleton-base` and the tests `coef:full-squares` and
+`coef:selected-squares`. [Square support](../../../ImbalancedChen/P2EnhancedSingletonSignedSupport.lean)
+
+For fixed-rank parent labels identified by their ordered prime slots,
+`groupedCoeff_abs_le_marked` derives a uniform bound on the actual
+coefficient. Every modulus $m\le N$ has at most $H=\lfloor1/\eta\rfloor$
+distinct prime divisors at least $N^\eta$. The old slots and inserted
+prime all lie in this set, the window has three choices, and the tail
+is determined by $m,B,p$. A weight bound $W$ therefore gives the
+coefficient bound $3WH^{r+1}$ at rank $r$. Richert (4.18) uses the same
+literal prime count and integral centre as the native remainder. Its
+unconditional estimate bounds the short sum in absolute value by
+$CN/(\log N)^U$ for arbitrary $U>0$.
+`three_negative_singletons_with_long_remainder` pays that error in the
+original three-count inequality and retains the complementary signed
+sum with its exact coefficients and original $\Theta_Q$.
+[Short estimate and lower bound](../../../ImbalancedChen/P2EnhancedSingletonSignedShort.lean)
+
+The remaining signed sum above the classical cutoff still needs
+the whole-atom, endpoint-dependent factorization and the restricted
+medium distribution estimate. The one-sided full-range bound, physical
+F084/H248 supply, F089 baseline and S1 `hLower` remain open. [Verification receipt](f084-singleton-signed-receipt.json)

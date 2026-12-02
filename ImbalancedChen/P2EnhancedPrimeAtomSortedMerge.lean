@@ -2,7 +2,7 @@ import ImbalancedChen.P2EnhancedSelectedSortedDwellMerge
 import ImbalancedChen.ActualPrimeSlotSquarefreeSymmetry
 
 /-!
-SOURCE_ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
+Verification record: docs/dev/20261202-s1-c-budget/f084-singleton-signed-receipt.json.
 
 Arithmetic binding of the sorted merge to the ACTUAL decreasing prime
 factor vector of B*d. Coprimality with the old squarefree prefix excludes
