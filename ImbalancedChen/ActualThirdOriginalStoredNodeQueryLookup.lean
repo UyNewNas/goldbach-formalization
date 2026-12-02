@@ -17,7 +17,7 @@ theorem original_stored_layout_length : 32769+40*4096=196609 := by norm_num
 
 /-- Exact block/offset lookup; only legal slots and offsets are claimed. -/
 theorem assembledRead_block_offset (blocks : ℕ → Block) (b k : ℕ)
-    (hb : b<40) (hk : k<4096) :
+    (hb : b < 40) (hk : k < 4096) :
     assembledRead blocks (32769+4096*b+k)=toOriginal ((blocks b).read k) := by
   have hpre : ¬ 32769+4096*b+k≤32768 := by omega
   have hlast : 32769+4096*b+k≤196608 := by omega
@@ -27,7 +27,7 @@ theorem assembledRead_block_offset (blocks : ℕ → Block) (b k : ℕ)
 
 /-- The total reader's out-of-table branch is the original initializer,
 not a claim that any out-of-range stored array entry has been certified. -/
-theorem assembledRead_after_table (blocks : ℕ → Block) (i : ℕ) (hi : 196608<i) :
+theorem assembledRead_after_table (blocks : ℕ → Block) (i : ℕ) (hi : 196608 < i) :
     assembledRead blocks i=initialNode := by
   have hp : ¬ i≤32768 := by omega
   have hm : ¬ i≤196608 := by omega
@@ -37,10 +37,10 @@ theorem assembledRead_after_table (blocks : ℕ → Block) (i : ℕ) (hi : 19660
 /-- The exact original update only reads earlier rows. This is arithmetic
 congruence, not an inference from overlapping numerical enclosures. -/
 theorem originalNodeUpdate_congr_prior (i : ℕ) (f g : ℕ → OriginalNode)
-    (h : ∀ j, j<i → f j=g j) : originalNodeUpdate i f=originalNodeUpdate i g := by
+    (h : ∀ j, j < i → f j=g j) : originalNodeUpdate i f=originalNodeUpdate i g := by
   by_cases hi : i≤32768
   · simp only [originalNodeUpdate,if_pos hi]
-  · have he := delayed_nodes_earlier i (by omega : 32769≤i)
+  · have he := delayed_nodes_earlier i (show 32769 ≤ i by omega)
     have hp := h (i-1) he.2.2
     have hj := h (delayedIndex i) he.1
     have hn := h (delayedIndex i+1) he.2.1
@@ -49,23 +49,22 @@ theorem originalNodeUpdate_congr_prior (i : ℕ) (f g : ℕ → OriginalNode)
 /-- Structural finite-state uniqueness. This new invariant does not repeat
 literalNodeState_encloses or reprove any analytic recurrence/rounding result.
 Every equation in hstep is an exact checked equality of all four integers. -/
-theorem checked_reader_state_characterization (read : ℕ → OriginalNode)
+theorem checked_reader_prefix_state (read : ℕ → OriginalNode)
     (hprefix : ∀ i, i≤32768 → read i=initialNode)
-    (hstep : ∀ i, 32769≤i → i≤196608 → read i=originalNodeUpdate i read)
-    (k : ℕ) (hk : k≤196608) :
+    (k : ℕ)
+    (hstep : ∀ i, 32769 ≤ i → i ≤ k → read i = originalNodeUpdate i read) :
     ∀ i, literalNodeState k i=if i≤k then read i else initialNode := by
-  revert hk
+  revert hstep
   induction k with
   | zero =>
       intro _ i
-      by_cases hi : i=0
-      · subst i
-        simp only [literalNodeState,if_pos (Nat.le_refl 0),hprefix 0 (by omega)]
-      · have hn : ¬ i≤0 := by omega
-        simp only [literalNodeState,if_neg hn]
+      change initialNode = if i ≤ 0 then read i else initialNode
+      by_cases hi : i ≤ 0
+      · rw [if_pos hi, hprefix i (by omega)]
+      · rw [if_neg hi]
   | succ k ih =>
-      intro hk
-      have ih' := ih (by omega : k≤196608)
+      intro hstep
+      have ih' := ih (fun i hi hik => hstep i hi (hik.trans (Nat.le_succ _)))
       intro i
       by_cases he : i=k+1
       · subst i
@@ -73,14 +72,16 @@ theorem checked_reader_state_characterization (read : ℕ → OriginalNode)
           by_cases hp : k+1≤32768
           · rw [hprefix (k+1) hp]
             simp only [originalNodeUpdate,if_pos hp]
-          · exact hstep (k+1) (by omega) hk
+          · exact hstep (k+1) (by omega) (Nat.le_refl (k + 1))
         have hc : originalNodeUpdate (k+1) (literalNodeState k)=
             originalNodeUpdate (k+1) read := by
           apply originalNodeUpdate_congr_prior
           intro j hj
           simpa only [if_pos (show j≤k by omega)] using ih' j
-        simpa only [literalNodeState,if_pos (Nat.le_refl (k+1)),
-          if_pos (show k+1=k+1 from rfl)] using hc.trans hlocal.symm
+        change (if k + 1 = k + 1 then originalNodeUpdate (k + 1) (literalNodeState k)
+          else literalNodeState k (k + 1)) = _
+        rw [if_pos rfl, if_pos (Nat.le_refl (k + 1))]
+        exact hc.trans hlocal.symm
       · have hold : literalNodeState (k+1) i=literalNodeState k i := by
           simp only [literalNodeState,if_neg he]
         rw [hold,ih' i]
@@ -88,15 +89,48 @@ theorem checked_reader_state_characterization (read : ℕ → OriginalNode)
         · rw [if_pos hi,if_pos (show i≤k+1 by omega)]
         · rw [if_neg hi,if_neg (show ¬ i≤k+1 by omega)]
 
+theorem checked_reader_state_characterization (read : ℕ → OriginalNode)
+    (hprefix : ∀ i, i ≤ 32768 → read i = initialNode)
+    (hstep : ∀ i, 32769 ≤ i → i ≤ 196608 → read i = originalNodeUpdate i read)
+    (k : ℕ) (hk : k ≤ 196608) :
+    ∀ i, literalNodeState k i = if i ≤ k then read i else initialNode :=
+  checked_reader_prefix_state read hprefix k (fun i hi hik => hstep i hi (hik.trans hk))
+
+private theorem literalNodeState_prefix_stable {i k n : ℕ} (hi : i ≤ k) (hk : k ≤ n) :
+    literalNodeState n i = literalNodeState k i := by
+  induction n with
+  | zero =>
+    have he : k = 0 := by omega
+    subst k
+    rfl
+  | succ n ih =>
+    by_cases he : k = n + 1
+    · subst k
+      rfl
+    · have hprev : k ≤ n := by omega
+      have hne : i ≠ n + 1 := by omega
+      calc
+        _ = literalNodeState n i := by simp only [literalNodeState, if_neg hne]
+        _ = _ := ih hprev
+
+/-- A checked prefix computes exactly the corresponding entries of the
+original full recurrence. No statement about later stored entries is needed. -/
+theorem checked_reader_prefix_eq_original (read : ℕ → OriginalNode)
+    (hprefix : ∀ i, i ≤ 32768 → read i = initialNode) {k : ℕ} (hk : k ≤ 196608)
+    (hstep : ∀ i, 32769 ≤ i → i ≤ k → read i = originalNodeUpdate i read)
+    {i : ℕ} (hi : i ≤ k) : read i = originalFinalNodes i := by
+  rw [originalFinalNodes, literalNodeState_prefix_stable hi hk,
+    checked_reader_prefix_state read hprefix k hstep i, if_pos hi]
+
 /-- Extract exact local equations from all 40 checks for ONE immutable reader.
 The finite block/page checking is a remaining certificate obligation. -/
 theorem CheckedBlockTable.local_equations (T : CheckedBlockTable)
-    (i : ℕ) (hi : 32769≤i) (hmax : i≤196608) :
+    (i : ℕ) (hi : 32769 ≤ i) (hmax : i ≤ 196608) :
     assembledRead T.blocks i=originalNodeUpdate i (assembledRead T.blocks) := by
   let b := (i-32769)/4096
   let k := (i-32769)%4096
-  have hb : b<40 := by dsimp [b]; omega
-  have hk : k<4096 := by dsimp [k]; omega
+  have hb : b < 40 := by dsimp [b]; omega
+  have hk : k < 4096 := by dsimp [k]; omega
   have he : 32769+4096*b+k=i := by dsimp [b,k]; omega
   have hs := readCheckBlock_sound (T.checked ⟨b,hb⟩) hk
   simpa only [he] using hs
@@ -135,7 +169,7 @@ def readQueryHi160 (read : ℕ → OriginalNode) (a b : ℤ) : ℤ :=
      let r := a*16384%b
      let num := if r=0 then (read i).Lhi else
        -(-((read i).Lhi*(b-r)+(read (i+1)).Lhi*r)/b)+queryError i
-     -(-(num*b)/a)))*2^48
+     (-(-(num*b)/a))))*2^48
 
 /-- These are definitional identities with the accepted exact integer query. -/
 theorem readQuery_original (a b : ℤ) :

@@ -239,8 +239,28 @@ Lean checked the geometry of one rectangular and one diagonal replay row,
 including their disjointness at the shared endpoint `43 / 900`. Their Q112
 numerical credits were outside that check.
 
-The Python replay supplies reproducible candidate data. The actual rows
-still need finite Q112 and logarithm checks, geometry and separation
-certificates, and a strict rational aggregate in Lean. This step adds no
-accepted numerical slabs. The numerical floor, frozen F089 and the S1
-terminal remain open.
+### First checked Q112 credits
+
+`lowerGainFullThreeIntegral_second_block00_credit` integrates four actual
+constant-core slabs at the second start. The original producer supplies the
+outer boxes and affine cap branches. Clipping their left endpoints at the
+query cap `36863 / 16384` keeps the four queries of each slab within the
+original checked node prefix through index 36864.
+
+`checked_reader_prefix_eq_original` establishes exact equality with that
+prefix of the original recurrence. The archived `Block00FullCheck` supplies
+all 4,096 update equations. Lean checks the sixteen directed Q112 queries,
+the geometry and pairwise separation, and the downwards-rounded Q160 credits.
+The four integer credits sum to `844585944022542707187448083345283669099194`,
+giving the original integral a certified lower bound of about
+`0.00000057788915349`. These four slabs are clipped pieces of the candidate
+regions, so a larger sum must check separation with its other pieces.
+
+The four changed modules and `Block00FullCheck` passed strict compilation or
+the archived proof's build settings and separate Lean kernel replays. The new
+partial integral bound and the integer credit summation theorem depend only on
+`propext`, `Classical.choice`, and `Quot.sound`.
+
+The 900-mesh Python replay of the full candidate remains external. Its finite
+geometry, separation, Q112 evaluation and strict aggregate are still needed
+for `I3(h_s) ≥ 3/32`. Frozen F089 and the S1 terminal remain open.

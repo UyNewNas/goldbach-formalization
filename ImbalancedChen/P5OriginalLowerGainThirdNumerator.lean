@@ -9,11 +9,14 @@ namespace ImbalancedChen.P5OriginalRestoreThirdEnvelope
 open Set MeasureTheory OriginalU2CoupledRecurrenceSourceOnly
 open P2OriginalLowerCompactStartCapConstructor (CompactStart)
 
-def lowerGainThreeCornerFloor (old new b l r : ℚ) : ℚ :=
-  let lo (q : ℚ) := (originalQueryNumeratorLo q : ℚ) / (originalWeightP : ℚ)
-  let hi (q : ℚ) := (originalQueryNumeratorHi q : ℚ) / (originalWeightP : ℚ)
+def lowerGainThreeCornerFloorWith (loQuery hiQuery : ℚ → ℤ) (old new b l r : ℚ) : ℚ :=
+  let lo (q : ℚ) := (loQuery q : ℚ) / (originalWeightP : ℚ)
+  let hi (q : ℚ) := (hiQuery q : ℚ) / (originalWeightP : ℚ)
   (lo (old / l) - hi (old / r)) / old -
     (hi (new / l + b) - lo (new / r + b)) / new
+
+def lowerGainThreeCornerFloor : ℚ → ℚ → ℚ → ℚ → ℚ → ℚ :=
+  lowerGainThreeCornerFloorWith originalQueryNumeratorLo originalQueryNumeratorHi
 
 /-- All four endpoint directions follow from the existing sound Q112
 numerator query. The two divisions use positive residual intercepts. -/
@@ -39,7 +42,8 @@ theorem lowerGainThreeCornerFloor_le
     (div_le_div_of_nonneg_right (sub_le_sub hNewHi hNewLo) hcn.le)
   have hb := lowerGainThree_affineFiber_lower_of_corners ho hcn hcl hcr hold hnew hos hns
   refine le_trans ?_ hb
-  simpa only [lowerGainThreeCornerFloor, nodeValue, Rat.cast_sub, Rat.cast_add, Rat.cast_div,
+  simpa only [lowerGainThreeCornerFloor, lowerGainThreeCornerFloorWith, nodeValue,
+    Rat.cast_sub, Rat.cast_add, Rat.cast_div,
     Rat.cast_intCast] using he
 
 /-- The Q112 floor bounds a slice of the manuscript integral, with the
