@@ -63,7 +63,7 @@ theorem actualPrimeFineLabelBlocks_sort {N : ℕ} (hN : 1 ≤ N)
       intro _horder ps hps
       have hnil : ps = [] := by simpa [actualPrimeLabelBlocksWord, actualPrimeSlotBox] using hps
       subst ps
-      exact ⟨[], by simp [actualPrimeLabelBlocksWord, actualPrimeSlotBox], List.Perm.refl _, by simp⟩
+      exact ⟨[], hps, List.Perm.refl _, List.sortedGE_iff_pairwise.mpr List.Pairwise.nil⟩
   | cons b blocks ih =>
       rcases b with ⟨i, m⟩
       intro horder ps hps

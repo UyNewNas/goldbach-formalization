@@ -807,3 +807,35 @@ The fixed finite boxes, their single endpoint assignment, the common
 small beta approximation with its error budget, and the restricted
 medium estimate remain necessary for the full signed bound. F084/H248,
 F089 and S1 `hLower` remain open. [Verification receipt](f084-singleton-rough-small-receipt.json)
+
+### Fixed selected-subset groups and the marked coefficient on one cell
+
+`singletonCellGroups` computes the three groups from one ordered
+endpoint word and its selected subsequence. The permutation theorem
+retains every slot occurrence, including equal endpoint labels. If
+$D/(Ab_0)\ge1$, the selected slots remain in group two and the rest
+use capacities $A,D/(Ab_0)$. Otherwise the algorithm uses the full word
+with capacities $A,D/A$ and puts the unit in group three. From the
+full and selected square tests and the original selected-product
+interval, `singletonCellGroups_monomials` proves all three bounds of
+`coef:three-monomials` on these very groups. In the second monomial,
+the factor $N^{7/32}$ is retained using $N\le x^\alpha$.
+[Fixed assignment and monomials](../../../ImbalancedChen/P2EnhancedSingletonCellGroups.lean)
+
+`marked_singleton_cell_native_tensor` applies to the Cartesian fine
+cell with fixed marked and residual words. The marked coordinate tuples
+keep their multiplicities. The residual word alone supplies the
+denominator $M_{\rm res}$ from its distinct label counts. Each group
+uses its own literal label-factorial product $M_j$, so the signed
+external scalar is $cM_1M_2M_3/M_{\rm res}$. The three normalized prime
+coefficients have absolute value at most one on all integers.
+Squarefreeness still applies to the complete product.
+[Exact normalized convolution](../../../ImbalancedChen/P2EnhancedSingletonCellTensor.lean)
+
+The residual rank in a fixed word determines the original native
+small-weight parity, and the small test still uses the moving level
+$Q/m$ for complete rough modulus $m$. It evaluates the prime AP error
+on $me$ above the same classical cutoff. The finite covering of the
+actual long sum by these cells, payment for uncovered gate strips,
+independent small beta approximation, and the restricted medium
+estimate remain open. [Verification receipt](f084-singleton-fixed-cell-receipt.json)

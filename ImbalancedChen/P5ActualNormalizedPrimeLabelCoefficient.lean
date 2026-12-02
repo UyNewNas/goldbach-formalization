@@ -1,7 +1,7 @@
 import ImbalancedChen.ActualPrimeDisjointLabelProducts
 
 /-!
-SOURCE_ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
+Verification record: docs/dev/20261202-s1-c-budget/f084-singleton-fixed-cell-receipt.json.
 The literal gamma uses the ORIGINAL product of within-label factorials.
 Disjoint actual prime labels separate every head/tail product fibre.
 No total-slot normalization, squarefree truncation or assumed gamma bound.
@@ -52,8 +52,9 @@ theorem raw_coefficient_le_label_factorial {ι : Type*} (B : ι → Finset ℕ) 
           exact hpTail b hb p hp)
       have hTin : ∀ ps ∈ T, ∀ p ∈ ps, p ∈ B i := by
         intro ps hps
-        exact ((mem_actualPrimeSlotBox_replicate (B i) m ps).mp
-          ((actualPrimeSlotBox_replicate_label_eq B i m) ▸ hps)).2
+        change ps ∈ actualPrimeSlotBox B (List.replicate m i) at hps
+        rw [actualPrimeSlotBox_replicate_label_eq] at hps
+        exact ((mem_actualPrimeSlotBox_replicate (B i) m ps).mp hps).2
       have hUout : ∀ ps ∈ U, ∀ p ∈ ps, p ∉ B i :=
         actualPrimeSlotBox_forall B _ (fun p => p ∉ B i) (by
           intro j hj p hp

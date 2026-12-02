@@ -73,7 +73,7 @@ theorem actualPrimeSlotBox_forall {ι : Type*} (B : ι → Finset ℕ) (input : 
       obtain ⟨hq, hqs⟩ := Finset.mem_product.mp hmem
       intro r hr
       rcases List.mem_cons.mp hr with rfl | hr
-      · exact hP i (by simp) q hq
+      · exact hP i (by simp) _ hq
       · exact ih (fun j hj => hP j (List.mem_cons_of_mem i hj)) qs hqs r hr
 
 theorem actualPrimeLabelBlocksWord_mem {ι : Type*} {blocks : List (ι × ℕ)} {i : ι}
@@ -95,20 +95,20 @@ theorem actualPrimeVector_split_product_eq (C : Finset ℕ)
     simpa only [List.prod_append] using hprod
   have hperm := (Nat.primeFactorsList_unique hfull hprime₁).trans
     (Nat.primeFactorsList_unique (rfl : (cs ++ ds).prod = (cs ++ ds).prod) hprime₂).symm
-  have hkeep (P : ℕ → Prop) (l : List ℕ) (h : ∀ q ∈ l, P q) :
+  have hkeep (P : ℕ → Prop) [DecidablePred P] (l : List ℕ) (h : ∀ q ∈ l, P q) :
       l.filter (fun q => decide (P q)) = l :=
     List.filter_eq_self.mpr (fun q hq => by simpa using h q hq)
-  have hdrop (P : ℕ → Prop) (l : List ℕ) (h : ∀ q ∈ l, ¬P q) :
+  have hdrop (P : ℕ → Prop) [DecidablePred P] (l : List ℕ) (h : ∀ q ∈ l, ¬P q) :
       l.filter (fun q => decide (P q)) = [] :=
     List.filter_eq_nil_iff.mpr (fun q hq => by simpa using h q hq)
   have hhead : as.Perm cs := by
-    simpa only [List.filter_append, hkeep _ as ha, hdrop _ bs hb,
-      hkeep _ cs hc, hdrop _ ds hd, List.append_nil] using
+    simpa only [List.filter_append, hkeep (· ∈ C) as ha, hdrop (· ∈ C) bs hb,
+      hkeep (· ∈ C) cs hc, hdrop (· ∈ C) ds hd, List.append_nil] using
         List.Perm.filter (fun q => decide (q ∈ C)) hperm
   have htail : bs.Perm ds := by
     simpa only [List.filter_append,
-      hdrop _ as (fun q hq hn => hn (ha q hq)), hkeep _ bs hb,
-      hdrop _ cs (fun q hq hn => hn (hc q hq)), hkeep _ ds hd,
+      hdrop (· ∉ C) as (fun q hq hn => hn (ha q hq)), hkeep (· ∉ C) bs hb,
+      hdrop (· ∉ C) cs (fun q hq hn => hn (hc q hq)), hkeep (· ∉ C) ds hd,
       List.nil_append] using List.Perm.filter (fun q => decide (q ∉ C)) hperm
   exact ⟨hhead.prod_eq, htail.prod_eq⟩
 
@@ -159,8 +159,9 @@ theorem actualPrimeLabelBlockProductSum_eq_product_sum {ι : Type*} (B : ι → 
       let U := actualPrimeSlotBox B (actualPrimeLabelBlocksWord blocks)
       have hTin : ∀ ps ∈ T, ∀ q ∈ ps, q ∈ B i := by
         intro ps hps
-        have hps' := (actualPrimeSlotBox_replicate_label_eq B i m) ▸ hps
-        exact ((mem_actualPrimeSlotBox_replicate (B i) m ps).mp hps').2
+        change ps ∈ actualPrimeSlotBox B (List.replicate m i) at hps
+        rw [actualPrimeSlotBox_replicate_label_eq] at hps
+        exact ((mem_actualPrimeSlotBox_replicate (B i) m ps).mp hps).2
       have hUprime : ∀ ps ∈ U, ∀ q ∈ ps, Nat.Prime q :=
         actualPrimeSlotBox_prime B _ (fun j hj => by
           obtain ⟨b, hb, rfl⟩ := actualPrimeLabelBlocksWord_mem hj
@@ -185,11 +186,10 @@ theorem actualPrimeLabelBlockProductSum_eq_product_sum {ι : Type*} (B : ι → 
           intro a _
           exact ih (fun b => H (a * b)) htail hdisjointTail
         _ = ∑ p ∈ (T.image List.prod).product (U.image List.prod), H (p.1 * p.2) :=
-          (Finset.sum_product _ _ _).symm
+          (Finset.sum_product (T.image List.prod) (U.image List.prod)
+            (fun p : ℕ × ℕ => H (p.1 * p.2))).symm
         _ = ∑ n ∈ ((T.image List.prod).product (U.image List.prod)).image
-              (fun p => p.1 * p.2), H n := by
-          rw [Finset.sum_image]
-          exact hinj
+              (fun p => p.1 * p.2), H n := (Finset.sum_image hinj).symm
         _ = _ := by rw [← himage]
 
 theorem actualPrimeLabelBlocks_moebius_sum_disjoint {ι : Type*}
