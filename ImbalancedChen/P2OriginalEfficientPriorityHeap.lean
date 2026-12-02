@@ -43,7 +43,7 @@ theorem bag_nil : bag .nil = 0 := rfl
 
 theorem bag_node (a : Scheduled) (c s : Heap Scheduled) :
     bag (.node a c s) = {a} + bag c + bag s := by
-  simp [bag,nodes,add_assoc]
+  simp [bag,nodes]
 
 theorem rootBag_eq {h : Heap Scheduled} (hs : h.NoSibling) : rootBag h = bag h := by
   cases hs <;> simp [rootBag,bag_node,bag_nil]
@@ -59,7 +59,10 @@ theorem bag_merge_roots (h k : Heap Scheduled) :
       | nil => simp [Heap.merge,rootBag,bag_node,bag_nil]
       | node b d t =>
           simp only [Heap.merge]
-          split <;> simp [rootBag,bag_node,bag_nil,add_assoc,add_left_comm,add_comm]
+          split
+          · simp [rootBag,bag_node,bag_nil,add_comm]
+          · simp only [rootBag,bag_node,bag_nil]
+            ac_rfl
 
 theorem bag_combine (h : Heap Scheduled) : bag (h.combine keyLe) = bag h := by
   match h with
@@ -70,7 +73,7 @@ theorem bag_combine (h : Heap Scheduled) : bag (h.combine keyLe) = bag h := by
         rootBag_eq (Heap.noSibling_merge _ _ _),
         rootBag_eq (Heap.noSibling_combine _ _),bag_merge_roots,
         bag_combine s]
-      simp [rootBag,bag_node,add_assoc,add_left_comm,add_comm]
+      simp [rootBag,bag_node,add_assoc]
 termination_by h.size
 decreasing_by simp [Heap.size]; omega
 
@@ -82,10 +85,12 @@ theorem contents_empty : contents (Batteries.PairingHeap.empty : Queue) = [] := 
 theorem contents_insert (p : Scheduled) (q : Queue) :
     (contents (Batteries.PairingHeap.insert p q) : Multiset Scheduled) =
       {p} + (contents q : Multiset Scheduled) := by
-  change bag ((Heap.singleton p).merge keyLe q.val) = {p} + bag q.val
+  rcases q with ⟨h,hw⟩
+  change bag ((Heap.singleton p).merge keyLe h) = {p} + bag h
   rw [bag_merge_roots]
-  have hs : q.val.NoSibling := by cases q.property <;> constructor
-  simp [rootBag,Heap.singleton,bag_nil,rootBag_eq hs]
+  have hs : h.NoSibling := by cases hw <;> constructor
+  rw [rootBag_eq hs]
+  simp [rootBag,Heap.singleton,bag_nil]
 
 /-- Every descendant of a root is later in the literal error/serial order. -/
 theorem nodeWF_priority (h : Heap Scheduled) (p : Scheduled)
@@ -116,14 +121,14 @@ theorem deleteMin_spec (q : Queue) (p : Scheduled) (rest : Queue)
       simp only [Batteries.PairingHeap.deleteMin,Heap.deleteMin] at hd
       cases hd
       refine ⟨?_,by simp [contents,nodes],?_⟩
-      · change bag (.node a c .nil) = {a} + bag (c.combine keyLe)
+      · change bag (.node p c .nil) = {p} + bag (c.combine keyLe)
         rw [bag_combine]
         simp [bag_node,bag_nil]
       · intro r hr
         simp only [contents,nodes,List.append_nil,List.mem_cons] at hr
         rcases hr with rfl | hr
         · exact before_refl _
-        · exact nodeWF_priority c a hc r hr
+        · exact nodeWF_priority c p hc r hr
 
 /-- The heap's returned key is exactly Python's negative-error/serial key. -/
 theorem deleteMin_original_key (q : Queue) (p : Scheduled) (rest : Queue)
