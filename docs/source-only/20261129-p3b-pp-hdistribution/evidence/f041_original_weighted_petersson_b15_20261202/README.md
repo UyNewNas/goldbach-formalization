@@ -1,0 +1,9 @@
+# F041 weighted Petersson identity in the actual positive B15 block
+
+`weighted_petersson` sums the fixed-weight trace with the original odd-order `J` moments of `spectralTest`. It keeps the full orthonormal basis at every even weight, including weight two. The joint sum over physical moduli and odd orders is absolutely convergent before changing the order. The grouped spectral sum over weights is also absolutely convergent. The diagonal is exactly the original order-zero moment on the level-one equal-mark collision.
+
+`positive_mark_holomorphic` and `positive_modulus_split` use the original `modulusTerm` at `d * sqrt z`. They express the full positive series as the whole grouped holomorphic series, the collision, and a modulus series with the original residual. That residual uses the same `spectralTest` minus its entire odd-order `J` projection. The compact-test support and absolute projected series give absolute convergence for the residual series as well.
+
+`f041ActualBeta_signedPoissonBlock_hasSum_positiveHolomorphic` inserts that identity into the existing full geometric equality on the actual positive B15 branch. It retains the signed `f041ActualBeta`, the restricted `f041SignedDyadicBetaCarrier`, the original Poisson interval and scaling, `actualCoeff`, and all the original phases, including the phase of the unshifted mark. The branch sign is derived from the same actual support condition. The result has the same limit as the original geometric equality.
+
+The compiler receipts cover these added modules and prior checked providers. F041 stays open. The positive scalar residual still needs the original continuous and Maaß identification and the spectral estimates on the actual input. This scope uses the grouped holomorphic series. Absolute convergence before grouping the basis is a separate input. No frozen formula or numerical certificate is newly closed here.
