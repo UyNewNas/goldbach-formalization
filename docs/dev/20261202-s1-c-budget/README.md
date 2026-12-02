@@ -1,9 +1,9 @@
 # S1 C-line exact budget audit
 
-Status: **exact rational scheduling evidence only**. This does not prove an
-actual root integral, a historical integral floor, `hLower`, or frozen F089.
-This arithmetic audit adds no numerical cell. Lean verification of the same-policy
-nonnegativity and physical-density handoff is recorded separately in
+The budget calculation uses the saved endpoint values and exact rational
+arithmetic. The verified ordinary start and second-start third-gain suppliers
+are recorded below. The final `hLower` and frozen F089 remain open. Lean
+verification of the same-policy nonnegativity and physical-density handoff is recorded in
 [the baseline receipt](../20261202-s1-c-baseline/README.md).
 
 ## Source bindings
@@ -123,6 +123,14 @@ region. The existing buffered `root_squares` reuses this result. The source
 module and its arithmetic consumer `CurrentChenP5CausalPrimeCorrectionPayment`
 compiled strictly and passed independent kernel replay. The actual L6
 integral endpoint and the corresponding Y6 count remain open.
+
+`nonEnhanced_ordinary_numerator_eq_log` places the nonenhanced original
+argument in `[2, 4]` on the admitted part of the rectangle. The associated
+`nonEnhanced_ordinary_kernel_ge` applies the existing directed logarithm
+enclosure and upper denominator corners to the actual ordinary numerator
+with residual `57 / 64 - (5 / 2) * t - u`. Both declarations passed strict
+compilation and independent kernel replay. The H248 contribution and the
+finite integration remain separate obligations.
 
 The same obligation applies to all other root slots. One cannot infer the
 actual C11 lower bound from the stored rational `savedRoot_value`.
@@ -284,9 +292,9 @@ the archived proof's build settings and separate Lean kernel replays. The new
 partial integral bound and the integer credit summation theorem depend only on
 `propext`, `Classical.choice`, and `Quot.sound`.
 
-The 900-mesh Python replay of the full candidate remains external. Its finite
-geometry, separation, Q112 evaluation and strict aggregate are still needed
-for `I3(h_s) ≥ 3/32`. Frozen F089 and the S1 terminal remain open.
+At this checkpoint the 900-mesh replay was still external. The endpoint
+below now checks the sufficient finite geometry, separation, Q112 evaluation
+and aggregate for `I3(h_s) ≥ 3/32`. Frozen F089 and the S1 terminal remain open.
 
 ### Grouping the full candidate
 
@@ -320,12 +328,12 @@ python3 -B docs/dev/20261202-s1-c-budget/replay_third_corner.py --emit-data .lak
 python3 -B docs/dev/20261202-s1-c-budget/emit_third_certificate.py .lake/f089-rows.json .lake/f089-cert-src
 ```
 
-The emitted full candidate contains 213 pages and a proposed endpoint
-module. A local cold build of the analytic dependency graph also reported
+The unrestricted emitter produces 213 candidate pages. A local cold build
+of the analytic dependency graph reported
 missing `MathlibNt.Wu2008DoubleSieve.ReboxingSorted` and
 `ImbalancedChen.F073Auto.Final`. The warm analytic dependency graph has
-source and object bindings in the existing receipt. The 213 full pages must
-still compile together with that graph before the endpoint is accepted.
+source and object bindings in the existing receipt. The compiled S1 endpoint
+is assembled from the sufficient set of pages below.
 
 The two checked prefix pages add 42 clipped slabs from history boxes
 `(128, 123)` and `(131, 122)`. Their integer credits sum to
@@ -334,3 +342,37 @@ the lower bound `0.000016085313484625864…`. The page subtotal, group order,
 168 directed Q112 queries, geometry checks, and integral theorem compiled
 strictly and the final module passed independent kernel replay. The complete
 candidate can overlap these clipped slabs and must use its own row checks.
+
+### Certified S1 second-start third gain
+
+`three_div_32_le_lowerGainFullThreeIntegral_second` proves `3 / 32 ≤
+lowerGainFullThreeIntegral S` for every original `CompactStart` with
+`S.start = .second`. The 210 selected pages contain 14,749 slabs in 4,833
+ordered history boxes. Each page uses the original checked Q112 table for
+the four directed queries per slab. The endpoint uses the ordered family
+of checked pages, so the same integral, history gates, cap rules and
+measure normalization apply. [Lean endpoint](../../../ImbalancedChen/Certificates/F089Third/Endpoint.lean)
+
+The checked Q160 credit numerator is
+`138796351862205580058440116625566547909877376276`. The final proof compares
+it with `3 / 32` after dividing by `2^160`. Pages 145, 164 and 182 are
+omitted from the endpoint because the original analytic environment could
+not reduce their larger checks within the tested resources. The selected
+proof uses only the 210 successfully compiled pages. Reproduce the selected
+source in a fresh output directory with:
+
+```sh
+python3 -B docs/dev/20261202-s1-c-budget/replay_third_corner.py --emit-data .lake/f089-rows.json
+python3 -B docs/dev/20261202-s1-c-budget/emit_third_certificate.py .lake/f089-rows.json .lake/f089-s1-verified-src --exclude-page 145 --exclude-page 164 --exclude-page 182
+```
+
+The 210 pages compiled strictly against the pinned analytic dependencies.
+The final verification restored their archived objects, matched all 210
+source hashes, strictly compiled the endpoint and replayed it independently.
+The exact theorem type and the transitive axioms `propext`, `Classical.choice`
+and `Quot.sound` were checked in the same successful run. [Verification receipt](f089-third-s1-verification.json)
+
+The bound supplies the actual third integral in the S1 start-density
+inequality. The full six-integral numerical endpoints, the remaining actual
+root suppliers, the complete signed cost coverage and the same-coefficient
+signed PP estimates are still needed for frozen F089 and the final count.

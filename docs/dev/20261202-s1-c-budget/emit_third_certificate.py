@@ -70,10 +70,10 @@ end {NAMESPACE}
 """
 
 
-def root_source(pages):
-    imports = "\n".join(f"import {MODULE}.Page{i:03d}" for i in range(len(pages)))
-    names = ",\n   ".join(f"page{i:03d}" for i in range(len(pages)))
-    total = sum(map(subtotal, pages))
+def root_source(indexed_pages):
+    imports = "\n".join(f"import {MODULE}.Page{i:03d}" for i, _ in indexed_pages)
+    names = ",\n   ".join(f"page{i:03d}" for i, _ in indexed_pages)
+    total = sum(subtotal(groups) for _, groups in indexed_pages)
     assert 32 * total > 3 * (1 << 160)
     return f"""{imports}
 
@@ -105,6 +105,8 @@ def main():
     parser.add_argument("output_root", type=Path)
     parser.add_argument("--page-rows", type=int, default=72)
     parser.add_argument("--page", type=int, help="Emit just one page for a build check.")
+    parser.add_argument("--exclude-page", action="append", type=int, default=[],
+                        help="Omit a page from the endpoint sum without renumbering.")
     args = parser.parse_args()
     if args.page_rows <= 0:
         parser.error("--page-rows must be positive")
@@ -113,16 +115,23 @@ def main():
     pages = list(paginate(groups, args.page_rows))
     if args.page is not None and not 0 <= args.page < len(pages):
         parser.error("--page is outside the generated pages")
+    excluded = set(args.exclude_page)
+    if any(not 0 <= i < len(pages) for i in excluded):
+        parser.error("--exclude-page is outside the generated pages")
+    if args.page in excluded:
+        parser.error("--page is also listed in --exclude-page")
+    retained = [(i, page) for i, page in enumerate(pages) if i not in excluded]
     output = args.output_root.joinpath(*MODULE.split("."))
     output.mkdir(parents=True, exist_ok=True)
-    selected = range(len(pages)) if args.page is None else [args.page]
-    for index in selected:
-        (output / f"Page{index:03d}.lean").write_text(page_source(index, pages[index]))
+    selected = retained if args.page is None else [(args.page, pages[args.page])]
+    for index, page in selected:
+        (output / f"Page{index:03d}.lean").write_text(page_source(index, page))
     if args.page is None:
-        (output / "Endpoint.lean").write_text(root_source(pages))
-    print(json.dumps({"pages": len(pages), "groups": len(groups),
-                      "slabs": sum(len(rows) for _, rows in groups),
-                      "numerator": str(subtotal(groups))}))
+        (output / "Endpoint.lean").write_text(root_source(retained))
+    retained_groups = [group for _, page in retained for group in page]
+    print(json.dumps({"pages": len(retained), "groups": len(retained_groups),
+                      "slabs": sum(len(rows) for _, rows in retained_groups),
+                      "numerator": str(subtotal(retained_groups))}))
 
 
 if __name__ == "__main__":
