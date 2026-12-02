@@ -1,0 +1,5 @@
+import ImbalancedChen.P3BM001ActualSquareE2W4BetaPoisson
+#check ImbalancedChen.Part3.M001.f041BetaKernel_eq_poisson
+#check ImbalancedChen.Part3.M001.f041W4SmoothBlock_eq_diagonal_add_poissonOffDiagonal
+#print axioms ImbalancedChen.Part3.M001.f041BetaKernel_eq_poisson
+#print axioms ImbalancedChen.Part3.M001.f041W4SmoothBlock_eq_diagonal_add_poissonOffDiagonal
