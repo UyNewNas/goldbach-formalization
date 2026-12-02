@@ -81,7 +81,8 @@ theorem symmetric_leaf_upper_of_old_chord
     have ha : (thirdPrefixTheta-2*0-p.1.1-p.1.2-p.2)/p.2=
         prismAffine thirdPrefixTheta (-1) (-1) (-1) p := by
       unfold prismAffine
-      field_simp [hz] <;> ring
+      field_simp [hz]
+      ring
     simp only [compactKernel,prismPoint,Matrix.cons_val_zero,Matrix.cons_val_one,
       Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons,actualExtendedThirdOrderedKernel]
     rw [ha]
@@ -188,16 +189,18 @@ theorem original_six_tent_symmetric_stored_integer_upper
     (hpositive : 0<(originalLnUnit ((x1:ℝ)/(x0:ℝ))).lo) :
     (∫ t in compactRegion∩symmetricBox (a:ℝ) (b:ℝ) (c:ℝ) (d:ℝ),compactKernel t)≤
       value (sixTentSymmetricCost table s k x0 x1 z0 z1 a b c d) := by
-  have hguards := original_selected_tent_guard_bridge s k ![x0,x0,z0] ![x1,x1,z1]
-    (48000*2^24) 481573208064
-    (symmetricLeft (a:ℝ) (c:ℝ)) (symmetricRight (b:ℝ) (d:ℝ))
-    rfl rfl (symmetric_grid_bind x0 z0 a c ha hc) (symmetric_grid_bind x1 z1 b d hb hd)
-    (by simpa only [literalSymmetricBranch,Matrix.cons_val_zero,Matrix.cons_val_one,
-      Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using hbranch)
-    (by simpa only [literalSymmetricRoot,Matrix.cons_val_zero,Matrix.cons_val_one,
-      Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using hroot)
-    (by simpa only [literalSymmetricResidual,Matrix.cons_val_zero,Matrix.cons_val_one,
-      Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using hres)
+  have hguards : sourceActive s k (symmetricLeft (a:ℝ) (c:ℝ)) (symmetricRight (b:ℝ) (d:ℝ)) ∧
+      planeUpper s k (symmetricLeft (a:ℝ) (c:ℝ)) (symmetricRight (b:ℝ) (d:ℝ)) ≤ thirdPrefixTheta ∧
+      0 < oldNumerator s k (symmetricRight (b:ℝ) (d:ℝ)) := by
+    cases k <;>
+      apply original_selected_tent_guard_bridge s _ ![x0,x0,z0] ![x1,x1,z1]
+        (48000*2^24) 481573208064
+        (symmetricLeft (a:ℝ) (c:ℝ)) (symmetricRight (b:ℝ) (d:ℝ))
+        rfl rfl (symmetric_grid_bind x0 z0 a c ha hc) (symmetric_grid_bind x1 z1 b d hb hd) <;>
+      first
+      | simpa only [literalSymmetricBranch,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using hbranch
+      | simpa only [literalSymmetricRoot,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using hroot
+      | simpa only [literalSymmetricResidual,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.head_cons,Matrix.tail_cons] using hres
   have hz0 := positive_grid_binding z0 c hc (symmetric_positive hg).2
   have hz1 := positive_grid_binding z1 d hd ((symmetric_positive hg).2.trans hg.width_z)
   have hx0 := positive_grid_binding x0 a ha (symmetric_positive hg).1
