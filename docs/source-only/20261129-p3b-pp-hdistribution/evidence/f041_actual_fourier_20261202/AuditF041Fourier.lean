@@ -1,0 +1,8 @@
+import ImbalancedChen.P3BM001ActualSquareE2Fourier
+#print axioms ImbalancedChen.Part3.M001.f041FourierEnvelope_sum_le
+#print axioms ImbalancedChen.Part3.M001.f041FourierRowCoeff_norm_le
+#print axioms ImbalancedChen.Part3.M001.f041FourierWeight_norm_le_one
+#print axioms ImbalancedChen.Part3.M001.actualSquareE3_upperPrefix_eq_Fourier
+#print axioms ImbalancedChen.Part3.M001.actualSquareE3_upperPrefix_norm_le_FourierMax
+#print axioms ImbalancedChen.Part3.M001.f041FourierPeriod_log_bound
+#print axioms ImbalancedChen.Part3.M001.actualSquareE3_upperPrefix_norm_le_log_FourierMax
