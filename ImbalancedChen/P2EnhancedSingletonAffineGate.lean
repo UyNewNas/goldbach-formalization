@@ -146,7 +146,7 @@ private theorem roughWeight_active_slots {r M cap : ℕ} {w z L : ℝ}
     rw [lowerWeight_apply, if_pos ⟨hcover.mpr hsupp, hlt, hadm⟩]
     exact pow_ne_zero _ (by norm_num)
 
-private theorem pow_cutoff {N d : ℕ} (hN : 1 < N) (hd : 0 < d) (ell s : ℝ) :
+theorem pow_cutoff {N d : ℕ} (hN : 1 < N) (hd : 0 < d) (ell s : ℝ) :
     cutoff ((N : ℝ) ^ ell) d s = (N : ℝ) ^ ((ell - Real.log d / Real.log N) / s) := by
   have hn : (0 : ℝ) < N := by exact_mod_cast (zero_lt_one.trans hN)
   have hd' : (N : ℝ) ^ (Real.log d / Real.log N) = d :=

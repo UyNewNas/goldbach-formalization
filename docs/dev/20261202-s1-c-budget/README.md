@@ -1086,3 +1086,33 @@ sum. It must use the original parent weights and physical coefficient,
 including the small Rosser approximation and restricted medium input.
 The complete F084/H248, the F089 baseline and S1 `hLower` remain open.
 [Verification receipt](f084-singleton-whole-cell-lower-receipt.json)
+
+### Original whole cells on the marked prime carriers
+
+For each original window, rough rank and whole cell,
+`singleton_whole_cell_eq_marked_prime_boxes` rewrites the exact long
+cell term as a sum over the original marked labels in that cell, the
+inserted prime interval and the decreasing residual word. Each parent
+retains its own weight, even when two labels have the same product.
+The squarefree restriction acts on the complete rough product. The
+small kernel retains its sign, moving level `Q/m` and strict cutoff
+on the complete modulus `m*e`.
+[Exact weighted identity](../../../ImbalancedChen/P2EnhancedSingletonWholeCellCarrier.lean#L127)
+
+The residual product has a unique decreasing prime-factor word. The
+whole-cell test also forces the residual labels to be strictly
+decreasing. If the old slots give a complete fine parent box and their
+original weight is constant on that box, the exact cell term equals
+the existing three-group tensor with scalar
+`c * (-1)^r * M₁ * M₂ * M₃ / Mres`. The squarefree and small-kernel tests
+stay on the complete product. The old-slot image condition follows for
+the Cartesian marked family whenever each fine old interval is
+contained in its original marked prime window.
+[Tensor connection](../../../ImbalancedChen/P2EnhancedSingletonWholeCellCarrier.lean#L310)
+[Parent interval inclusion](../../../ImbalancedChen/P2EnhancedSingletonWholeCellCarrier.lean#L395)
+
+The tensor connection is usable after certifying the actual parent
+policy boxes and their weights. The common small beta approximation
+and restricted medium estimate remain open on this same coefficient.
+F084/H248, the F089 baseline and S1 `hLower` remain open.
+[Verification receipt](f084-singleton-whole-cell-carrier-receipt.json)

@@ -45,7 +45,7 @@ private theorem short_crossing_budget (C : ℝ) {eps : ℝ} (heps : 0 < eps) :
 /-- The natural decreasing prime word of an original squarefree rough divisor. -/
 def singletonRoughSlots (d r : ℕ) (i : Fin r) : ℕ := d.primeFactorsList.reverse.getD i.val 0
 
-private theorem singletonRoughSlots_spec {d r : ℕ} (hsf : Squarefree d)
+theorem singletonRoughSlots_spec {d r : ℕ} (hsf : Squarefree d)
     (hr : d.primeFactors.card = r) :
     (∀ i, (singletonRoughSlots d r i).Prime) ∧ StrictAnti (singletonRoughSlots d r) ∧
       (∏ i, singletonRoughSlots d r i) = d := by
