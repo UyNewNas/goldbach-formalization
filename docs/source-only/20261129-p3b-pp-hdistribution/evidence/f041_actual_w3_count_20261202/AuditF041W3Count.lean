@@ -1,0 +1,5 @@
+import ImbalancedChen.P3BM001ActualSquareE2W3Count
+#print axioms ImbalancedChen.Part3.M001.f041CongFamily_card_le
+#print axioms ImbalancedChen.Part3.M001.f041W3Rows_card_le
+#print axioms ImbalancedChen.Part3.M001.f041W3Rows_actual_card_le
+#print axioms ImbalancedChen.Part3.M001.f041W2FixedBlock_first_cauchy
