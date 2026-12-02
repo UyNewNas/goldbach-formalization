@@ -17,6 +17,9 @@
 | S08 | F084–F092、F100–F102 | `P5OriginalElevenEventualAssembly.lean` `d5639f38d8c3c55b4fce6138ce5a2a1671e10571` | 保留已有 `eventual_D12_of_joint_suppliers`（合并 U10+U11 的条件化 10-supplier）；全部 h₁… 和系数余量待真实消去 |
 | S10 | 两大真实端点的最终消费者 | `P6ActualP4BP5Endpoint.lean` `1d543dc83cd59ed01ef6c8ff2f8e44784498ffea` | 终端条件化适配曾有单独 Lean 验证记录；**不证明其所有解析入参**；不得同时开发另一个 P6 |
 
+## 双阶段消费约束（2026-12-02）
+原 S00–S10 是供应者编号，保持原样；阶段分类见 [FORMULA_LOCK_1106.md](FORMULA_LOCK_1106.md) 和 TSV 新增三列。当前只将 S1 必需的原声明或 -S1 变体接入终端，不强求原精确版本全部先闭合。原供应者锁只作候选索引；实际共享声明仍须逐一审计，不得因 S2 延后某公式而删掉 S1 的共享依赖。S1 不默认要求完整 All22、完整配对或 G19，需按实际同 rho、动作表 K* 限制和严格预算证明。下文完整稿供应者验收仍适用 S2。
+
 ## 零代码依赖锁的规则
 - 主供应者唯一；其他同类模块只列为依赖和候选，不并行开发同一数学定理。
 - 外部已有编译证据只认定理声明、固定版本、transitive `#print axioms`、真实导入闭包；仅 SOURCE_ONLY、cached imported object、拷贝成功不算完成。
