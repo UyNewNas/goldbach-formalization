@@ -2,8 +2,8 @@ import ImbalancedChen.P3BActualTwoLongProfile
 import ImbalancedChen.P3BActualAttachedCoarseCap
 import Batteries.Tactic.OpenPrivate
 
-/-! Close the occupied no-medium retained-mode branch on the original
-compact attached policy, at arbitrary fixed logarithmic accuracy. -/
+/-! The occupied no-medium retained modes with the fixed signed
+carrier at arbitrary logarithmic accuracy. -/
 namespace ImbalancedChen.P3BActualNoMediumRetainedModes
 noncomputable section
 open Classical Filter Finset Part3 P4B
@@ -57,14 +57,15 @@ private theorem jointError_scale (Q A S T : Finset ℕ) (N : ℕ) (rho : ℕ→�
 set_option maxHeartbeats 1600000 in
 /-- For every fixed accuracy and sufficiently large target the no-medium
 branch of the literal retained modes satisfies the desired saving. -/
-theorem eventually_occupied_noMedium_retainedMode_logAccuracy
+theorem eventually_occupied_noMedium_retainedMode_logAccuracy_of_modulus_support
     (K A : ℕ) {b kappa width alpha a zeta : ℝ}
     (hb : 0<b) (hwidth : 0<width) (hzeta : 0<zeta)
     (hshort : 18*zeta<a) (hgapExponent : a<alpha)
     (hgap : 2*width ≤ P4BOuterRampRoughness.baseline b kappa-alpha)
     (hpower : 30*zeta < 1/20) :
-    ∀ᶠ N : ℕ in atTop, ∀ (e h epsilon : ℝ) (mesh : ℕ) (cap : ℕ→ℕ),
-      0≤e → e≤1/384 → epsilon≤e →
+    ∀ᶠ N : ℕ in atTop, ∀ (Q : Finset ℕ) (rho : ℕ → ℂ),
+      Q ⊆ Ioc 0 (Nat.floor ((N : ℝ)^(3/5 : ℝ))) →
+      (∀ q ∈ Q, N.Coprime q) → (∀ q ∈ Q, ‖rho q‖ ≤ 1) →
       ∀ (j : Fin 2 → ℕ) (order : Fin 2 → Fin 3)
         (pair : List Block × List Block),
         pair∈blockPairBank N order →
@@ -72,10 +73,7 @@ theorem eventually_occupied_noMedium_retainedMode_logAccuracy
         firstMedium (originalLower (completeChartScale j) zeta)
           (originalUpper (completeChartScale j) zeta) (pair.1++pair.2) = none →
         ∀ xi : EuclideanSpace ℝ (Fin 2), ‖xi‖ ≤ 1+Real.log (N:ℝ) →
-          let retain := fun T => actualExtendedThirdCompactUpperPolicy e h mesh T false
-          let rho := attachedUpperCoefficient 1 thirdPrefixRho epsilon retain cap N
-          let Q := activeModuli e h epsilon mesh N cap
-          ‖finiteProductSignedError (widenedCarrier width N) Q N (fun q => (rho q:ℂ))
+          ‖finiteProductSignedError (widenedCarrier width N) Q N rho
             (modeBlockMass K N j order pair xi)‖ ≤ (N:ℝ)/Real.log (N:ℝ)^A := by
   have ha : 0<a := by linarith only [hzeta,hshort]
   have hgapA : 2*width ≤ P4BOuterRampRoughness.baseline b kappa-a := by linarith only [hgap,hgapExponent]
@@ -87,10 +85,10 @@ theorem eventually_occupied_noMedium_retainedMode_logAccuracy
     eventually_modeBlockError_eq_twoLongJointSignedError K hb hwidth ha hgapA,
     eventually_occupied_shortPair_mass_le_power K (b:=b) (kappa:=kappa) hwidth hzeta hpower,
     eventually_occupied_chartRoughness_brun_budget K hb ha hwidth hgapA,
-    eventually_actual_attached_twoLongJointSignedError_logAccuracy (A+3) 10 C hC,
+    eventually_twoLongJointSignedError_logAccuracy (A+3) 10 C hC,
     ht.eventually (Real.tendsto_log_atTop.eventually_ge_atTop 4),
     eventually_ge_atTop (2:ℕ)] with N hSel hGeom hEq hShort hRough hReserve hLog hN
-  intro e h epsilon mesh cap he he' heps j order pair hBank hOcc hBranch xi hXi retain rho Q
+  intro Q rho hQ hCoprime hCoeff j order pair hBank hOcc hBranch xi hXi
   obtain ⟨t, hOcc⟩ := hOcc
   obtain ⟨i₀,i₁,hLong₀,hLong₁,hs₀,hs₁,_⟩ := hSel j order pair hBank ⟨t,hOcc⟩ hBranch
   have hRoles := (hGeom j order pair t hOcc hBranch).2.2
@@ -135,8 +133,6 @@ theorem eventually_occupied_noMedium_retainedMode_logAccuracy
   let H : ℕ := 2^(k₀+1)
   let M : ℕ := 2^k₁
   let V : ℕ := 2^(k₁+1)
-  let Q' := attachedUpperModuli 1 thirdPrefixRho epsilon retain cap N
-  let rho' (q:ℕ) : ℂ := (rho q:ℂ)
   let J := ∑ m∈S, ‖w m‖
   let l := Real.log (N:ℝ)
   have hl1 : 1≤l := by linarith only [hLog]
@@ -189,34 +185,29 @@ theorem eventually_occupied_noMedium_retainedMode_logAccuracy
   have hG := longProfile_norm_le_one k₁ r₁ eta₁ hU₁
   let v (m n k:ℕ) : ℂ := w m * f n * g k *
     ((brunRoughIndicator P n * brunRoughIndicator P k:ℤ):ℂ)
-  have hRes : ‖twoLongJointSignedError Q' S (Ioc L H) (Ioc M V) N rho' v‖ ≤ (N:ℝ)/l^(A+3) :=
-    hReserve e h epsilon mesh cap L H M V (Nat.floor z) S P w f g he he' heps hz1 hzcap hP hF hG hVar hJ hHV
+  have hRes : ‖twoLongJointSignedError Q S (Ioc L H) (Ioc M V) N rho v‖ ≤ (N:ℝ)/l^(A+3) :=
+    hReserve Q rho L H M V (Nat.floor z) S P w f g hQ hCoprime hCoeff hz1 hzcap hP hF hG hVar hJ hHV
   have hf (n:ℕ) (hn:n∈Ioc L H) : f' n=(s₀:ℂ)*f n*(brunRoughIndicator P n:ℂ) :=
     selectedLongCoefficient_eq_profile z (y 0) eta₀ hz (order 0) pair.1 h₀ i₀ k₀ hb₀ hU₀ r₀ rfl hr₀ n hn
   have hg (n:ℕ) (hn:n∈Ioc M V) : g' n=(s₁:ℂ)*g n*(brunRoughIndicator P n:ℂ) :=
     selectedLongCoefficient_eq_profile z (y 1) eta₁ hz (order 1) pair.2 h₁ i₁ k₁ hb₁ hU₁ r₁ rfl hr₁ n hn
-  have hscale : twoLongJointSignedError Q' S (Ioc L H) (Ioc M V) N rho'
+  have hscale : twoLongJointSignedError Q S (Ioc L H) (Ioc M V) N rho
     (fun m n k => w m * (f' n*g' k)) =
-      ((s₀:ℂ)*(s₁:ℂ))*twoLongJointSignedError Q' S (Ioc L H) (Ioc M V) N rho' v := by
+      ((s₀:ℂ)*(s₁:ℂ))*twoLongJointSignedError Q S (Ioc L H) (Ioc M V) N rho v := by
     apply jointError_scale
     intro m hm n hn k hk
     rw [hf n hn,hg k hk]
     dsimp only [v]
     push_cast
     ring
-  have hEq' := hEq j order pair t hOcc h₀ h₁ i₀ i₁ xi Q' rho'
+  have hEq' := hEq j order pair t hOcc h₀ h₁ i₀ i₁ xi Q rho
   dsimp only at hEq'
   rw [hb₀,hb₁] at hEq'
-  change finiteProductSignedError (widenedCarrier width N) Q' N rho' (modeBlockMass K N j order pair xi) =
-    centerPhase j xi * twoLongJointSignedError Q' S (Ioc L H) (Ioc M V) N rho'
+  change finiteProductSignedError (widenedCarrier width N) Q N rho (modeBlockMass K N j order pair xi) =
+    centerPhase j xi * twoLongJointSignedError Q S (Ioc L H) (Ioc M V) N rho
       (fun m n k => w m * (f' n*g' k)) at hEq'
   rw [hscale] at hEq'
-  have hActive := finiteProductSignedError_eq_activeModuli e h epsilon mesh N N cap
-    (widenedCarrier width N) (modeBlockMass K N j order pair xi)
-  change finiteProductSignedError (widenedCarrier width N) Q' N rho' (modeBlockMass K N j order pair xi) =
-    finiteProductSignedError (widenedCarrier width N) Q N rho' (modeBlockMass K N j order pair xi) at hActive
-  change ‖finiteProductSignedError (widenedCarrier width N) Q N rho' (modeBlockMass K N j order pair xi)‖ ≤ (N:ℝ)/l^A
-  rw [←hActive,hEq',norm_mul,norm_mul,norm_mul]
+  rw [hEq',norm_mul,norm_mul,norm_mul]
   have hPhase : ‖centerPhase j xi‖=1 := Complex.norm_exp_ofReal_mul_I _
   rw [hPhase,one_mul,Complex.norm_real,Complex.norm_real,Real.norm_eq_abs,Real.norm_eq_abs,
     abs_of_pos (roleScalar_pos hU₀ r₀),abs_of_pos (roleScalar_pos hU₁ r₁)]
@@ -229,6 +220,40 @@ theorem eventually_occupied_noMedium_retainedMode_logAccuracy
     _ ≤ _ := by
       have h4 : 4/l≤1 := (div_le_one hl).mpr hLog
       simpa only [one_mul] using mul_le_mul_of_nonneg_right h4 (by positivity : 0≤(N:ℝ)/l^A)
+/-- The original compact branch is a specialization of the same occupied modes. -/
+theorem eventually_occupied_noMedium_retainedMode_logAccuracy
+    (K A : ℕ) {b kappa width alpha a zeta : ℝ}
+    (hb : 0<b) (hwidth : 0<width) (hzeta : 0<zeta)
+    (hshort : 18*zeta<a) (hgapExponent : a<alpha)
+    (hgap : 2*width ≤ P4BOuterRampRoughness.baseline b kappa-alpha)
+    (hpower : 30*zeta < 1/20) :
+    ∀ᶠ N : ℕ in atTop, ∀ (e h epsilon : ℝ) (mesh : ℕ) (cap : ℕ→ℕ),
+      0≤e → e≤1/384 → epsilon≤e →
+      ∀ (j : Fin 2 → ℕ) (order : Fin 2 → Fin 3)
+        (pair : List Block × List Block),
+        pair∈blockPairBank N order →
+        (∃ t : Fin 2 → Fin (N+1), blockPairWeight K b kappa width N j order pair t ≠ 0) →
+        firstMedium (originalLower (completeChartScale j) zeta)
+          (originalUpper (completeChartScale j) zeta) (pair.1++pair.2) = none →
+        ∀ xi : EuclideanSpace ℝ (Fin 2), ‖xi‖ ≤ 1+Real.log (N:ℝ) →
+          let retain := fun T => actualExtendedThirdCompactUpperPolicy e h mesh T false
+          let rho := attachedUpperCoefficient 1 thirdPrefixRho epsilon retain cap N
+          let Q := activeModuli e h epsilon mesh N cap
+          ‖finiteProductSignedError (widenedCarrier width N) Q N (fun q => (rho q:ℂ))
+            (modeBlockMass K N j order pair xi)‖ ≤ (N:ℝ)/Real.log (N:ℝ)^A := by
+  filter_upwards [eventually_occupied_noMedium_retainedMode_logAccuracy_of_modulus_support
+    K A hb hwidth hzeta hshort hgapExponent hgap hpower, eventually_ge_atTop (2 : ℕ)] with N hLong hN
+  intro e h epsilon mesh cap he he' heps j order pair hBank hOcc hBranch xi hXi retain rho Q
+  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
+  have hGrow : (N : ℝ)^(299/500 : ℝ) ≤ (N : ℝ)^(3/5 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le hN1 (by norm_num)
+  have hGeometry (q : ℕ) (hq : q ∈ Q) :=
+    activeModuli_geometry e h epsilon mesh N cap hN he he' heps hq
+  exact hLong Q (fun q => (rho q : ℂ))
+    (fun q hq => mem_Ioc.mpr ⟨(hGeometry q hq).1, Nat.le_floor ((hGeometry q hq).2.2.2.2.trans hGrow)⟩)
+    (fun q hq => (hGeometry q hq).2.2.1.symm) (fun q hq => (hGeometry q hq).2.2.2.1)
+    j order pair hBank hOcc hBranch xi hXi
+
 end
 end ImbalancedChen.P3BActualNoMediumRetainedModes
 

@@ -1,6 +1,6 @@
 import ImbalancedChen.P3BActualTwoLongShortPower
 import ImbalancedChen.P3BSharpTwoLongReserve
-import ImbalancedChen.Part3RoughAuxiliarySWChartBudget
+import ImbalancedChen.Part3LongProfileSupport
 import Batteries.Tactic.OpenPrivate
 
 /-! Normalized actual long-role profiles, discrete Mellin variation and
@@ -17,7 +17,6 @@ open P3BSharpTwoLongMellin
 open P5Z.ActualRoughHeathBrownWords P5Z.HBRightClosedDyadicRoles
 open P5Z.ActualHBDyadicProductWindow
 open AnalyticNumberTheory.Mertens
-open private sampled_complex_variation_le from ImbalancedChen.Part3RoughAuxiliarySWChartBudget
 open private weighted_nonzero_parts chartWeight_ne_zero_geometry from ImbalancedChen.P3BActualSmoothCarrierWidening
 open private nonzero_chart_coordinate_bounds from ImbalancedChen.P3BActualSmoothRoughCutoff
 
@@ -58,7 +57,7 @@ theorem longProfile_intervalVariation_le (k : ℕ) (r : Role) (eta : ℝ)
   have hleft : (U:ℝ) ≤ ((U+1:ℕ):ℝ) := by exact_mod_cast Nat.le_succ U
   have hv : eVariationOn f (Set.Icc (U:ℝ) (2*(U:ℝ))) ≤ ENNReal.ofReal 1 :=
     roleProfile_variation_le hU r
-  have hs := sampled_complex_variation_le hleft hcast zero_le_one hv
+  have hs := Part3.LongProfileSupport.sampled_complex_variation_le hleft hcast zero_le_one hv
   have hfn : ∀ n ∈ Ioc U H, ‖f (n:ℝ)‖ ≤ 1 := by
     intro n hn
     obtain ⟨hl,hu⟩ := mem_Ioc.mp hn
@@ -76,7 +75,7 @@ theorem longProfile_intervalVariation_le (k : ℕ) (r : Role) (eta : ℝ)
 integer prime projector, including the strict cutoff endpoint. -/
 theorem roughOneSlot_eq_brun_floor (z : ℝ) (hz : 0≤z) (n : ℕ) :
     roughOneSlot z n = (brunRoughIndicator (primesUpTo (Nat.floor z)) n : ℂ) := by
-  rw [brunRoughIndicator_primesUpTo_eq_roughOneSlot]
+  rw [Part3.LongProfileSupport.brunRoughIndicator_primesUpTo_eq_roughOneSlot]
   have he : (∀ p : ℕ, p.Prime → p ∣ n → z < (p:ℝ)) ↔
       (∀ p : ℕ, p.Prime → p ∣ n → ((Nat.floor z:ℕ):ℝ) < (p:ℝ)) := by
     constructor
@@ -202,7 +201,7 @@ theorem eventually_occupied_chartRoughness_brun_budget
     · exact pow_pos (by linarith only [hLL]) 3
     · simpa only [Real.rpow_ofNat] using pow_le_pow_left₀ (by linarith only [hLL]) hL 3
   exact (Nat.floor_le (zero_le_one.trans hz1)).trans
-    ((roughCutoff_mono_of_exp_exp_three hvLarge (hUpper.trans hHighN)).trans hpow)
+    ((Part3.LongProfileSupport.roughCutoff_mono_of_exp_exp_three hvLarge (hUpper.trans hHighN)).trans hpow)
 
 end
 end ImbalancedChen.P3BActualTwoLongProfile

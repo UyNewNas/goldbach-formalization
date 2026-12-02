@@ -1,5 +1,5 @@
 import ImbalancedChen.P3BActualModeSelectedFibres
-import ImbalancedChen.P3BActualNormalizedOccurrences
+import ImbalancedChen.P3BActualNormalizedOccurrenceCore
 import ImbalancedChen.P3BActualSmoothCarrierWidening
 import ImbalancedChen.P3BActualMellinConvolution
 import Mathlib.Tactic

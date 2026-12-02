@@ -1,10 +1,10 @@
 import ImbalancedChen.P3BActualTwoLongMass
-import ImbalancedChen.Part3RoughAuxiliarySWNormalization
+import ImbalancedChen.Part3BrunScalarBounds
 import Batteries.Tactic.OpenPrivate
 
 namespace ImbalancedChen.P3BActualTwoLongMass
 noncomputable section
-open Classical Finset Filter Part3
+open Classical Finset Filter Part3 Part3.BrunScalarBounds
 open scoped BigOperators Topology
 open P3BActualTwoLongFibres P3BActualSmoothBlockOrders
 open P3BActualSmoothRoughCutoff P3BActualSmoothFourierInsertion
