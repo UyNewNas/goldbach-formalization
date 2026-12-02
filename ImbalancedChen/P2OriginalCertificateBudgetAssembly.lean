@@ -65,8 +65,19 @@ theorem endpoint_slack :
     currentK - ((rawUpper : ℝ) + 2 * upperReserve) = (upperSlack : ℝ) := by
   norm_num [currentK, rawUpper, upperReserve, upperSlack]
 
+/-- F036 (eq:current-upper-slack): the exact frozen scalar margin.
+The two copies of the original reserve are charged separately. -/
+theorem upper_slack_F036 :
+    (96522 : ℝ) / 10^12 < currentK - (rawUpper : ℝ) - 2 * (upperReserve : ℝ) ∧
+    (0 : ℝ) < 96522 / 10^12 := by
+  have h : (96522 : ℝ) / 10^12 < (upperSlack : ℝ) := by
+    norm_num [upperSlack]
+  constructor
+  · linarith only [endpoint_slack, h]
+  · norm_num
+
 theorem upperSlack_pos : (0 : ℝ) < (upperSlack : ℝ) := by
-  norm_num [upperSlack]
+  linarith only [endpoint_slack, upper_slack_F036.1, upper_slack_F036.2]
 
 /-- Actual signed contributions need individually directed errors. No positivity
 of a saving or of the component errors is needed by the algebra. -/
