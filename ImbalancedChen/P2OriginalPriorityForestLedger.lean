@@ -21,6 +21,7 @@ namespace ImbalancedChen.P2OriginalPriorityForestLedgerSourceOnly
 noncomputable section
 open Set MeasureTheory
 open OriginalThirdCompactPartitionSourceOnly
+open OriginalThirdFiniteReserveSourceOnly
 open P4AOriginalInitialSeedInventorySourceOnly
 open P4AClosedTreeCoordinatePropagationSourceOnly
 open P4AOriginalClosedTreeStructuralAggregationSourceOnly
@@ -64,7 +65,7 @@ theorem tree_integer_boxes {enclose : SeedCell → Bounds} {c : SeedCell}
           (sourceRight c).1 := by
         simp [rightIntegerLower,sourceRight,max_eq_right hmid.1.le]
       simpa only [eraseTree,integerLeafBoxes,treeEntries,List.map_append,hl,hr,
-        sourceLeft,sourceRight] using congrArg₂ List.append ihL ihR
+        sourceLeft,sourceRight] using congrArg₂ (fun a b => a ++ b) ihL ihR
 
 inductive SourceForest (enclose : SeedCell → Bounds) : List SeedCell → Type where
   | nil : SourceForest enclose []
@@ -110,6 +111,7 @@ theorem completeTree_closedLeaves {enclose : SeedCell → Bounds}
       (entries forest).map (fun p => rootCell p.cell) := by
   unfold completeTree
   rw [originalAdaptiveTree_closedLeaves,forest_integer_boxes,List.map_map]
+  rfl
 
 theorem complete_integral_identity {enclose : SeedCell → Bounds}
     (forest : SourceForest enclose initialSeeds) :
@@ -117,6 +119,7 @@ theorem complete_integral_identity {enclose : SeedCell → Bounds}
       ((entries forest).map (fun p => ∫ t in rootCell p.cell, compactKernel t)).sum := by
   rw [originalCompactThirdCorrection_eq_sum_closedLeaves (completeTree forest),
     completeTree_closedLeaves,List.map_map]
+  rfl
 
 def lowerSum (xs : List Entry) : ℤ := (xs.map (fun p => p.bounds.lower)).sum
 def upperSum (xs : List Entry) : ℤ := (xs.map (fun p => p.bounds.upper)).sum
@@ -296,8 +299,8 @@ theorem refine_sum_updates {enclose : SeedCell → Bounds} {s : ℕ} {p : Entry}
     (entries forest').length = (entries forest).length + 1 := by
   obtain ⟨pre,post,hpre,hpost⟩ := forest_refines_entries h
   rw [hpre,hpost]
-  simp only [lowerSum_append,upperSum_append,lowerSum,upperSum,List.map_cons,
-    List.sum_cons,List.length_append,List.length_cons,children,List.length_nil]
+  simp only [lowerSum,upperSum,List.map_append,List.sum_append,List.map_cons,
+    List.map_nil,List.sum_cons,List.sum_nil,List.length_append,List.length_cons,children,List.length_nil]
   omega
 
 private theorem perm_move_parent (pre post : List Entry) (p : Entry) :
@@ -305,7 +308,7 @@ private theorem perm_move_parent (pre post : List Entry) (p : Entry) :
   induction pre with
   | nil => exact List.Perm.refl _
   | cons a pre ih =>
-      exact (List.Perm.cons a ih).trans (List.Perm.swap a p (pre ++ post))
+      exact (List.Perm.cons a ih).trans (List.Perm.swap p a (pre ++ post))
 
 /-- Exact multiset update of the heap, proved from the full source-tree
 replacement and the specified pop. No arbitrary heap/source alignment is
@@ -449,13 +452,13 @@ theorem step_preserves_invariant {enclose : SeedCell → Bounds}
     (h : Step enclose fixedUpper target maxSplits st st') (hi : Invariant st) :
     Invariant st' := by
   cases h with
-  | split st p rest forest' gate pop refines =>
+  | split p rest forest' gate pop refines =>
       obtain ⟨hl,hu,hcount⟩ := refine_sum_updates refines
       refine ⟨by simpa only [hi.1] using hl.symm,
         by simpa only [hi.2.1] using hu.symm,?_⟩
       obtain ⟨pre,post,hpre,hpost⟩ := forest_refines_entries refines
       intro q hq
-      rw [hpost] at hq
+      rw [hpost, List.append_assoc] at hq
       rcases List.mem_append.mp hq with hq | hq
       · have hqold : q ∈ entries st.forest := by
           rw [hpre]
@@ -489,13 +492,13 @@ theorem run_complete_leaf_count {enclose : SeedCell → Bounds} {fixedUpper targ
     (entries st.forest).length = 21 + st.splits := by
   induction h with
   | initial =>
-      simpa only [initialState,seedForest_entries_length,initialSeeds_eq_records,
+      simp only [initialState,seedForest_entries_length,initialSeeds_eq_records,
         records_length,Nat.add_zero]
   | next prior step ih =>
       cases step with
-      | split st p rest forest' gate pop refines =>
+      | split p rest forest' gate pop refines =>
           have hc := (refine_sum_updates refines).2.2
-          change (entries forest').length = 21 + (st.splits + 1)
+          simp only at *
           omega
 
 /-- The exact positional upper charges are obtained from all terminal
@@ -546,6 +549,15 @@ theorem chargeTree_local_iff {enclose : SeedCell → Bounds} {fixedUpper target 
         ((entries st.forest).map (fun p => p.bounds.upper)) := by
   unfold chargeTree
   rw [attachCharges_local_iff,completeTree_closedLeaves]
+  have hm (xs : List Entry) : ((↑(xs.map (fun p => p.bounds.upper) : List ℤ)) : List ℝ) =
+      xs.map (fun p => (p.bounds.upper : ℝ)) := by
+    induction xs with
+    | nil => rfl
+    | cons a xs ih =>
+      change (a.bounds.upper : ℝ) :: (↑(xs.map (fun p => p.bounds.upper) : List ℤ) : List ℝ) = _
+      rw [ih]
+      rfl
+  rw [hm]
 
 /-- Exact uncertainty bookkeeping for every original-driver state. This
 does not assert that the actual Q80 enclosures are analytically sound.
