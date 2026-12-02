@@ -1,0 +1,57 @@
+ImbalancedChen.Part3.M001.f041ActualBeta_signedPoissonBlock_hasSum_fullCusp (a : MediumAtom) (k S : ℕ) (i : Fin 3)
+  (y : E2GridIndex → ℕ) (p₁ : ℕ × ℕ) (t₀ : ZMod (M001.f041FourierPeriod a)) (H : ℝ) (p : M001.F041W4Block) (Y Z : ℝ)
+  (negativeU : Bool) (X : ℝ) (j J₀ : ℕ) (negativeM : Bool) (ha : a.residue ≠ 0) :
+  have T := M001.f041SignedDyadicBetaCarrier a k S i y H p Y Z negativeU;
+  have β := M001.f041ActualBeta a k S i y p₁ t₀ H p;
+  have D := 2 ^ p.1;
+  have C := 2 ^ p.2.1;
+  have P := 2 ^ j;
+  have A := ↑a.residue.natAbs;
+  have I := CommonIntervalFourier.commonBlock (M001.f041CommonPoissonCutoff D C X) j;
+  have σ := if negativeM = true then -1 else 1;
+  have Y₀ := ActualPoissonNormalizedFSourceOnly.spectralScale A P Y Z C;
+  HasSum
+    (fun l =>
+      P3Period64NativeReconstructionSourceOnly.actualCoeff (P * D / C) σ l * ↑(D * √Z) *
+        ∑ q ∈ T,
+          ∑ n ∈ I,
+            have u := ↑q.1.natAbs;
+            have z := ↑q.2;
+            have h := if negativeM = true then -(a.residue * q.1) else a.residue * q.1;
+            β q * P3Period64NativeReconstructionSourceOnly.e (↑(l 2) / 64 * (u / Y) + ↑(l 3) / 64 * (z / Z)) *
+                  P3Period64NativeReconstructionSourceOnly.e (-↑h / z) *
+                P3Period64NativeReconstructionSourceOnly.e (↑(l 1) / 64 * (↑n / P)) *
+              ∑' (c : ℕ),
+                if hgate : 0 < c ∧ q.2.Coprime c then
+                  ↑(1 / (↑c * √z)) *
+                      P3Period64NativeReconstructionSourceOnly.spectralTest l Y₀
+                        (ActualPoissonNormalizedFSourceOnly.spectralArgument 1 (↑n) (↑h.natAbs) z ↑c) *
+                    OriginalNonzeroCuspOneSource20261102.cuspOneMatrixSum q.2 c ⋯ (↑n) h
+                else 0)
+    (∑ q ∈ T, β q * M001.f041BetaKernelSignedPoissonBlock a p q X j negativeM)
+ImbalancedChen.Part3.OriginalAbelKernel.invert {F : ℝ → ℂ} (hF : ContDiff ℝ (↑⊤) F) (hc : HasCompactSupport F) (q : ℝ) :
+  OriginalAbelKernel.A (OriginalAbelKernel.inverse F) q = F q
+ImbalancedChen.Part3.OriginalPrescribedAbelProfile.inverse_exact (ell : P3NativePeriod64SamplingSourceOnly.D4 → ℤ)
+  {Y : ℝ} (hY : 0 < Y) (k : ℝ) :
+  OriginalAbelKernel.A (OriginalPrescribedAbelProfile.f ell Y) k = OriginalPrescribedAbelProfile.F ell Y k
+ImbalancedChen.Part3.OriginalPrescribedAbelProfile.f_jet_below (ell : P3NativePeriod64SamplingSourceOnly.D4 → ℤ) {Y : ℝ}
+  (hY : 0 < Y) (j : ℕ) {p : ℝ} (hp : p ≤ OriginalPrescribedAbelProfile.lo Y) :
+  iteratedDeriv j (OriginalPrescribedAbelProfile.f ell Y) p = 0
+ImbalancedChen.Part3.OriginalPrescribedAbelProfile.f_jet_decay (ell : P3NativePeriod64SamplingSourceOnly.D4 → ℤ) {Y : ℝ}
+  (hY : 0 < Y) (j : ℕ) :
+  ∃ C, 0 ≤ C ∧ ∀ (p : ℝ), ‖iteratedDeriv j (OriginalPrescribedAbelProfile.f ell Y) p‖ ≤ C * Real.exp (-p / 2)
+'ImbalancedChen.Part3.OriginalAbelKernel.invert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.Part3.OriginalPrescribedAbelProfile.inverse_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.OriginalPrescribedAbelProfile.f_jet_below' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.OriginalPrescribedAbelProfile.f_jet_decay' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+OPPOSITE_ABEL_DECLARATION_GRAPH_WRITTEN nodes=59
+
+real	0m10.666s
+user	0m8.160s
+sys	0m2.393s
