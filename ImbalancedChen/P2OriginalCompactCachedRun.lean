@@ -195,6 +195,7 @@ theorem cachedStep_eq (nodes : Nodes)
   simp only [cachedStep,driverStep,cachedSplitForestAt_eq nodes hlookup,
     P2OriginalCompactQ80CacheEncloserSourceOnly.encloseWith_eq nodes hlookup,cachedSpawnJobs_eq nodes hlookup,
     cachedSourceCheck_eq nodes hlookup]
+  rfl
 
 /-- fixed is precomputed from the same shared array before loop entry. -/
 def cachedKeepRunning (fixed : ℚ) (st : DriverState) : Prop :=
@@ -218,19 +219,17 @@ theorem cachedRunFuel_eq (nodes : Nodes)
     (hfixed : fixed = fixedUpper) (fuel : ℕ) (st : DriverState) :
     cachedRunFuel nodes fixed fuel st = runFuel fuel st := by
   subst fixed
+  have hgate (st : DriverState) : cachedKeepRunning fixedUpper st = keepRunning st := rfl
   induction fuel generalizing st with
-  | zero => rfl
+  | zero => simp only [cachedRunFuel,runFuel,hgate]
   | succ fuel ih =>
-      simp only [cachedRunFuel,runFuel,cachedKeepRunning,keepRunning,
-        cachedStep_eq nodes hlookup]
+      simp only [cachedRunFuel,runFuel,hgate,cachedStep_eq nodes hlookup]
       by_cases hg : keepRunning st
-      · simp only [keepRunning] at hg
-        rw [if_pos hg,if_pos hg]
+      · simp only [if_pos hg]
         cases hs : driverStep st with
         | error reason => rfl
         | ok next => exact ih next
-      · simp only [keepRunning] at hg
-        rw [if_neg hg,if_neg hg]
+      · simp only [if_neg hg]
 
 /-- Closed entry point. Array construction and fixed first/tail evaluation
 occur once and are then shared explicitly by all recursive calls. -/
@@ -241,10 +240,15 @@ def cachedRun : Result :=
 
 theorem cachedRun_eq : cachedRun = originalRun := by
   unfold cachedRun originalRun
-  rw [cachedRunFuel_eq P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray_lookup
-    (P2OriginalCompactQ80CacheEncloserSourceOnly.fixedUpperWith P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray)
-    (P2OriginalCompactQ80CacheEncloserSourceOnly.fixedUpperWith_eq P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray_lookup),
-    cachedInitialState_eq P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray_lookup]
+  exact (cachedRunFuel_eq
+    P2OriginalCompactQ80ArrayTableSourceOnly.tableArray
+    P2OriginalCompactQ80ArrayTableSourceOnly.tableArray_lookup
+    (P2OriginalCompactQ80CacheEncloserSourceOnly.fixedUpperWith P2OriginalCompactQ80ArrayTableSourceOnly.tableArray)
+    P2OriginalCompactQ80CacheEncloserSourceOnly.fastFixedUpper_eq maxSplits
+    (cachedInitialState P2OriginalCompactQ80ArrayTableSourceOnly.tableArray)).trans
+    (congrArg (runFuel maxSplits) (cachedInitialState_eq
+      P2OriginalCompactQ80ArrayTableSourceOnly.tableArray
+      P2OriginalCompactQ80ArrayTableSourceOnly.tableArray_lookup))
 
 /-- Final charge extraction also uses array lookups. It does not revert to
 K.entries, whose leaf projection calls the original functional evaluator. -/
@@ -282,12 +286,13 @@ def cachedRunAndEntries : Result × List Entry :=
 
 theorem cachedRunAndEntries_eq :
     cachedRunAndEntries = (originalRun,entries originalRun.state.forest) := by
-  unfold cachedRunAndEntries
-  rw [cachedRunFuel_eq P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray_lookup
-    (P2OriginalCompactQ80CacheEncloserSourceOnly.fixedUpperWith P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray)
-    (P2OriginalCompactQ80CacheEncloserSourceOnly.fixedUpperWith_eq P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray_lookup),
-    cachedInitialState_eq P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray_lookup,
-    cachedEntries_eq P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray P2OriginalCompactQ80CacheEncloserSourceOnly.tableArray_lookup]
+  have hentries (r : Result) :
+      cachedEntries P2OriginalCompactQ80ArrayTableSourceOnly.tableArray r.state.forest =
+        entries r.state.forest :=
+    cachedEntries_eq P2OriginalCompactQ80ArrayTableSourceOnly.tableArray
+      P2OriginalCompactQ80ArrayTableSourceOnly.tableArray_lookup r.state.forest
+  change (cachedRun,cachedEntries P2OriginalCompactQ80ArrayTableSourceOnly.tableArray cachedRun.state.forest) = _
+  rw [hentries,cachedRun_eq]
 
 def cachedOrderedUpperCharges : List ℤ :=
   cachedRunAndEntries.2.map fun p => p.bounds.upper
@@ -305,17 +310,11 @@ theorem cachedOrderedLowerCharges_eq : cachedOrderedLowerCharges = orderedLowerC
 
 /-- Exactly the old decisive check, with the actual cached run on its data
 path. It does not force the legacy slow proof-attempt module to elaborate. -/
-def cachedHistoricalEndpointCheck : Bool :=
-  match cachedRun with
-  | .stopped .budget st =>
-      decide (st.splits = maxSplits ∧ st.totalUpper = historicalUpper ∧
-        Batteries.PairingHeap.size st.queue = 1852040 ∧ st.assertionsPassed = true)
-  | _ => false
+def cachedHistoricalEndpointCheck : Bool := endpointCheck cachedRun
 
 theorem cachedHistoricalEndpointCheck_eq :
-    cachedHistoricalEndpointCheck = historicalEndpointCheck := by
-  rw [cachedHistoricalEndpointCheck,cachedRun_eq]
-  rfl
+    cachedHistoricalEndpointCheck = historicalEndpointCheck :=
+  congrArg endpointCheck cachedRun_eq
 
 theorem cached_ledger : LedgerInvariant cachedRun.state := by
   rw [cachedRun_eq]
@@ -338,21 +337,44 @@ theorem cached_complete_leaf_count : cachedOrderedUpperCharges.length = 21 + cac
   exact orderedCharges_length.1
 
 
-/-- Attach the complete cached charge data to its exact computed source tree.
-The packet is bound once so the data path uses the same shared array run. -/
-def cachedChargeTree : P4AOriginalClosedTreeStructuralAggregationSourceOnly.ChargedCutTree :=
-  let packet := cachedRunAndEntries
+/-- Attach the complete packet to its exact computed source tree.
+The equality of the cached entry list is sufficient for the dependent
+length proof; the two-million-step result need not be reduced. -/
+private noncomputable def packetChargeTree (packet : Result × List Entry)
+    (h : packet.2 = entries packet.1.state.forest) :
+    P4AOriginalClosedTreeStructuralAggregationSourceOnly.ChargedCutTree :=
   (P4AClosedCutTreePositionalChargeBindingSourceOnly.attachCharges
     (completeTree packet.1.state.forest)
     (packet.2.map fun p => p.bounds.upper) (by
-      rw [cachedRunAndEntries_eq]
+      rw [h]
       have hlen := P4AOriginalClosedTreeStructuralAggregationSourceOnly.closedLeaves_length
-        (completeTree originalRun.state.forest) OriginalThirdCompactPartitionSourceOnly.compactRegion
+        (completeTree packet.1.state.forest) OriginalThirdCompactPartitionSourceOnly.compactRegion
       rw [completeTree_closedLeaves,List.length_map] at hlen
       simpa only [List.length_map] using hlen)).val
 
+private theorem packetChargeTree_eq_driver (packet : Result × List Entry)
+    (h : packet.2 = entries packet.1.state.forest) :
+    packetChargeTree packet h = driverChargeTree packet.1.state := by
+  rcases packet with ⟨r,es⟩
+  change es = entries r.state.forest at h
+  subst es
+  rfl
+
+private theorem packetEntries_of_eq (packet : Result × List Entry) (r : Result)
+    (h : packet = (r,entries r.state.forest)) :
+    packet.2 = entries packet.1.state.forest := by
+  subst packet
+  rfl
+
+noncomputable def cachedChargeTree :
+    P4AOriginalClosedTreeStructuralAggregationSourceOnly.ChargedCutTree :=
+  packetChargeTree cachedRunAndEntries
+    (packetEntries_of_eq cachedRunAndEntries originalRun cachedRunAndEntries_eq)
+
 theorem cachedChargeTree_eq : cachedChargeTree = originalChargeTree := by
-  simp only [cachedChargeTree,cachedRunAndEntries_eq,originalChargeTree,orderedUpperCharges]
+  unfold cachedChargeTree originalChargeTree
+  exact (packetChargeTree_eq_driver cachedRunAndEntries _).trans
+    (congrArg (fun p : Result × List Entry => driverChargeTree p.1.state) cachedRunAndEntries_eq)
 
 theorem cachedChargeTree_total :
     P4AOriginalClosedTreeStructuralAggregationSourceOnly.totalCharge cachedChargeTree =
