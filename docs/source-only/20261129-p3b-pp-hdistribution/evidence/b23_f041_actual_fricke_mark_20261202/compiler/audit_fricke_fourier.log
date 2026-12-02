@@ -1,0 +1,27 @@
+ImbalancedChen.Part3.ActualFrickeCuspPhase20261025a.original_cuspOneScaling_eq_fricke (N : ℕ) (hN : 0 < N) :
+  ImbalancedChen.Part3.Gamma0GeneralCuspUnitPeriod20261025a.normalizedScaling N hN
+      ImbalancedChen.Part3.Gamma0ActualCuspsSourceOnly.cuspOneMatrix =
+    ImbalancedChen.Part3.Gamma0GeneralCuspUnitPeriod20261025a.integralReal ModularGroup.T *
+        ImbalancedChen.Part3.FrickeNormalizer.frickeSL N hN *
+      P3ActualCuspScalingSourceOnly.translationSL ↑N
+ImbalancedChen.Part3.ActualFrickeCuspPhase20261025a.sigmaOne_fourierCoeff_fricke_phase (N : ℕ) (hN : 0 < N)
+  (F : UpperHalfPlane → ℂ) (hF : ∀ g ∈ CongruenceSubgroup.Gamma0 N, ∀ (z : UpperHalfPlane), F (g • z) = F z) (y : ℝ)
+  (hy : 0 < y) (n : ℤ) :
+  fourierCoeff (sigmaOneSection N hN F hF y hy) n =
+    Complex.exp (2 * ↑Real.pi * Complex.I * ↑n / ↑N) * frickeFourierCoeff N hN F hF y hy n
+ImbalancedChen.Part3.M001.f041SignedCuspPhase_mul_sigmaOneFourierCoeff_eq_fricke (a : ImbalancedChen.Part3.MediumAtom)
+  (q : F041BetaKey) (negativeM : Bool) (hz : 0 < q.2) (f : UpperHalfPlane → ℂ)
+  (hfΓ : ∀ γ ∈ CongruenceSubgroup.Gamma0 q.2, ∀ (w : UpperHalfPlane), f (γ • w) = f w) (y : ℝ) (hy : 0 < y) :
+  have h := if negativeM = true then -(a.residue * q.1) else a.residue * q.1;
+  P3Period64NativeReconstructionSourceOnly.e (-↑h / ↑q.2) * fourierCoeff (sigmaOneSection q.2 hz f hfΓ y hy) h =
+    frickeFourierCoeff q.2 hz f hfΓ y hy h
+'ImbalancedChen.Part3.ActualFrickeCuspPhase20261025a.original_cuspOneScaling_eq_fricke' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.ActualFrickeCuspPhase20261025a.sigmaOne_fourierCoeff_fricke_phase' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.M001.f041SignedCuspPhase_mul_sigmaOneFourierCoeff_eq_fricke' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+FRICKE_FOURIER_DECLARATION_GRAPH_WRITTEN nodes=107

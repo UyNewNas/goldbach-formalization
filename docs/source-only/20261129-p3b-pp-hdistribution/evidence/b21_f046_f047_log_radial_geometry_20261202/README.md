@@ -5,19 +5,19 @@
 `realHalfProductMassAlpha`。
 
 F046 复用 `halfProduct_rpow_lt_left` 和
-`prime_halfProduct_rpow_lt_factors`，在本次核验中以实际 (T=rq)
-实例化，得 (r>(rq)^\beta)，并保留 (r\le q) 对两因子的同一粗糙下界。
+`prime_halfProduct_rpow_lt_factors`，在本次核验中以实际 $T=rq$
+实例化，得 $r>(rq)^\beta$，并保留 $r\le q$ 对两因子的同一粗糙下界。
 实际 `realHalfProductSource_prime_divisor_rough` 用该下界接到上筛互素门。
 [冻结手稿正文](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/argument.tex#L1124)
 
-F047 在原 `realHalfProductPairs b N T` 的严格 (rq<N) 部分证明
-原坐标 (t=\log r/\log N) 和 (y=rq/N) 的精确双向对应。原排序墙为
-(t\le 1/2+\log y/(2\log N))，原坏性墙为
-(t>\beta+b\log y/((1+b)\log N))。两个墙分别保持闭与严格。
-对每个固定正 \(\eta\) 和 \(\epsilon\)，在 \(\eta\le y<1\) 上，
-足够大的 \(N\) 对所有原素数及下截断 \(T\) 一致，实际区域包含
-\(\beta<t<1/2-\epsilon\) 并包含于 \(\beta-\epsilon<t<1/2\)。
-原 (rq\ge T) 保留，因此下截断可以随 (N) 变化。
+F047 在原 `realHalfProductPairs b N T` 的严格 $rq<N$ 部分证明
+原坐标 $t=\log r/\log N$ 和 $y=rq/N$ 的精确双向对应。原排序墙为
+$t\le 1/2+\log y/(2\log N)$，原坏性墙为
+$t>\beta+b\log y/((1+b)\log N)$。两个墙分别保持闭与严格。
+对每个固定正 $\eta$ 和 $\epsilon$，在 $\eta\le y<1$ 上，
+足够大的 $N$ 对所有原素数及下截断 $T$ 一致，实际区域包含
+$\beta<t<1/2-\epsilon$ 并包含于 $\beta-\epsilon<t<1/2$。
+原 $rq\ge T$ 保留，因此下截断可以随 $N$ 变化。
 
 新增几何模块已在固定 Lean/Mathlib 导入环境编译并独立回放。
 六个审计根只依赖 `propext`、`Classical.choice`、`Quot.sound`。

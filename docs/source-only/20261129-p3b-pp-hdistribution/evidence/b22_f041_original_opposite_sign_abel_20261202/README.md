@@ -1,14 +1,14 @@
 # F041 exact Abel inverse for the original opposite-sign test
 
 The B15 geometric row uses `spectralTest ell Y` at
-(q=4\pi\sqrt{m|h|}/(c\sqrt z)) with the original signed mark (h).
+$q=4\pi\sqrt{m|h|}/(c\sqrt z)$ with the original signed mark $h$.
 The archived opposite-sign normalization takes
-(p=(q/(4\pi))^2), (F(p)=\Phi(4\pi\sqrt p)/\sqrt p), and the
-causal kernel (K(u)=\mathbf{1}_{u>0}\exp(-u)/\sqrt u).
+$p=(q/(4\pi))^2$, $F(p)=\Phi(4\pi\sqrt p)/\sqrt p$, and the
+causal kernel $K(u)=\mathbf{1}_{u>0}\exp(-u)/\sqrt u$.
 
 The ported `OriginalAbelKernel.invert` proves the causal inverse.
 `OriginalPrescribedAbelProfile.inverse_exact` applies it to the actual
-B15 test for every positive physical scale and gives (K*f=F).
+B15 test for every positive physical scale and gives $K*f=F$.
 The same profile vanishes below its exact lower cutoff and its derivatives
 have the decay used by the archived two-height expansion.
 Lean 4.33 API repairs preserve the archived statement and test.
