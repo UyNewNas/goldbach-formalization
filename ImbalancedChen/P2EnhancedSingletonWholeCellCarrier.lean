@@ -16,7 +16,7 @@ open P5Z.OriginalOrdinaryBetaRegroup P2EnhancedNativeLowerResidualFactor
 open MathlibNt.SieveTheory.LiLiuPrereqWF.SmallRosser
 open scoped Classical
 
-private theorem primeSlotBox_ofFn {α : Type} (P : α → Finset ℕ) :
+theorem primeSlotBox_ofFn {α : Type} (P : α → Finset ℕ) :
     ∀ {r : ℕ} (labels : Fin r → α) (q : Fin r → ℕ),
       List.ofFn q ∈ actualPrimeSlotBox P (List.ofFn labels) ↔ ∀ i, q i ∈ P (labels i) := by
   intro r

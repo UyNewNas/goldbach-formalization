@@ -1116,3 +1116,35 @@ policy boxes and their weights. The common small beta approximation
 and restricted medium estimate remain open on this same coefficient.
 F084/H248, the F089 baseline and S1 `hLower` remain open.
 [Verification receipt](f084-singleton-whole-cell-carrier-receipt.json)
+
+### The original marked convolution with restricted old slots
+
+The original `convolutionCoeff W d` on squarefree parent products is
+exactly the sum over its ordered marked tuples with unit weight per
+occurrence. This uses the existing product-fibre identity, so equal
+parent products keep their original multiplicities. In a whole cell,
+an old slot uses the intersection of its fine prime interval with its
+original window `W`. Inserted and residual slots keep their full fine
+intervals. This gives the whole-cell sum on a single product box of
+those restricted slots. The complete squarefree test absorbs the
+squarefree-parent filter in that representation.
+[Original parent fibre identity and whole-cell box](../../../ImbalancedChen/P2EnhancedSingletonMarkedWindowTensor.lean)
+
+The original three-group allocation then gives the exact signed tensor
+on this product box. The original fine-label factorials divide the
+restricted group counts. Each restricted count is bounded by the
+corresponding unrestricted count and hence the normalized coefficient
+has absolute value at most one. A nonzero coefficient has positive
+modulus, is coprime to the actual target and obeys the product of the
+literal fine endpoint ceilings. The residual factorial equals one
+because a whole cell forces all residual labels to be strictly ordered.
+The native moving-level small kernel and the strict complete-modulus
+cutoff are the same in the whole cell and in the tensor.
+[Exact tensor](../../../ImbalancedChen/P2EnhancedSingletonMarkedWindowTensor.lean#L348)
+
+This specializes to the original Cartesian marked convolution with its
+squarefree parent products. The physical window and cap hypotheses
+remain explicit. The common small Rosser beta approximation and the
+restricted medium estimate are still needed on this coefficient.
+F084/H248, the F089 baseline and S1 `hLower` remain open.
+[Verification receipt](f084-singleton-marked-window-tensor-receipt.json)
