@@ -1,5 +1,18 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## F084-S1 原第六项的物理计数接入（2026-12-02）
+
+同一小筛精度在原第六项的全余量范围内控制投影损失。原截止域的素数对及同一掩码
+已进入实际 `Y6` 下筛比较，证明复用活跃模数的素数修正估计和既有调和端点
+`30193/10000`。第六项的条件性计数出口为
+`eventually_manuscript_Upsilon6_ge_S1`。
+
+`adopted_floor_le_from_reduced_anchors_on_Icc` 将已有的 22 锚点缩约接到
+整个 `[2,5]` 的表值比较，包含 cutoff 接点和末接点。
+原始行密度、预留小因子后同策略粗支撑以及同系数有符号 PP 仍待供应。
+完整冻结 F084、F089 和 S1 `hLower` 仍待闭合。
+[证明与核验记录](20261202-s1-c-budget/README.md#f084-physical-sixth-count-and-scalar-h248-license)
+
 ## F089-S1 普通起点和第二起点第三层积分（2026-12-02）
 
 `original_grouped_ordinary_factor_endpoint` 证明原普通起点覆盖保存的

@@ -141,6 +141,66 @@ theorem le_adopted_floor_of_overlapping_closed_cells {lo hi v s : ℝ}
           simpa only [show j.val - 1 + 1 = j.val by omega] using hj.le
         · exact hcell ⟨j.val, by omega⟩ hj.ge (hj.le.trans (floor_grid_mono (Nat.le_succ _)))
 
+/-- A tail of certified right endpoints bounds the adopted lookup on the
+same tail of arguments. At the first knot the right cell suffices, since
+the adopted value is the minimum of its two closed neighbors. -/
+theorem adopted_floor_le_of_right_endpoints {h : ℝ → ℝ} (m : ℕ) (hm : m < 200)
+    (hm₂ : (2 : ℝ) ≤ floorGrid m) (hanti : AntitoneOn h (Icc (2 : ℝ) 5))
+    (hendpoints : ∀ i : Fin 200, m ≤ i.val →
+      floorValue adoptedH248Numerators i ≤ h (floorGrid (i.val + 1)))
+    {s : ℝ} (hs : s ∈ Icc (2 : ℝ) 5) (hsm : floorGrid m ≤ s) :
+    adoptedH248Floor s ≤ h s := by
+  have hcell (i : Fin 200) (hi : m ≤ i.val) (hsi : s ≤ floorGrid (i.val + 1)) :
+      floorValue adoptedH248Numerators i ≤ h s := by
+    have hlo := hm₂.trans (floor_grid_mono (show m ≤ i.val + 1 by omega))
+    have hhi := (floor_grid_mono (show i.val + 1 ≤ 200 by omega)).trans
+      (show floorGrid 200 ≤ (5 : ℝ) by norm_num [floorGrid])
+    exact (hendpoints i hi).trans (hanti hs ⟨hlo, hhi⟩ hsi)
+  obtain ⟨b, hb⟩ := exists_floor_atom hs
+  rw [adopted_floor_eq_atom hb]
+  cases b with
+  | inl i =>
+    have hi : m ≤ i.val := by
+      by_contra! hi
+      exact (not_lt_of_ge ((floor_grid_mono (show i.val + 1 ≤ m by omega)).trans hsm))
+        hb.2.2
+    exact hcell i hi hb.2.2.le
+  | inr j =>
+    have hsj : s = floorGrid j.val := hb.2
+    change floorKnotValue adoptedH248Numerators j ≤ h s
+    have hj0 : j.val ≠ 0 := by
+      intro hz
+      rw [hsj, hz] at hs
+      norm_num [floorGrid] at hs
+    by_cases hj : j.val = 200
+    · rw [floorKnotValue, dif_neg hj0, dif_pos hj]
+      apply hcell 199 (by omega)
+      change s ≤ floorGrid 200
+      simpa only [hj] using hsj.le
+    · let i : Fin 200 := ⟨j.val, by omega⟩
+      have hmi : m ≤ i.val := by
+        by_contra! hlt
+        rw [hsj] at hsm
+        have hcast : (j.val : ℝ) < m := by exact_mod_cast hlt
+        dsimp only [floorGrid] at hsm
+        linarith only [hsm, hcast]
+      rw [floorKnotValue, dif_neg hj0, dif_neg hj]
+      exact (min_le_right _ (floorValue adoptedH248Numerators i)).trans
+        (hcell i hmi (hsj.le.trans (floor_grid_mono (Nat.le_succ _))))
+
+/-- Cells 50 through 199 certify the whole adopted argument interval,
+including the cutoff-square knot at 2. -/
+theorem adopted_floor_le_on_Icc_of_right_endpoints {h : ℝ → ℝ}
+    (hanti : AntitoneOn h (Icc (2 : ℝ) 5))
+    (hendpoints : ∀ i : Fin 200, 50 ≤ i.val →
+      floorValue adoptedH248Numerators i ≤ h (floorGrid (i.val + 1)))
+    {s : ℝ} (hs : s ∈ Icc (2 : ℝ) 5) :
+    adoptedH248Floor s ≤ h s :=
+  adopted_floor_le_of_right_endpoints 50 (by omega) (by norm_num [floorGrid])
+    hanti hendpoints hs (by
+      rw [show floorGrid 50 = (2 : ℝ) by norm_num [floorGrid]]
+      exact hs.1)
+
 /-- The adopted scalar floor on the actual U5 argument is bounded by an
 antitone lower improvement if the 87 active right endpoints are licensed.
 The pointwise lookup retains the original minimum of the two neighbors at
@@ -151,33 +211,9 @@ theorem adopted_floor_le_of_active_right_endpoints {h : ℝ → ℝ}
       floorValue adoptedH248Numerators i ≤ h (floorGrid (i.val + 1)))
     {x : Fin 2 → ℝ} (hx : x ∈ triangle) :
     adoptedH248Floor (argument x) ≤ h (argument x) := by
-  classical
-  have hcell (i : Fin 200) (hi : 113 ≤ i.val)
-      (hs : argument x ≤ floorGrid (i.val + 1)) :
-      floorValue adoptedH248Numerators i ≤ h (argument x) := by
-    have hlo : (2 : ℝ) ≤ floorGrid (i.val + 1) :=
-      (show (2 : ℝ) ≤ floorGrid 113 by norm_num [floorGrid]).trans
-        (floor_grid_mono (show 113 ≤ i.val + 1 by omega))
-    have hhi : floorGrid (i.val + 1) ≤ (5 : ℝ) :=
-      (floor_grid_mono (show i.val + 1 ≤ 200 by omega)).trans
-        (show floorGrid 200 ≤ (5 : ℝ) by norm_num [floorGrid])
-    exact (hendpoints i hi).trans (hanti (argument_mem hx) ⟨hlo, hhi⟩ hs)
-  obtain ⟨b, hb⟩ := exists_floor_atom (argument_mem hx)
-  rw [adopted_floor_eq_atom hb]
-  cases b with
-  | inl i =>
-    have hi : 113 ≤ i.val ∧ i.val ≤ 199 := active_floor_atom_indices hx hb
-    exact hcell i hi.1 hb.2.2.le
-  | inr j =>
-    have hj : 114 ≤ j.val ∧ j.val ≤ 199 := active_floor_atom_indices hx hb
-    let i : Fin 200 := ⟨j.val, by omega⟩
-    have hi : 113 ≤ i.val := by
-      change 113 ≤ j.val
-      omega
-    have hs : argument x = floorGrid i.val := hb.2
-    change floorKnotValue adoptedH248Numerators j ≤ _
-    rw [floorKnotValue, dif_neg (show j.val ≠ 0 by omega), dif_neg (show j.val ≠ 200 by omega)]
-    exact (min_le_right _ (floorValue adoptedH248Numerators i)).trans
-      (hcell i hi (hs.le.trans (floor_grid_mono (Nat.le_succ _))))
+  apply adopted_floor_le_of_right_endpoints 113 (by omega) (by norm_num [floorGrid])
+    hanti hendpoints (argument_mem hx)
+  exact (show floorGrid 113 ≤ (1360 / 417 : ℝ) by norm_num [floorGrid]).trans
+    (argument_window hx).1
 
 end ImbalancedChen.P5OriginalU5H248ActiveCells

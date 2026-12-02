@@ -323,6 +323,22 @@ theorem archived_endpoints_from_reduced_anchors (H h : ℝ → ℝ)
     rw [hval]
     exact (hanchor j hj).trans (hH (ha i) (ha j) (grid_mono (Nat.succ_le_succ hij)))
 
+/-- The same 22-anchor contraction licenses the adopted scalar floor on
+the full argument interval, including the sixth pair's cutoff knot. -/
+theorem adopted_floor_le_from_reduced_anchors_on_Icc (H h : ℝ → ℝ)
+    (hH : AntitoneOn H (Icc (1 : ℝ) 5)) (hh : AntitoneOn h (Icc (2 : ℝ) 5))
+    (hH0 : ∀ s ∈ Icc (1 : ℝ) 5, 0 ≤ H s) (hh0 : ∀ s ∈ Icc (2 : ℝ) 5, 0 ≤ h s)
+    (hHint : IntervalIntegrable (fun u => H u / u) volume 1 5)
+    (hhint : IntervalIntegrable (fun u => h u / u) volume 2 5)
+    (hLower : ∀ s ∈ Icc (2 : ℝ) 5, (∫ u in (s - 1)..5, H u / u) ≤ h s)
+    (hUpper : ∀ s ∈ Icc (3 : ℝ) 5, (∫ u in (s - 1)..5, h u / u) ≤ H s)
+    (hanchor : ∀ i ∈ reducedAnchorCells,
+      floorValue archivedUpperNumerators i ≤ H (floorGrid (i.val + 1)))
+    {s : ℝ} (hs : s ∈ Icc (2 : ℝ) 5) :
+    adoptedH248Floor s ≤ h s :=
+  P5OriginalU5H248ActiveCells.adopted_floor_le_on_Icc_of_right_endpoints hh
+    (archived_endpoints_from_reduced_anchors H h hH hh hH0 hh0 hHint hhint hLower hUpper hanchor).2 hs
+
 /-- The original 23-anchor interface follows from the comparison with the
 smaller anchor set. -/
 theorem archived_endpoints_from_anchors (H h : ℝ → ℝ)

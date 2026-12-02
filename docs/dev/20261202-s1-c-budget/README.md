@@ -199,6 +199,51 @@ also receive independent kernel replay. The four final export types were
 checked explicitly, with only the standard foundational axioms in their
 transitive proof dependencies. [Verification receipt](f084-s1-sixth-receipt.json)
 
+### F084 physical sixth count and scalar H248 license
+
+`exists_manuscriptPhysicalDensity_ge_raw` fixes one small-sieve precision
+and one large-target threshold for all original sixth pairs. The actual
+residual lies in `[2*a, 1/2]`, and the rough exponent `a/R` lies in the
+same interval. The fixed-exponent density theorem is the singleton
+instance of the uniform estimate. The projection from the full raw
+first-exit density to the same attached physical coefficient costs at
+most `eta * singularSeries N / log N` per pair.
+
+The signed finite minorant uses the original residual-gated carrier and
+its actual mask. A rough-factor reserve `q ≤ N^(R(1-precision))` puts every
+active full modulus under the original physical level. The proof pays
+the active prime corrections using the existing total bound. It derives
+the unpaired S1 count estimate from the already verified harmonic
+endpoint, allocating one quarter of the tolerance each to the prime
+prefix normalization, the combined raw-density and projection losses,
+the signed prime discrepancy, and the prime corrections.
+[Physical count proof](../../../ImbalancedChen/P5U6ManuscriptPhysical.lean)
+
+The existing 22-anchor Buchstab contraction supplies right-endpoint
+bounds for cells 50 through 199. The new scalar comparison proves that
+these bounds cover the adopted lookup throughout `[2,5]`. At `s=2` the
+right cell has index 50, and the adopted knot is the minimum of that cell
+and its left neighbor. The comparison also covers the last knot at 5 and
+feeds the original sixth row coefficient. The 22 actual Wu anchor bounds
+remain inputs to this comparison.
+[Scalar contraction](../../../ImbalancedChen/P2OriginalU5H248SuffixContraction.lean)
+
+`eventually_manuscript_Upsilon6_ge_S1` takes `ManuscriptU6Suppliers`.
+This specifies three estimates for the same eventual row policy.
+
+1. The actual raw first-exit density reaches the adopted row coefficient
+   with arbitrary tolerance.
+2. The actual active rough factors have the support reserve for the
+   chosen attachment precision.
+3. The same attached coefficients have the required one-sided signed
+   prime-discrepancy estimate.
+
+The carrier, projection reserve, finite count comparison, prime-counting
+normalization and numerical endpoint are discharged inside the theorem.
+The three suppliers and the actual sixth count conclusion remain open,
+as do the frozen F084 stronger endpoint and the F089 and S1 terminals.
+[Verification receipt](f084-s1-physical-receipt.json)
+
 The same obligation applies to all other root slots. One cannot infer the
 actual C11 lower bound from the stored rational `savedRoot_value`.
 
