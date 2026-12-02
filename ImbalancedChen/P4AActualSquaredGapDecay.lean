@@ -2,7 +2,7 @@ import ImbalancedChen.ActualThirdOriginalLocalCurvature
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
-SOURCE ONLY / UNCOMPILED.
+Original actual-factor supplier, with proof syntax synchronized to the pinned toolchain.
 
 Actual normalized gap decay from the already supplied derivatives of the
 genuine upper/lower factors. No replacement F/f is defined. The delay
@@ -69,11 +69,11 @@ theorem hasDerivAt_square_mul_normalized_gap {s : ℝ} (hs : 3 < s) :
       (s * ((upper s - lower s) - (upper (s - 1) - lower (s - 1)))) s := by
   have hs0 : s ≠ 0 := by linarith
   have hsquare : HasDerivAt (fun t : ℝ => t ^ 2) (s + s) s := by
-    simpa only [pow_two, id_eq, one_mul, mul_one] using
-      (hasDerivAt_id s).mul (hasDerivAt_id s)
+    simpa only [pow_two, Pi.mul_apply, id_eq, one_mul, mul_one] using
+      (hasDerivAt_id s).fun_mul (hasDerivAt_id s)
   have hd := hsquare.mul (hasDerivAt_normalized_gap hs)
   apply hd.congr_deriv
-  field_simp [hs0] <;> ring
+  field_simp [hs0]; ring
 
 theorem square_mul_normalized_gap_slope_nonpos {s : ℝ} (hs : 3 < s) :
     s * ((upper s - lower s) - (upper (s - 1) - lower (s - 1))) ≤ 0 := by

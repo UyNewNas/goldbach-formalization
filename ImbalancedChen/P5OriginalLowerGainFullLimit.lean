@@ -1,0 +1,1236 @@
+import ImbalancedChen.P5OriginalLowerGainCompactLimit
+import ImbalancedChen.ActualSieveGapTailBounds
+import ImbalancedChen.P4AActualSquaredGapDecay
+import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
+import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+
+/-! F089: removal of the positive cutoff for the same complete original
+history, followed by the already accepted common finite-policy limit. -/
+namespace ImbalancedChen.P5OriginalRestoreThirdEnvelope
+noncomputable section
+open Filter Topology MeasureTheory Set
+open scoped Classical BigOperators Topology
+open P2OriginalLowerCompactStartCapConstructor
+open OriginalU2CoupledRecurrenceSourceOnly
+open P4AActualSquaredGapDecay20261024zSourceOnly
+
+def lowerGainPositiveBox (S : CompactStart) (r : ℕ) : Set (Fin r → ℝ) :=
+  univ.pi (fun _ => Ioo (0:ℝ) (startCutoff S.start:ℝ))
+
+def lowerGainIdealThreeKernel (S : CompactStart) (t : Fin 3 → ℝ) : ℝ :=
+  (if StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) then
+    lowerGainPlusProfile (249/448) t -
+      lowerGainPlusProfile (lowerGainIdealThird S t) t else 0) * ∏ i,1/t i
+
+def lowerGainIdealFourKernel (S : CompactStart) (t : Fin 4 → ℝ) : ℝ :=
+  (if StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+      t 0+t 1+t 2+3*t 3<lowerGainIdealThird S
+        (historicalPrefixProject (by decide : 3≤4) t) then
+    primeOwnCubeGatedProfile (lowerGainIdealFourth S t) t -
+      primeOwnCubeGatedProfile (lowerGainIdealThird S
+        (historicalPrefixProject (by decide : 3≤4) t)) t else 0) * ∏ i,1/t i
+
+def lowerGainIdealFiveKernel (S : CompactStart) (t : Fin 5 → ℝ) : ℝ :=
+  (if StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+      t 0+t 1+t 2+3*t 3<lowerGainIdealThird S
+        (historicalPrefixProject (by decide : 3≤4)
+          (historicalPrefixProject (by decide : 4≤5) t)) then
+    lowerGainPlusProfile (lowerGainIdealFourth S
+      (historicalPrefixProject (by decide : 4≤5) t)) t -
+      lowerGainPlusProfile (lowerGainIdealFifth S t) t else 0) * ∏ i,1/t i
+
+def lowerGainFullThreeIntegral (S : CompactStart) : ℝ :=
+  ∫ t in lowerGainPositiveBox S 3, lowerGainIdealThreeKernel S t
+
+def lowerGainFullFourIntegral (S : CompactStart) : ℝ :=
+  ∫ t in lowerGainPositiveBox S 4, lowerGainIdealFourKernel S t
+
+def lowerGainFullFiveIntegral (S : CompactStart) : ℝ :=
+  ∫ t in lowerGainPositiveBox S 5, lowerGainIdealFiveKernel S t
+
+private theorem f089_upper_nonneg {s : ℝ} (hs : 1<s) : 0≤upper s := by
+  apply div_nonneg _ A_pos.le
+  rw [← P1FourthNearOneKernel.closedUpper_eq_actual hs]
+  exact P1FourthNearOneKernel.closedUpper_nonneg hs.le
+
+private theorem f089_upper_diff {x y : ℝ} (hx : 1<x) (hxy : x≤y) :
+    0≤upper x-upper y ∧ upper x-upper y≤1 := by
+  have hy : 1<y := hx.trans_le hxy
+  exact ⟨sub_nonneg.mpr (upper_antitone_gt_one hx hy hxy),
+    by linarith only [upper_le_one hx,f089_upper_nonneg hy]⟩
+
+private theorem f089_lower_diff {x y : ℝ} (hx : 2≤x) (hxy : x≤y) :
+    0≤lower y-lower x ∧ lower y-lower x≤1 := by
+  have hy : 2≤y := hx.trans hxy
+  exact ⟨sub_nonneg.mpr (lower_monotone hx hy hxy),
+    by linarith only [lower_nonneg hx,lower_le_upper hy,upper_le_half hy]⟩
+
+private theorem f089_upper_diff_tail {x y : ℝ} (hx : 3≤x) (hxy : x≤y) :
+    upper x-upper y≤3/x^2 := by
+  have hx2 : 2≤x := by linarith
+  have hy2 : 2≤y := hx2.trans hxy
+  calc
+    upper x-upper y ≤ upper x-lower x := by
+      linarith only [lower_monotone hx2 hy2 hxy,lower_le_upper hy2]
+    _ = actualSieveGap x/(2*Real.exp Real.eulerMascheroniConstant) :=
+      normalized_gap_eq_actualSieveGap_div x
+    _ ≤ 3/x^2 := actualSieveGap_normalized_le_three_div_sq hx
+
+private theorem f089_lower_diff_tail {x y : ℝ} (hx : 3≤x) (hxy : x≤y) :
+    lower y-lower x≤3/x^2 := by
+  have hx2 : 2≤x := by linarith
+  have hy2 : 2≤y := hx2.trans hxy
+  calc
+    lower y-lower x ≤ upper x-lower x := by
+      linarith only [lower_le_upper hy2,upper_antitone hx2 hy2 hxy]
+    _ = actualSieveGap x/(2*Real.exp Real.eulerMascheroniConstant) :=
+      normalized_gap_eq_actualSieveGap_div x
+    _ ≤ 3/x^2 := actualSieveGap_normalized_le_three_div_sq hx
+
+private theorem f089_scaled_difference_bound {d u a v : ℝ}
+    (hd : 0<d) (hu : 0<u) (hda : d≤a) (hv : v≤1)
+    (htail : 3≤a/u → v≤3/(a/u)^2) :
+    4*v/u^2 ≤ 36/d^2 := by
+  have ha : 0<a := hd.trans_le hda
+  by_cases hs : 3*u≤d
+  · have hx : 3≤a/u := (le_div_iff₀ hu).mpr (hs.trans hda)
+    calc
+      4*v/u^2 = (4/u^2)*v := by ring
+      _ ≤ (4/u^2)*(3/(a/u)^2) :=
+        mul_le_mul_of_nonneg_left (htail hx) (by positivity)
+      _ = 12/a^2 := by field_simp [hu.ne',ha.ne']; ring
+      _ ≤ 12/d^2 := div_le_div_of_nonneg_left (by norm_num)
+        (sq_pos_of_pos hd) (by nlinarith only [hda,hd,ha])
+      _ ≤ 36/d^2 := div_le_div_of_nonneg_right (by norm_num) (sq_nonneg _)
+  · have hs' : d<3*u := lt_of_not_ge hs
+    have hsq : d^2≤9*u^2 := by nlinarith only [hs',hd,hu]
+    calc
+      4*v/u^2 ≤ 4*1/u^2 :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hv (by norm_num))
+          (sq_nonneg _)
+      _ ≤ 36/d^2 := by
+        apply (div_le_div_iff₀ (sq_pos_of_pos hu) (sq_pos_of_pos hd)).mpr
+        nlinarith only [hsq]
+
+private theorem f089_plus_profile {k : ℕ} (cap : ℝ) (t : Fin (k+1) → ℝ)
+    (hu : 0<t (Fin.last k)) :
+    lowerGainPlusProfile cap t =
+      4*upper ((cap-∑ i,t i)/t (Fin.last k))/t (Fin.last k) := by
+  have hA := P1FourthNearOneKernel.normalization
+  unfold lowerGainPlusProfile OriginalU2CoupledRecurrenceSourceOnly.upper
+  field_simp [A_pos.ne',hu.ne']
+  calc
+    _ = (2 * Real.exp (-Real.eulerMascheroniConstant) * A) *
+        MathlibNt.SieveTheory.suzukiContinuousUpperFactor
+          ((cap-∑ i,t i)/t (Fin.last k)) := by ring
+    _ = _ := by rw [hA]; ring
+
+private theorem f089_minus_profile {k : ℕ} (cap : ℝ) (t : Fin (k+1) → ℝ)
+    (hu : 0<t (Fin.last k)) (hs : 2≤(cap-∑ i,t i)/t (Fin.last k)) :
+    primeOwnCubeGatedProfile cap t =
+      4*lower ((cap-∑ i,t i)/t (Fin.last k))/t (Fin.last k) := by
+  rw [p1PrimeOwnCubeGatedProfile_eq_profile cap t hu,
+    p1PrimeTupleMinusProfile_eq_lowerFactor cap t hu,
+    ← lower_eq_actual hs]
+
+private theorem f089_plus_weight_bound {k : ℕ} (t : Fin (k+1) → ℝ)
+    {old new d : ℝ} (hu : 0<t (Fin.last k)) (hd : 0<d)
+    (hcap : old≤new) (hgap : d≤old-∑ i,t i)
+    (hlegal : (∑ i,t i)+t (Fin.last k)<old) :
+    0≤(lowerGainPlusProfile old t-lowerGainPlusProfile new t)/t (Fin.last k) ∧
+      (lowerGainPlusProfile old t-lowerGainPlusProfile new t)/t (Fin.last k)≤36/d^2 := by
+  let u := t (Fin.last k)
+  let a := old-∑ i,t i
+  let b := new-∑ i,t i
+  have ha : 1<a/u := (lt_div_iff₀ hu).mpr (by dsimp [a,u]; linarith only [hlegal])
+  have hab : a/u≤b/u := div_le_div_of_nonneg_right (by dsimp [a,b]; linarith only [hcap]) hu.le
+  have hv := f089_upper_diff ha hab
+  have ht := f089_scaled_difference_bound hd hu hgap hv.2
+    (fun hs => f089_upper_diff_tail hs hab)
+  have heq :
+      (lowerGainPlusProfile old t-lowerGainPlusProfile new t)/t (Fin.last k) =
+        4*(upper (a/u)-upper (b/u))/u^2 := by
+    rw [f089_plus_profile old t hu,f089_plus_profile new t hu]
+    dsimp only [u,a,b]
+    ring
+  rw [heq]
+  exact ⟨div_nonneg (mul_nonneg (by norm_num : (0:ℝ)≤4) hv.1)
+    (sq_nonneg u),ht⟩
+
+private theorem f089_minus_weight_bound {k : ℕ} (t : Fin (k+1) → ℝ)
+    {old new d : ℝ} (hu : 0<t (Fin.last k)) (hd : 0<d)
+    (hcap : old≤new) (hgap : d≤old-∑ i,t i)
+    (hlegal : (∑ i,t i)+2*t (Fin.last k)<old) :
+    0≤(primeOwnCubeGatedProfile new t-primeOwnCubeGatedProfile old t)/t (Fin.last k) ∧
+      (primeOwnCubeGatedProfile new t-primeOwnCubeGatedProfile old t)/t (Fin.last k)≤36/d^2 := by
+  let u := t (Fin.last k)
+  let a := old-∑ i,t i
+  let b := new-∑ i,t i
+  have ha : 2≤a/u := (le_div_iff₀ hu).mpr (by dsimp [a,u]; linarith only [hlegal])
+  have hab : a/u≤b/u := div_le_div_of_nonneg_right (by dsimp [a,b]; linarith only [hcap]) hu.le
+  have hv := f089_lower_diff ha hab
+  have ht := f089_scaled_difference_bound hd hu hgap hv.2
+    (fun hs => f089_lower_diff_tail hs hab)
+  have heq :
+      (primeOwnCubeGatedProfile new t-primeOwnCubeGatedProfile old t)/t (Fin.last k) =
+        4*(lower (b/u)-lower (a/u))/u^2 := by
+    rw [f089_minus_profile old t hu ha,f089_minus_profile new t hu (ha.trans hab)]
+    dsimp only [u,a,b]
+    ring
+  rw [heq]
+  exact ⟨div_nonneg (mul_nonneg (by norm_num : (0:ℝ)≤4) hv.1)
+    (sq_nonneg u),ht⟩
+
+/- The ordered reciprocal-prefix majorant is integrable. It supplies
+cutoff convergence; no sharp O(epsilon * log^(r-1)) rate is asserted. -/
+
+private theorem f089_ordered_prefix_le_rpow {k : ℕ}
+    (t : Fin (k + 1) → ℝ) (ht : ∀ i, 0 < t i) (hanti : Antitone t) :
+    (∏ i : Fin k, 1 / t i.castSucc) ≤
+      ∏ i : Fin (k + 1), t i ^ (-(k : ℝ) / ((k : ℝ) + 1)) := by
+  have hleft : 0 < ∏ i : Fin k, 1 / t i.castSucc :=
+    Finset.prod_pos (fun i _ => one_div_pos.mpr (ht i.castSucc))
+  have hright : 0 < ∏ i : Fin (k + 1),
+      t i ^ (-(k : ℝ) / ((k : ℝ) + 1)) :=
+    Finset.prod_pos (fun i _ => Real.rpow_pos_of_pos (ht i) _)
+  have hlogs : (k : ℝ) * Real.log (t (Fin.last k)) ≤
+      ∑ i : Fin k, Real.log (t i.castSucc) := by
+    calc
+      _ = ∑ _i : Fin k, Real.log (t (Fin.last k)) := by simp [nsmul_eq_mul]
+      _ ≤ _ := Finset.sum_le_sum (fun i _ =>
+        Real.log_le_log (ht (Fin.last k)) (hanti (Fin.le_last i.castSucc)))
+  apply (Real.log_le_log_iff hleft hright).mp
+  rw [Real.log_prod (fun i _ => (one_div_pos.mpr (ht i.castSucc)).ne'),
+    Real.log_prod (fun i _ => (Real.rpow_pos_of_pos (ht i) _).ne')]
+  simp_rw [one_div, Real.log_inv, Real.log_rpow (ht _)]
+  rw [Finset.sum_neg_distrib, ← Finset.mul_sum, Fin.sum_univ_castSucc,
+    div_mul_eq_mul_div]
+  apply (le_div_iff₀ (by positivity : (0 : ℝ) < (k : ℝ) + 1)).2
+  nlinarith only [hlogs]
+
+/-- The reciprocal prefix is integrable on the ordered positive cube.
+The zero outside StrictAnti matches the three actual ideal gain kernels.
+It does not replace their inherited caps, gates, or actual profile bounds. -/
+private theorem f089_integrable_ordered_prefix {k : ℕ} {w : ℝ} (hw : 0 < w) :
+    IntegrableOn
+      (fun t : Fin (k + 1) → ℝ =>
+        if StrictAnti t then ∏ i : Fin k, 1 / t i.castSucc else 0)
+      (univ.pi (fun _ => Ioo (0 : ℝ) w)) := by
+  have hp : -(1 : ℝ) < -(k : ℝ) / ((k : ℝ) + 1) := by
+    apply (lt_div_iff₀ (by positivity : (0 : ℝ) < (k : ℝ) + 1)).2
+    linarith
+  have hprod : IntegrableOn
+      (fun t : Fin (k + 1) → ℝ =>
+        ∏ i, t i ^ (-(k : ℝ) / ((k : ℝ) + 1)))
+      (univ.pi (fun _ => Ioo (0 : ℝ) w)) := by
+    unfold IntegrableOn
+    rw [volume_pi, Measure.restrict_pi_pi]
+    exact Integrable.fintype_prod (fun _ =>
+      (intervalIntegral.integrableOn_Ioo_rpow_iff hw).2 hp)
+  have horder : MeasurableSet {t : Fin (k + 1) → ℝ | StrictAnti t} := by
+    have heq : {t : Fin (k + 1) → ℝ | StrictAnti t} =
+        ⋂ i : Fin (k + 1), ⋂ j : Fin (k + 1), ⋂ (_h : i < j),
+          {t : Fin (k + 1) → ℝ | t j < t i} := by
+      ext t
+      simp only [mem_ofPred_eq, mem_iInter, StrictAnti]
+    rw [heq]
+    exact MeasurableSet.iInter (fun i => MeasurableSet.iInter (fun j =>
+      MeasurableSet.iInter (fun _ =>
+        measurableSet_lt (measurable_pi_apply j) (measurable_pi_apply i))))
+  have hm0 : Measurable
+      (fun t : Fin (k + 1) → ℝ => ∏ i : Fin k, 1 / t i.castSucc) := by
+    fun_prop
+  have hm : Measurable
+      (fun t : Fin (k + 1) → ℝ =>
+        if StrictAnti t then ∏ i : Fin k, 1 / t i.castSucc else 0) := by
+    exact Measurable.ite horder hm0 measurable_const
+  refine hprod.mono' hm.aestronglyMeasurable ?_
+  filter_upwards [ae_restrict_mem
+    (MeasurableSet.univ_pi (fun _ : Fin (k + 1) => measurableSet_Ioo))] with t ht
+  have hpos : ∀ i, 0 < t i := fun i => (ht i (mem_univ i)).1
+  by_cases ho : StrictAnti t
+  · rw [if_pos ho, Real.norm_eq_abs, abs_of_nonneg
+      (Finset.prod_nonneg (fun i _ => (one_div_pos.mpr (hpos i.castSucc)).le))]
+    exact f089_ordered_prefix_le_rpow t hpos ho.antitone
+  · rw [if_neg ho, norm_zero]
+    exact Finset.prod_nonneg (fun i _ => Real.rpow_nonneg (hpos i).le _)
+
+/-- Direct half-open positive-cutoff exhaustion.  This is the same cube
+used by lowerGainIdealThreeIntegral/FourIntegral/FiveIntegral; all history
+data must first be rewritten to one epsilon-independent kernel by the
+actual lowerGainPoint/cap definitions.  No compact/history/N limits are
+interchanged in this lemma. -/
+private theorem f089_tendsto_positive_cutoff {k : ℕ}
+    (w : ℝ) (eps : ℕ → ℝ) (heps : ∀ n, 0 < eps n)
+    (hanti : Antitone eps) (hzero : Tendsto eps atTop (𝓝 0))
+    (f : (Fin k → ℝ) → ℝ)
+    (hf : IntegrableOn f (univ.pi (fun _ => Ioo (0 : ℝ) w))) :
+    Tendsto
+      (fun n => ∫ t in logPrimeBox (fun _ => eps n) (fun _ => w), f t)
+      atTop (𝓝 (∫ t in univ.pi (fun _ => Ioo (0 : ℝ) w), f t)) := by
+  have hmono : Monotone
+      (fun n => logPrimeBox (fun _ : Fin k => eps n) (fun _ => w)) := by
+    intro m n hmn t ht
+    apply mem_logPrimeBox.mpr
+    intro i
+    exact ⟨(hanti hmn).trans (mem_logPrimeBox.mp ht i).1,
+      (mem_logPrimeBox.mp ht i).2⟩
+  have hunion :
+      (⋃ n, logPrimeBox (fun _ : Fin k => eps n) (fun _ => w)) =
+        univ.pi (fun _ => Ioo (0 : ℝ) w) := by
+    ext t
+    constructor
+    · intro ht
+      obtain ⟨n, hn⟩ := mem_iUnion.mp ht
+      intro i _
+      exact ⟨(heps n).trans_le (mem_logPrimeBox.mp hn i).1,
+        (mem_logPrimeBox.mp hn i).2⟩
+    · intro ht
+      have hsmall : ∀ᶠ n in atTop, ∀ i : Fin k, eps n < t i :=
+        eventually_all.2 (fun i =>
+          hzero.eventually (gt_mem_nhds (ht i (mem_univ i)).1))
+      obtain ⟨n, hn⟩ := hsmall.exists
+      apply mem_iUnion.mpr
+      refine ⟨n, mem_logPrimeBox.mpr (fun i => ?_)⟩
+      exact ⟨(hn i).le, (ht i (mem_univ i)).2⟩
+  have hfi : IntegrableOn f
+      (⋃ n, logPrimeBox (fun _ : Fin k => eps n) (fun _ => w)) := by
+    rw [hunion]
+    exact hf
+  simpa only [hunion] using tendsto_setIntegral_of_monotone
+    (fun n => measurableSet_logPrimeBox (fun _ : Fin k => eps n) (fun _ => w))
+    hmono hfi
+
+/- Measurability of the actual complete original history.
+The same thirdMasks, full successor masks, and inherited caps are retained. -/
+
+open P2OriginalLowerSelectedCapConstructor (Code strictSquareGates)
+open P2EnhancedLowerPhysicalNode (Slot selectedWord remainingWord)
+
+private theorem full_measurable_const_prop {X : Type*} [MeasurableSpace X]
+    (p : Prop) : MeasurableSet {_x : X | p} := by
+  by_cases hp : p <;> simp [hp]
+
+private theorem full_continuous_point {r : ℕ} (S : CompactStart) :
+    Continuous (lowerGainPoint (r := r) S) := by
+  apply continuous_pi
+  intro i
+  by_cases hi : i.val < r
+  · simpa only [lowerGainPoint, dif_pos hi] using
+      (continuous_apply (⟨i.val, hi⟩ : Fin r))
+  · simpa only [lowerGainPoint, dif_neg hi] using
+      (continuous_const : Continuous (fun _ : Fin r → ℝ => (startCutoff S.start : ℝ)))
+
+private theorem full_continuous_prefix {r q : ℕ} (h : r ≤ q) :
+    Continuous (fun t : Fin q → ℝ => historicalPrefixProject h t) := by
+  apply continuous_pi
+  intro i
+  exact continuous_apply (⟨i.val, i.isLt.trans_le h⟩ : Fin q)
+
+private theorem full_measurable_tent (k : ℕ) :
+    Measurable (lowerSourceTentAt k) := by
+  unfold lowerSourceTentAt
+  fun_prop
+
+private theorem full_measurable_square_word
+    (is : List (Fin 5)) (V B : (Fin 5 → ℝ) → ℝ)
+    (hV : Measurable V) (hB : Measurable B) :
+    MeasurableSet {x | strictSquareGates (V x) (B x) (is.map x)} := by
+  induction is generalizing B with
+  | nil => simp [strictSquareGates]
+  | cons i is ih =>
+    change MeasurableSet
+      ({x | B x + 2*x i < V x} ∩
+        {x | strictSquareGates (V x) (B x + x i) (is.map x)})
+    exact (measurableSet_lt (hB.add ((measurable_pi_apply i).const_mul 2)) hV).inter
+      (ih _ (hB.add (measurable_pi_apply i)))
+
+private theorem full_measurable_selected_sum (is : List (Fin 5 × Bool)) :
+    Measurable (fun x : Fin 5 → ℝ =>
+      (selectedWord (is.map (fun a => (⟨x a.1, a.2⟩ : Slot)))).sum) := by
+  induction is with
+  | nil => simpa only [List.map_nil, selectedWord, List.sum_nil] using
+      (measurable_const : Measurable (fun _ : Fin 5 → ℝ => (0 : ℝ)))
+  | cons a is ih =>
+    rcases a with ⟨i, b⟩
+    cases b
+    · simpa only [List.map_cons, selectedWord, Bool.false_eq_true, if_false] using ih
+    · simp only [List.map_cons, selectedWord, if_true, List.sum_cons]
+      convert (measurable_pi_apply i).add ih using 1
+      funext x
+      rfl
+
+private theorem full_measurable_remaining_gates
+    (is : List (Fin 5 × Bool)) (V B : (Fin 5 → ℝ) → ℝ)
+    (hV : Measurable V) (hB : Measurable B) :
+    MeasurableSet {x | strictSquareGates (V x) (B x)
+      (remainingWord (is.map (fun a => (⟨x a.1, a.2⟩ : Slot))))} := by
+  induction is generalizing B with
+  | nil => simp [remainingWord, strictSquareGates]
+  | cons a is ih =>
+    rcases a with ⟨i, b⟩
+    cases b
+    · change MeasurableSet
+        ({x | B x + 2*x i < V x} ∩
+          {x | strictSquareGates (V x) (B x + x i)
+            (remainingWord (is.map (fun a => (⟨x a.1, a.2⟩ : Slot))))})
+      exact (measurableSet_lt (hB.add ((measurable_pi_apply i).const_mul 2)) hV).inter
+        (ih _ (hB.add (measurable_pi_apply i)))
+    · exact ih B hB
+
+private theorem full_measurable_support (rank : Fin 6) (I : Finset (Fin 5))
+    (V : (Fin 5 → ℝ) → ℝ) (hV : Measurable V) :
+    MeasurableSet {x | lowerGainIdealSupport rank x I (V x)} := by
+  let is : List (Fin 5) := match rank.val with
+    | 3 => [0,1,2]
+    | 4 => [0,1,2,3]
+    | 5 => [0,1,2,3,4]
+    | _ => []
+  let own : List (Fin 5 × Bool) := is.map (fun i => (i, decide (i ∈ I)))
+  let B : (Fin 5 → ℝ) → ℝ := fun x =>
+    (selectedWord (own.map (fun a => (⟨x a.1, a.2⟩ : Slot)))).sum
+  have hB : Measurable B := full_measurable_selected_sum own
+  have hfull := full_measurable_square_word is V (fun _ => 0) hV measurable_const
+  have hown := full_measurable_remaining_gates own V B hV hB
+  have hset : {x | lowerGainIdealSupport rank x I (V x)} =
+      {x | strictSquareGates (V x) 0 (is.map x)} ∩
+        ({x | strictSquareGates (V x) 0 (is.map x)} ∩
+          {x | strictSquareGates (V x) (B x)
+            (remainingWord (own.map (fun a => (⟨x a.1, a.2⟩ : Slot))))}) := by
+    ext x
+    fin_cases rank <;>
+      simp [lowerGainIdealSupport, lowerSourcePointSupport,
+        lowerSourcePointSlots, lowerSourcePointSlot, is, own, B,
+        selectedWord, remainingWord]
+  rw [hset]
+  exact hfull.inter (hfull.inter hown)
+
+private theorem full_measurable_mask (rank : Fin 6) (k : ℕ) :
+    MeasurableSet {x : Fin 5 → ℝ | k ∈ lowerGainIdealMasks rank x} := by
+  simp only [lowerGainIdealMasks, Finset.mem_filter]
+  exact (full_measurable_const_prop (k ∈ Finset.range 32)).inter
+    ((full_measurable_const_prop
+      ((rank=4 ∧ (3:Fin 5)∈lowerSourceMask k ∧
+          ∀ i∈lowerSourceMask k, i.val<4) ∨
+        (rank=5 ∧ (4:Fin 5)∈lowerSourceMask k))).inter
+      (full_measurable_support rank (lowerSourceMask k)
+        (lowerSourceTentAt k) (full_measurable_tent k)))
+
+private theorem full_measurable_actual_step {r : ℕ}
+    (rank : Fin 6) (x : (Fin r → ℝ) → (Fin 5 → ℝ))
+    (parent : (Fin r → ℝ) → ℝ) (hx : Measurable x) (hp : Measurable parent) :
+    Measurable (fun t =>
+      (insert (parent t)
+        ((lowerGainIdealMasks rank (x t)).image (fun k => lowerSourceTentAt k (x t)))).sup'
+          (Finset.insert_nonempty _ _) id) := by
+  apply measurable_of_Ioi
+  intro a
+  have hset :
+      (fun t => (insert (parent t)
+          ((lowerGainIdealMasks rank (x t)).image (fun k => lowerSourceTentAt k (x t)))).sup'
+            (Finset.insert_nonempty _ _) id) ⁻¹' Ioi a =
+        {t | a < parent t} ∪
+          ⋃ k : ℕ, ({t | k ∈ lowerGainIdealMasks rank (x t)} ∩
+            {t | a < lowerSourceTentAt k (x t)}) := by
+    ext t
+    simp only [mem_preimage, mem_Ioi, mem_union, mem_iUnion, mem_inter_iff,
+      mem_ofPred_eq]
+    rw [Finset.lt_sup'_iff]
+    simp only [id_eq, Finset.mem_insert, Finset.mem_image]
+    constructor
+    · rintro ⟨v, hv, hav⟩
+      rcases hv with rfl | ⟨k, hk, rfl⟩
+      · exact Or.inl hav
+      · exact Or.inr ⟨k, hk, hav⟩
+    · rintro (hp' | ⟨k, hk, hka⟩)
+      · exact ⟨parent t, Or.inl rfl, hp'⟩
+      · exact ⟨lowerSourceTentAt k (x t), Or.inr ⟨k, hk, rfl⟩, hka⟩
+  rw [hset]
+  exact (measurableSet_lt measurable_const hp).union
+    (MeasurableSet.iUnion (fun k =>
+      ((full_measurable_mask rank k).preimage hx).inter
+        (measurableSet_lt measurable_const ((full_measurable_tent k).comp hx))))
+
+private theorem full_measurable_idealThird (S : CompactStart) :
+    Measurable (lowerGainIdealThird S) := by
+  have hp := (full_continuous_point (r := 3) S).measurable
+  have hc (i : Fin 5) : Measurable (fun t : Fin 3 → ℝ => lowerGainPoint S t i) :=
+    (measurable_pi_apply i).comp hp
+  have ht (I : Finset (Fin 5)) : Measurable (fun t : Fin 3 → ℝ =>
+      tentUpper (∑ i ∈ I, lowerGainPoint S t i) (∑ i ∈ I, lowerGainPoint S t i)) := by
+    unfold tentUpper
+    fun_prop
+  have hne : thirdMasks.Nonempty := ⟨∅, by simp [thirdMasks]⟩
+  have hs : Measurable (fun t : Fin 3 → ℝ => thirdMasks.sup' hne
+      (fun I => tentUpper (∑ i ∈ I, lowerGainPoint S t i)
+        (∑ i ∈ I, lowerGainPoint S t i))) := by
+    apply measurable_of_Ioi
+    intro a
+    have hset :
+        (fun t : Fin 3 → ℝ => thirdMasks.sup' hne
+          (fun I => tentUpper (∑ i ∈ I, lowerGainPoint S t i)
+            (∑ i ∈ I, lowerGainPoint S t i))) ⁻¹' Ioi a =
+          ⋃ I : Finset (Fin 5), ({t | I ∈ thirdMasks} ∩
+            {t | a < tentUpper (∑ i ∈ I, lowerGainPoint S t i)
+              (∑ i ∈ I, lowerGainPoint S t i)}) := by
+      ext t
+      simp only [mem_preimage, mem_Ioi, Finset.lt_sup'_iff,
+        mem_iUnion, mem_inter_iff, mem_ofPred_eq]
+    rw [hset]
+    exact MeasurableSet.iUnion (fun I =>
+      (full_measurable_const_prop (I ∈ thirdMasks)).inter
+        (measurableSet_lt measurable_const (ht I)))
+  unfold lowerGainIdealThird thirdBoxUpper
+  exact measurable_const.max
+    ((measurable_const.sub (((hc 2).const_mul 3).div_const 8)).max hs)
+
+private theorem full_measurable_idealFourth (S : CompactStart) :
+    Measurable (lowerGainIdealFourth S) := by
+  exact full_measurable_actual_step 4 (lowerGainPoint S)
+    (fun t => lowerGainIdealThird S (historicalPrefixProject (by decide : 3≤4) t))
+    (full_continuous_point S).measurable
+    ((full_measurable_idealThird S).comp (full_continuous_prefix (by decide : 3≤4)).measurable)
+
+private theorem full_measurable_idealFifth (S : CompactStart) :
+    Measurable (lowerGainIdealFifth S) := by
+  exact full_measurable_actual_step 5 (lowerGainPoint S)
+    (fun t => lowerGainIdealFourth S (historicalPrefixProject (by decide : 4≤5) t))
+    (full_continuous_point S).measurable
+    ((full_measurable_idealFourth S).comp (full_continuous_prefix (by decide : 4≤5)).measurable)
+
+private theorem full_measurable_strictAnti (r : ℕ) :
+    MeasurableSet {t : Fin r → ℝ | StrictAnti t} := by
+  have hset : {t : Fin r → ℝ | StrictAnti t} =
+      ⋂ i : Fin r, ⋂ j : Fin r, {t : Fin r → ℝ | i < j → t j < t i} := by
+    ext t
+    simp only [mem_ofPred_eq, mem_iInter, StrictAnti]
+  rw [hset]
+  apply MeasurableSet.iInter
+  intro i
+  apply MeasurableSet.iInter
+  intro j
+  by_cases hij : i < j
+  · simpa only [hij, true_implies] using
+      measurableSet_lt (measurable_pi_apply j) (measurable_pi_apply i)
+  · simpa only [hij, false_implies, ofPred_true] using MeasurableSet.univ
+
+private theorem full_measurable_plusExtended {k : ℕ}
+    (cap : (Fin (k+1) → ℝ) → ℝ) (hcap : Measurable cap) :
+    Measurable (fun t => lowerGainPlusExtended (cap t) t) := by
+  have hsum : Measurable (fun t : Fin (k+1) → ℝ => ∑ i,t i) := by fun_prop
+  have hcoord : Measurable (fun t : Fin (k+1) → ℝ => t (Fin.last k)) :=
+    measurable_pi_apply _
+  have hF : Continuous (fun s : ℝ =>
+      P1FourthNearOneKernel.closedUpper (max 1 s)) :=
+    P1FourthNearOneKernel.continuousOn_closedUpper.comp_continuous
+      (continuous_const.max continuous_id)
+      (fun s => show 1 ≤ max 1 s from le_max_left _ _)
+  unfold lowerGainPlusExtended
+  exact (measurable_const.div hcoord).mul
+    (hF.measurable.comp ((hcap.sub hsum).div hcoord))
+
+private theorem full_measurable_lower_surrogate {k : ℕ}
+    (cap : (Fin (k+1) → ℝ) → ℝ) (hcap : Measurable cap) :
+    Measurable (fun t => 4 * actualExtendedThirdLowerFactor
+      ((cap t-∑ i,t i)/t (Fin.last k))/t (Fin.last k)) := by
+  have hsum : Measurable (fun t : Fin (k+1) → ℝ => ∑ i,t i) := by fun_prop
+  have hcoord : Measurable (fun t : Fin (k+1) → ℝ => t (Fin.last k)) :=
+    measurable_pi_apply _
+  exact ((continuous_actualExtendedThirdLowerFactor.measurable.comp
+    ((hcap.sub hsum).div hcoord)).const_mul 4).div hcoord
+
+private theorem full_measurable_weight (r : ℕ) :
+    Measurable (fun t : Fin r → ℝ => ∏ i,1/t i) := by
+  fun_prop
+
+private theorem full_measurable_positiveBox (S : CompactStart) (r : ℕ) :
+    MeasurableSet (lowerGainPositiveBox S r) :=
+  MeasurableSet.pi countable_univ (fun _ _ => measurableSet_Ioo)
+
+private theorem full_aestronglyMeasurable_three (S : CompactStart) :
+    AEStronglyMeasurable (lowerGainIdealThreeKernel S)
+      (volume.restrict (lowerGainPositiveBox S 3)) := by
+  let F : (Fin 3 → ℝ) → ℝ := fun t =>
+    (if StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) then
+      lowerGainPlusExtended (249/448) t -
+        lowerGainPlusExtended (lowerGainIdealThird S t) t else 0) * ∏ i,1/t i
+  have hg : MeasurableSet {t : Fin 3 → ℝ |
+      StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ)} :=
+    (full_measurable_strictAnti 3).inter
+      (measurableSet_lt
+        ((measurable_pi_apply 0).add ((measurable_pi_apply 1).const_mul 3))
+        measurable_const)
+  have hF : Measurable F :=
+    (Measurable.ite hg
+      ((full_measurable_plusExtended _ measurable_const).sub
+        (full_measurable_plusExtended _ (full_measurable_idealThird S)))
+      measurable_const).mul (full_measurable_weight 3)
+  apply hF.aestronglyMeasurable.congr
+  filter_upwards [ae_restrict_mem (full_measurable_positiveBox S 3)] with t ht
+  dsimp only [F, lowerGainIdealThreeKernel]
+  by_cases hg : StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ)
+  · rw [if_pos hg, if_pos hg]
+    have hu : 0<t (Fin.last 2) := (ht _ (mem_univ _)).1
+    have ho : (∑ i,t i)+t (Fin.last 2)<(249/448:ℝ) := by
+      change (∑ i : Fin 3,t i)+t 2<(249/448:ℝ)
+      rw [Fin.sum_univ_three]
+      have h21 := hg.1 (by decide : (1:Fin 3)<2)
+      linarith only [hg.2,h21]
+    have hC : (249/448:ℝ)≤lowerGainIdealThird S t := by
+      exact le_max_left _ _
+    rw [lowerGainPlusExtended_eq_profile _ t hu ho,
+      lowerGainPlusExtended_eq_profile _ t hu (ho.trans_le hC)]
+  · simp only [if_neg hg]
+
+private theorem full_aestronglyMeasurable_four (S : CompactStart) :
+    AEStronglyMeasurable (lowerGainIdealFourKernel S)
+      (volume.restrict (lowerGainPositiveBox S 4)) := by
+  let C3 : (Fin 4 → ℝ) → ℝ := fun t => lowerGainIdealThird S
+    (historicalPrefixProject (by decide : 3≤4) t)
+  have hC3 : Measurable C3 :=
+    (full_measurable_idealThird S).comp
+      (full_continuous_prefix (by decide : 3≤4)).measurable
+  let L : ℝ → (Fin 4 → ℝ) → ℝ := fun cap t =>
+    4 * actualExtendedThirdLowerFactor ((cap-∑ i,t i)/t (Fin.last 3))/t (Fin.last 3)
+  let F : (Fin 4 → ℝ) → ℝ := fun t =>
+    (if StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+        t 0+t 1+t 2+3*t 3<C3 t then
+      L (lowerGainIdealFourth S t) t - L (C3 t) t else 0) * ∏ i,1/t i
+  have hg : MeasurableSet {t : Fin 4 → ℝ |
+      StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+        t 0+t 1+t 2+3*t 3<C3 t} :=
+    (full_measurable_strictAnti 4).inter
+      ((measurableSet_lt
+        ((measurable_pi_apply 0).add ((measurable_pi_apply 1).const_mul 3))
+        measurable_const).inter
+        (measurableSet_lt
+          ((((measurable_pi_apply 0).add (measurable_pi_apply 1)).add
+            (measurable_pi_apply 2)).add ((measurable_pi_apply 3).const_mul 3)) hC3))
+  have hF : Measurable F :=
+    (Measurable.ite hg
+      ((full_measurable_lower_surrogate _ (full_measurable_idealFourth S)).sub
+        (full_measurable_lower_surrogate _ hC3))
+      measurable_const).mul (full_measurable_weight 4)
+  apply hF.aestronglyMeasurable.congr
+  filter_upwards [ae_restrict_mem (full_measurable_positiveBox S 4)] with t ht
+  dsimp only [F, lowerGainIdealFourKernel, C3]
+  by_cases hg : StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+      t 0+t 1+t 2+3*t 3<lowerGainIdealThird S
+        (historicalPrefixProject (by decide : 3≤4) t)
+  · rw [if_pos hg, if_pos hg]
+    have hu : 0<t (Fin.last 3) := (ht _ (mem_univ _)).1
+    rw [p1PrimeOwnCubeGatedProfile_eq_profile _ t hu,
+      p1PrimeOwnCubeGatedProfile_eq_profile _ t hu,
+      p1PrimeTupleMinusProfile_eq_lowerFactor _ t hu,
+      p1PrimeTupleMinusProfile_eq_lowerFactor _ t hu]
+  · simp only [if_neg hg]
+
+private theorem full_aestronglyMeasurable_five (S : CompactStart) :
+    AEStronglyMeasurable (lowerGainIdealFiveKernel S)
+      (volume.restrict (lowerGainPositiveBox S 5)) := by
+  let C3 : (Fin 5 → ℝ) → ℝ := fun t => lowerGainIdealThird S
+    (historicalPrefixProject (by decide : 3≤4)
+      (historicalPrefixProject (by decide : 4≤5) t))
+  let C4 : (Fin 5 → ℝ) → ℝ := fun t => lowerGainIdealFourth S
+    (historicalPrefixProject (by decide : 4≤5) t)
+  have hC3 : Measurable C3 :=
+    ((full_measurable_idealThird S).comp
+      (full_continuous_prefix (by decide : 3≤4)).measurable).comp
+      (full_continuous_prefix (by decide : 4≤5)).measurable
+  have hC4 : Measurable C4 :=
+    (full_measurable_idealFourth S).comp
+      (full_continuous_prefix (by decide : 4≤5)).measurable
+  let F : (Fin 5 → ℝ) → ℝ := fun t =>
+    (if StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+        t 0+t 1+t 2+3*t 3<C3 t then
+      lowerGainPlusExtended (C4 t) t -
+        lowerGainPlusExtended (lowerGainIdealFifth S t) t else 0) * ∏ i,1/t i
+  have hg : MeasurableSet {t : Fin 5 → ℝ |
+      StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+        t 0+t 1+t 2+3*t 3<C3 t} :=
+    (full_measurable_strictAnti 5).inter
+      ((measurableSet_lt
+        ((measurable_pi_apply 0).add ((measurable_pi_apply 1).const_mul 3))
+        measurable_const).inter
+        (measurableSet_lt
+          ((((measurable_pi_apply 0).add (measurable_pi_apply 1)).add
+            (measurable_pi_apply 2)).add ((measurable_pi_apply 3).const_mul 3)) hC3))
+  have hF : Measurable F :=
+    (Measurable.ite hg
+      ((full_measurable_plusExtended _ hC4).sub
+        (full_measurable_plusExtended _ (full_measurable_idealFifth S)))
+      measurable_const).mul (full_measurable_weight 5)
+  apply hF.aestronglyMeasurable.congr
+  filter_upwards [ae_restrict_mem (full_measurable_positiveBox S 5)] with t ht
+  have heq : (if StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+      t 0+t 1+t 2+3*t 3<C3 t then
+      lowerGainPlusExtended (C4 t) t -
+        lowerGainPlusExtended (lowerGainIdealFifth S t) t else 0) =
+    (if StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+      t 0+t 1+t 2+3*t 3<C3 t then
+      lowerGainPlusProfile (C4 t) t -
+        lowerGainPlusProfile (lowerGainIdealFifth S t) t else 0) := by
+    by_cases hg : StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+        t 0+t 1+t 2+3*t 3<C3 t
+    · rw [if_pos hg, if_pos hg]
+      have hu : 0<t (Fin.last 4) := (ht _ (mem_univ _)).1
+      have h34 : C3 t≤C4 t := by
+        exact Finset.le_sup' id (Finset.mem_insert_self _ _)
+      have h45 : C4 t≤lowerGainIdealFifth S t := by
+        exact Finset.le_sup' id (Finset.mem_insert_self _ _)
+      have ho : (∑ i,t i)+t (Fin.last 4)<C4 t := by
+        have hsum : (∑ i : Fin 5,t i) = t 0+t 1+t 2+t 3+t 4 := by
+          simp [Fin.sum_univ_succ]
+          ring
+        rw [hsum]
+        have h43 := hg.1 (by decide : (3:Fin 5)<4)
+        change t 0+t 1+t 2+t 3+t 4+t 4<C4 t
+        linarith only [hg.2.2,h43,h34]
+      rw [lowerGainPlusExtended_eq_profile _ t hu ho,
+        lowerGainPlusExtended_eq_profile _ t hu (ho.trans_le h45)]
+    · simp only [if_neg hg]
+  exact congrArg (fun x : ℝ => x * ∏ i,1/t i) heq
+
+/- The gap is the manuscript (nu - 3 h_s)/3, not a modified cap. -/
+private def f089FullGap : ℝ := 1863/56000
+
+private theorem f089FullGap_pos : 0<f089FullGap := by
+  norm_num [f089FullGap]
+
+private theorem f089_start_le (S : CompactStart) :
+    (startCutoff S.start:ℝ)≤19/125 := by
+  cases S.start <;> norm_num [startCutoff]
+
+private theorem f089_start_pos (S : CompactStart) :
+    (0:ℝ)<startCutoff S.start := by
+  cases S.start <;> norm_num [startCutoff]
+
+private theorem f089_weight_product {k : ℕ} (t : Fin (k+1) → ℝ) (v : ℝ) :
+    v*(∏ i,1/t i) = (v/t (Fin.last k))*(∏ i : Fin k,1/t i.castSucc) := by
+  rw [Fin.prod_univ_castSucc]
+  ring
+
+private theorem f089_three_bound (S : CompactStart) (t : Fin 3 → ℝ)
+    (ht : t∈lowerGainPositiveBox S 3) :
+    0≤lowerGainIdealThreeKernel S t ∧
+      lowerGainIdealThreeKernel S t≤(36/f089FullGap^2)*
+        (if StrictAnti t then ∏ i : Fin 2,1/t i.castSucc else 0) := by
+  have hp (i : Fin 3) : 0<t i := (ht i (mem_univ i)).1
+  have hh (i : Fin 3) : t i<19/125 :=
+    (ht i (mem_univ i)).2.trans_le (f089_start_le S)
+  unfold lowerGainIdealThreeKernel
+  by_cases hg : StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ)
+  · rw [if_pos hg,if_pos hg.1,f089_weight_product]
+    have hcap : (249/448:ℝ)≤lowerGainIdealThird S t := le_max_left _ _
+    have hgap : f089FullGap≤(249/448:ℝ)-∑ i,t i := by
+      rw [Fin.sum_univ_three]
+      dsimp [f089FullGap]
+      linarith only [hh 0,hh 1,hh 2]
+    have hlegal : (∑ i,t i)+t (Fin.last 2)<(249/448:ℝ) := by
+      rw [Fin.sum_univ_three]
+      change t 0+t 1+t 2+t 2<(249/448:ℝ)
+      have h21 := hg.1 (by decide : (1:Fin 3)<2)
+      linarith only [hg.2,h21]
+    have hb := f089_plus_weight_bound t (hp (Fin.last 2)) f089FullGap_pos
+      hcap hgap hlegal
+    have hprod : 0≤∏ i : Fin 2,1/t i.castSucc :=
+      Finset.prod_nonneg (fun i _ => (one_div_pos.mpr (hp i.castSucc)).le)
+    exact ⟨mul_nonneg hb.1 hprod,mul_le_mul_of_nonneg_right hb.2 hprod⟩
+  · rw [if_neg hg,zero_mul]
+    constructor
+    · exact le_rfl
+    · by_cases ho : StrictAnti t
+      · rw [if_pos ho]
+        exact mul_nonneg (by positivity)
+          (Finset.prod_nonneg (fun i _ => (one_div_pos.mpr (hp i.castSucc)).le))
+      · rw [if_neg ho,mul_zero]
+
+private theorem f089_four_bound (S : CompactStart) (t : Fin 4 → ℝ)
+    (ht : t∈lowerGainPositiveBox S 4) :
+    0≤lowerGainIdealFourKernel S t ∧
+      lowerGainIdealFourKernel S t≤(36/f089FullGap^2)*
+        (if StrictAnti t then ∏ i : Fin 3,1/t i.castSucc else 0) := by
+  have hp (i : Fin 4) : 0<t i := (ht i (mem_univ i)).1
+  have hh (i : Fin 4) : t i<19/125 :=
+    (ht i (mem_univ i)).2.trans_le (f089_start_le S)
+  let C3 := lowerGainIdealThird S (historicalPrefixProject (by decide : 3≤4) t)
+  have hbase : (249/448:ℝ)≤C3 := le_max_left _ _
+  have hcap : C3≤lowerGainIdealFourth S t :=
+    Finset.le_sup' id (Finset.mem_insert_self _ _)
+  have hsum : (∑ i : Fin 4,t i)=t 0+t 1+t 2+t 3 := by
+    simp [Fin.sum_univ_succ]
+    ring
+  change 0≤(if StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+      t 0+t 1+t 2+3*t 3<C3 then
+      primeOwnCubeGatedProfile (lowerGainIdealFourth S t) t-
+        primeOwnCubeGatedProfile C3 t else 0)*(∏ i,1/t i) ∧ _
+  unfold lowerGainIdealFourKernel
+  change _ ∧ (if StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+      t 0+t 1+t 2+3*t 3<C3 then
+      primeOwnCubeGatedProfile (lowerGainIdealFourth S t) t-
+        primeOwnCubeGatedProfile C3 t else 0)*(∏ i,1/t i)≤_
+  by_cases hg : StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+      t 0+t 1+t 2+3*t 3<C3
+  · rw [if_pos hg,if_pos hg.1,f089_weight_product]
+    have hgap : f089FullGap≤C3-∑ i,t i := by
+      rw [hsum]
+      dsimp [f089FullGap]
+      linarith only [hh 0,hh 1,hh 2,hbase,hg.2.2]
+    have hlegal : (∑ i,t i)+2*t (Fin.last 3)<C3 := by
+      rw [hsum]
+      change t 0+t 1+t 2+t 3+2*t 3<C3
+      linarith only [hg.2.2]
+    have hb := f089_minus_weight_bound t (hp (Fin.last 3)) f089FullGap_pos
+      hcap hgap hlegal
+    have hprod : 0≤∏ i : Fin 3,1/t i.castSucc :=
+      Finset.prod_nonneg (fun i _ => (one_div_pos.mpr (hp i.castSucc)).le)
+    exact ⟨mul_nonneg hb.1 hprod,mul_le_mul_of_nonneg_right hb.2 hprod⟩
+  · rw [if_neg hg,zero_mul]
+    constructor
+    · exact le_rfl
+    · by_cases ho : StrictAnti t
+      · rw [if_pos ho]
+        exact mul_nonneg (by positivity)
+          (Finset.prod_nonneg (fun i _ => (one_div_pos.mpr (hp i.castSucc)).le))
+      · rw [if_neg ho,mul_zero]
+
+private theorem f089_five_bound (S : CompactStart) (t : Fin 5 → ℝ)
+    (ht : t∈lowerGainPositiveBox S 5) :
+    0≤lowerGainIdealFiveKernel S t ∧
+      lowerGainIdealFiveKernel S t≤(36/f089FullGap^2)*
+        (if StrictAnti t then ∏ i : Fin 4,1/t i.castSucc else 0) := by
+  have hp (i : Fin 5) : 0<t i := (ht i (mem_univ i)).1
+  have hh (i : Fin 5) : t i<19/125 :=
+    (ht i (mem_univ i)).2.trans_le (f089_start_le S)
+  let C3 := lowerGainIdealThird S (historicalPrefixProject (by decide : 3≤4)
+    (historicalPrefixProject (by decide : 4≤5) t))
+  let C4 := lowerGainIdealFourth S (historicalPrefixProject (by decide : 4≤5) t)
+  have hbase : (249/448:ℝ)≤C3 := le_max_left _ _
+  have h34 : C3≤C4 := Finset.le_sup' id (Finset.mem_insert_self _ _)
+  have hcap : C4≤lowerGainIdealFifth S t :=
+    Finset.le_sup' id (Finset.mem_insert_self _ _)
+  have hsum : (∑ i : Fin 5,t i)=t 0+t 1+t 2+t 3+t 4 := by
+    simp [Fin.sum_univ_succ]
+    ring
+  change 0≤(if StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+      t 0+t 1+t 2+3*t 3<C3 then lowerGainPlusProfile C4 t-
+        lowerGainPlusProfile (lowerGainIdealFifth S t) t else 0)*(∏ i,1/t i) ∧ _
+  unfold lowerGainIdealFiveKernel
+  change _ ∧ (if StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+      t 0+t 1+t 2+3*t 3<C3 then lowerGainPlusProfile C4 t-
+        lowerGainPlusProfile (lowerGainIdealFifth S t) t else 0)*(∏ i,1/t i)≤_
+  by_cases hg : StrictAnti t ∧ t 0+3*t 1<(249/448:ℝ) ∧
+      t 0+t 1+t 2+3*t 3<C3
+  · rw [if_pos hg,if_pos hg.1,f089_weight_product]
+    have h43 := hg.1 (by decide : (3:Fin 5)<4)
+    have hgap : f089FullGap≤C4-∑ i,t i := by
+      rw [hsum]
+      dsimp [f089FullGap]
+      linarith only [hh 0,hh 1,hh 2,hbase,hg.2.2,h34,h43]
+    have hlegal : (∑ i,t i)+t (Fin.last 4)<C4 := by
+      rw [hsum]
+      change t 0+t 1+t 2+t 3+t 4+t 4<C4
+      linarith only [hg.2.2,h34,h43]
+    have hb := f089_plus_weight_bound t (hp (Fin.last 4)) f089FullGap_pos
+      hcap hgap hlegal
+    have hprod : 0≤∏ i : Fin 4,1/t i.castSucc :=
+      Finset.prod_nonneg (fun i _ => (one_div_pos.mpr (hp i.castSucc)).le)
+    exact ⟨mul_nonneg hb.1 hprod,mul_le_mul_of_nonneg_right hb.2 hprod⟩
+  · rw [if_neg hg,zero_mul]
+    constructor
+    · exact le_rfl
+    · by_cases ho : StrictAnti t
+      · rw [if_pos ho]
+        exact mul_nonneg (by positivity)
+          (Finset.prod_nonneg (fun i _ => (one_div_pos.mpr (hp i.castSucc)).le))
+      · rw [if_neg ho,mul_zero]
+
+/-- Absolute integrability of the original third gain, including t_3 down to zero. -/
+theorem integrableOn_lowerGainIdealThreeKernel (S : CompactStart) :
+    IntegrableOn (lowerGainIdealThreeKernel S) (lowerGainPositiveBox S 3) := by
+  have hb := (f089_integrable_ordered_prefix (k := 2) (f089_start_pos S)).const_mul
+    (36/f089FullGap^2)
+  refine hb.mono' (full_aestronglyMeasurable_three S) ?_
+  filter_upwards [ae_restrict_mem (full_measurable_positiveBox S 3)] with t ht
+  have h := f089_three_bound S t ht
+  rw [Real.norm_eq_abs,abs_of_nonneg h.1]
+  exact h.2
+
+/-- The fourth gain keeps the third cap and its actual historical gate. -/
+theorem integrableOn_lowerGainIdealFourKernel (S : CompactStart) :
+    IntegrableOn (lowerGainIdealFourKernel S) (lowerGainPositiveBox S 4) := by
+  have hb := (f089_integrable_ordered_prefix (k := 3) (f089_start_pos S)).const_mul
+    (36/f089FullGap^2)
+  refine hb.mono' (full_aestronglyMeasurable_four S) ?_
+  filter_upwards [ae_restrict_mem (full_measurable_positiveBox S 4)] with t ht
+  have h := f089_four_bound S t ht
+  rw [Real.norm_eq_abs,abs_of_nonneg h.1]
+  exact h.2
+
+/-- The fifth gain keeps the full inherited fourth cap. -/
+theorem integrableOn_lowerGainIdealFiveKernel (S : CompactStart) :
+    IntegrableOn (lowerGainIdealFiveKernel S) (lowerGainPositiveBox S 5) := by
+  have hb := (f089_integrable_ordered_prefix (k := 4) (f089_start_pos S)).const_mul
+    (36/f089FullGap^2)
+  refine hb.mono' (full_aestronglyMeasurable_five S) ?_
+  filter_upwards [ae_restrict_mem (full_measurable_positiveBox S 5)] with t ht
+  have h := f089_five_bound S t ht
+  rw [Real.norm_eq_abs,abs_of_nonneg h.1]
+  exact h.2
+
+/-- Both original starts use exactly the same positive rational cutoff.
+Only the cutoff changes; the start label and its full ideal history remain
+the original ones. -/
+def lowerGainCutoffStart (s : LowerStart) (n : ℕ) : CompactStart where
+  start := s
+  epsilon := 1 / (100 * ((n : ℚ) + 1))
+  epsilon_pos := by positivity
+  epsilon_lt_start := by
+    have hsmall : (1 : ℚ) / (100 * ((n : ℚ) + 1)) ≤ 1 / 100 := by
+      apply div_le_div_of_nonneg_left (by norm_num) (by norm_num)
+      have hn : (0 : ℚ) ≤ (n : ℚ) := Nat.cast_nonneg n
+      nlinarith
+    exact hsmall.trans_lt (by cases s <;> norm_num [startCutoff])
+
+theorem lowerGainCutoffStart_epsilon_real (s : LowerStart) (n : ℕ) :
+    ((lowerGainCutoffStart s n).epsilon : ℝ) =
+      1 / (100 * ((n : ℝ) + 1)) := by
+  dsimp [lowerGainCutoffStart]
+  push_cast
+  rfl
+
+theorem lowerGainCutoffStart_epsilon_pos (s : LowerStart) (n : ℕ) :
+    (0 : ℝ) < (lowerGainCutoffStart s n).epsilon := by
+  exact_mod_cast (lowerGainCutoffStart s n).epsilon_pos
+
+theorem antitone_lowerGainCutoffStart_epsilon (s : LowerStart) :
+    Antitone (fun n => ((lowerGainCutoffStart s n).epsilon : ℝ)) := by
+  intro m n hmn
+  change ((lowerGainCutoffStart s n).epsilon : ℝ) ≤
+    ((lowerGainCutoffStart s m).epsilon : ℝ)
+  rw [lowerGainCutoffStart_epsilon_real s n,
+    lowerGainCutoffStart_epsilon_real s m]
+  apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
+  have hmnR : (m : ℝ) ≤ (n : ℝ) := by exact_mod_cast hmn
+  nlinarith
+
+theorem tendsto_lowerGainCutoffStart_epsilon (s : LowerStart) :
+    Tendsto (fun n => ((lowerGainCutoffStart s n).epsilon : ℝ))
+      atTop (𝓝 0) := by
+  have h :=
+    (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (1 / 100)
+  simp only [mul_zero] at h
+  convert h using 1
+  funext n
+  rw [lowerGainCutoffStart_epsilon_real s n]
+  field_simp
+
+
+/- Only the truncation changes: all three ideal caps depend on the start,
+not on the auxiliary positive cutoff carried by CompactStart. -/
+private theorem f089_point_same_start {r : ℕ} {S T : CompactStart}
+    (h : S.start=T.start) : lowerGainPoint (r := r) S=lowerGainPoint T := by
+  funext t i
+  simp only [lowerGainPoint,h]
+
+private theorem f089_third_same_start {S T : CompactStart}
+    (h : S.start=T.start) : lowerGainIdealThird S=lowerGainIdealThird T := by
+  funext t
+  unfold lowerGainIdealThird
+  rw [f089_point_same_start h]
+
+private theorem f089_fourth_same_start {S T : CompactStart}
+    (h : S.start=T.start) : lowerGainIdealFourth S=lowerGainIdealFourth T := by
+  funext t
+  unfold lowerGainIdealFourth
+  rw [f089_point_same_start h,f089_third_same_start h]
+
+private theorem f089_fifth_same_start {S T : CompactStart}
+    (h : S.start=T.start) : lowerGainIdealFifth S=lowerGainIdealFifth T := by
+  funext t
+  unfold lowerGainIdealFifth
+  rw [f089_point_same_start h,f089_fourth_same_start h]
+
+private theorem f089_three_kernel_same_start {S T : CompactStart}
+    (h : S.start=T.start) : lowerGainIdealThreeKernel S=lowerGainIdealThreeKernel T := by
+  funext t
+  unfold lowerGainIdealThreeKernel
+  rw [f089_third_same_start h]
+
+private theorem f089_four_kernel_same_start {S T : CompactStart}
+    (h : S.start=T.start) : lowerGainIdealFourKernel S=lowerGainIdealFourKernel T := by
+  funext t
+  unfold lowerGainIdealFourKernel
+  rw [f089_third_same_start h,f089_fourth_same_start h]
+
+private theorem f089_five_kernel_same_start {S T : CompactStart}
+    (h : S.start=T.start) : lowerGainIdealFiveKernel S=lowerGainIdealFiveKernel T := by
+  funext t
+  unfold lowerGainIdealFiveKernel
+  rw [f089_third_same_start h,f089_fourth_same_start h,f089_fifth_same_start h]
+
+/-- Removal of the common positive cutoff in the original third gain. -/
+theorem tendsto_lowerGainIdealThreeIntegral_cutoff (S : CompactStart) :
+    Tendsto (fun n => lowerGainIdealThreeIntegral (lowerGainCutoffStart S.start n))
+      atTop (𝓝 (lowerGainFullThreeIntegral S)) := by
+  have h := f089_tendsto_positive_cutoff (startCutoff S.start:ℝ)
+    (fun n => ((lowerGainCutoffStart S.start n).epsilon:ℝ))
+    (lowerGainCutoffStart_epsilon_pos S.start)
+    (antitone_lowerGainCutoffStart_epsilon S.start)
+    (tendsto_lowerGainCutoffStart_epsilon S.start)
+    (lowerGainIdealThreeKernel S) (integrableOn_lowerGainIdealThreeKernel S)
+  have heq (n : ℕ) : lowerGainIdealThreeIntegral (lowerGainCutoffStart S.start n) =
+      ∫ t in logPrimeBox
+        (fun _ : Fin 3 => ((lowerGainCutoffStart S.start n).epsilon:ℝ))
+        (fun _ => (startCutoff S.start:ℝ)), lowerGainIdealThreeKernel S t := by
+    change (∫ t in logPrimeBox
+        (fun _ : Fin 3 => ((lowerGainCutoffStart S.start n).epsilon:ℝ))
+        (fun _ => (startCutoff S.start:ℝ)),
+          lowerGainIdealThreeKernel (lowerGainCutoffStart S.start n) t)=_
+    rw [f089_three_kernel_same_start
+      (S := lowerGainCutoffStart S.start n) (T := S) rfl]
+  simpa only [heq,lowerGainFullThreeIntegral,lowerGainPositiveBox] using h
+
+/-- The same cutoff exhaustion for the fourth gain and its original parent. -/
+theorem tendsto_lowerGainIdealFourIntegral_cutoff (S : CompactStart) :
+    Tendsto (fun n => lowerGainIdealFourIntegral (lowerGainCutoffStart S.start n))
+      atTop (𝓝 (lowerGainFullFourIntegral S)) := by
+  have h := f089_tendsto_positive_cutoff (startCutoff S.start:ℝ)
+    (fun n => ((lowerGainCutoffStart S.start n).epsilon:ℝ))
+    (lowerGainCutoffStart_epsilon_pos S.start)
+    (antitone_lowerGainCutoffStart_epsilon S.start)
+    (tendsto_lowerGainCutoffStart_epsilon S.start)
+    (lowerGainIdealFourKernel S) (integrableOn_lowerGainIdealFourKernel S)
+  have heq (n : ℕ) : lowerGainIdealFourIntegral (lowerGainCutoffStart S.start n) =
+      ∫ t in logPrimeBox
+        (fun _ : Fin 4 => ((lowerGainCutoffStart S.start n).epsilon:ℝ))
+        (fun _ => (startCutoff S.start:ℝ)), lowerGainIdealFourKernel S t := by
+    change (∫ t in logPrimeBox
+        (fun _ : Fin 4 => ((lowerGainCutoffStart S.start n).epsilon:ℝ))
+        (fun _ => (startCutoff S.start:ℝ)),
+          lowerGainIdealFourKernel (lowerGainCutoffStart S.start n) t)=_
+    rw [f089_four_kernel_same_start
+      (S := lowerGainCutoffStart S.start n) (T := S) rfl]
+  simpa only [heq,lowerGainFullFourIntegral,lowerGainPositiveBox] using h
+
+/-- The same cutoff exhaustion for the fifth gain with its full fourth history. -/
+theorem tendsto_lowerGainIdealFiveIntegral_cutoff (S : CompactStart) :
+    Tendsto (fun n => lowerGainIdealFiveIntegral (lowerGainCutoffStart S.start n))
+      atTop (𝓝 (lowerGainFullFiveIntegral S)) := by
+  have h := f089_tendsto_positive_cutoff (startCutoff S.start:ℝ)
+    (fun n => ((lowerGainCutoffStart S.start n).epsilon:ℝ))
+    (lowerGainCutoffStart_epsilon_pos S.start)
+    (antitone_lowerGainCutoffStart_epsilon S.start)
+    (tendsto_lowerGainCutoffStart_epsilon S.start)
+    (lowerGainIdealFiveKernel S) (integrableOn_lowerGainIdealFiveKernel S)
+  have heq (n : ℕ) : lowerGainIdealFiveIntegral (lowerGainCutoffStart S.start n) =
+      ∫ t in logPrimeBox
+        (fun _ : Fin 5 => ((lowerGainCutoffStart S.start n).epsilon:ℝ))
+        (fun _ => (startCutoff S.start:ℝ)), lowerGainIdealFiveKernel S t := by
+    change (∫ t in logPrimeBox
+        (fun _ : Fin 5 => ((lowerGainCutoffStart S.start n).epsilon:ℝ))
+        (fun _ => (startCutoff S.start:ℝ)),
+          lowerGainIdealFiveKernel (lowerGainCutoffStart S.start n) t)=_
+    rw [f089_five_kernel_same_start
+      (S := lowerGainCutoffStart S.start n) (T := S) rfl]
+  simpa only [heq,lowerGainFullFiveIntegral,lowerGainPositiveBox] using h
+
+/-
+Private fixed-cutoff consumer for the F089 full-limit module.
+The given positive rho ceiling allows the original restoration history
+and this same finite gain policy to choose one common baseline buffer.
+All cap approximation and fixed-policy N limits are the existing suppliers.
+Only rho_n is replaced by min rhoMax e_n; no uniform-in-rho result is used.
+-/
+
+private theorem exists_originalLowerGain_common_compact_limit_below
+    (Sa Sh : CompactStart) (hSa : Sa.start = .first) (hSh : Sh.start = .second)
+    (rhoMax : ℝ) (hRhoMax : 0 < rhoMax)
+    (eta : ℝ) (heta : 0<eta) :
+    ∃ (m : ℕ) (e : ℚ) (rho : ℝ), 0<e ∧ 0<rho ∧ rho≤1/2500 ∧ rho≤rhoMax ∧
+      logPrimeMeshStep (Sa.epsilon:ℝ) (startCutoff Sa.start:ℝ) m<(e:ℝ)/10 ∧
+      logPrimeMeshStep (Sh.epsilon:ℝ) (startCutoff Sh.start:ℝ) m<(e:ℝ)/10 ∧
+      |(3*(lowerGainThreeIntegral Sa m e rho + lowerGainFourIntegral Sa m e rho +
+            lowerGainFiveIntegral Sa m e rho) +
+          (lowerGainThreeIntegral Sh m e rho + lowerGainFourIntegral Sh m e rho +
+            lowerGainFiveIntegral Sh m e rho)) -
+        (3*(lowerGainIdealThreeIntegral Sa + lowerGainIdealFourIntegral Sa +
+            lowerGainIdealFiveIntegral Sa) +
+          (lowerGainIdealThreeIntegral Sh + lowerGainIdealFourIntegral Sh +
+            lowerGainIdealFiveIntegral Sh))|<eta ∧
+      Tendsto (fun N : ℕ =>
+        (3*(actualLowerStageGain Sa m e rho (417/5000) 2 N +
+            actualLowerStageGain Sa m e rho (417/5000) 3 N +
+            actualLowerStageGain Sa m e rho (417/5000) 4 N) +
+          (actualLowerStageGain Sh m e rho (19/125) 2 N +
+            actualLowerStageGain Sh m e rho (19/125) 3 N +
+            actualLowerStageGain Sh m e rho (19/125) 4 N)) *
+          Real.log (N:ℝ)/singularSeries N)
+        (atTop ⊓ Filter.principal {N : ℕ | 0<N ∧ Even N})
+        (𝓝 (3*(lowerGainThreeIntegral Sa m e rho + lowerGainFourIntegral Sa m e rho +
+              lowerGainFiveIntegral Sa m e rho) +
+            (lowerGainThreeIntegral Sh m e rho + lowerGainFourIntegral Sh m e rho +
+              lowerGainFiveIntegral Sh m e rho))) := by
+  let m : ℕ → ℕ := fun n => 25000*(n+1)
+  let e : ℕ → ℚ := fun n => 1/(2500*((n:ℚ)+1))
+  let rho : ℕ → ℝ := fun n => min rhoMax (e n : ℝ)
+  have he (n : ℕ) : 0<e n := by dsimp [e]; positivity
+  have heR (n : ℕ) : (0:ℝ)<e n := by exact_mod_cast he n
+  have heq (n : ℕ) : (e n:ℝ)=1/(2500*((n:ℝ)+1)) := by
+    dsimp [e]
+    push_cast
+    rfl
+  have hrhoPos (n : ℕ) : 0 < rho n := lt_min hRhoMax (heR n)
+  have hrho (n : ℕ) : 0 ≤ rho n := (hrhoPos n).le
+  have hrhoCeiling (n : ℕ) : rho n ≤ rhoMax := min_le_left _ _
+  have hrhoMax (n : ℕ) : rho n≤1/2500 := by
+    apply (min_le_right rhoMax (e n : ℝ)).trans
+    rw [heq]
+    exact div_le_div_of_nonneg_left (by norm_num) (by norm_num)
+      (by
+        have hn : (0:ℝ)≤(n:ℝ) := Nat.cast_nonneg n
+        nlinarith)
+  have he0 : Tendsto (fun n => (e n:ℝ)) atTop (𝓝 0) := by
+    have h := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (1/2500)
+    simp only [mul_zero] at h
+    convert h using 1
+    funext n
+    rw [heq]
+    field_simp
+  have hrho0 : Tendsto rho atTop (𝓝 0) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds he0
+      (Eventually.of_forall hrho)
+      (Eventually.of_forall (fun n => min_le_right rhoMax (e n : ℝ)))
+  have hmesh (S : CompactStart) (n : ℕ) :
+      logPrimeMeshStep (S.epsilon:ℝ) (startCutoff S.start:ℝ) (m n)<(e n:ℝ)/10 := by
+    have ha : (0:ℝ)<S.epsilon := by exact_mod_cast S.epsilon_pos
+    have hw : (startCutoff S.start:ℝ) ≤ (19/125:ℝ) := by
+      cases S.start <;> norm_num [startCutoff]
+    have hn : (0:ℝ)<(n:ℝ)+1 := by positivity
+    have hwid : (startCutoff S.start:ℝ)-(S.epsilon:ℝ)<1 := by linarith
+    have hed : (e n:ℝ)/10=1/(25000*((n:ℝ)+1)) := by
+      rw [heq]
+      field_simp
+      ring
+    rw [hed]
+    unfold logPrimeMeshStep
+    apply (div_lt_div_iff₀ (by positivity : (0:ℝ)<(m n:ℝ)+1)
+      (by positivity : (0:ℝ)<25000*((n:ℝ)+1))).mpr
+    dsimp [m]
+    push_cast
+    have hprod := mul_pos (sub_pos.mpr hwid) hn
+    nlinarith only [hprod]
+  have hd0 (S : CompactStart) :
+      Tendsto (fun n => logPrimeMeshStep (S.epsilon:ℝ)
+        (startCutoff S.start:ℝ) (m n)) atTop (𝓝 0) := by
+    have hu : Tendsto (fun n => (e n:ℝ)/10) atTop (𝓝 0) := by
+      simpa only [zero_div] using he0.div_const 10
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hu
+      (Eventually.of_forall (fun n =>
+        (logPrimeMeshStep_pos (by exact_mod_cast S.epsilon_lt_start) (m n)).le))
+      (Eventually.of_forall (fun n => (hmesh S n).le))
+  have hlim := tendsto_lowerGain_grouped_compact Sa Sh m e rho he hrho hrhoMax
+    (hmesh Sa) (hmesh Sh) he0 hrho0 (hd0 Sa) (hd0 Sh)
+  obtain ⟨n,hn⟩ := ((Metric.tendsto_nhds.mp hlim) eta heta).exists
+  refine ⟨m n,e n,rho n,he n,hrhoPos n,hrhoMax n,hrhoCeiling n,
+    hmesh Sa n,hmesh Sh n,?_,?_⟩
+  · simpa only [Real.dist_eq] using hn
+  · exact tendsto_actualLowerStageGain_grouped_normalized Sa Sh (m n) (e n) (rho n)
+      hSa hSh (hrhoMax n)
+
+
+
+/-- Approximate the six full original-history integrals by one common
+finite policy.  Choose the common positive cutoff first, then use the
+accepted grouped compact limit with a prescribed rho ceiling. Its arithmetic N limit is
+returned unchanged.  No original numerical certificate is assumed or
+manufactured by this finite-approximation statement. -/
+theorem exists_originalLowerGain_common_full_limit
+    (Sa Sh : CompactStart) (hSa : Sa.start = .first) (hSh : Sh.start = .second)
+    (rhoMax : ℝ) (hRhoMax : 0 < rhoMax)
+    (eta : ℝ) (heta : 0 < eta) :
+    ∃ (Ta Th : CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ),
+      Ta.start = Sa.start ∧ Th.start = Sh.start ∧ Ta.epsilon = Th.epsilon ∧
+      (Ta.epsilon : ℝ) ≤ 1 / 100 ∧ (Th.epsilon : ℝ) ≤ 1 / 100 ∧
+      0 < e ∧ 0 < rho ∧ rho ≤ 1 / 2500 ∧ rho ≤ rhoMax ∧
+      logPrimeMeshStep (Ta.epsilon : ℝ) (startCutoff Ta.start : ℝ) m < (e : ℝ) / 10 ∧
+      logPrimeMeshStep (Th.epsilon : ℝ) (startCutoff Th.start : ℝ) m < (e : ℝ) / 10 ∧
+      |(3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
+              lowerGainFiveIntegral Ta m e rho) +
+            (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
+              lowerGainFiveIntegral Th m e rho)) -
+        (3 * (lowerGainFullThreeIntegral Sa + lowerGainFullFourIntegral Sa +
+              lowerGainFullFiveIntegral Sa) +
+            (lowerGainFullThreeIntegral Sh + lowerGainFullFourIntegral Sh +
+              lowerGainFullFiveIntegral Sh))| < eta ∧
+      Tendsto (fun N : ℕ =>
+        (3 * (actualLowerStageGain Ta m e rho (417 / 5000) 2 N +
+              actualLowerStageGain Ta m e rho (417 / 5000) 3 N +
+              actualLowerStageGain Ta m e rho (417 / 5000) 4 N) +
+            (actualLowerStageGain Th m e rho (19 / 125) 2 N +
+              actualLowerStageGain Th m e rho (19 / 125) 3 N +
+              actualLowerStageGain Th m e rho (19 / 125) 4 N)) *
+          Real.log (N : ℝ) / singularSeries N)
+        (atTop ⊓ Filter.principal {N : ℕ | 0 < N ∧ Even N})
+        (𝓝 (3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
+                  lowerGainFiveIntegral Ta m e rho) +
+                (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
+                  lowerGainFiveIntegral Th m e rho))) := by
+  let Ta : ℕ → CompactStart := fun n => lowerGainCutoffStart Sa.start n
+  let Th : ℕ → CompactStart := fun n => lowerGainCutoffStart Sh.start n
+  let fullValue : ℝ :=
+    3 * (lowerGainFullThreeIntegral Sa + lowerGainFullFourIntegral Sa +
+          lowerGainFullFiveIntegral Sa) +
+        (lowerGainFullThreeIntegral Sh + lowerGainFullFourIntegral Sh +
+          lowerGainFullFiveIntegral Sh)
+  have hlim : Tendsto (fun n =>
+      3 * (lowerGainIdealThreeIntegral (Ta n) + lowerGainIdealFourIntegral (Ta n) +
+            lowerGainIdealFiveIntegral (Ta n)) +
+          (lowerGainIdealThreeIntegral (Th n) + lowerGainIdealFourIntegral (Th n) +
+            lowerGainIdealFiveIntegral (Th n))) atTop (𝓝 fullValue) :=
+    ((((tendsto_lowerGainIdealThreeIntegral_cutoff Sa).add
+      (tendsto_lowerGainIdealFourIntegral_cutoff Sa)).add
+      (tendsto_lowerGainIdealFiveIntegral_cutoff Sa)).const_mul 3).add
+      (((tendsto_lowerGainIdealThreeIntegral_cutoff Sh).add
+        (tendsto_lowerGainIdealFourIntegral_cutoff Sh)).add
+        (tendsto_lowerGainIdealFiveIntegral_cutoff Sh))
+  obtain ⟨n, hn⟩ :=
+    ((Metric.tendsto_nhds.mp hlim) (eta / 2) (by positivity)).exists
+  simp only [Real.dist_eq] at hn
+  have hTa : (Ta n).start = .first := hSa
+  have hTh : (Th n).start = .second := hSh
+  have hepsSmall (s : LowerStart) :
+      ((lowerGainCutoffStart s n).epsilon : ℝ) ≤ 1 / 100 := by
+    rw [lowerGainCutoffStart_epsilon_real s n]
+    apply div_le_div_of_nonneg_left (by norm_num) (by norm_num)
+    have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+    nlinarith
+  obtain ⟨m, e, rho, he, hrho, hrhoMax, hrhoCeiling, hma, hmh, hcompact, hN⟩ :=
+    exists_originalLowerGain_common_compact_limit_below
+      (Ta n) (Th n) hTa hTh rhoMax hRhoMax (eta / 2) (by positivity)
+  refine ⟨Ta n, Th n, m, e, rho, rfl, rfl, rfl,
+    hepsSmall Sa.start, hepsSmall Sh.start,
+    he, hrho, hrhoMax, hrhoCeiling, hma, hmh, ?_, hN⟩
+  let finiteValue : ℝ :=
+    3 * (lowerGainThreeIntegral (Ta n) m e rho + lowerGainFourIntegral (Ta n) m e rho +
+          lowerGainFiveIntegral (Ta n) m e rho) +
+        (lowerGainThreeIntegral (Th n) m e rho + lowerGainFourIntegral (Th n) m e rho +
+          lowerGainFiveIntegral (Th n) m e rho)
+  let compactValue : ℝ :=
+    3 * (lowerGainIdealThreeIntegral (Ta n) + lowerGainIdealFourIntegral (Ta n) +
+          lowerGainIdealFiveIntegral (Ta n)) +
+        (lowerGainIdealThreeIntegral (Th n) + lowerGainIdealFourIntegral (Th n) +
+          lowerGainIdealFiveIntegral (Th n))
+  change |finiteValue - fullValue| < eta
+  change |finiteValue - compactValue| < eta / 2 at hcompact
+  change |compactValue - fullValue| < eta / 2 at hn
+  calc
+    |finiteValue - fullValue| ≤
+        |finiteValue - compactValue| + |compactValue - fullValue| :=
+      abs_sub_le _ _ _
+    _ < eta / 2 + eta / 2 := add_lt_add hcompact hn
+    _ = eta := by ring
+
+end
+end ImbalancedChen.P5OriginalRestoreThirdEnvelope

@@ -1,6 +1,18 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
-## F089 共同紧域积分与原 B_ord 下界（2026-12-02，当前增量）
+## F089 完整历史积分与同 rho 原恢复项（2026-12-02，当前增量）
+
+新增 P5OriginalLowerGainFullLimit：原三种 gain kernel 的绝对可积性、两个起点六项积分的共同去 cutoff，以及允许给定任意正 rho 上界的同一有限 m/e/rho 逼近。起点、全历史 parent cap、3+1 权重和策略先于 N 的次序保持；已有第三/第四层 cap 逼近与六个固定策略 N 极限直接复用。
+
+新增 P5OriginalLowerGainFullRestore：先从原 sourceBank_common_history 固定 rho_H，再选 rho≤rho_H 的六积分策略，随后在同一个 Th、同一个 originalLowerSourceTable、同一个 rho 上连接原恢复项。原 sourceRestoreIntegral_bound 的 5900940623085383187303/2^80 直接进入最终联合 N 极限消费者，恢复只计一次。两起点 cutoff≤1/100 的条件也已在出口中暴露。
+
+原 1106 数值包的整体 SHA256 与十个相关 MANIFEST 成员核对通过。已恢复原 M1600 producer、两份共享引擎与选定记录，确认原第二实现保留贡献的共同正支撑，并重建 a_s 8,911 / h_s 29,652 个历史框；这些是源/几何审计，不计为 Lean 数值格验收。原 gzip witness 不在发布包中，原六积分 floors 的内核认证仍待接入。
+
+两个新模块与必要 P4AActualSquaredGapDecay proof-syntax 同步均严格编译、逐个独立内核重放通过；十个公开出口字面类型和传递公理检查通过，只用标准三公理。实际类型/证明依赖分开记录，证明值已消费同一历史与原恢复证书。
+
+**新增完整 F 公式闭合数为 0；新唯一六积分 Lean 数值格覆盖数为 0。F089、实际 C_K0 基线及 F090 的该输入仍 OPEN。** 仍只保留用户校准的三个终端检查。详见[完整历史与同 rho 结果](20261202-locked-f089-full-limit.md)及[原 M1600 输入与审计](20261202-f089-original-m1600/README.md)。
+
+## F089 共同紧域积分与原 B_ord 下界（2026-12-02，前轮增量）
 
 仍只保留用户校准后的三个终端检查。新增 P5OriginalLowerGainCompactLimit
 把完整原 parent history 的六项固定正 cutoff 积分接到同一有限 m/e/rho，

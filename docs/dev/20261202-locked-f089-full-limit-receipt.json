@@ -1,0 +1,733 @@
+{
+  "schema": "goldbach.f089.full-limit-same-rho-receipt.v1",
+  "date": "2026-12-02",
+  "repository": "UyNewNas/goldbach-formalization",
+  "branch": "codex/mainline-c-f072-20261201",
+  "base_commit": "f8a20ff37b3668b47cd1b5dd70caf6d77898244b",
+  "frozen_formula": "C_K0 = C11 + P + (1/4)*(Bord - Hrem + sum_{r=3}^5 (3*I_r(a_s)+I_r(h_s)) + T_hs), K0=6.7619",
+  "goal_id": "F089",
+  "new_closed_frozen_formulas": 0,
+  "root_closure_state": "OPEN",
+  "necessary_ancestors": [
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_originalLowerGain_common_full_limit",
+      "classification": [
+        "ESSENTIAL_MATH",
+        "INTEGRATE_OR_REUSE"
+      ],
+      "state": "SOURCE_CLOSED",
+      "independent_kernel_replay": true
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_originalLowerGain_common_full_restore",
+      "classification": [
+        "SOURCE_INSTANTIATION",
+        "INTEGRATE_OR_REUSE"
+      ],
+      "state": "SOURCE_CLOSED",
+      "independent_kernel_replay": true
+    }
+  ],
+  "numeric_coverage": {
+    "new_unique_kernel_certified_six_integral_cells": 0,
+    "external_geometry_reconstructed": {
+      "a_s": 8911,
+      "h_s": 29652,
+      "total": 38563
+    },
+    "original_source_restore_certificate": "reused, not recomputed or counted as new coverage"
+  },
+  "toolchain": {
+    "lean": "4.33.0-rc1",
+    "lean_commit": "62eed1db4d67327ec8120be05f1a1b0847d74561",
+    "mathlib": "e4c91783ca8e6a7c693ae624ade32fd22d4e43c1"
+  },
+  "compile_job": "job_4e62b627d9934b12b6df4318d5bb7480",
+  "compile_steps": [
+    {
+      "name": "P4AActualSquaredGapDecay",
+      "command": [
+        "lean",
+        "-j1",
+        "-M14000",
+        "-DwarningAsError=true",
+        "-DautoImplicit=false",
+        "-o",
+        "lib/ImbalancedChen/P4AActualSquaredGapDecay.olean",
+        "ImbalancedChen/P4AActualSquaredGapDecay.lean"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 4.702906370162964
+    },
+    {
+      "name": "P5OriginalLowerGainFullLimit",
+      "command": [
+        "lean",
+        "-j1",
+        "-M14000",
+        "-DwarningAsError=true",
+        "-DautoImplicit=false",
+        "-o",
+        "lib/ImbalancedChen/P5OriginalLowerGainFullLimit.olean",
+        "ImbalancedChen/P5OriginalLowerGainFullLimit.lean"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 19.6637442111969
+    },
+    {
+      "name": "P5OriginalLowerGainFullRestore",
+      "command": [
+        "lean",
+        "-j1",
+        "-M14000",
+        "-DwarningAsError=true",
+        "-DautoImplicit=false",
+        "-o",
+        "lib/ImbalancedChen/P5OriginalLowerGainFullRestore.olean",
+        "ImbalancedChen/P5OriginalLowerGainFullRestore.lean"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 6.600771188735962
+    }
+  ],
+  "exact_type_axiom_graph_job": "job_21f74a07afd74210b7104a4a15bf61ca",
+  "exact_type_axiom_graph_step": {
+    "name": "exact_types_axioms_and_constant_graphs",
+    "command": [
+      "lean",
+      "-j1",
+      "-M14000",
+      "-DwarningAsError=true",
+      "-DautoImplicit=false",
+      "F089FullLimitAudit.lean"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 6.437081575393677
+  },
+  "kernel_replay_job": "job_ceaa3501a304474fba124e40a8421470",
+  "kernel_replay_steps": [
+    {
+      "name": "independent_kernel_replay_P4AActualSquaredGapDecay",
+      "command": [
+        "leanchecker",
+        "ImbalancedChen.P4AActualSquaredGapDecay"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 8.269769191741943
+    },
+    {
+      "name": "independent_kernel_replay_P5OriginalLowerGainFullLimit",
+      "command": [
+        "leanchecker",
+        "ImbalancedChen.P5OriginalLowerGainFullLimit"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 7.838205814361572
+    },
+    {
+      "name": "independent_kernel_replay_P5OriginalLowerGainFullRestore",
+      "command": [
+        "leanchecker",
+        "ImbalancedChen.P5OriginalLowerGainFullRestore"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 7.779761552810669
+    }
+  ],
+  "aggregate_validation_job": "job_c2ea2563b196443e9e807e3b0780d851",
+  "aggregate_checks_passed": true,
+  "earlier_audit_inspector_failure_note": "The initial combined build job had an audit-inspector API error after all three source targets passed. The repaired audit ran separately and passed; no proof statement was weakened. The final audit uses documented ConstantInfo.value? (allowOpaque := true); the repaired inspection passed with no theorem change.",
+  "artifacts": [
+    {
+      "module": "P4AActualSquaredGapDecay",
+      "source_bytes": 5652,
+      "source_sha256": "6a984c1d197478b218af027787ff622d0896e6d2af625e0ad02e6a3dd00c7aa4",
+      "git_blob": "0379d37c649ddbc25ae22a84a53b637eb1410e53",
+      "olean_sha256": "79736c24a01c6b646e35b341a2e88e74cc50728818e3ecb35a64bfc11131162c"
+    },
+    {
+      "module": "P5OriginalLowerGainFullLimit",
+      "source_bytes": 59320,
+      "source_sha256": "3aa1337d23d09fa2e6a5d0d94ee689406c728fb5dbcbd95e06fa9934d3f05b43",
+      "git_blob": "553f72e7bf01b42ddbd34786c99ac4ef70fcc0dd",
+      "olean_sha256": "9a1d1ffda813f679bf4c0277b86eefc726ebdc30044c1bac2dfcd3ce08f4af15"
+    },
+    {
+      "module": "P5OriginalLowerGainFullRestore",
+      "source_bytes": 9136,
+      "source_sha256": "60829a8c4c6883ea05b7617039458dc38d1c845f5f78df677aebf57e7a0fc3c4",
+      "git_blob": "73273d5718549a53ea88ac8683ba4ad360489c95",
+      "olean_sha256": "ceae3fdb64d83ba47c29e467eaa3044dc108af9d86762c2dd7e56119f4576b16"
+    }
+  ],
+  "audit_source": {
+    "bytes": 9788,
+    "sha256": "a30d02d7c8f1a9d8d60f40933fa009fcf020c7820236528d60ed92a20d317a5b",
+    "git_blob": "b72f5db0681cd5dc5ba14c3b3ccf12d585c9cde0"
+  },
+  "audited_declarations": [
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.integrableOn_lowerGainIdealThreeKernel",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.integrableOn_lowerGainIdealFourKernel",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.integrableOn_lowerGainIdealFiveKernel",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainIdealThreeIntegral_cutoff",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainIdealFourIntegral_cutoff",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainIdealFiveIntegral_cutoff",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_originalLowerGain_common_full_limit",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBank_history_of_le",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_originalLowerSource_restore_at_rho",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_originalLowerGain_common_full_restore",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "direct_proof_project_constants": [
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_originalLowerGain_common_full_restore",
+      "project_constants": [
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart.start",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart.first",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart.second",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.RestoreBox",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBank",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800Hi",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.baselineCap",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart.epsilon",
+        "ImbalancedChen.logPrimeMeshStep",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainThreeIntegral",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFourIntegral",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFiveIntegral",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFullThreeIntegral",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFullFourIntegral",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFullFiveIntegral",
+        "ImbalancedChen.P2OriginalLowerSelectedCapConstructor.BranchTable",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSourceTable",
+        "ImbalancedChen.P2LowerCapPlanIntegerRetention.retainEven",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.compactPlan",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.actualLowerStageGain",
+        "ImbalancedChen.P5OriginalStartsCommonBetaCount.rawFullStart",
+        "ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBankRestoredPolicyFromTable",
+        "ImbalancedChen.singularSeries",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800Region",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.qA0",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.qA1",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.restoreKernel",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.restoreCap",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBank_common_history",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_originalLowerGain_common_full_limit",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBank_history_of_le",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_originalLowerSource_restore_at_rho",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceRestoreIntegral_bound"
+      ]
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_originalLowerGain_common_full_limit",
+      "project_constants": [
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart.start",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart.first",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart.second",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainCutoffStart",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFullThreeIntegral",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFullFourIntegral",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFullFiveIntegral",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainIdealThreeIntegral",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainIdealFourIntegral",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainIdealFiveIntegral",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainIdealThreeIntegral_cutoff",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainIdealFourIntegral_cutoff",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainIdealFiveIntegral_cutoff",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart.epsilon",
+        "ImbalancedChen.logPrimeMeshStep",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainThreeIntegral",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFourIntegral",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFiveIntegral",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.actualLowerStageGain",
+        "ImbalancedChen.singularSeries",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainCutoffStart_epsilon_real",
+        "_private.ImbalancedChen.P5OriginalLowerGainFullLimit.0.ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_originalLowerGain_common_compact_limit_below"
+      ]
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_originalLowerSource_restore_at_rho",
+      "project_constants": [
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart",
+        "ImbalancedChen.logPrimeMeshStep",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart.epsilon",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart.start",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart.second",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.RestoreBox",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBank",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800Hi",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.baselineCap",
+        "ImbalancedChen.P2OriginalLowerSelectedCapConstructor.BranchTable",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.originalLowerSourceTable",
+        "ImbalancedChen.P2LowerCapPlanIntegerRetention.retainEven",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.compactPlan",
+        "ImbalancedChen.P5OriginalStartsCommonBetaCount.rawFullStart",
+        "ImbalancedChen.P5OriginalStartsCommonBetaCount.cutoffH",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBankRestoredPolicyFromTable",
+        "ImbalancedChen.singularSeries",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800Region",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.qA0",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.qA1",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.restoreKernel",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.restoreCap",
+        "ImbalancedChen.P5OriginalStartsCommonBetaCount.slabPick",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.qCap",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.winningCode",
+        "ImbalancedChen.P5OriginalStartsCommonBetaCount.restoredStartRetain",
+        "ImbalancedChen.primeAffineGateRegion",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800Forms",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800Bounds",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800Lo",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.qMask",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800U3",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBank_row",
+        "ImbalancedChen.logPrimeBox",
+        "ImbalancedChen.primeTupleOwnCubeForm",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800Lo5",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800Hi5",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800_region_legal",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_originalLowerSource_restored_slab",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800Forms_ne_zero",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800Region_disjoint",
+        "ImbalancedChen.primeHistoryLogCoordinates",
+        "ImbalancedChen.P5OriginalStartsCommonBetaCount.restoreFamilyPick",
+        "ImbalancedChen.P5OriginalStartsCommonBetaCount.restoreFamilyLevel",
+        "ImbalancedChen.P5OriginalStartsCommonBetaCount.rawFullStart_restoration_finset"
+      ]
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainIdealThreeIntegral_cutoff",
+      "project_constants": [
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart",
+        "ImbalancedChen.logPrimeBox",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart.epsilon",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainCutoffStart",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart.start",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainIdealThreeKernel",
+        "_private.ImbalancedChen.P5OriginalLowerGainFullLimit.0.ImbalancedChen.P5OriginalRestoreThirdEnvelope.f089_tendsto_positive_cutoff",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainCutoffStart_epsilon_pos",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.antitone_lowerGainCutoffStart_epsilon",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainCutoffStart_epsilon",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.integrableOn_lowerGainIdealThreeKernel",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainIdealThreeIntegral",
+        "_private.ImbalancedChen.P5OriginalLowerGainFullLimit.0.ImbalancedChen.P5OriginalRestoreThirdEnvelope.f089_three_kernel_same_start",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFullThreeIntegral"
+      ]
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainIdealFourIntegral_cutoff",
+      "project_constants": [
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart",
+        "ImbalancedChen.logPrimeBox",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart.epsilon",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainCutoffStart",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart.start",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainIdealFourKernel",
+        "_private.ImbalancedChen.P5OriginalLowerGainFullLimit.0.ImbalancedChen.P5OriginalRestoreThirdEnvelope.f089_tendsto_positive_cutoff",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainCutoffStart_epsilon_pos",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.antitone_lowerGainCutoffStart_epsilon",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainCutoffStart_epsilon",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.integrableOn_lowerGainIdealFourKernel",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainIdealFourIntegral",
+        "_private.ImbalancedChen.P5OriginalLowerGainFullLimit.0.ImbalancedChen.P5OriginalRestoreThirdEnvelope.f089_four_kernel_same_start",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFullFourIntegral"
+      ]
+    },
+    {
+      "declaration": "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainIdealFiveIntegral_cutoff",
+      "project_constants": [
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart",
+        "ImbalancedChen.logPrimeBox",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart.epsilon",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainCutoffStart",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.CompactStart.start",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.startCutoff",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainIdealFiveKernel",
+        "_private.ImbalancedChen.P5OriginalLowerGainFullLimit.0.ImbalancedChen.P5OriginalRestoreThirdEnvelope.f089_tendsto_positive_cutoff",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainCutoffStart_epsilon_pos",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.antitone_lowerGainCutoffStart_epsilon",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.tendsto_lowerGainCutoffStart_epsilon",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.integrableOn_lowerGainIdealFiveKernel",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainIdealFiveIntegral",
+        "_private.ImbalancedChen.P5OriginalLowerGainFullLimit.0.ImbalancedChen.P5OriginalRestoreThirdEnvelope.f089_five_kernel_same_start",
+        "ImbalancedChen.P2OriginalLowerCompactStartCapConstructor.LowerStart",
+        "ImbalancedChen.P5OriginalRestoreThirdEnvelope.lowerGainFullFiveIntegral"
+      ]
+    }
+  ],
+  "direct_type_constants": "Recorded separately for six consumers in the complete verification log.",
+  "provider_source_checks": [
+    {
+      "module": "P5OriginalLowerGainCompactLimit",
+      "expected_git_blob": "ecbd0b61a43717020a92941a422489a13cef3f83",
+      "olean_path": "/workspace/mainline-c-locked-f089-certificate-20261202/lib/ImbalancedChen/P5OriginalLowerGainCompactLimit.olean",
+      "olean_sha256": "0e2e6752a50e7752430c33ff22727dbeb34b479cfcbcdcef1b0c1c200bf6bd83",
+      "sources": [
+        {
+          "path": "ImbalancedChen/P5OriginalLowerGainCompactLimit.lean",
+          "git_blob": "ecbd0b61a43717020a92941a422489a13cef3f83",
+          "matches_expected": true
+        },
+        {
+          "path": "/workspace/mainline-c-locked-f089-certificate-20261202/ImbalancedChen/P5OriginalLowerGainCompactLimit.lean",
+          "git_blob": "ecbd0b61a43717020a92941a422489a13cef3f83",
+          "matches_expected": true
+        }
+      ]
+    },
+    {
+      "module": "ActualSieveGapTailBounds",
+      "expected_git_blob": "0e37cedf8101785bc2b56b4baf297c3845303c48",
+      "olean_path": "/workspace/blue-member-build/.lake/build/lib/lean/ImbalancedChen/ActualSieveGapTailBounds.olean",
+      "olean_sha256": "d9b383bad6bd0af2779f9c89a2dfeba256b002d37b97bc3d6957eac2c67ebe95",
+      "sources": [
+        {
+          "path": "/workspace/blue-member-build/ImbalancedChen/ActualSieveGapTailBounds.lean",
+          "git_blob": "0e37cedf8101785bc2b56b4baf297c3845303c48",
+          "matches_expected": true
+        }
+      ]
+    },
+    {
+      "module": "P4AActualSquaredGapDecay",
+      "expected_git_blob": "0379d37c649ddbc25ae22a84a53b637eb1410e53",
+      "olean_path": "/workspace/mainline-c-locked-f089-certificate-20261202/lib/ImbalancedChen/P4AActualSquaredGapDecay.olean",
+      "olean_sha256": "79736c24a01c6b646e35b341a2e88e74cc50728818e3ecb35a64bfc11131162c",
+      "sources": [
+        {
+          "path": "ImbalancedChen/P4AActualSquaredGapDecay.lean",
+          "git_blob": "0379d37c649ddbc25ae22a84a53b637eb1410e53",
+          "matches_expected": true
+        },
+        {
+          "path": "/workspace/mainline-c-locked-f089-certificate-20261202/ImbalancedChen/P4AActualSquaredGapDecay.lean",
+          "git_blob": "0379d37c649ddbc25ae22a84a53b637eb1410e53",
+          "matches_expected": true
+        }
+      ]
+    },
+    {
+      "module": "P5OriginalLowerGainIdealThird",
+      "expected_git_blob": "e033c42a29c5f43073ce301b6bd72ca2e311161b",
+      "olean_path": "/workspace/mainline-c-locked-f089-certificate-20261202/lib/ImbalancedChen/P5OriginalLowerGainIdealThird.olean",
+      "olean_sha256": "6d62453cda036d536a55951bfc1202ff36a6fffe9979b7a80d31a382ea4e22bd",
+      "sources": [
+        {
+          "path": "ImbalancedChen/P5OriginalLowerGainIdealThird.lean",
+          "git_blob": "e033c42a29c5f43073ce301b6bd72ca2e311161b",
+          "matches_expected": true
+        },
+        {
+          "path": "/workspace/mainline-c-locked-f089-certificate-20261202/ImbalancedChen/P5OriginalLowerGainIdealThird.lean",
+          "git_blob": "e033c42a29c5f43073ce301b6bd72ca2e311161b",
+          "matches_expected": true
+        }
+      ]
+    },
+    {
+      "module": "P5OriginalLowerGainIdealSuccessors",
+      "expected_git_blob": "ed1f373078424949dd6a5ace7fa61a3479cb23b2",
+      "olean_path": "/workspace/mainline-c-locked-f089-certificate-20261202/lib/ImbalancedChen/P5OriginalLowerGainIdealSuccessors.olean",
+      "olean_sha256": "3e4bc246c85af8ee2564aeb8ae01df2d93e0e271eec963b5e08f5aa7dce628bf",
+      "sources": [
+        {
+          "path": "ImbalancedChen/P5OriginalLowerGainIdealSuccessors.lean",
+          "git_blob": "ed1f373078424949dd6a5ace7fa61a3479cb23b2",
+          "matches_expected": true
+        },
+        {
+          "path": "/workspace/mainline-c-locked-f089-certificate-20261202/ImbalancedChen/P5OriginalLowerGainIdealSuccessors.lean",
+          "git_blob": "ed1f373078424949dd6a5ace7fa61a3479cb23b2",
+          "matches_expected": true
+        }
+      ]
+    },
+    {
+      "module": "ActualThirdOriginalCoupledRecurrence",
+      "expected_git_blob": "30c0cbc59a9cc1b629909ab95afc05c66de1d2f3",
+      "olean_path": "/workspace/blue-member-build/.lake/build/lib/lean/ImbalancedChen/ActualThirdOriginalCoupledRecurrence.olean",
+      "olean_sha256": "43f979209a8602940baa903c69e3a747989fa5a695e713bcaf935578f79c7b8a",
+      "sources": [
+        {
+          "path": "/workspace/blue-member-build/ImbalancedChen/ActualThirdOriginalCoupledRecurrence.lean",
+          "git_blob": "30c0cbc59a9cc1b629909ab95afc05c66de1d2f3",
+          "matches_expected": true
+        }
+      ]
+    },
+    {
+      "module": "ActualExtendedThirdLowerFactorRegularity",
+      "expected_git_blob": "83f78e305033deed4e1b1c19b9954391db30a2f0",
+      "olean_path": "/workspace/blue-member-build/.lake/build/lib/lean/ImbalancedChen/ActualExtendedThirdLowerFactorRegularity.olean",
+      "olean_sha256": "13911df7cb48b83e1e65169111ea6c103c83e4051cb2e4fb40f9930b5e5a610b",
+      "sources": [
+        {
+          "path": "/workspace/blue-member-build/ImbalancedChen/ActualExtendedThirdLowerFactorRegularity.lean",
+          "git_blob": "83f78e305033deed4e1b1c19b9954391db30a2f0",
+          "matches_expected": true
+        }
+      ]
+    },
+    {
+      "module": "P1FourthNearOneKernel",
+      "expected_git_blob": "25d1e7755e3ac65240e935c18537eccb31175611",
+      "olean_path": "/workspace/mainline-c-locked-f089-certificate-20261202/lib/ImbalancedChen/P1FourthNearOneKernel.olean",
+      "olean_sha256": "90c7243fed6111b61c2791b069bee6c674af612294f0e223e45f4abe8033b19b",
+      "sources": [
+        {
+          "path": "ImbalancedChen/P1FourthNearOneKernel.lean",
+          "git_blob": "25d1e7755e3ac65240e935c18537eccb31175611",
+          "matches_expected": true
+        },
+        {
+          "path": "/workspace/mainline-c-locked-f089-certificate-20261202/ImbalancedChen/P1FourthNearOneKernel.lean",
+          "git_blob": "25d1e7755e3ac65240e935c18537eccb31175611",
+          "matches_expected": true
+        }
+      ]
+    },
+    {
+      "module": "P5OriginalLowerSourceRestore",
+      "expected_git_blob": "7f7467a7c5b44ffbf26204a408b796bbe1bbcdf0",
+      "olean_path": "/workspace/mainline-c-locked-f089-baseline-20261202/lib/ImbalancedChen/P5OriginalLowerSourceRestore.olean",
+      "olean_sha256": "1e81c11e48729bfc9ce4c221f95ce65bef21fa0db30c0f3e7fe5aa5181cfd40e",
+      "sources": [
+        {
+          "path": "/workspace/mainline-c-locked-f089-baseline-20261202/ImbalancedChen/P5OriginalLowerSourceRestore.lean",
+          "git_blob": "7f7467a7c5b44ffbf26204a408b796bbe1bbcdf0",
+          "matches_expected": true
+        }
+      ]
+    },
+    {
+      "module": "P5OriginalSourceBankCertifiedGain",
+      "expected_git_blob": "b641129df950fe93d40a8fce06271d54a7705263",
+      "olean_path": "/workspace/mainline-c-locked-f075-20261202/lib/ImbalancedChen/P5OriginalSourceBankCertifiedGain.olean",
+      "olean_sha256": "b45973472d0c3c57bd0e50d07a2c904f1938eb78c0800bfb4d0dc9a5678f9b32",
+      "sources": [
+        {
+          "path": "/workspace/mainline-c-locked-f075-20261202/ImbalancedChen/P5OriginalSourceBankCertifiedGain.lean",
+          "git_blob": "b641129df950fe93d40a8fce06271d54a7705263",
+          "matches_expected": true
+        }
+      ]
+    },
+    {
+      "module": "P5OriginalLowerSourceTable",
+      "expected_git_blob": "fbaea7d64ec416fc6cdbcac01888e21c53b10d87",
+      "olean_path": "/workspace/mainline-c-locked-f089-baseline-20261202/lib/ImbalancedChen/P5OriginalLowerSourceTable.olean",
+      "olean_sha256": "3e3ffd72608b78ba62db3eeb3156f5ba311fac84e5f843e32d9419576593cea4",
+      "sources": [
+        {
+          "path": "/workspace/mainline-c-locked-f089-baseline-20261202/ImbalancedChen/P5OriginalLowerSourceTable.lean",
+          "git_blob": "fbaea7d64ec416fc6cdbcac01888e21c53b10d87",
+          "matches_expected": true
+        }
+      ]
+    }
+  ],
+  "source_alignment": {
+    "file": "ImbalancedChen/P4AActualSquaredGapDecay.lean",
+    "base_blob": "b21c5588c507d044a9f3720aa73346b61935dd46",
+    "previous_cached_source_blob": "9d37fff5e1bd3c3008b2dea949419403043b7e10",
+    "committed_source_blob": "0379d37c649ddbc25ae22a84a53b637eb1410e53",
+    "changes": "Use HasDerivAt.fun_mul/Pi.mul_apply and sequential field_simp; ring under pinned Lean 4.33; update stale compilation comment.",
+    "definitions_and_statement_types_unchanged": true
+  },
+  "original_numeric_input": {
+    "archive_bytes": 225601793,
+    "archive_sha256": "dcdd96cddfc28400995275385f75692d6ccfe594fc5b601e6df46e7f30fc5f5b",
+    "members": 728,
+    "uncompressed_bytes": 704204433,
+    "manifest_members": 727,
+    "checked_members": [
+      {
+        "path": "witnesses/generator-0781.py",
+        "bytes": 15029,
+        "sha256": "187e98ad5180f67553c90ba198128d50e8a9b7bbd8035420b321e1c2c229c0e1",
+        "release_manifest_match": true
+      },
+      {
+        "path": "witnesses/generator-0593.py",
+        "bytes": 12358,
+        "sha256": "a4c2b1fc5c751b1599c15efbc8c43db0911bd1fa948729d15cced889778161cf",
+        "release_manifest_match": true
+      },
+      {
+        "path": "witnesses/generator-0580.py",
+        "bytes": 8032,
+        "sha256": "3783b11218f4f6ac510b0603d5e9442806c81101a1470a9b7e33f0a5076de601",
+        "release_manifest_match": true
+      },
+      {
+        "path": "witnesses/record-0780.json",
+        "bytes": 2193,
+        "sha256": "5cb052b600c938296c04c42d142b8b45ad2ba8921788a02097f3d44d3d9cc617",
+        "release_manifest_match": true
+      },
+      {
+        "path": "witnesses/record-0776.json",
+        "bytes": 1456,
+        "sha256": "e969730aac93d37a3c5cd91b798b37271d2a8de39d0f474727ab80d8b8a2a4f7",
+        "release_manifest_match": true
+      },
+      {
+        "path": "witnesses/record-0777.json",
+        "bytes": 1421,
+        "sha256": "37a825ffd9ee1ec5038c59e74dd23ffa449d147eb5454f67d3db0dd1cfa3e1ab",
+        "release_manifest_match": true
+      },
+      {
+        "path": "witnesses/record-0778.json",
+        "bytes": 856,
+        "sha256": "792a98e90f5663176e2a3ad84b4701865a4c2a8ca906a6bfc693d1d6f27e072f",
+        "release_manifest_match": true
+      },
+      {
+        "path": "finite-data/certificate-inputs/record-0572.json",
+        "bytes": 9462,
+        "sha256": "9fe9c5709e6a673d7213d905284324370a04ae3506c99339ed5734810ac419ab",
+        "release_manifest_match": true
+      },
+      {
+        "path": "finite-data/certificate-map.json",
+        "bytes": 107195,
+        "sha256": "6597c9b48209d88e8d55c36924b1c1ede5e5604ad1b1ca898400c62157fc937f",
+        "release_manifest_match": true
+      },
+      {
+        "path": "finite-data/witness-inventory.json",
+        "bytes": 134757,
+        "sha256": "e6789b07375501ae50b97a51214fa45f228c9fcf9118bb9b6b81e9b66e61e6c2",
+        "release_manifest_match": true
+      }
+    ],
+    "gzip_members": [],
+    "manifest_original_gzip_sha_matches": []
+  },
+  "source_archive_download_job": "job_61efcf0cf112443481a4d6302803c5f6",
+  "selected_member_verification_job": "job_46dac91ee21b435e9efa6b1f26f465d4",
+  "numeric_floor_quadrature_rerun": false,
+  "legacy_gzip_rows_read": false,
+  "limits_order": [
+    "original sourceBank rho_H ceiling",
+    "common positive cutoff",
+    "one finite m/e/rho",
+    "positive even arithmetic N limit"
+  ],
+  "budget_notes": {
+    "gain_error_unit": "original 3+1 subtotal",
+    "F089_error": "eta/4",
+    "original_numeric_endpoints_changed": false,
+    "original_Bord_Hrem_recomputed": false,
+    "sharp_logarithmic_tail_rate_claimed": false
+  },
+  "terminal_checks": [
+    {
+      "id": 1,
+      "true_consumer": "Original six full-history I3/I4/I5 at a_s and h_s, same actual finite policy",
+      "before": "Only fixed positive cutoff joint integration was accepted; actual original M1600 producer inputs had not been recovered.",
+      "after": "Absolute integrability, common cutoff removal and prescribed-rho-ceiling finite approximation are proved on the original full inherited history. Frozen M1600 producer/output and common positive source support have been recovered and audited.",
+      "still_open": "Kernel-checked original six numeric floors, directed arithmetic/chord-query enclosures, unique strict domain coverage and original parent-cap binding.",
+      "state": "OPEN"
+    },
+    {
+      "id": 2,
+      "true_consumer": "Original signed F089 combination with C11, P, Bord, Hrem and Ths",
+      "before": "Bord and Hrem were accepted; gain and restoration existence theorems selected independent rho values.",
+      "after": "exists_originalLowerGain_common_full_restore chooses original rho_H first, then one common m/e/rho and applies the original restoration at that rho. Its proof consumes the original 5900940623085383187303/2^80 sourceRestoreIntegral_bound.",
+      "still_open": "C11/P and final signed count/distribution/budget instantiation; same original minus Hrem, plus Bord and external 1/4.",
+      "state": "OPEN"
+    },
+    {
+      "id": 3,
+      "true_consumer": "F089 actual C_K0 baseline, K0=6.7619, supplied to F090",
+      "before": "OPEN",
+      "after": "Two necessary analytic/source-instantiation ancestors closed; actual baseline not yet proved.",
+      "still_open": "Original six numeric inputs and complete signed assembly.",
+      "state": "OPEN"
+    }
+  ],
+  "next_required_input": "Kernel-check the original I3(a_s) directed interval/log, chord/query and actual integral floors, then the remaining original six bounds; reuse all accepted cap/compact/N/full/restore suppliers."
+}
