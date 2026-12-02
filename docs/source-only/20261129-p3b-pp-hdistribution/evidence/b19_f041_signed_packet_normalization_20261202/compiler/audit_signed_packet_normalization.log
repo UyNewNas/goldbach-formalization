@@ -1,0 +1,87 @@
+ImbalancedChen.Part3.M001.f041ActualBeta_signedPoissonBlock_hasSum_fullCusp (a : ImbalancedChen.Part3.MediumAtom)
+  (k S : ℕ) (i : Fin 3) (y : ImbalancedChen.Part3.E2GridIndex → ℕ) (p₁ : ℕ × ℕ) (t₀ : ZMod (f041FourierPeriod a))
+  (H : ℝ) (p : F041W4Block) (Y Z : ℝ) (negativeU : Bool) (X : ℝ) (j J₀ : ℕ) (negativeM : Bool) (ha : a.residue ≠ 0) :
+  have T := f041SignedDyadicBetaCarrier a k S i y H p Y Z negativeU;
+  have β := f041ActualBeta a k S i y p₁ t₀ H p;
+  have D := 2 ^ p.1;
+  have C := 2 ^ p.2.1;
+  have P := 2 ^ j;
+  have A := ↑a.residue.natAbs;
+  have I := ImbalancedChen.Part3.CommonIntervalFourier.commonBlock (f041CommonPoissonCutoff D C X) j;
+  have σ := if negativeM = true then -1 else 1;
+  have Y₀ := ImbalancedChen.Part3.ActualPoissonNormalizedFSourceOnly.spectralScale A P Y Z C;
+  HasSum
+    (fun l =>
+      P3Period64NativeReconstructionSourceOnly.actualCoeff (P * D / C) σ l * ↑(D * √Z) *
+        ∑ q ∈ T,
+          ∑ n ∈ I,
+            have u := ↑q.1.natAbs;
+            have z := ↑q.2;
+            have h := if negativeM = true then -(a.residue * q.1) else a.residue * q.1;
+            β q * P3Period64NativeReconstructionSourceOnly.e (↑(l 2) / 64 * (u / Y) + ↑(l 3) / 64 * (z / Z)) *
+                  P3Period64NativeReconstructionSourceOnly.e (-↑h / z) *
+                P3Period64NativeReconstructionSourceOnly.e (↑(l 1) / 64 * (↑n / P)) *
+              ∑' (c : ℕ),
+                if hgate : 0 < c ∧ q.2.Coprime c then
+                  ↑(1 / (↑c * √z)) *
+                      P3Period64NativeReconstructionSourceOnly.spectralTest l Y₀
+                        (ImbalancedChen.Part3.ActualPoissonNormalizedFSourceOnly.spectralArgument 1 (↑n) (↑h.natAbs) z
+                          ↑c) *
+                    ImbalancedChen.Part3.OriginalNonzeroCuspOneSource20261102.cuspOneMatrixSum q.2 c ⋯ (↑n) h
+                else 0)
+    (∑ q ∈ T, β q * f041BetaKernelSignedPoissonBlock a p q X j negativeM)
+ImbalancedChen.Part3.M001.f041SignedCuspPhase_mul_actualOldFourierCoeff (a : ImbalancedChen.Part3.MediumAtom)
+  (q : F041BetaKey) (negativeM : Bool) (hz : 0 < q.2) (f : UpperHalfPlane → ℂ)
+  (hfΓ : ∀ γ ∈ CongruenceSubgroup.Gamma0 q.2, ∀ (w : UpperHalfPlane), f (γ • w) = f w) (y : ℝ) (hy : 0 < y) :
+  have h := if negativeM = true then -(a.residue * q.1) else a.residue * q.1;
+  P3Period64NativeReconstructionSourceOnly.e (-↑h / ↑q.2) *
+      ImbalancedChen.Part3.ActualCuspFourierSectionSourceOnly.oldFourierCoeff q.2 hz f hfΓ y hy h =
+    ImbalancedChen.Part3.ActualCuspFourierSectionSourceOnly.newFourierCoeff q.2 hz f hfΓ y hy h
+ImbalancedChen.Part3.M001.f041ActualBeta_signedPacketNormalization (a : ImbalancedChen.Part3.MediumAtom) (k S : ℕ)
+  (i : Fin 3) (y : ImbalancedChen.Part3.E2GridIndex → ℕ) (p₁ : ℕ × ℕ) (t₀ : ZMod (f041FourierPeriod a)) (H : ℝ)
+  (p : F041W4Block) (Y Z : ℝ) (negativeU negativeM : Bool) (l : P3NativePeriod64SamplingSourceOnly.D4 → ℤ)
+  (ha : a.residue ≠ 0) (ν : ℕ) (q : F041BetaKey) :
+  have T := f041SignedDyadicBetaCarrier a k S i y H p Y Z negativeU;
+  have r := (q.1 / ↑ν, q.2);
+  have n := r.1.natAbs;
+  have M := a.residue.natAbs * ν;
+  have h := if negativeM = true then -(a.residue * q.1) else a.residue * q.1;
+  have η := h.sign;
+  have θ := ↑(l 2) / 64 * (↑q.1.natAbs / Y) + ↑(l 3) / 64 * (↑q.2 / Z);
+  have β := f041ActualBeta a k S i y p₁ t₀ H p;
+  ν ∈ f041CoprimePacketIndices a T →
+    q ∈ f041CoprimePacketFibre a T ν →
+      0 < M ∧
+        0 < n ∧
+          (η = 1 ∨ η = -1) ∧
+            (η = (if negativeM = true then -1 else 1) * a.residue.sign * if negativeU = true then -1 else 1) ∧
+              h = η * ↑M * ↑n ∧
+                n.Coprime M ∧
+                  M.Coprime q.2 ∧
+                    β q * P3Period64NativeReconstructionSourceOnly.e θ *
+                          P3Period64NativeReconstructionSourceOnly.e (-↑h / ↑q.2) *
+                        P3Period64NativeReconstructionSourceOnly.e (↑η * ↑n * (↑M - 1) / ↑q.2) =
+                      P3Period64NativeReconstructionSourceOnly.e ((1 - ↑η) * ↑n / ↑q.2) *
+                        f041ActualCoprimePacketBeta a k S i y p₁ t₀ H p T ν (16 * Y) (16 * Z) (l 2) (l 3) r
+ImbalancedChen.Part3.M001.f041ActualCoprimePacketBeta_total_mass (a : ImbalancedChen.Part3.MediumAtom) (k S : ℕ)
+  (i : Fin 3) (y : ImbalancedChen.Part3.E2GridIndex → ℕ) (p₁ : ℕ × ℕ) (t : ZMod (f041FourierPeriod a)) (H : ℝ)
+  (p : F041W4Block) (T : Finset F041BetaKey) (Y Z : ℝ) (k₂ k₃ : ℤ) (ha : a.residue ≠ 0)
+  (hT : T ⊆ {q ∈ f041BetaImage a k S i y H p | q.1 ≠ 0}) :
+  ∑ ν ∈ f041CoprimePacketIndices a T,
+      ∑ q ∈ f041CoprimePacketQuotientCarrier a T ν,
+        ‖f041ActualCoprimePacketBeta a k S i y p₁ t H p T ν Y Z k₂ k₃ q‖ ^ 2 =
+    ∑ q ∈ T, ‖f041ActualBeta a k S i y p₁ t H p q‖ ^ 2
+'ImbalancedChen.Part3.M001.f041ActualBeta_signedPoissonBlock_hasSum_fullCusp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.M001.f041ActualBeta_signedPacketNormalization' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.M001.f041ActualCoprimePacketBeta_total_mass' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+SIGNED_PACKET_NORMALIZATION_DECLARATION_GRAPH_WRITTEN nodes=56
+
+real	0m8.931s
+user	0m6.145s
+sys	0m2.802s
