@@ -1,0 +1,81 @@
+ImbalancedChen.Part3.M001.f041ActualBeta_signedPoissonBlock_eq_normalized (a : ImbalancedChen.Part3.MediumAtom)
+  (k S : ℕ) (i : Fin 3) (y : ImbalancedChen.Part3.E2GridIndex → ℕ) (p₁ : ℕ × ℕ) (t₀ : ZMod (f041FourierPeriod a))
+  (H : ℝ) (p : F041W4Block) (Y Z : ℝ) (negativeU : Bool) (X : ℝ) (j : ℕ) (negativeM : Bool) (ha : a.residue ≠ 0) :
+  have T := f041SignedDyadicBetaCarrier a k S i y H p Y Z negativeU;
+  have β := f041ActualBeta a k S i y p₁ t₀ H p;
+  have D := 2 ^ p.1;
+  have C := 2 ^ p.2.1;
+  have P := 2 ^ j;
+  have A := ↑a.residue.natAbs;
+  have I := ImbalancedChen.Part3.CommonIntervalFourier.commonBlock (f041CommonPoissonCutoff D C X) j;
+  have σ := if negativeM = true then -1 else 1;
+  ∑ q ∈ T, β q * f041BetaKernelSignedPoissonBlock a p q X j negativeM =
+    ∑ q ∈ T,
+      ∑ c ∈ smoothMajorantCarrier C,
+        if q.2.Coprime c then
+          ∑ n ∈ I,
+            have u := ↑q.1.natAbs;
+            have z := ↑q.2;
+            have m := if negativeM = true then -↑n else ↑n;
+            have t :=
+              ImbalancedChen.Part3.ActualPoissonNormalizedFSourceOnly.spectralArgument A (↑n) u z ↑c /
+                ImbalancedChen.Part3.ActualPoissonNormalizedFSourceOnly.spectralScale A P Y Z C;
+            β q *
+              (↑(D * √Z / (↑c * √z)) *
+                  ImbalancedChen.Part3.ActualNormalizedSmoothF.normalizedF (P * D / C) σ
+                    (point t (↑n / P) (u / Y) (z / Z)) *
+                ImbalancedChen.Part3.OriginalSmoothPoissonTail.kloosterman c
+                  (m * ImbalancedChen.Part3.OriginalSmoothPoissonTail.inverseResidue c ↑q.2) (a.residue * q.1))
+        else 0
+P3Period64NativeReconstructionSourceOnly.actual_global_separation_hasSum (rho sigma : ℝ) (J0 : ℕ) (t v w z : ℝ)
+  (hv : v ∈ Set.Ioo (-32) 32) (hw : w ∈ Set.Ioo (-32) 32) (hz : z ∈ Set.Ioo (-32) 32) :
+  HasSum
+    (fun k =>
+      actualCoeff rho sigma k * spectralMode k t * P3Period64NativeReconstructionSourceOnly.e (↑(k 1) / 64 * v) *
+        P3Period64NativeReconstructionSourceOnly.e (↑(k 2) / 64 * w + ↑(k 3) / 64 * z))
+    (ImbalancedChen.Part3.ActualNormalizedSmoothF.normalizedF rho sigma (point4 t v w z))
+P3Period64NativeReconstructionSourceOnly.actual_common_packet_hasSum (rho sigma : ℝ) (J0 : ℕ) (I : Set ℤ)
+  (beta : ℤ → ℤ → ℂ) (V U Z t : ℝ) (m y z : ℤ) (hmV : ↑m / V ∈ Set.Ioo (-32) 32) (hyU : ↑y / U ∈ Set.Ioo (-32) 32)
+  (hzZ : ↑z / Z ∈ Set.Ioo (-32) 32) :
+  HasSum (fun k => actualCoeff rho sigma k * spectralMode k t * commonMMode I V k m * betaMode beta k U Z y z)
+    (I.indicator
+      (fun p =>
+        beta y z *
+          ImbalancedChen.Part3.ActualNormalizedSmoothF.normalizedF rho sigma (point4 t (↑p / V) (↑y / U) (↑z / Z)))
+      m)
+P3Period64NativeReconstructionSourceOnly.betaMode_finset_l2 (beta : ℤ → ℤ → ℂ)
+  (k : P3NativePeriod64SamplingSourceOnly.D4 → ℤ) (U Z : ℝ) (S : Finset (ℤ × ℤ)) :
+  ∑ p ∈ S, ‖betaMode beta k U Z p.1 p.2‖ ^ 2 = ∑ p ∈ S, ‖beta p.1 p.2‖ ^ 2
+P3ActualWeightedSpectralBudgetSourceOnly.actual_uniform_weighted_l1 (J0 : ℕ) :
+  ∃ C,
+    0 < C ∧
+      ∀ (rho : ℝ),
+        0 ≤ rho →
+          ∀ (sigma : ℝ),
+            |sigma| ≤ 1 →
+              (Summable fun k =>
+                  ‖P3ActualSampledLatticeSourceOnly.coeff
+                        (ImbalancedChen.Part3.ActualNormalizedSmoothF.normalizedF rho sigma) k‖ *
+                    P3ActualSampledLatticeSourceOnly.testWeight J0 (k 0)) ∧
+                actualW rho sigma J0 ≤ C * (1 + rho) ^ (4 * (J0 + 3))
+P3ActualWeightedSpectralBudgetSourceOnly.actual_square_budget_absorbed (J0 : ℕ) (eps : ℝ) (heps : 0 < eps) :
+  ∃ x0,
+    1 ≤ x0 ∧
+      ∀ (x : ℝ),
+        x0 ≤ x →
+          ∀ (rho : ℝ),
+            0 ≤ rho →
+              rho ≤ x ^ (eps / ↑(budgetOrder J0)) → ∀ (sigma : ℝ), |sigma| ≤ 1 → actualW rho sigma J0 ^ 2 ≤ x ^ eps
+'P3Period64NativeReconstructionSourceOnly.actual_global_separation_hasSum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'P3Period64NativeReconstructionSourceOnly.actual_common_packet_hasSum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'P3Period64NativeReconstructionSourceOnly.betaMode_finset_l2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'P3ActualWeightedSpectralBudgetSourceOnly.actual_uniform_weighted_l1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'P3ActualWeightedSpectralBudgetSourceOnly.actual_square_budget_absorbed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
