@@ -2,7 +2,7 @@ import ImbalancedChen.P5RoughSquareWeightedBudget
 import ImbalancedChen.PowerErrorBudget
 
 /-!
-SOURCE_ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
+Target build and dependency evidence are recorded separately.
 One threshold, before every physical cap and test mass, absorbs the exact
 complete-product collision logarithms. The proved primary logarithm/power
 limit is reused. A positive-power presieve retains its FULL saving:

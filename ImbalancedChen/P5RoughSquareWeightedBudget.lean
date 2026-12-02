@@ -2,7 +2,7 @@ import ImbalancedChen.RoughSquareException
 import ImbalancedChen.TotientReciprocalBudget
 
 /-!
-SOURCE_ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
+Target build and dependency evidence are recorded separately.
 Weighted COMPLETE-PRODUCT rough-square exceptions. The primary exact
 positive-multiple count is retained without a floor-loss term. Harmonic
 and reciprocal-totient costs keep the full physical modulus in their
@@ -56,6 +56,7 @@ theorem positive_multiples_reciprocal_le (Q : ℕ) {d : ℕ} (hd : 0 < d) :
     intro a ha b hb hab
     have had := (mem_positiveMultiplesUpTo.mp ha).2.2
     have hbd := (mem_positiveMultiplesUpTo.mp hb).2.2
+    change a / d = b / d at hab
     calc
       a = (a / d) * d := (Nat.div_mul_cancel had).symm
       _ = (b / d) * d := by rw [hab]
@@ -143,7 +144,7 @@ theorem rough_square_kernel_budget (Q : ℕ) {w T : ℝ} (hw : 1 < w) (hT : 0 �
     have hp := mul_le_mul_of_nonneg_left (reciprocal_totient_le_logBudget (by omega) hnQ) hT
     calc
       _ = T * (1 / (n : ℝ)) + 1 + T * (1 / (Nat.totient n : ℝ)) := by ring
-      _ ≤ T * (1 / (n : ℝ)) + 1 + T * (2 * ((1 / (n : ℝ)) * logBudget Q)) := add_le_add_left hp _
+      _ ≤ T * (1 / (n : ℝ)) + 1 + T * (2 * ((1 / (n : ℝ)) * logBudget Q)) := add_le_add le_rfl hp
       _ = _ := by dsimp [C]; ring
   calc
     _ ≤ ∑ n ∈ roughSquareExceptions Q w, (C * (1 / (n : ℝ)) + 1) := Finset.sum_le_sum hpoint
