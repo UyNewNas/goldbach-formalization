@@ -1,0 +1,7 @@
+# F041 original marked geometric series
+
+The original finite packets use the original Poincaré vectors with the genuine scaled compact seeds. Their packet coefficients retain the original conjugation convention. In the paired sum the unconjugated product is (w(p)b(n)), with the actual positive mark (p) and signed mark (mathrm{ind}(n)), including multiplicities of repeated indices. [Original packet](../../../../../ImbalancedChen/Part3OriginalPoincarePacket.lean)
+
+The original `normalized_pair` specializes the signed geometric pairing to those rescaled seeds. Its geometric term uses the actual `cuspOneMatrixSum` exactly once, with the original denominator (dsqrt N) and Bessel argument (4pisqrt{p|mathrm{ind}(n)|}/(dsqrt N)). The original level-one diagonal is retained. The finite packet proof derives the (L^1) products from the two actual (L^2) vectors and exchanges finite sums. [Normalized and marked pairings](../../../../../ImbalancedChen/Part3ActualMarkedGeometricSeries.lean)
+
+The packet, trace modulus and marked theorem statements retain their archived bodies or headers. The compact-vector (L^2) proof uses the verified cusp-one/zero-cusp equality on the same canonical measure. The next actual consumer specializes these packets to the manuscript's finite B15 marks and tensor weights, then constructs and bounds the genuine signed spectral channels. Newly closed frozen F formulas are zero.
