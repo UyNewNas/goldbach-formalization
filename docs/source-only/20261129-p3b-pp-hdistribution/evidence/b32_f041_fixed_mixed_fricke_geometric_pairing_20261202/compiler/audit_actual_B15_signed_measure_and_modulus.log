@@ -1,0 +1,37 @@
+ImbalancedChen.Part3.InfinityZeroActualFiberGeometricPair20261026a.mixedOrbitKernel_eq_realC (N d : ℕ) (m n : ℤ)
+  (ψ φ : ℝ → ℂ) :
+  mixedOrbitKernel N d m n ψ φ =
+    geometricPairKernel (ImbalancedChen.Part3.InfinityZeroActualFiberFourier20261026a.zeroModulus N d) m n ψ φ
+ImbalancedChen.Part3.InfinityZeroActualFiberGeometricPair20261026a.integrated_actualMixedFiber_eq_geometric (N : ℕ)
+  (hN : 0 < N) (d : ℕ) [NeZero d] (m n : ℤ) (ψ φ : ℝ → ℂ) (hψ : Continuous ψ) (hcψ : HasCompactSupport ψ)
+  (hposψ : tsupport ψ ⊆ Ioi 0) (hφ : Continuous φ) (hcφ : HasCompactSupport φ) (hposφ : tsupport φ ⊆ Ioi 0) :
+  ∫ (y : ℝ), mixedFiberPairSlice N hN d m n ψ φ y =
+    (if N.Coprime d then
+        ImbalancedChen.Part3.OriginalSmoothPoissonTail.kloosterman d
+          (-m * ImbalancedChen.Part3.OriginalSmoothPoissonTail.inverseResidue d ↑N) (-n)
+      else 0) *
+      ∫ (x : ℝ) (y : ℝ), mixedOrbitKernel N d m n ψ φ (x, y)
+auditActualB15FixedDMixedFiber (a : MediumAtom) (q : F041BetaKey) (d m : ℕ) [NeZero d] (hz : 0 < q.2) (negativeM : Bool)
+  (ψ φ : ℝ → ℂ) (hψ : Continuous ψ) (hcψ : HasCompactSupport ψ) (hposψ : tsupport ψ ⊆ Ioi 0) (hφ : Continuous φ)
+  (hcφ : HasCompactSupport φ) (hposφ : tsupport φ ⊆ Ioi 0) :
+  have h := if negativeM = true then -(a.residue * q.1) else a.residue * q.1;
+  ∫ (y : ℝ), mixedFiberPairSlice q.2 hz d (↑m) h ψ φ y =
+    (if hgate : q.2.Coprime d then
+        P3Period64NativeReconstructionSourceOnly.e (-↑h / ↑q.2) * cuspOneMatrixSum q.2 d hgate (↑m) h
+      else 0) *
+      ∫ (x : ℝ) (y : ℝ), mixedOrbitKernel q.2 d (↑m) h ψ φ (x, y)
+'ImbalancedChen.Part3.CompactCuspGeometricFubini20261025a.geometricPairKernel_integrable' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.CompactCuspGeometricFubini20261025a.fixed_modulus_geometric_double_integral' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.InfinityZeroActualFiberGeometricPair20261026a.integrated_actualMixedFiber_eq_geometric' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'auditActualB15FixedDMixedFiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+FIXED_D_MIXED_FUBINI_DECLARATION_GRAPH_WRITTEN nodes=226
+
+real	0m26.742s
+user	0m23.504s
+sys	0m3.074s
