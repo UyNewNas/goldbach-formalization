@@ -650,6 +650,49 @@ This proves the raw literal count comparison at the fixed seed. The
 transfer to all two-step parameter tuples, reconciliation of strict
 endpoints where the prose domains differ from the half-open bands,
 and the comparison after all squareful quotients are removed are
-outside this theorem's scope. The termwise analytic estimates on the
+handled by the comparison below. The termwise analytic estimates on the
 admitted family, four physical feedback rounds, H248 supply, F084,
 the full F089 baseline and S1 `hLower` remain open. [Verification receipt](f084-literal-twenty-one-receipt.json)
+
+### Frozen twenty-one-term inequality on the actual marked family
+
+`twentyOne_manuscript_comparison_on_labels` proves `sv:twenty-one-weight`
+at the general ordered two-step parameters. The main theorem preserves
+the common total level `Q`, the marked weights and `Theta_Q`. Its
+support hypotheses record the fixed positive prime and cutoff exponents.
+For admitted states with prime exponents at least `delta` and residual
+exponent `L` at least `ell`, take `eta = min(delta, ell/5)`. The source
+bound `s0 <= 5` then gives `N^eta <= (Q/B)^(1/s0)`. The enhanced source
+level has `Q <= N` and `L > 0` gives `Q/B > 1`. [Frozen source](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/sieve-appendix.tex#L501)
+
+The formula uses the unmasked count on its left. The right uses the
+literal indicators on the actual marked quotients with squarefree and
+prefix-coprime filtering. The three negative windows retain their
+half-open endpoints and signs. The two ordinary pairs use the complete
+open `D5` and the open `D6`, and terms 7 and 8 use the open `D7` and `D8`.
+Terms 9 through 21 use the closed ordered boxes in `sv:switch-domains`.
+Each tuple is counted once per term, including at an endpoint of adjacent
+bands. The two unit surfaces are retained whenever the selected product
+satisfies the arithmetic filters. The audit checks all fifteen switched
+box descriptors, the signed assembly, the general type, the fixed seed
+specialization and the precise literal indicator with its filters.
+
+The proof reuses the finite four-band inequality and the previously
+verified transport from the masked to the literal local sum. On a
+particular marked divisor `B`, `trimExceptions` adds prime-square
+exceptions on quotients up to `N/B` and prime divisors equal to one of
+the five physical endpoints. It keeps the previous old-mask and
+prefix-intersection exceptions. The bound for this set is
+`(1/eta + log N/log 2 + 7) * N/(B*N^eta)` for all sufficiently large `N`.
+The proof pays the ordered label multiplicity before summing the marked
+weights. This error, the selected-square correction and the three
+negative-window corrections are absorbed into `epsilon * Theta_Q` after
+one threshold uniform over the parameters, `Q` and the marked family.
+[Verification receipt](f084-manuscript-twenty-one-receipt.json)
+
+This closes the frozen combinatorial inequality used at the seed. Its
+next analytic inputs are the signed ordinary estimates beginning with
+`sv:negative-singleton-base`, the pair estimates in `sv:pair-base`, and
+the switched-product estimates on the same admitted marked families.
+The four physical feedback rounds, H248 supply for the actual sixth
+pair, F084, the full F089 baseline and S1 `hLower` remain open.
