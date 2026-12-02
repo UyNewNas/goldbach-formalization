@@ -107,10 +107,17 @@ theorem original_finite_winner_stored_integer_upper
       exact ordinary_B_stored_integer_upper_of_grid table lo hi a b haBind hbBind
         ha hab hcut hyx hzy hmu hfull husable
   | tent s k =>
-      exact original_finite_selected_tent_integer_upper table s k lo hi D₀ T₀
-        (realBox a) (realBox b) rfl rfl
-        (realBox_grid_binding lo a haBind) (realBox_grid_binding hi b hbBind)
-        ha hab hcut hyx hzy hmu hfull hselected husable.1 husable.2 hratio hpositive
+      cases k with
+      | rise =>
+          exact original_finite_selected_tent_integer_upper table s .rise lo hi D₀ T₀
+            (realBox a) (realBox b) rfl rfl
+            (realBox_grid_binding lo a haBind) (realBox_grid_binding hi b hbBind)
+            ha hab hcut hyx hzy hmu hfull hselected husable.1 husable.2 hratio hpositive
+      | fall =>
+          exact original_finite_selected_tent_integer_upper table s .fall lo hi D₀ T₀
+            (realBox a) (realBox b) rfl rfl
+            (realBox_grid_binding lo a haBind) (realBox_grid_binding hi b hbBind)
+            ha hab hcut hyx hzy hmu hfull hselected husable.1 husable.2 hratio hpositive
 
 /-- Presence follows from the initial B candidate on an actual positive grid.
 This is the finite dispatch disjunction, with no assertion that mean_upper
@@ -124,8 +131,8 @@ theorem original_finite_winner_cases (lo hi : Fin 3 → ℤ)
   | none => exact (hn hs).elim
   | some p =>
       cases p with
-      | base => exact Or.inl hs
-      | tent s k => exact Or.inr ⟨s,k,hs⟩
+      | base => exact Or.inl rfl
+      | tent s k => exact Or.inr ⟨s,k,rfl⟩
 
 end
 end ImbalancedChen.OriginalThirdP4AOrdinaryFiniteDispatchSourceOnly
