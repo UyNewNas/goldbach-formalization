@@ -1,0 +1,7 @@
+# F041 original physical height and native cusp cylinder
+
+The restored original cylinder uses normalized Haar measure on the period-one circle and the actual positive height measure with density y⁻². The original physical bridge transfers square-integrability on a closed positive-height tail to the open physical tail above height one for the same continuous function. The forward and inverse chart theorems identify the original width-one high strip with the same cylinder restricted above every real height Y, preserving the measures both ways. The inverse is the original horizontal representative in [0,1) with the same height.
+
+The cylinder measure and physical bridge reuse the paid shift-one Euler physical measure. The circle chart reuses the paid B61 planar high-strip chart; the inverse representative is the original source prefix, ahead of the older infinity-only quotient equivalence. These statements furnish the physical tail in the original all-frame resolvent invariance and the concrete cylinder in the native cusp quotient transport. The original normalized frame mean estimate, compact-resolvent and eigenspan dependencies for the full chosen basis remain open.
+
+All five modules passed warning-as-error compilation and independent `leanchecker` replay. All 44 audited theorem roots use the project-allowed axioms. The dependency graph records separate type and proof-value edges for 105 project declarations in 9 modules.

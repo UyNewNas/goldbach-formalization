@@ -1,0 +1,7 @@
+# F041 initial spatial Gram of the original compact zero-mode vectors
+
+For every $\sigma>1$ the original compact zero-mode vector has its angular Mellin inversion pointwise on the reduced physical carrier, with the original $dt/(2\pi)$ factor. Each normalized sharp-strip effective translate is counted exactly once by the width-deck shift of its real coordinate into $[0,1)$. The two central signs are the two rows of each effective translate. The actual real-axis Eisenstein series bounds the total absolute Mellin mass and justifies exchanging the signed row sum with the vertical integral.
+
+The initial Gram pairs the actual two quotient $L^2$ vectors on the original quotient carrier measure. Fubini follows from the same-frame real-axis bound and the exact physical compact zero transform. The resulting scalar integrand contains the original incoming term and the original reflected continued scattering term, with the two height moments and the original test orientation.
+
+All three modules compiled with warnings treated as errors and passed independent `leanchecker` replay. The five exposed roots use only `propext`, `Classical.choice` and `Quot.sound`. The graph distinguishes type and proof-value edges for 960 project declarations. Movement to the critical line and the continuous Kuznetsov spectral projection remain separate obligations. Newly closed frozen formulas, first-stage variants and numerical certificates are 0 / 0 / 0.
