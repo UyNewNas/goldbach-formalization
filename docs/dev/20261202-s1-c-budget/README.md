@@ -608,12 +608,48 @@ collisions and the three negative bad-prime windows each use at most
 quotient one, including the two unit surfaces for Gamma20 and Gamma21.
 `mem_quotientCarrier_iff_of_coprime` proves that the masked switched
 carrier agrees with literal roughness when the residual quotient is
-coprime to `B*N`. The frozen formula uses literal `P^-(n/d) >= y`. Its
-signed comparison still needs a uniform cost for the exceptional outputs
-sharing prime factors with `B*N`. [Frozen manuscript](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/sieve-appendix.tex#L633)
+coprime to `B*N`. The frozen formula uses literal `P^-(n/d) >= y`.
+The next proof below supplies the uniform cost for the exceptional
+outputs sharing prime factors with `B*N`. [Frozen manuscript](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/sieve-appendix.tex#L633)
 
 The ordinary and switched termwise count estimates on the admitted
 families, the four physical feedback rounds, and the actual H248 lower
 child also remain open. The masked estimate supplies one prerequisite
 of the physical F084 count. The complete F089 baseline and S1 `hLower`
 remain open. [Verification receipt](f084-twenty-one-receipt.json)
+
+### Literal rough quotients for the fixed seed's twenty-one terms
+
+`twentyOne_literal_comparison_on_labels` proves the signed comparison
+using literal roughness at the fixed seed tuple
+`(11/5, 227/50, 353/100, 29/10, 61/25)` and the half-open bands from the
+handwritten band-count verification. The labels, physical level `Q/B`,
+three negative terms, full fifth pair region in the half-open convention,
+and all 22 ordered word occurrences for terms 7–21 are retained. The
+definition of the literal count includes cofactor one. The independent
+interface check exercises that endpoint. `literalCount_eq_markedQuotients`
+identifies each count with the number of elements of the actual
+`{(N-p)/B | p < N, p prime, B divides N-p}` satisfying the exact
+`Q_d(y;n)` predicate. [Frozen source](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/sieve-appendix.tex#L633)
+
+The comparison reuses the accepted masked inequality. At each prefix
+product `B`, equality can fail only on outputs with a repeated prime
+of `B` in `(N-p)/B` or on prime outputs dividing `N`. The former is
+bounded by the existing repeated-divisibility floor sum. The latter
+uses `N.primeFactors.card <= log N / log 2` and the original cutoff
+to derive `B * N^eta <= N`. The full exceptional count is at most
+`(1/eta + log N/log 2) * N/(B*N^eta)`. Its fibre bound keeps every
+ordered prime tuple, with at most `(1/eta)^r` labels per output for a
+word of length `r`. The signed transport pays at most
+`32 * max(1,1/eta)^6` times the exceptional count. The original masked
+inequality and this transport each receive half of the same
+`epsilon * Theta_Q` allowance. The result is uniform in `Q` and the
+finite nonnegative label weights after the threshold is chosen.
+
+This proves the raw literal count comparison at the fixed seed. The
+transfer to all two-step parameter tuples, reconciliation of strict
+endpoints where the prose domains differ from the half-open bands,
+and the comparison after all squareful quotients are removed are
+outside this theorem's scope. The termwise analytic estimates on the
+admitted family, four physical feedback rounds, H248 supply, F084,
+the full F089 baseline and S1 `hLower` remain open. [Verification receipt](f084-literal-twenty-one-receipt.json)
