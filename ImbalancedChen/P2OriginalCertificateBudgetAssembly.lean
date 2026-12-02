@@ -21,6 +21,22 @@ def baseUpper : Fin 4 → ℚ := ![
   144590669409566793572719 / 1208925819614629174706176,
   319683857488126290909150567 / 2596148429267413814265248164610048]
 
+
+/-- F031: sum the four exact frozen upper endpoints, including Tnew once.
+This is scalar arithmetic; the actual compact integral certificate is separate. -/
+theorem baseUpper_sum_F031 :
+    (∑ i, baseUpper i) =
+      (5285728388805867881866768249097336653 /
+        776248380350956730465309201218404352 : ℚ) := by
+  norm_num [baseUpper, Fin.sum_univ_succ]
+
+/-- The exact four-cost sum lies strictly below the sum of the frozen
+readable upper bounds. This is not a bound on an uncertified compact integral. -/
+theorem baseUpper_readable_bound_F031 :
+    (∑ i, baseUpper i) < (680932614173843 / 10^14 : ℚ) := by
+  rw [baseUpper_sum_F031]
+  norm_num
+
 def savingLower : Fin 22 → ℚ := ![
   10601625247768616959055 / 302231454903657293676544,
   3037921066812732539869 / 302231454903657293676544,
