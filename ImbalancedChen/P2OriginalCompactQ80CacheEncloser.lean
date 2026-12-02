@@ -23,6 +23,11 @@ abbrev lookup := P2OriginalCompactQ80ArrayTableSourceOnly.lookup
 theorem tableArray_lookup : lookup tableArray = sourceTable :=
   P2OriginalCompactQ80ArrayTableSourceOnly.tableArray_lookup
 
+instance jensenAssertionsDecidable (box : RawBox) :
+    Decidable (P2OriginalCompactQ80EncloserSourceOnly.jensenAssertions box) := by
+  unfold P2OriginalCompactQ80EncloserSourceOnly.jensenAssertions
+  split <;> infer_instance
+
 namespace WithTable
 
 def sourceNumerator (nodes : Array Node) (a b : ℤ) : I80 :=
@@ -49,7 +54,7 @@ def decayTerm (nodes : Array Node) (a b : ℤ) (s : ℕ) : ℤ :=
 def dUpper (nodes : Array Node) (a b : ℤ) : ℤ :=
   minimum ((decayIndices a b).map (decayTerm nodes a b))
 
-def chordLower (nodes : Array Node) (box : RawBox) (p : Plane) : ℤ :=
+def chordLower (nodes : Array Node) (box : RawBox) (p : P2OriginalCompactQ80EncloserSourceOnly.Plane) : ℤ :=
   let lo := oldLow box p
   let hi := oldHigh box p
   let fl := (point nodes lo.num (lo.den : ℤ)).lo
@@ -146,8 +151,8 @@ def sourceAssertions (nodes : Array Node) (box : RawBox) : Prop :=
 
 instance sourceAssertionsDecidable (nodes : Array Node) (box : RawBox) :
     Decidable (sourceAssertions nodes box) := by
-  unfold sourceAssertions P2OriginalCompactQ80EncloserSourceOnly.jensenAssertions
-  cases affineCapLower box <;> infer_instance
+  unfold sourceAssertions
+  infer_instance
 
 def sourceCheck (nodes : Array Node) (box : RawBox) : Bool :=
   decide (sourceAssertions nodes box)
@@ -208,6 +213,7 @@ theorem upperDifference_eq (nodes : Array Node) (h : lookup nodes = sourceTable)
   funext box
   simp only [upperDifference, P2OriginalCompactQ80EncloserSourceOnly.upperDifference,
     upperBeforeJensen_eq nodes h, jensenDifferenceUpper_eq nodes h]
+  rfl
 
 theorem enclosureResult_eq (nodes : Array Node) (h : lookup nodes = sourceTable) :
     enclosureResult nodes = P2OriginalCompactQ80EncloserSourceOnly.enclosureResult := by
@@ -281,8 +287,7 @@ theorem pointWith_contains_actual (nodes : Array Node) (h : lookup nodes = sourc
 instance originalSourceAssertionsDecidable (box : RawBox) :
     Decidable (P2OriginalCompactQ80EncloserSourceOnly.sourceAssertions box) := by
   unfold P2OriginalCompactQ80EncloserSourceOnly.sourceAssertions
-    P2OriginalCompactQ80EncloserSourceOnly.jensenAssertions
-  cases affineCapLower box <;> infer_instance
+  infer_instance
 
 theorem sourceCheckWith_eq (nodes : Array Node) (h : lookup nodes = sourceTable) :
     sourceCheckWith nodes =
@@ -306,18 +311,28 @@ def fastFixedUpper : ℚ := fixedUpperWith tableArray
 def fastTableAssertions : Bool := tableAssertionsWith tableArray
 def fastSourceCheck : RawBox → Bool := sourceCheckWith tableArray
 
-theorem fastEnclose_eq : fastEnclose = P2OriginalCompactQ80EncloserSourceOnly.enclose :=
-  encloseWith_eq tableArray tableArray_lookup
+theorem fastEnclose_eq : fastEnclose = P2OriginalCompactQ80EncloserSourceOnly.enclose := by
+  unfold fastEnclose
+  exact encloseWith_eq tableArray tableArray_lookup
 
-theorem fastFixedUpper_eq : fastFixedUpper = P2OriginalCompactQ80EncloserSourceOnly.fixedUpper :=
-  fixedUpperWith_eq tableArray tableArray_lookup
+/-- The closed operands are spelled out to prevent kernel reduction of the
+196609-node array or source recurrence during a definitional-equality test.
+These left operands are precisely the definitions of the fast scalars. -/
+theorem fastFixedUpper_eq :
+    WithTable.fixedUpper P2OriginalCompactQ80ArrayTableSourceOnly.tableArray =
+      P2OriginalCompactQ80EncloserSourceOnly.fixedUpper :=
+  WithTable.fixedUpper_eq P2OriginalCompactQ80ArrayTableSourceOnly.tableArray
+    P2OriginalCompactQ80ArrayTableSourceOnly.tableArray_lookup
 
 theorem fastTableAssertions_eq :
-    fastTableAssertions = P2OriginalCompactQ80EncloserSourceOnly.tableAssertions :=
-  tableAssertionsWith_eq tableArray tableArray_lookup
+    WithTable.tableAssertions P2OriginalCompactQ80ArrayTableSourceOnly.tableArray =
+      P2OriginalCompactQ80EncloserSourceOnly.tableAssertions :=
+  WithTable.tableAssertions_eq P2OriginalCompactQ80ArrayTableSourceOnly.tableArray
+    P2OriginalCompactQ80ArrayTableSourceOnly.tableArray_lookup
 
 theorem fastSourceCheck_eq (box : RawBox) : fastSourceCheck box =
-    decide (P2OriginalCompactQ80EncloserSourceOnly.sourceAssertions box) :=
-  congrFun (sourceCheckWith_eq tableArray tableArray_lookup) box
+    decide (P2OriginalCompactQ80EncloserSourceOnly.sourceAssertions box) := by
+  unfold fastSourceCheck
+  exact congrFun (sourceCheckWith_eq tableArray tableArray_lookup) box
 
 end ImbalancedChen.P2OriginalCompactQ80CacheEncloserSourceOnly
