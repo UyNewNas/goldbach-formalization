@@ -1,0 +1,54 @@
+ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBank_restore_gates
+  (box : ImbalancedChen.P5OriginalRestoreThirdEnvelope.RestoreBox)
+  (hb : box ∈ ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBank) (t : Fin 4 → ℝ)
+  (ht :
+    t ∈
+      ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800Region box
+        ↑(ImbalancedChen.P5OriginalRestoreThirdEnvelope.qA0 box)
+        ↑(ImbalancedChen.P5OriginalRestoreThirdEnvelope.qA1 box)) :
+  have I :=
+    ImbalancedChen.P5OriginalRestoreThirdEnvelope.qMask (ImbalancedChen.P5OriginalRestoreThirdEnvelope.winningCode box);
+  have c :=
+    ↑(ImbalancedChen.P5OriginalRestoreThirdEnvelope.qCap box
+        (ImbalancedChen.P5OriginalRestoreThirdEnvelope.winningCode box));
+  3 ∈ I ∧
+    ImbalancedChen.P5OriginalRestoreThirdEnvelope.m800U3 box ≤ ImbalancedChen.primeTupleOwnCubeForm t ∧
+      ImbalancedChen.primeTupleOwnCubeForm t < c ∧
+        (∀ (j : Fin 4), ∑ i with i < j, t i + 2 * t j < c) ∧
+          (∀ j ∉ I, ∑ i ∈ I, t i + ∑ i with i < j ∧ i ∉ I, t i + 2 * t j < c) ∧
+            c < min ((1 + ∑ i ∈ I, t i) / 2) (min ((32 - 34 * ∑ i ∈ I, t i) / 39) (57 / 64 - (3 * ∑ i ∈ I, t i) / 2))
+ImbalancedChen.fixedEvenRoughDensity_presieveProjection_exact (retainEven : List ℕ → Bool) (N cap : ℕ) (w z : ℝ)
+  (hwz : w ≤ z) :
+  have h := fun p => 1 / (↑p - 1);
+  have rough := ImbalancedChen.roughPrimeUniverse N cap w z;
+  have small := ImbalancedChen.roughPrimeUniverse N cap 0 w;
+  have correction :=
+    -(List.map
+          (fun leaf =>
+            ImbalancedChen.firstExitCorrection (ImbalancedChen.evenFirstExitPolicy retainEven) h leaf.selected
+              leaf.positive leaf.mass small)
+          (ImbalancedChen.firstExitRetainedLeaves (ImbalancedChen.evenFirstExitPolicy retainEven) h [] true 1
+            rough)).sum;
+  ImbalancedChen.actualSmallEulerProduct N cap w *
+          ImbalancedChen.reciprocalTotientDensity (ImbalancedChen.fixedEvenRoughSupport retainEven N cap w z)
+            (ImbalancedChen.fixedEvenRoughCoefficient retainEven N cap w z) -
+        ImbalancedChen.reciprocalTotientDensity (ImbalancedChen.fixedEvenRoughSupport retainEven N cap 0 z)
+          (ImbalancedChen.fixedEvenRoughCoefficient retainEven N cap 0 z) =
+      correction ∧
+    0 ≤ correction
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBank_restore_gates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.fixedEvenRoughDensity_presieveProjection_exact' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalRestoreThirdEnvelope.sourceBank_row' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P5OriginalStartsCommonBetaCount.slanted_restore_gates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.firstExitRetainedPolynomial_append_eq_mul_product_add_corrections' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.fixedEvenRoughDensity_presieveProjection' depends on axioms: [propext, Classical.choice, Quot.sound]
