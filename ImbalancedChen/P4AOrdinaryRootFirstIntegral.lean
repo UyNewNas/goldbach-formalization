@@ -62,11 +62,11 @@ theorem suzuki_upper_eq_first_integral {s : ℝ}
     calc
       _ = A * H s := by
         dsimp only [H, upper]
-        field_simp [ha0] <;> ring
+        field_simp [ha0]
       _ = _ := by rw [hn]
   calc
     suzukiContinuousUpperFactor s = (s * suzukiContinuousUpperFactor s) / s := by
-      field_simp [hs0] <;> ring
+      field_simp [hs0]
     _ = (A * (1 + ∫ t in (2 : ℝ)..(s - 1), Real.log (t - 1) / t)) / s := by
       rw [hscaled]
     _ = _ := by dsimp only [A]; ring
@@ -83,7 +83,8 @@ theorem normalized_upper_eq_constant_add_integral {beta r : ℝ}
       (2 * Real.exp (-Real.eulerMascheroniConstant) / r) *
           (2 * Real.exp Real.eulerMascheroniConstant / (beta / r)) = 4 / beta := by
     rw [Real.exp_neg]
-    field_simp [ne_of_gt hr, ne_of_gt hb, Real.exp_ne_zero] <;> ring
+    field_simp [ne_of_gt hr, ne_of_gt hb, Real.exp_ne_zero]
+    ring
   rw [suzuki_upper_eq_first_integral hs3 hs5, ← mul_assoc, hcoeff]
   ring
 
