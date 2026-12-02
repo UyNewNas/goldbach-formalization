@@ -1,13 +1,9 @@
 import ImbalancedChen.P2SeedOmegaLiteralFibre
 
 /-!
-SOURCE ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
-Exact semantic binding of the ORIGINAL repaired ordinary functional to
-the expression consumed by certify_second_seed_omega_envelope.py.
-This is the omega-envelope functional, with the stated constant envelope
-and the uniform M20/M21 unit summands retained. It is not a count licence
-or a proof that this envelope majorizes every switched domain. Those and
-the missing finite rational passing witness remain OPEN for Dots.
+Binding of the original repaired ordinary functional to the one-dimensional
+logarithmic certificate. The fifth region has its full split cost, and the
+switched mass bounds retain the two unit-surface summands.
 -/
 
 namespace ImbalancedChen.P2SeedOmegaLiteralFunctional
@@ -71,6 +67,18 @@ def l01 : ℝ := Real.log (s0/phi1)
 def l12 : ℝ := Real.log (phi1/phi2)
 def l23 : ℝ := Real.log (phi2/phi3)
 def l3b : ℝ := Real.log (phi3/s)
+
+/-- In the frozen seed parameters, the seven manuscript constants
+`max cω (1 / max 1 mᵢ)` in the switched bounds all reduce to `cω`. -/
+theorem original_switched_caps_eq (i : Fin 7) :
+    let minima : Fin 7 → ℝ := ![
+      2*phi3-3, 2*phi2-2-phi2/s, 2*phi3-phi3/phi2-2,
+      2*phi1-2-phi1/s, 2*phi2-phi2/phi1-1-phi2/s, 2*s-s/phi1-2,
+      2*phi3-phi3/phi2-1-phi3/s]
+    max omegaCap (1 / max 1 (minima i)) = omegaCap := by
+  dsimp only
+  apply max_eq_left
+  fin_cases i <;> norm_num [omegaCap, s, phi1, phi2, phi3, max_def]
 
 /-- Exactly the script's thirteen uniform mass expressions. In
 particular the two final entries contain BOTH nonunit and unit terms. -/

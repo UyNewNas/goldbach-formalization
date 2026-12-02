@@ -1,7 +1,6 @@
 import ImbalancedChen.P2SeedOmegaGlobalEnvelope
 
 /-!
-SOURCE ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
 Original switched triples9..15, their literal next-to-last-prime cutoff,
 and their seven exact corner minima. This connects the GLOBAL actual
 omega envelope to every alpha>=2 on these original closed bands.
@@ -70,15 +69,11 @@ theorem actual_omega_cap_on_original_triples (j : Fin 7) {alpha u v w : ℝ}
     LiLiuPrereqBuchstab.buchstab (actualArgument alpha u v w)≤omegaCap := by
   have hmin := original_argument_minimum j ha hx
   have hp := original_minima_properties j
-  have harg : 1≤actualArgument alpha u v w := hp.1.trans hmin
-  have harg0 : 0<actualArgument alpha u v w := zero_lt_one.trans_le harg
-  have hprod : (1:ℝ)≤omegaCap*actualArgument alpha u v w := by
-    have h := mul_le_mul_of_nonneg_left hmin omegaCap_positive.le
-    have hcorner := hp.2.1.le
-    nlinarith only [h,hcorner]
-  have hinv : 1/actualArgument alpha u v w≤omegaCap :=
-    (div_le_iff₀ harg0).mpr hprod
-  exact (actual_buchstab_original_global_envelope harg).trans (max_le hinv le_rfl)
+  have hmin0 := zero_lt_one.trans_le hp.1
+  have hinv : 1 / originalMinimum j ≤ omegaCap := by
+    apply (div_le_iff₀ hmin0).mpr
+    simpa only [mul_comm] using hp.2.1.le
+  exact (actual_buchstab_le_original_envelope hp.1 hmin).trans (max_le hinv le_rfl)
 
 end
 end ImbalancedChen.P2SeedOmegaSwitchedGlobalCap

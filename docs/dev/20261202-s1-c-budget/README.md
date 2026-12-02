@@ -520,3 +520,33 @@ The bound supplies the actual third integral in the S1 start-density
 inequality. The full six-integral numerical endpoints, the remaining actual
 root suppliers, the complete signed cost coverage and the same-coefficient
 signed PP estimates are still needed for frozen F089 and the final count.
+
+### Original finite-seed numerical floor and Buchstab envelope
+
+The scalar input `sv:seed-base-certificate` now has an unconditional Lean
+proof for the original repaired functional `actualJ2omega` at
+`K_seed = 681/100`. The theorem `manuscript_seed_base_certificate` proves
+the frozen bound `11672890052052913 / 576460752303423488`. The bound implies
+both the safe base `20249/1000000` and the initial defect `1/50` strictly.
+The coefficient signs, the fifth-region rough replacement, the division
+by five, and the two unit surfaces in the switched bounds are explicit
+in the Lean definitions. The seven switched constants reduce to
+`70893/125000` at the frozen parameters.
+
+The directed Q80 proof uses 879 midpoint cells for the thirteen real
+integrals and 104 closed cells for curvature bounds. It proves the stronger
+directed endpoint `24501378887088915657604 / 2^80` before comparing it to
+the manuscript rational. The proof uses the actual interval integrals,
+exact logarithmic fibre identities, and kernel-checked finite arithmetic.
+
+The original pointwise envelope is available in the two-argument form
+`actual_buchstab_le_original_envelope` for `v >= u >= 1`. Its application
+`actual_omega_cap_on_original_triples` covers the original seven switched
+three-prime domains at every `alpha >= 2`, with the next-to-last prime as
+the cutoff. [Frozen manuscript](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/sieve-appendix.tex#L923)
+
+The remaining cut is the collection of ordinary and switched termwise
+count estimates on the same admitted marked family, including unit
+counts, the four weighted feedback steps, and the H248 lease for the
+sixth pair. The F084 physical count, full F089 baseline, and S1
+`hLower` remain open. [Verification receipt](f084-seed-base-receipt.json)

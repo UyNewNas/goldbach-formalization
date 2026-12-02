@@ -1,8 +1,7 @@
 import ImbalancedChen.P2SeedOmegaCutoffConstants
-import ImbalancedChen.P2EnhancedSeedPairD6Primitive
+import ImbalancedChen.P2SeedPairLogPrimitive
 
 /-!
-SOURCE ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
 Original repaired ordinary second seed: exact double-integral fibre semantics.
 The two BAD Gamma5 pieces here are complementary to the ordinary D5+ lease.
 All constants are the original ones in certify_second_seed_omega_envelope.py.
@@ -46,9 +45,9 @@ def roughPairLog (u l r : ℝ) : ℝ := Real.log (r/l)/u
 theorem pair_fibre {u l r : ℝ} (hu : 0<u) (hl : 0<l)
     (hlr : l≤r) (hr : r<1-u) :
     (∫ v in l..r,pairKernel u v)=pairLog u l r := by
-  have h := P2EnhancedSeedPairD6Primitive.pair_inner_log_integral hu hl hlr hr
-  rw [integral_Ioo_eq_integral_Ioc,← intervalIntegral.integral_of_le hlr] at h
-  simpa only [pairKernel,pairLog,one_div,div_eq_mul_inv,mul_comm] using h
+  have h := P2SeedPairLogPrimitive.pair_inner_log_integral hu hl hlr hr
+  rw [restrict_Ioo_eq_restrict_Ioc,← intervalIntegral.integral_of_le hlr] at h
+  simpa only [pairKernel,pairLog,div_eq_mul_inv,one_mul,mul_comm] using h
 
 /-- The positive rough mass, including equality of fibre endpoints. -/
 theorem rough_pair_fibre {u l r : ℝ} (hu : 0<u) (hl : 0<l)
@@ -67,7 +66,7 @@ theorem rough_pair_fibre {u l r : ℝ} (hu : 0<u) (hl : 0<l)
     have h := (Real.hasDerivAt_log hv0.ne').div_const u
     apply h.congr_deriv
     dsimp [roughPairKernel]
-    field_simp [hu.ne',hv0.ne'] <;> ring
+    field_simp [hu.ne',hv0.ne']
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
     (hc.intervalIntegrable_of_Icc hlr)]
   dsimp [F,roughPairLog]
@@ -227,12 +226,15 @@ private theorem continuousOn_bad_pair_log :
   apply hlog.div (continuousOn_id.mul (continuousOn_const.sub continuousOn_id))
   intro u hu
   have hg := bad_fibre_geometry hu
-  exact (mul_pos hg.1 (by linarith only [hg.2.2.2,show 0<a2 by norm_num [a2]])).ne'
+  have ha2 : 0 < a2 := by norm_num [a2]
+  change u * (1 - u) ≠ 0
+  exact (mul_pos hg.1 (ha2.trans hg.2.2.2)).ne'
 
 private theorem continuousOn_bad_rough_log :
     ContinuousOn (fun u => roughPairLog u (badLower u) a2) (Icc corner a2) := by
   have hlo : ContinuousOn badLower (Icc corner a2) := by unfold badLower; fun_prop
-  have hq := continuousOn_const.div hlo (fun u hu => (bad_fibre_geometry hu).2.1.ne')
+  have hq : ContinuousOn (fun u => a2 / badLower u) (Icc corner a2) :=
+    continuousOn_const.div hlo (fun u hu => (bad_fibre_geometry hu).2.1.ne')
   have hlog := hq.log (fun u hu =>
     (div_pos (by norm_num [a2]) (bad_fibre_geometry hu).2.1).ne')
   exact hlog.div continuousOn_id (fun u hu => (bad_fibre_geometry hu).1.ne')
@@ -249,9 +251,9 @@ theorem bad_pair_partition :
   have hright : Icc (1/3:ℝ) a2 ⊆ Icc corner a2 := by
     intro u hu
     exact ⟨(by norm_num [corner] : corner≤(1/3:ℝ)).trans hu.1,hu.2⟩
-  have hiL := (continuousOn_bad_pair_log.mono hleft).intervalIntegrable_of_Icc
+  have hiL := (continuousOn_bad_pair_log.mono hleft).intervalIntegrable_of_Icc (μ := volume)
     (by norm_num [corner] : corner≤(1/3:ℝ))
-  have hiR := (continuousOn_bad_pair_log.mono hright).intervalIntegrable_of_Icc
+  have hiR := (continuousOn_bad_pair_log.mono hright).intervalIntegrable_of_Icc (μ := volume)
     (by norm_num [a2] : (1/3:ℝ)≤a2)
   have hiLf : IntervalIntegrable
       (fun u => ∫ v in badLower u..a2,pairKernel u v) volume corner (1/3:ℝ) := by
@@ -272,11 +274,13 @@ theorem bad_pair_partition :
   · apply intervalIntegral.integral_congr
     intro u hu
     rw [uIcc_of_le (by norm_num [corner])] at hu
-    rw [badLower,bad_first_lower hu.2]
+    dsimp only
+    rw [show badLower u = 1 - 2*u from bad_first_lower hu.2]
   · apply intervalIntegral.integral_congr
     intro u hu
     rw [uIcc_of_le (by norm_num [a2])] at hu
-    rw [badLower,bad_second_lower hu.1]
+    dsimp only
+    rw [show badLower u = u from bad_second_lower hu.1]
 
 theorem bad_rough_partition :
     (∫ u in corner..a2,∫ v in badLower u..a2,roughPairKernel u v)=
@@ -288,9 +292,9 @@ theorem bad_rough_partition :
   have hright : Icc (1/3:ℝ) a2 ⊆ Icc corner a2 := by
     intro u hu
     exact ⟨(by norm_num [corner] : corner≤(1/3:ℝ)).trans hu.1,hu.2⟩
-  have hiL := (continuousOn_bad_rough_log.mono hleft).intervalIntegrable_of_Icc
+  have hiL := (continuousOn_bad_rough_log.mono hleft).intervalIntegrable_of_Icc (μ := volume)
     (by norm_num [corner] : corner≤(1/3:ℝ))
-  have hiR := (continuousOn_bad_rough_log.mono hright).intervalIntegrable_of_Icc
+  have hiR := (continuousOn_bad_rough_log.mono hright).intervalIntegrable_of_Icc (μ := volume)
     (by norm_num [a2] : (1/3:ℝ)≤a2)
   have hiLf : IntervalIntegrable
       (fun u => ∫ v in badLower u..a2,roughPairKernel u v) volume corner (1/3:ℝ) := by
@@ -311,11 +315,13 @@ theorem bad_rough_partition :
   · apply intervalIntegral.integral_congr
     intro u hu
     rw [uIcc_of_le (by norm_num [corner])] at hu
-    rw [badLower,bad_first_lower hu.2]
+    dsimp only
+    rw [show badLower u = 1 - 2*u from bad_first_lower hu.2]
   · apply intervalIntegral.integral_congr
     intro u hu
     rw [uIcc_of_le (by norm_num [a2])] at hu
-    rw [badLower,bad_second_lower hu.1]
+    dsimp only
+    rw [show badLower u = u from bad_second_lower hu.1]
 
 end
 end ImbalancedChen.P2SeedOmegaLiteralFibre

@@ -102,7 +102,6 @@ theorem scaledExact_positive_shift {q : ℤ} (hk : 0 ≤ sourceShift q) :
   rw [positive_shift_toNat hk]
   simp only [scaledExact, exactReduced, Q, Nat.cast_pow, Nat.cast_ofNat, hp]
   field_simp
-  <;> ring
 
 theorem scaledExact_negative_shift {q : ℤ} (hk : sourceShift q < 0) :
     scaledExact q = (q * (2 ^ (-sourceShift q).toNat : ℕ) : ℤ) := by
@@ -114,9 +113,8 @@ theorem scaledExact_negative_shift {q : ℤ} (hk : sourceShift q < 0) :
     rw [← pow_add, Nat.sub_add_cancel he]
   rw [negative_shift_toNat hk]
   simp only [scaledExact, exactReduced, Q, Nat.cast_pow, Nat.cast_ofNat,
-    Int.cast_mul, Int.cast_natCast, Int.cast_pow, Int.cast_ofNat, hp]
+    Int.cast_mul, Int.cast_pow, Int.cast_ofNat, hp]
   field_simp
-  <;> ring
 
 /-- Exact operational binding to Python's signed // and ceildiv branches. -/
 theorem sourceRL_eq_floor (q : ℤ) : sourceRL q = ⌊scaledExact q⌋ := by

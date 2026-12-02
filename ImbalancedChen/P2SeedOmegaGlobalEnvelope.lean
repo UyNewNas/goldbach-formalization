@@ -1,15 +1,12 @@
 import ImbalancedChen.P2SeedOmegaLiteralFibre
+import MathlibNt.SieveTheory.LiLiuBuchstabTailPropagation
 import Mathlib.Analysis.Complex.Exponential
 
 /-!
-SOURCE ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
-The ORIGINAL c_omega=70893/125000 is an analytic global envelope for the
-actual pinned Buchstab function. The initial [2,3] proof uses log(y)<=y-1,
-the finite positive exponential Taylor sum, and the original explicit
-rational surplus. The actual delay equation propagates this FULL unit
-interval to the unbounded tail using the pinned theorem, without any
-finite alpha strip, desired omega cap, or final seed inequality as input.
-No numerical certificate, evaluator, compiler, or replay was run.
+The original global Buchstab envelope at `70893/125000`. The bound on
+the first unit interval follows from the tangent inequality for the
+logarithm and a rational exponential partial sum. The actual Buchstab
+delay equation propagates the bound to the full tail.
 -/
 
 namespace ImbalancedChen.P2SeedOmegaGlobalEnvelope
@@ -74,6 +71,13 @@ theorem actual_buchstab_original_global_envelope {u : ℝ} (hu : 1≤u) :
   · rw [buchstab_eq_one_div hu htwo]
     exact le_max_left _ _
   · exact (actual_buchstab_global_cap (lt_of_not_ge htwo).le).trans (le_max_right _ _)
+
+/-- The uniform envelope inequality in `sv:omega-envelope`, with
+the argument (v) and its lower endpoint (u) kept separate. -/
+theorem actual_buchstab_le_original_envelope {u v : ℝ}
+    (hu : 1 ≤ u) (huv : u ≤ v) : buchstab v ≤ max (1/u) omegaCap := by
+  exact (actual_buchstab_original_global_envelope (hu.trans huv)).trans
+    (max_le_max (one_div_le_one_div_of_le (zero_lt_one.trans_le hu) huv) le_rfl)
 
 end
 end ImbalancedChen.P2SeedOmegaGlobalEnvelope
