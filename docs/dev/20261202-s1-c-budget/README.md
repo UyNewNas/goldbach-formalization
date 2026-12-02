@@ -129,8 +129,37 @@ argument in `[2, 4]` on the admitted part of the rectangle. The associated
 `nonEnhanced_ordinary_kernel_ge` applies the existing directed logarithm
 enclosure and upper denominator corners to the actual ordinary numerator
 with residual `57 / 64 - (5 / 2) * t - u`. Both declarations passed strict
-compilation and independent kernel replay. The H248 contribution and the
-finite integration remain separate obligations.
+compilation and independent kernel replay. The H248 arithmetic license and
+the finite numerical endpoint remain separate obligations.
+
+The sixth-pair analytic integral now uses the manuscript cap and the installed
+H248 lookup in `P5U6ManuscriptAdoptedIntegral`. Throughout the sixth rectangle
+the first cap `v(t)` dominates the other enhanced candidates. Thus the
+original residual is the minimum of `1/2 - t/2 - u` and
+`57/64 - (5/2)*t - u`. The cutoff is exactly
+`u + (5/2)*t ≤ 57/64 - 2*a_s`. The lookup argument lies in `[2, 5]` on
+the retained domain. The strict rectangle gives the same integral as the
+half-open arithmetic rectangle. [Lean source](../../../ImbalancedChen/P5U6ManuscriptAdoptedIntegral.lean)
+
+The module proves integrability, the nested quadrature with the actual
+inner cutoff, and the exact decomposition into the ordinary term and all
+401 H248 atoms, including knots. It passed strict compilation and an
+independent `leanchecker` replay with Lean 4.33.0-rc1 and pinned Mathlib.
+Six exported theorem axiom checks report only `propext`, `Classical.choice`
+and `Quot.sound`. Existing compiled dependencies were reused.
+
+An external exact-rational trial used two 128-by-128 grids split at
+`mu = 25/128`. It retained 16,384 enhanced and 15,967 nonenhanced boxes.
+Using an ordinary lower chord with harmonic moments and the minimum H248
+floor over each closed query interval, its candidate Q80 numerator is
+`3650155040099287265349857`, strictly above `30193/10000 * 2^80`.
+The table file SHA-256 is
+`a91c371b8c69398619ebee8b17598c163fbf8b6267fa0470ed6930e2097a98ed`.
+This comparison is an external candidate for the finite certificate.
+Replacing only `savedL6` by `30193/10000` in the S1 budget on this page
+leaves `1.946203535637107...` after the two reserves, conditional on the
+remaining suppliers meeting their endpoints. The numerical certificate,
+the actual H248 license and the corresponding Y6 mean remain open.
 
 The same obligation applies to all other root slots. One cannot infer the
 actual C11 lower bound from the stored rational `savedRoot_value`.
