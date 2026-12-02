@@ -1,0 +1,8 @@
+import ImbalancedChen.P3BM001ActualSquareE2W4Subpower
+#print axioms ImbalancedChen.Part3.FactorFiber.card_orderedThreeFactors
+#print axioms ImbalancedChen.Part3.FactorFiber.tripleToConvolution_injective
+#print axioms ImbalancedChen.Part3.M001.f041W3Fiber_card_le
+#print axioms ImbalancedChen.Part3.M001.f041W3BlockInner_eq_W4Inner
+#print axioms ImbalancedChen.Part3.M001.f041W3FixedBlock_le_weighted_W4Image
+#print axioms ImbalancedChen.Part3.M001.f041OccupiedRoughBlock_cap
+#print axioms ImbalancedChen.Part3.M001.f041W3FixedBlock_le_subpower_W4Image
