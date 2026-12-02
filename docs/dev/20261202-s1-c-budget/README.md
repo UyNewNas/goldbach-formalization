@@ -164,3 +164,58 @@ candidate numerical threshold and a precise debit ledger. It adds **0**
 kernel-certified numerical cells, **0** S1 terminal closures and **0** frozen
 formula closures. All physical mean, distribution, policy identity and
 independent-error obligations remain explicit.
+
+## S1 third-gain fibre and exact corner replay
+
+The frozen `num:third-lower-gain` integrand uses the genuine normalized upper
+factor. On an affine fibre the residual argument has the form \(d/z+b-1\).
+`lowerGainThree_affineFiber_integral` evaluates the difference of the two
+weighted factors by the four numerator values \(L(d/z+b)\), using the original
+coupled sieve equation `hasDerivAt_L`. The old branch has \(b=0\).
+`lowerGainThree_affineFiber_lower_of_corners` applies the existing
+`upper_antitone_gt_one` separately to the two residuals, which handles fibres
+that cross the initial-strip boundary. `lowerGainThreeCornerFloor_le` then
+uses `original_compact_numerator_encloses` with the four directed Q112
+endpoints. In the subtracted term the left query is rounded up and the right
+query down.
+
+`lowerGainIdealThreeKernel_eq_of_history` identifies the normalized kernel on
+the retained history. `lowerGainThreeCornerFloor_le_ideal` bounds its actual
+third-coordinate integral for a slice, including the factor \(4/(xy)\).
+`lowerGainThree_constantCore_W_le_ideal` and
+`lowerGainThree_constantCore_tent_le_ideal` prove that the producer's endpoint
+conditions imply an affine cap lower bound over the whole slab. For a mask,
+the increasing plane uses the lower outer corner and the decreasing plane
+uses the upper outer corner. Both compare against the same original cap.
+
+From the project root, run `python3 -B docs/dev/20261202-s1-c-budget/replay_third_corner.py`.
+The exact rational replay uses the frozen constant-core cap selection, a
+900 history mesh at \(h_s=19/125\), and the literal 16,384-mesh Q112 recurrence
+and interpolation for numerator queries in \([2,12]\). The two logarithmic
+factors use the existing `logLower 8`. It checks the strict
+history gate and both affine cap endpoints for every retained slab, and pays
+the factor of one half on the diagonal. It uses 9,439 outer boxes and 15,127
+distinct positive slabs. The total numerator is
+`139150962662226430676214350228257305671816573007` over \(2^{160}\), with
+`32 * numerator > 3 * 2^160` checked on integers.
+
+At mesh 400 the archive's tighter common-corner method suffices with 2,667
+positive slabs in the range \([2,12]\), using the independent Q128 stream.
+It needs the translated upper-factor difference comparison across \(s=3\).
+The separate-corner method trades more arithmetic rows for direct reuse of
+the actual upper-factor antitonicity. The full original M1600, affine core,
+and ordering strip remain part of the frozen high-precision path.
+
+The four changed Lean modules compiled with `warningAsError=true` and
+`autoImplicit=false` in the pinned Lean 4.33.0-rc1 environment using the
+accepted dependencies of `5b7c4be`. Each passed a separate `leanchecker`
+replay. The four existing downstream modules ending at
+`P5OriginalLowerSourceFullBaseline` also recompiled strictly, and the latter
+passed its own replay. The exported theorems use only `propext`,
+`Classical.choice`, and `Quot.sound`.
+
+The Python replay supplies reproducible candidate data. The actual ordered
+outer integration and disjoint assembly, the finite Q112 and logarithm checks, and the strict
+aggregate in Lean are still required before applying the floor to
+`exists_originalLowerSource_full_baseline_physical`. This adds no accepted
+numerical slabs and does not close frozen F089 or the S1 terminal.

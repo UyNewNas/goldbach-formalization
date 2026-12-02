@@ -126,6 +126,18 @@ private theorem f089_plus_profile {k : ℕ} (cap : ℝ) (t : Fin (k+1) → ℝ)
           ((cap-∑ i,t i)/t (Fin.last k)) := by ring
     _ = _ := by rw [hA]; ring
 
+/-- The manuscript's normalized third-gain integrand on a retained history. -/
+theorem lowerGainIdealThreeKernel_eq_of_history (S : CompactStart) {t : Fin 3 → ℝ}
+    (ht : StrictAnti t ∧ t 0 + 3 * t 1 < (249 / 448 : ℝ)) (hz : 0 < t 2) :
+    lowerGainIdealThreeKernel S t =
+      4 / (t 0 * t 1) *
+        ((upper (((249 / 448 : ℝ) - ∑ i, t i) / t 2) -
+          upper ((lowerGainIdealThird S t - ∑ i, t i) / t 2)) / (t 2) ^ 2) := by
+  unfold lowerGainIdealThreeKernel
+  rw [if_pos ht, f089_plus_profile _ t hz, f089_plus_profile _ t hz, Fin.prod_univ_three]
+  simp only [show Fin.last 2 = (2 : Fin 3) by decide]
+  ring
+
 private theorem f089_minus_profile {k : ℕ} (cap : ℝ) (t : Fin (k+1) → ℝ)
     (hu : 0<t (Fin.last k)) (hs : 2≤(cap-∑ i,t i)/t (Fin.last k)) :
     primeOwnCubeGatedProfile cap t =
@@ -452,38 +464,23 @@ private theorem full_measurable_actual_step {r : ℕ}
       ((full_measurable_mask rank k).preimage hx).inter
         (measurableSet_lt measurable_const ((full_measurable_tent k).comp hx))))
 
-private theorem full_measurable_idealThird (S : CompactStart) :
-    Measurable (lowerGainIdealThird S) := by
-  have hp := (full_continuous_point (r := 3) S).measurable
-  have hc (i : Fin 5) : Measurable (fun t : Fin 3 → ℝ => lowerGainPoint S t i) :=
-    (measurable_pi_apply i).comp hp
-  have ht (I : Finset (Fin 5)) : Measurable (fun t : Fin 3 → ℝ =>
+theorem continuous_lowerGainIdealThird (S : CompactStart) :
+    Continuous (lowerGainIdealThird S) := by
+  have hp := full_continuous_point (r := 3) S
+  have hc (i : Fin 5) : Continuous (fun t : Fin 3 → ℝ => lowerGainPoint S t i) :=
+    (continuous_apply i).comp hp
+  have ht (I : Finset (Fin 5)) : Continuous (fun t : Fin 3 → ℝ =>
       tentUpper (∑ i ∈ I, lowerGainPoint S t i) (∑ i ∈ I, lowerGainPoint S t i)) := by
     unfold tentUpper
     fun_prop
   have hne : thirdMasks.Nonempty := ⟨∅, by simp [thirdMasks]⟩
-  have hs : Measurable (fun t : Fin 3 → ℝ => thirdMasks.sup' hne
-      (fun I => tentUpper (∑ i ∈ I, lowerGainPoint S t i)
-        (∑ i ∈ I, lowerGainPoint S t i))) := by
-    apply measurable_of_Ioi
-    intro a
-    have hset :
-        (fun t : Fin 3 → ℝ => thirdMasks.sup' hne
-          (fun I => tentUpper (∑ i ∈ I, lowerGainPoint S t i)
-            (∑ i ∈ I, lowerGainPoint S t i))) ⁻¹' Ioi a =
-          ⋃ I : Finset (Fin 5), ({t | I ∈ thirdMasks} ∩
-            {t | a < tentUpper (∑ i ∈ I, lowerGainPoint S t i)
-              (∑ i ∈ I, lowerGainPoint S t i)}) := by
-      ext t
-      simp only [mem_preimage, mem_Ioi, Finset.lt_sup'_iff,
-        mem_iUnion, mem_inter_iff, mem_ofPred_eq]
-    rw [hset]
-    exact MeasurableSet.iUnion (fun I =>
-      (full_measurable_const_prop (I ∈ thirdMasks)).inter
-        (measurableSet_lt measurable_const (ht I)))
+  have hs := Continuous.finset_sup'_apply hne (fun I _ => ht I)
   unfold lowerGainIdealThird thirdBoxUpper
-  exact measurable_const.max
-    ((measurable_const.sub (((hc 2).const_mul 3).div_const 8)).max hs)
+  exact continuous_const.max
+    ((continuous_const.sub (((hc 2).const_mul 3).div_const 8)).max hs)
+
+private theorem full_measurable_idealThird (S : CompactStart) :
+    Measurable (lowerGainIdealThird S) := (continuous_lowerGainIdealThird S).measurable
 
 private theorem full_measurable_idealFourth (S : CompactStart) :
     Measurable (lowerGainIdealFourth S) := by
