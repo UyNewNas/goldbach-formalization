@@ -3,8 +3,6 @@ import ImbalancedChen.P2EnhancedOrderedReciprocalBudget
 import ImbalancedChen.P2EnhancedTwentyOneSameQWeighted
 
 /-!
-SOURCE_ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
-
 The actual selected-square collision counts are paid through all original
 ordered words and the original sigma(d) weights. The explicit estimate is
 
@@ -105,9 +103,12 @@ theorem collisionPrefixTerm_le {N d M : ℕ} {eta a b c e f : ℝ}
           (mem_primeWindow.mp (hmem p hp)).1.pos)
         have hb := collision_card_le_power hN he (mul_pos hd hprod) heta
           (complete_product_rough hd hold hcut hl)
-        convert hb using 1
-        simp only [collisionScale, Nat.cast_mul, div_eq_mul_inv, mul_inv_rev]
-        ring
+        have hbound :
+            (1 / eta) * (N : ℝ) / (((d * l.prod : ℕ) : ℝ) * (N : ℝ) ^ eta) =
+              collisionScale N d eta * (1 / (l.prod : ℝ)) := by
+          simp only [collisionScale, Nat.cast_mul, div_eq_mul_inv, mul_inv_rev]
+          ring
+        exact hb.trans_eq hbound
       · simp only [if_neg hc]
         exact mul_nonneg hscale (by positivity)
     _ = collisionScale N d eta *

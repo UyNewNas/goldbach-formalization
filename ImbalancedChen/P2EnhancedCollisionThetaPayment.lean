@@ -1,10 +1,8 @@
 import ImbalancedChen.P2EnhancedCollisionWeightedBudget
 import ImbalancedChen.P2EnhancedThetaReciprocalMass
-import MathlibNt.Wu2008DoubleSieve.NinthErrorPaymentAsymptotic
+import MathlibNt.Wu2008DoubleSieve.BoxMassUniform
 
 /-!
-SOURCE_ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
-
 Actual selected-square collisions are o(Theta_Q), uniformly over the
 original finite nonnegative real sigma weights and all common levels
 Q<=N satisfying the fixed-positive-cutoff hypotheses. The threshold is
@@ -39,11 +37,31 @@ theorem collision_coefficient_le {N : ℕ} {eta : ℝ} (heta : 0 < eta)
       (1408 / eta) * (N : ℝ) * Real.log N ^ 6 / (N : ℝ) ^ eta := by
   have hpow := pow_le_pow_left₀ (by linarith : 0 ≤ 1 + Real.log (N : ℝ))
     (by linarith : 1 + Real.log (N : ℝ) ≤ 2 * Real.log N) 6
-  have hcoef : 0 ≤ 22 * (1 / eta) * (N : ℝ) / (N : ℝ) ^ eta := by positivity
+  let c := 22 * (1 / eta) * (N : ℝ) / (N : ℝ) ^ eta
+  have hc : 0 ≤ c := by dsimp [c]; positivity
   calc
-    _ ≤ 22 * (2 * Real.log N) ^ 6 * (1 / eta) * (N : ℝ) / (N : ℝ) ^ eta := by
-      convert mul_le_mul_of_nonneg_left hpow hcoef using 1 <;> ring
-    _ = _ := by ring
+    _ = c * (1 + Real.log N) ^ 6 := by dsimp [c]; ring
+    _ ≤ c * (2 * Real.log N) ^ 6 := mul_le_mul_of_nonneg_left hpow hc
+    _ = _ := by dsimp [c]; ring
+
+theorem power_log_error_budget (m : ℕ) {C α ε : ℝ}
+    (hC : 0 < C) (hα : 0 < α) (hε : 0 < ε) :
+    ∃ T : ℕ, 512 ≤ T ∧ ∀ N : ℕ, T ≤ N →
+      C * N * Real.log N ^ m / (N : ℝ) ^ α ≤ ε * N / Real.log N ^ 2 := by
+  obtain ⟨T, hT⟩ := eventually_atTop.mp
+    (box_eventually_log_power_budget (m + 2) (show 0 < C / ε by positivity) hα)
+  refine ⟨max T 512, le_max_right _ _, ?_⟩
+  intro N hN
+  have hN512 : 512 ≤ N := (le_max_right _ _).trans hN
+  have hlog : 0 < Real.log (N : ℝ) :=
+    Real.log_pos (by exact_mod_cast (show 1 < N by omega))
+  calc
+    _ ≤ C * N * Real.log N ^ m / ((C / ε) * Real.log N ^ (m + 2)) :=
+      div_le_div_of_nonneg_left (by positivity) (by positivity)
+        (hT N ((le_max_left _ _).trans hN))
+    _ = ε * N / Real.log N ^ 2 := by
+      rw [pow_add]
+      field_simp
 
 /-- A genuine uniform relative payment for the actual collision counts.
 The finite support can be empty and the given sigma weights can all vanish. -/
@@ -57,7 +75,7 @@ theorem collision_theta_payment {eta epsilon : ℝ} (heta : 0 < eta)
       (∀ d ∈ D, (N : ℝ) ^ eta ≤ cutoff Q d (227/50)) →
       weightedCollisions N Q D sigma ≤ epsilon * Theta N Q D sigma := by
   have hU := liuUniversalProduct_pos
-  obtain ⟨T1, hT1, hpay⟩ := ninth_power_log_error_budget 6
+  obtain ⟨T1, hT1, hpay⟩ := power_log_error_budget 6
     (C := 1408 / eta) (α := eta) (ε := 2 * liuUniversalProduct * epsilon)
     (by positivity) heta (by positivity)
   have hlogTop : Tendsto (fun N : ℕ => Real.log (N : ℝ)) atTop atTop :=

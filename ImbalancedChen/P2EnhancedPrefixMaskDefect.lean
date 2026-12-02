@@ -81,7 +81,7 @@ theorem defect_subset_collision (N d : ℕ) (l : List ℕ) :
     intro hs
     apply hmiss
     exact mem_filter.mpr ⟨hrange, hprime, hdiv, hs⟩
-  simp only [Sifted, not_forall, _root_.not_imp, not_not] at hnot
+  simp only [Sifted, not_forall, not_not] at hnot
   obtain ⟨r, hr, hrM, hrz, hrd⟩ := hnot
   have hrpre : r ∣ (l.take (l.length - 2)).prod := by
     by_contra hn
@@ -143,6 +143,34 @@ theorem collision_quotient_ne_one {N d ell : ℕ} {l : List ℕ}
   intro heq
   rw [heq] at hrd
   exact hr.not_dvd_one hrd
+
+/-- On a residual quotient coprime to the old mask, sifting is exactly
+the original requirement that every prime factor lies above the cutoff. -/
+theorem mem_quotientCarrier_iff_of_coprime {N d ell : ℕ} {l : List ℕ}
+    (hclean : ((N - ell) / (d * l.prod)).Coprime (d * N)) :
+    ell ∈ quotientCarrier N d l ↔
+      ell ≤ N ∧ ell.Prime ∧ d * l.prod ∣ N - ell ∧
+        ∀ q : ℕ, q.Prime → (q : ℝ) < l.getD (l.length - 2) 0 →
+          ¬ q ∣ (N - ell) / (d * l.prod) := by
+  simp only [quotientCarrier, sieveCarrier, mem_filter, mem_range, Nat.lt_succ_iff]
+  constructor
+  · rintro ⟨hN, hp, hd, hs⟩
+    refine ⟨hN, hp, hd, ?_⟩
+    intro q hq hcut hdiv
+    exact hs q hq (hclean.of_dvd_left hdiv) hcut hdiv
+  · rintro ⟨hN, hp, hd, hs⟩
+    exact ⟨hN, hp, hd, fun q hq _ hcut => hs q hq hcut⟩
+
+/-- On the actual source word, every unit quotient reaches the quotient
+carrier with the same output prime. -/
+theorem unit_prefix_subset_quotient (N d : ℕ) (l : List ℕ) :
+    ((secondFunctionalMotherPrefixCarrier N d l).filter
+      (fun ell => (N - ell) / (d * l.prod) = 1)) ⊆ quotientCarrier N d l := by
+  intro ell hell
+  obtain ⟨hprefix, hunit⟩ := mem_filter.mp hell
+  by_contra hmiss
+  exact collision_quotient_ne_one
+    (defect_subset_collision N d l (mem_sdiff.mpr ⟨hprefix, hmiss⟩)) hunit
 
 end
 end ImbalancedChen.P2EnhancedPrefixMaskDefect

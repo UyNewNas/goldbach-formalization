@@ -585,3 +585,35 @@ the unit counts and signed remainder retained. Once those estimates
 are proved, the four physical feedback rounds can supply the H248 lower
 child of the sixth-prime consumer. F084, the complete F089 baseline and
 S1 `hLower` remain open. [Verification receipt](f084-seed-feedback-receipt.json)
+
+### The marked twenty-one-term comparison at the original residual level
+
+`twentyOne_source_comparison_on_labels` proves the actual weighted count
+inequality at the common level `Q`. Write `B` for a label's prefix product
+and `R = Q/B`. The source is sifted at `R^(1/(11/5))` and the residual
+counts use the `B*N` mask. The right side retains the signs
+`+Gamma1 - Gamma2 - Gamma3 - Gamma4 + sum(Gamma5,...,Gamma21)` and the
+original ordered words and thresholds. The rearrangement by fibres of
+`B` preserves the sum of the individual label weights in every term
+and in `Theta_Q`.
+
+For fixed positive `eta` and `epsilon`, one threshold works for every
+eligible even `N`, every `Q <= N`, and all finite nonnegative label
+weights. The support requires `B > 0`, `R > 1`, each prime factor of `B`
+at least `N^eta`, and `R^(1/(227/50)) >= N^eta`. The selected square
+collisions and the three negative bad-prime windows each use at most
+`(epsilon/2) * Theta_Q` at the same `Q`.
+
+`unit_prefix_subset_quotient` retains every source point of residual
+quotient one, including the two unit surfaces for Gamma20 and Gamma21.
+`mem_quotientCarrier_iff_of_coprime` proves that the masked switched
+carrier agrees with literal roughness when the residual quotient is
+coprime to `B*N`. The frozen formula uses literal `P^-(n/d) >= y`. Its
+signed comparison still needs a uniform cost for the exceptional outputs
+sharing prime factors with `B*N`. [Frozen manuscript](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/sieve-appendix.tex#L633)
+
+The ordinary and switched termwise count estimates on the admitted
+families, the four physical feedback rounds, and the actual H248 lower
+child also remain open. The masked estimate supplies one prerequisite
+of the physical F084 count. The complete F089 baseline and S1 `hLower`
+remain open. [Verification receipt](f084-twenty-one-receipt.json)

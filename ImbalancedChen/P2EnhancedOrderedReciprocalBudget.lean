@@ -1,10 +1,7 @@
 import ImbalancedChen.P2EnhancedTwentyOneQuotientFinite
-import MathlibNt.Wu2008DoubleSieve.SecondFunctionalHighNonunitSieveMultiplicity
 import Mathlib.NumberTheory.Harmonic.Bounds
 
 /-!
-SOURCE_ONLY / UNCOMPILED / ZERO FORMAL CREDIT.
-
 Finite reciprocal mass of the actual arbitrary-arity ordered mother
 tuples. Every whole ordered list embeds in the full coordinate cube;
 the product image is never used as the label carrier. The existing exact
@@ -35,7 +32,7 @@ theorem coordinates_product {r : ℕ} {l : List ℕ} (hlen : l.length = r) :
       exact List.getD_eq_getElem _ _ j.isLt]
     exact List.ofFn_getElem
   have hprod := congrArg (fun xs : List ℕ => (xs.prod : ℝ)) hof
-  simpa only [Nat.cast_list_prod, List.map_ofFn, List.prod_ofFn] using hprod
+  simpa only [Nat.cast_list_prod, Nat.cast_prod, List.map_ofFn, List.prod_ofFn] using hprod
 
 /-- All ordered lists, including empty carriers, embed with every slot retained. -/
 def tupleEmbedding (P : Finset ℕ) (r : ℕ) :
@@ -49,11 +46,13 @@ def tupleEmbedding (P : Finset ℕ) (r : ℕ) :
   inj' := by
     intro l l' h
     apply Subtype.ext
-    apply HighNonunit.list_eq_of_getD
-      ((secondFunctionalMother_tuple_mem P r l.val).mp l.property).1
-      ((secondFunctionalMother_tuple_mem P r l'.val).mp l'.property).1
-    funext j
-    exact congrArg Subtype.val (congr_fun h j)
+    have hl := ((secondFunctionalMother_tuple_mem P r l.val).mp l.property).1
+    have hl' := ((secondFunctionalMother_tuple_mem P r l'.val).mp l'.property).1
+    apply List.ext_getElem (hl.trans hl'.symm)
+    intro j hj hj'
+    have hcoord := congrArg Subtype.val (congr_fun h ⟨j, hl ▸ hj⟩)
+    change l.val.getD j 0 = l'.val.getD j 0 at hcoord
+    simpa only [List.getD_eq_getElem _ _ hj, List.getD_eq_getElem _ _ hj'] using hcoord
 
 theorem tupleEmbedding_weight (P : Finset ℕ) (r : ℕ)
     (l : secondFunctionalMotherTuples P r) :
@@ -111,7 +110,7 @@ def wordBudget (H : ℝ) : ℝ :=
 theorem wordBudget_eq (H : ℝ) :
     wordBudget H = 2 * H ^ 2 + 14 * H ^ 3 + 4 * H ^ 4 + H ^ 5 + H ^ 6 := by
   norm_num [wordBudget, secondFunctionalMotherPrefixIndices, secondFunctionalMotherGammaWords]
-  <;> ring
+  ring
 
 theorem wordBudget_le_sixth {H : ℝ} (hH : 1 ≤ H) : wordBudget H ≤ 22 * H ^ 6 := by
   rw [wordBudget_eq]
