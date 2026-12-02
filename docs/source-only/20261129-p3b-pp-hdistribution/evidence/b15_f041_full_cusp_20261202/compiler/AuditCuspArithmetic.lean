@@ -1,0 +1,18 @@
+import ImbalancedChen.P3BM001ActualSquareE2W4PoissonCusp
+
+open ImbalancedChen.Part3.M001
+open ImbalancedChen.Part3.OriginalNonzeroCuspOneSource20261102
+
+#check physicalRepresentative_positive_modulus
+#check physicalRepresentative_surjective_double_cosets
+#check physicalRepresentative_injective_double_cosets
+#check physical_kloosterman_eq_cuspOne
+#check f041SignedPoissonKloosterman_eq_positive_cuspOne
+#check f041SignedPoissonFrequency_eq_positive_cuspOne
+
+#print axioms physicalRepresentative_positive_modulus
+#print axioms physicalRepresentative_surjective_double_cosets
+#print axioms physicalRepresentative_injective_double_cosets
+#print axioms physical_kloosterman_eq_cuspOne
+#print axioms f041SignedPoissonKloosterman_eq_positive_cuspOne
+#print axioms f041SignedPoissonFrequency_eq_positive_cuspOne

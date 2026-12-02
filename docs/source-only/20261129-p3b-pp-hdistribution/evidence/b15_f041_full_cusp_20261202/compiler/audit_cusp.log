@@ -1,0 +1,49 @@
+ImbalancedChen.Part3.OriginalNonzeroCuspOneSource20261102.physicalRepresentative_positive_modulus (z c : ℕ) [NeZero c]
+  (hz : 0 < z) (hzc : z.Coprime c) (u : PhysicalUnit c) :
+  ImbalancedChen.Part3.CuspKloostermanMatrixSourceOnly.oldCuspProduct z (physicalRepresentative z c hzc u) 1 0 =
+      √↑z * ↑c ∧
+    0 < ImbalancedChen.Part3.CuspKloostermanMatrixSourceOnly.oldCuspProduct z (physicalRepresentative z c hzc u) 1 0
+ImbalancedChen.Part3.OriginalNonzeroCuspOneSource20261102.physicalRepresentative_surjective_double_cosets (z c : ℕ)
+  [NeZero c] (hz : 0 < z) (hzc : z.Coprime c) (g : Matrix.SpecialLinearGroup (Fin 2) ℤ)
+  (hg : g ∈ CongruenceSubgroup.Gamma0 z) (hc : ↑g 1 0 + ↑g 1 1 = ↑c) :
+  ∃ r u v, physicalRepresentative z c hzc r = oneTranslateBoth z u v g
+ImbalancedChen.Part3.OriginalNonzeroCuspOneSource20261102.physicalRepresentative_injective_double_cosets (z c : ℕ)
+  [NeZero c] (hz : 0 < z) (hzc : z.Coprime c) (r s : PhysicalUnit c)
+  (horbit : ∃ u v, physicalRepresentative z c hzc s = oneTranslateBoth z u v (physicalRepresentative z c hzc r)) : r = s
+ImbalancedChen.Part3.OriginalNonzeroCuspOneSource20261102.physical_kloosterman_eq_cuspOne (z c : ℕ) [NeZero c]
+  (hz : 0 < z) (hzc : z.Coprime c) (m n : ℤ) :
+  ImbalancedChen.Part3.OriginalSmoothPoissonTail.kloosterman c
+      (m * ImbalancedChen.Part3.OriginalSmoothPoissonTail.inverseResidue c ↑z) n =
+    P3Period64NativeReconstructionSourceOnly.e (-(↑n / ↑z)) * cuspOneMatrixSum z c hzc m n
+ImbalancedChen.Part3.M001.f041SignedPoissonKloosterman_eq_positive_cuspOne (a : ImbalancedChen.Part3.MediumAtom)
+  (q : F041BetaKey) (c n : ℕ) [NeZero c] (hz : 0 < q.2) (hzc : q.2.Coprime c) (negativeM : Bool) :
+  have m := if negativeM = true then -↑n else ↑n;
+  have h := if negativeM = true then -(a.residue * q.1) else a.residue * q.1;
+  ImbalancedChen.Part3.OriginalSmoothPoissonTail.kloosterman c
+      (m * ImbalancedChen.Part3.OriginalSmoothPoissonTail.inverseResidue c ↑q.2) (a.residue * q.1) =
+    P3Period64NativeReconstructionSourceOnly.e (-↑h / ↑q.2) * cuspOneMatrixSum q.2 c hzc (↑n) h
+ImbalancedChen.Part3.M001.f041SignedPoissonFrequency_eq_positive_cuspOne (a : ImbalancedChen.Part3.MediumAtom)
+  (q : F041BetaKey) (D : ℝ) (c n : ℕ) [NeZero c] (hz : 0 < q.2) (hzc : q.2.Coprime c) (negativeM : Bool) :
+  have m := if negativeM = true then -↑n else ↑n;
+  have h := if negativeM = true then -(a.residue * q.1) else a.residue * q.1;
+  ImbalancedChen.Part3.OriginalSmoothPoissonTail.frequency D c a.residue q.1 (↑q.2) m =
+    (D / ↑c) • (FourierTransform.fourier ImbalancedChen.Part3.CommonSmoothCutoff.dyadicCutoffSchwartz) (D / ↑c * ↑m) *
+      (P3Period64NativeReconstructionSourceOnly.e (-↑h / ↑q.2) * cuspOneMatrixSum q.2 c hzc (↑n) h)
+'ImbalancedChen.Part3.OriginalNonzeroCuspOneSource20261102.physicalRepresentative_positive_modulus' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.OriginalNonzeroCuspOneSource20261102.physicalRepresentative_surjective_double_cosets' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.OriginalNonzeroCuspOneSource20261102.physicalRepresentative_injective_double_cosets' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.OriginalNonzeroCuspOneSource20261102.physical_kloosterman_eq_cuspOne' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.M001.f041SignedPoissonKloosterman_eq_positive_cuspOne' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.M001.f041SignedPoissonFrequency_eq_positive_cuspOne' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
