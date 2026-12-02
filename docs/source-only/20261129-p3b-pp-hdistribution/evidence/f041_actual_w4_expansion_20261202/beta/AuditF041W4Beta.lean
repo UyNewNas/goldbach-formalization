@@ -1,0 +1,5 @@
+import ImbalancedChen.P3BM001ActualSquareE2W4Beta
+#print axioms ImbalancedChen.Part3.M001.f041ActualBeta_norm_le_fibre_card
+#print axioms ImbalancedChen.Part3.M001.f041W4SmoothBlock_eq_beta_kernel
+#print axioms ImbalancedChen.Part3.M001.f041W4SmoothBlock_eq_diagonal_add_offDiagonal
+#print axioms ImbalancedChen.Part3.M001.f041BetaKey_zero_iff_diagonal

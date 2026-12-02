@@ -1,0 +1,7 @@
+import ImbalancedChen.P3BM001ActualSquareE2W4Expansion
+#print axioms ImbalancedChen.Part3.M001.f041W4Image_le_smoothBlocks
+#print axioms ImbalancedChen.Part3.M001.f041W3FixedBlock_le_smoothW4
+#print axioms ImbalancedChen.Part3.M001.f041W4Phase_mul_star
+#print axioms ImbalancedChen.Part3.M001.f041W4Inner_eq_labelSum
+#print axioms ImbalancedChen.Part3.M001.f041W4Inner_norm_sq_eq_expansion
+#print axioms ImbalancedChen.Part3.M001.f041W4SmoothBlock_eq_expansion
