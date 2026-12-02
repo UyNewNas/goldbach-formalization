@@ -1,0 +1,50 @@
+@ImbalancedChen.halfProduct_integral : ∀ {b : ℝ},
+  0 < b → b < 1 → ∫ (u : ℝ) in b / (1 + b)..1 / 2, 1 / (u * (1 - u)) = Real.log (1 / b)
+ImbalancedChen.realHalfProductPairs_card_eq : ∀ (b : ℝ) (N : ℕ) (T : ℝ),
+  (ImbalancedChen.realHalfProductPairs b N T).card = (ImbalancedChen.realHalfProductSource b N T).card
+ImbalancedChen.realHalfProduct_primeCounting_asymptotic_real : ∃ c,
+  (c =o[Filter.atTop] fun x => 1) ∧ ∀ (x : ℝ), ↑⌊x⌋₊.primeCounting = (1 + c x) * x / Real.log x
+@ImbalancedChen.tendsto_realPrimeReciprocalLogIntervalSum_halfProduct : ∀ {b : ℝ},
+  0 < b →
+    b < 1 →
+      Filter.Tendsto
+        (fun N =>
+          ImbalancedChen.realPrimeReciprocalLogIntervalSum (fun u => 1 / (1 - u)) N
+            (ImbalancedChen.realHalfProductMassAlpha b) (1 / 2))
+        Filter.atTop (nhds (∫ (u : ℝ) in ImbalancedChen.realHalfProductMassAlpha b..1 / 2, 1 / (1 - u) / u))
+@ImbalancedChen.tendsto_realHalfProductSource_manuscriptCutoff_mass_of_suppliers : ∀ {b κ : ℝ},
+  0 < b →
+    b < 1 →
+      0 < κ →
+        Filter.Tendsto
+          (fun N =>
+            ↑(ImbalancedChen.realHalfProductSource b N (ImbalancedChen.manuscriptHalfProductCutoff κ N)).card /
+              (↑N / Real.log ↑N))
+          Filter.atTop (nhds (Real.log (1 / b)))
+'ImbalancedChen.halfProduct_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.realHalfProductPairs_card_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.realHalfProduct_primeCounting_asymptotic_real' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.tendsto_realPrimeReciprocalLogIntervalSum_halfProduct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.tendsto_realHalfProductSource_manuscriptCutoff_mass_of_suppliers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+@ImbalancedChen.tendsto_realHalfProductSource_strict_manuscriptCutoff_mass_of_suppliers : ∀ {b κ : ℝ},
+  0 < b →
+    b < 1 →
+      0 < κ →
+        Filter.Tendsto
+          (fun N =>
+            ↑{m ∈ ImbalancedChen.realHalfProductSource b N (ImbalancedChen.manuscriptHalfProductCutoff κ N) |
+                    m < N}.card /
+              (↑N / Real.log ↑N))
+          Filter.atTop (nhds (Real.log (1 / b)))
+'ImbalancedChen.realHalfProductSource_filter_lt_eq_erase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.realHalfProductSource_strict_endpoint_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.tendsto_realHalfProductSource_strict_manuscriptCutoff_mass_of_suppliers' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+F049_DECLARATION_GRAPH_WRITTEN nodes=115

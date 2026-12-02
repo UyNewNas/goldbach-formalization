@@ -1,0 +1,65 @@
+@ImbalancedChen.P3BActualCoprimeMeanCorrection.actual_compact_prime_product_coprime_correction_le : ∀
+  {e h epsilon aStar : ℝ} {m N k P : ℕ} (cap : ℕ → ℕ),
+  2 ≤ N →
+    0 ≤ e →
+      e ≤ 1 / 384 →
+        epsilon ≤ e →
+          2 ≤ ↑N ^ aStar →
+            ∀ (W : (Fin k → Fin (P + 1)) → ℝ),
+              (∀ t ∈ ImbalancedChen.Part3.labelledPrimeTuples k P, 0 ≤ W t) →
+                (∀ t ∈ ImbalancedChen.Part3.labelledPrimeTuples k P, W t ≠ 0 → ∀ (i : Fin k), ↑N ^ aStar ≤ ↑↑(t i)) →
+                  have retain := fun M => ImbalancedChen.actualExtendedThirdCompactUpperPolicy e h m M false;
+                  have Q := ImbalancedChen.attachedUpperModuli 1 ImbalancedChen.thirdPrefixRho epsilon retain cap N;
+                  have rho :=
+                    ImbalancedChen.attachedUpperCoefficient 1 ImbalancedChen.thirdPrefixRho epsilon retain cap N;
+                  |∑ q ∈ Q,
+                        rho q *
+                          (((∑ t ∈ ImbalancedChen.Part3.labelledPrimeTuples k P,
+                                if (ImbalancedChen.Part3.labelledProduct t).Coprime q then W t else 0) -
+                              ∑ t ∈ ImbalancedChen.Part3.labelledPrimeTuples k P, W t) /
+                            ↑q.totient)| ≤
+                    (8 * ↑k * ∑ t ∈ ImbalancedChen.Part3.labelledPrimeTuples k P, W t) * ↑N ^ (-aStar) *
+                      (1 + Real.log ↑N)
+@ImbalancedChen.P3BActualCoprimeMeanCorrection.eventually_actual_compact_coprime_correction_le_singularNormalization : ∀
+  {e h epsilon aStar : ℝ} {m k : ℕ} (cap P : ℕ → ℕ),
+  0 ≤ e →
+    e ≤ 1 / 384 →
+      epsilon ≤ e →
+        0 < aStar →
+          ∀ (W : (N : ℕ) → (Fin k → Fin (P N + 1)) → ℝ),
+            (∀ᶠ (N : ℕ) in Filter.atTop, Even N → ∀ t ∈ ImbalancedChen.Part3.labelledPrimeTuples k (P N), 0 ≤ W N t) →
+              (∀ᶠ (N : ℕ) in Filter.atTop,
+                  Even N →
+                    ∀ t ∈ ImbalancedChen.Part3.labelledPrimeTuples k (P N),
+                      W N t ≠ 0 → ∀ (i : Fin k), ↑N ^ aStar ≤ ↑↑(t i)) →
+                (∃ C,
+                    0 ≤ C ∧
+                      ∀ᶠ (N : ℕ) in Filter.atTop,
+                        Even N →
+                          ∑ t ∈ ImbalancedChen.Part3.labelledPrimeTuples k (P N), W N t ≤ C * (↑N / Real.log ↑N)) →
+                  have retain := fun M => ImbalancedChen.actualExtendedThirdCompactUpperPolicy e h m M false;
+                  have Q := ImbalancedChen.attachedUpperModuli 1 ImbalancedChen.thirdPrefixRho epsilon retain cap;
+                  have rho :=
+                    ImbalancedChen.attachedUpperCoefficient 1 ImbalancedChen.thirdPrefixRho epsilon retain cap;
+                  ∀ (tolerance : ℝ),
+                    0 < tolerance →
+                      ∀ᶠ (N : ℕ) in Filter.atTop,
+                        Even N →
+                          |∑ q ∈ Q N,
+                                rho N q *
+                                  (((∑ t ∈ ImbalancedChen.Part3.labelledPrimeTuples k (P N),
+                                        if (ImbalancedChen.Part3.labelledProduct t).Coprime q then W N t else 0) -
+                                      ∑ t ∈ ImbalancedChen.Part3.labelledPrimeTuples k (P N), W N t) /
+                                    ↑q.totient)| ≤
+                            tolerance * ImbalancedChen.singularNormalization N
+'ImbalancedChen.P3BActualCoprimeMeanCorrection.prime_divisor_signed_totient_sum_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P3BActualCoprimeMeanCorrection.actual_compact_prime_product_coprime_correction_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P3BActualCoprimeMeanCorrection.eventually_actual_compact_coprime_correction_le_singularNormalization' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.eventually_powerLog_le_singularNormalization' depends on axioms: [propext, Classical.choice, Quot.sound]
+F044_DECLARATION_GRAPH_WRITTEN nodes=306
