@@ -68,7 +68,6 @@ theorem raw_tent_floor_le_v (n : ℤ) :
         unfold VariableEnvelope.A
         push_cast
         field_simp [scale_pos.ne']
-        ring
   · calc
       (rawTentLower n:ℝ)/(D₀:ℝ)≤(((57*D₀-96*n:ℤ):ℝ)/64)/(D₀:ℝ) :=
         div_le_div_of_nonneg_right hf scale_pos.le
@@ -86,10 +85,16 @@ theorem v_endpoint_min_le {l u t : ℝ} (hlt : l≤t) (htu : t≤u) :
     (min_le_left _ _).trans (by rw [VariableEnvelope.v_eq_min]; exact min_le_left _ _)
   have hu : min (VariableEnvelope.v l) (VariableEnvelope.v u)≤VariableEnvelope.C u :=
     (min_le_right _ _).trans (by rw [VariableEnvelope.v_eq_min]; exact min_le_right _ _)
-  rw [VariableEnvelope.v_eq_min]
+  rw [VariableEnvelope.v_eq_min t]
   apply le_min
-  · exact hl.trans (by unfold VariableEnvelope.A; linarith)
-  · exact hu.trans (by unfold VariableEnvelope.C; linarith)
+  · have hA : VariableEnvelope.A l ≤ VariableEnvelope.A t := by
+      unfold VariableEnvelope.A
+      linarith only [hlt]
+    exact hl.trans hA
+  · have hC : VariableEnvelope.C u ≤ VariableEnvelope.C t := by
+      unfold VariableEnvelope.C
+      linarith only [htu]
+    exact hu.trans hC
 
 theorem tent_floor_endpoint_min_le (lo hi : Fin 3 → ℤ) (a b : Fin 3 → ℚ)
     (g : OrdinaryGrid lo hi a b) (s : TentSum) {t : BoxPoint}
@@ -124,8 +129,10 @@ theorem tent_floor_endpoint_min_le (lo hi : Fin 3 → ℤ) (a b : Fin 3 → ℚ)
 theorem raw_B_floor_le (hi : Fin 3 → ℤ) (b : Fin 3 → ℚ)
     (hb : ∀ i, b i=(hi i:ℚ)/(D₀:ℚ)) {t : BoxPoint} (ht : t≤realBox b) :
     ((((153*D₀-96*hi 2)/256:ℤ):ℝ)/(D₀:ℝ))≤VariableEnvelope.B (t 2) := by
-  have hh := div_le_div_of_nonneg_right
-    (integer_floor_div_cast_le (153*D₀-96*hi 2) 256 (by norm_num)) scale_pos.le
+  have hh : ((((153*D₀-96*hi 2)/256:ℤ):ℝ)/(D₀:ℝ)) ≤
+      (((153*D₀-96*hi 2:ℤ):ℝ)/(256:ℝ))/(D₀:ℝ) := by
+    simpa only [Int.cast_ofNat] using div_le_div_of_nonneg_right
+      (integer_floor_div_cast_le (153*D₀-96*hi 2) 256 (by norm_num)) scale_pos.le
   have he : (((153*D₀-96*hi 2:ℤ):ℝ)/(256:ℝ))/(D₀:ℝ)=
       VariableEnvelope.B (realBox b 2) := by
     rw [(realBox_grid_binding hi b hb) 2]
@@ -207,7 +214,6 @@ theorem original_old_endpoint_cast (lo hi : Fin 3 → ℤ) (b : Fin 3 → ℚ)
   unfold oldLowerNumerator
   push_cast
   field_simp [scale_pos.ne',hz0]
-  ring
 
 /-- The producer's actual assert ca>x1+y1 pays the numerator sign. It is
 stronger than merely having positive z, and is retained as an integer fact. -/
@@ -233,7 +239,6 @@ theorem original_old_endpoint_le_actual (lo hi : Fin 3 → ℤ)
       (actualExtendedThirdBufferedCap 0 (t 0) (t 1) (t 2)-t 0-t 1)/t 2-1 := by
     unfold actualOldArgument
     field_simp [hz.ne']
-    ring
   rw [he]
   exact sub_le_sub_right hdiv 1
 
@@ -252,9 +257,8 @@ theorem original_new_pointwise_le_endpoint (lo hi : Fin 3 → ℤ)
   have he : (thirdPrefixTheta-realBox a 0-realBox a 1-realBox a 2)/realBox a 2=
       (thirdPrefixTheta-realBox a 0-realBox a 1)/realBox a 2-1 := by
     field_simp [(g.positive 2).ne']
-    ring
   rw [he]
-  simpa only [affineArgument,neg_one_mul,sub_eq_add_neg] using add_le_add_right hdiv (-1)
+  simpa only [affineArgument,neg_one_mul,sub_eq_add_neg,add_comm (-1 : ℝ)] using add_le_add_right hdiv (-1)
 
 /-- Original upper NEW read minus original lower OLD read, on ONE immutable
 table. All query branches remain certified, including positive OLD and tail. -/
