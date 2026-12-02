@@ -1,0 +1,38 @@
+ImbalancedChen.Part3.M001.f041CommonPoissonCutoff (D C X : ℝ) : ℕ
+ImbalancedChen.Part3.M001.f041RetainedPoissonFrequency (J : ℕ) : Finset ℤ
+ImbalancedChen.Part3.M001.f041BetaKernelCommonPoisson (a : ImbalancedChen.Part3.MediumAtom) (p : F041W4Block)
+  (z : F041BetaKey) (X : ℝ) : ℂ
+ImbalancedChen.Part3.M001.f041BetaKernelPoissonTail (a : ImbalancedChen.Part3.MediumAtom) (p : F041W4Block)
+  (z : F041BetaKey) (X : ℝ) : ℂ
+ImbalancedChen.Part3.M001.f041_mem_retainedPoissonFrequency (m : ℤ) (J : ℕ) :
+  m ∈ f041RetainedPoissonFrequency J ↔ m.natAbs ≤ J
+ImbalancedChen.Part3.M001.f041BetaKernel_eq_commonPoisson_add_tail (a : ImbalancedChen.Part3.MediumAtom)
+  (p : F041W4Block) (z : F041BetaKey) (X : ℝ) :
+  f041BetaKernel a ImbalancedChen.Part3.CommonSmoothCutoff.dyadicCutoff p z =
+    f041BetaKernelCommonPoisson a p z X + f041BetaKernelPoissonTail a p z X
+ImbalancedChen.Part3.M001.f041W4SmoothBlock_eq_diagonal_add_commonPoisson_add_tail (a : ImbalancedChen.Part3.MediumAtom)
+  (k S : ℕ) (i : Fin 3) (y : ImbalancedChen.Part3.E2GridIndex → ℕ) (p₁ : ℕ × ℕ) (t : ZMod (f041FourierPeriod a)) (H : ℝ)
+  (p : F041W4Block) (X : ℝ) :
+  ↑(f041W4SmoothBlock a k S i y p₁ t H ImbalancedChen.Part3.CommonSmoothCutoff.dyadicCutoff p) =
+    ∑ z ∈ f041BetaImage a k S i y H p with z.1 = 0,
+        f041ActualBeta a k S i y p₁ t H p z *
+          f041BetaKernel a ImbalancedChen.Part3.CommonSmoothCutoff.dyadicCutoff p z +
+      (∑ z ∈ f041BetaImage a k S i y H p with z.1 ≠ 0,
+          f041ActualBeta a k S i y p₁ t H p z * f041BetaKernelCommonPoisson a p z X +
+        ∑ z ∈ f041BetaImage a k S i y H p with z.1 ≠ 0,
+          f041ActualBeta a k S i y p₁ t H p z * f041BetaKernelPoissonTail a p z X)
+ImbalancedChen.Part3.M001.f041BetaKernelPoissonTail_norm_le (k : ℕ) :
+  ∃ K,
+    0 < K ∧
+      ∀ (a : ImbalancedChen.Part3.MediumAtom) (p : F041W4Block) (z : F041BetaKey) (X : ℝ),
+        0 ≤ X →
+          ‖f041BetaKernelPoissonTail a p z X‖ ≤ (K * ∑ c ∈ smoothMajorantCarrier (2 ^ p.2.1), ↑c) / (1 + 2 / 5 * X) ^ k
+'ImbalancedChen.Part3.M001.f041_mem_retainedPoissonFrequency' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.Part3.M001.f041BetaKernel_eq_commonPoisson_add_tail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.M001.f041W4SmoothBlock_eq_diagonal_add_commonPoisson_add_tail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.M001.f041BetaKernelPoissonTail_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+TAIL_DECLARATION_GRAPH_WRITTEN nodes=151
