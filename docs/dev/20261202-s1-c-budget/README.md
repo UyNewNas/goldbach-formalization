@@ -244,6 +244,38 @@ The three suppliers and the actual sixth count conclusion remain open,
 as do the frozen F084 stronger endpoint and the F089 and S1 terminals.
 [Verification receipt](f084-s1-physical-receipt.json)
 
+### F084 entrance into the actual enhanced seed family
+
+The manuscript uses the short seed inside the first lower Buchstab child
+for the two-prefix terms. The stored integer recurrence for the archived
+table supplies directed numerical values. Its enhanced seed and action
+bounds concern marked prime-count families with retained ceilings and
+squares. The small explicit seed for the separate original Wu source
+gives a lower bound in its own family.
+
+`manuscriptRows_strict_walls` uses target coprimality to rule out equality
+on the first lower prime band, the cap switch, and the residual cutoff.
+For the mixed wall the relevant integer is the literal product
+`p^2*q^5`. The original pair therefore has `a < u`, physical level in
+`(1/2,153/256)`, and residual `R > 2*a`. The lower graph node keeps the
+larger prime selected and the smaller marked exponent as its ceiling.
+The exact factor cutoff at the root is `a`.
+
+For the first lower Buchstab child at argument `v ∈ [R/a-1,11/5]`,
+the appended exponent is `z = R/(v+1)`. The graph transition preserves
+the total level and selected slot, preserves both sets of squares, and
+has child ratio at least the parent's ratio. The finite prime-carrier
+binding identifies `z` with the actual third prime's logarithm. Its
+comparison cutoff satisfies `(R-z)/(11/5) ≤ z < a` on that carrier.
+[Actual root and child](../../../ImbalancedChen/P5U6ManuscriptAdmission.lean)
+
+The seed and finite action estimates on the enhanced marked averages,
+the 22 actual anchors, the coefficient support, and the signed PP
+estimate remain open. The first-start third-gain archive is about
+`0.0001102231`. Its weight-three credit alone falls short of the
+estimated sixth-root table replacement loss. The original table route
+is used for this step. [Verification receipt](f084-s1-admission-receipt.json)
+
 The same obligation applies to all other root slots. One cannot infer the
 actual C11 lower bound from the stored rational `savedRoot_value`.
 

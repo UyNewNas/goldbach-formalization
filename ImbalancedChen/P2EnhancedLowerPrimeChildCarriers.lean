@@ -31,7 +31,7 @@ def buchstabArgument (Q : ℝ) (old : List ℕ) (p : ℕ) : ℝ :=
 def singleDomain (rule : SingleRule) (Q : ℝ) (old : List ℕ) (p : ℕ) : Prop :=
   match rule with
   | .buchstab up s =>
-      (if up then 1≤s else 2≤s) ∧
+      (if up then 1 ≤ s else 2 ≤ s) ∧
         buchstabArgument Q old p ∈
           (if up then buchstabUpperDomain s else buchstabLowerDomain s)
   | .w1 i j => relativePrime Q old p ∈ W1Domain i j
@@ -119,14 +119,14 @@ theorem pairWord_primes {bank : Fin 36} {piece : Fin 4} {N : ℕ} {Q chi : ℝ} 
   intro q hq
   rcases List.mem_append.mp hq with hq | hq
   · exact hold q hq
-  · simp only [List.mem_cons,List.mem_singleton] at hq
+  · simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl
     · exact (mem_pairChildren.mp hp).1.2.1
     · exact (mem_pairChildren.mp hp).1.1.1
 
 /-- The literal original edge scalars; no marked or total-rank factorial
 is introduced by the arithmetic child constructor. -/
-theorem singleEdgeScalar_nonneg (rule : SingleRule) : 0≤singleEdgeScalar rule := by
+theorem singleEdgeScalar_nonneg (rule : SingleRule) : 0 ≤ singleEdgeScalar rule := by
   cases rule <;> norm_num [singleEdgeScalar]
 
 end

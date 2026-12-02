@@ -1,0 +1,334 @@
+import ImbalancedChen.P5U6ManuscriptPhysical
+import ImbalancedChen.P2EnhancedLowerFinitePhysicalGraph
+import ImbalancedChen.P2EnhancedLowerPrimeChildCarriers
+
+/-! The original sixth pair supplies a typed lower node. Its first
+Buchstab child admits the upper short-seed comparison at the same total
+level and with the same selected prime. -/
+
+namespace ImbalancedChen.P5U6CausalLevelGeometry
+
+open Set
+open scoped Classical
+open P2EnhancedLowerPhysicalNode
+  (PhysicalNode fullGates selectedGates SquareGates word selectedWord remainingWord unselected)
+open P2EnhancedLowerPhysicalTransition
+  (StepShape LocalDomain OneGate buchstabArgument perform_gates perform_alpha)
+open P2EnhancedLowerFinitePhysicalGraph
+  (TypedNode advance incomingAllowed)
+
+private abbrev Pair := ℕ × ℕ
+
+noncomputable section
+
+private theorem scaled_exponent_ne_nat_of_coprime {N p k m : ℕ} {x : ℝ}
+    (hp : 1 < p) (hcop : p.Coprime N) (hk : 0 < k)
+    (hx : (N : ℝ) ^ x = p) : x * (k : ℝ) ≠ m := by
+  intro he
+  have hpow : ((p : ℝ) ^ k) = (N : ℝ) ^ m := by
+    rw [← hx, ← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg N),
+      he, Real.rpow_natCast]
+  have hnat : p ^ k = N ^ m := by exact_mod_cast hpow
+  have hc : Nat.Coprime (p ^ k) (N ^ m) := (hcop.pow_left k).pow_right m
+  rw [← hnat] at hc
+  have hone : p ^ k = 1 := by simpa [Nat.Coprime] using hc
+  exact (ne_of_gt (one_lt_pow' hp (Nat.ne_of_gt hk))) hone
+
+/-- No actual target-coprime sixth pair lies on the first lower band wall,
+the cap switch, or the residual cutoff wall. The mixed wall uses the
+literal integer product (p^2q^5). -/
+theorem manuscriptRows_strict_walls {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {p : ℕ × ℕ} (hp : p ∈ manuscriptRows N E) :
+    let x := currentChenUpsilon6LogCoordinates N p
+    a < x 0 ∧ x 1 ≠ VariableEnvelope.mu ∧ 2 * a < residual x := by
+  let x := currentChenUpsilon6LogCoordinates N p
+  have hdom : x ∈ manuscriptAdoptedDomain := manuscriptRows_mem_domain hN hp
+  have hr := mem_currentChenUpsilon6LogRectangle.mp hdom.1
+  obtain ⟨hcar, _⟩ := Finset.mem_filter.mp (Finset.mem_filter.mp hp).1
+  obtain ⟨hpc, hqc⟩ := Finset.mem_product.mp hcar
+  obtain ⟨_, hprimeP, hcopP⟩ := mem_chenAdditivePrimeCarrier.mp hpc
+  obtain ⟨_, hprimeQ, hcopQ⟩ := mem_chenAdditivePrimeCarrier.mp hqc
+  have hpos (i : Fin 2) : 0 < (![p.1, p.2] : Fin 2 → ℕ) i := by
+    fin_cases i
+    · exact hprimeP.pos
+    · exact hprimeQ.pos
+  have hpow0 : (N : ℝ) ^ x 0 = p.1 :=
+    actualPrimeTupleLog_rpow hN ![p.1, p.2] hpos 0
+  have hpow1 : (N : ℝ) ^ x 1 = p.2 :=
+    actualPrimeTupleLog_rpow hN ![p.1, p.2] hpos 1
+  have hu : a < x 0 := by
+    apply lt_of_le_of_ne hr.1
+    intro he
+    exact scaled_exponent_ne_nat_of_coprime (k := 5000) (m := 417)
+      hprimeP.one_lt hcopP (by norm_num) hpow0 (by rw [← he]; norm_num [a])
+  have hmu : x 1 ≠ VariableEnvelope.mu := by
+    intro he
+    exact scaled_exponent_ne_nat_of_coprime (k := 128) (m := 25)
+      hprimeQ.one_lt hcopQ (by norm_num) hpow1 (by rw [he]; norm_num [VariableEnvelope.mu])
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  have hpow : (N : ℝ) ^ (2 * x 0 + 5 * x 1) = ((p.1 ^ 2 * p.2 ^ 5 : ℕ) : ℝ) := by
+    rw [Real.rpow_add hNpos, mul_comm (2 : ℝ), mul_comm (5 : ℝ),
+      Real.rpow_mul hNpos.le, Real.rpow_mul hNpos.le, hpow0, hpow1]
+    change (p.1 : ℝ) ^ ((2 : ℕ) : ℝ) * (p.2 : ℝ) ^ ((5 : ℕ) : ℝ) = _
+    simp only [Real.rpow_natCast, Nat.cast_mul, Nat.cast_pow]
+  have hprod : 1 < p.1 ^ 2 * p.2 ^ 5 := by
+    have hp2 := one_lt_pow' hprimeP.one_lt (by decide : (2 : ℕ) ≠ 0)
+    exact hp2.trans_le (Nat.le_mul_of_pos_right _ (pow_pos hprimeQ.pos _))
+  have hcop : (p.1 ^ 2 * p.2 ^ 5).Coprime N :=
+    (hcopP.pow_left 2).mul_left (hcopQ.pow_left 5)
+  have hwall : x 0 + (5 / 2) * x 1 < 57 / 64 - 2 * a := by
+    apply lt_of_le_of_ne (mem_manuscriptAdoptedDomain_iff.mp hdom).2
+    intro he
+    apply scaled_exponent_ne_nat_of_coprime (k := 20000) (m := 28953)
+      hprod hcop (by norm_num) hpow
+    norm_num [a] at he ⊢
+    linarith only [he]
+  refine ⟨hu, hmu, ?_⟩
+  rw [residual_eq_min_of_sixth hr.1 hr.2.2.1, lt_min_iff]
+  constructor
+  · norm_num [a, h, d] at *
+    linarith only [hr.2.1, hr.2.2.2]
+  · linarith only [hwall]
+
+/-- The sixth occurrence has the larger specified prime selected.
+Smaller primes are appended in the existing physical graph. -/
+def manuscriptLowerNode (x : Point) : TypedNode :=
+  ⟨false, ⟨5, physicalLevel (x 0) (x 1),
+    [⟨x 1, true⟩, unselected (x 0)], x 0, argument x⟩⟩
+
+@[simp] theorem manuscriptLowerNode_residual (x : Point) :
+    P2EnhancedLowerPhysicalNode.residual (manuscriptLowerNode x).physical = residual x := by
+  simp only [manuscriptLowerNode, P2EnhancedLowerPhysicalNode.residual, word, unselected,
+    List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, residual]
+  ring
+
+/-- The actual residual gate provides the initial full and selected
+squares and the original ratio for the typed lower state. -/
+theorem manuscriptLowerNode_gates {x : Point} (hx : x ∈ manuscriptAdoptedDomain) :
+    fullGates (manuscriptLowerNode x).physical ∧
+    selectedGates (manuscriptLowerNode x).physical ∧
+    2 ≤ P2EnhancedLowerPhysicalNode.alpha (manuscriptLowerNode x).physical := by
+  obtain ⟨hfull, hsel, _⟩ := root_squares_at_argument_ge_two hx.1 hx.2
+  have hc := mem_currentChenUpsilon6LogRectangle.mp hx.1
+  have hlev := (physicalLevel_bounds hc.1 hc.2.1.le hc.2.2.1 hc.2.2.2.le).2
+  have ha : 0 < a := by norm_num [a]
+  have hR := (le_div_iff₀ ha).mp hx.2
+  have hRp := (mul_pos (by norm_num : 0 < (2 : ℝ)) ha).trans_le hR
+  refine ⟨?_, ?_, ?_⟩
+  · simpa [fullGates, SquareGates, word, manuscriptLowerNode, unselected] using
+      And.intro hfull.le hsel.le
+  · simpa [selectedGates, SquareGates, selectedWord, remainingWord, manuscriptLowerNode, unselected]
+      using hsel.le
+  · unfold P2EnhancedLowerPhysicalNode.alpha
+    rw [manuscriptLowerNode_residual, le_div_iff₀ hRp]
+    simp only [manuscriptLowerNode, word, unselected, List.map_cons, List.map_nil,
+      List.sum_cons, List.sum_nil, add_zero, residual]
+    linarith only [hlev]
+
+/-- The original prime pairs have an interior physical level and a strict
+initial cutoff below their least marked prime exponent. -/
+theorem manuscriptLowerNode_strict_at_rows {N : ℕ} (hN : 1 < N) {E : Pair → Prop}
+    {p : Pair} (hp : p ∈ manuscriptRows N E) :
+    let x := currentChenUpsilon6LogCoordinates N p
+    let n := (manuscriptLowerNode x).physical
+    1 / 2 < n.total ∧ n.total < VariableEnvelope.cap ∧
+    2 * a < P2EnhancedLowerPhysicalNode.residual n ∧
+    P2EnhancedLowerPhysicalNode.residual n / n.argument = a ∧ a < n.ceiling := by
+  let x := currentChenUpsilon6LogCoordinates N p
+  have hx := manuscriptRows_mem_domain hN hp
+  have hc := mem_currentChenUpsilon6LogRectangle.mp hx.1
+  obtain ⟨hu, hmu, hR⟩ := manuscriptRows_strict_walls hN hp
+  have hlo := (physicalLevel_bounds hc.1 hc.2.1.le hc.2.2.1 hc.2.2.2.le).1
+  have hhi : physicalLevel (x 0) (x 1) < VariableEnvelope.cap := by
+    rw [physicalLevel_eq_v_of_sixth hc.1 hc.2.2.1]
+    rcases lt_or_gt_of_ne hmu with hm | hm
+    · rw [VariableEnvelope.v_eq_A hm.le]
+      norm_num [VariableEnvelope.A, VariableEnvelope.cap, VariableEnvelope.mu] at hm ⊢
+      linarith only [hm]
+    · rw [VariableEnvelope.v_eq_C hm.le]
+      norm_num [VariableEnvelope.C, VariableEnvelope.cap, VariableEnvelope.mu] at hm ⊢
+      linarith only [hm]
+  refine ⟨hlo, hhi, by simpa only [manuscriptLowerNode_residual] using hR, ?_, hu⟩
+  rw [manuscriptLowerNode_residual]
+  change residual x / (residual x / a) = a
+  have ha : 0 < a := by norm_num [a]
+  have hRp := (mul_pos (by norm_num : 0 < (2 : ℝ)) ha).trans hR
+  field_simp [ha.ne', hRp.ne']
+  exact div_self hRp.ne'
+
+private def seedCoordinates (x : Point) (v : ℝ) : Point :=
+  ![residual x / (v + 1), 0]
+
+def manuscriptSeedChild (x : Point) (v : ℝ) : TypedNode :=
+  advance (manuscriptLowerNode x) .buchstabLower (seedCoordinates x v)
+
+/-- The first Buchstab child for the short seed is a literal graph
+transition. Its seed comparison cutoff is no larger than the newly appended
+prime and at most the original third-slot bound. -/
+theorem manuscriptSeedChild_admitted {x : Point} (hx : x ∈ manuscriptAdoptedDomain)
+    {v : ℝ} (hv : v ∈ Icc (argument x - 1) (11 / 5)) :
+    let root := manuscriptLowerNode x
+    let child := manuscriptSeedChild x v
+    incomingAllowed root.upper .buchstabLower ∧
+    LocalDomain root.physical .buchstabLower ![residual x / (v + 1), 0] ∧
+    child.upper = true ∧ child.physical.argument = v ∧
+    child.physical.total = root.physical.total ∧
+    selectedWord child.physical.slots = selectedWord root.physical.slots ∧
+    fullGates child.physical ∧ selectedGates child.physical ∧
+    P2EnhancedLowerPhysicalNode.alpha root.physical ≤
+      P2EnhancedLowerPhysicalNode.alpha child.physical ∧
+    P2EnhancedLowerPhysicalNode.residual child.physical / (11 / 5) ≤
+      child.physical.ceiling ∧ child.physical.ceiling ≤ a := by
+  have ha : 0 < a := by norm_num [a]
+  have hxarg : 2 ≤ argument x := hx.2
+  have hR := (le_div_iff₀ ha).mp hxarg
+  have hRp := (mul_pos (by norm_num : 0 < (2 : ℝ)) ha).trans_le hR
+  have hv1 : 1 ≤ v := by linarith only [hxarg, hv.1]
+  have hvp : 0 < v + 1 := by linarith
+  let z := residual x / (v + 1)
+  have hzp : 0 < z := div_pos hRp hvp
+  have hz : z * (v + 1) = residual x := div_mul_cancel₀ _ hvp.ne'
+  have hza : z ≤ a := by
+    apply (div_le_iff₀ hvp).mpr
+    exact (div_le_iff₀ ha).mp (by linarith only [hv.1] : argument x ≤ v + 1) |>.trans_eq
+      (mul_comm _ _)
+  have hsq : 2 * z ≤ residual x := by nlinarith only [hz, mul_nonneg hzp.le (sub_nonneg.mpr hv1)]
+  have hquery : buchstabArgument (manuscriptLowerNode x).physical (seedCoordinates x v) = v := by
+    simp only [buchstabArgument, manuscriptLowerNode_residual, seedCoordinates, Matrix.cons_val_zero]
+    change residual x / z - 1 = v
+    rw [← hz, mul_comm z, mul_div_cancel_right₀ _ hzp.ne']
+    ring
+  have hlocal : LocalDomain (manuscriptLowerNode x).physical .buchstabLower (seedCoordinates x v) := by
+    have hu := (mem_currentChenUpsilon6LogRectangle.mp hx.1).1
+    refine ⟨by simpa only [manuscriptLowerNode_residual] using hRp, hxarg,
+      ⟨hzp, hza.trans hu, ?_⟩, ?_⟩
+    · rw [manuscriptLowerNode_residual]
+      exact hsq
+    · rw [hquery]
+      exact ⟨hv.1, hv.2.trans (by norm_num)⟩
+  have hp := manuscriptLowerNode_gates hx
+  have hg := perform_gates hp.1 hp.2.1 hlocal
+  have halpha := perform_alpha hlocal hp.2.2
+  have heq : (manuscriptSeedChild x v).physical =
+      P2EnhancedLowerPhysicalNode.appendOne (manuscriptLowerNode x).physical z v := by
+    unfold manuscriptSeedChild advance
+    simp only [P2EnhancedLowerPhysicalTransition.perform, hquery]
+    rfl
+  refine ⟨rfl, hlocal, rfl, ?_, ?_, ?_, hg.1, hg.2, halpha, ?_, ?_⟩
+  · rw [heq]; rfl
+  · rw [heq]; rfl
+  · rw [heq, P2EnhancedLowerPhysicalNode.selected_appendOne]
+  · rw [heq, P2EnhancedLowerPhysicalNode.residual_appendOne, manuscriptLowerNode_residual]
+    change (residual x - z) / (11 / 5) ≤ z
+    apply (div_le_iff₀ (by norm_num : 0 < (11 / 5 : ℝ))).mpr
+    nlinarith only [hz, mul_le_mul_of_nonneg_left hv.2 hzp.le]
+  · rw [heq]
+    exact hza
+
+open P2EnhancedLowerPrimeChildCarriers
+  (parentWindow parentProduct residualLevel physicalPrime singleChildren mem_singleChildren)
+
+def manuscriptPrimeLevel (N : ℕ) (p : Pair) : ℝ :=
+  let x := currentChenUpsilon6LogCoordinates N p
+  (N : ℝ) ^ physicalLevel (x 0) (x 1)
+
+private theorem manuscriptPrimeResidualLevel {N : ℕ} (hN : 1 < N)
+    {E : Pair → Prop} {p : Pair} (hp : p ∈ manuscriptRows N E) :
+    residualLevel (manuscriptPrimeLevel N p) [p.2, p.1] =
+      (N : ℝ) ^ residual (currentChenUpsilon6LogCoordinates N p) := by
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hpw := pair_product_power hNr (Finset.mem_filter.mp hp).1
+  simp only [residualLevel, parentProduct, List.prod_cons, List.prod_nil, mul_one,
+    mul_comm p.2 p.1, manuscriptPrimeLevel]
+  rw [← hpw, ← Real.rpow_sub (zero_lt_one.trans hNr)]
+  congr 1
+  unfold residual
+  ring
+
+/-- The literal marked product and level satisfy the arithmetic child
+carrier's parent window. -/
+theorem manuscriptSeedParentWindow {N : ℕ} (hN : 1 < N) {E : Pair → Prop}
+    {p : Pair} (hp : p ∈ manuscriptRows N E) :
+    parentWindow N (manuscriptPrimeLevel N p) [p.2, p.1]
+      (currentChenUpsilon6LogCoordinates N p 0) := by
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  obtain ⟨hcar, _⟩ := Finset.mem_filter.mp (Finset.mem_filter.mp hp).1
+  have hp0 := (mem_chenAdditivePrimeCarrier.mp (Finset.mem_product.mp hcar).1).2.1.pos
+  have hp1 := (mem_chenAdditivePrimeCarrier.mp (Finset.mem_product.mp hcar).2).2.1.pos
+  have hprod : 0 < parentProduct [p.2, p.1] := by
+    simpa [parentProduct] using mul_pos hp1 hp0
+  obtain ⟨_, htotal, hR, _, hceiling⟩ := manuscriptLowerNode_strict_at_rows hN hp
+  have ha : (0 : ℝ) < a := by norm_num [a]
+  have hres := Real.one_lt_rpow hNr ((mul_pos (by norm_num : 0 < (2 : ℝ)) ha).trans hR)
+  rw [manuscriptLowerNode_residual, ← manuscriptPrimeResidualLevel hN hp] at hres
+  unfold residualLevel at hres
+  have hprodR : 0 < (parentProduct [p.2, p.1] : ℝ) := by exact_mod_cast hprod
+  refine ⟨hN, hprod, ?_, ?_, ha.trans hceiling⟩
+  · simpa only [one_mul] using (lt_div_iff₀ hprodR).mp hres
+  · unfold manuscriptPrimeLevel
+    calc
+      _ ≤ (N : ℝ) ^ (1 : ℝ) := Real.rpow_le_rpow_of_exponent_le hNr.le
+        (htotal.le.trans (by norm_num [VariableEnvelope.cap]))
+      _ = _ := Real.rpow_one _
+
+/-- The actual members of the first lower Buchstab prime carrier, on the
+short-seed interval, realize the same child with the literal third-prime
+logarithm. Its comparison cutoff is strictly below the parent's original
+third-slot bound. -/
+theorem manuscriptSeedChild_of_actual_prime {N : ℕ} (hN : 1 < N) {E : Pair → Prop}
+    {p : Pair} (hp : p ∈ manuscriptRows N E) {q : Fin (N + 1)}
+    (hchild : q ∈ singleChildren
+      (.buchstab false (argument (currentChenUpsilon6LogCoordinates N p)))
+      N (manuscriptPrimeLevel N p) [p.2, p.1] (currentChenUpsilon6LogCoordinates N p 0))
+    (hseed : P2EnhancedLowerPrimeChildCarriers.buchstabArgument
+      (manuscriptPrimeLevel N p) [p.2, p.1] q.val ≤ 11 / 5) :
+    let x := currentChenUpsilon6LogCoordinates N p
+    let v := P2EnhancedLowerPrimeChildCarriers.buchstabArgument
+      (manuscriptPrimeLevel N p) [p.2, p.1] q.val
+    let n := manuscriptSeedChild x v
+    n.physical.slots =
+      (manuscriptLowerNode x).physical.slots ++ [unselected (physicalPrime N q.val)] ∧
+    n.physical.argument = v ∧
+    P2EnhancedLowerPhysicalNode.residual n.physical / (11 / 5) ≤ physicalPrime N q.val ∧
+    physicalPrime N q.val < a := by
+  let x := currentChenUpsilon6LogCoordinates N p
+  let v := P2EnhancedLowerPrimeChildCarriers.buchstabArgument
+    (manuscriptPrimeLevel N p) [p.2, p.1] q.val
+  obtain ⟨⟨hq, hcop⟩, _, hd, _, _⟩ := mem_singleChildren.mp hchild
+  change (2 ≤ argument x) ∧
+    v ∈ P5OriginalActionMassBound.buchstabLowerDomain (argument x) at hd
+  have hv : v ∈ Icc (argument x - 1) (11 / 5) := ⟨hd.2.1, hseed⟩
+  have hvp : 0 < v + 1 := by linarith only [hd.1, hv.1]
+  have hlogq : 0 < Real.log (q.val : ℝ) :=
+    Real.log_pos (by exact_mod_cast hq.one_lt)
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hLogN := Real.log_pos hNr
+  have hmul : Real.log (q.val : ℝ) * (v + 1) = residual x * Real.log (N : ℝ) := by
+    unfold v P2EnhancedLowerPrimeChildCarriers.buchstabArgument
+    rw [manuscriptPrimeResidualLevel hN hp, Real.log_rpow (zero_lt_one.trans hNr)]
+    field_simp [hlogq.ne']
+    change residual x * Real.log (N : ℝ) - Real.log (q.val : ℝ) +
+      Real.log (q.val : ℝ) = Real.log (N : ℝ) * residual x
+    ring
+  have hcoord : residual x / (v + 1) = physicalPrime N q.val := by
+    unfold physicalPrime
+    apply (div_eq_div_iff hvp.ne' hLogN.ne').mpr
+    simpa only [mul_comm (v + 1)] using hmul.symm
+  have hgeo := manuscriptSeedChild_admitted (manuscriptRows_mem_domain hN hp) hv
+  have hs : (manuscriptSeedChild x v).physical.ceiling = physicalPrime N q.val := hcoord
+  have hle : physicalPrime N q.val ≤ a := hs ▸ hgeo.2.2.2.2.2.2.2.2.2.2
+  have hcopN : q.val.Coprime N := (Nat.coprime_mul_iff_right.mp hcop).1
+  have hpow : (N : ℝ) ^ physicalPrime N q.val = q.val :=
+    actualPrimeTupleLog_rpow hN (fun _ : Fin 1 => q.val) (fun _ => hq.pos) 0
+  have hlt : physicalPrime N q.val < a := by
+    apply lt_of_le_of_ne hle
+    intro he
+    exact scaled_exponent_ne_nat_of_coprime (k := 5000) (m := 417)
+      hq.one_lt hcopN (by norm_num) hpow (by rw [he]; norm_num [a])
+  refine ⟨?_, hgeo.2.2.2.1, ?_, hlt⟩
+  · exact congrArg (fun y => (manuscriptLowerNode x).physical.slots ++ [unselected y]) hcoord
+  · rw [← hs]
+    exact hgeo.2.2.2.2.2.2.2.2.2.1
+
+end
+end ImbalancedChen.P5U6CausalLevelGeometry

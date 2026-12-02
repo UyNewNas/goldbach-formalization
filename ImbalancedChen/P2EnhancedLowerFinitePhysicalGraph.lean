@@ -119,7 +119,7 @@ theorem constructed_edge_previous_generation {mesh horizon depth : ℕ}
 theorem allPrograms_card (mesh depth : ℕ) :
     (allPrograms mesh depth).card =
       (Fintype.card StepShape * (Fintype.card (PhysicalCell mesh))^2)^depth := by
-  simp [allPrograms, Program, StepCode, Fintype.card_fun, pow_two, mul_assoc]
+  simp [allPrograms, Program, StepCode, pow_two]
 
 /-- Canonical deterministic code of a physical itinerary.  Branch labels
 remain part of this code even if two paths produce the same prime word. -/
@@ -174,7 +174,7 @@ theorem realize_rank {mesh depth : ℕ} (n : TypedNode)
       have hstep := perform_rank n.physical (code 0).1 (z 0)
       change (realize depth (advance n (code 0).1 (z 0)) (tail code) (tail z)).physical.slots.length
         ≤n.physical.slots.length+2*(depth+1)
-      dsimp only [advance] at htail
+      dsimp only [advance] at htail ⊢
       omega
 
 theorem realize_selected {mesh depth : ℕ} (n : TypedNode)
@@ -274,7 +274,6 @@ theorem realize_residual_bound {a b : ℝ} {mesh depth : ℕ} {n : TypedNode}
           (residual n.physical/101)/(101:ℝ)^depth := by
         rw [pow_succ]
         field_simp [hd.ne']
-        <;> ring
       rw [heq]
       exact hscaled.trans htail
 

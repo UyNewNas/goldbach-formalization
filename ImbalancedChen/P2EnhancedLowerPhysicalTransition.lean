@@ -159,9 +159,9 @@ theorem perform_residual_bound {n : PhysicalNode} {a : StepShape} {z : Point}
         (originalRepairedW2Bank_geometry _ (originalW2At_mem bank)) piece hz.2.2.1).2
       have hm := mul_le_mul_of_nonneg_left hg hL.le
       have hx : residual n*(normalized n z 0)=z 0 := by
-        dsimp [normalized]; field_simp [hL.ne'] <;> ring
+        dsimp [normalized]; field_simp [hL.ne']
       have hy : residual n*(normalized n z 1)=z 1 := by
-        dsimp [normalized]; field_simp [hL.ne'] <;> ring
+        dsimp [normalized]; field_simp [hL.ne']
       dsimp only [perform]
       rw [residual_appendPair]
       nlinarith only [hm,hx,hy,hL]
