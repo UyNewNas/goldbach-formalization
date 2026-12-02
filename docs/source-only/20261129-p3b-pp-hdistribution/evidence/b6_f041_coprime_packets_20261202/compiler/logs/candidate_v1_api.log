@@ -1,0 +1,18 @@
+Int.natCast_dvd {n : ℤ} {m : ℕ} : ↑m ∣ n ↔ m ∣ n.natAbs
+Int.natCast_dvd_natCast {m n : ℕ} : ↑m ∣ ↑n ↔ m ∣ n
+/workspace/line-b-f041-coprime-packets-20261202-b6/ApiCheck.lean:7:7: error(lean.unknownIdentifier): Unknown constant `Int.natCast_dvd_iff_dvd_natAbs`
+/workspace/line-b-f041-coprime-packets-20261202-b6/ApiCheck.lean:8:7: error(lean.unknownIdentifier): Unknown constant `Int.natCast_dvd_natAbs`
+Int.dvd_natAbs {a b : ℤ} : a ∣ ↑b.natAbs ↔ a ∣ b
+Int.ediv_mul_cancel {a b : ℤ} (H : b ∣ a) : a / b * b = a
+Int.mul_ediv_cancel' {a b : ℤ} (H : a ∣ b) : a * (b / a) = b
+Int.mul_ediv_cancel (a : ℤ) {b : ℤ} (H : b ≠ 0) : a * b / b = a
+Finset.sum_eq_single_of_mem.{u_1, u_4} {ι : Type u_1} {M : Type u_4} [AddCommMonoid M] {s : Finset ι} {f : ι → M}
+  (a : ι) (h : a ∈ s) (h₀ : ∀ b ∈ s, b ≠ a → f b = 0) : ∑ x ∈ s, f x = f a
+Finset.sum_biUnion.{u_1, u_2, u_4} {ι : Type u_1} {κ : Type u_2} {M : Type u_4} [AddCommMonoid M] {f : ι → M}
+  [DecidableEq ι] {s : Finset κ} {t : κ → Finset ι} (hs : (↑s).PairwiseDisjoint t) :
+  ∑ x ∈ s.biUnion t, f x = ∑ x ∈ s, ∑ i ∈ t x, f i
+Finset.sum_comm.{u_3, u_4, u_5} {α : Type u_3} {β : Type u_4} {γ : Type u_5} [AddCommMonoid β] {s : Finset γ}
+  {t : Finset α} {f : γ → α → β} : ∑ x ∈ s, ∑ y ∈ t, f x y = ∑ y ∈ t, ∑ x ∈ s, f x y
+Nat.exists_dvd_pow_iff {n k : ℕ} (hn : n ≠ 0) (hk : k ≠ 0) : (∃ m, n ∣ k ^ m) ↔ n.primeFactors ⊆ k.primeFactors
+Nat.Coprime.of_dvd_left {a₁ a₂ b : ℕ} (ha : a₁ ∣ a₂) (h : a₂.Coprime b) : a₁.Coprime b
+Nat.Coprime.pow_left {m k : ℕ} (n : ℕ) (H1 : m.Coprime k) : (m ^ n).Coprime k

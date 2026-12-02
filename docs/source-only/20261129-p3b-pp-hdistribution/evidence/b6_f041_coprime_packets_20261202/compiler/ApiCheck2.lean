@@ -1,0 +1,11 @@
+import ImbalancedChen.P3BM001ActualSquareE2W4Beta
+#check Int.natAbs_ediv_of_dvd
+#check Int.natAbs_ediv
+#check Int.natAbs_div
+#check Nat.mul_div_cancel_left
+#check Nat.mul_div_cancel
+#check Complex.norm_exp_ofReal_mul_I
+#check Complex.norm_exp
+#check Complex.exp_re
+#check Int.natAbs_mul
+#check Finset.sum_image
