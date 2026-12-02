@@ -67,6 +67,13 @@ def singletonJointSieve (N M z : ℕ) (P : Finset ℕ) (hEven : Even N)
         simpa only [singletonRootCount, if_pos hm, Nat.cast_lt] using hp'
       · simpa only [singletonRootCount, if_neg hm, Nat.cast_lt] using hp.one_lt }
 
+/-- The exact local density of the finite joint sieve. -/
+theorem singletonJointSieve_nu_prime (N M z : ℕ) (P : Finset ℕ) (hEven : Even N)
+    (hP : ∀ p ∈ P, ¬p ∣ N) {p : ℕ} (hp : p.Prime) :
+    (singletonJointSieve N M z P hEven hP).nu p =
+      (singletonRootCount P p : ℝ) / (p : ℝ) :=
+  jointDensity_prime P hp
+
 private theorem jointBadProduct_dvd (N M : ℕ) (P S : Finset ℕ) (k : ℕ) :
     jointBadProduct N M P S k ∣ S.prod id :=
   prod_dvd_prod_of_subset _ _ _ (filter_subset _ _)

@@ -423,6 +423,14 @@ theorem singletonRosserBoundary_coprime {N cap rank m q : ℕ} {w R : ℝ}
   exact (hpm.mul_right ((Nat.coprime_primes hprime
     (actualSmallPrimeFinset_prime N cap w q hq)).mpr hpq.ne |>.mul_right hps))
 
+/-- The rough row and its attached small boundary factor have disjoint
+prime supports. -/
+theorem singletonRosserBoundary_coprime_factor {N cap rank m q : ℕ} {w R : ℝ}
+    (hm : RoughPrimeSupportedAt w m) (hq : q ∈ actualSmallPrimeFinset N cap w)
+    {s : Finset ℕ} (hs : s ∈ singletonRosserBoundaryTerms N cap rank w R q) :
+    m.Coprime (q * s.prod id) :=
+  (coprime_boundary hm hq (mem_powerset.mp (mem_filter.mp hs).1)).1
+
 private theorem inv_totient_prime_product (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) :
     1 / (Nat.totient (s.prod id) : ℝ) = ∏ p ∈ s, 1 / ((p : ℝ) - 1) := by
   induction s using Finset.induction_on with

@@ -1,0 +1,175 @@
+{
+  "goal": "F084 uniform two-condition count and full native signed crossing count",
+  "base_commit": "784b1b791262033a9b0ad9a2805f11c5e54acea7",
+  "frozen_manuscript": "UyNewNas/chen-imbalanced-semiprimes@b09e5791235ea2249ebc100db9d728251b276efa",
+  "frozen_sources": [
+    {
+      "path": "paper/release-20261106/en/sieve-appendix.tex",
+      "sha256": "15c9f561b870edb43ec1de3a8adf88b0b4561982f0617b58b26b1de966f9f9d8",
+      "labels": [
+        "sv:negative-singleton-base"
+      ]
+    },
+    {
+      "path": "paper/release-20261106/en/coefficient-appendix.tex",
+      "sha256": "267af54481f344e806d4cb3ad602aa7f32020b930845e2aa152b7daaa2f9a440",
+      "sections": [
+        "Finite approximation and strict margins",
+        "The coefficient identity and squarefree restriction"
+      ]
+    }
+  ],
+  "lean": "leanprover/lean4:v4.33.0-rc1",
+  "dependency_revisions": {
+    "goldbach": "09b97db5764ade1246bfb77206baa1b124760958",
+    "mathlib": "e4c91783ca8e6a7c693ae624ade32fd22d4e43c1"
+  },
+  "compile_flags": [
+    "-t0",
+    "-j1",
+    "-M8000",
+    "-DwarningAsError=true",
+    "-DautoImplicit=false"
+  ],
+  "strict_compile_count": 8,
+  "independent_kernel_replay_count": 8,
+  "verification_scope": "Fresh strict builds and independent kernel replay of two new and six imported modules. Existing source changes expose three proved interfaces and add one corollary each to two modules. The two frozen manuscript files were hash-verified. Other dependencies use the pinned build objects.",
+  "type_check_source": "F084SingletonCrossingCountAudit.lean",
+  "type_check_source_sha256": "8ca72b86d2cda2b1a0bbd10e2b206f5254484a1257c1ddb37d1117c4f3c74238",
+  "type_check_flags": [
+    "-t0",
+    "-j1",
+    "-M8800",
+    "-DwarningAsError=true",
+    "-DautoImplicit=false"
+  ],
+  "type_check_count": 5,
+  "type_checks": [
+    "Exact local sieve density as the actual root count divided by the prime",
+    "Uniform upper bound of four times log z for the finite log moment",
+    "Uniform two-condition bound at the full inherited Euler product scale",
+    "Absolute bound for the full signed prime count on one native rough row",
+    "Arbitrarily small absolute full signed count on the original crossing rows"
+  ],
+  "axioms": {
+    "ImbalancedChen.P2EnhancedSingletonSignedAP.singletonJointSieve_nu_prime": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonSignedAP.singletonJointSieve_logMoment_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonSignedAP.exists_singletonSiftedPrimeCount_le_euler_scale": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonSignedAP.exists_singletonCellSignedCount_abs_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "ImbalancedChen.P2EnhancedSingletonAffineGate.exists_singleton_crossing_signed_count_abs_le": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "modules": [
+    {
+      "module": "ImbalancedChen.P2EnhancedSingletonBoundaryCount",
+      "source": "ImbalancedChen/P2EnhancedSingletonBoundaryCount.lean",
+      "source_sha256": "344471246d77966b4617c6f70843a33c37eae2ec7cf96c750ce1540690b44ea9",
+      "olean_sha256": "7c62feeebc76e5d870badf6f50c749e640c13e13c23e6a022d8567c57765e371",
+      "source_status": "one public corollary added",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedSingletonCrossingCount",
+      "source": "ImbalancedChen/P2EnhancedSingletonCrossingCount.lean",
+      "source_sha256": "00b1f8cfa769c36cbe9d9f47290ff5b734390a5cff6ee64caaceb64650f47a0a",
+      "olean_sha256": "fddfaf9a17eb8054f7cd19a12bdeb86b86e967ab3e80b7a2d6ce15430ad4df59",
+      "source_status": "new source",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedSingletonCrossingShort",
+      "source": "ImbalancedChen/P2EnhancedSingletonCrossingShort.lean",
+      "source_sha256": "71b19b71d21e9a4af227574ace72b405b9bec038fa5f230d5c3904cb59bf79b3",
+      "olean_sha256": "868d4e63793f67d713a03008587f937283cac473f1487d21659794be5b7bb15a",
+      "source_status": "unchanged source",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedSingletonGateCentre",
+      "source": "ImbalancedChen/P2EnhancedSingletonGateCentre.lean",
+      "source_sha256": "f540fec7305ccd553199f838c263bde798dd1ca568942ede4529b06e69a87711",
+      "olean_sha256": "a71efe534c0df07b4577ac2b78754cc76633289a49f587ccfc70c198441b6a58",
+      "source_status": "three existing theorem proofs made public",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedSingletonTwoFormCRT",
+      "source": "ImbalancedChen/P2EnhancedSingletonTwoFormCRT.lean",
+      "source_sha256": "43039727073220fb577a99c397323d3c2719c8e167e0b06a04853228a91d49d0",
+      "olean_sha256": "135f3759889178e8716212f6209c551468b018cba7409ed252dd5809b9eae0f1",
+      "source_status": "unchanged source",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedSingletonTwoFormNormalizer",
+      "source": "ImbalancedChen/P2EnhancedSingletonTwoFormNormalizer.lean",
+      "source_sha256": "1738e129fc28c1750411c3291c528b68ab166eac01c3a31fe38d02f409e75455",
+      "olean_sha256": "2ec4e1413d4945ef4d908a25516ea388f88e860d0d991d7c27814ab72a5c7ecd",
+      "source_status": "unchanged source",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedSingletonTwoFormScale",
+      "source": "ImbalancedChen/P2EnhancedSingletonTwoFormScale.lean",
+      "source_sha256": "64a33d9f48bb8b6d39c2ea7a90ec5f028f6f824698a644f0e439b4354a3c9114",
+      "olean_sha256": "342a3b324bc9116b99a9d57e960cc21588e3e3b9c47caae86aec4dbb3983aede",
+      "source_status": "new source",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    },
+    {
+      "module": "ImbalancedChen.P2EnhancedSingletonTwoFormSelberg",
+      "source": "ImbalancedChen/P2EnhancedSingletonTwoFormSelberg.lean",
+      "source_sha256": "b9be9822a2cfa01e4c107cbc8f03fdf65950b9a4aa5cfa52abaf95ff1a7a9c90",
+      "olean_sha256": "445e367298371f0dc3b0b2c23f242226a8f6a9ff497d995b4fc7a553db433572",
+      "source_status": "one public corollary added",
+      "strict_compile": "PASS",
+      "independent_kernel_replay": "PASS"
+    }
+  ],
+  "parameters": {
+    "fixed_modulus_exponent": "theta < 1",
+    "delta": "(1-theta)/128",
+    "strict_sieve_prime_cap": "ceil(N^delta)",
+    "inclusive_selberg_level": "z^8"
+  },
+  "closed": [
+    "Uniform power levels satisfying the half-Euler truncation criterion",
+    "Both Euler factors and L^8+z paid at the full smaller-cutoff scale for the actual positive counts",
+    "Absolute bound for the full signed native count on a rough row via its actual Rosser boundary counts",
+    "Main-term normalized bound for arbitrarily signed parent weights on the exact crossing rows"
+  ],
+  "open": [
+    "Transport and combine count, uncut centre and masked short discrepancy on the original parent/window/rank carriers",
+    "Restricted medium distribution and physical coefficient assembly",
+    "Complete F084/H248, F089 and S1 hLower"
+  ],
+  "new_complete_frozen_formulas": 0,
+  "new_s1_terminal_formulas": 0,
+  "new_certified_numerical_cells": 0
+}

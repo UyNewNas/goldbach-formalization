@@ -999,3 +999,34 @@ error uniformly over the original boundary moduli.
 The restricted medium estimate and the complete F084, F089 and S1
 terminal remain open.
 [Verification receipt](f084-singleton-two-form-selberg-receipt.json)
+
+### Uniform Euler bound and the full signed crossing count
+
+For each fixed `θ < 1`, choose `δ = (1-θ)/128`,
+`z = ⌈N^δ⌉`, and `L = z^8`. The prime log moment follows from the
+prime factors of `z!` and the two-root bound. The progression Euler
+product is bounded by the full prime Euler product times `M/φ(M)`.
+Monotonicity and the existing power-ratio limit control the second
+Euler factor uniformly for every inherited cutoff `y ≤ N`. The finite
+error `L^8+z` is absorbed at the same scale for every `M ≤ N^θ`.
+The resulting upper bound is a constant times
+`N * V_N(y) / (φ(M) * log N)`, with a common threshold for `M`, `y`
+and the covering cap.
+[Uniform two-condition estimate](../../../ImbalancedChen/P2EnhancedSingletonTwoFormScale.lean)
+
+The original Rosser expansion applies this estimate to the sifted base
+and each positive boundary count at its exact modulus `m*(q*∏s)`.
+The matching Euler density identity bounds the combined positive
+boundary weights by `V_N(w)+|D|`, where `D` is the original uncut
+signed density. The complete signed count of each rough row is thus
+bounded in absolute value by a constant times
+`N * 𝔖(N) / (φ(m) * log² N)`. Summing with the actual crossing-row
+totient mass gives `eps * li(N) * 𝔖(N) / log N` for arbitrary `eps > 0`.
+The proof uses the original parent weights, moving level, physical
+moduli and small-sign parity. [Crossing count](../../../ImbalancedChen/P2EnhancedSingletonCrossingCount.lean)
+
+The full signed crossing count is available for combination with the
+uncut centre and the masked short discrepancy. The transport to the
+original parent, window and rank sums and the restricted medium
+estimate remain open, as do F084/H248, the F089 baseline and S1 `hLower`.
+[Verification receipt](f084-singleton-crossing-count-receipt.json)

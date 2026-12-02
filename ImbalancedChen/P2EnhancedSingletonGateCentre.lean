@@ -64,7 +64,7 @@ theorem singletonCellSmallTest_eq_long_count_add_short_centre_sub_centre
     simp only [beta, hr, hshort, hcut, not_true_eq_false, not_false_eq_true, if_true, if_false,
       mul_zero, add_zero, zero_add, div_eq_mul_inv, mul_inv_rev] <;> ring
 
-private theorem exists_singletonCellSmallDensity_normalized_bound {ρ : ℝ} (hρ : 0 < ρ) :
+theorem exists_singletonCellSmallDensity_normalized_bound {ρ : ℝ} (hρ : 0 < ρ) :
     ∃ C > 0, ∃ N₀ : ℕ, 2 ≤ N₀ ∧
       ∀ N ≥ N₀, Even N → ∀ cap : ℕ, (N : ℝ) ^ ρ ≤ (cap : ℝ) →
       ∀ rank : ℕ, ∀ u : ℝ, (if Even rank then 2 * ρ else ρ) ≤ u → u ≤ 1 →
@@ -255,7 +255,7 @@ theorem region_residual_exponent {k r : ℕ} {ρ ell s₀ t : ℝ} (hs : 0 < s�
         dsimp [L, B]
         linarith)
 
-private theorem actual_residual_exponent {k r N n : ℕ} (hN : 1 < N)
+theorem actual_residual_exponent {k r N n : ℕ} (hN : 1 < N)
     {ρ ell s₀ t : ℝ} (hρ : 0 < ρ) (hell : ell ≤ 1) (hs : 0 < s₀)
     (hgate : 2 ≤ s₀ * (1 - 1 / t))
     (b : Fin k → ℕ) (p : ℕ) (q : Fin r → ℕ)
@@ -297,7 +297,7 @@ private theorem actual_residual_exponent {k r N n : ℕ} (hN : 1 < N)
     rw [Real.rpow_sub hn₀, Real.rpow_sub hn₀, Real.rpow_sub hn₀, hold, hinsert, hrough,
       Nat.cast_mul, Nat.cast_mul, div_div, div_div, mul_assoc]
 
-private theorem ordered_rough_card {r : ℕ} (q : Fin r → ℕ)
+theorem ordered_rough_card {r : ℕ} (q : Fin r → ℕ)
     (hp : ∀ i, (q i).Prime) (hs : StrictAnti q) : (∏ i, q i : ℕ).primeFactors.card = r := by
   have hn := (List.pairwise_ofFn.mpr hs : (List.ofFn q).Pairwise (· > ·)).nodup
   have hprod : (List.ofFn q).toFinset.prod id = ∏ i, q i := by
