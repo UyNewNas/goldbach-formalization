@@ -153,13 +153,51 @@ An external exact-rational trial used two 128-by-128 grids split at
 Using an ordinary lower chord with harmonic moments and the minimum H248
 floor over each closed query interval, its candidate Q80 numerator is
 `3650155040099287265349857`, strictly above `30193/10000 * 2^80`.
-The table file SHA-256 is
+The table file SHA-256 for that run is
 `a91c371b8c69398619ebee8b17598c163fbf8b6267fa0470ed6930e2097a98ed`.
-This comparison is an external candidate for the finite certificate.
+The Lean certificate below uses shorter directed series and rounds the
+combined cell credit down once.
 Replacing only `savedL6` by `30193/10000` in the S1 budget on this page
 leaves `1.946203535637107...` after the two reserves, conditional on the
-remaining suppliers meeting their endpoints. The numerical certificate,
-the actual H248 license and the corresponding Y6 mean remain open.
+remaining suppliers meeting their endpoints. The actual H248 license,
+physical density, and corresponding signed Y6 mean remain open.
+
+### F084 S1 sixth-root certificate
+
+`manuscriptAdoptedIntegral_ge_30193_div_10000` proves
+`30193 / 10000 ≤ manuscriptAdoptedIntegral` with the original sixth
+rectangle, cap switch, residual cutoff and installed H248 floor. The proof
+keeps the harmonic weight `1/(ut)` by integrating the ordinary chord with
+its exact logarithmic moments. The Q80 interval query uses the existing
+proved table lookup, including both neighbors of a knot. The half-open
+cells are disjoint and invalid cells contribute zero. The exact sum of
+the 32 block numerators is `3650154368229470186643792` in Q80 units.
+[Lean endpoint](../../../ImbalancedChen/P5U6ManuscriptAdoptedNumerical.lean)
+
+`tendsto_manuscriptPrimeHarmonic` proves the reciprocal-prime limit on
+this same gate, keeping all arithmetic knot tests. The finite identity
+`manuscriptPrimeHarmonic_eq_totient_sum` gives the corresponding sum
+with reciprocal totient weights. `manuscriptPrimePairs_quotient_count_le_Upsilon6`
+embeds the same cutoff-selected pairs into the actual sixth positive count
+with the same deletion mask. The certified floor supplies an eventual
+strict lower bound for the unpaired harmonic sum. The connection from the
+harmonic sum to the sifted quotient counts still requires the original
+lower-sieve license and its same-coefficient signed prime-distribution
+estimate. [Prime-harmonic transport](../../../ImbalancedChen/P5U6ManuscriptHarmonic.lean)
+
+`s1BaselineWithSixth_floor` checks the signed saved-endpoint budget after
+inserting the weaker sixth floor and paying both reserves. It is exactly
+`5338343873005115758217118463356263710275424013 /
+2742952509978644604793778369418231808000000000`. The original saved
+F084 floor, its physical Y6 estimate, and the complete F089 baseline
+remain open. [Exact scalar check](../../../ImbalancedChen/P5OriginalS1SixthBudget.lean)
+
+The targeted strict build uses the pinned toolchain and existing imported
+objects. All 32 blocks verify their column sums with kernel reduction.
+The six proof and assembly modules and two representative numeric blocks
+also receive independent kernel replay. The four final export types were
+checked explicitly, with only the standard foundational axioms in their
+transitive proof dependencies. [Verification receipt](f084-s1-sixth-receipt.json)
 
 The same obligation applies to all other root slots. One cannot infer the
 actual C11 lower bound from the stored rational `savedRoot_value`.
