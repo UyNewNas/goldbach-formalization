@@ -278,5 +278,36 @@ strict integer comparison to `3 / 32` externally.
 The original `Block04FullCheck` now uses the qualified initializer and a
 single rewrite for the repeated slot 0. Its 4,096-step check passed strict
 compilation and a separate kernel replay. Its stored data and page arithmetic
-are unchanged. The full stored reader and the finite row checks still have
-to be assembled and tested against the original integral.
+are unchanged. `Block31FullCheck` now uses the existing 64-page aggregator
+from `CheckerCore`. All 40 original data modules and all 40 block checks
+compiled with the pinned toolchain. Their `All40CheckedTable` assembly
+passed an independent kernel replay. `storedReader_eq_original` binds the
+table to the original recurrence on the complete checked query range and
+also passed strict compilation and replay.
+
+`LowerGainThreeCertificate.Page` stores checked groups and an exact integer
+subtotal. `lower_bound_of_pages` uses each page proof once and compares their
+ordered sum with the original integral. Its only transitive axioms are
+`propext`, `Classical.choice`, and `Quot.sound`. Two reproducible commands
+from the repository root regenerate the complete finite input and its Lean
+source:
+
+```sh
+python3 -B docs/dev/20261202-s1-c-budget/replay_third_corner.py --emit-data .lake/f089-rows.json
+python3 -B docs/dev/20261202-s1-c-budget/emit_third_certificate.py .lake/f089-rows.json .lake/f089-cert-src
+```
+
+The emitted full candidate contains 213 pages and a proposed endpoint
+module. A local cold build of the analytic dependency graph also reported
+missing `MathlibNt.Wu2008DoubleSieve.ReboxingSorted` and
+`ImbalancedChen.F073Auto.Final`. The warm analytic dependency graph has
+source and object bindings in the existing receipt. The 213 full pages must
+still compile together with that graph before the endpoint is accepted.
+
+The two checked prefix pages add 42 clipped slabs from history boxes
+`(128, 123)` and `(131, 122)`. Their integer credits sum to
+`23508711994761552129243523882015490811845385`, giving the actual integral
+the lower bound `0.000016085313484625864…`. The page subtotal, group order,
+168 directed Q112 queries, geometry checks, and integral theorem compiled
+strictly and the final module passed independent kernel replay. The complete
+candidate can overlap these clipped slabs and must use its own row checks.

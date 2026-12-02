@@ -1,5 +1,6 @@
 """Replay the S1 third-gain corner candidate using the frozen F089 producer."""
 
+import argparse
 import hashlib
 import importlib.util
 import itertools
@@ -76,6 +77,9 @@ class OriginalNumeratorTable:
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--emit-data", type=Path, help="Write the row certificates grouped by history box.")
+    args = parser.parse_args()
     spec = importlib.util.spec_from_file_location("f089_producer", PRODUCER)
     producer = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(producer)
@@ -87,6 +91,7 @@ def main():
     active_boxes = []
     total = 0
     used = set()
+    groups = {}
     for box, diagonal in sorted(boxes):
         (xl, xr), (yl, yr) = box
         assert 0 < xl < xr <= cutoff and 0 < yl < yr <= cutoff
@@ -101,6 +106,8 @@ def main():
         mass = 4 * first_log * second_log
         old = producer.NU - xl - yl
         corners = tuple(itertools.product(*box))
+        bin_x, bin_y = int(history_mesh * xl), int(history_mesh * yl)
+        assert xr <= Fraction(bin_x + 1, history_mesh) and yr <= Fraction(bin_y + 1, history_mesh)
         subtotal = 0
         last_right = Fraction(0)
         for left, right, (intercept, slope) in producer.constant_arrangement(box):
@@ -113,11 +120,11 @@ def main():
             last_right = right
             assert 2 < (producer.NU - xr - yr) / right
             assert 2 < new / right + slope
-            assert any(
+            branch = next((i for i, tent in enumerate(producer.GROUPS) if
                 all(intercept + slope * z <= producer.value(plane, x, y, z)
-                    for plane in tent for x, y in corners for z in (left, right))
-                for tent in producer.GROUPS
+                    for plane in tent for x, y in corners for z in (left, right))), None
             )
+            assert branch is not None
             old_left = table.numerator(old / left)
             old_right = table.numerator(old / right)
             new_left = table.numerator(new / left + slope)
@@ -131,9 +138,22 @@ def main():
                 assert key not in used
                 used.add(key)
                 subtotal += numerator
+                credit = numerator // 2 if diagonal else numerator
+                if args.emit_data and credit > 0:
+                    mask = producer.MASKS[branch] if branch < len(producer.MASKS) else None
+                    coordinates = (xl, xr, yl, yr, left, right, intercept, slope)
+                    groups.setdefault((bin_x, bin_y), []).append({
+                        "coordinates": list(map(str, coordinates)), "diagonal": diagonal,
+                        "mask": mask, "credit": credit,
+                    })
         total += subtotal // 2 if diagonal else subtotal
 
     assert 32 * total > 3 * producer.P
+    if args.emit_data:
+        row_total = sum(row["credit"] for rows in groups.values() for row in rows)
+        assert 32 * row_total > 3 * producer.P
+        payload = {f"{i},{j}": rows for (i, j), rows in sorted(groups.items())}
+        args.emit_data.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
     print(json.dumps({
         "scope": "exact-rational external replay, pending Lean certification of the finite rows",
         "input_sha256": {name: hashlib.sha256((SOURCE / name).read_bytes()).hexdigest()

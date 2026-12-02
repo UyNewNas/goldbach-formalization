@@ -16,10 +16,10 @@ open OriginalU2StoredQueryLookupSourceOnly (checked_reader_prefix_eq_original)
 open P2OriginalLowerCompactStartCapConstructor (CompactStart startCutoff)
 open scoped BigOperators
 
-private noncomputable def block00Reader : ℕ → OriginalNode :=
+noncomputable def block00Reader : ℕ → OriginalNode :=
   assembledRead (window00 (fun _ => block00))
 
-private theorem block00Reader_eq_original {i : ℕ} (hi : i ≤ 36864) :
+theorem block00Reader_eq_original {i : ℕ} (hi : i ≤ 36864) :
     block00Reader i = originalFinalNodes i := by
   apply checked_reader_prefix_eq_original block00Reader
     (fun j hj => readCheckPrefix_sound (assembledRead_prefix_checked _) hj)
