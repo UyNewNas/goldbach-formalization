@@ -1,0 +1,46 @@
+'ImbalancedChen.Part3.M001.f041B15_negativeAtom_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.Part3.M001.f041B15_negativeAtom_marked_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.Part3.M001.f041B15_modulusTerm_tsum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+ImbalancedChen.Part3.M001.f041B15_negativeAtom_integral (a : ImbalancedChen.Part3.MediumAtom) (k S : ℕ) (i : Fin 3)
+  (y : ImbalancedChen.Part3.E2GridIndex → ℕ) (p₁ : ℕ × ℕ) (t₀ : ZMod (ImbalancedChen.Part3.M001.f041FourierPeriod a))
+  (H : ℝ) (p : ImbalancedChen.Part3.M001.F041W4Block) (Y Z : ℝ) (negativeU : Bool) (X : ℝ) (j : ℕ) (negativeM : Bool)
+  (l : P3NativePeriod64SamplingSourceOnly.D4 → ℤ) (z : ℕ) [NeZero z]
+  (ξ : ImbalancedChen.Part3.PrescribedLogTensorCoefficients20261112.Modes) : ℂ
+ImbalancedChen.Part3.M001.f041B15_negativeAtom_marked_pair (a : ImbalancedChen.Part3.MediumAtom) (k S : ℕ) (i : Fin 3)
+  (y : ImbalancedChen.Part3.E2GridIndex → ℕ) (p₁ : ℕ × ℕ) (t₀ : ZMod (ImbalancedChen.Part3.M001.f041FourierPeriod a))
+  (H : ℝ) (p : ImbalancedChen.Part3.M001.F041W4Block) (Y Z : ℝ) (negativeU : Bool) (X : ℝ) (j : ℕ) (negativeM : Bool)
+  (l : P3NativePeriod64SamplingSourceOnly.D4 → ℤ) (z : ℕ) [NeZero z]
+  (ξ : ImbalancedChen.Part3.PrescribedLogTensorCoefficients20261112.Modes) :
+  have T := ImbalancedChen.Part3.M001.f041SignedDyadicBetaCarrier a k S i y H p Y Z negativeU;
+  have β := ImbalancedChen.Part3.M001.f041ActualBeta a k S i y p₁ t₀ H p;
+  have D := 2 ^ p.1;
+  have C := 2 ^ p.2.1;
+  have P := 2 ^ j;
+  have I :=
+    ImbalancedChen.Part3.CommonIntervalFourier.commonBlock (ImbalancedChen.Part3.M001.f041CommonPoissonCutoff D C X) j;
+  have h := fun q => if negativeM = true then -(a.residue * q.1) else a.residue * q.1;
+  have Tz := {q ∈ T | q.2 = z ∧ h q < 0};
+  have w := fun n => P3Period64NativeReconstructionSourceOnly.e (↑(l 1) / 64 * (↑n / P));
+  have b₀ := fun q =>
+    β q * P3Period64NativeReconstructionSourceOnly.e (↑(l 2) / 64 * (↑q.1.natAbs / Y) + ↑(l 3) / 64 * (↑q.2 / Z)) *
+      P3Period64NativeReconstructionSourceOnly.e (-↑(h q) / ↑q.2);
+  ImbalancedChen.Part3.M001.f041B15_negativeAtom_integral a k S i y p₁ t₀ H p Y Z negativeU X j negativeM l z ξ =
+    ∑ q ∈ Tz,
+      ∑ n ∈ I,
+        w n * b₀ q *
+          ∑' (d : ℕ+),
+            ImbalancedChen.Part3.OriginalOppositeMarkedKuznetsov20261112.modulusTerm
+              (ImbalancedChen.Part3.PrescribedTensorOrbitExchange20261112.orbit ξ) z n (h q) d
+ImbalancedChen.Part3.M001.f041B15_modulusTerm_tsum_eq (Φ : ℝ → ℂ) (z n : ℕ) (h : ℤ) :
+  ∑' (d : ℕ+), ImbalancedChen.Part3.OriginalOppositeMarkedKuznetsov20261112.modulusTerm Φ z n h d =
+    ∑' (d : ℕ),
+      if hgate : 0 < d ∧ z.Coprime d then
+        ↑(1 / (↑d * √↑z)) *
+            Φ (ImbalancedChen.Part3.ActualPoissonNormalizedFSourceOnly.spectralArgument 1 ↑n ↑h.natAbs ↑z ↑d) *
+          ImbalancedChen.Part3.OriginalNonzeroCuspOneSource20261102.cuspOneMatrixSum z d ⋯ (↑n) h
+      else 0
+B15_NEGATIVE_MARKED_DECLARATION_GRAPH_WRITTEN nodes=690
+
+real	1m13.673s
+user	1m1.161s
+sys	0m5.513s
