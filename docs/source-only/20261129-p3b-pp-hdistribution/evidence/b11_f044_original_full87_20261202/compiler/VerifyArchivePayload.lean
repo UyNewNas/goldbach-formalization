@@ -6,6 +6,16 @@ while the left-to-right block sequence fixes every byte. -/
 open Lean Elab Command
 open ImbalancedChen.P1HistoricalFifthOriginalByteLiteral
 
+private def storedNat (expr : Expr) : Option Nat := do
+  if let some n := Meta.getRawNatValue? expr then
+    return n
+  let_expr OfNat.ofNat ty literal inst := expr.consumeMData | none
+  guard (ty.isConstOf ``Nat)
+  let_expr instOfNatNat instLit := inst.consumeMData | none
+  let n ← Meta.getRawNatValue? literal
+  guard (Meta.getRawNatValue? instLit == some n)
+  return n
+
 elab "#verify_original_sixth_payload " path:str : command => do
   let raw ← IO.FS.readBinFile (System.FilePath.mk path.getString)
   unless raw.size == 55625280 do
@@ -19,15 +29,15 @@ elab "#verify_original_sixth_payload " path:str : command => do
   let mut blocks : Nat := 0
   let mut chunks : Nat := 0
   while !pending.isEmpty do
-    let expr := pending.back!
+    let expr := pending.back!.consumeMData
     pending := pending.pop
     let head := expr.getAppFn
     if head.isConstOf ``ByteLiteral.node then
       pending := pending.push expr.appArg!
       pending := pending.push expr.appFn!.appArg!
     else if head.isConstOf ``ByteLiteral.block then
-      let .lit (.natVal count) := expr.appFn!.appArg! | throwError "block length is not a Nat literal"
-      let .lit (.natVal packed) := expr.appArg! | throwError "block payload is not a Nat literal"
+      let some count := storedNat expr.appFn!.appArg! | throwError "unrecognized block length at byte {total}"
+      let some packed := storedNat expr.appArg! | throwError "unrecognized block payload at byte {total}"
       unless 0 < count && count ≤ 256 && total + count ≤ raw.size do
         throwError "invalid block length {count} at byte {total}"
       let mut expected : Nat := 0
