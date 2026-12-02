@@ -30,7 +30,14 @@ open ImbalancedChen.P3BSmoothOuterMass
 open ImbalancedChen.P3BLocalizedSmoothBoundary
 open ImbalancedChen.P3BSmoothOuterUpper
 
-theorem eventually_RealB_le_actual_smooth_budget_of_analytic_inputs
+/- The original actual upper proof with its density constant explicit.
+This parameter is the coefficient of the same physical density sum; it
+is independent of any modulus-support cap. It permits the separately
+authorized Phase I budget without asserting its density or signed-mode
+inputs. All policies, widths, coefficients and quantifier order remain
+those of the original consumer. -/
+theorem eventually_RealB_le_actual_smooth_budget_of_density_constant
+    {densityConstant : ℝ} (hDensityConstant : 0 < densityConstant)
     {b kappa nu r epsilon width delta : ℝ}
     (hb : 0 < b) (hb1 : b < 1) (hkappa : 0 < kappa)
     (hnu : 0 < nu) (hsieve : nu * r < 1)
@@ -51,7 +58,7 @@ theorem eventually_RealB_le_actual_smooth_budget_of_analytic_inputs
       physicalDensitySum
         (attachedUpperModuli nu r epsilon retain cap N)
         (attachedUpperCoefficient nu r epsilon retain cap N) ≤
-          (currentK + delta) * (singularSeries N / Real.log (N : ℝ)))
+          (densityConstant + delta) * (singularSeries N / Real.log (N : ℝ)))
     (hPP : ∀ᶠ N : ℕ in atTop, Even N →
       |primeProductSignedError 2 N N
         (attachedUpperModuli nu r epsilon retain cap N)
@@ -61,10 +68,10 @@ theorem eventually_RealB_le_actual_smooth_budget_of_analytic_inputs
             delta * singularNormalization N) :
     ∀ᶠ N : ℕ in atTop, Even N →
       (RealB b N : ℝ) ≤
-        ((Real.log (1 / b) + delta) * (currentK + delta) +
+        ((Real.log (1 / b) + delta) * (densityConstant + delta) +
           3 * delta) * singularNormalization N := by
   let J : ℝ := Real.log (1 / b)
-  have hK : 0 < currentK := by norm_num [currentK]
+  have hK : 0 < densityConstant := hDensityConstant
   have hMass : ∀ᶠ N : ℕ in atTop, Even N →
       (∑ t ∈ labelledPrimeTuples 2 N,
         smoothPhysicalPairOuterRamp b N
@@ -98,25 +105,25 @@ theorem eventually_RealB_le_actual_smooth_budget_of_analytic_inputs
     exact (smoothPhysicalPairOuterRamp_bounds b N
       (manuscriptHalfProductCutoff kappa N) width t).1
   have hDensityScale : 0 ≤
-      (currentK + delta) * (singularSeries N / Real.log (N : ℝ)) :=
+      (densityConstant + delta) * (singularSeries N / Real.log (N : ℝ)) :=
     mul_nonneg (add_nonneg hK.le hdelta.le) (densityScale_pos hN).le
   have hMain :
       M * physicalDensitySum
         (attachedUpperModuli nu r epsilon retain cap N)
         (attachedUpperCoefficient nu r epsilon retain cap N) ≤
-      ((J + delta) * (currentK + delta)) * singularNormalization N := by
+      ((J + delta) * (densityConstant + delta)) * singularNormalization N := by
     calc
-      _ ≤ M * ((currentK + delta) *
+      _ ≤ M * ((densityConstant + delta) *
           (singularSeries N / Real.log (N : ℝ))) :=
         mul_le_mul_of_nonneg_left (hDensityN hEven) hM
       _ ≤ ((J + delta) * ((N : ℝ) / Real.log (N : ℝ))) *
-          ((currentK + delta) *
+          ((densityConstant + delta) *
             (singularSeries N / Real.log (N : ℝ))) :=
         mul_le_mul_of_nonneg_right (hMassN hEven) hDensityScale
-      _ = ((J + delta) * (currentK + delta)) *
+      _ = ((J + delta) * (densityConstant + delta)) *
           singularNormalization N := by
         calc
-          _ = ((J + delta) * (currentK + delta)) *
+          _ = ((J + delta) * (densityConstant + delta)) *
             (((N : ℝ) / Real.log (N : ℝ)) *
               (singularSeries N / Real.log (N : ℝ))) := by ring
           _ = _ := by rw [sourceMassScale_mul_densityScale N]
@@ -143,17 +150,57 @@ theorem eventually_RealB_le_actual_smooth_budget_of_analytic_inputs
               (manuscriptHalfProductCutoff kappa N) width) +
           (Nat.ceil ((N : ℝ) ^ (nu * r)) : ℝ) +
           (manuscriptHalfProductCutoff kappa N + 1) := hUpper
-    _ ≤ ((J + delta) * (currentK + delta)) * singularNormalization N +
+    _ ≤ ((J + delta) * (densityConstant + delta)) * singularNormalization N +
         delta * singularNormalization N +
         delta * singularNormalization N +
         delta * singularNormalization N := by
           exact add_le_add
             (add_le_add (add_le_add hMain hErr) hCapN) hCutoffN
-    _ = ((Real.log (1 / b) + delta) * (currentK + delta) +
+    _ = ((Real.log (1 / b) + delta) * (densityConstant + delta) +
           3 * delta) * singularNormalization N := by dsimp [J]; ring
+
+/-- Original frozen-currentK statement, preserved as an instance of
+the same density-constant proof. -/
+theorem eventually_RealB_le_actual_smooth_budget_of_analytic_inputs
+    {b kappa nu r epsilon width delta : ℝ}
+    (hb : 0 < b) (hb1 : b < 1) (hkappa : 0 < kappa)
+    (hnu : 0 < nu) (hsieve : nu * r < 1)
+    (hepsilon : 0 < epsilon) (hepsilonOne : epsilon ≤ 1)
+    (hepsilonR : epsilon ^ 2 ≤ r)
+    (hwidth : 0 < width)
+    (hgap : 2 * width ≤ baseline b kappa - nu * r)
+    (hdelta : 0 < delta)
+    (retain : ℕ → List ℕ → Bool) (cap : ℕ → ℕ)
+    (hcap : ∀ᶠ N : ℕ in atTop, Even N →
+      (N : ℝ) ^ (nu * r) ≤ (cap N : ℝ))
+    (hStrips : ∀ᶠ N : ℕ in atTop, Even N →
+      (∑ i : Fin 4,
+        ((localizedPhysicalStrip b N
+          (manuscriptHalfProductCutoff kappa N) width i).card : ℝ)) ≤
+        (delta / 2) * ((N : ℝ) / Real.log (N : ℝ)))
+    (hDensity : ∀ᶠ N : ℕ in atTop, Even N →
+      physicalDensitySum
+        (attachedUpperModuli nu r epsilon retain cap N)
+        (attachedUpperCoefficient nu r epsilon retain cap N) ≤
+          (currentK + delta) * (singularSeries N / Real.log (N : ℝ)))
+    (hPP : ∀ᶠ N : ℕ in atTop, Even N →
+      |primeProductSignedError 2 N N
+        (attachedUpperModuli nu r epsilon retain cap N)
+        (attachedUpperCoefficient nu r epsilon retain cap N)
+        (smoothPhysicalPairOuterRamp b N
+          (manuscriptHalfProductCutoff kappa N) width)| ≤
+            delta * singularNormalization N) :
+    ∀ᶠ N : ℕ in atTop, Even N →
+      (RealB b N : ℝ) ≤
+        ((Real.log (1 / b) + delta) * (currentK + delta) +
+          3 * delta) * singularNormalization N := by
+  exact eventually_RealB_le_actual_smooth_budget_of_density_constant (densityConstant := currentK)
+    (by norm_num [currentK]) hb hb1 hkappa hnu hsieve hepsilon hepsilonOne hepsilonR hwidth hgap hdelta retain cap hcap hStrips hDensity hPP
 
 end
 end ImbalancedChen.P3BSmoothOuterBudget
 
 #print axioms ImbalancedChen.P3BSmoothOuterBudget.eventually_RealB_le_actual_smooth_budget_of_analytic_inputs
 
+
+#print axioms ImbalancedChen.P3BSmoothOuterBudget.eventually_RealB_le_actual_smooth_budget_of_density_constant
