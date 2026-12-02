@@ -936,3 +936,31 @@ a shared distribution estimate supplying that consequence. This
 does not complete the restricted medium estimate, F084, the F089
 baseline or S1 `hLower`. [Cutoff comparison](../../../ImbalancedChen/P2EnhancedSingletonCrossingShort.lean)
 [Verification receipt](f084-singleton-crossing-short-receipt.json)
+
+### The full crossing count on its actual Rosser boundary terms
+
+The same count from the short-cutoff comparison now has a positive
+count expansion. For each complete rough modulus `m`, prime `q`
+in the small mask, and accepted boundary tail `s` above `q`, the new
+progression modulus is exactly `m*(q*∏s)`. Its sifting mask keeps
+just the original target-deleted primes strictly below `q`. The
+upper small sign adds the positive boundary counts to the sifted
+base, and the lower small sign subtracts them.
+[Signed count expansion](../../../ImbalancedChen/P2EnhancedSingletonBoundaryCount.lean)
+
+The same boundary indices occur in the exact uncut centre, weighted
+by the smaller-cutoff Euler product divided by `φ(q*∏s)`. Under the
+original parity-dependent native margin, each boundary modulus lies
+strictly below `Q`. It is coprime to the fixed residue whenever the
+rough modulus is, and all primes in its retained mask are coprime to
+the boundary modulus. The quotient bijection leaves the literal
+condition that `N-m*k` is prime and `k` avoids precisely that mask.
+The parity split, moving level and strict cutoff have their original
+values throughout. [Verification receipt](f084-singleton-boundary-count-receipt.json)
+
+The remaining crossing estimate is a uniform upper bound for these
+positive counts at their smaller-cutoff Euler scale. The terminal
+signed inequality needs this estimate for the upper boundary counts
+and the lower boundary loss. Ordinary one-condition prime AP
+bounds do not supply the simultaneous sifting of the quotient.
+The restricted medium estimate, F084, F089 and S1 `hLower` remain open.
