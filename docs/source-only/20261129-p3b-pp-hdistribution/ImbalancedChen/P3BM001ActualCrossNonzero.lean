@@ -209,6 +209,76 @@ def actualDyadicRetainedCrossE1 (a : MediumAtom) (j k : ℕ) : ℂ :=
     (fun q => GevreyCutoff.cutoff ((q : ℝ) / a.Q1)) (actualDispersionLambda a d) a.alpha) /
       (a.V : ℂ)
 
+private theorem cross_active_retained_eq (a : MediumAtom) (j k H : ℕ) :
+    (∑ d ∈ factorCarrier ((2 : ℝ)^j), E1Finite.retainedS2FixedD
+      (smoothMajorantCarrier a.Q1) (crossActiveRough a j k d) a.alphaCarrier H d a.residue a.V
+      (⇑(𝓕 GevreyCutoff.cutoffSchwartz : 𝓢(ℝ, ℂ)))
+      (fun q => GevreyCutoff.cutoff ((q : ℝ) / a.Q1)) (actualDispersionLambda a d) a.alpha) =
+    ∑ d ∈ dyadicCarrier j, E1Finite.retainedS2FixedD
+      (smoothMajorantCarrier a.Q1) (dyadicCarrier k) a.alphaCarrier H d a.residue a.V
+      (⇑(𝓕 GevreyCutoff.cutoffSchwartz : 𝓢(ℝ, ℂ)))
+      (fun q => GevreyCutoff.cutoff ((q : ℝ) / a.Q1)) (actualDispersionLambda a d) a.alpha := by
+  unfold E1Finite.retainedS2FixedD
+  apply cross_active_sum a j k
+  intro d q n s n' r h
+  rcases h with h | h <;> simp [E1Finite.retainedS2Fibre, h]
+
+/-- The manuscript's finite retained E1 has the power saving on the actual
+half-open dyadic carriers. The common constant and threshold precede the
+atom and both dyadic indices; both frequency signs and the original
+Gevrey Fourier profile are retained. -/
+theorem exists_actualDyadicRetainedCrossE1_power_saving {sigma c0 : ℝ}
+    (hsigma : 0 < sigma) (hc0 : 0 < c0) :
+    ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℝ, ∀ (B : ℕ) (kappa : ℝ) (a : MediumAtom),
+      MediumAdmissible B sigma kappa c0 a → X₀ ≤ a.scale → ∀ j k : ℕ,
+      ‖actualDyadicRetainedCrossE1 a j k‖ ≤
+        C * (a.U ^ 2 / ((2 : ℝ)^j * a.Q1)) * a.scale ^ (-sigma / 2) := by
+  obtain ⟨C, hC, X₀, h⟩ := exists_retainedS2_medium_gevreyWindow
+    hsigma hc0 (by norm_num : (0 : ℝ) ≤ 10)
+  refine ⟨C, hC, X₀, fun B kappa a hAdm hX j k => ?_⟩
+  have hAdm' := hAdm
+  obtain ⟨hU, hV, hQ₁, hQ₂, hQ₃, _, _, _, _, _, _, _, _, _, _, _, h₂, h₃⟩ := hAdm'
+  have hx : 1 ≤ a.scale := by
+    unfold MediumAtom.scale
+    exact one_le_mul_of_one_le_of_one_le hU hV
+  have hV₀ : 0 < a.V := zero_lt_one.trans_le hV
+  let D := (2 : ℝ)^j
+  let R := (2 : ℝ)^k
+  let H := 10 * Real.log a.scale ^ 5 * (D * a.Q1 * R / a.V)
+  have hD : 1 ≤ D := one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
+  have hR₀ : 1 ≤ R := one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2)
+  have hlog : 0 ≤ Real.log a.scale := Real.log_nonneg hx
+  rw [actualDyadicRetainedCrossE1, norm_div, Complex.norm_real,
+    Real.norm_eq_abs, abs_of_pos hV₀, ← cross_active_retained_eq a j k]
+  by_cases hocc : ∃ d ∈ dyadicCarrier j, ∃ r ∈ dyadicCarrier k,
+      actualDispersionLambda a d r ≠ 0
+  · have hDsmall : D ≤ (a.scale ^ (1 / Real.log (Real.log a.scale)))^2 :=
+      (actualBlock_scale_bounds a _ _ j k hQ₂ hQ₃ hocc).1
+    have hR d (_hd : d ∈ factorCarrier D) (hRs : (crossActiveRough a j k d).Nonempty) :
+        1 ≤ R ∧ (d : ℝ) * R ≤ 4 * a.Q2 * a.Q3 ∧
+          crossActiveRough a j k d ⊆ factorCarrier R := by
+      obtain ⟨r, hr⟩ := hRs
+      obtain ⟨_, hrk, hrΛ⟩ := cross_mem_activeRough hr
+      refine ⟨hR₀, ?_, fun s hs => cross_dyadic_subset_factor k (cross_mem_activeRough hs).2.1⟩
+      exact (mul_le_mul_of_nonneg_left (dyadicCarrier_real_bounds hrk).1 (by positivity)).trans
+        (cross_active_factor_product_le a d r hQ₂ hQ₃ hrΛ)
+    have hH : 0 ≤ H := by dsimp only [H]; positivity
+    exact h B kappa a hAdm hX D hD hDsmall (smoothMajorantCarrier a.Q1)
+      (fun _ => R) (fun _ => H) (crossActiveRough a j k) (actualDispersionLambda a) hR
+      (fun _ _ => ⟨hH, le_rfl⟩)
+      (fun d _ r _ => cross_actualLambda_sharp a d r hQ₂ hQ₃
+        (fun _ hn => (h₂ _ hn).1) (fun _ hn => (h₃ _ hn).1))
+      (fun d _ r _ hr => mediumAdmissible_literalLambda_coprime hAdm _ _ _ _ d r hr)
+  · have hEmpty (d : ℕ) : crossActiveRough a j k d = ∅ := by
+      ext r
+      constructor
+      · intro hr
+        obtain ⟨hd, hrk, hrΛ⟩ := cross_mem_activeRough hr
+        exact (hocc ⟨d, hd, r, hrk, hrΛ⟩).elim
+      · simp
+    simp only [hEmpty, E1Finite.retainedS2FixedD, sum_empty, sum_const_zero, norm_zero, zero_div]
+    positivity
+
 /-- An exact finite window on the original carriers. Both its tail and the
 complete series use the same Gevrey profile and the same phase. -/
 theorem exists_actualCross_retained_tail (K : ℕ) :
