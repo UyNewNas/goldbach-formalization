@@ -114,6 +114,16 @@ Inspected current U6 suppliers:
 | P5U6OriginalH248ClosedCellLicense.lean | dda2e0888de996e375a635578b4a8edad8b04d60 | OriginalClosedCellBounds h remains an explicit input; result reaches harmonic main, not the physical Y6 count. |
 | P5OriginalFixedDensitySupplierAssembly.lean | c40decdd7a0ad7ed2543876c689678050899b28a | h6 remains the actual retained sixth-count estimate as a premise; original assembly also contains pairing credits. |
 
+`argument_ge_two_iff` now gives the exact sixth-row cutoff for the original
+piecewise physical level on the full pair rectangle. The enhanced branch
+passes the cutoff square. From the nonenhanced boundary onward the wall is
+`u + (5 / 2) * t ≤ 57 / 64 - 2 * a`. `root_squares_at_argument_ge_two`
+derives the two strict prefix squares and the closed cutoff square on that
+region. The existing buffered `root_squares` reuses this result. The source
+module and its arithmetic consumer `CurrentChenP5CausalPrimeCorrectionPayment`
+compiled strictly and passed independent kernel replay. The actual L6
+integral endpoint and the corresponding Y6 count remain open.
+
 The same obligation applies to all other root slots. One cannot infer the
 actual C11 lower bound from the stored rational `savedRoot_value`.
 
@@ -132,6 +142,19 @@ The full exact comparisons are in `s1_budget_audit.json`.
 
 ## Exact start identity and historical-record caveat
 
+`original_grouped_ordinary_factor_endpoint` proves that the saved grouped
+credit `3 * savedL1 + savedL2 + ordinaryStartChange - removedH248` is at most
+the actual unbuffered ordinary start expression. Its right side is exactly
+the expression in `lowerGainOrdinaryGrouped_zero`. The two queries are
+`51875 / 7784` and `31125 / 8512`, with directed Q112 numerator floors
+`9713975975193128659183554636162169` and
+`5073123414186945056775457275062240`. The proof rewrites the literal query
+through the certified original `All40CheckedTable` reader and checks both
+integers in the kernel. It preserves the grouped weighting and the subtraction
+of the original H248 charge. The strict build, exact type output and independent
+kernel replay use Lean 4.33.0-rc1 and the pinned Mathlib. The three transitive
+axioms are `propext`, `Classical.choice` and `Quot.sound`.
+
 The frozen reference values are
 
 `L1 = (4/a_s) fbar(nu/a_s)`,
@@ -139,9 +162,9 @@ The frozen reference values are
 `L2 = 4*((1/h_s+1)*fbar((1+h_s)/(2*h_s))-fbar(249/50)) + Hrem`.
 
 Thus `L2+Bord-Hrem = (4/h_s)*fbar(nu/h_s)` exactly as a mathematical formula.
-The raw stage-two start density still needs its real limit connected to this
-ordinary expression and the numerical endpoints. FullRestore supplies the
-new gains and same-rho restoration, not that original baseline by itself.
+The existing raw and physical baseline suppliers use this ordinary expression
+through `lowerGainOrdinaryGrouped_zero`. The other root terms and the final
+signed count still require their own actual suppliers.
 
 The historical record-0572 independently assembled coefficient is not the
 current `directAtK0`. Their exact difference is

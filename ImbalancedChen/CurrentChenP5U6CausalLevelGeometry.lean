@@ -88,6 +88,44 @@ theorem physicalLevel_bounds {u t : ℝ}
       dsimp [a] at hu
       linarith
 
+/-- The enhanced branch always satisfies the cutoff square. On the other
+branch the same square is the original affine residual wall. -/
+theorem argument_ge_two_iff {x : Point} (hx : x ∈ currentChenUpsilon6LogRectangle) :
+    2 ≤ argument x ↔ x 1 < VariableEnvelope.mu ∨
+      x 0 + 5 / 2 * x 1 ≤ 57 / 64 - 2 * a := by
+  rw [argument, le_div_iff₀ (by norm_num [a] : 0 < a)]
+  by_cases ht : x 1 < VariableEnvelope.mu
+  · have hu := (mem_currentChenUpsilon6LogRectangle.mp hx).2.1
+    have hlevel : (1 + x 1) / 2 ≤ physicalLevel (x 0) (x 1) := by
+      rw [physicalLevel, if_pos ht, VariableEnvelope.v_eq_A ht.le]
+      exact le_max_left _ _
+    have hgate : 2 * a ≤ residual x := by
+      dsimp [VariableEnvelope.mu] at ht
+      dsimp [a, residual]
+      linarith only [hu, ht, hlevel]
+    exact iff_of_true hgate (Or.inl ht)
+  · rw [residual_nonEnhanced (le_of_not_gt ht)]
+    simp only [ht, false_or]
+    constructor <;> intro h <;> linarith only [h]
+
+/-- The exact F084 residual gate implies the original full and selected
+prefix squares everywhere on the original pair rectangle, including at
+the closed lookup wall. -/
+theorem root_squares_at_argument_ge_two {x : Point}
+    (hx : x ∈ currentChenUpsilon6LogRectangle) (hs : 2 ≤ argument x) :
+    2 * x 1 < physicalLevel (x 0) (x 1) ∧
+      x 1 + 2 * x 0 < physicalLevel (x 0) (x 1) ∧
+      x 0 + x 1 + 2 * a ≤ physicalLevel (x 0) (x 1) := by
+  obtain ⟨hu, huh, ht, htd⟩ := mem_currentChenUpsilon6LogRectangle.mp hx
+  have hlevel := (physicalLevel_bounds hu huh.le ht htd.le).1
+  have hgate := (le_div_iff₀ (by norm_num [a] : 0 < a)).mp hs
+  have hselected : x 0 + x 1 + 2 * a ≤ physicalLevel (x 0) (x 1) := by
+    dsimp [residual] at hgate
+    linarith only [hgate]
+  refine ⟨by linarith only [hlevel, htd], ?_, hselected⟩
+  dsimp [a] at hselected
+  linarith only [huh, hselected]
+
 theorem domain_bounds {eta : ℝ} (_heta : 0 ≤ eta) {x : Point}
     (hx : x ∈ currentChenUpsilon6LogDomain eta) :
     2 * a + eta < residual x ∧ residual x ≤ sourceExponent x / 2 ∧
@@ -116,19 +154,12 @@ theorem root_squares {eta : ℝ} (heta : 0 ≤ eta) {x : Point}
     2 * x 1 < physicalLevel (x 0) (x 1) ∧
       x 1 + 2 * x 0 < physicalLevel (x 0) (x 1) ∧
       x 0 + x 1 + 2 * a < physicalLevel (x 0) (x 1) := by
-  obtain ⟨hu, huh, hht, htd⟩ := mem_currentChenUpsilon6LogRectangle.mp hx.1
-  have hl := (physicalLevel_bounds hu huh.le hht htd.le).1
-  have hp := hx.2
   have hr := (domain_bounds heta hx).1
-  change x 0 + x 1 ≤ (833 / 2500 : ℝ) - eta at hp
-  dsimp [residual, a] at hr ⊢
-  constructor
-  · norm_num [d] at htd
-    linarith
-  constructor
-  · norm_num [h] at huh
-    linarith
-  · linarith
+  have hcut : 2 * a < residual x := by linarith only [hr, heta]
+  have hs : 2 ≤ argument x :=
+    (le_div_iff₀ (by norm_num [a] : 0 < a)).mpr hcut.le
+  obtain ⟨hFull, hSelected, _⟩ := root_squares_at_argument_ge_two hx.1 hs
+  exact ⟨hFull, hSelected, by dsimp [residual] at hcut; linarith only [hcut]⟩
 
 theorem cutoff_le_residual_half {eta : ℝ} (heta : 0 ≤ eta) {x : Point}
     (hx : x ∈ currentChenUpsilon6LogDomain eta) : a ≤ residual x / 2 := by
