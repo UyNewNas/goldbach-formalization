@@ -40,14 +40,17 @@ theorem fixed_increment_antitone {a b d : ℝ}
   have hv : 0≤v := div_nonneg hd hden.le
   have huv : u+v=1 := by
     dsimp [u,v]
-    field_simp [hden.ne'] <;> ring
+    field_simp [hden.ne']
+    ring
   have hvu : v+u=1 := by linarith only [huv]
   have harg1 : u*a+v*(b+d)=a+d := by
     dsimp [u,v]
-    field_simp [hden.ne'] <;> ring
+    field_simp [hden.ne']
+    ring
   have harg2 : v*a+u*(b+d)=b := by
     dsimp [u,v]
-    field_simp [hden.ne'] <;> ring
+    field_simp [hden.ne']
+    ring
   have hbd : 2≤b+d := by linarith only [ha,hab,hd]
   have hleft := actual_lower_concaveOn_Ici_two.2 ha hbd hu hv huv
   have hright := actual_lower_concaveOn_Ici_two.2 ha hbd hv hu hvu
@@ -67,14 +70,14 @@ theorem fixed_increment_antitone {a b d : ℝ}
 /-- The old<=2 branch is handled by the actual zero clamp, not by global
 concavity of the extension across2. -/
 theorem shifted_gap_of_old_le_two {q s t d : ℝ}
-    (hqs : q≤s) (hs : s≤2) (hd : 0≤d) (ht : t≤s+d) :
+    (hqs : q≤s) (hs : s≤2) (_hd : 0≤d) (ht : t≤s+d) :
     actualExtendedThirdLowerFactor t-actualExtendedThirdLowerFactor s≤
       actualExtendedThirdLowerFactor (max 2 q+d)-
         actualExtendedThirdLowerFactor (max 2 q) := by
   have hq : q≤2 := hqs.trans hs
   rw [max_eq_left hq,actualExtendedThirdLowerFactor_of_le_two hs,
     actualExtendedThirdLowerFactor_of_le_two le_rfl,sub_zero,sub_zero]
-  exact monotone_actualExtendedThirdLowerFactor (ht.trans (add_le_add_right hs d))
+  exact monotone_actualExtendedThirdLowerFactor (ht.trans (by linarith only [hs]))
 
 theorem shifted_gap_of_two_le_old {q s t d : ℝ}
     (hqs : q≤s) (hs : 2≤s) (hd : 0≤d) (ht : t≤s+d) :
@@ -126,13 +129,13 @@ theorem clipped_query_arguments (lo hi : Fin 3 → ℤ) (ca : ℤ)
     rw [← max_div_div_right hz1R.le,mul_div_cancel_right₀ 2 hz1R.ne']
   · unfold clippedUpperNumerator
     push_cast
-    field_simp [hz0R.ne',hz1R.ne'] <;> ring
+    field_simp [hz0R.ne',hz1R.ne']
 
 /-- The source assert is ca>x1+y1, not ao>=0. It proves the true OLD
 lower endpoint even when the original signed ao is negative. -/
 theorem old_argument_lower_of_cap_floor
     (lo hi : Fin 3 → ℤ) (ca : ℤ) (a b : BoxPoint)
-    (haBind : ∀ i, a i=(lo i:ℝ)/(D₀:ℝ))
+    (_haBind : ∀ i, a i=(lo i:ℝ)/(D₀:ℝ))
     (hbBind : ∀ i, b i=(hi i:ℝ)/(D₀:ℝ))
     (ha : ∀ i, 0<a i) (hab : ∀ i, a i<b i)
     (hres : hi 0+hi 1<ca) {t : BoxPoint} (ht : t∈Icc a b)
@@ -158,7 +161,7 @@ theorem old_argument_lower_of_cap_floor
     rw [hbBind 2]
     unfold clippedAo
     push_cast
-    field_simp [hD.ne',hz1R.ne'] <;> ring
+    field_simp [hD.ne',hz1R.ne']
   have hseq : actualOldArgument t=
       (actualExtendedThirdBufferedCap 0 (t 0) (t 1) (t 2)-t 0-t 1)/t 2-1 := by
     unfold actualOldArgument
@@ -169,7 +172,7 @@ theorem old_argument_lower_of_cap_floor
 /-- The actual NEW-minus-OLD argument increment is bounded by the exact
 original rational (T-ca)/z0, without a rounded or guessed gap premise. -/
 theorem argument_gap_le_original_delta
-    (lo hi : Fin 3 → ℤ) (ca : ℤ) (a b : BoxPoint)
+    (lo _hi : Fin 3 → ℤ) (ca : ℤ) (a b : BoxPoint)
     (haBind : ∀ i, a i=(lo i:ℝ)/(D₀:ℝ))
     (ha : ∀ i, 0<a i) (hca : ca≤T₀) {t : BoxPoint} (ht : t∈Icc a b)
     (hcap : (ca:ℝ)/(D₀:ℝ)≤actualExtendedThirdBufferedCap 0 (t 0) (t 1) (t 2)) :
@@ -194,7 +197,7 @@ theorem argument_gap_le_original_delta
     _≤(((T₀-ca:ℤ):ℝ)/(D₀:ℝ))/a 2 := hstep
     _=((T₀-ca:ℤ):ℝ)/(lo 2:ℝ) := by
       rw [haBind 2]
-      field_simp [hD.ne',hz0R.ne'] <;> ring
+      field_simp [hD.ne',hz0R.ne']
 
 theorem clippedHigh_nonneg (table : CheckedBlockTable) (lo hi : Fin 3 → ℤ) (ca : ℤ) :
     0≤value (clippedHigh table lo hi ca) := by
@@ -295,7 +298,7 @@ theorem original_clipped_gap_integral
     filter_upwards [ae_restrict_mem measurableSet_Icc] with t ht
     exact mul_nonneg (by norm_num) (mul_nonneg (clipped_boxWeight_nonneg a b ha ht)
       (clippedHigh_nonneg table lo hi ca))
-  have hsubset : compactRegion ∩ Icc a b≤ᵐ[volume] Icc a b :=
+  have hsubset : (compactRegion ∩ Icc a b : Set BoxPoint) ≤ᵐ[volume] (Icc a b : Set BoxPoint) :=
     Filter.Eventually.of_forall (fun t ht => ht.2)
   have hlarge := setIntegral_mono_set hg hgnonneg hsubset
   have hfull : (∫ t in Icc a b,g t)=4*boxMass a b*value (clippedHigh table lo hi ca) := by
