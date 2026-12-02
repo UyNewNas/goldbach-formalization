@@ -1,0 +1,9 @@
+# Original completed primitive Eisenstein identification
+
+The actual $ℝ/\mathbb Z$ trace of the unrestricted signed lattice is multiplied by $\pi^{-r}\Gamma(r)/2$ for every real $r>1$. Its actual zero and signed nonzero Fourier coefficients become the exact original completed constant and Bessel modes. The full signed coefficient family is absolutely summable by the verified original Bessel bound. Pointwise Fourier reconstruction and the exact positive/negative regrouping identify the genuine scaled lattice at every real horizontal coordinate with the original completed Fourier expression. The primitive identification then uses the already verified $2\zeta(2r)$ lattice factor.
+
+`completedActualEisenstein_eq_initial` proves the original statement for every complex $s$ with $\Re s>1$ and every original upper-half-plane point. The proof uses that both sides are holomorphic on this half-plane and agree on the real ray. Holomorphy of the literal primitive row sum follows from uniform summability on small parameter disks using the two actual neighboring real lattice sums.
+
+`completedActualEisenstein_SL2_invariant` removes the real-ray hypothesis from the original completed modular identity on $\mathbb C\setminus\{0,1\}$. `principalIncoming_Gamma0_invariant` supplies the original actual principal incoming mode for any occupied divisor and all real spectral parameters, including zero. `principalOrdinary_eq_initial` verifies the initial value of the original principal ordinary family with its actual reciprocal $L$ factor.
+
+These steps remove the principal initial identification and principal modular invariance from the F041 continuous-spectral dependency cut. The original nonprincipal/Young continuation, joint spectral identification, and source-level spectral estimates and budgets remain open. No frozen formula or numerical certificate is newly closed.
