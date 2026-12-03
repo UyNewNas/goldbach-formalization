@@ -18,29 +18,29 @@ open Part5OriginalUpsilon5CausalDictionary (FloorAtom floorAtomSet floorGrid
 private abbrev Form := Point →L[ℝ] ℝ
 private def p₀ : Form := ContinuousLinearMap.proj (0 : Fin 2)
 private def p₁ : Form := ContinuousLinearMap.proj (1 : Fin 2)
-private def boxForms : Fin 5 → Form := ![-p₀, p₀, -p₁, p₁, p₀ + (5 / 2 : ℝ) • p₁]
-private def boxCaps : Fin 5 → ℝ := ![-a, h, -h, d, 57 / 64 - 2 * a]
+def manuscriptRowForms : Fin 5 → Form := ![-p₀, p₀, -p₁, p₁, p₀ + (5 / 2 : ℝ) • p₁]
+def manuscriptRowCaps : Fin 5 → ℝ := ![-a, h, -h, d, 57 / 64 - 2 * a]
 
-private theorem boxForms_ne (j : Fin 5) : boxForms j ≠ 0 := by
+theorem manuscriptRowForms_ne_zero (j : Fin 5) : manuscriptRowForms j ≠ 0 := by
   intro hj
   have h0 := congrArg (fun U : Form => U ![1, 0]) hj
   have h1 := congrArg (fun U : Form => U ![0, 1]) hj
-  fin_cases j <;> norm_num [boxForms, p₀, p₁] at *
+  fin_cases j <;> norm_num [manuscriptRowForms, p₀, p₁] at *
 
-private theorem domain_box_forms {x : Point} (hx : x ∈ manuscriptAdoptedDomain) :
-    ∀ j, boxForms j x ≤ boxCaps j := by
+theorem manuscriptAdoptedDomain_le_rowCaps {x : Point} (hx : x ∈ manuscriptAdoptedDomain) :
+    ∀ j, manuscriptRowForms j x ≤ manuscriptRowCaps j := by
   have ht := mem_manuscriptAdoptedDomain_iff.mp hx
   have hc := mem_currentChenUpsilon6LogRectangle.mp ht.1
   intro j
   fin_cases j
-  · simpa [boxForms, boxCaps, p₀, a] using hc.1
-  · simpa [boxForms, boxCaps, p₀, h] using hc.2.1.le
-  · simpa [boxForms, boxCaps, p₁, h] using hc.2.2.1
-  · simpa [boxForms, boxCaps, p₁, d] using hc.2.2.2.le
-  · simpa [boxForms, boxCaps, p₀, p₁] using ht.2
+  · simpa [manuscriptRowForms, manuscriptRowCaps, p₀, a] using hc.1
+  · simpa [manuscriptRowForms, manuscriptRowCaps, p₀, h] using hc.2.1.le
+  · simpa [manuscriptRowForms, manuscriptRowCaps, p₁, h] using hc.2.2.1
+  · simpa [manuscriptRowForms, manuscriptRowCaps, p₁, d] using hc.2.2.2.le
+  · simpa [manuscriptRowForms, manuscriptRowCaps, p₀, p₁] using ht.2
 
-private theorem strict_box_forms_domain {x : Point}
-    (hx : ∀ j, boxForms j x < boxCaps j) : x ∈ manuscriptAdoptedDomain := by
+theorem manuscriptAdoptedDomain_of_lt_rowCaps {x : Point}
+    (hx : ∀ j, manuscriptRowForms j x < manuscriptRowCaps j) : x ∈ manuscriptAdoptedDomain := by
   have h0 := hx 0
   have h1 := hx 1
   have h2 := hx 2
@@ -54,7 +54,7 @@ private theorem strict_box_forms_domain {x : Point}
   exact mem_manuscriptAdoptedDomain_iff.mpr
     ⟨mem_currentChenUpsilon6LogRectangle.mpr ⟨(neg_lt_neg_iff.mp h0).le, h1, (neg_lt_neg_iff.mp h2).le, h3⟩, h4.le⟩
 
-private theorem domain_subset_cube :
+theorem manuscriptAdoptedDomain_subset_bandCube :
     manuscriptAdoptedDomain ⊆ logPrimeBox (fun _ : Fin 2 => a) (fun _ => d) := by
   intro x hx
   have hc := mem_currentChenUpsilon6LogRectangle.mp hx.1
@@ -106,24 +106,24 @@ private theorem tendsto_box_add_gates {n : ℕ} (extra : Fin n → Form) (caps :
     (f : Point → ℝ) (hf : Continuous f) :
     Tendsto (fun N : ℕ => primeTest N R f) atTop
       (𝓝 (∫ x in R, f x * ∏ i : Fin 2, 1 / x i)) := by
-  have hn : ∀ i, Fin.append boxForms extra i ≠ 0 := by
+  have hn : ∀ i, Fin.append manuscriptRowForms extra i ≠ 0 := by
     rw [Fin.forall_fin_add]
-    simpa only [Fin.append_left, Fin.append_right] using ⟨boxForms_ne, hne⟩
+    simpa only [Fin.append_left, Fin.append_right] using ⟨manuscriptRowForms_ne_zero, hne⟩
   have houter : R ⊆ logPrimeBox (fun _ : Fin 2 => a) (fun _ => d) :=
-    fun x hx => domain_subset_cube (hhi x hx).1
+    fun x hx => manuscriptAdoptedDomain_subset_bandCube (hhi x hx).1
   have hlim := tendsto_actualPrimeBoxTestSum_cube_affineSandwich
     (by norm_num [a] : 0 < a) (by norm_num [a, d] : a < d)
-    (Fin.append boxForms extra) (Fin.append boxCaps caps) hn R hm ?_ ?_ f hf.continuousOn
+    (Fin.append manuscriptRowForms extra) (Fin.append manuscriptRowCaps caps) hn R hm ?_ ?_ f hf.continuousOn
   · simpa only [primeTest, inter_eq_right.mpr houter] using hlim
   · intro x hx
-    change (∀ i, Fin.append boxForms extra i x < Fin.append boxCaps caps i) at hx
+    change (∀ i, Fin.append manuscriptRowForms extra i x < Fin.append manuscriptRowCaps caps i) at hx
     rw [Fin.forall_fin_add] at hx
     simp only [Fin.append_left, Fin.append_right] at hx
-    exact hlo x (strict_box_forms_domain hx.1) hx.2
+    exact hlo x (manuscriptAdoptedDomain_of_lt_rowCaps hx.1) hx.2
   · intro x hx
     rw [Fin.forall_fin_add]
     simpa only [Fin.append_left, Fin.append_right] using
-      ⟨domain_box_forms (hhi x hx).1, (hhi x hx).2⟩
+      ⟨manuscriptAdoptedDomain_le_rowCaps (hhi x hx).1, (hhi x hx).2⟩
 
 private theorem tendsto_manuscriptOrdinaryHarmonic :
     Tendsto (fun N : ℕ => primeTest N manuscriptAdoptedDomain ordinaryTest) atTop
@@ -286,7 +286,7 @@ private theorem integrableOn_weight :
   let K : Set Point := Icc (fun _ => a) (fun _ => d)
   have hsub : manuscriptAdoptedDomain ⊆ K := by
     intro x hx
-    have hbox := mem_logPrimeBox.mp (domain_subset_cube hx)
+    have hbox := mem_logPrimeBox.mp (manuscriptAdoptedDomain_subset_bandCube hx)
     exact ⟨fun i => (hbox i).1, fun i => (hbox i).2.le⟩
   have hrecip (i : Fin 2) : ContinuousOn (fun x : Point => 1 / x i) K :=
     continuousOn_const.div (continuous_apply i).continuousOn fun x hx =>
@@ -406,6 +406,15 @@ def manuscriptPrimePairs (N : ℕ) : Finset (Fin 2 → ℕ) :=
   (actualPrimeBoxTuples N ![a, h] ![h, d]).filter
     (fun p => 2 ≤ argument (actualPrimeTupleLog N p))
 
+theorem mem_manuscriptPrimePairs_iff {N : ℕ} (hN : 1 < N) {p : Fin 2 → ℕ} :
+    p ∈ manuscriptPrimePairs N ↔
+      (∀ i, (p i).Prime ∧ ¬p i ∣ N) ∧ actualPrimeTupleLog N p ∈ manuscriptAdoptedDomain := by
+  unfold manuscriptPrimePairs
+  rw [Finset.mem_filter, mem_actualPrimeBoxTuples_log_iff hN]
+  change (_ ∧ _ ) ∧ _ ↔ _ ∧
+    (actualPrimeTupleLog N p ∈ currentChenUpsilon6LogRectangle ∧ _)
+  exact and_assoc
+
 theorem manuscriptPrimeHarmonic_eq_totient_sum {N : ℕ} (hN : 1 < N) :
     manuscriptPrimeHarmonic N =
       ∑ p ∈ manuscriptPrimePairs N,
@@ -413,24 +422,16 @@ theorem manuscriptPrimeHarmonic_eq_totient_sum {N : ℕ} (hN : 1 < N) :
         (4 * (L (argument x) + adoptedH248Floor (argument x)) / residual x) /
           (Nat.totient (p 0 * p 1) : ℝ) := by
   classical
-  have hmem {p : Fin 2 → ℕ} :
-      p ∈ manuscriptPrimePairs N ↔
-      (∀ i, (p i).Prime ∧ ¬p i ∣ N) ∧ actualPrimeTupleLog N p ∈ manuscriptAdoptedDomain := by
-    unfold manuscriptPrimePairs
-    rw [Finset.mem_filter, mem_actualPrimeBoxTuples_log_iff hN]
-    change (_ ∧ _ ) ∧ _ ↔ _ ∧
-      (actualPrimeTupleLog N p ∈ currentChenUpsilon6LogRectangle ∧ _)
-    exact and_assoc
   have hsub : manuscriptPrimePairs N ⊆
       actualPrimeBoxTuples N (fun _ : Fin 2 => a) (fun _ => d) := by
     intro p hp
-    obtain ⟨hp, hx⟩ := hmem.mp hp
-    exact (mem_actualPrimeBoxTuples_log_iff hN _ _ p).mpr ⟨hp, domain_subset_cube hx⟩
+    obtain ⟨hp, hx⟩ := (mem_manuscriptPrimePairs_iff hN).mp hp
+    exact (mem_actualPrimeBoxTuples_log_iff hN _ _ p).mpr ⟨hp, manuscriptAdoptedDomain_subset_bandCube hx⟩
   unfold manuscriptPrimeHarmonic primeTest actualPrimeBoxTestSum
   rw [← Finset.sum_subset hsub]
   · apply Finset.sum_congr rfl
     intro p hp
-    have hx := (hmem.mp hp).2
+    have hx := ((mem_manuscriptPrimePairs_iff hN).mp hp).2
     have hcoords := mem_currentChenUpsilon6LogRectangle.mp hx.1
     have hne : p 0 ≠ p 1 := by
       intro he
@@ -450,7 +451,8 @@ theorem manuscriptPrimeHarmonic_eq_totient_sum {N : ℕ} (hN : 1 < N) :
   · intro p hp hn
     rw [indicator_of_notMem, mul_zero]
     intro hx
-    exact hn (hmem.mpr ⟨((mem_actualPrimeBoxTuples_log_iff hN _ _ p).mp hp).1, hx⟩)
+    exact hn ((mem_manuscriptPrimePairs_iff hN).mpr
+      ⟨((mem_actualPrimeBoxTuples_log_iff hN _ _ p).mp hp).1, hx⟩)
 
 private def toPrimePair : (Fin 2 → ℕ) ↪ ℕ × ℕ where
   toFun p := (p 0, p 1)

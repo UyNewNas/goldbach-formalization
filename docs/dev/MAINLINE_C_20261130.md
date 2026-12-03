@@ -1,5 +1,25 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## F084-S1 原标记行边界与整盒析因数（2026-12-03）
+
+在同一有限 cap 方案下，素数带的四个端点和原残余截点现在与前缀策略墙放在
+同一个检验中。远离这些墙时，盒内原标记行的入场决定和实际粗系数一致。
+混合盒质量也计入标记行入场改变的情形，仍由一个固定细网格同时支付所有可能秩。
+[带原行掩码的整盒证明](../../ImbalancedChen/P5U6ManuscriptWholeAtom.lean)
+
+在远离边界的已接纳盒中，两标记标签彼此不同，也与全部粗槽标签不同。
+`manuscriptMarkedAtom_rough_multiplicity` 证明整盒的原析因数恰是粗槽析因数。
+`exists_manuscriptRows_boundary_loss_le` 在原倒 totient 加权密度上支付删去边界行的
+损失，预算为任给的 `reserve * 𝔖(N) / log N`，对各行实际 lower policy 一致。
+[边界行密度预算](../../ImbalancedChen/P5U6ManuscriptPhysical.lean#L460)
+
+九个相关模块通过严格编译和独立内核回放，八个抽查出口的传递公理均只有
+`propext`、`Classical.choice`、`Quot.sound`。
+
+仍需把这些整盒结论用于实际三组卷积，完成共同 beta 的长模数张量恒等式。
+实际 W 反馈的加权 H248 密度和 `manuscriptLongPrimeSum` 的解析下界仍待供应。
+F084 和 S1 `hLower` 为 OPEN。
+
 ## F084-S1 原标记盒的粗系数与墙带误差（2026-12-03）
 
 从已接纳的原标记素数对开始，继续运行同一个有限 cap 方案。后续粗格查找与

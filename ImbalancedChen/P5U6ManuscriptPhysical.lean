@@ -3,6 +3,7 @@ import ImbalancedChen.P5OriginalU5H248ActiveCells
 import ImbalancedChen.CurrentChenP5CausalPrimeCorrectionPayment
 import ImbalancedChen.CurrentChenP5CausalRhoFactorization
 import ImbalancedChen.ActualRosserPrefixDeletion
+import ImbalancedChen.AffinePrimeWallReserve
 import ImbalancedChen.UniformPrimeTail
 import AnalyticNumberTheory.PrimeDistribution.PrimeNumberTheorem
 
@@ -452,6 +453,107 @@ private theorem manuscriptRows_sum_eq {N : ℕ} (hN : 1 < N) (F : ℕ × ℕ →
     fin_cases i <;> rfl
   · intro t _
     rfl
+
+/-- Omitting rows near the original pair-carrier walls costs arbitrarily
+little on the original weighted raw density scale, uniformly in the
+assigned lower policies. This pays for choosing whole interior atoms. -/
+theorem exists_manuscriptRows_boundary_loss_le (reserve : ℝ) (hreserve : 0 < reserve) :
+    ∃ width : ℝ, 0 < width ∧ ∀ᶠ N : ℕ in atTop, Even N →
+      ∀ policy : (ℕ × ℕ) → List ℕ → Bool,
+        let E := fun t => currentChenUpsilon6LogCoordinates N t ∈
+          primeAffineWallStrip manuscriptRowForms manuscriptRowCaps width
+        (∑ t ∈ manuscriptRows N (fun _ => False),
+          manuscriptRawDensity N (policy t) / (Nat.totient (t.1 * t.2) : ℝ)) -
+          reserve * singularSeries N / Real.log (N : ℝ) ≤
+            ∑ t ∈ manuscriptRows N E,
+              manuscriptRawDensity N (policy t) / (Nat.totient (t.1 * t.2) : ℝ) := by
+  obtain ⟨C, hC, hEuler⟩ := exists_actualSmallEulerProduct_le_singularSeries_log
+  have ha : 0 < a := by norm_num [a]
+  have had : a < d := by norm_num [a, d]
+  obtain ⟨width, hw, N₀, hN₀, hmass⟩ := exists_actualPrimeAffineWallStrip_mass_lt ha had
+    manuscriptRowForms manuscriptRowCaps manuscriptRowForms_ne_zero
+      (reserve * a / C) (by positivity)
+  have hzlim : Tendsto (fun N : ℕ => cutoff N) atTop atTop :=
+    (tendsto_rpow_atTop ha).comp tendsto_natCast_atTop_atTop
+  refine ⟨width, hw, ?_⟩
+  filter_upwards [eventually_ge_atTop N₀, hzlim.eventually (eventually_ge_atTop (4 : ℝ))]
+    with N hN hz
+  intro hEven policy
+  have hN1 : 1 < N := by have := hN₀.trans hN; omega
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN1
+  let E := fun t => currentChenUpsilon6LogCoordinates N t ∈
+    primeAffineWallStrip manuscriptRowForms manuscriptRowCaps width
+  let S := manuscriptRows N (fun _ => False)
+  let V := C * singularSeries N / (a * Real.log (N : ℝ))
+  let f := fun (t : ℕ × ℕ) => manuscriptRawDensity N (policy t) / (Nat.totient (t.1 * t.2) : ℝ)
+  have hV : 0 ≤ V := by
+    dsimp only [V]
+    exact div_nonneg (mul_nonneg hC.le (singularSeries_pos N).le) (mul_nonneg ha.le (Real.log_pos hNr).le)
+  have hupper (retain : List ℕ → Bool) : manuscriptRawDensity N retain ≤ V := by
+    unfold manuscriptRawDensity
+    rw [← evenFirstExitRetainedPolynomial_eq_fixedEvenRoughDensity]
+    refine (evenFirstExitRetainedPolynomial_le_product retain
+      (fun p => 1 / ((p : ℝ) - 1)) _ (fun p hp =>
+        reciprocalTotientPrimeWeight_mem_Icc (mem_roughPrimeUniverse_prime hp))).trans ?_
+    rw [roughPrimeUniverse_small_eulerProduct]
+    have h := hEuler N (Nat.ceil (cutoff N)) (zero_lt_one.trans hN1) hEven
+      (cutoff N) hz (Nat.le_ceil _)
+    change actualSmallEulerProduct N (Nat.ceil (cutoff N)) (cutoff N) ≤
+      C * singularSeries N / Real.log ((N : ℝ) ^ a) at h
+    rwa [Real.log_rpow (zero_lt_one.trans hNr)] at h
+  have hband : (∑ t ∈ S.filter E, 1 / (Nat.totient (t.1 * t.2) : ℝ)) < reserve * a / C := by
+    rw [Finset.sum_filter, manuscriptRows_sum_eq hN1, ← Finset.sum_filter]
+    apply lt_of_le_of_lt _ (hmass N hN)
+    let T := (manuscriptPrimePairs N).filter (fun p => E (p 0, p 1))
+    have hsub : T ⊆ (actualPrimeBoxTuples N (fun _ : Fin 2 => a) (fun _ => d)).filter
+        (fun p => actualPrimeTupleLog N p ∈ primeAffineWallStrip manuscriptRowForms manuscriptRowCaps width) := by
+      intro p hp
+      obtain ⟨hp, hw⟩ := Finset.mem_filter.mp hp
+      obtain ⟨hprime, hdomain⟩ := (mem_manuscriptPrimePairs_iff hN1).mp hp
+      refine Finset.mem_filter.mpr ⟨(mem_actualPrimeBoxTuples_log_iff hN1 _ _ p).mpr
+        ⟨hprime, manuscriptAdoptedDomain_subset_bandCube hdomain⟩, ?_⟩
+      simpa only [E, coords_eq_tuple] using hw
+    calc
+      _ = ∑ p ∈ T, ∏ i, 1 / ((p i : ℝ) - 1) := by
+        apply Finset.sum_congr rfl
+        intro p hp
+        have hdomain := ((mem_manuscriptPrimePairs_iff hN1).mp (Finset.mem_filter.mp hp).1).2
+        have hcoord := mem_currentChenUpsilon6LogRectangle.mp hdomain.1
+        have hne : p 0 ≠ p 1 := by
+          intro heq
+          have hlog := congrArg (fun q : ℕ => Real.log (q : ℝ) / Real.log (N : ℝ)) heq
+          exact (ne_of_lt (hcoord.2.1.trans_le hcoord.2.2.1)) hlog
+        have hI : Function.Injective p := by
+          intro i j hij
+          fin_cases i <;> fin_cases j
+          · rfl
+          · exact (hne hij).elim
+          · exact (hne hij.symm).elim
+          · rfl
+        simpa only [Fin.prod_univ_two] using
+          actualPrimeBoxTuple_reciprocalTotient (Finset.mem_filter.mp (hsub hp)).1 hI
+      _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hsub
+        (fun _ hp _ => actualPrimeBoxWeight_nonneg (Finset.mem_filter.mp hp).1)
+  have hpaid : (∑ t ∈ S.filter E, f t) ≤ reserve * singularSeries N / Real.log (N : ℝ) := by
+    calc
+      _ ≤ ∑ t ∈ S.filter E, V / (Nat.totient (t.1 * t.2) : ℝ) :=
+        Finset.sum_le_sum (fun t _ => div_le_div_of_nonneg_right (hupper (policy t)) (Nat.cast_nonneg _))
+      _ = V * ∑ t ∈ S.filter E, 1 / (Nat.totient (t.1 * t.2) : ℝ) := by
+        rw [Finset.mul_sum]
+        simp only [div_eq_mul_inv, one_mul]
+      _ ≤ V * (reserve * a / C) := mul_le_mul_of_nonneg_left hband.le hV
+      _ = _ := by
+        dsimp only [V]
+        field_simp [hC.ne', ha.ne', (Real.log_pos hNr).ne']
+  have hmask : S.filter (fun t => ¬ E t) = manuscriptRows N E := by
+    ext t
+    simp only [S, manuscriptRows, Finset.mem_filter, not_false_eq_true, true_and]
+    tauto
+  have hsplit := Finset.sum_filter_add_sum_filter_not S E f
+  rw [hmask] at hsplit
+  change (∑ t ∈ S, f t) - reserve * singularSeries N / Real.log (N : ℝ) ≤
+    ∑ t ∈ manuscriptRows N E, f t
+  linarith only [hpaid, hsplit]
 
 theorem manuscriptPrimeHarmonic_eq_rows {N : ℕ} (hN : 1 < N) :
     manuscriptPrimeHarmonic N =
