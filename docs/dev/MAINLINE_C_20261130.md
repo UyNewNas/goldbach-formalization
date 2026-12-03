@@ -323,8 +323,24 @@ Buchstab 子项以正号进入。内层素数窗口在归一化后严格高于�
 角区模块通过本地严格编译。该模块及两个本轮新编译的依赖均通过独立内核回放，
 八项声明类型和传递公理已核对，公理限于 `propext`、`Classical.choice`、`Quot.sound`。
 
-角区的倒素数乘积平均、正乘积族的分布许可及同一上筛系数估计仍需供应。切换项的
-正乘积成本及同一保留策略的四轮反馈仍待接入 H248 行增量。
+`eventually_manuscriptWSeedCornerHarmonic_le` 复用两个普通双子域的二进尺度
+素数平均，在同一 `U = Q/B` 上对实际角区证明
+`∑ 1/(p₁p₂) ≤ badMassLog + epsilon`。有限计数保留 `v + 2u = 1`，
+积分中该仿射墙面测度为零。`manuscriptWSeedCornerIntegral_eq_badMassLog`
+将二元积分精确识别为原证书中按 `u = 1/3` 分段的一维对数积分。
+[原角区积分与平均](../../ImbalancedChen/P5U6ManuscriptPairMean.lean)
+
+`eventually_manuscriptWSeedCornerMass_le_theta` 对同一个实际无筛角区质量证明
+`C(N)/log N * mass ≤ (omegaCap * (227/50) / 4 * badMassLog + epsilon) * Theta_Q(B)`。
+这里的父行仍使用 `φ(B)`、`C(BN)` 和真对数积分。原 `227/50` 来自截点
+`log z = (50/227) * log(Q/B)`，`1/4` 来自父行归一化。该界在乘原正乘积
+常数之前成立。[实际角区质量与父行归一化](../../ImbalancedChen/P5U6ManuscriptCornerMass.lean)
+
+两个改动模块通过本地严格编译及独立内核回放，复用的算术单调性模块也已回放。
+六项接口通过类型断言，七项传递公理检查仅含 `propext`、`Classical.choice`、`Quot.sound`。
+
+角区正乘积族的几何许可、同一上筛系数的解析估计仍需供应。切换项的正乘积成本
+及同一保留策略的四轮反馈仍待接入 H248 行增量。
 F084 与 S1 `hLower` 仍为 OPEN。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）

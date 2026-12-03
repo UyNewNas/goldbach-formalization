@@ -1,8 +1,11 @@
 import ImbalancedChen.P5U6ManuscriptPairMean
 import ImbalancedChen.P2SeedOmegaGlobalEnvelope
+import ImbalancedChen.P2SeedOmegaLiteralFunctional
 import ImbalancedChen.P2MarkedSourceRankCore
 import ImbalancedChen.Part3DistributionTargets
+import ImbalancedChen.FinitePiIntegral
 import MathlibNt.SieveTheory.LiLiuPrereqBuchstabUniform
+import MathlibNt.Wu2008DoubleSieve.Omega3XNormalization
 
 /-! The original D5- count before applying the positive prime-product
 estimate. The unsifted mass uses the literal quotient of the complete
@@ -12,8 +15,8 @@ namespace ImbalancedChen.P5U6CausalLevelGeometry
 
 noncomputable section
 
-open Finset Filter Wu2008DoubleSieve LiLiuPrereqBuchstab
-open scoped Classical BigOperators Topology
+open Finset Filter Wu2008DoubleSieve LiLiuPrereqBuchstab MeasureTheory
+open scoped Classical BigOperators Topology Interval
 open P2EnhancedTwentyOneTrimError (cleanCount cleanCarrier)
 open P2EnhancedLiteralSieveError (mem_literalCarrier_iff)
 open P2SeedOmegaLiteralFibre (omegaCap)
@@ -439,6 +442,234 @@ theorem eventually_manuscriptWSeedCornerMass_le (epsilon : ℝ) (heps : 0 < epsi
     exact_mod_cast Finset.card_filter_le _ _
   · simp only [Nat.cast_mul, div_eq_mul_inv, mul_inv_rev]
     ring
+
+open P2SeedOmegaLiteralFibre (corner a2 badLower badDomain badDomain_dictionary bad_fibre_geometry
+  bad_rough_partition roughPairKernel) in
+open P2SeedOmegaLiteralFunctional (badMassLog badRoughDouble badRoughDouble_eq_original_log) in
+/-- The affine prime mean is the same corner integral used by the saved
+logarithmic numerical certificate. -/
+theorem manuscriptWSeedCornerIntegral_eq_badMassLog : manuscriptWSeedCornerIntegral = badMassLog := by
+  let D := manuscriptWSeedCornerDomain
+  let K (x : Fin 2 → ℝ) := 1 / (x 0 * x 1)
+  let F := D.indicator K
+  have hD : MeasurableSet D := measurableSet_primeAffineGateRegion _ _
+  have hbox : D ⊆ logPrimeBox (fun _ : Fin 2 => (1 / 5 : ℝ)) (fun _ => 9 / 20) := by
+    intro x hx
+    obtain ⟨h₀, h₁, h₂, _⟩ := (manuscriptWSeedCornerDomain_iff x).mp hx
+    exact mem_logPrimeBox.mpr (Fin.forall_fin_two.mpr
+      ⟨⟨(by norm_num : (1 / 5 : ℝ) ≤ 50 / 227).trans h₀.le, h₁.trans (h₂.trans (by norm_num))⟩,
+        ⟨(by norm_num : (1 / 5 : ℝ) ≤ 50 / 227).trans (h₀.trans h₁).le, h₂.trans (by norm_num)⟩⟩)
+  have hK : IntegrableOn K (logPrimeBox (fun _ : Fin 2 => (1 / 5 : ℝ)) (fun _ => 9 / 20)) := by
+    have h := integrableOn_logPrimeBox_test_cube (by norm_num : (0 : ℝ) < 1 / 5)
+      (fun _ : Fin 2 → ℝ => (1 : ℝ))
+      (continuousOn_const (s := Set.univ.pi (fun _ : Fin 2 => Set.Icc (1 / 5 : ℝ) (9 / 20))))
+    apply h.congr
+    filter_upwards with x
+    simp [K, Fin.prod_univ_two, div_eq_mul_inv, mul_inv_rev, mul_comm]
+  have hF : Integrable F := (hK.mono_set hbox).integrable_indicator hD
+  have hmem (u v : ℝ) : (![u,v] : Fin 2 → ℝ) ∈ D ↔ u ∈ Set.Ioo corner a2 ∧ v ∈ Set.Ioo (badLower u) a2 := by
+    have hd := badDomain_dictionary u v
+    change ((50 / 227 : ℝ) < u ∧ u < v ∧ v < 10 / 29 ∧ 1 < v + 2 * u) ↔ _ at hd
+    rw [manuscriptWSeedCornerDomain_iff]
+    change (50 / 227 < u ∧ u < v ∧ v < 10 / 29 ∧ 1 < v + 2 * u) ↔
+      u ∈ Set.Ioo corner a2 ∧ v ∈ Set.Ioo (badLower u) a2
+    simpa only [Set.mem_Ioo, badLower, and_assoc] using hd
+  have hinner (u : ℝ) : (∫ v : ℝ, F ![u,v]) = (Set.Ioo corner a2).indicator
+      (fun u => ∫ v in Set.Ioo (badLower u) a2, roughPairKernel u v) u := by
+    by_cases hu : u ∈ Set.Ioo corner a2
+    · rw [Set.indicator_of_mem hu, ← integral_indicator measurableSet_Ioo]
+      apply integral_congr_ae
+      filter_upwards with v
+      by_cases hv : v ∈ Set.Ioo (badLower u) a2
+      · dsimp only [F]
+        rw [Set.indicator_of_mem ((hmem u v).mpr ⟨hu, hv⟩), Set.indicator_of_mem hv]
+        rfl
+      · dsimp only [F]
+        rw [Set.indicator_of_notMem (fun h => hv ((hmem u v).mp h).2), Set.indicator_of_notMem hv]
+    · have hz : (fun v : ℝ => F ![u,v]) = 0 := by
+        funext v
+        exact Set.indicator_of_notMem (fun h => hu ((hmem u v).mp h).1) _
+      rw [hz, Set.indicator_of_notMem hu]
+      exact integral_zero _ _
+  calc
+    _ = ∫ x, F x := (integral_indicator hD).symm
+    _ = ∫ u : ℝ, ∫ v : ℝ, F ![u,v] := by
+      rw [integral_fin_pair F hF]
+      apply integral_congr_ae
+      filter_upwards with u
+      apply integral_congr_ae
+      filter_upwards with v
+      rw [integral_fin_zero]
+      rfl
+    _ = ∫ u in Set.Ioo corner a2, ∫ v in Set.Ioo (badLower u) a2, roughPairKernel u v := by
+      simp_rw [hinner]
+      rw [integral_indicator measurableSet_Ioo]
+    _ = ∫ u in corner..a2, ∫ v in badLower u..a2, roughPairKernel u v := by
+      rw [intervalIntegral.integral_of_le (by norm_num [corner, a2] : corner ≤ a2),
+        ← setIntegral_congr_set Ioo_ae_eq_Ioc]
+      apply setIntegral_congr_fun measurableSet_Ioo
+      intro u hu
+      dsimp only
+      rw [intervalIntegral.integral_of_le (bad_fibre_geometry ⟨hu.1.le, hu.2.le⟩).2.2.1,
+        setIntegral_congr_set Ioo_ae_eq_Ioc]
+    _ = badMassLog := bad_rough_partition.trans badRoughDouble_eq_original_log
+
+open P2SeedOmegaLiteralFunctional (badMassLog) in
+/-- Uniform corner harmonic mean at the actual residual levels. -/
+theorem eventually_manuscriptWSeedCornerHarmonic_le (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, ∀ (E : ℕ × ℕ → Prop), ∀ t ∈ manuscriptRows N E, ∀ q ∈ manuscriptWSeedPrimes N t,
+      ∑ p ∈ manuscriptWSeedCornerPairs N t q, 1 / ((p.1 : ℝ) * p.2) ≤ badMassLog + epsilon := by
+  obtain ⟨T, _, h⟩ := exists_manuscriptWSeedCornerHarmonic_upper epsilon heps
+  have hg : Tendsto (fun N : ℕ => (N : ℝ) ^ a) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num [a])).comp tendsto_natCast_atTop_atTop
+  filter_upwards [eventually_ge_atTop (2 : ℕ), hg.eventually (eventually_ge_atTop T)] with N hN hgrow
+  intro E t ht q hq
+  have hN1 : 1 < N := by omega
+  let b := t.1 * t.2 * q
+  let U := manuscriptPrimeLevel N t / (b : ℝ)
+  obtain ⟨_, hU, _, _, hcut, _⟩ := manuscriptWSeed_comparison_admitted hN1 ht hq
+  have hUfloor : (N : ℝ) ^ a ≤ U := by
+    apply (Real.rpow_le_rpow_iff (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+      (zero_lt_one.trans (show 1 < U from hU)).le (by norm_num : (0 : ℝ) < 1 / (227 / 50 : ℝ))).mp
+    rw [← Real.rpow_mul (Nat.cast_nonneg _), mul_one_div]
+    exact hcut
+  rw [← manuscriptWSeedCornerIntegral_eq_badMassLog]
+  exact h U (hgrow.trans hUfloor) _ (fun p hp =>
+    ⟨(corner_pair_slots hp).1, (corner_pair_slots hp).2.1, manuscriptWSeed_corner_log_domain hp hU⟩)
+
+open P2SeedOmegaLiteralFunctional (badMassLog) in
+/-- The actual unsifted corner mass meets the original logarithmic
+integral budget uniformly on the marked rows. -/
+theorem eventually_manuscriptWSeedCornerMass_le_original_log (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, ∀ (E : ℕ × ℕ → Prop), ∀ t ∈ manuscriptRows N E, ∀ q ∈ manuscriptWSeedPrimes N t,
+      let b := t.1 * t.2 * q
+      let z := seedCutoff (manuscriptPrimeLevel N t) b (227 / 50)
+      manuscriptWSeedCornerMass N t q ≤ (omegaCap * badMassLog + epsilon) * ((N : ℝ) / b / Real.log z) := by
+  let B := omegaCap + |badMassLog| + 1
+  have hB : 0 < B := by linarith only [omegaCap_positive, abs_nonneg badMassLog]
+  let r := min 1 (epsilon / B)
+  have hr : 0 < r := lt_min zero_lt_one (div_pos heps hB)
+  have hr1 : r ≤ 1 := min_le_left _ _
+  have hrB : r * B ≤ epsilon := (le_div_iff₀ hB).mp (min_le_right _ _)
+  have hcap : (omegaCap + r) * (badMassLog + r) ≤ omegaCap * badMassLog + epsilon := by
+    have hrSq := mul_le_mul_of_nonneg_left hr1 hr.le
+    have hrJ := mul_le_mul_of_nonneg_left (le_abs_self badMassLog) hr.le
+    dsimp only [B] at hrB
+    nlinarith only [hrSq, hrJ, hrB]
+  filter_upwards [eventually_manuscriptWSeedCornerMass_le r hr,
+    eventually_manuscriptWSeedCornerHarmonic_le r hr, eventually_ge_atTop (2 : ℕ)] with N hmass hmean hN
+  intro E t ht q hq
+  have hN1 : 1 < N := by omega
+  let b := t.1 * t.2 * q
+  let z := seedCutoff (manuscriptPrimeLevel N t) b (227 / 50)
+  obtain ⟨_, _, _, _, hcut, _⟩ := manuscriptWSeed_comparison_admitted hN1 ht hq
+  have hz : 1 < z := (Real.one_lt_rpow (by exact_mod_cast hN1 : (1 : ℝ) < N) (by norm_num [a])).trans_le hcut
+  have hnorm : 0 ≤ (N : ℝ) / b / Real.log z :=
+    div_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) (Real.log_pos hz).le
+  change _ ≤ (omegaCap * badMassLog + epsilon) * ((N : ℝ) / b / Real.log z)
+  calc
+    _ ≤ (omegaCap + r) * ((N : ℝ) / b / Real.log z) *
+        ∑ p ∈ manuscriptWSeedCornerPairs N t q, 1 / ((p.1 : ℝ) * p.2) := hmass E t ht q hq
+    _ ≤ (omegaCap + r) * ((N : ℝ) / b / Real.log z) * (badMassLog + r) :=
+      mul_le_mul_of_nonneg_left (hmean E t ht q hq) (mul_nonneg (add_pos omegaCap_positive hr).le hnorm)
+    _ = ((omegaCap + r) * (badMassLog + r)) * ((N : ℝ) / b / Real.log z) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right hcap hnorm
+
+open P2EnhancedTwentyOneSameQWeighted (Theta) in
+open P2SeedOmegaLiteralFunctional (badMassLog) in
+open AnalyticNumberTheory.LargeSieve.Bombieri1965Richert418 (logarithmicIntegral) in
+/-- The D5- mass in the parent's exact Theta units, before the positive
+product constant is applied. -/
+theorem eventually_manuscriptWSeedCornerMass_le_theta (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, ∀ (E : ℕ × ℕ → Prop), ∀ t ∈ manuscriptRows N E, ∀ q ∈ manuscriptWSeedPrimes N t,
+      let b := t.1 * t.2 * q
+      (wuSingularSeries N / Real.log N) * manuscriptWSeedCornerMass N t q ≤
+        (omegaCap * (227 / 50) / 4 * badMassLog + epsilon) *
+          Theta N (manuscriptPrimeLevel N t) {b} (fun _ => 1) := by
+  let A := omegaCap * badMassLog
+  have hA : 0 ≤ A := by
+    apply mul_nonneg omegaCap_positive.le
+    rw [← manuscriptWSeedCornerIntegral_eq_badMassLog]
+    apply setIntegral_nonneg (measurableSet_primeAffineGateRegion _ _)
+    intro x hx
+    obtain ⟨h₀, h₁, _, _⟩ := (manuscriptWSeedCornerDomain_iff x).mp hx
+    have hx₀ : 0 < x 0 := (by norm_num : (0 : ℝ) < 50 / 227).trans h₀
+    exact div_nonneg zero_le_one (mul_nonneg hx₀.le (hx₀.trans h₁).le)
+  let C := 1 + (227 / 50) / 4 * (A + 2)
+  have hC : 0 < C := by dsimp only [C]; positivity
+  let r := min 1 (epsilon / C)
+  have hr : 0 < r := lt_min zero_lt_one (div_pos heps hC)
+  have hr1 : r ≤ 1 := min_le_left _ _
+  have hrC : r * C ≤ epsilon := (le_div_iff₀ hC).mp (min_le_right _ _)
+  have hbudget : (A + r) * ((1 + r) * (227 / 50) / 4) ≤
+      omegaCap * (227 / 50) / 4 * badMassLog + epsilon := by
+    have hrSq := mul_le_mul_of_nonneg_left hr1 hr.le
+    change _ ≤ _ + epsilon
+    rw [show omegaCap * (227 / 50) / 4 * badMassLog = A * (227 / 50) / 4 by
+      dsimp only [A]; ring]
+    dsimp only [C] at hrC
+    nlinarith only [hrSq, hrC, hr.le]
+  obtain ⟨T, hT⟩ := exists_nat_ge (2 * (1 + r) / r)
+  filter_upwards [eventually_manuscriptWSeedCornerMass_le_original_log r hr,
+    eventually_ge_atTop T, eventually_ge_atTop (4 : ℕ)] with N hmass hTN hN
+  intro E t ht q hq
+  let b := t.1 * t.2 * q
+  let Q := manuscriptPrimeLevel N t
+  let U := Q / (b : ℝ)
+  let z := seedCutoff Q b (227 / 50)
+  let theta := Theta N Q {b} (fun _ => 1)
+  obtain ⟨hb, hU, _, _, _, _⟩ := manuscriptWSeed_comparison_admitted (by omega) ht hq
+  have hN0 : 0 < N := by omega
+  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast (show 2 ≤ N by omega)
+  have hlogN : 0 < Real.log (N : ℝ) := Real.log_pos (by linarith)
+  have hlogU : 0 < Real.log U := Real.log_pos hU
+  have hlogz : Real.log z = (1 / (227 / 50 : ℝ)) * Real.log U :=
+    Real.log_rpow (zero_lt_one.trans hU) _
+  have hLi2 : 0 ≤ logarithmicIntegral 2 :=
+    MathlibNt.SieveTheory.LiuWeight.liuLogarithmicIntegral_nonneg 0 le_rfl (by norm_num)
+  have hsub := box_trueLi_sub_lower (le_refl (2 : ℝ)) hN2
+  have hLi : ((N : ℝ) - 2) / Real.log N ≤ logarithmicIntegral N := by linarith
+  have hLi0 : 0 ≤ logarithmicIntegral N := (div_nonneg (by linarith) hlogN.le).trans hLi
+  have hLiNear : (N : ℝ) / Real.log N ≤ (1 + r) * logarithmicIntegral N := by
+    have hpay := (div_le_iff₀ hr).mp (hT.trans (Nat.cast_le.mpr hTN))
+    calc
+      _ ≤ (1 + r) * (((N : ℝ) - 2) / Real.log N) := by
+        rw [← mul_div_assoc]
+        apply div_le_div_of_nonneg_right _ hlogN.le
+        nlinarith only [hpay]
+      _ ≤ _ := mul_le_mul_of_nonneg_left hLi (by positivity)
+  have hCN := (wuSingularSeries_pos N hN0).le
+  have hCB : wuSingularSeries N ≤ wuSingularSeries (b * N) := wuSingularSeries_le_mul hN0 hb
+  have hCB0 := hCN.trans hCB
+  have hbphi : (Nat.totient b : ℝ) ≤ b := by exact_mod_cast Nat.totient_le b
+  have hphi0 : (0 : ℝ) < Nat.totient b := by exact_mod_cast Nat.totient_pos.mpr hb
+  have hratio : wuSingularSeries N / ((b : ℝ) * Real.log U) ≤
+      wuSingularSeries (b * N) / ((Nat.totient b : ℝ) * Real.log U) := by gcongr
+  have hratio0 : 0 ≤ wuSingularSeries N / ((b : ℝ) * Real.log U) :=
+    div_nonneg hCN (mul_nonneg (Nat.cast_nonneg _) hlogU.le)
+  have htheta : 0 ≤ theta := by
+    simp only [theta, Theta, Finset.sum_singleton, one_mul]
+    exact mul_nonneg (mul_nonneg (by norm_num) hLi0)
+      (div_nonneg hCB0 (mul_nonneg hphi0.le hlogU.le))
+  have hnorm : wuSingularSeries N / Real.log N * ((N : ℝ) / b / Real.log z) ≤
+      ((1 + r) * (227 / 50) / 4) * theta := by
+    calc
+      _ = (227 / 50) * (((N : ℝ) / Real.log N) *
+          (wuSingularSeries N / ((b : ℝ) * Real.log U))) := by
+        rw [hlogz]
+        ring
+      _ ≤ (227 / 50) * (((1 + r) * logarithmicIntegral N) *
+          (wuSingularSeries (b * N) / ((Nat.totient b : ℝ) * Real.log U))) := by
+        gcongr
+      _ = _ := by simp only [theta, Theta, Finset.sum_singleton, one_mul, U]; ring
+  calc
+    _ ≤ (wuSingularSeries N / Real.log N) * ((A + r) * ((N : ℝ) / b / Real.log z)) :=
+      mul_le_mul_of_nonneg_left (hmass E t ht q hq) (div_nonneg hCN hlogN.le)
+    _ = (A + r) * (wuSingularSeries N / Real.log N * ((N : ℝ) / b / Real.log z)) := by ring
+    _ ≤ (A + r) * (((1 + r) * (227 / 50) / 4) * theta) :=
+      mul_le_mul_of_nonneg_left hnorm (add_nonneg hA hr.le)
+    _ = ((A + r) * ((1 + r) * (227 / 50) / 4)) * theta := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right hbudget htheta
 
 end
 
