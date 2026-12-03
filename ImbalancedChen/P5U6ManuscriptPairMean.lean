@@ -1,6 +1,8 @@
 import ImbalancedChen.P5U6ManuscriptPairShort
 import ImbalancedChen.P2EnhancedSeedD5PlusGeometry
 import ImbalancedChen.ActualPrimePolyhedralTestFunctions
+import ImbalancedChen.P2EnhancedSeedPairD7Domain
+import ImbalancedChen.P2EnhancedSeedPairD8Geometry
 
 /-! Ordinary pair means at the actual residual scale of each W2 seed. -/
 
@@ -17,7 +19,7 @@ open P2EnhancedSeedPairD6Primitive (D6 D6_dictionary pairKernel)
 
 local notation "seedCutoff" => P2EnhancedTwentyOneSameQWeighted.cutoff
 
-private def pairPointAt (U : ℝ) (p : ℕ × ℕ) : Fin 2 → ℝ :=
+def pairPointAt (U : ℝ) (p : ℕ × ℕ) : Fin 2 → ℝ :=
   ![Real.log (p.1 : ℝ) / Real.log U, Real.log (p.2 : ℝ) / Real.log U]
 
 private def pairOrdinaryDomain (i : Fin 2) : Set (Fin 2 → ℝ) := if i = 0 then D5plus else D6
@@ -88,11 +90,11 @@ private theorem pair_domain_bounds {i : Fin 2} {x : Fin 2 → ℝ} (hx : x ∈ p
     exact ⟨h.1, (by norm_num : (50 / 227 : ℝ) < 10 / 29).trans h.2.2.1,
       h.2.1.trans (by norm_num), h.2.2.2⟩
 
-private def ordinaryPairWeight (U : ℝ) (p : ℕ × ℕ) : ℝ :=
+def ordinaryPairWeight (U : ℝ) (p : ℕ × ℕ) : ℝ :=
   (1 / ((p.1 : ℝ) - 2) * (1 / ((p.2 : ℝ) - 2))) *
     (1 / (1 - pairPointAt U p 0 - pairPointAt U p 1))
 
-private theorem ordinaryPairTheta_le {N b : ℕ} {Q : ℝ} {p : ℕ × ℕ} (hN : 4 ≤ N)
+theorem ordinaryPairTheta_le {N b : ℕ} {Q : ℝ} {p : ℕ × ℕ} (hN : 4 ≤ N)
     (hb : 0 < b) (hU : 1 < Q / (b : ℝ)) (hp₁ : p.1.Prime) (hp₂ : p.2.Prime)
     (h₂₁ : 2 < p.1) (h₂₂ : 2 < p.2) (hcop : (b * p.1 * p.2).Coprime N)
     (hsum : 0 < 1 - pairPointAt (Q / b) p 0 - pairPointAt (Q / b) p 1) :
@@ -426,6 +428,95 @@ private theorem exists_pairHarmonic_upper (i : Fin 2) (epsilon : ℝ) (heps : 0 
   obtain ⟨hl₁, hl₂, hu₁, hu₂⟩ := pair_domain_bounds hx
   rw [pairOrdinaryDomain_eq_gates] at hx
   exact ⟨h₁, h₂, Fin.forall_fin_two.mpr ⟨⟨hl₁, hu₁⟩, ⟨hl₂, hu₂⟩⟩, fun j => (hx j).le⟩
+
+/-- The two original open moving-cutoff domains. -/
+def manuscriptWSeedMovingPairDomain (j : Fin 2) : Set PairPoint :=
+  if j.val = 0 then P2EnhancedSeedPairD7Domain.D7 else P2EnhancedSeedPairD8Geometry.D8
+
+/-- The original ordinary pair kernel integrated over D7 or D8. -/
+def manuscriptWSeedMovingPairIntegral (j : Fin 2) : ℝ :=
+  ∫ x in manuscriptWSeedMovingPairDomain j, pairKernel x
+
+theorem manuscriptWSeedMovingPairDomain_bounds {j : Fin 2} {x : Fin 2 → ℝ}
+    (hx : x ∈ manuscriptWSeedMovingPairDomain j) :
+    (50 / 227 : ℝ) < x 0 ∧ (50 / 227 : ℝ) < x 1 ∧ x 0 ≤ 10 / 29 ∧ x 1 ≤ 10 / 29 := by
+  fin_cases j
+  · obtain ⟨h₀, h₁, h₂⟩ := (P2EnhancedSeedPairD7Domain.D7_dictionary x).mp hx
+    exact ⟨h₀, h₀.trans h₁, h₁.le.trans (h₂.le.trans (by norm_num [P2EnhancedSeedPairD7Domain.uHi])),
+      h₂.le.trans (by norm_num [P2EnhancedSeedPairD7Domain.uHi])⟩
+  · obtain ⟨h₀, h₁, h₂, h₃⟩ := (P2EnhancedSeedPairD8Geometry.D8_dictionary x).mp hx
+    exact ⟨h₀, (by norm_num [P2EnhancedSeedPairD8Geometry.vLo] : (50 / 227 : ℝ) ≤
+      P2EnhancedSeedPairD8Geometry.vLo).trans_lt h₂,
+      h₁.le.trans (by norm_num [P2EnhancedSeedPairD8Geometry.uHi]), h₃.le⟩
+
+private def movingPairForms (j : Fin 2) : Fin 4 → PairForm :=
+  if j.val = 0 then ![-firstCoord, firstCoord - secondCoord, secondCoord, -secondCoord]
+  else ![-firstCoord, firstCoord, -secondCoord, secondCoord]
+
+private def movingPairBounds (j : Fin 2) : Fin 4 → ℝ :=
+  if j.val = 0 then ![-(50 / 227), 0, 100 / 353, -(50 / 227)]
+  else ![-(50 / 227), 100 / 353, -(100 / 353), 10 / 29]
+
+private theorem movingPairDomain_eq_gates (j : Fin 2) :
+    manuscriptWSeedMovingPairDomain j = primeAffineGateRegion (movingPairForms j) (movingPairBounds j) := by
+  ext x
+  fin_cases j
+  · change x ∈ P2EnhancedSeedPairD7Domain.D7 ↔ ∀ k, movingPairForms 0 k x < movingPairBounds 0 k
+    rw [P2EnhancedSeedPairD7Domain.D7_dictionary]
+    norm_num [movingPairForms, movingPairBounds, firstCoord, secondCoord, Fin.forall_fin_succ,
+      P2EnhancedSeedPairD7Domain.uLo, P2EnhancedSeedPairD7Domain.uHi]
+    intro h₀ h₁ _
+    exact h₀.trans h₁
+  · change x ∈ P2EnhancedSeedPairD8Geometry.D8 ↔ ∀ k, movingPairForms 1 k x < movingPairBounds 1 k
+    rw [P2EnhancedSeedPairD8Geometry.D8_dictionary]
+    norm_num [movingPairForms, movingPairBounds, firstCoord, secondCoord, Fin.forall_fin_succ,
+      P2EnhancedSeedPairD8Geometry.uLo, P2EnhancedSeedPairD8Geometry.uHi,
+      P2EnhancedSeedPairD8Geometry.vLo, P2EnhancedSeedPairD8Geometry.vHi]
+
+/-- The same two-coordinate harmonic estimate as the other ordinary
+pairs, on the strict original Gamma7 and Gamma8 domains. -/
+theorem exists_manuscriptWSeedMovingPairHarmonic_upper (j : Fin 2) (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∃ T : ℝ, 1 < T ∧ ∀ U : ℝ, T ≤ U → ∀ P : Finset (ℕ × ℕ),
+      (∀ p ∈ P, p.1.Prime ∧ p.2.Prime ∧ pairPointAt U p ∈ manuscriptWSeedMovingPairDomain j) →
+      ∑ p ∈ P, ordinaryPairWeight U p ≤ manuscriptWSeedMovingPairIntegral j + epsilon := by
+  have hL (k : Fin 4) : movingPairForms j k ≠ 0 := by
+    intro h
+    have hh := congrArg (fun A : PairForm => A ![1, 2]) h
+    fin_cases j <;> fin_cases k <;> norm_num [movingPairForms, firstCoord, secondCoord] at hh
+  have hc (k : Fin 4) : movingPairBounds j k ≤ 1 := by
+    fin_cases j <;> fin_cases k <;> norm_num [movingPairBounds]
+  have hn (x : PairPoint) (hx : x ∈ pairCube) : 0 ≤ pairTest x :=
+    pairTest_nonneg (Set.mem_univ_pi.mp hx 0).2 (Set.mem_univ_pi.mp hx 1).2
+  have hm (x : PairPoint) (_hx : x ∈ pairCube) (y : PairPoint) (hy : y ∈ pairCube)
+      (hxy : ∀ k, x k ≤ y k) : pairTest x ≤ pairTest y := by
+    have hy₀ := (Set.mem_univ_pi.mp hy 0).2
+    have hy₁ := (Set.mem_univ_pi.mp hy 1).2
+    exact one_div_le_one_div_of_le (by linarith only [hy₀, hy₁]) (by linarith only [hxy 0, hxy 1])
+  obtain ⟨T, hT, h⟩ := exists_affinePairHarmonic_upper (movingPairForms j)
+    (movingPairBounds j) hL hc pairTest pairTest_continuous hn hm 2 epsilon le_rfl heps
+  have hsub : manuscriptWSeedMovingPairDomain j ⊆ logPrimeBox
+      (fun _ : Fin 2 => (1 / 5 : ℝ)) (fun _ => 9 / 20) := by
+    intro x hx
+    obtain ⟨h₀, h₁, h₂, h₃⟩ := manuscriptWSeedMovingPairDomain_bounds hx
+    exact mem_logPrimeBox.mpr (Fin.forall_fin_two.mpr
+      ⟨⟨(by norm_num : (1 / 5 : ℝ) ≤ 50 / 227).trans h₀.le, h₂.trans_lt (by norm_num)⟩,
+        ⟨(by norm_num : (1 / 5 : ℝ) ≤ 50 / 227).trans h₁.le, h₃.trans_lt (by norm_num)⟩⟩)
+  rw [← movingPairDomain_eq_gates, Set.inter_eq_right.mpr hsub] at h
+  have hk : (∫ x in manuscriptWSeedMovingPairDomain j, pairTest x * ∏ k, 1 / x k) =
+      manuscriptWSeedMovingPairIntegral j := by
+    unfold manuscriptWSeedMovingPairIntegral
+    apply integral_congr_ae
+    filter_upwards with x
+    simp only [pairKernel, pairTest, Fin.prod_univ_two, div_eq_mul_inv, one_mul, mul_inv_rev]
+    ring
+  rw [hk] at h
+  refine ⟨T, hT, fun U hU P hp => h U hU P ?_⟩
+  intro p hmem
+  obtain ⟨h₁, h₂, hx⟩ := hp p hmem
+  obtain ⟨hl₁, hl₂, hu₁, hu₂⟩ := manuscriptWSeedMovingPairDomain_bounds hx
+  rw [movingPairDomain_eq_gates] at hx
+  exact ⟨h₁, h₂, Fin.forall_fin_two.mpr
+    ⟨⟨hl₁, hu₁.trans_lt (by norm_num)⟩, ⟨hl₂, hu₂.trans_lt (by norm_num)⟩⟩, fun k => (hx k).le⟩
 
 private def cornerForms : Fin 4 → PairForm :=
   ![-firstCoord, firstCoord - secondCoord, secondCoord, -(secondCoord + (2 : ℝ) • firstCoord)]

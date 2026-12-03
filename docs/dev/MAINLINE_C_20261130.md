@@ -546,6 +546,30 @@ B 线输入为原编号和秩上同系数的一个 signed PP 和。冻结尾项�
 七个相关模块通过严格编译，五个模块通过独立内核回放。五项公开接口类型核对通过，
 传递公理只有 `propext`、`Classical.choice`、`Quot.sound`。
 
+## F084-S1 原 Γ7、Γ8 的移动截点与普通主项（2026-12-03）
+
+`manuscriptWSeed_moving_pair_mem_domain` 直接在两个原字面素数词上核对
+严格次序和原开区间，较小素数 `p` 仍是实际余因子的筛截点。普通上筛在完整
+物理前缀 `d = p₁p₂qpr` 和同一子层级 `R = Q/d` 上采用
+`y = min(p, sqrt R)`。实际几何给出 `y ≤ p`、`y ≤ N` 和
+`2 ≤ log R / log y ≤ 3`，因此该上筛的普通主项系数为一。带符号余项使用同一个
+原生上筛系数与完整物理模数。
+
+两个实际父行主项复用已有倒数素数平均和子层级算术权重比较。
+`manuscriptWSeedMovingPairIntegral_eq_frozen` 把两个开域的积分精确化为
+`ordinaryTriangle a1` 与 `ordinaryRectangle a1 a2`。非互素中心的实际补数
+必须是 `N` 的素因子，固定秩乘积重数界将其全部支付进原奇异归一化预算。
+
+`eventually_manuscriptWSeed_moving_pair_count_le_frozen` 对任意保留行给出
+两项实际正计数的上界，保留上述两个普通费用和准确的带符号
+`manuscriptWSeedMovingPairRemainder`。这个余项仍覆盖完整模数范围，
+短模数经典 BV 支付及长模数供应的拆分待接入。F084 整体、H248 四轮反馈和
+`hLower` 仍为 OPEN。
+[移动截点与实际普通计数](../../ImbalancedChen/P5U6ManuscriptMovingPairs.lean)
+
+六个相关模块通过严格编译，三个模块通过独立内核回放。六项公开接口类型核对通过，
+传递公理只有 `propext`、`Classical.choice`、`Quot.sound`。
+
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 
 `manuscriptRawDensity_eq_buchstab_upper` 在原无预筛载体上，将实际行密度展开为
