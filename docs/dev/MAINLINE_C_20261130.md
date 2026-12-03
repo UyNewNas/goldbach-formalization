@@ -276,7 +276,22 @@ Buchstab 子项以正号进入。内层素数窗口在归一化后严格高于�
 双子项模块及其三个直接工程依赖通过本地严格编译和独立内核回放，五项声明
 类型已核对，八项传递公理检查仅含 `propext`、`Classical.choice`、`Quot.sound`。
 
-普通双子项的加权主项平均、短端与中心费用仍需支付。长端保留上述原生系数。
+`exists_manuscriptWSeedOrdinaryPairs_upper_with_long_remainder` 在两个普通双子
+域的所有实际行上支付短端和中心费用。不互素的完整标记只能计到 `N` 的素因子。
+固定输出 `r` 时，五个素数槽均为 `N-r` 的大素因子，域标签最多两种，因此中心费用
+为 `O(log N)`。在互素部分，固定完整物理模数同样限制五个素数槽，确定标记后原生
+筛余因子唯一。因此一次经典 BV 支付覆盖全部短端，总费用为 `O(N/log³ N)`。
+两项各用局部预算的一半，并在原 `1/5` 处与父项预算合并。
+`exists_manuscriptRows_lower_of_ordinary_seed_with_long_remainders` 将结果接入
+实际第六计数。普通双子项的主项与 `manuscriptWSeedPairLong` 共用目标互素标记，
+长端保留实际 `Bp₁p₂k > panModulusCutoff N Dpair` 和原生上筛权。
+[短端、中心与第六计数](../../ImbalancedChen/P5U6ManuscriptPairShort.lean)
+
+两个改动模块通过本地严格编译和独立内核回放。三项出口类型已核对，四项
+传递公理检查仅含 `propext`、`Classical.choice`、`Quot.sound`。
+
+普通双子项的加权主项仍须取平均。三个实际长端分别保留其有符号需求，普通正基底
+及正双子项需要上界，负窗口需要下界。
 原角区与切换项的正乘积成本及同一保留策略的四轮反馈仍待接入 H248 行增量。
 F084 与 S1 `hLower` 仍为 OPEN。
 

@@ -262,28 +262,26 @@ private theorem pair_primes_geometry {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → 
 
 /-- The actual D5+ and D6 counts take the ordinary upper at their child
 levels. The main term and signed AP remainder use the same native weight. -/
-theorem eventually_manuscriptWSeedOrdinaryPairs_upper (epsilon : ℝ) (heps : 0 < epsilon) :
+theorem eventually_manuscriptWSeedOrdinaryPair_upper (epsilon : ℝ) (heps : 0 < epsilon) :
     ∀ᶠ N : ℕ in atTop, Even N → ∀ (E : ℕ × ℕ → Prop), ∀ t ∈ manuscriptRows N E,
       ∀ q ∈ manuscriptWSeedPrimes N t, ∀ i : Fin 2,
       let b := t.1 * t.2 * q
       let Q := manuscriptPrimeLevel N t
       let m (p : ℕ × ℕ) := b * p.1 * p.2
-      (∑ p ∈ manuscriptWSeedOrdinaryPairs N t q i, cleanCount N b (m p) (seedCutoff Q b (227 / 50))) ≤
-        (1 + epsilon) * (∑ p ∈ manuscriptWSeedOrdinaryPairs N t q i, Theta N Q {m p} (fun _ => 1)) +
-        ∑ p ∈ manuscriptWSeedOrdinaryPairs N t q i, nativeUpperRemainder N (m p) (Nat.ceil (cutoff N))
+      ∀ p ∈ manuscriptWSeedOrdinaryPairs N t q i,
+      cleanCount N b (m p) (seedCutoff Q b (227 / 50)) ≤
+        (1 + epsilon) * Theta N Q {m p} (fun _ => 1) + nativeUpperRemainder N (m p) (Nat.ceil (cutoff N))
           (manuscriptWSeedPairUpperCutoff N t q p) (Q / (m p : ℝ)) := by
   obtain ⟨T, _, hden⟩ := nativeUpperDensity_bound (eta := a / 20) (by norm_num [a]) heps
   filter_upwards [eventually_ge_atTop (max 4 T)] with N hN
   intro hEven E t ht q hq i
+  dsimp only
+  intro p hp
   have hN4 := (le_max_left 4 T).trans hN
   have hN1 : 1 < N := by omega
   have hlogN := Real.log_pos (by exact_mod_cast hN1 : (1 : ℝ) < N)
   have hli : 0 ≤ logarithmicIntegral N :=
     (div_nonneg (Nat.cast_nonneg N) (by positivity : 0 ≤ 2 * Real.log (N : ℝ))).trans (box_trueLi_lower hN4)
-  dsimp only
-  rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-  apply Finset.sum_le_sum
-  intro p hp
   let b := t.1 * t.2 * q
   let Q := manuscriptPrimeLevel N t
   let m := b * p.1 * p.2
@@ -313,6 +311,22 @@ theorem eventually_manuscriptWSeedOrdinaryPairs_upper (epsilon : ℝ) (heps : 0 
     _ = _ := by
       simp only [Theta, Finset.sum_singleton, one_mul, R, div_eq_mul_inv, mul_inv_rev]
       ring
+
+theorem eventually_manuscriptWSeedOrdinaryPairs_upper (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, Even N → ∀ (E : ℕ × ℕ → Prop), ∀ t ∈ manuscriptRows N E,
+      ∀ q ∈ manuscriptWSeedPrimes N t, ∀ i : Fin 2,
+      let b := t.1 * t.2 * q
+      let Q := manuscriptPrimeLevel N t
+      let m (p : ℕ × ℕ) := b * p.1 * p.2
+      (∑ p ∈ manuscriptWSeedOrdinaryPairs N t q i, cleanCount N b (m p) (seedCutoff Q b (227 / 50))) ≤
+        (1 + epsilon) * (∑ p ∈ manuscriptWSeedOrdinaryPairs N t q i, Theta N Q {m p} (fun _ => 1)) +
+        ∑ p ∈ manuscriptWSeedOrdinaryPairs N t q i, nativeUpperRemainder N (m p) (Nat.ceil (cutoff N))
+          (manuscriptWSeedPairUpperCutoff N t q p) (Q / (m p : ℝ)) := by
+  filter_upwards [eventually_manuscriptWSeedOrdinaryPair_upper epsilon heps] with N h
+  intro he E t ht q hq i
+  dsimp only
+  rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum (h he E t ht q hq i)
 
 def manuscriptWSeedPairTheta (N : ℕ) (t : ℕ × ℕ) (q : ℕ) : ℝ :=
   ∑ i : Fin 2, ∑ p ∈ manuscriptWSeedOrdinaryPairs N t q i,
