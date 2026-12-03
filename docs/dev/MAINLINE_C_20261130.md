@@ -49,6 +49,15 @@
 `propext`、`Classical.choice`、`Quot.sound`。普通截断区模块保留原定理的
 未使用形参，编译时仅对该模块关闭了相应的警告。
 
+### 原十六策略的整盒取舍
+
+`wholeBoxEligibleTest_sound` 和 `wholeBoxIneligibleTest_sound` 分别把有理检验
+转成闭盒内逐点的许可和排除。检验保留原 cap 的两个分支、全平方与选中平方条件，
+以及 `W` 的附加门。F086 使用原第四层生产器共用的仿射取界，导入链现已可以
+绕过该生产器。仿射模块与整盒证书均通过严格编译、独立内核回放，两项证书出口
+的类型与传递公理也已核对。实际计数接合、共同数值上端点和 signed PP 供应仍待完成。
+[整盒证书](../../ImbalancedChen/P5ZU1011OriginalSixteenBoxCertificates.lean)
+
 ## F085-S1 原 U7、U8、U9 共用实际 A 线上筛系数（2026-12-03）
 
 S1 三项正成本现在用同一紧致上筛策略、同一 beta 附着和自然数枚举上限

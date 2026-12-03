@@ -1,14 +1,12 @@
 import ImbalancedChen.P5ZU1011OriginalSixteenPolicyBank
-import ImbalancedChen.P2OriginalFourthCapProducerInterface
+import ImbalancedChen.P2OriginalFourthCapAffine
 
 /-!
 # Whole-box rational certificates for the original sixteen-policy bank
 
-SOURCE ONLY / UNCOMPILED / NOT ROOT ACCEPTED.
-
 This is the ORIGINAL typed bank: mask IDs 1,...,15 and the distinct W
 policy ID16. Rational affine endpoint evaluation is reused from the
-existing P2 fourth-cap producer interface. Only the original sixteen
+shared affine module. Only the original sixteen
 circuits and their strict eligibility tests are new here.
 
 For a mask cap min(A(s),C(s)), BOTH affine branches are enclosed before
@@ -27,6 +25,10 @@ open Set
 open scoped BigOperators
 open U11Integral
 open P2OriginalFourthCapProducerInterface
+
+local instance (p : Policy) (i : Fin 4) : Decidable (Selected p i) := by
+  unfold Selected
+  infer_instance
 
 abbrev RationalPoint := Fin 4 → ℚ
 
@@ -58,6 +60,10 @@ def prefixPiece : Affine := ⟨0, fun _ => 1⟩
 
 def wExtraPiece : Affine := ⟨1 / 2, fun i => if i = 0 then 1 / 2 else 0⟩
 
+private theorem cast_ite_mul (P : Prop) [Decidable P] (c : ℚ) (x : ℝ) :
+    ((if P then c else 0 : ℚ) : ℝ) * x = if P then (c : ℝ) * x else 0 := by
+  by_cases h : P <;> simp [h]
+
 private theorem selected_scaled_sum (p : Policy) (c : ℚ) (v : LogFour) :
     (∑ i : Fin 4, ((if Selected p i then c else 0 : ℚ) : ℝ) * v i) =
       (c : ℝ) * selectedMass p v := by
@@ -78,8 +84,9 @@ theorem capPiece_eval (p : Policy) (left : Bool) (v : LogFour) :
         Affine.eval, selected_scaled_sum, Rat.cast_div, Rat.cast_ofNat,
         Rat.cast_neg, Rat.cast_one]
     <;> ring
-  · simp [capPiece, hp, Affine.eval, ite_mul]
-    <;> ring
+  · simp only [capPiece, if_neg hp, Affine.eval, cast_ite_mul, Finset.sum_ite_eq',
+      Finset.mem_univ, if_true, Rat.cast_div, Rat.cast_ofNat, Rat.cast_neg]
+    ring
 
 theorem cap_eq_piece_min (p : Policy) (v : LogFour) :
     cap p v = if p.val < 15 then
@@ -90,36 +97,37 @@ theorem cap_eq_piece_min (p : Policy) (v : LogFour) :
 theorem fullSquarePiece_eval (j : Fin 4) (v : LogFour) :
     (fullSquarePiece j).eval v = fullSquare j v := by
   simp only [fullSquarePiece, Affine.eval, Rat.cast_zero, zero_add,
-    Rat.cast_add, add_mul, Finset.sum_add_distrib, fullSquare]
-  congr 1
-  · apply Finset.sum_congr rfl
-    intro i hi
-    by_cases hij : i.val < j.val <;> simp [hij]
-  · simp [ite_mul]
+    Rat.cast_add, add_mul, Finset.sum_add_distrib, fullSquare, cast_ite_mul,
+    Rat.cast_one, Rat.cast_ofNat, one_mul, Finset.sum_ite_eq', Finset.mem_univ, if_true]
 
 theorem selectedSquarePiece_eval (p : Policy) (j : Fin 4) (v : LogFour) :
     (selectedSquarePiece p j).eval v = selectedSquare p j v := by
   simp only [selectedSquarePiece, Affine.eval, Rat.cast_zero, zero_add,
-    Rat.cast_add, add_mul, Finset.sum_add_distrib, selectedSquare, selectedMass]
-  congr 1
-  · congr 1
-    · apply Finset.sum_congr rfl
-      intro i hi
-      by_cases hs : Selected p i <;> simp [hs]
-    · apply Finset.sum_congr rfl
-      intro i hi
-      by_cases hs : i.val < j.val ∧ ¬Selected p i <;> simp [hs]
-  · simp [ite_mul]
+    Rat.cast_add, add_mul, Finset.sum_add_distrib, selectedSquare, selectedMass,
+    cast_ite_mul, Rat.cast_one, Rat.cast_ofNat, one_mul, Finset.sum_ite_eq',
+    Finset.mem_univ, if_true]
+  apply congrArg (fun x : ℝ => x + 2 * v j)
+  apply congrArg₂ (· + ·)
+  · apply Finset.sum_congr rfl
+    intro i _
+    by_cases hi : Selected p i
+    · simp only [if_pos hi]
+    · simp only [if_neg hi]
+  · apply Finset.sum_congr rfl
+    intro i _
+    by_cases hi : i.val < j.val ∧ ¬Selected p i
+    · simp only [if_pos hi]
+    · simp only [if_neg hi]
 
 theorem prefixPiece_eval (v : LogFour) :
     prefixPiece.eval v = U11SelectedLargest.prefixSum v := by
-  simp [prefixPiece, Affine.eval, Fin.sum_univ_succ, U11SelectedLargest.prefixSum]
-  <;> ring
+  simp [prefixPiece, Affine.eval, Fin.sum_univ_succ, U11SelectedLargest.prefixSum]; ring
 
 theorem wExtraPiece_eval (v : LogFour) :
     wExtraPiece.eval v = (1 + v 0) / 2 := by
-  simp [wExtraPiece, Affine.eval, ite_mul]
-  <;> ring
+  simp only [wExtraPiece, Affine.eval, cast_ite_mul, Finset.sum_ite_eq', Finset.mem_univ,
+    if_true, Rat.cast_div, Rat.cast_one, Rat.cast_ofNat]
+  ring
 
 def selectedMassQ (p : Policy) (q : RationalPoint) : ℚ :=
   ∑ i : Fin 4, if Selected p i then q i else 0
@@ -210,7 +218,9 @@ theorem wholeBoxEligibleTest_sound (p : Policy) (B : Box)
   unfold WholeBoxEligible at ht
   intro v hv
   have hc := (cap_bounds p B hv).1
-  have hhalf : (1 / 2 : ℝ) < (capLower p B : ℝ) := by exact_mod_cast ht.1
+  have hhalf : (1 / 2 : ℝ) < (capLower p B : ℝ) := by
+    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
+      (Rat.cast_lt.mpr ht.1 : ((1 / 2 : ℚ) : ℝ) < (capLower p B : ℝ))
   refine ⟨hhalf.trans_le hc, ?_, ?_⟩
   · intro j
     have hj := (fullSquarePiece j).eval_le_upper B.lo B.hi v hv.1 hv.2
@@ -231,7 +241,9 @@ theorem wholeBoxEligibleTest_sound (p : Policy) (B : Box)
       rw [wExtraPiece_eval] at hs
       have htA : (wExtraPiece.upper B.lo B.hi : ℝ) < (capLower p B : ℝ) := by
         exact_mod_cast ht.2.2.1
-      have htX : (B.hi 0 : ℝ) < (25 / 128 : ℝ) := by exact_mod_cast ht.2.2.2
+      have htX : (B.hi 0 : ℝ) < (25 / 128 : ℝ) := by
+        simpa only [Rat.cast_div, Rat.cast_ofNat] using
+          (Rat.cast_lt.mpr ht.2.2.2 : (B.hi 0 : ℝ) < ((25 / 128 : ℚ) : ℝ))
       exact ⟨hs.trans_lt (htA.trans_le hc), (hv.2 0).trans_lt htX⟩
 
 /-- Non-strict reverse comparisons reject a strict original gate on the
@@ -257,7 +269,9 @@ theorem wholeBoxIneligibleTest_sound (p : Policy) (B : Box)
   intro v hv he
   have hc := (cap_bounds p B hv).2
   rcases ht with hhalf | hfull | hextra
-  · have hhalfR : (capUpper p B : ℝ) ≤ (1 / 2 : ℝ) := by exact_mod_cast hhalf
+  · have hhalfR : (capUpper p B : ℝ) ≤ (1 / 2 : ℝ) := by
+      simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
+        (Rat.cast_le.mpr hhalf : (capUpper p B : ℝ) ≤ ((1 / 2 : ℚ) : ℝ))
     exact (not_lt_of_ge (hc.trans hhalfR)) he.1
   · obtain ⟨j, hj⟩ := hfull
     have hsq := (fullSquarePiece j).lower_le_eval B.lo B.hi v hv.1 hv.2
@@ -284,7 +298,9 @@ theorem wholeBoxIneligibleTest_sound (p : Policy) (B : Box)
         have hAR : (capUpper p B : ℝ) ≤ (wExtraPiece.lower B.lo B.hi : ℝ) := by
           exact_mod_cast hA
         exact (not_lt_of_ge ((hc.trans hAR).trans hs)) heextra.1
-      · have hXR : (25 / 128 : ℝ) ≤ (B.lo 0 : ℝ) := by exact_mod_cast hX
+      · have hXR : (25 / 128 : ℝ) ≤ (B.lo 0 : ℝ) := by
+          simpa only [Rat.cast_div, Rat.cast_ofNat] using
+            (Rat.cast_le.mpr hX : ((25 / 128 : ℚ) : ℝ) ≤ (B.lo 0 : ℝ))
         exact (not_lt_of_ge (hXR.trans (hv.1 0))) heextra.2
 
 end
