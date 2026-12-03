@@ -355,8 +355,24 @@ Buchstab 子项以正号进入。内层素数窗口在归一化后严格高于�
 新模块通过严格编译和独立内核回放。六项公开出口通过类型断言，传递公理仅有
 `propext`、`Classical.choice`、`Quot.sound`。
 
-角区仍需原光滑上包及同一 A 线上筛系数的 signed PP 输入。切换项的正乘积
-成本及同一保留策略的四轮反馈仍待接入 H248 行增量。
+`manuscriptWSeedCornerSmoothProfile` 对两支原仿射余量使用非负光滑上包，
+交叠处权重仍在 `[0,1]`。完整乘积低端依原稿在 `Y=N^(1-kappa_0)` 与
+`2Y` 之间过渡，上端在物理乘积 `N` 处设过渡带。原角区在完整乘积
+`2Y ≤ m < N` 时权重等于一。`eventually_manuscriptWSeedCorner_count_le_smooth`
+把实际角区的素数补数计数交给该光滑权重，低端截去的全部秩合用任意小的
+`epsilon * singularNormalization N` 预算。
+
+`manuscriptWSeedCornerSmoothPP_eq_charts` 在同一个模数集合和物理系数上，
+把光滑 signed PP 精确展开为原有非负二进图表和。非空 (k) 槽图表的完整尺度
+介于 `Y/2^k` 与 `2^k*(N+collar)` 之间。
+[光滑上包、低端费用和完整乘积尺度](../../ImbalancedChen/P5U6ManuscriptCornerSmooth.lean)
+
+新模块通过严格编译，连同两个本轮编译的依赖通过独立内核回放。十一项公开定理通过类型
+断言，传递公理仅有 `propext`、`Classical.choice`、`Quot.sound`。
+
+角区仍需光滑上包的无筛质量增量预算、定量混合 Euler 导数界及同一 A 线上筛系数
+的 signed PP 输入。切换项的正乘积成本及同一保留策略的四轮反馈仍待接入
+H248 行增量。
 F084 与 S1 `hLower` 仍为 OPEN。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
