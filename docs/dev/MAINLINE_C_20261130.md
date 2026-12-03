@@ -1,5 +1,26 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## F084-S1 稳定第六行盒的实际带符号卷积（2026-12-03）
+
+`manuscriptMarkedAtom_long_convolution` 将单个稳定细盒的实际长模数贡献精确展开为
+三组卷积。槽位保留原标记和粗素数载体。对剪裁后的盒排序并去除重复素因子，
+归一化分母仍是原粗槽的重复标签析因数。共同 Rosser 权重由实际原系数的符号
+选择，小因子全部附着到第三组，测试在附着后的完整模数上执行。
+
+`manuscriptAtom_group_bounds` 与 `manuscriptAtom_attached_group_bounds` 给出三组的
+系数绝对值界 1。前两组使用原端点乘积，第三组的端点乘积只乘原共同
+`L = N^ε`。三组重排和端点余量由已验证的
+`manuscriptRows_pairPolicy_attached_atom` 供应。
+[卷积恒等式与支撑界](../../ImbalancedChen/P5U6ManuscriptAtomConvolution.lean)
+
+两个变更的 Lean 模块通过严格编译与独立内核回放。七个出口的传递公理均只有
+`propext`、`Classical.choice`、`Quot.sound`。本轮闭合单盒重排，无新增完整冻稿公式。
+
+余下的有限步骤是把实际长和分配到全体稳定盒及删去的行、墙带部分，保留被删项的
+有符号余项。已有的加权密度预算可用于密度损失。实际 W 反馈的加权 H248 密度
+仍待供应。F041/F043 的输入仍是对同一实际物理系数、完整模数截点及原 primitive
+差值的长模数带符号界。F084 和 S1 `hLower` 仍为 OPEN。
+
 ## F084-S1 原标记行边界与整盒析因数（2026-12-03）
 
 在同一有限 cap 方案下，素数带的四个端点和原残余截点现在与前缀策略墙放在

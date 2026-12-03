@@ -50,12 +50,13 @@ theorem actualPrimeFineLabelFinset_prime_lt {N : ℕ} (hN : 1 ≤ N)
 
 /-- Sorting is performed inside the same original label blocks. There is
 no caller premise that sorting preserves its fine-label box. -/
-theorem actualPrimeFineLabelBlocks_sort {N : ℕ} (hN : 1 ≤ N)
-    {τ : ℝ} (hτ : 0 ≤ τ) :
+theorem actualPrimeFineLabelBlocks_sort_of_subset {N : ℕ} (hN : 1 ≤ N)
+    {τ : ℝ} (hτ : 0 ≤ τ) (B : ℕ → Finset ℕ)
+    (hsub : ∀ j, B j ⊆ actualPrimeFineLabelFinset N τ j) :
     ∀ blocks : List (ℕ × ℕ), blocks.Pairwise (fun b c => c.1 < b.1) →
-      ∀ ps ∈ actualPrimeSlotBox (actualPrimeFineLabelFinset N τ)
+      ∀ ps ∈ actualPrimeSlotBox B
         (actualPrimeLabelBlocksWord blocks),
-      ∃ qs ∈ actualPrimeSlotBox (actualPrimeFineLabelFinset N τ)
+      ∃ qs ∈ actualPrimeSlotBox B
         (actualPrimeLabelBlocksWord blocks), qs.Perm ps ∧ qs.SortedGE := by
   intro blocks
   induction blocks with
@@ -69,14 +70,14 @@ theorem actualPrimeFineLabelBlocks_sort {N : ℕ} (hN : 1 ≤ N)
       intro horder ps hps
       obtain ⟨hcross, htail⟩ := List.pairwise_cons.mp horder
       obtain ⟨as, has, bs, hbs, rfl⟩ :=
-        (actualPrimeSlotBox_mem_append (actualPrimeFineLabelFinset N τ)
+        (actualPrimeSlotBox_mem_append B
           (List.replicate m i) (actualPrimeLabelBlocksWord blocks) ps).mp hps
       obtain ⟨hcs, hcperm, hcsorted⟩ := actualPrimeSlotBox_replicate_sort
-        (actualPrimeFineLabelFinset N τ) i m as has
+        B i m as has
       obtain ⟨ds, hds, hdperm, hdsorted⟩ := ih htail bs hbs
       let cs := as.mergeSort (· ≥ ·)
       refine ⟨cs ++ ds, ?_, hcperm.append hdperm, ?_⟩
-      · exact (actualPrimeSlotBox_mem_append (actualPrimeFineLabelFinset N τ)
+      · exact (actualPrimeSlotBox_mem_append B
           (List.replicate m i) (actualPrimeLabelBlocksWord blocks) _).mpr
             ⟨cs, hcs, ds, hds, rfl⟩
       · apply List.Pairwise.sortedGE
@@ -84,15 +85,24 @@ theorem actualPrimeFineLabelBlocks_sort {N : ℕ} (hN : 1 ≤ N)
         refine ⟨hcsorted.pairwise, hdsorted.pairwise, ?_⟩
         intro p hp q hq
         have hpi : p ∈ actualPrimeFineLabelFinset N τ i :=
-          ((mem_actualPrimeSlotBox_replicate _ m cs).mp
-            ((actualPrimeSlotBox_replicate_label_eq _ i m) ▸ hcs)).2 p hp
+          hsub i (((mem_actualPrimeSlotBox_replicate _ m cs).mp
+            ((actualPrimeSlotBox_replicate_label_eq _ i m) ▸ hcs)).2 p hp)
         have hbelow : ∀ q ∈ ds, q < p :=
-          actualPrimeSlotBox_forall (actualPrimeFineLabelFinset N τ)
+          actualPrimeSlotBox_forall B
             (actualPrimeLabelBlocksWord blocks) (fun q => q < p) (by
               intro j hj q hq
               obtain ⟨b, hb, rfl⟩ := actualPrimeLabelBlocksWord_mem hj
-              exact actualPrimeFineLabelFinset_prime_lt hN hτ (hcross b hb) hpi hq) ds hds
+              exact actualPrimeFineLabelFinset_prime_lt hN hτ (hcross b hb) hpi (hsub _ hq)) ds hds
         exact (hbelow q hq).le
+
+theorem actualPrimeFineLabelBlocks_sort {N : ℕ} (hN : 1 ≤ N)
+    {τ : ℝ} (hτ : 0 ≤ τ) :
+    ∀ blocks : List (ℕ × ℕ), blocks.Pairwise (fun b c => c.1 < b.1) →
+      ∀ ps ∈ actualPrimeSlotBox (actualPrimeFineLabelFinset N τ)
+        (actualPrimeLabelBlocksWord blocks),
+      ∃ qs ∈ actualPrimeSlotBox (actualPrimeFineLabelFinset N τ)
+        (actualPrimeLabelBlocksWord blocks), qs.Perm ps ∧ qs.SortedGE :=
+  actualPrimeFineLabelBlocks_sort_of_subset hN hτ _ (fun _ _ h => h)
 
 /-- This is the original strictly decreasing prime-box carrier. The
 same target-divisor exclusions and half-open fine endpoints remain in its
