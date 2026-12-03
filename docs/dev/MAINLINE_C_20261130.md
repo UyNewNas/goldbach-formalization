@@ -400,7 +400,24 @@ Buchstab 子项以正号进入。内层素数窗口在归一化后严格高于�
 两个变更模块通过严格编译及独立内核回放。四项公开定理通过类型断言，传递公理
 仅有 `propext`、`Classical.choice`、`Quot.sound`。
 
-角区仍需定量混合 Euler 导数界、同一 A 线上筛系数的正计数交接及 signed PP 输入。
+`exists_manuscriptWSeedCorner_count_le_of_compact_upper` 将光滑质量上界接到
+F085 的同一实际 compact upper 策略、完整物理模数集和系数。有限除数和使用
+`Nat.dist m N`，因此 `m = N` 及上端过渡带 `m > N` 保留 `m ≡ N (mod q)`
+的贡献。正计数比较在整个光滑载体上使用非负上筛和。小素数补数费用及互素
+中心费用各自趋于相对于 `singularNormalization N` 可忽略。原 `m ≤ N` 的
+正计数和有限求和接口保持原类型。
+
+当 A 线给出该系数的 `K0` 密度界，并且 B 线给出同一系数、同一光滑宽度下
+所有有效秩的一个 signed PP 和的 `O(N/(log N)^3)` 界时，实际角区正计数
+上界为 `(K0*omegaCap*(227/50)/4*badMassLog + epsilon)*sum Theta_Q`
+加 `epsilon*singularNormalization N`。光滑宽度在大 `N` 阈值之前选定。
+[实际角区正计数交接](../../ImbalancedChen/P5U6ManuscriptCornerPositive.lean)
+
+七个目标模块通过严格编译，四个模块通过独立内核回放，其中包含既有 F085
+正计数消费者。五项接口类型断言通过，传递公理只有 `propext`、
+`Classical.choice`、`Quot.sound`。
+
+角区仍需定量混合 Euler 导数界、上述 A 线密度界和 B 线 signed PP 输入。
 切换项的正乘积成本及同一保留策略的四轮反馈仍待接入 H248 行增量。
 F084 与 S1 `hLower` 仍为 OPEN。
 
