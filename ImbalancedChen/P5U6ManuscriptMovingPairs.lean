@@ -318,43 +318,25 @@ open MeasureTheory Set
 open scoped Interval
 open P2SeedOmegaLiteralFibre (a0 a1 a2 ordinaryTriangle ordinaryRectangle)
 
-/-- The open D7 and D8 integrals equal the two ordinary frozen costs.
-Only the measure-zero endpoints change when writing the iterated integrals. -/
-theorem manuscriptWSeedMovingPairIntegral_eq_frozen (j : Fin 2) :
-    manuscriptWSeedMovingPairIntegral j =
-      if j.val = 0 then ordinaryTriangle a1 else ordinaryRectangle a1 a2 := by
-  let D := manuscriptWSeedMovingPairDomain j
-  let lo (u : ℝ) := if j.val = 0 then u else a1
-  let hi := if j.val = 0 then a1 else a2
+/-- Write the original ordinary pair kernel on an open domain as its
+iterated integral over the same fibres. -/
+theorem manuscriptWSeed_pair_integral_eq_fibres
+    (D : Set (Fin 2 → ℝ)) (lo hi : ℝ → ℝ) {left right : ℝ}
+    (hD : MeasurableSet D) (hK : IntegrableOn P2EnhancedSeedPairD6Primitive.pairKernel D)
+    (hleft : left ≤ right)
+    (hmem : ∀ u v : ℝ, (![u, v] : Fin 2 → ℝ) ∈ D ↔ u ∈ Ioo left right ∧ v ∈ Ioo (lo u) (hi u))
+    (horder : ∀ u ∈ Ioo left right, lo u ≤ hi u) :
+    (∫ x in D, P2EnhancedSeedPairD6Primitive.pairKernel x) =
+      ∫ u in left..right, ∫ v in lo u..hi u, P2SeedOmegaLiteralFibre.pairKernel u v := by
   let F := D.indicator P2EnhancedSeedPairD6Primitive.pairKernel
-  have hD : MeasurableSet D := by
-    fin_cases j
-    · exact P2EnhancedSeedPairD7Domain.measurableSet_D7
-    · exact P2EnhancedSeedPairD8Geometry.measurableSet_D8
-  have hK : IntegrableOn P2EnhancedSeedPairD6Primitive.pairKernel D := by
-    fin_cases j
-    · exact P2EnhancedSeedPairD7Integral.integrableOn_pairKernel_D7
-    · exact P2EnhancedSeedPairD8Integral.integrableOn_pairKernel_D8
   have hF : Integrable F := hK.integrable_indicator hD
-  have hmem (u v : ℝ) : (![u, v] : Fin 2 → ℝ) ∈ D ↔ u ∈ Ioo a0 a1 ∧ v ∈ Ioo (lo u) hi := by
-    fin_cases j
-    · change (![u, v] : Fin 2 → ℝ) ∈ P2EnhancedSeedPairD7Domain.D7 ↔ _
-      rw [P2EnhancedSeedPairD7Domain.D7_dictionary]
-      norm_num [lo, hi, a0, a1, P2EnhancedSeedPairD7Domain.uLo, P2EnhancedSeedPairD7Domain.uHi,
-        Set.mem_Ioo, and_assoc]
-      intro _ h₂ h₃
-      exact h₂.trans h₃
-    · change (![u, v] : Fin 2 → ℝ) ∈ P2EnhancedSeedPairD8Geometry.D8 ↔ _
-      rw [P2EnhancedSeedPairD8Geometry.D8_dictionary]
-      norm_num [lo, hi, a0, a1, a2, P2EnhancedSeedPairD8Geometry.uLo, P2EnhancedSeedPairD8Geometry.uHi,
-        P2EnhancedSeedPairD8Geometry.vLo, P2EnhancedSeedPairD8Geometry.vHi, Set.mem_Ioo, and_assoc]
-  have hinner (u : ℝ) : (∫ v : ℝ, F ![u, v]) = (Ioo a0 a1).indicator
-      (fun u => ∫ v in Ioo (lo u) hi, P2SeedOmegaLiteralFibre.pairKernel u v) u := by
-    by_cases hu : u ∈ Ioo a0 a1
+  have hinner (u : ℝ) : (∫ v : ℝ, F ![u, v]) = (Ioo left right).indicator
+      (fun u => ∫ v in Ioo (lo u) (hi u), P2SeedOmegaLiteralFibre.pairKernel u v) u := by
+    by_cases hu : u ∈ Ioo left right
     · rw [Set.indicator_of_mem hu, ← integral_indicator measurableSet_Ioo]
       apply integral_congr_ae
       filter_upwards with v
-      by_cases hv : v ∈ Ioo (lo u) hi
+      by_cases hv : v ∈ Ioo (lo u) (hi u)
       · dsimp only [F]
         rw [Set.indicator_of_mem ((hmem u v).mpr ⟨hu, hv⟩), Set.indicator_of_mem hv]
         rfl
@@ -375,22 +357,55 @@ theorem manuscriptWSeedMovingPairIntegral_eq_frozen (j : Fin 2) :
       filter_upwards with v
       rw [integral_fin_zero]
       rfl
-    _ = ∫ u in Ioo a0 a1, ∫ v in Ioo (lo u) hi, P2SeedOmegaLiteralFibre.pairKernel u v := by
+    _ = ∫ u in Ioo left right, ∫ v in Ioo (lo u) (hi u), P2SeedOmegaLiteralFibre.pairKernel u v := by
       simp_rw [hinner]
       rw [integral_indicator measurableSet_Ioo]
-    _ = ∫ u in a0..a1, ∫ v in lo u..hi, P2SeedOmegaLiteralFibre.pairKernel u v := by
-      rw [intervalIntegral.integral_of_le (by norm_num [a0, a1] : a0 ≤ a1),
+    _ = ∫ u in left..right, ∫ v in lo u..hi u, P2SeedOmegaLiteralFibre.pairKernel u v := by
+      rw [intervalIntegral.integral_of_le hleft,
         ← setIntegral_congr_set Ioo_ae_eq_Ioc]
       apply setIntegral_congr_fun measurableSet_Ioo
       intro u hu
-      have hh : lo u ≤ hi := by
-        fin_cases j
-        · exact hu.2.le
-        · norm_num [lo, hi, a1, a2]
+      have hh := horder u hu
       dsimp only
       rw [intervalIntegral.integral_of_le hh, setIntegral_congr_set Ioo_ae_eq_Ioc]
-    _ = _ := by fin_cases j <;> rfl
 
+/-- The open D7 and D8 integrals equal the two ordinary frozen costs.
+Only the measure-zero endpoints change when writing the iterated integrals. -/
+theorem manuscriptWSeedMovingPairIntegral_eq_frozen (j : Fin 2) :
+    manuscriptWSeedMovingPairIntegral j =
+      if j.val = 0 then ordinaryTriangle a1 else ordinaryRectangle a1 a2 := by
+  let D := manuscriptWSeedMovingPairDomain j
+  let lo (u : ℝ) := if j.val = 0 then u else a1
+  let hi := if j.val = 0 then a1 else a2
+  have hD : MeasurableSet D := by
+    fin_cases j
+    · exact P2EnhancedSeedPairD7Domain.measurableSet_D7
+    · exact P2EnhancedSeedPairD8Geometry.measurableSet_D8
+  have hK : IntegrableOn P2EnhancedSeedPairD6Primitive.pairKernel D := by
+    fin_cases j
+    · exact P2EnhancedSeedPairD7Integral.integrableOn_pairKernel_D7
+    · exact P2EnhancedSeedPairD8Integral.integrableOn_pairKernel_D8
+  have hmem (u v : ℝ) : (![u, v] : Fin 2 → ℝ) ∈ D ↔ u ∈ Ioo a0 a1 ∧ v ∈ Ioo (lo u) hi := by
+    fin_cases j
+    · change (![u, v] : Fin 2 → ℝ) ∈ P2EnhancedSeedPairD7Domain.D7 ↔ _
+      rw [P2EnhancedSeedPairD7Domain.D7_dictionary]
+      norm_num [lo, hi, a0, a1, P2EnhancedSeedPairD7Domain.uLo, P2EnhancedSeedPairD7Domain.uHi,
+        Set.mem_Ioo, and_assoc]
+      intro _ h₂ h₃
+      exact h₂.trans h₃
+    · change (![u, v] : Fin 2 → ℝ) ∈ P2EnhancedSeedPairD8Geometry.D8 ↔ _
+      rw [P2EnhancedSeedPairD8Geometry.D8_dictionary]
+      norm_num [lo, hi, a0, a1, a2, P2EnhancedSeedPairD8Geometry.uLo, P2EnhancedSeedPairD8Geometry.uHi,
+        P2EnhancedSeedPairD8Geometry.vLo, P2EnhancedSeedPairD8Geometry.vHi, Set.mem_Ioo, and_assoc]
+  have horder (u : ℝ) (hu : u ∈ Ioo a0 a1) : lo u ≤ hi := by
+    fin_cases j
+    · exact hu.2.le
+    · norm_num [lo, hi, a1, a2]
+  calc
+    _ = ∫ u in a0..a1, ∫ v in lo u..hi, P2SeedOmegaLiteralFibre.pairKernel u v :=
+      manuscriptWSeed_pair_integral_eq_fibres D lo (fun _ => hi) hD hK
+        (by norm_num [a0, a1]) hmem horder
+    _ = _ := by fin_cases j <;> rfl
 
 private theorem eventually_moving_pair_centre_paid (delta : ℝ) (hdelta : 0 < delta) :
     ∀ᶠ N : ℕ in atTop, Even N → ∀ E : ℕ × ℕ → Prop,

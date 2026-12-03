@@ -586,12 +586,33 @@ B 线输入为原编号和秩上同系数的一个 signed PP 和。冻结尾项�
 四个普通双子、角区及正切换尾项接到实际未删第六行，保留原 `1/5`。
 负单子长余项在正费用括号内取负号，正基底和两组普通双子长余项取正号。
 角区和切换尾项仍分别接收同一物理上筛系数的 signed PP，A 线密度输入仍为 `K0`。
-标量种子费用尚需精确识别为冻稿 `actualJ2omega` 的归一化表达式，H248 四轮反馈、
-F084 整体和 `hLower` 仍为 OPEN。
 [实际第六行的普通种子下界](../../ImbalancedChen/P5U6ManuscriptRepairedSeed.lean)
 
 五个相关模块通过严格编译，三个改动模块通过独立内核回放。六项公开接口类型核对
 通过，传递公理只有 `propext`、`Classical.choice`、`Quot.sound`。
+
+## F084-S1 普通种子费用与冻稿实际增益的等式（2026-12-03）
+
+普通 D5 开域沿原仿射墙按列切片。其积分与原角区普通积分相加，精确恢复
+`ordinaryTriangle a2`。D6 的实际开矩形积分等于 `ordinaryRectangle a2 a3`。
+两处都复用前轮 D7、D8 的积分换序证明，开放端点只在 Lebesgue 积分中改写。
+
+对角区使用任意系数 `L`，实际普通种子费用满足
+`cost(L) = 5 - 5*actualJ2omega + (L-K)*omegaCap*(227/50)/4*badMassLog`。
+这里 `K = 6.81` 是冻稿种子常数，切换尾项继续使用冻稿 `switchCost`。
+实际 A 线的 `K0 = 6.7619` 使角区差额非正。复用原 Q80 证书后，实际费用已证
+不超过 `5*(1-20249/1000000)`。
+[实际标量费用与冻稿函数](../../ImbalancedChen/P5U6ManuscriptSeedScalar.lean)
+
+`exists_manuscriptRows_lower_of_frozen_seed_with_long_remainders` 将
+`5 - 5*actualJ2omega` 直接用在实际第六行下界。原四条原生长模数和、两条
+正计数 signed PP 输入与同系数 A 线密度界继续作为供给边。H248 四轮实际反馈、
+F084 整体和 `hLower` 仍为 OPEN。
+[冻稿单位下的实际第六行](../../ImbalancedChen/P5U6ManuscriptRepairedSeed.lean)
+
+三个改动模块通过严格编译，连同原 Q80 证书共四个模块通过独立内核回放。
+八项公开接口类型核对通过，传递公理只有 `propext`、`Classical.choice`、
+`Quot.sound`。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 
