@@ -183,41 +183,34 @@ private theorem regular_finite_loss
       ring
 
 set_option maxHeartbeats 1200000 in
-/-- Apply the finite-scale loss payment to the actual rectangular W4
-carrier. The nonzero beta witness is at the level being estimated. -/
-theorem f041ActualRegularFiniteLoss_rectangular
-    {κ ε : ℝ} (hκ : 0 ≤ κ) (hε : 0 < ε) :
-    let M := κ+120
-    let δ := min (1/4 : ℝ) (ε/(44*M))
-    0 < δ ∧ δ ≤ 1/4 ∧ ∀ {B : ℕ} {σ c₀ : ℝ} (a : MediumAtom)
-      (_ha : MediumAdmissible B σ κ c₀ a) (_hσ : 0 < σ)
-      (j k d R1 R2 S1 S2 : ℕ) (i : Fin 3) (y : E2GridIndex → ℕ)
-      (p₁ : ℕ × ℕ) (t : ZMod (f041FourierPeriod a))
-      (p : F041W4Block) (Y Z η : ℝ) (r ν : ℕ) (negative : Bool),
-      j ∈ dyadicIndexCarrier (actualProductCap a) →
-      k ∈ dyadicIndexCarrier (actualProductCap a) →
-      0 < d → 0 < R1 → 0 < R2 → 0 < S1 → 0 < S2 →
-      (R1:ℝ) ≤ 2*a.Q3 → (R2:ℝ) ≤ 2*a.Q3 →
-      (S1:ℝ) ≤ 2*a.Q2 → (S2:ℝ) ≤ 2*a.Q2 →
-      p ∈ f041W4RectangularOccupiedBlocks a d R1 R2 S2 i →
-      a.residue ≠ 0 → 0 ≤ η → η ≤ 1 → 0 < ν →
-      let H := actualSquareE2Cutoff a j k
-      let D : ℝ := 2^p.1
-      let C : ℝ := 2^p.2.1
-      let P : ℝ := 2^r
-      let A : ℝ := a.residue.natAbs
-      let L := Y/(ν:ℝ)
-      let Y₀ := spectralScale A P Y Z C
-      let T := f041SignedDyadicBetaCarrier a k S1 i y H p Y Z negative
-      (commonBlock (f041CommonPoissonCutoff D C (a.scale^η)) r).Nonempty →
-      ∀ q ∈ T, f041ActualBeta a k S1 i y p₁ t H p q ≠ 0 →
-      (regularBase Y₀)^(2*δ)*((q.2:ℝ)*L)^δ*((q.2:ℝ)*P)^δ*
-        (1+|Real.log Y₀|)^2 ≤ (1+28*M/ε)^2*a.scale^ε := by
-  intro M δ
-  have hM : 1 ≤ M := by dsimp [M]; linarith
-  refine ⟨lt_min (by norm_num) (by positivity), min_le_left _ _, ?_⟩
-  intro B σ c₀ a ha hσ j k d R1 R2 S1 S2 i y p₁ t p Y Z η r ν negative
-    hj hk hd hR1 hR2 hS1 hS2 hR1c hR2c hS1c hS2c hp hRes hη hη' hν H D C P A L Y₀ T hOcc q hq hβ
+/-- The polynomial scales on the actual nonzero beta support. These are the
+same caps used for the regular height loss, and also pay the native ABL and
+exceptional large-sieve scale factors. -/
+theorem f041ActualSpectralBlock_native_scale_caps
+    {B : ℕ} {σ κ c₀ : ℝ} (a : MediumAtom)
+    (ha : MediumAdmissible B σ κ c₀ a) (hσ : 0 < σ)
+    (j k d R1 R2 S1 S2 : ℕ) (i : Fin 3) (y : E2GridIndex → ℕ)
+    (p₁ : ℕ × ℕ) (t : ZMod (f041FourierPeriod a))
+    (p : F041W4Block) (Y Z η : ℝ) (r : ℕ) (negative : Bool)
+    (hj : j ∈ dyadicIndexCarrier (actualProductCap a))
+    (hk : k ∈ dyadicIndexCarrier (actualProductCap a))
+    (hd : 0 < d) (hR1 : 0 < R1) (hR2 : 0 < R2) (hS1 : 0 < S1) (hS2 : 0 < S2)
+    (hR1c : (R1:ℝ) ≤ 2*a.Q3) (hR2c : (R2:ℝ) ≤ 2*a.Q3)
+    (hS1c : (S1:ℝ) ≤ 2*a.Q2) (hS2c : (S2:ℝ) ≤ 2*a.Q2)
+    (hp : p ∈ f041W4RectangularOccupiedBlocks a d R1 R2 S2 i)
+    (hRes : a.residue ≠ 0) (hη' : η ≤ 1) :
+    let H := actualSquareE2Cutoff a j k
+    let D : ℝ := 2^p.1
+    let C : ℝ := 2^p.2.1
+    let P : ℝ := 2^r
+    let A : ℝ := a.residue.natAbs
+    let T := f041SignedDyadicBetaCarrier a k S1 i y H p Y Z negative
+    (commonBlock (f041CommonPoissonCutoff D C (a.scale^η)) r).Nonempty →
+    ∀ q ∈ T, f041ActualBeta a k S1 i y p₁ t H p q ≠ 0 →
+      2 ≤ a.scale ∧ 1 ≤ A ∧ A ≤ a.scale^(1+κ) ∧ 1 ≤ P ∧ 1 ≤ C ∧
+      1/2 ≤ Y ∧ 1/2 ≤ Z ∧ Y ≤ a.scale^31 ∧ Z ≤ a.scale^6 ∧
+      P ≤ a.scale^9 ∧ C ≤ a.scale^8 := by
+  intro H D C P A T hOcc q hq hβ
   let x := a.scale
   obtain ⟨hx2,hUx,hQ1x,hQ2x,hQ3x⟩ := f041Physical_atom_caps ha hσ
   have hx1 : 1 ≤ x := by linarith
@@ -229,8 +222,7 @@ theorem f041ActualRegularFiniteLoss_rectangular
   have hA : 1 ≤ A := by
     change (1:ℝ) ≤ (a.residue.natAbs:ℝ)
     exact_mod_cast Nat.pos_of_ne_zero (Int.natAbs_ne_zero.mpr hRes)
-  have hAc : A ≤ x^M := ha.2.2.2.2.2.2.2.1.trans
-    (Real.rpow_le_rpow_of_exponent_le hx1 (by dsimp [M]; linarith))
+  have hAc : A ≤ x^(1+κ) := ha.2.2.2.2.2.2.2.1
   have hH := f041ActualSquareE2Cutoff_polyCap ha hσ hj hk
   have hS1x : (S1:ℝ) ≤ x^2 := by
     calc
@@ -342,6 +334,53 @@ theorem f041ActualRegularFiniteLoss_rectangular
       _ ≤ x^2*(x^2)^2 := mul_le_mul h4 (pow_le_pow_left₀ (by positivity) hS1x 2)
         (by positivity) (by positivity)
       _ = _ := by ring
+  exact ⟨hx2,hA,hAc,hP,hC,hYlo,hZlo,hYc,hZc,hPc,hCc⟩
+
+set_option maxHeartbeats 1200000 in
+/-- Apply the finite-scale loss payment to the actual rectangular W4
+carrier. The nonzero beta witness is at the level being estimated. -/
+theorem f041ActualRegularFiniteLoss_rectangular
+    {κ ε : ℝ} (hκ : 0 ≤ κ) (hε : 0 < ε) :
+    let M := κ+120
+    let δ := min (1/4 : ℝ) (ε/(44*M))
+    0 < δ ∧ δ ≤ 1/4 ∧ ∀ {B : ℕ} {σ c₀ : ℝ} (a : MediumAtom)
+      (_ha : MediumAdmissible B σ κ c₀ a) (_hσ : 0 < σ)
+      (j k d R1 R2 S1 S2 : ℕ) (i : Fin 3) (y : E2GridIndex → ℕ)
+      (p₁ : ℕ × ℕ) (t : ZMod (f041FourierPeriod a))
+      (p : F041W4Block) (Y Z η : ℝ) (r ν : ℕ) (negative : Bool),
+      j ∈ dyadicIndexCarrier (actualProductCap a) →
+      k ∈ dyadicIndexCarrier (actualProductCap a) →
+      0 < d → 0 < R1 → 0 < R2 → 0 < S1 → 0 < S2 →
+      (R1:ℝ) ≤ 2*a.Q3 → (R2:ℝ) ≤ 2*a.Q3 →
+      (S1:ℝ) ≤ 2*a.Q2 → (S2:ℝ) ≤ 2*a.Q2 →
+      p ∈ f041W4RectangularOccupiedBlocks a d R1 R2 S2 i →
+      a.residue ≠ 0 → 0 ≤ η → η ≤ 1 → 0 < ν →
+      let H := actualSquareE2Cutoff a j k
+      let D : ℝ := 2^p.1
+      let C : ℝ := 2^p.2.1
+      let P : ℝ := 2^r
+      let A : ℝ := a.residue.natAbs
+      let L := Y/(ν:ℝ)
+      let Y₀ := spectralScale A P Y Z C
+      let T := f041SignedDyadicBetaCarrier a k S1 i y H p Y Z negative
+      (commonBlock (f041CommonPoissonCutoff D C (a.scale^η)) r).Nonempty →
+      ∀ q ∈ T, f041ActualBeta a k S1 i y p₁ t H p q ≠ 0 →
+      (regularBase Y₀)^(2*δ)*((q.2:ℝ)*L)^δ*((q.2:ℝ)*P)^δ*
+        (1+|Real.log Y₀|)^2 ≤ (1+28*M/ε)^2*a.scale^ε := by
+  intro M δ
+  have hM : 1 ≤ M := by dsimp [M]; linarith
+  refine ⟨lt_min (by norm_num) (by positivity), min_le_left _ _, ?_⟩
+  intro B σ c₀ a ha hσ j k d R1 R2 S1 S2 i y p₁ t p Y Z η r ν negative
+    hj hk hd hR1 hR2 hS1 hS2 hR1c hR2c hS1c hS2c hp hRes hη hη' hν H D C P A L Y₀ T hOcc q hq hβ
+  obtain ⟨hx2,hA,hAc',hP,hC,hYlo,hZlo,hYc,hZc,hPc,hCc⟩ :=
+    f041ActualSpectralBlock_native_scale_caps a ha hσ j k d R1 R2 S1 S2 i y p₁ t p
+      Y Z η r negative hj hk hd hR1 hR2 hS1 hS2 hR1c hR2c hS1c hS2c hp hRes hη'
+      hOcc q hq hβ
+  let x := a.scale
+  have hx1 : 1 ≤ x := by linarith
+  have hAc : A ≤ x^M := hAc'.trans
+    (Real.rpow_le_rpow_of_exponent_le hx1 (by dsimp [M]; linarith))
+  have hqInfo := (mem_filter.mp hq).2
   have hL0 : 0 ≤ L := div_nonneg (by linarith) (Nat.cast_nonneg _)
   have hLcap : L ≤ Y := div_le_self (by linarith) (by exact_mod_cast hν)
   have widen (n : ℕ) (hn : (n:ℝ) ≤ M) (u : ℝ) (hu : u ≤ x^n) : u ≤ x^M :=
