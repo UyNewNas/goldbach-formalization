@@ -26,7 +26,8 @@ open P2EnhancedLowerPrimeChildGeometry (single_actual_residual pair_actual_resid
 open P2EnhancedSeedSameQFeedbackGeometry (all_four_pair_sameQ all_three_singleton_nested_sameQ)
 open P2EnhancedSeedSingletonPrimitive (parameters)
 
-private theorem manuscriptWSeed_feedback_level {N : ℕ} (hN : 1 < N)
+/-- The actual W2 seed has its own inherited level and parent rough ratio. -/
+theorem manuscriptWSeed_feedback_level {N : ℕ} (hN : 1 < N)
     {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
     {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t) :
     let x := currentChenUpsilon6LogCoordinates N t

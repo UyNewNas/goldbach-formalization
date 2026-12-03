@@ -258,8 +258,26 @@ Buchstab 子项以正号进入。内层素数窗口在归一化后严格高于�
 四个改动模块通过严格编译与独立内核回放。两条新出口已核对声明类型，六项传递
 公理检查仅含 `propext`、`Classical.choice`、`Quot.sound`。
 
-正双子项 `Γ5`–`Γ6`、切换项 `Γ7`–`Γ21` 的解析支付及同一保留策略的四轮
-反馈仍待接入 H248 行增量。
+`manuscriptWSeed_pair_terms_split` 在实际原 `Γ5`、`Γ6` 的开端点载体上核对
+分割。`Γ5` 的普通部分严格满足 `p₁²p₂ < Q/B`，即 `v + 2u < 1`，其补集包含
+墙面等号。`Γ6` 全部属于普通部分。`manuscriptWSeed_fifth_roughArgument_lower`
+复用原父参数 `α ≥ 2` 及已证明的 `4313/725`，直接下界原角区
+`log(N/(Bp₁p₂)) / log((Q/B)^(50/227))`。角区继续使用原正乘积估计所需的
+粗糙参数，保留整项正费用。
+
+`eventually_manuscriptWSeedOrdinaryPairs_upper` 在原 `Q` 下，对 `D5+` 与 `D6`
+采用子层 `Q/(Bp₁p₂)`。当原子层参数小于二时，按原稿缩小筛截点到参数二；
+这两域的比较参数均在 `[2,3]`，故普通主系数为 `1`。主项和 AP 余项共用同一个
+实际原生上筛权，余项使用完整模数 `Bp₁p₂k`。
+`exists_manuscriptRows_lower_of_ordinary_seed_and_pair_means` 把该上界代回实际
+第六计数，保留 `D5-` 和 `Γ7`–`Γ21` 的字面计数以及普通双子项的完整 AP 余项。
+[实际双子项与第六计数](../../ImbalancedChen/P5U6ManuscriptPairAnalytic.lean)
+
+双子项模块及其三个直接工程依赖通过本地严格编译和独立内核回放，五项声明
+类型已核对，八项传递公理检查仅含 `propext`、`Classical.choice`、`Quot.sound`。
+
+普通双子项的加权主项平均、短端与中心费用仍需支付。长端保留上述原生系数。
+原角区与切换项的正乘积成本及同一保留策略的四轮反馈仍待接入 H248 行增量。
 F084 与 S1 `hLower` 仍为 OPEN。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）

@@ -24,50 +24,51 @@ open MathlibNt.SieveTheory (suzukiContinuousUpperFactor)
 
 local notation "seedCutoff" => P2EnhancedTwentyOneSameQWeighted.cutoff
 
-private def nativeUpperRemainder (N d cap : ℕ) (z R : ℝ) : ℝ :=
+def nativeUpperRemainder (N d cap : ℕ) (z R : ℝ) : ℝ :=
   ∑ k ∈ actualSmallRosserSupport (d * N) cap z,
     actualSmallRosserPlus (d * N) cap z R k * primeAPError N (d * k) N
 
-private theorem cleanCount_le_nativeUpper (N b cap : ℕ) (z R : ℝ)
-    (hcap : z ≤ (cap : ℝ)) (hR : 1 < R) (hzR : z ≤ R) :
-    cleanCount N b b z ≤
-      logarithmicIntegral N / (Nat.totient b : ℝ) * actualSmallRosserPlusDensity (b * N) cap z R +
-        nativeUpperRemainder N b cap z R := by
-  have hsub : literalCarrier N b z ⊆ sieveCarrier N b (b * N) z := by
+theorem cleanCount_le_nativeUpper (N b d cap : ℕ) {y z R : ℝ}
+    (hzy : z ≤ y) (hcap : z ≤ (cap : ℝ)) (hR : 1 < R) (hzR : z ≤ R) :
+    cleanCount N b d y ≤
+      logarithmicIntegral N / (Nat.totient d : ℝ) * actualSmallRosserPlusDensity (d * N) cap z R +
+        nativeUpperRemainder N d cap z R := by
+  have hsub : literalCarrier N d y ⊆ sieveCarrier N d (d * N) z := by
     intro p hp
     obtain ⟨hr, hprime, hdvd, hs⟩ := Finset.mem_filter.mp hp
-    exact Finset.mem_filter.mpr ⟨hr, hprime, hdvd, fun r hr _ hlt => hs r hr (Nat.coprime_one_right _) hlt⟩
-  have hcount : cleanCount N b b z ≤ (sieveCount N b (b * N) z : ℝ) :=
+    exact Finset.mem_filter.mpr ⟨hr, hprime, hdvd, fun r hr _ hlt =>
+      hs r hr (Nat.coprime_one_right _) (hlt.trans_le hzy)⟩
+  have hcount : cleanCount N b d y ≤ (sieveCount N d (d * N) z : ℝ) :=
     (cleanCount_le_literalCount _ _ _ _).trans (by unfold literalCount sieveCount; exact_mod_cast Finset.card_le_card hsub)
   refine hcount.trans ?_
-  let S := actualSmallRosserSupport (b * N) cap z
-  let c := actualSmallRosserPlus (b * N) cap z R
-  have hcop (k : ℕ) (hk : k ∈ S) : b.Coprime k :=
-    ((actualSmallRosserSupport_coprime_target (b * N) cap z hk).of_dvd_right (dvd_mul_right b N)).symm
-  change (sieveCount N b (b * N) z : ℝ) ≤ logarithmicIntegral N / (Nat.totient b : ℝ) *
-    physicalDensitySum S c + ∑ k ∈ S, c k * primeAPError N (b * k) N
-  rw [sieveCount_eq_prime_indicator_sum, ← physicalPrimeSum_eq_density_add_remainder N b S c hcop]
+  let S := actualSmallRosserSupport (d * N) cap z
+  let c := actualSmallRosserPlus (d * N) cap z R
+  have hcop (k : ℕ) (hk : k ∈ S) : d.Coprime k :=
+    ((actualSmallRosserSupport_coprime_target (d * N) cap z hk).of_dvd_right (dvd_mul_right d N)).symm
+  change (sieveCount N d (d * N) z : ℝ) ≤ logarithmicIntegral N / (Nat.totient d : ℝ) *
+    physicalDensitySum S c + ∑ k ∈ S, c k * primeAPError N (d * k) N
+  rw [sieveCount_eq_prime_indicator_sum, ← physicalPrimeSum_eq_density_add_remainder N d S c hcop]
   apply Finset.sum_le_sum
   intro p _
   rw [← coprime_native_iff hcap]
-  have h := (actualSmallRosser_sandwich_nat (b * N) cap z R hR hzR ((N - p) / b)).2
+  have h := (actualSmallRosser_sandwich_nat (d * N) cap z R hR hzR ((N - p) / d)).2
   unfold supportedDivisorSum at h
   rw [Finset.sum_filter] at h
-  by_cases hc : (actualSmallPrimeProduct (b * N) cap z).Coprime ((N - p) / b)
+  by_cases hc : (actualSmallPrimeProduct (d * N) cap z).Coprime ((N - p) / d)
   · simpa only [S, c, physicalDivisorSum, if_pos hc] using h
   · simpa only [S, c, physicalDivisorSum, if_neg hc] using h
 
-private theorem nativeUpperDensity_bound {eta epsilon : ℝ} (heta : 0 < eta) (heps : 0 < epsilon) :
+theorem nativeUpperDensity_bound {eta epsilon : ℝ} (heta : 0 < eta) (heps : 0 < epsilon) :
     ∃ T : ℕ, 2 ≤ T ∧ ∀ N b cap : ℕ, T ≤ N → Even N → 0 < b → b ≤ N →
       ∀ z R s : ℝ, (N : ℝ) ^ eta ≤ z → z ≤ (cap : ℝ) → 1 < R → R ≤ N →
-      s = Real.log R / Real.log z → 3 ≤ s → s ≤ 5 →
+      s = Real.log R / Real.log z → 2 ≤ s → s ≤ 5 →
       actualSmallRosserPlusDensity (b * N) cap z R ≤
         (wuUpperCoefficient s + epsilon) * (4 * wuSingularSeries (b * N) / Real.log R) := by
-  let K : Set (ℝ × ℝ) := Set.Icc (eta / 2) 1 ×ˢ Set.Icc 3 5
+  let K : Set (ℝ × ℝ) := Set.Icc (eta / 2) 1 ×ˢ Set.Icc 2 5
   have hK : IsCompact K := isCompact_Icc.prod isCompact_Icc
   have hparams : ∀ x ∈ K, 0 < x.1 ∧ 1 < x.2 := by
     intro x hx
-    exact ⟨(half_pos heta).trans_le hx.1.1, (by norm_num : (1 : ℝ) < 3).trans_le hx.2.1⟩
+    exact ⟨(half_pos heta).trans_le hx.1.1, (by norm_num : (1 : ℝ) < 2).trans_le hx.2.1⟩
   obtain ⟨T, hT, hbound⟩ := exists_actualSmallRosserPlusDensity_compact_normalized_threshold
     K hK hparams (4 * epsilon) (by positivity)
   refine ⟨T, hT, ?_⟩
@@ -212,11 +213,11 @@ private theorem eventually_seedBase_nativeUpper (epsilon : ℝ) (hepsilon : 0 < 
       rw [Real.log_rpow (zero_lt_one.trans (show 1 < R from hR))]
       field_simp [hs.ne', (Real.log_pos (show 1 < R from hR)).ne']
     have hdensity := hden N b cap ((le_max_right 4 T).trans hN) hEven hb hbN (z s) R s
-      hcutMin hcap hR hRN hratio hs₃ (by linarith)
+      hcutMin hcap hR hRN hratio (by linarith) (by linarith)
     calc
       _ ≤ logarithmicIntegral N / (Nat.totient b : ℝ) *
           actualSmallRosserPlusDensity (b * N) cap (z s) R + nativeUpperRemainder N b cap (z s) R :=
-        cleanCount_le_nativeUpper N b cap (z s) R hcap hR hzR
+        cleanCount_le_nativeUpper N b b cap le_rfl hcap hR hzR
       _ ≤ logarithmicIntegral N / (Nat.totient b : ℝ) *
           ((wuUpperCoefficient s + epsilon / 5) * (4 * wuSingularSeries (b * N) / Real.log R)) +
           nativeUpperRemainder N b cap (z s) R :=
