@@ -1,5 +1,6 @@
 import ImbalancedChen.Part3ActualWResidualCompletion
 import ImbalancedChen.ActualPrimeFineWordSlotRegrouping
+import ImbalancedChen.P3BAll16ComputedGroups
 
 /-!
 # The W run on the original fine-label Cartesian atom
@@ -120,31 +121,6 @@ theorem actual_frontier_fine_word_support
   intro i hi
   have hh := hupper i (by simpa using hi)
   simpa only [← List.map_take, List.map_map, List.getElem_map, Function.comp_def] using hh
-
-def flatten {α : Type*} (g : Bins α) : List α := g.left ++ g.middle ++ g.right
-
-private theorem putLeft_perm {α : Type*} (g : Bins α) (p : α) :
-    (flatten (putLeft g p)).Perm (flatten g ++ [p]) := by
-  simpa only [flatten, putLeft, List.append_assoc] using
-    (List.perm_append_comm (l₁ := [p]) (l₂ := g.middle ++ g.right)).append_left g.left
-
-private theorem putMiddle_perm {α : Type*} (g : Bins α) (p : α) :
-    (flatten (putMiddle g p)).Perm (flatten g ++ [p]) := by
-  simpa only [flatten, putMiddle, List.append_assoc] using
-    (List.perm_append_comm (l₁ := [p]) (l₂ := g.right)).append_left (g.left ++ g.middle)
-
-theorem trace_perm {α : Type*} {g out : Bins α} {xs : List α} (h : Trace g xs out) :
-    (flatten out).Perm (flatten g ++ xs) := by
-  induction h with
-  | nil g => simp
-  | @left g p xs out h ih =>
-      exact ih.trans (by simpa only [List.append_assoc, List.singleton_append] using
-        (putLeft_perm g p).append_right xs)
-  | @middle g p xs out h ih =>
-      exact ih.trans (by simpa only [List.append_assoc, List.singleton_append] using
-        (putMiddle_perm g p).append_right xs)
-  | @right g p xs out h ih =>
-      simpa only [flatten, putRight, List.append_assoc, List.singleton_append] using ih
 
 /-- Transport the actual tuple occurrences along a fixed label permutation.
 This preserves distinct occurrences even when labels repeat. -/

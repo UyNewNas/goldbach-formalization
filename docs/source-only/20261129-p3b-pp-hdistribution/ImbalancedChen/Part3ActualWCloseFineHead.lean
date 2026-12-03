@@ -104,7 +104,6 @@ theorem fixed_head_complement_allocation {α : Type*} (key : α → ℝ)
   have hApos : 0 < A := zero_lt_one.trans_le hA
   have hAC : A * (D / (A * key label)) = D / key label := by
     field_simp [hApos.ne', hpositive.ne']
-    <;> ring
   have hs := first_slot_complement_squares key label rest hpositive hfull
   rw [← hAC] at hs
   obtain ⟨hpart, hleft, hright⟩ := actualTwoCapacityGreedy_correct key hA hC rest hs
@@ -128,7 +127,7 @@ private theorem coordinates_of_shape {N : ℕ} {history tail : List ℕ}
   rw [hself]
   funext i
   fin_cases i <;> simp [primeHistoryLogCoordinates, primeHistoryTuple,
-    actualPrimeTupleLog, actualSelectedPrimeCoordinates]
+    actualSelectedPrimeCoordinates]
 
 /-- The actual retained close winner supplies both the head's critical
 interval and ALL complementary fine-key squares, with no support premise.

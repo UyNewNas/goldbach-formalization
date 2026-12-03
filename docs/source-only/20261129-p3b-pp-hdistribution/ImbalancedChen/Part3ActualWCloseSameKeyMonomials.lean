@@ -52,7 +52,7 @@ theorem weak_medium_repair_monomials {x delta theta A a b : ℝ}
   refine ⟨?_, ?_, ?_⟩
   · apply Real.le_rpow_of_log_le hx0
     rw [Real.log_mul (pow_ne_zero 2 hA.ne') hb.ne', Real.log_pow]
-    norm_num only [Nat.cast_ofNat]
+    norm_num
     nlinarith only [hlogcap, hlogA, htL, hdL]
   · apply Real.le_rpow_of_log_le hx0
     rw [Real.log_mul (by positivity) (by positivity),
@@ -151,11 +151,10 @@ theorem actual_W_close_same_key_monomials
         exact hheadCeiling
       have hproduct : A * wp key out.middle * wp key out.right ≤
           (N : ℝ) ^ (theta - 2 * (e / 64)) := by
-        change wp key out.right ≤ (N:ℝ)^(theta-e/32)/(A*key label) at hright
+        change wp key out.right ≤ (N : ℝ) ^ (theta - e / 32) / (A * key label) at hright
         rw [← hmiddleKey] at hright
         have hh := (le_div_iff₀ (mul_pos hApos hb)).mp hright
         rw [hdelta]
-        change wp key out.right * (A * wp key out.middle) ≤ (N:ℝ)^(theta-e/32) at hh
         simpa only [mul_assoc, mul_comm, mul_left_comm] using hh
       simpa only [Monomials, mul_one] using selectedPair_monomials (α := 1)
         hNr hApos ha hb hc hproduct hblower hbupper hleft
@@ -163,7 +162,6 @@ theorem actual_W_close_same_key_monomials
       have hproduct : A * wp key out.middle ≤ (N : ℝ) ^ (theta - 2 * (e / 64)) := by
         have hh := (le_div_iff₀ hApos).mp hmiddleBound
         rw [hdelta]
-        change wp key out.middle * A ≤ (N:ℝ)^(theta-e/32) at hh
         simpa only [mul_comm] using hh
       have hbupper : wp key out.middle ≤ (N : ℝ) ^ actualSelectedSubproductUpper 1 theta :=
         (hmiddleBound.trans hDAhead.le).trans hheadCeiling

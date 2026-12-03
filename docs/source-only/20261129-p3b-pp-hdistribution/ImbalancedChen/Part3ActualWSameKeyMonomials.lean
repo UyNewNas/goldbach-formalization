@@ -1,5 +1,5 @@
 import ImbalancedChen.Part3ActualWFineKeyInitialization
-import ImbalancedChen.ActualWSuccessMonomials
+import ImbalancedChen.P5ZU1011OriginalW16FactorMonomials
 
 /-!
 # Three monomials on the same actual W-gap frozen bins
@@ -168,7 +168,7 @@ theorem actual_W_gap_same_key_monomials
       Monomials (N : ℝ) (e / 64) A (wp key out.left) (wp key out.middle) (wp key out.right) := by
     rcases hcases with hbounded | ⟨hlower, hupper, hleft, hright⟩
     · refine ⟨hbounded.1, ?_⟩
-      exact actualW_success_monomials
+      exact P5Z.U1011OriginalW16FactorMonomials.W_success_monomials
         hNr hApos ha hb hc hcapTheta hbounded.1 hbounded.2.1
         (by simpa only [hdelta] using hbounded.2.2)
     · have hupper' : wp key out.middle ≤ (N : ℝ) ^ actualSelectedSubproductUpper 1 theta := by
@@ -183,9 +183,9 @@ theorem actual_W_gap_same_key_monomials
             Real.rpow_le_rpow_of_exponent_le hNr.le (by linarith)
       have hproduct : A * wp key out.middle * wp key out.right ≤
           (N : ℝ) ^ (theta - 2 * (e / 64)) := by
-        have hh := (le_div_iff₀ (mul_pos hApos hb)).mp hright
+        have hr : wp key out.right ≤ (N : ℝ) ^ (theta - e / 32) / (A * wp key out.middle) := hright
+        have hh := (le_div_iff₀ (mul_pos hApos hb)).mp hr
         rw [hdelta]
-        change wp key out.right * (A * wp key out.middle) ≤ (N:ℝ)^(theta-e/32) at hh
         simpa only [mul_assoc, mul_comm, mul_left_comm] using hh
       refine ⟨hleft, ?_⟩
       simpa only [Monomials, mul_one] using selectedPair_monomials (α := 1)

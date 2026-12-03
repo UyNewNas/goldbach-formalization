@@ -57,7 +57,7 @@ theorem actual_W_gap_theta_cap {e : ℝ} {m : ℕ}
     have hB : wInner (t 0) (t 1) (t 2) ≤ VariableEnvelope.B (t 2) :=
       (min_le_right _ _).trans (min_le_left _ _)
     have hcap := hh.trans hB
-    dsimp [VariableEnvelope.B, VariableEnvelope.cap] at hcap
+    dsimp [VariableEnvelope.B, cap] at hcap
     linarith [ht.2.1]
 
 /-- All three key initialization inequalities follow from the ACTUAL
@@ -97,9 +97,10 @@ theorem actual_W_gap_key_bounds {e sigma : ℝ} {m N : ℕ}
       linarith
     rw [v_eq_A hbelow] at hgate
     dsimp [A] at hgate
-    change theta + e / 16 ≤ wInner (actualSelectedPrimeCoordinates (N:ℝ) p 0)
-      (actualSelectedPrimeCoordinates (N:ℝ) p 1) (actualSelectedPrimeCoordinates (N:ℝ) p 2) at hW
-    simp only [wInner, VariableEnvelope.B, VariableEnvelope.cap, le_min_iff] at hW
+    change theta + e / 16 ≤ wInner (actualSelectedPrimeCoordinates (N : ℝ) p 0)
+      (actualSelectedPrimeCoordinates (N : ℝ) p 1)
+      (actualSelectedPrimeCoordinates (N : ℝ) p 2) at hW
+    simp only [wInner, VariableEnvelope.B, cap, le_min_iff] at hW
     obtain ⟨hW1, hW2, hW3⟩ := hW
     have hfirst : (p 0 : ℝ) ≤ (N : ℝ) ^ (2 * theta - 1 - e / 8) := by
       rw [← rpow_actualSelectedPrimeCoordinates (N : ℝ) hNr p hp 0]
@@ -210,7 +211,7 @@ private theorem coordinates_of_shape {N : ℕ} {history tail : List ℕ}
   rw [hself]
   funext i
   fin_cases i <;> simp [primeHistoryLogCoordinates, primeHistoryTuple,
-    actualPrimeTupleLog, actualSelectedPrimeCoordinates]
+    actualSelectedPrimeCoordinates]
 
 /-- Genuine row-4 gap factorization of the whole original fine atom.
 The first-key, second-square and late-key hypotheses of the earlier
@@ -293,7 +294,6 @@ theorem actual_W_gap_frozen_atom
   have hAC : A * C = (N : ℝ) ^ (1 - theta - e / 32) := by
     dsimp [C]
     field_simp [hApos.ne']
-    <;> ring
   have hC : 1 ≤ C := by
     apply (le_div_iff₀ hApos).mpr
     simpa only [one_mul] using hAupper.trans

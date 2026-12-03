@@ -35,7 +35,7 @@ theorem original_word_full_repair {α : Type*} (key : α → ℝ) {D A : ℝ}
       wp key ab.1 ≤ A ∧ wp key ab.2 ≤ D / A ∧
       (ab.1 ++ ab.2 ++ ([] : List α)).Perm (label :: rest) := by
   have hApos : 0 < A := zero_lt_one.trans_le hA
-  have hsplit : A * (D / A) = D := by field_simp [hApos.ne'] <;> ring
+  have hsplit : A * (D / A) = D := by field_simp [hApos.ne']
   have hfull : PrefixSquareBound key (A * (D / A)) (label :: rest) := by
     rwa [hsplit]
   obtain ⟨hpart, hleft, hright⟩ := actualTwoCapacityGreedy_correct key hA hDA (label :: rest) hfull
@@ -72,14 +72,14 @@ theorem closeSlots_correct (N : ℕ) (sigma : ℝ) {D A : ℝ}
   by_cases hC : 1 ≤ D / (A * key label)
   · have hs := fixed_head_complement_allocation key label rest hA hkey hC hfull
     obtain ⟨hpart, hleft, hright, hperm⟩ := hs
-    dsimp only [key] at hC
-    simp only [closeSlots, if_pos hC, flatten]
+    dsimp only [key, closeSlots, flatten] at hC ⊢
+    simp only [if_pos hC]
     exact ⟨hperm, hleft, Or.inl ⟨hC, trivial, hright⟩⟩
   · have hsmall := lt_of_not_ge hC
     obtain ⟨hlt, hpart, hleft, hright, hperm⟩ :=
       original_word_full_repair key label rest hA hDA hkey hsmall hfull
-    dsimp only [key] at hC
-    simp only [closeSlots, if_neg hC, flatten]
+    dsimp only [key, closeSlots, flatten] at hC ⊢
+    simp only [if_neg hC]
     exact ⟨hperm, hleft, Or.inr ⟨hsmall, trivial, hright, hlt⟩⟩
 
 /-- The actual covering range guarantees a valid new second capacity,
