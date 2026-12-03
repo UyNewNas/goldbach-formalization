@@ -2,7 +2,6 @@ import ImbalancedChen.P5ZU1011OriginalSixteenNativeHarmonic
 import ImbalancedChen.P5ZU1011OriginalSixteenMixedGatePrimeTests
 
 /-!
-SOURCE_ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
 The ORIGINAL low-fourth U10 band is a<=w<z<y<x<h. It is NOT the U11
 support x>=h, and no U11-domain membership is asserted here. Existing
 ordinary/H248 state circuits remain unchanged. Their clipped denominators
@@ -19,7 +18,7 @@ noncomputable section
 open Set MeasureTheory Filter Topology
 open Classical
 open scoped BigOperators
-open U11Integral U11Canonical U11H248
+open U11Integral U11Canonical U11H248 Part5UpperTables
 open U1011OriginalSixteenPolicyBank U1011OriginalSixteenEligibilityState
 open U1011OriginalSixteenMixedGatePrimeTests U1011OriginalSixteenStateKernel
 open U1011OriginalSixteenArithmeticProducts U1011OriginalSixteenNativeHarmonic
@@ -28,11 +27,10 @@ open U1011OriginalSixteenArithmeticProducts U1011OriginalSixteenNativeHarmonic
 def domain10 : Set LogFour := {v | (417/5000 : ℝ)≤v 3 ∧ v 3<v 2 ∧ v 2<v 1 ∧ v 1<v 0 ∧ v 0<(19/125 : ℝ)}
 
 def supportGates : Fin 5 → MixedGate :=
-  ![⟨-ContinuousLinearMap.proj 3,-(417/5000 : ℝ),false⟩,
-    ⟨ContinuousLinearMap.proj 3-ContinuousLinearMap.proj 2,0,true⟩,
-    ⟨ContinuousLinearMap.proj 2-ContinuousLinearMap.proj 1,0,true⟩,
-    ⟨ContinuousLinearMap.proj 1-ContinuousLinearMap.proj 0,0,true⟩,
-    ⟨ContinuousLinearMap.proj 0,19/125,true⟩]
+  let proj (i : Fin 4) : LogFour →L[ℝ] ℝ := ContinuousLinearMap.proj i
+  ![⟨-proj 3,-(417/5000 : ℝ),false⟩,
+    ⟨proj 3-proj 2,0,true⟩, ⟨proj 2-proj 1,0,true⟩,
+    ⟨proj 1-proj 0,0,true⟩, ⟨proj 0,19/125,true⟩]
 
 theorem domain10_eq_mixed : domain10=mixedRegion supportGates := by
   ext v
@@ -82,7 +80,7 @@ theorem candidate_eq_on_D10_state (s : U1011OriginalSixteenStateKernel.State)
     {v : LogFour} (hv : v ∈ domain10) (hs : v ∈ stateCell s)
     (c : ℕ) (hc : c ∈ tags bank) : actualCandidate c v=frozenCandidate s c v := by
   rcases Finset.mem_insert.mp hc with rfl | hc
-  · simp only [actualCandidate,guarded,frozenCandidate,if_pos rfl]
+  · simp [actualCandidate,guarded,frozenCandidate]
   · obtain ⟨j,hj,rfl⟩ := Finset.mem_image.mp hc
     have hj16 : j<16 := Finset.mem_range.mp hj
     let p : Policy := ⟨j,hj16⟩
@@ -92,7 +90,8 @@ theorem candidate_eq_on_D10_state (s : U1011OriginalSixteenStateKernel.State)
     · have hordinary := frozenOrdinary_eq_actual_D10 s p hv hs ha
       have heNat := he.mpr ha
       simpa only [actualCandidate,guarded,Nat.succ_ne_zero,if_false,Nat.pred_succ,
-        if_pos heNat,frozenCandidate,dif_pos hj16,if_pos ha,ordinaryKernel,residual,p] using hordinary.symm
+        if_pos heNat,frozenCandidate,dif_pos hj16,if_pos ha,ordinaryKernel,
+        U1011OriginalSixteenPolicyBank.residual,p] using hordinary.symm
     · have heNat : ¬eligible j v := fun h => ha (he.mp h)
       simp only [actualCandidate,guarded,Nat.succ_ne_zero,if_false,Nat.pred_succ,
         if_neg heNat,frozenCandidate,dif_pos hj16,if_neg ha,p]
@@ -132,7 +131,8 @@ theorem log_domain10_iff_physical10 {N : ℕ} (hN : 1<N) (p : Fin 4 → ℕ) (hp
     have hh : actualPrimeTupleLog N p i<actualPrimeTupleLog N p j ↔ (p i : ℝ)<p j := by
       simpa only [actualPrimeTupleLog_rpow hN p hp] using h.symm
     exact hh.trans Nat.cast_lt
-  simp only [domain10,Set.mem_setOf_eq,hlow,hhigh,horder,physical10]
+  simp only [domain10,Set.mem_ofPred_eq,physical10]
+  rw [horder 3 2, horder 2 1, horder 1 0, hlow (417 / 5000) 3, hhigh (19 / 125) 0]
 
 def tuples10 (N : ℕ) : Finset (Fin 4 → ℕ) :=
   (boxTuples N).filter (fun p => actualPrimeTupleLog N p ∈ domain10)

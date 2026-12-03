@@ -3,7 +3,6 @@ import ImbalancedChen.P5ZU1011OriginalSixteenArithmeticProducts
 import ImbalancedChen.P5ZU11AdaptiveMinimum
 
 /-!
-SOURCE_ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
 
 The harmonic mean is transported to the literal ORIGINAL U11 source,
 not a surrogate logarithmic tuple family. Its actual arithmetic labels
@@ -78,8 +77,10 @@ theorem log_originalDomain_iff_physicalRegion {N : ℕ} (hN : 1<N)
     have hh : actualPrimeTupleLog N p i<actualPrimeTupleLog N p j ↔ (p i : ℝ)<p j := by
       simpa only [actualPrimeTupleLog_rpow hN p hp] using h.symm
     exact hh.trans Nat.cast_lt
-  simp only [originalDomain,Set.mem_setOf_eq,Set.mem_empty_iff_false,
-    not_false_eq_true,and_true,hlow,hhigh,horder,physicalRegion]
+  simp only [originalDomain,Set.mem_ofPred_eq,Set.mem_empty_iff_false,
+    not_false_eq_true,and_true,physicalRegion]
+  rw [horder 3 2, horder 2 1, hlow (417 / 5000) 3, hlow (19 / 125) 0,
+    hhigh (19 / 125) 1, hhigh (59 / 250) 0]
 
 def boxTuples (N : ℕ) : Finset (Fin 4 → ℕ) :=
   actualPrimeBoxTuples N (fun _ : Fin 4 => (417/5000 : ℝ)) (fun _ => (59/250 : ℝ))
@@ -166,9 +167,6 @@ theorem nativeHarmonicSum_eq_masked_box {N : ℕ} (hN : 1<N)
     _ = _ := by
       unfold T boxTuples maskedTestSum
       rw [Finset.sum_filter]
-      apply Finset.sum_congr rfl
-      intro p _
-      by_cases hk : kept N E p <;> simp [hk]
 
 /-- Exact UNMASKED source attachment to the actual original-domain prime
 box test used in the independently proved full-sixteen harmonic mean. -/

@@ -1,7 +1,6 @@
 import ImbalancedChen.P5ZU1011OriginalSixteenU10Geometry
 
 /-!
-SOURCE_ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
 Direct full16 nonlinear H248 harmonic mean on the ORIGINAL U10 low-fourth
 band. The five true U10 support rows and all241 actual cap/first-failure/
 H248 rows form one246-row common circuit. Existing exact zero-row reduction
@@ -91,7 +90,7 @@ theorem tendsto_actual_state (s : State) :
       ∫ v in box ∩ piece s,actualMinimum v*∏ i,1/v i := by
     apply setIntegral_congr_fun ((measurableSet_logPrimeBox _ _).inter (measurableSet_piece s))
     intro v hv
-    rw [actual_eq_kernel hv.2]
+    exact congrArg (fun z : ℝ => z * ∏ i, 1 / v i) (actual_eq_kernel hv.2).symm
   rw [hind,←hint]
   exact ht
 
@@ -102,13 +101,12 @@ theorem sum_piece_indicator (v : LogFour) :
     have hs₀ : v ∈ U1011OriginalSixteenAffineState.commonCell s₀ :=
       U1011OriginalSixteenAffineState.chosenState_mem v
         (U1011OriginalSixteenU10Geometry.domain10_smallest_pos hd)
-    rw [Finset.sum_eq_single s₀]
-    · exact (indicator_of_mem ⟨hd,hs₀⟩ _).trans (indicator_of_mem hd _).symm
+    rw [Finset.sum_eq_single_of_mem s₀ (Finset.mem_univ s₀)]
+    · have hp : v ∈ piece s₀ := ⟨hd, hs₀⟩
+      rw [indicator_of_mem hp, indicator_of_mem hd]
     · intro s _ hne
       exact indicator_of_notMem (fun hs => hne
         (U1011OriginalSixteenAffineState.commonCell_unique hs.2 hs₀)) _
-    · intro hs
-      exact (hs (Finset.mem_univ _)).elim
   · rw [indicator_of_notMem hd]
     apply Finset.sum_eq_zero
     intro s _
@@ -130,7 +128,7 @@ theorem integrable_piece_weighted_indicator (s : State) :
     Integrable ((piece s).indicator (fun v => actualMinimum v*harmonicDensity v)) := by
   have hc := (U1011OriginalSixteenStateKernel.continuousOn_frozenMinimum
     (U1011OriginalSixteenAffineState.kernelState s)).mul continuousOn_harmonicDensity_compactBox
-  have hi := (hc.integrableOn_compact isCompact_compactBox).mono_set
+  have hi := (hc.integrableOn_compact (μ := volume) isCompact_compactBox).mono_set
     (show piece s ⊆ compactBox from fun v hv => U1011OriginalSixteenU10Geometry.domain10_subset_compactBox hv.1)
   have hg := hi.integrable_indicator (measurableSet_piece s)
   have heq : (piece s).indicator (fun v => actualMinimum v*harmonicDensity v)=
@@ -176,7 +174,8 @@ theorem integral10_eq_state_sum : integral10=∑ s : State,∫ v in box ∩ piec
       rw [heq]
       apply setIntegral_congr_fun (measurableSet_piece s)
       intro v _
-      rw [U1011OriginalSixteenFullHarmonic.harmonicDensity_eq_prod]
+      exact congrArg (fun z : ℝ => actualMinimum v * z)
+        (U1011OriginalSixteenFullHarmonic.harmonicDensity_eq_prod v)
 
 /-- Original low-band full16 nonlinear harmonic limit, from direct named
 state PNTs and exact finite gluing, without any hMean/hCellMean premise. -/
@@ -199,6 +198,41 @@ theorem tendsto_native10 :
     filter_upwards [eventually_gt_atTop (1 : ℕ)] with N hN
     exact (U1011OriginalSixteenU10Geometry.native10_eq_actualPrimeBox hN actualMinimum).symm
   exact tendsto_primeMean10.congr' heq
+
+/-- The stage-one limit of the actual joint source, with the same original
+sixteen-policy minimum on both bands. -/
+theorem tendsto_native_unmasked_joint :
+    Tendsto (fun N : ℕ => ∑ t ∈ P5U1011JointOverlap.jointSelector N (fun _ => False),
+      actualMinimum (U1011OriginalSixteenArithmeticProducts.coordinates N t) /
+        (Nat.totient (U1011OriginalSixteenArithmeticProducts.fullPrefix t) : ℝ)) atTop
+      (𝓝 (∫ v in domain ∪ originalDomain ∅, actualMinimum v * harmonicDensity v)) := by
+  have h10 : IntegrableOn (fun v => actualMinimum v * harmonicDensity v) domain := by
+    have hi := integrable_finsetSum (Finset.univ : Finset State)
+      (fun s _ => integrable_piece_weighted_indicator s)
+    have heq := funext sum_piece_weighted_indicator
+    rw [heq] at hi
+    exact (integrable_indicator_iff U1011OriginalSixteenU10Geometry.measurableSet_domain10).1 hi
+  have hdisj : Disjoint domain (originalDomain ∅) := by
+    apply Set.disjoint_left.mpr
+    intro v hlow hhigh
+    exact (not_lt_of_ge hhigh.2.2.2.2.1) hlow.2.2.2.2
+  rw [setIntegral_union hdisj (measurableSet_originalDomain _ MeasurableSet.empty) h10
+    U1011OriginalSixteenFullHarmonic.integrableOn_actual_weighted]
+  have ht := tendsto_native10.add
+    U1011OriginalSixteenNativeHarmonic.tendsto_native_original_sixteen_mean
+  apply ht.congr'
+  filter_upwards [eventually_gt_atTop (1 : ℕ)] with N hN
+  have hNr : (1 : ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
+  have hHD : (N : ℝ) ^ (19/125 : ℝ) ≤ (N : ℝ) ^ (59/250 : ℝ) :=
+    Real.rpow_le_rpow_of_exponent_le hNr (by norm_num)
+  simpa only [P5U1011JointOverlap.jointSelector, U1011OriginalSixteenU10Geometry.native10,
+    P5U10OriginalMean.selector, U1011OriginalSixteenNativeHarmonic.nativeHarmonicSum,
+    U11Adaptive.source, actualMinimum, U1011OriginalSixteenFullHarmonic.actualMinimum,
+    not_false_eq_true, Finset.filter_true] using
+    (sum_chenY1011JointPrimeSelector N ((N : ℝ) ^ (417/5000 : ℝ))
+      ((N : ℝ) ^ (19/125 : ℝ)) ((N : ℝ) ^ (59/250 : ℝ)) (fun _ => False) hHD
+      (fun t => actualMinimum (U1011OriginalSixteenArithmeticProducts.coordinates N t) /
+        (Nat.totient (U1011OriginalSixteenArithmeticProducts.fullPrefix t) : ℝ))).symm
 
 end
 end ImbalancedChen.P5Z.U1011OriginalSixteenU10FullHarmonic
