@@ -110,21 +110,24 @@ private theorem atomTheta_insertion {N d p : ℕ} {Q : ℝ} (hN : 0 < N) (hd : 0
   simp only [Nat.cast_mul]
   convert congrArg (fun x : ℝ => 4 * logarithmicIntegral N * x) h using 1 <;> ring
 
-/-- The original negative singleton estimate with the native signed AP
-remainder retained. The threshold works for all three upper limits and
-all marked divisors at the same total level. -/
-theorem negative_singleton_base_with_signed_remainder {eta epsilon : ℝ}
-    (heta : 0 < eta) (heps : 0 < epsilon) :
+/-- The original singleton window uses a child bound at the same
+native level. The child error is carried through the exact window sum. -/
+theorem negative_singleton_base_of_child_lower {eta epsilon δ : ℝ}
+    (heta : 0 < eta) (heps : 0 < epsilon) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hδeps : δ ≤ epsilon / 12)
+    (T1 : ℕ) (childError : ℕ → ℕ → ℕ → ℝ → ℝ → ℝ)
+    (hnative : ∀ N d cap : ℕ, T1 ≤ N → Even N → 0 < d → d ≤ N →
+      ∀ z R s : ℝ, (N : ℝ) ^ eta ≤ z → z ≤ (cap : ℝ) → 1 < R → R ≤ N →
+      s = Real.log R / Real.log z → 2 ≤ s → s ≤ 4 →
+      (Real.log (s - 1) - δ) * atomTheta N d R + childError N d cap z R ≤
+        (sieveCount N d (d * N) z : ℝ)) :
     ∃ T : ℕ, 4 ≤ T ∧ ∀ N d cap : ℕ, T ≤ N → Even N → 0 < d →
       ∀ Q s0 t : ℝ, Q ≤ (N : ℝ) → 1 < Q / (d : ℝ) → 2 ≤ t → t ≤ s0 → s0 ≤ 5 →
       2 ≤ s0 * (1 - 1 / t) → (N : ℝ) ^ eta ≤ cutoff Q d s0 → cutoff Q d s0 ≤ cap →
       (∀ q ∈ d.primeFactors, (N : ℝ) ^ eta ≤ (q : ℝ)) →
       (singletonBase s0 t - epsilon) * atomTheta N d (Q / (d : ℝ)) +
-        singletonRemainder N d cap Q s0 t ≤
+        (∑ p ∈ primeWindow (d * N) (cutoff Q d s0) (cutoff Q d t),
+          childError N (d * p) cap (cutoff Q d s0) (Q / ((d * p : ℕ) : ℝ))) ≤
           manuscriptSingle N d (cutoff Q d s0) (cutoff Q d t) := by
-  let δ := min 1 (epsilon / 12)
-  have hδ : 0 < δ := lt_min zero_lt_one (by positivity)
-  obtain ⟨T1, hT1, hnative⟩ := native_log_lower heta hδ
   obtain ⟨T2, hT2, hmult⟩ := singleton_prime_multiplier heta (half_pos heps)
   have hU := liuUniversalProduct_pos
   have hlog2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
@@ -174,7 +177,7 @@ theorem negative_singleton_base_with_signed_remainder {eta epsilon : ℝ}
       (Real.log (childArg R s0 p - 1) - δ) *
         (atomTheta N d R /
           (((p : ℝ) - 2) * (1 - Real.log (p : ℝ) / Real.log R))) +
-        nativeRemainder N (d * p) cap z (Q / ((d * p : ℕ) : ℝ)) ≤
+        childError N (d * p) cap z (Q / ((d * p : ℕ) : ℝ)) ≤
       (sieveCount N (d * p) ((d * p) * N) z : ℝ) := by
     obtain ⟨hpp, hcop, hz, hy⟩ := mem_primeWindow.mp hp
     have hp2r : (2 : ℝ) < p := (by norm_num : (2 : ℝ) < 4).trans_le (hz4.trans (hcut.trans hz))
@@ -208,10 +211,7 @@ theorem negative_singleton_base_with_signed_remainder {eta epsilon : ℝ}
     exact hnative N (d*p) cap (by omega) he (Nat.mul_pos hd hpp.pos) hdchild
       z _ _ hcut hcap hchild1 hchildN harg h2 h4
   have hmult' := hmult N d (by omega) hd hdN R s0 t δ hR ht ht0 hs05 hgate
-    hcut hδ.le (min_le_left _ _) (by
-      have h := min_le_right (1 : ℝ) (epsilon / 12)
-      dsimp only [δ]
-      linarith)
+    hcut hδ.le hδ1 (by linarith only [hδeps])
   have hmain := mul_le_mul_of_nonneg_right hmult' hΘ
   have hsum := sum_le_sum (fun p hp => hstat p hp)
   rw [sum_add_distrib] at hsum
@@ -264,13 +264,38 @@ theorem negative_singleton_base_with_signed_remainder {eta epsilon : ℝ}
   change (singletonBase s0 t - epsilon / 2) * atomTheta N d R ≤ _ at hmain
   change _ ≤ manuscriptSingle N d z y + _ at htrim
   change (singletonBase s0 t - epsilon) * atomTheta N d R +
-    (∑ p ∈ P, nativeRemainder N (d*p) cap z (Q / ((d*p : ℕ) : ℝ))) ≤ _
+    (∑ p ∈ P, childError N (d*p) cap z (Q / ((d*p : ℕ) : ℝ))) ≤ _
   linarith
 
-/-- The three negative windows have one threshold and one common parent
-normalization. The result keeps the signed remainder for each window. -/
-theorem three_negative_singletons_with_signed_remainder {ι : Type*} {eta epsilon : ℝ}
+/-- The original negative singleton estimate with the native signed AP
+remainder retained. The threshold works for all three upper limits and
+all marked divisors at the same total level. -/
+theorem negative_singleton_base_with_signed_remainder {eta epsilon : ℝ}
     (heta : 0 < eta) (heps : 0 < epsilon) :
+    ∃ T : ℕ, 4 ≤ T ∧ ∀ N d cap : ℕ, T ≤ N → Even N → 0 < d →
+      ∀ Q s0 t : ℝ, Q ≤ (N : ℝ) → 1 < Q / (d : ℝ) → 2 ≤ t → t ≤ s0 → s0 ≤ 5 →
+      2 ≤ s0 * (1 - 1 / t) → (N : ℝ) ^ eta ≤ cutoff Q d s0 → cutoff Q d s0 ≤ cap →
+      (∀ q ∈ d.primeFactors, (N : ℝ) ^ eta ≤ (q : ℝ)) →
+      (singletonBase s0 t - epsilon) * atomTheta N d (Q / (d : ℝ)) +
+        singletonRemainder N d cap Q s0 t ≤
+          manuscriptSingle N d (cutoff Q d s0) (cutoff Q d t) := by
+  let δ := min 1 (epsilon / 12)
+  have hδ : 0 < δ := lt_min zero_lt_one (by positivity)
+  obtain ⟨T, _, h⟩ := native_log_lower heta hδ
+  exact negative_singleton_base_of_child_lower heta heps hδ (min_le_left _ _) (min_le_right _ _)
+    T nativeRemainder h
+
+/-- The original three-window aggregation for a child remainder whose
+one-window bounds all use the same normalization. -/
+theorem three_negative_singletons_of_window_lower {ι : Type*} {eta epsilon : ℝ}
+    (T : ℕ) (hT : 4 ≤ T)
+    (windowError : ℕ → ℕ → ℕ → ℝ → ℝ → ℝ → ℝ)
+    (h : ∀ N d cap : ℕ, T ≤ N → Even N → 0 < d →
+      ∀ Q s0 t : ℝ, Q ≤ (N : ℝ) → 1 < Q / (d : ℝ) → 2 ≤ t → t ≤ s0 → s0 ≤ 5 →
+      2 ≤ s0 * (1 - 1 / t) → (N : ℝ) ^ eta ≤ cutoff Q d s0 → cutoff Q d s0 ≤ cap →
+      (∀ q ∈ d.primeFactors, (N : ℝ) ^ eta ≤ (q : ℝ)) →
+      (singletonBase s0 t - epsilon / 3) * atomTheta N d (Q / (d : ℝ)) +
+        windowError N d cap Q s0 t ≤ manuscriptSingle N d (cutoff Q d s0) (cutoff Q d t)) :
     ∃ T : ℕ, 4 ≤ T ∧ ∀ N cap : ℕ, T ≤ N → Even N →
       ∀ (Q s0 : ℝ) (t : Fin 3 → ℝ) (E : Finset ι) (B : ι → ℕ) (weight : ι → ℝ),
       Q ≤ (N : ℝ) → s0 ≤ 5 →
@@ -281,16 +306,14 @@ theorem three_negative_singletons_with_signed_remainder {ι : Type*} {eta epsilo
       ((∑ i : Fin 3, singletonBase s0 (t i)) - epsilon) *
         (4 * logarithmicIntegral N * ∑ j ∈ E, weight j * wuSingularSeries (B j * N) /
           ((Nat.totient (B j) : ℝ) * Real.log (Q / B j))) +
-        (∑ j ∈ E, weight j * ∑ i : Fin 3, singletonRemainder N (B j) cap Q s0 (t i)) ≤
+        (∑ j ∈ E, weight j * ∑ i : Fin 3, windowError N (B j) cap Q s0 (t i)) ≤
       ∑ j ∈ E, weight j * ∑ i : Fin 3,
         manuscriptSingle N (B j) (cutoff Q (B j) s0) (cutoff Q (B j) (t i)) := by
-  obtain ⟨T, hT, h⟩ := negative_singleton_base_with_signed_remainder heta
-    (show 0 < epsilon / 3 by positivity)
   refine ⟨T, hT, ?_⟩
   intro N cap hNT he Q s0 t E B weight hQN hs05 ht hB hcut hold
   let K := (∑ i : Fin 3, singletonBase s0 (t i)) - epsilon
   let θ := fun j => atomTheta N (B j) (Q / (B j : ℝ))
-  let Err := fun j => ∑ i : Fin 3, singletonRemainder N (B j) cap Q s0 (t i)
+  let Err := fun j => ∑ i : Fin 3, windowError N (B j) cap Q s0 (t i)
   let Count := fun j => ∑ i : Fin 3,
     manuscriptSingle N (B j) (cutoff Q (B j) s0) (cutoff Q (B j) (t i))
   have hlocal (j : ι) (hj : j ∈ E) : K * θ j + Err j ≤ Count j := by
@@ -318,6 +341,27 @@ theorem three_negative_singletons_with_signed_remainder {ι : Type*} {eta epsilo
     ring
   rw [hmean] at htotal
   exact htotal
+
+/-- The three negative windows have one threshold and one common parent
+normalization. The result keeps the signed remainder for each window. -/
+theorem three_negative_singletons_with_signed_remainder {ι : Type*} {eta epsilon : ℝ}
+    (heta : 0 < eta) (heps : 0 < epsilon) :
+    ∃ T : ℕ, 4 ≤ T ∧ ∀ N cap : ℕ, T ≤ N → Even N →
+      ∀ (Q s0 : ℝ) (t : Fin 3 → ℝ) (E : Finset ι) (B : ι → ℕ) (weight : ι → ℝ),
+      Q ≤ (N : ℝ) → s0 ≤ 5 →
+      (∀ i, 2 ≤ t i ∧ t i ≤ s0 ∧ 2 ≤ s0 * (1 - 1 / t i)) →
+      (∀ j ∈ E, 0 < B j ∧ 0 ≤ weight j ∧ 1 < Q / (B j : ℝ)) →
+      (∀ j ∈ E, (N : ℝ) ^ eta ≤ cutoff Q (B j) s0 ∧ cutoff Q (B j) s0 ≤ cap) →
+      (∀ j ∈ E, ∀ p ∈ (B j).primeFactors, (N : ℝ) ^ eta ≤ (p : ℝ)) →
+      ((∑ i : Fin 3, singletonBase s0 (t i)) - epsilon) *
+        (4 * logarithmicIntegral N * ∑ j ∈ E, weight j * wuSingularSeries (B j * N) /
+          ((Nat.totient (B j) : ℝ) * Real.log (Q / B j))) +
+        (∑ j ∈ E, weight j * ∑ i : Fin 3, singletonRemainder N (B j) cap Q s0 (t i)) ≤
+      ∑ j ∈ E, weight j * ∑ i : Fin 3,
+        manuscriptSingle N (B j) (cutoff Q (B j) s0) (cutoff Q (B j) (t i)) := by
+  obtain ⟨T, hT, h⟩ := negative_singleton_base_with_signed_remainder heta
+    (show 0 < epsilon / 3 by positivity)
+  exact three_negative_singletons_of_window_lower T hT singletonRemainder h
 
 end
 end ImbalancedChen.P2EnhancedNegativeSingletonBase
