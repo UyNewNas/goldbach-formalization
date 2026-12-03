@@ -191,35 +191,61 @@ private theorem prefixChoice_stable {r m : ℕ} (P : CapPlan 5 m)
 /-- If the source point avoids every coarse wall and every actual possible
 frozen cube wall, every chronological test (including inherited caps)
 has exactly the same outcome at the fine-cell witness. -/
-private theorem trace_stable {r m : ℕ} (P : CapPlan 5 m)
+private theorem trace_stable_after_prefix {r m : ℕ} (P : CapPlan 5 m)
     (a b seed tau : ℝ) (hab : a < b) (ht : 0 < tau) (x y : Fin r → ℝ)
+    (start : ℕ) (hstart : start ≤ r)
     (hxy : ∀ i, |x i-y i| ≤ tau)
-    (hfirstX : ∀ i, 2*x i < seed) (hfirstY : ∀ i, 2*y i < seed)
+    (hfirstX : start = 0 → ∀ i, 2*x i < seed)
+    (hfirstY : start = 0 → ∀ i, 2*y i < seed)
     (hgrid : ∀ i j, j ≤ m + 1 → tau < |x i-logPrimeMeshPoint a b m j|)
     (hcube : ∀ i (c : CapIndex m), ((r:ℝ)+3)*tau < |cubeForm i x-capValue P seed c|) :
-    (run P a b (root seed) (List.ofFn x)).accepted =
-      (run P a b (root seed) (List.ofFn y)).accepted := by
+    let initial (z : Fin r → ℝ) : Trace := ⟨(List.ofFn z).take start, seed, [], true⟩
+    (run P a b (initial x) ((List.ofFn x).drop start)).accepted =
+      (run P a b (initial y) ((List.ofFn y).drop start)).accepted := by
+  let initial (z : Fin r → ℝ) : Trace := ⟨(List.ofFn z).take start, seed, [], true⟩
+  let prefixTrace (z : Fin r → ℝ) (k : ℕ) :=
+    run P a b (initial z) (((List.ofFn z).take k).drop start)
+  have hword (z : Fin r → ℝ) (k : ℕ) (hk : start ≤ k) :
+      (prefixTrace z k).word = (List.ofFn z).take k := by
+    simp only [prefixTrace, run_word]
+    change (List.ofFn z).take start ++ ((List.ofFn z).take k).drop start = _
+    have htake : (List.ofFn z).take start = ((List.ofFn z).take k).take start := by
+      rw [List.take_take, Nat.min_eq_left hk]
+    rw [htake, List.take_append_drop]
+  have hstep (z : Fin r → ℝ) {k : ℕ} (hk : start ≤ k) (hkr : k < r) :
+      prefixTrace z (k + 1) = step P a b (prefixTrace z k) (z ⟨k,hkr⟩) := by
+    have hi : k < (List.ofFn z).length := by simpa using hkr
+    have hlen : start ≤ ((List.ofFn z).take k).length := by simpa [Nat.min_eq_left hkr.le] using hk
+    unfold prefixTrace
+    rw [List.take_succ_eq_append_getElem hi, List.drop_append_of_le_length hlen,
+      run_append]
+    simp only [List.getElem_ofFn]
+    rfl
   have hcode : ∀ i, exponentCode a b m (x i)=exponentCode a b m (y i) :=
     fun i => coarseCode_stable m hab (hxy i) (hgrid i)
-  have hprefix : ∀ k : ℕ, k ≤ r →
-      let X := run P a b (root seed) ((List.ofFn x).take k)
-      let Y := run P a b (root seed) ((List.ofFn y).take k)
+  have hprefix : ∀ k : ℕ, start ≤ k → k ≤ r →
+      let X := prefixTrace x k
+      let Y := prefixTrace y k
       X.cap=Y.cap ∧ (∃ c : CapIndex m, X.cap=capValue P seed c) ∧
         X.accepted=Y.accepted := by
-    intro k hk
-    induction k with
-    | zero => exact ⟨rfl,⟨none,rfl⟩,rfl⟩
-    | succ k ih =>
+    intro k hsk
+    induction k, hsk using Nat.le_induction with
+    | base =>
+        intro _
+        simp only [prefixTrace, List.drop_take_self, run, List.foldl_nil, initial]
+        exact ⟨trivial,⟨none,rfl⟩,trivial⟩
+    | succ k hsk ih =>
+        intro hk
         have hkr : k < r := by omega
         let i : Fin r := ⟨k,hkr⟩
-        let X := run P a b (root seed) ((List.ofFn x).take k)
-        let Y := run P a b (root seed) ((List.ofFn y).take k)
+        let X := prefixTrace x k
+        let Y := prefixTrace y k
         obtain ⟨hc,hmem,ha⟩ := ih (by omega)
         change X.cap=Y.cap at hc
         change ∃ c : CapIndex m, X.cap=capValue P seed c at hmem
         change X.accepted=Y.accepted at ha
-        have hX : X.word=(List.ofFn x).take k := by simp [X,run_word,root]
-        have hY : Y.word=(List.ofFn y).take k := by simp [Y,run_word,root]
+        have hX : X.word=(List.ofFn x).take k := hword x k hsk
+        have hY : Y.word=(List.ofFn y).take k := hword y k hsk
         have hlenX : X.word.length=k := by rw [hX]; simp [Nat.min_eq_left hkr.le]
         have hlenY : Y.word.length=k := by rw [hY]; simp [Nat.min_eq_left hkr.le]
         have htakeX : (List.ofFn x).take (k+1)= (List.ofFn x).take k++[x i] := by
@@ -235,10 +261,11 @@ private theorem trace_stable {r m : ℕ} (P : CapPlan 5 m)
           unfold admission
           rw [hlenX,hlenY]
           by_cases hz : k=0
-          · have hcx : X.cap=seed := by simp [X,hz,run,root]
-            have hcy : Y.cap=seed := by simp [Y,hz,run,root]
+          · have hcx : X.cap=seed := by simp [X,prefixTrace,hz,run,initial]
+            have hcy : Y.cap=seed := by simp [Y,prefixTrace,hz,run,initial]
             simp only [if_pos hz,hcx,hcy]
-            exact iff_of_true (hfirstX i) (hfirstY i)
+            have hzero : start = 0 := by omega
+            exact iff_of_true (hfirstX hzero i) (hfirstY hzero i)
           · simp only [if_neg hz]
             by_cases he : (k+1)%2=0
             · simp only [if_pos he]
@@ -248,12 +275,12 @@ private theorem trace_stable {r m : ℕ} (P : CapPlan 5 m)
               exact (side_stable _ _ _ _
                 (cubeForm_close i x y tau ht.le hxy) (hcube i c)).1
             · simp [he]
-        change (run P a b (root seed) ((List.ofFn x).take (k+1))).cap =
-            (run P a b (root seed) ((List.ofFn y).take (k+1))).cap ∧
-          (∃ c : CapIndex m, (run P a b (root seed) ((List.ofFn x).take (k+1))).cap=capValue P seed c) ∧
-          (run P a b (root seed) ((List.ofFn x).take (k+1))).accepted =
-            (run P a b (root seed) ((List.ofFn y).take (k+1))).accepted
-        rw [htakeX,htakeY,run_append,run_append]
+        change (prefixTrace x (k+1)).cap =
+            (prefixTrace y (k+1)).cap ∧
+          (∃ c : CapIndex m, (prefixTrace x (k+1)).cap=capValue P seed c) ∧
+          (prefixTrace x (k+1)).accepted =
+            (prefixTrace y (k+1)).accepted
+        rw [hstep x hsk hkr, hstep y hsk hkr]
         change (step P a b X (x i)).cap=(step P a b Y (y i)).cap ∧
           (∃ c : CapIndex m,(step P a b X (x i)).cap=capValue P seed c) ∧
           (step P a b X (x i)).accepted=(step P a b Y (y i)).accepted
@@ -264,7 +291,19 @@ private theorem trace_stable {r m : ℕ} (P : CapPlan 5 m)
         · simp only [step,ha,htest]
   have hx : (List.ofFn x).take r=List.ofFn x := List.take_of_length_le (by simp)
   have hy : (List.ofFn y).take r=List.ofFn y := List.take_of_length_le (by simp)
-  simpa only [hx,hy] using (hprefix r le_rfl).2.2
+  simpa only [prefixTrace,hx,hy] using (hprefix r hstart le_rfl).2.2
+
+private theorem trace_stable {r m : ℕ} (P : CapPlan 5 m)
+    (a b seed tau : ℝ) (hab : a < b) (ht : 0 < tau) (x y : Fin r → ℝ)
+    (hxy : ∀ i, |x i-y i| ≤ tau)
+    (hfirstX : ∀ i, 2*x i < seed) (hfirstY : ∀ i, 2*y i < seed)
+    (hgrid : ∀ i j, j ≤ m + 1 → tau < |x i-logPrimeMeshPoint a b m j|)
+    (hcube : ∀ i (c : CapIndex m), ((r:ℝ)+3)*tau < |cubeForm i x-capValue P seed c|) :
+    (run P a b (root seed) (List.ofFn x)).accepted =
+      (run P a b (root seed) (List.ofFn y)).accepted := by
+  simpa only [root, List.take_zero, List.drop_zero] using
+    trace_stable_after_prefix P a b seed tau hab ht x y 0 (Nat.zero_le r) hxy
+      (fun _ => hfirstX) (fun _ => hfirstY) hgrid hcube
 
 /-- The actual ALL/ANY difference can only arise in a mixed fibre.
 The witness is another divisor of the SAME rough prime product. -/
@@ -853,6 +892,28 @@ theorem compactPolicyWallForms_ne_zero {r m : ℕ}
     (j : Fin (compactPolicyWallCount r m)) :
     compactPolicyWallForms r m j ≠ 0 :=
   wallLinear_ne_zero ((wallEnum r m).symm j)
+
+/-- The same finite wall family controls the actual continuation from an
+already admitted pair. The two marked slots are present in every later
+cap lookup and cube form. The continuation starts after both slots. -/
+theorem compact_pair_continuation_stable {r m : ℕ}
+    (P : CapPlan 5 m) (a b seed tau delta : ℝ)
+    (hab : a < b) (ht : 0 < tau) (x y : Fin r → ℝ) (hr : 2 ≤ r)
+    (hxy : ∀ i, |x i-y i| ≤ tau) (hwidth : ((r:ℝ)+3)*tau ≤ delta)
+    (haway : x ∉ primeAffineWallStrip (compactPolicyWallForms r m)
+      (compactPolicyWallHeights P a b seed) delta) :
+    let initial (z : Fin r → ℝ) : Trace := ⟨(List.ofFn z).take 2, seed, [], true⟩
+    (run P a b (initial x) ((List.ofFn x).drop 2)).accepted =
+      (run P a b (initial y) ((List.ofFn y).drop 2)).accepted := by
+  have ha := away_of_not_wall P a b seed delta x haway
+  have htau : tau ≤ delta := by
+    calc
+      _ ≤ ((r : ℝ) + 3) * tau := by nlinarith only [Nat.cast_nonneg (α := ℝ) r, ht]
+      _ ≤ _ := hwidth
+  exact trace_stable_after_prefix P a b seed tau hab ht x y 2 hr hxy
+    (by omega) (by omega)
+    (fun i j hj => htau.trans_lt (ha (i, .inl ⟨j, by omega⟩)))
+    (fun i c => hwidth.trans_lt (ha (i, .inr c)))
 
 /-- Avoiding the fixed old compact-wall family preserves acceptance at
 every chronological prefix, including inherited-cap steps. The proof
