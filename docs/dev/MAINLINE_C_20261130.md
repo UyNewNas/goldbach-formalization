@@ -1,5 +1,28 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
+
+`manuscriptRawDensity_eq_buchstab_upper` 在原无预筛载体上，将实际行密度展开为
+同一保留树上第一批上筛子项的带符号和。相对原余量
+`D = Q/(p₁p₂)` 的普通下筛密度，每个子项的改进恰为普通上筛密度与实际
+上筛分支密度之差，权重为 `1/(q-1)`，普通上筛余量为 `D/q`。
+`manuscriptWSeedPrimes_eq_filter` 将真子项中的短种子片与已取得 W 动作许可的
+原载体双向对应，保留目标互素、严格端点和 `11/5` 种子阈值。
+
+复用原实际 Rosser 密度在 `[2,5]` 上的一致收敛，支付每行普通主项
+`4 * L(s) / R`。在倒 totient 平均中保留短种子和补集的全部有符号改进。
+`eventually_manuscriptRawDensity_ge_H248_of_buchstab_gain` 将原密度供应条件
+缩到实际子项改进须达到 H248 的加权增量。原误差预算由普通主项与增量各用一半。
+[实际密度与条件出口](../../ImbalancedChen/P5U6ManuscriptBuchstabDensity.lean)
+
+两个变更的 Lean 模块通过严格编译与独立内核回放，七个审计出口仅依赖
+`propext`、`Classical.choice`、`Quot.sound`。
+
+目前仍需由原 W1/W2 反馈及后续递推构造实际保留策略并达到这条改进界。
+短种子以外的改进仍带原符号。H248 的表端点与积分证书继续作为目标数值使用。
+F041/F043 仍供应同一物理系数的独立长模数 signed PP；F084 与 S1
+`hLower` 仍为 OPEN。
+
 ## F084-S1 实际长和的稳定盒分解（2026-12-03）
 
 `manuscriptLongPrimeSum_stable_cells` 把同一个实际长模数和精确写成稳定标签的

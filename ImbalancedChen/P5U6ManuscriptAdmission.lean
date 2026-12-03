@@ -236,7 +236,7 @@ def manuscriptPrimeLevel (N : ℕ) (p : Pair) : ℝ :=
   let x := currentChenUpsilon6LogCoordinates N p
   (N : ℝ) ^ physicalLevel (x 0) (x 1)
 
-private theorem manuscriptPrimeResidualLevel {N : ℕ} (hN : 1 < N)
+theorem manuscriptPrimeResidualLevel {N : ℕ} (hN : 1 < N)
     {E : Pair → Prop} {p : Pair} (hp : p ∈ manuscriptRows N E) :
     residualLevel (manuscriptPrimeLevel N p) [p.2, p.1] =
       (N : ℝ) ^ residual (currentChenUpsilon6LogCoordinates N p) := by
