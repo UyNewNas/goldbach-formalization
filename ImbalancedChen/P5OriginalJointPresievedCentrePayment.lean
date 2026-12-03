@@ -70,7 +70,7 @@ theorem abs_jointCentre_le_power_log {n N:ℕ} {eta:ℚ} {nu epsilon:ℝ}
       (chenPrimeDivisorCount_le_log N hNpos)
     calc
       |jointPresievedSigma n N eta w B E q*chenCentrePrimeAPCount N N q| =
-          |jointPresievedSigma n N eta w B E q|*chenCentrePrimeAPCount N N q := by
+          |jointPresievedSigma n N eta w B E q| * chenCentrePrimeAPCount N N q := by
         rw [abs_mul,abs_of_nonneg (chenCentrePrimeAPCount_nonneg N N q)]
       _ ≤ 1*(Real.log (N:ℝ)/Real.log 2) :=
         mul_le_mul ha.2.2.2.1 hc (chenCentrePrimeAPCount_nonneg N N q) (by norm_num)
@@ -101,7 +101,8 @@ theorem eventually_jointCentre_paid (reserve:ℝ) (hreserve:0<reserve) :
   intro n eta heta nu epsilon hnu he heBudget E
   have hN1 : 1<N := by omega
   exact (abs_jointCentre_le_power_log hN1 heta hnu he heBudget E).trans (by
-    simpa only [pow_one,mul_div_assoc,div_eq_mul_inv,mul_assoc,mul_comm,mul_left_comm] using hpower)
+    simpa only [pow_one,mul_div_assoc,div_eq_mul_inv,mul_assoc,mul_comm,mul_left_comm,
+      one_mul] using hpower)
 
 /-- The original complete source now keeps only its SAME actual
 presieved density and signed AP error, with the centre genuinely paid. -/
@@ -129,7 +130,7 @@ theorem eventually_original_joint_upper_centre_paid (reserve:ℝ) (hreserve:0<re
   have hu := original_joint_source_upper hN1 heta hB hwB E hw
   have hc := hpaid n eta heta nu epsilon hnu he heBudget E
   dsimp only
-  have hneg := neg_le_abs_self
+  have hneg := neg_le_abs
     (jointCentre n N eta ((N:ℝ)^(nu*epsilon^2)) ((N:ℝ)^(nu*epsilon)) E)
   linarith
 

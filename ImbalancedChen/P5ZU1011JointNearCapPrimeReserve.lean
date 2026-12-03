@@ -70,7 +70,9 @@ private theorem jointMass_le_payment {N : ℕ} (hN : 1 < N) (E : ℕ × ℕ → 
   have hw : 0 ≤ weight q := actualPrimeBoxWeight_nonneg hq
   have hew : 0 ≤ e * weight q := mul_nonneg he hw
   have hv : actualPrimeTupleLog N q ∈ cube := by
-    simpa only [cube, lower, upper] using ((mem_actualPrimeBoxTuples_log_iff hN _ _ q).mp hq).2
+    simpa only [cube, U1011OriginalFifteenNativeGridCells.lower,
+      U1011OriginalFifteenNativeGridCells.upper, Rat.cast_div, Rat.cast_ofNat] using
+      ((mem_actualPrimeBoxTuples_log_iff hN _ _ q).mp hq).2
   by_cases hk : jointKept N E keep q
   · have hh := mul_le_mul_of_nonneg_left (hpaid _ hv) hw
     simp only [if_pos hk]
@@ -80,9 +82,9 @@ private theorem jointMass_le_payment {N : ℕ} (hN : 1 < N) (E : ℕ × ℕ → 
       change weight q * f (actualPrimeTupleLog N q) ≤ e * weight q + badCostBound * weight q
       nlinarith only [hh, hew]
     · simp only [pointError, if_neg hb] at hh
-      simp only [hb, and_false, if_false, mul_zero, add_zero]
+      simp only [hb, and_false, if_false, add_zero]
       simpa only [weight, mul_comm] using hh
-  · simp only [if_neg hk, hk, false_and, if_false, mul_zero, add_zero]
+  · simp only [hk, false_and, if_false, add_zero]
     exact hew
 
 def jointPolicyError (N m : ℕ) (E : ℕ × ℕ → Prop) (keep : Four → Prop) (p : Policy) : ℝ :=
@@ -142,14 +144,12 @@ theorem exists_uniform_joint_native_reserve (ε : ℝ) (he : 0 < ε) :
       have hBudget : e * (originalCubeMassBound + 1) = ε / 100 := by
         dsimp only [e]
         field_simp [hC1.ne']
-        <;> ring
       have hExtra : e * originalCubeMassBound ≤ e * (originalCubeMassBound + 1) := by nlinarith only [he0]
       exact hh.trans (hExtra.trans_eq hBudget)
     have hBad : badCostBound * maskedStripMass N (jointKept N E keep) δ < ε / 100 := by
       have hh := mul_lt_mul_of_pos_left hStrip hB
       have hBudget : badCostBound * (ε / (100 * badCostBound)) = ε / 100 := by
         field_simp [hB.ne']
-        <;> ring
       simpa only [hBudget] using hh
     have hPay : payment N (jointKept N E keep) δ e < ε / 50 := by
       dsimp only [payment]
@@ -159,7 +159,8 @@ theorem exists_uniform_joint_native_reserve (ε : ℝ) (he : 0 < ε) :
     have hMin := jointMinimumError_le_payment hN2 m E keep hd he0 hstep
     have hSum : (∑ p : Policy, jointPolicyError N m E keep p) ≤ 16 * payment N (jointKept N E keep) δ e := by
       have hh := Finset.sum_le_sum (s := (Finset.univ : Finset Policy)) (fun p _ => hPolicy p)
-      simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] using hh
+      simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+        Nat.cast_ofNat] using hh
     have hTotal : jointTotalError N m E keep < ε := by
       dsimp only [jointTotalError]
       linarith only [hSum, hMin, hPay, he]

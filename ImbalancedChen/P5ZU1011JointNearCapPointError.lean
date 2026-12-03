@@ -43,7 +43,8 @@ theorem cube_scalar_parameters (p : Policy) {v : LogFour} (hv : v ∈ cube)
     dsimp only [typedResidual, U11SelectedLargest.prefixSum]
     linarith only [hcap, hcoord 0, hcoord 1, hcoord 2, hcoord 3]
   have hresL := typedEligible_residual_gt_smallest p v hel
-  have hwL : cubeFloor ≤ v 3 := by simpa only [cubeFloor, lower] using (hb 3).1
+  have hwL : cubeFloor ≤ v 3 := by
+    simpa only [cubeFloor, lower, Rat.cast_div, Rat.cast_ofNat] using (hb 3).1
   have hwU : v 3 ≤ 1 := (hb 3).2.le.trans (by norm_num [upper])
   exact ⟨hwL.trans hresL.le, hresU, hwL, hwU⟩
 
@@ -65,7 +66,8 @@ theorem certified_native_upper (m : ℕ) (p : Policy) {v : LogFour} (hv : v ∈ 
   by_cases hbad : v ∈ knotStrip δ
   · have hτc : tauMap m p v ≤ cubeFloor / 2 := hb.2.1.le.trans
       (eta_bounds cubeFloor cubeFloor δ e).2.2.1
-    have hCost := (physicalCost_bounds hp.1 hb.1 hτc).2
+    have hCost := (physicalCost_bounds (w := v 3) (ξ := xiMap m p v)
+      (ρ := rhoMap m p v) hp.1 hb.1 hτc).2
     have hOrig0 : 0 ≤ originalCost (typedResidual p v) (v 3) := by
       have hH := H248_bounds (max 2 (typedResidual p v / v 3))
       exact div_nonneg (mul_nonneg (by norm_num) (sub_nonneg.mpr hH.2))
@@ -122,8 +124,8 @@ theorem minimumExcess_le (m : ℕ) {v : LogFour} (hv : v ∈ cube)
     apply envelope_le_add
     intro tag htag
     rcases Finset.mem_insert.mp htag with rfl | htag
-    · simp only [guarded, if_pos rfl]
-      linarith only [pointError_nonneg he.le v]
+    · simp only [guarded, if_true]
+      linarith only [pointError_nonneg (δ := δ) he.le v]
     · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp htag
       have hj16 : j < 16 := Finset.mem_range.mp hj
       by_cases ht : Certified m ⟨j,hj16⟩ v
@@ -132,7 +134,7 @@ theorem minimumExcess_le (m : ℕ) {v : LogFour} (hv : v ∈ cube)
           certifiedNat, nativeOrdinary, dif_pos hj16, if_pos ht] using hh
       · simp only [guarded, Nat.succ_ne_zero, if_false, Nat.pred_succ,
           certifiedNat, dif_pos hj16, if_neg ht]
-        linarith only [pointError_nonneg he.le v]
+        linarith only [pointError_nonneg (δ := δ) he.le v]
   exact max_le (pointError_nonneg he.le v) (by linarith only [hUpper])
 
 end

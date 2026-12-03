@@ -99,6 +99,22 @@
 系数支撑的精确类型，11 个出口只使用 `propext`、`Classical.choice`、
 `Quot.sound`。本地验收覆盖此依赖链。
 
+共同 beta 版本的 `exists_original_joint_presieved_reduction` 分别支付
+附着误差和中心项，每项使用一半给定余量。实际计数上界保留零标签计数、
+`Li(N) * nativeMean` 及同一预筛系数的带符号 `jointAP`。对这份预筛
+系数也已核对严格支撑 `q < N^(153/256)`、平方自由、与 `N` 互素及单位幅度。
+
+`nativeMean_eq_physicalDensity` 把比较主项接到原生系数的倒 totient 平均。
+固定网格和精度后，原生行密度与真实固定格极限的误差对外层掩码一致趋零。
+`tendsto_regional_ordinaryStep` 给出固定混合线性门区域上该阶梯函数的
+素数箱调和极限。
+[共同 beta 归约](../../ImbalancedChen/P5OriginalJointPresievedNativeReduction.lean) ·
+[固定格积分](../../ImbalancedChen/P5ZU1011SameRhoFixedCellPolyhedralIntegral.lean)
+
+这段依赖链的 14 个源码修正模块均通过本地编译和独立内核回放。
+共同 beta 归约和比较主项恒等式通过精确类型检查，九个受审查出口只使用
+`propext`、`Classical.choice`、`Quot.sound`。
+
 F086 的后续交接需要实际零标签分支的上界、同系数主项到原联合核及
 `K₀` 数值端点的比较，以及对应的带符号分布供应。
 

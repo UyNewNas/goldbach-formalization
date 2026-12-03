@@ -37,7 +37,9 @@ def ordinaryStep (n : ℕ) (eta : ℚ) (v : LogFour) : ℝ :=
 def logWeight (v : LogFour) : ℝ := ∏ i, 1 / v i
 
 theorem cube_eq_literal : cube = logPrimeBox (fun _ : Fin 4 => (417 / 5000 : ℝ))
-    (fun _ => (59 / 250 : ℝ)) := by norm_num [cube, lower, upper]
+    (fun _ => (59 / 250 : ℝ)) := by
+  norm_num [cube, U1011OriginalFifteenNativeGridCells.lower,
+    U1011OriginalFifteenNativeGridCells.upper]
 
 def regionalMass {ι : Type*} (g : ι → MixedGate) (n : ℕ) (eta : ℚ) (N : ℕ) : ℝ :=
   actualPrimeBoxTestSum N (fun _ : Fin 4 => (417 / 5000 : ℝ)) (fun _ => (59 / 250 : ℝ))
@@ -60,12 +62,12 @@ theorem cell_eq_mixed (n : ℕ) (j : Grid n) : cell n j = mixedRegion (cellGates
     rcases k with ⟨i, b⟩
     cases b
     · simpa only [cellGates, MixedGate.Holds, Bool.false_eq_true, if_false,
-        ContinuousLinearMap.neg_apply, ContinuousLinearMap.proj_apply, neg_le_neg_iff] using (h i).1
+        neg_apply, ContinuousLinearMap.proj_apply, neg_le_neg_iff] using (h i).1
     · simpa only [cellGates, MixedGate.Holds, if_true, ContinuousLinearMap.proj_apply] using (h i).2
   · intro h i
     constructor
     · simpa only [cellGates, MixedGate.Holds, Bool.false_eq_true, if_false,
-        ContinuousLinearMap.neg_apply, ContinuousLinearMap.proj_apply, neg_le_neg_iff] using h (i, false)
+        neg_apply, ContinuousLinearMap.proj_apply, neg_le_neg_iff] using h (i, false)
     · simpa only [cellGates, MixedGate.Holds, if_true, ContinuousLinearMap.proj_apply] using h (i, true)
 
 theorem measurableSet_cell (n : ℕ) (j : Grid n) : MeasurableSet (cell n j) := by
@@ -114,9 +116,11 @@ theorem ordinaryNativeMass_eq_nativeJoint_step {n N : ℕ} (eta : ℚ) (hN : 1 <
   unfold ordinaryNativeMass JointNearCapPrimeReserve.jointMass U1011OriginalJointHarmonic.nativeJoint
   apply Finset.sum_congr rfl
   intro t ht
-  rw [ordinaryStep_at_native_tuple eta hN ht]
-  by_cases hz : tupleTag n N t = 0 <;> simp only [ordinaryKeep, hz, not_true_eq_false,
-    not_false_eq_true, if_false, if_true, zero_div]
+  rw [ordinaryStep_at_native_tuple eta hN ht, ordinaryKeep]
+  by_cases hz : tupleTag n N t = 0
+  · have hn : ¬ tupleTag n N t ≠ 0 := fun h => h hz
+    rw [@if_neg _ _ hn, @if_pos _ _ hz, zero_div]
+  · rw [@if_pos _ _ hz, @if_neg _ _ hz]
 
 theorem indicator_step_split (D : Set LogFour) (n : ℕ) (eta : ℚ) (v : LogFour) :
     D.indicator (ordinaryStep n eta) v =
@@ -149,7 +153,7 @@ theorem integrableOn_weighted_step (n : ℕ) (eta : ℚ) :
     IntegrableOn (fun v => ordinaryStep n eta v * logWeight v) cube := by
   have hi := integrable_finsetSum (Finset.univ : Finset (Grid n))
     (fun j _ => integrableOn_weighted_cell n eta j)
-  simpa only [ordinaryStep, Finset.sum_mul] using hi
+  simpa only [IntegrableOn, ordinaryStep, Finset.sum_mul] using hi
 
 theorem regionalMass_eq_cell_sum {ι : Type*} (g : ι → MixedGate)
     (n N : ℕ) (eta : ℚ) : regionalMass g n eta N =

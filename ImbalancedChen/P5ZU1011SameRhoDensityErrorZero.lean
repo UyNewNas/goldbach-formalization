@@ -37,7 +37,7 @@ def ordinaryNativeMass (n N : ℕ) (eta : ℚ) (E : ℕ × ℕ → Prop) : ℝ :
 
 theorem densityError_nonneg (n N : ℕ) (eta : ℚ) (E : ℕ × ℕ → Prop) :
     0 ≤ densityError n N eta E :=
-  Finset.sum_nonneg (fun t _ => div_nonneg (abs_nonneg _) (Nat.cast_nonneg _))
+  Finset.sum_nonneg (fun _ _ => div_nonneg (abs_nonneg _) (Nat.cast_nonneg _))
 
 /-- Same actual full-phi mean, with no row-count factor or new coefficient. -/
 theorem abs_normalizedPhysicalDensity_sub_ordinaryNativeMass_le {n N : ℕ} {eta : ℚ}
@@ -47,8 +47,12 @@ theorem abs_normalizedPhysicalDensity_sub_ordinaryNativeMass_le {n N : ℕ} {eta
   have hsum (f : LogFour → ℝ) :
       JointNearCapPrimeReserve.jointMass N E (ordinaryKeep n N) f =
         ∑ t ∈ ordinaryTuples n N E, f (coordinates N t) / (Nat.totient (fullPrefix t) : ℝ) := by
-    simp only [JointNearCapPrimeReserve.jointMass, ordinaryKeep, ordinaryTuples,
-      U1011OriginalSixteenJointNativeCompiler.ordinaryTuples, Finset.sum_filter]
+    have hfilter : ordinaryTuples n N E =
+        (P5U1011JointOverlap.jointSelector N E).filter (ordinaryKeep n N) := by
+      ext t
+      simp only [ordinaryTuples, U1011OriginalSixteenJointNativeCompiler.ordinaryTuples,
+        Finset.mem_filter, ordinaryKeep]
+    rw [hfilter, JointNearCapPrimeReserve.jointMass, Finset.sum_filter]
   have heq : normalizedPhysicalDensity n N eta E - ordinaryNativeMass n N eta E =
       ∑ t ∈ ordinaryTuples n N E,
         (ownerDensity n N eta (coordinates N t) * Real.log (N : ℝ) / singularSeries N -
@@ -63,7 +67,7 @@ theorem abs_normalizedPhysicalDensity_sub_ordinaryNativeMass_le {n N : ℕ} {eta
   unfold densityError
   apply Finset.sum_le_sum
   intro t ht
-  rw [abs_div, abs_of_nonneg (Nat.cast_nonneg _)]
+  rw [abs_div, abs_of_nonneg (show (0 : ℝ) ≤ (Nat.totient (fullPrefix t) : ℝ) from Nat.cast_nonneg _)]
 
 /-- Mesh and eta are fixed, then ONE N threshold works for every E. -/
 theorem eventually_all_outer_masks_densityError_lt (n : ℕ) (eta : ℚ) (heta : 0 < eta)
@@ -86,7 +90,7 @@ theorem eventually_all_outer_masks_densityError_lt (n : ℕ) (eta : ℚ) (heta :
   intro E
   have hh := (herr E).trans (mul_le_mul_of_nonneg_left hmassN.le htol.le)
   change densityError n N eta E ≤ _ at hh
-  have hcancel : epsilon / (2 * M) * M = epsilon / 2 := by field_simp [hM.ne'] <;> ring
+  have hcancel : epsilon / (2 * M) * M = epsilon / 2 := by field_simp [hM.ne']
   rw [hcancel] at hh
   exact hh.trans_lt (by linarith only [hepsilon])
 

@@ -60,8 +60,7 @@ theorem native_row_reciprocalTotient_density {n N : ℕ} {eta : ℚ}
         ownerDensity n N eta (coordinates N t) / (Nat.totient (fullPrefix t) : ℝ) := by
   have hs := (Finset.mem_filter.mp ht).1
   have hlegal := compiled_legality hN heta ht
-  have hz : Z n N eta t ≤ (slots t 3 : ℝ) := by
-    simpa only [slots, Matrix.cons_val_three] using hlegal.2.2.1
+  have hz : Z n N eta t ≤ (slots t 3 : ℝ) := hlegal.2.2.1
   have hb := fullPrefix_coprime_lowered_sieve hs hz
   rw [ownerDensity_at_native_tuple]
   simp only [actualSmallRosserPlusDensity, reciprocalTotientDensity, Finset.sum_div]
@@ -99,8 +98,11 @@ theorem physicalDensity_eq_actual_native_harmonic {n N : ℕ} {eta : ℚ}
     simp only [physicalDensitySum, div_eq_mul_inv, one_mul]
   rw [hD, hsum] at hp
   rw [← hp]
-  simp only [JointNearCapPrimeReserve.jointMass, ordinaryKeep,
-    U1011OriginalSixteenJointNativeCompiler.ordinaryTuples, ordinaryTuples, Finset.sum_filter]
+  have hfilter : ordinaryTuples n N E = (jointSelector N E).filter (ordinaryKeep n N) := by
+    ext t
+    simp only [ordinaryTuples, U1011OriginalSixteenJointNativeCompiler.ordinaryTuples,
+      Finset.mem_filter, ordinaryKeep]
+  rw [hfilter, JointNearCapPrimeReserve.jointMass, Finset.sum_filter]
 
 /-- Exact literal primebox transport. The original E remains evaluated
 on the true native pair; it is neither snapped nor replaced by a limit. -/
@@ -212,8 +214,11 @@ theorem eventually_actual_primebox_density_error (n : ℕ) (eta : ℚ) (heta : 0
   have heq : (∑ t ∈ ordinaryTuples n N E,
       err (coordinates N t) / (Nat.totient (fullPrefix t) : ℝ)) =
       JointNearCapPrimeReserve.jointMass N E (ordinaryKeep n N) err := by
-    simp only [JointNearCapPrimeReserve.jointMass, ordinaryKeep,
-      U1011OriginalSixteenJointNativeCompiler.ordinaryTuples, ordinaryTuples, Finset.sum_filter]
+    have hfilter : ordinaryTuples n N E = (jointSelector N E).filter (ordinaryKeep n N) := by
+      ext t
+      simp only [ordinaryTuples, U1011OriginalSixteenJointNativeCompiler.ordinaryTuples,
+        Finset.mem_filter, ordinaryKeep]
+    rw [hfilter, JointNearCapPrimeReserve.jointMass, Finset.sum_filter]
   change (∑ t ∈ ordinaryTuples n N E, err (coordinates N t) /
     (Nat.totient (fullPrefix t) : ℝ)) ≤ _
   rw [heq, JointNearCapPrimeReserve.jointMass_eq_box hN]
