@@ -3,7 +3,6 @@ import ImbalancedChen.Part3ActualWinnerAttachedComplement
 /-!
 # Actual prefix-winning rows 0, 2 and 3 with the original small block
 
-SOURCE ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
 
 The selected blocks are exactly p0, p0*p1 and p0*p1*p2.  Their original
 complement squares follow by prefix cancellation.  The actual winning
@@ -54,8 +53,7 @@ private theorem original_coordinates {N : ℕ} {history tail : List ℕ}
   have hself : rosserAncestor 3 [p 2, p 1, p 0] = [p 2, p 1, p 0] := by simp [rosserAncestor]
   rw [hself]
   funext i
-  fin_cases i <;> simp [primeHistoryLogCoordinates, primeHistoryTuple,
-    actualPrimeTupleLog, actualSelectedPrimeCoordinates]
+  fin_cases i <;> simp [primeHistoryLogCoordinates, primeHistoryTuple, actualSelectedPrimeCoordinates]
 
 /-- An explicit elementary attachment loss after a selected block.  The
 real branch consumer below proves both the selected-product ceiling and
@@ -167,7 +165,7 @@ theorem actual_attached_ne_zero_prefix_complement
     (hN : 2 ≤ N) (he0 : 0 < e) (he : e ≤ 1 / 384) (heps : epsilon ≤ e / 128)
     {q : ℕ} (hq : attachedUpperCoefficient 1 thirdPrefixRho epsilon
       (fun M => actualExtendedThirdCompactUpperPolicy e h m M false) cap N q ≠ 0) :
-    ∃ a k (state : FirstExitDepthState ℕ),
+    ∃ (a k : ℕ) (state : FirstExitDepthState ℕ),
       a ∈ actualSmallRosserSupport N (cap N) ((N : ℝ) ^ (epsilon ^ 2)) ∧
       (a : ℝ) < (N : ℝ) ^ epsilon ∧ state.selectedPrefix.length = k ∧
       state ∈ firstExitDepthFrontier k (actualExtendedThirdCompactUpperPolicy e h m N)

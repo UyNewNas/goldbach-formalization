@@ -3,7 +3,6 @@ import ImbalancedChen.Part3ActualAttachedRoughFrontier
 /-!
 # Explicit square-support cost of the same actual small attachment
 
-SOURCE ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
 
 The original small factor a is kept as one distinguished, possibly
 composite block before the original decreasing rough vector.  Its own
@@ -90,7 +89,7 @@ theorem actual_attached_upper_ne_zero_block_support
     {q : ℕ}
     (hq : attachedUpperCoefficient 1 thirdPrefixRho epsilon
       (fun M => actualExtendedThirdCompactUpperPolicy e h m M false) cap N q ≠ 0) :
-    ∃ a k (state : FirstExitDepthState ℕ),
+    ∃ (a k : ℕ) (state : FirstExitDepthState ℕ),
       a ∈ actualSmallRosserSupport N (cap N) ((N : ℝ) ^ (epsilon ^ 2)) ∧
       (a : ℝ) < (N : ℝ) ^ epsilon ∧ state.selectedPrefix.length = k ∧
       state ∈ firstExitDepthFrontier k (actualExtendedThirdCompactUpperPolicy e h m N)
@@ -128,7 +127,8 @@ theorem actual_attached_upper_ne_zero_block_support
       (lam := actualExtendedThirdPhysicalLevel e m j + epsilon) (theta := theta)
       (zero_lt_one.trans hNr) hx htau id upper (a :: state.selectedPrefix.reverse) hlength hsize
     · simpa using hs
-    · simpa [Nat.cast_add, Nat.cast_one, add_assoc] using hbudget
+    · norm_num [Nat.cast_add, add_assoc] at hbudget ⊢
+      exact hbudget
 
 end
 

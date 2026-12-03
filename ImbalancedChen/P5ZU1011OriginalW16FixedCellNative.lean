@@ -3,8 +3,6 @@ import ImbalancedChen.P5ZU1011OriginalSixteenArithmeticEligibility
 import ImbalancedChen.P5ZU1011OriginalW16NativeInitialization
 
 /-!
-SOURCE ONLY / UNCOMPILED / NOT ROOT ACCEPTED.
-
 The original W16 policy has one decreasing z cap and TWO extra gates.
 Here its parameters are rational functions of a certified CLOSED BOX,
 chosen before N and before any prime tuple. In particular W is never
@@ -85,8 +83,10 @@ theorem G_lt_capLower (B : Box) (htest : wholeBoxEligibleTest wPolicy B=true) :
 
 theorem lastUpper_eq_Tplus (B : Box) :
     (fullSquarePiece 3).upper B.lo B.hi=Tplus B+B.hi 3 := by
-  norm_num [fullSquarePiece,Affine.upper,Affine.neg,Affine.lower,Tplus,Fin.sum_univ_succ]
-  <;> ring
+  have hlast : Fin.succ (2 : Fin 3) = (3 : Fin 4) := rfl
+  norm_num [fullSquarePiece,Affine.upper,Affine.neg,Affine.lower,Tplus,Fin.sum_univ_succ,
+    hlast, Fin.ext_iff]
+  ring
 
 /-- The residual margin uses the UPPER prefix, not the current point's
 prefix. This is what makes one native Rosser level legal for the box. -/
@@ -136,7 +136,13 @@ theorem whole_box_margins (B : Box) (htest : wholeBoxEligibleTest wPolicy B=true
   have ht : WholeBoxEligible wPolicy B := of_decide_eq_true htest
   have hw : wExtraPiece.upper B.lo B.hi<capLower wPolicy B ∧ B.hi 0<(25/128:ℚ) := by
     simpa only [wPolicy,show ¬(15:ℕ)<15 by omega,if_false] using ht.2.2
-  refine ⟨by exact_mod_cast hnuQ,by exact_mod_cast hd0Q,by linarith,?_,?_,?_⟩
+  have hnu : (1 / 2 : ℝ) < (nu B : ℝ) := by
+    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
+      (Rat.cast_lt.mpr hnuQ : ((1 / 2 : ℚ) : ℝ) < (nu B : ℝ))
+  have hd0 : (delta B : ℝ) ≤ 3 / 4096 := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using
+      (Rat.cast_le.mpr hd0Q : (delta B : ℝ) ≤ ((3 / 4096 : ℚ) : ℝ))
+  refine ⟨hnu, hd0, by linarith, ?_, ?_, ?_⟩
   · intro j
     have hs := (fullSquarePiece j).eval_le_upper B.lo B.hi v hv.1 hv.2
     rw [fullSquarePiece_eval] at hs
@@ -148,7 +154,9 @@ theorem whole_box_margins (B : Box) (htest : wholeBoxEligibleTest wPolicy B=true
     have hg : (wExtraPiece.upper B.lo B.hi:ℝ)≤(G B:ℝ) := by
       exact_mod_cast extraUpper_le_G B
     linarith
-  · have hx : (B.hi 0:ℝ)<(25/128:ℝ) := by exact_mod_cast hw.2
+  · have hx : (B.hi 0:ℝ)<(25/128:ℝ) := by
+      simpa only [Rat.cast_div, Rat.cast_ofNat] using
+        (Rat.cast_lt.mpr hw.2 : (B.hi 0 : ℝ) < ((25 / 128 : ℚ) : ℝ))
     exact (hv.2 0).trans_lt hx
 
 /-- This is W's genuine third-prime critical geometry at a fixed box
@@ -194,11 +202,15 @@ theorem native_W_critical {N : ℕ} (hN : 1<N) {E : ℕ×ℕ → Prop} {t : Four
   · rw [←hr 0]
     exact Real.rpow_le_rpow_of_exponent_le hn.le hc.2.2.1
   · rw [←hr 1,←Real.rpow_mul_natCast hp.le]
-    exact Real.rpow_le_rpow_of_exponent_le hn.le (by simpa only [Nat.cast_ofNat] using hc.2.2.2.1)
+    apply Real.rpow_le_rpow_of_exponent_le hn.le
+    change coordinates N t 1 * ((2 : ℕ) : ℝ) ≤ _
+    simpa only [Nat.cast_ofNat, mul_comm] using hc.2.2.2.1
   · rw [←hr 2]
     exact Real.rpow_lt_rpow_of_exponent_lt hn hc.2.2.2.2.1
   · rw [←hr 2]
-    exact Real.rpow_le_rpow_of_exponent_le hn.le (by linarith [hc.2.2.2.2.2])
+    apply Real.rpow_le_rpow_of_exponent_le hn.le
+    change coordinates N t 2 ≤ _
+    linarith only [hc.2.2.2.2.2]
 
 theorem native_full_squares {N : ℕ} (hN : 1<N) {E : ℕ×ℕ → Prop} {t : Four}
     (ht : t∈jointSelector N E) (B : Box) (htest : wholeBoxEligibleTest wPolicy B=true)
@@ -238,7 +250,7 @@ theorem native_legality {N : ℕ} (hN : 1<N) {E : ℕ×ℕ → Prop} {t : Four}
       linarith
     have hpow := slot_rpow hN (source_joint hN ht) (3:Fin 4)
     have h := Real.rpow_le_rpow_of_exponent_le hn.le (hc.trans (hbox.1 3))
-    simpa only [Z,slots,Matrix.cons_val_three] using h.trans_eq hpow
+    exact h.trans_eq hpow
   exact ⟨Real.rpow_pos_of_pos hp _,Real.one_lt_rpow hn hre,hfirst,
     Real.rpow_le_rpow_of_exponent_le hn.le hcutle⟩
 
@@ -254,7 +266,7 @@ theorem active_full_modulus_cap {N d : ℕ} (hN : 1<N) {E : ℕ×ℕ → Prop} {
     simp only [U11SelectedLargest.prefixSum,Tplus,Rat.cast_add]
     linarith [hbox.2 0,hbox.2 1,hbox.2 2,hbox.2 3]
   have hb : (fullPrefix t:ℝ)≤(N:ℝ)^(Tplus B:ℝ) := by
-    rw [←fullPrefix_rpow hN (source_joint hN ht)]
+    rw [←U1011OriginalSixteenInteriorArithmetic.fullPrefix_rpow hN (source_joint hN ht)]
     exact Real.rpow_le_rpow_of_exponent_le hn.le hsum
   have hd : (d:ℝ)<D B N := (actualSmallRosserPlus_active hactive).2.1
   refine ⟨hd,?_⟩
@@ -271,7 +283,7 @@ theorem active_full_modulus_cap {N d : ℕ} (hN : 1<N) {E : ℕ×ℕ → Prop} {
 theorem native_row_upper {N : ℕ} (hN : 1<N) {E : ℕ×ℕ → Prop} {t : Four}
     (ht : t∈U11Adaptive.source N E) (B : Box) (hvalid : B.Valid) (hpositive : 0<B.lo 3)
     (htest : wholeBoxEligibleTest wPolicy B=true) (hbox : coordinates N t∈B.region) :
-    U11Adaptive.weight N t≤main B N t+signedAP B N t-signedCentre B N t := by
+    U11Adaptive.weight N t ≤ main B N t + signedAP B N t - signedCentre B N t := by
   have hleg := native_legality hN ht B hvalid hpositive htest hbox
   exact U11LoweredRosser.row_upper (by exact_mod_cast (Nat.le_of_lt hN)) ht
     (Z B N) (D B N) hleg.2.2.1 hleg.2.1 hleg.2.2.2

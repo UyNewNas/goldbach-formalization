@@ -32,7 +32,9 @@ theorem shifted_cons {α : Type*} (w : α → ℝ) {D P : ℝ}
     {p : α} {xs : List α} (h : ShiftedSquares w D P (p :: xs)) :
     P * w p ^ 2 ≤ D ∧ ShiftedSquares w D (P * w p) xs := by
   constructor
-  · simpa [wp] using h 0 (by simp)
+  · have hh := h 0 (by simp)
+    change P * wp w ((p :: xs).take 0) * w p ^ 2 ≤ D at hh
+    simpa only [wp, List.take_zero, List.map_nil, List.prod_nil, mul_one] using hh
   · intro i hi
     have hh := h (i + 1) (by simp; omega)
     simpa [wp, mul_assoc] using hh
@@ -135,11 +137,11 @@ theorem actual_overflow_completion {α : Type*} (w : α → ℝ) {A B C U D : �
     Trace initial input out ∧ total w out = wp w (seed ++ input) ∧
       B < wp w out.middle ∧ wp w out.middle ≤ B * U ∧
       wp w out.left ≤ A ∧ wp w out.right ≤ D / (A * wp w out.middle) := by
-  obtain ⟨⟨prefix, heq, ht⟩, hb, hfA, hfB, hfC, hsquare⟩ :=
+  obtain ⟨⟨«prefix», heq, ht⟩, hb, hfA, hfB, hfC, hsquare⟩ :=
     run_overflow_original_square w A B C hinit hseed hfull hstop
   have hpinput : p ∈ input := by rw [heq]; simp
   obtain ⟨hp, hpU⟩ := hslots p hpinput
-  have hpre : ∀ q ∈ prefix, 0 < w q := by
+  have hpre : ∀ q ∈ «prefix», 0 < w q := by
     intro q hq
     exact (hslots q (by rw [heq]; simp [hq])).1
   have hg := trace_positive w ht hpositive hpre
@@ -152,7 +154,6 @@ theorem actual_overflow_completion {α : Type*} (w : α → ℝ) {A B C U D : �
   have hAC : A * Cnew = D / bnew := by
     dsimp [Cnew]
     field_simp [hA.ne', hbnew.ne']
-    <;> ring
   have hres : ShiftedSquares w (A * Cnew) (complementary w (putMiddle g p)) rest := by
     rw [hAC]
     exact overflow_residual_squares w hseed hfull heq ht hg.2.1 hp
@@ -278,14 +279,20 @@ theorem actual_frontier_W_gap_complete
   let U := (N : ℝ) ^ (actualSelectedSubproductUpper 1 theta - (2 * theta - 1) - e / 8)
   have hinit : Bounded (fun n : ℕ => (n : ℝ)) A B C (initialBins A p) := by
     refine ⟨?_, ?_, ?_⟩
-    · simpa [initialBins, wp, actualTwoCapacityFactors, actualNatList_cast_prod] using hleft
-    · simpa [initialBins, wp] using hfirst
-    · simpa [initialBins, wp, actualTwoCapacityFactors, actualNatList_cast_prod] using hright
+    · unfold initialBins wp
+      rw [actualNatList_cast_prod]
+      exact hleft
+    · simpa only [initialBins, wp, List.map_cons, List.map_nil, List.prod_cons,
+        List.prod_nil, mul_one] using hfirst
+    · unfold initialBins wp
+      rw [actualNatList_cast_prod]
+      exact hright
   have hseed : total (fun n : ℕ => (n : ℝ)) (initialBins A p) =
       wp (fun n : ℕ => (n : ℝ)) [p 0, p 1] := by
     have hh := congrArg (fun n : ℕ => (n : ℝ)) hprod
-    simpa [total, initialBins, wp, actualTwoCapacityFactors,
-      actualNatList_cast_prod, Nat.cast_mul] using hh
+    simpa only [total, initialBins, wp, actualTwoCapacityFactors, actualNatList_cast_prod,
+      List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, Nat.cast_mul,
+      Nat.cast_one, mul_one] using hh
   have hsort : (p 0 :: p 1 :: p 2 :: tail).Pairwise (· > ·) := by
     rw [← hshape]
     exact (roughPrimeUniverse_pairwise_gt N cap w z).sublist hsub

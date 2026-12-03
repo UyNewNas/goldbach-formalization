@@ -4,7 +4,6 @@ import ImbalancedChen.ActualSelectedSubproductParameters
 /-!
 # Actual winning-pair complement squares with the same small attachment
 
-SOURCE ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
 
 Rows 6 and 7 are the actual selected p0*p2 and p1*p2 branches.  Their
 remaining-prime square is supplied by the genuine least-winning-row
@@ -39,8 +38,7 @@ private theorem history_coordinates_of_shape {N : ℕ} {history tail : List ℕ}
   rw [hancestor]
   funext i
   fin_cases i <;>
-    simp [primeHistoryLogCoordinates, primeHistoryTuple, actualPrimeTupleLog,
-      actualSelectedPrimeCoordinates]
+    simp [primeHistoryLogCoordinates, primeHistoryTuple, actualSelectedPrimeCoordinates]
 
 private theorem pair_product_le_physical_ceiling {N : ℕ} (hN : (1 : ℝ) < N)
     (p : Fin 3 → ℕ) (hp : ∀ i, 0 < p i) (yz : Bool)
@@ -150,7 +148,8 @@ theorem actual_frontier_winner_attached_complement
           mul_le_mul_of_nonneg_right ha (Real.rpow_nonneg hNpos.le _)
         _ = (N : ℝ) ^ (epsilon + (theta - 2 * (e / 32))) :=
           (Real.rpow_add hNpos _ _).symm
-        _ ≤ E := Real.rpow_le_rpow_of_exponent_le hNr.le (by dsimp [E]; linarith)
+        _ ≤ E := Real.rpow_le_rpow_of_exponent_le hNr.le (by
+          linarith only [heps, he0])
     simpa only [mul_div_assoc] using div_le_div_of_nonneg_right hbound hbpos.le
   have hattached := dwell_prepend_block a (actualSelectedPairRemainingPrime yz p :: tail)
     hrest ((le_div_iff₀ hbpos).mpr (by simpa only [mul_comm] using hsmallgate)) hscale
@@ -171,7 +170,7 @@ theorem actual_attached_ne_zero_winner_complement
     {q : ℕ}
     (hq : attachedUpperCoefficient 1 thirdPrefixRho epsilon
       (fun M => actualExtendedThirdCompactUpperPolicy e h m M false) cap N q ≠ 0) :
-    ∃ a k (state : FirstExitDepthState ℕ),
+    ∃ (a k : ℕ) (state : FirstExitDepthState ℕ),
       a ∈ actualSmallRosserSupport N (cap N) ((N : ℝ) ^ (epsilon ^ 2)) ∧
       (a : ℝ) < (N : ℝ) ^ epsilon ∧ state.selectedPrefix.length = k ∧
       state ∈ firstExitDepthFrontier k (actualExtendedThirdCompactUpperPolicy e h m N)

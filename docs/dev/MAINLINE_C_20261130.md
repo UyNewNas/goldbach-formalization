@@ -58,6 +58,19 @@
 的类型与传递公理也已核对。实际计数接合、共同数值上端点和 signed PP 供应仍待完成。
 [整盒证书](../../ImbalancedChen/P5ZU1011OriginalSixteenBoxCertificates.lean)
 
+### 正切换 W16 的实际有限分解
+
+`actual_W16_complete_factors` 保留四个原标记素数和附着粗词的顺序。
+直接分配和首个溢出后的补全都给出同一原乘积的三个正整数因子。
+`actual_W16_factorization_monomials` 在这三个因子上支付成功分支和溢出
+分支的原乘积上界。整盒版本用共同 cap、余量和上端点，给出固定盒上筛
+估计所需的前缀与后续槽位平方界。该有限算术不调用分布估计。
+十二个模块通过严格编译及独立内核回放。实际模数支撑、附着平方、
+三组补全和原乘积上界的公理依赖均为
+`propext`、`Classical.choice`、`Quot.sound`。
+[实际三因子分配](../../ImbalancedChen/P5ZU1011OriginalW16NativeCompletion.lean) ·
+[原乘积上界](../../ImbalancedChen/P5ZU1011OriginalW16FactorMonomials.lean)
+
 ## F085-S1 原 U7、U8、U9 共用实际 A 线上筛系数（2026-12-03）
 
 S1 三项正成本现在用同一紧致上筛策略、同一 beta 附着和自然数枚举上限
