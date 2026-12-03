@@ -1148,3 +1148,39 @@ remain explicit. The common small Rosser beta approximation and the
 restricted medium estimate are still needed on this coefficient.
 F084/H248, the F089 baseline and S1 `hLower` remain open.
 [Verification receipt](f084-singleton-marked-window-tensor-receipt.json)
+
+### Common small Rosser weights on the original child count
+
+The even-retaining policy at the native child level `R` has exactly the
+original lower rough coefficient, with the same zeros and strict
+admission tests. Its full unpresieved density is the original lower
+Rosser density. These identities allow the proved even first-exit
+projection and uniform lower attachment reserve to be applied to the
+actual child sieve.
+[Native policy and density](../../../ImbalancedChen/P2EnhancedSingletonCommonBeta.lean#L33)
+
+Choose one precision `epsilon` before the target and the marked masks.
+The common small cutoff is `w=N^(epsilon²)` and the common small level
+is `B=N^epsilon`. Every later child in the prescribed cutoff exponent
+interval uses that pair. At a native active rough divisor `d`, the
+physical coefficient on `e*d` uses the original rough weight and
+selects the common minus or plus weight according to the original
+parity of `d`. The coefficients have absolute value at most one, and
+each nonzero child modulus is strictly below `R*B`.
+[Fixed small factor and support](../../../ImbalancedChen/P2EnhancedSingletonCommonBeta.lean#L61)
+
+The same attached coefficient is a pointwise minorant. After multiplying
+its density by `li(N)/φ(d)` and adding its own signed AP remainder, it
+bounds the original child sieve count from below. Here `d` denotes the
+inserted full prefix, the local mask is `d*N`, and the explicit density
+allowance before this normalization is
+`reserve * 𝔖(d*N) / log N`. The existing native child theorem still
+uses its original coefficient and conclusion.
+[Actual child count](../../../ImbalancedChen/P2EnhancedSingletonCommonBeta.lean#L155)
+
+The next application is to sum this lower bound over the three original
+windows and attach the same independent small factor to the whole-cell
+groups within the strict support reserves. The signed medium estimate
+for that physical coefficient, F084/H248, the F089 baseline and S1
+`hLower` remain open.
+[Verification receipt](f084-singleton-common-beta-receipt.json)

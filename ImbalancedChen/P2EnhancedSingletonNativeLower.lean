@@ -39,23 +39,18 @@ private theorem coprime_native_iff {M cap n : ℕ} {z : ℝ} (hcap : z ≤ (cap 
     obtain ⟨hq, hqM, hqz⟩ := (mem_actualSmallPrimeFinset_iff_of_cutoff_le_cap hcap).mp hq
     exact hq.coprime_iff_not_dvd.mpr (h q hq (hq.coprime_iff_not_dvd.mpr hqM) hqz)
 
-/-- The exact finite lower sieve, including its genuine signed AP error. -/
-theorem native_density_add_remainder_le_sieveCount (N d cap : ℕ) (z R : ℝ)
-    (hcap : z ≤ (cap : ℝ)) (hR : 1 < R) (hzR : z ≤ R) :
-    logarithmicIntegral N / (Nat.totient d : ℝ) *
-      actualSmallRosserMinusDensity (d * N) cap z R + nativeRemainder N d cap z R ≤
-      (sieveCount N d (d * N) z : ℝ) := by
-  let S := actualSmallRosserSupport (d * N) cap z
-  let beta := actualSmallRosserMinus (d * N) cap z R
-  have hcop (k : ℕ) (hk : k ∈ S) : d.Coprime k :=
-    ((actualSmallRosserSupport_coprime_target (d * N) cap z hk).of_dvd_right
-      (dvd_mul_right d N)).symm
+/-- A lower physical coefficient on the same quotient sequence has its
+exact reciprocal-totient density and signed error on complete moduli. -/
+theorem physical_density_add_remainder_le_sieveCount (N d : ℕ) (z : ℝ)
+    (S : Finset ℕ) (beta : ℕ → ℝ) (hcop : ∀ k ∈ S, d.Coprime k)
+    (hweight : ∀ n : ℕ, physicalDivisorSum S beta n ≤ (if Sifted (d * N) n z then 1 else 0)) :
+    logarithmicIntegral N / (Nat.totient d : ℝ) * physicalDensitySum S beta +
+      (∑ k ∈ S, beta k * primeAPError N (d * k) N) ≤ (sieveCount N d (d * N) z : ℝ) := by
   have hsum :
-      (∑ p ∈ goldbachDivisible N d, supportedDivisorSum S beta ((N - p) / d)) =
+      (∑ p ∈ goldbachDivisible N d, physicalDivisorSum S beta ((N - p) / d)) =
         ∑ k ∈ S, beta k *
           ((MathlibNt.SieveTheory.BombieriVinogradov.primesInAP N (d * k) N : ℕ) : ℝ) := by
-    unfold supportedDivisorSum
-    simp only [sum_filter]
+    unfold physicalDivisorSum
     rw [sum_comm]
     apply sum_congr rfl
     intro k hk
@@ -76,9 +71,8 @@ theorem native_density_add_remainder_le_sieveCount (N d cap : ℕ) (z R : ℝ)
       (∑ k ∈ S, beta k *
           ((MathlibNt.SieveTheory.BombieriVinogradov.primesInAP N (d * k) N : ℕ) : ℝ)) =
         logarithmicIntegral N / (Nat.totient d : ℝ) *
-          actualSmallRosserMinusDensity (d * N) cap z R + nativeRemainder N d cap z R := by
-    simp only [actualSmallRosserMinusDensity, reciprocalTotientDensity,
-      nativeRemainder, S, beta, mul_sum, ← sum_add_distrib]
+          physicalDensitySum S beta + (∑ k ∈ S, beta k * primeAPError N (d * k) N) := by
+    simp only [physicalDensitySum, mul_sum, ← sum_add_distrib]
     apply sum_congr rfl
     intro k hk
     unfold primeAPError
@@ -91,16 +85,31 @@ theorem native_density_add_remainder_le_sieveCount (N d cap : ℕ) (z R : ℝ)
   rw [← hdecomp, ← hsum]
   calc
     _ ≤ ∑ p ∈ goldbachDivisible N d, if Sifted (d * N) ((N - p) / d) z then (1 : ℝ) else 0 := by
-      apply sum_le_sum
-      intro p _
-      rw [← coprime_native_iff hcap]
-      have h := (actualSmallRosser_sandwich_nat (d*N) cap z R hR hzR ((N-p)/d)).1
-      by_cases hc : (actualSmallPrimeProduct (d * N) cap z).Coprime ((N - p) / d)
-      · simpa only [S, beta, if_pos hc] using h
-      · simpa only [S, beta, if_neg hc] using h
+      exact sum_le_sum fun p _ => hweight ((N - p) / d)
     _ = _ := by
       rw [← sum_filter, hcar]
       simp [sieveCount]
+
+/-- The exact finite lower sieve, including its genuine signed AP error. -/
+theorem native_density_add_remainder_le_sieveCount (N d cap : ℕ) (z R : ℝ)
+    (hcap : z ≤ (cap : ℝ)) (hR : 1 < R) (hzR : z ≤ R) :
+    logarithmicIntegral N / (Nat.totient d : ℝ) *
+      actualSmallRosserMinusDensity (d * N) cap z R + nativeRemainder N d cap z R ≤
+      (sieveCount N d (d * N) z : ℝ) := by
+  let S := actualSmallRosserSupport (d * N) cap z
+  let beta := actualSmallRosserMinus (d * N) cap z R
+  apply physical_density_add_remainder_le_sieveCount N d z S beta
+  · intro k hk
+    exact ((actualSmallRosserSupport_coprime_target (d * N) cap z hk).of_dvd_right
+      (dvd_mul_right d N)).symm
+  · intro n
+    rw [← coprime_native_iff hcap]
+    have h := (actualSmallRosser_sandwich_nat (d * N) cap z R hR hzR n).1
+    unfold supportedDivisorSum at h
+    rw [sum_filter] at h
+    by_cases hc : (actualSmallPrimeProduct (d * N) cap z).Coprime n
+    · simpa only [S, beta, physicalDivisorSum, if_pos hc] using h
+    · simpa only [S, beta, physicalDivisorSum, if_neg hc] using h
 
 /-- A nonzero literal native coefficient gives a strict full modulus. -/
 theorem active_native_modulus_lt {N d cap k : ℕ} {z Q : ℝ} (hd : 0 < d)
