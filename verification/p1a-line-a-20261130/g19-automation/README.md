@@ -39,7 +39,7 @@ production target is
 with numerator `283388722705335806564439` over `2^96`.
 
 The [checkpoint release](https://github.com/UyNewNas/goldbach-formalization/releases/tag/g19-checkpoint-20261203)
-contains six archive parts, about 2.9 GiB in total. The archive carries the
+contains 123 archive parts, about 2.9 GiB in total. The archive carries the
 generated source, original witnesses, object files, receipts, and normal and
 kernel logs. The checksums below are checked against the branch. Restoration
 verifies each accepted source, object, log, and direct import against its
