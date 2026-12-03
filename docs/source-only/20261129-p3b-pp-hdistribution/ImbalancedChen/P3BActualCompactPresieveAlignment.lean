@@ -73,6 +73,62 @@ private theorem word_size_le_of_rank_le_two {N cap : ℕ} {w : ℝ}
     _ ≤ z^(2 : ℕ) := pow_le_pow_right₀ hz hlen
     _ = _ := by rw [show z = _ from rfl, pow_two, ← Real.rpow_add (zero_lt_one.trans_le hN), two_mul]
 
+/-- Every actually retained rough word of rank at least three is in its
+own third cell when the original rough cutoff covers the activation floor. -/
+theorem valid_word_third_active_of_presieve
+    {e h epsilon : ℝ} {m N cap : ℕ} {ps : List ℕ} (hN : 1 < N)
+    (halign : h + actualExtendedThirdDyadicStep m ≤ epsilon ^ 2)
+    (hsub : ps <+ roughPrimeUniverse N cap ((N : ℝ)^(epsilon^2)) ((N : ℝ)^thirdPrefixRho))
+    (hrank : 3 ≤ ps.length)
+    (hvalid : FirstExitValidSelection (actualExtendedThirdCompactUpperPolicy e h m N) [] true ps) :
+    actualExtendedThirdCompactActive e h m N (rosserAncestor 3 ps.reverse) := by
+  let retain := actualExtendedThirdCompactUpperPolicy e h m N
+  let w := (N : ℝ)^(epsilon^2)
+  let z := (N : ℝ)^thirdPrefixRho
+  have hprime (p : ℕ) (hp : p ∈ roughPrimeUniverse N cap w z) := mem_roughPrimeUniverse_prime hp
+  have hNreal : (1 : ℝ) < N := by exact_mod_cast hN
+  have hNp := zero_lt_one.trans hNreal
+  have hLog := Real.log_pos hNreal
+  obtain ⟨p₀, p₁, p₂, tail, rfl⟩ : ∃ p₀ p₁ p₂ tail, ps = p₀ :: p₁ :: p₂ :: tail := by
+    cases ps with
+    | nil => simp at hrank
+    | cons p₀ ps =>
+      cases ps with
+      | nil => simp at hrank
+      | cons p₁ ps =>
+        cases ps with
+        | nil => simp at hrank
+        | cons p₂ tail => exact ⟨p₀,p₁,p₂,tail,rfl⟩
+  have hs : rosserAncestor 3 (p₀ :: p₁ :: p₂ :: tail).reverse = [p₂,p₁,p₀] := by
+    simp [rosserAncestor, List.reverse_cons, List.append_assoc, List.length_reverse]
+  rw [hs]
+  have hpr₀ := hprime p₀ (hsub.subset List.mem_cons_self)
+  have hpr₂ := hprime p₂ (hsub.subset (by simp))
+  have hstop := hvalid.1
+  change retain false [p₀] = true at hstop
+  rw [show retain false [p₀] = actualExtendedThirdCompactInitialPolicy e m N false [p₀] from
+    actualExtendedThirdCompactUpperPolicy_through_two e h m N false [p₀] (by simp)] at hstop
+  have hfirst := ((actualExtendedThirdCompactInitialPolicy_first_iff e m N p₀ hpr₀.pos).mp hstop).2
+  have hdesc := (roughPrimeUniverse_pairwise_gt N cap w z).sublist hsub
+  have hp₁₀ : p₁ < p₀ := (List.pairwise_cons.mp hdesc).1 p₁ List.mem_cons_self
+  have hp₂₁ : p₂ < p₁ :=
+    (List.pairwise_cons.mp (List.pairwise_cons.mp hdesc).2).1 p₂ List.mem_cons_self
+  have hcoord {u v : ℕ} (hu : 0 < u) (huv : u ≤ v) :
+      Real.log (u : ℝ) / Real.log N ≤ Real.log (v : ℝ) / Real.log N :=
+    div_le_div_of_nonneg_right (Real.log_le_log (by exact_mod_cast hu)
+      (by exact_mod_cast huv)) hLog.le
+  have h₂ : epsilon^2 ≤ Real.log (p₂ : ℝ) / Real.log N := by
+    apply (le_div_iff₀ hLog).mpr
+    have hlow := Real.log_le_log (Real.rpow_pos_of_pos hNp _)
+      (mem_roughPrimeUniverse_lower (hsub.subset (show p₂ ∈ p₀ :: p₁ :: p₂ :: tail by simp)))
+    rw [Real.log_rpow hNp] at hlow
+    simpa only [mul_comm] using hlow
+  apply active_of_actual_first_stop hfirst
+  · rfl
+  · exact ⟨div_nonneg (Real.log_nonneg (by exact_mod_cast hpr₂.pos)) hLog.le,
+      hcoord hpr₂.pos hp₂₁.le, hcoord (hpr₂.pos.trans hp₂₁) hp₁₀.le⟩
+  · exact halign.trans h₂
+
 /-- The actual attached compact coefficient lies strictly inside the
 frozen high-rank ceiling when the cofinal presieve is above the
 third-activation floor plus one mesh width. This is the original
@@ -90,7 +146,6 @@ theorem attachedUpperCoefficient_lt_bufferedCap
   let carrier := roughPrimeUniverse N (cap N) w z
   have hNreal : (1 : ℝ) < N := by exact_mod_cast (show 1 < N by omega)
   have hNp := zero_lt_one.trans hNreal
-  have hLog := Real.log_pos hNreal
   obtain ⟨a, _ha, b, hb, hprod, haLvl, _hbne⟩ :=
     actualSmallRoughRho_ne_zero_factors (retain false) N (cap N) w z ((N : ℝ)^epsilon)
       (by simpa only [attachedUpperCoefficient, one_mul] using hq)
@@ -113,45 +168,7 @@ theorem attachedUpperCoefficient_lt_bufferedCap
       have hProd := (hAdm.1 (by simpa only [hsel, List.length_reverse] using hrank)).1
       have hCell : actualExtendedThirdCompactActive e h m N (rosserAncestor 3 state.selectedPrefix) := by
         rw [hsel]
-        obtain ⟨p₀, p₁, p₂, tail, rfl⟩ : ∃ p₀ p₁ p₂ tail, ps = p₀ :: p₁ :: p₂ :: tail := by
-          cases ps with
-          | nil => simp at hrank
-          | cons p₀ ps =>
-            cases ps with
-            | nil => simp at hrank
-            | cons p₁ ps =>
-              cases ps with
-              | nil => simp at hrank
-              | cons p₂ tail => exact ⟨p₀,p₁,p₂,tail,rfl⟩
-        have hs : rosserAncestor 3 (p₀ :: p₁ :: p₂ :: tail).reverse = [p₂,p₁,p₀] := by
-          simp [rosserAncestor, List.reverse_cons, List.append_assoc, List.length_reverse]
-        rw [hs]
-        have hpr₀ := hprime p₀ (hsub.subset List.mem_cons_self)
-        have hpr₂ := hprime p₂ (hsub.subset (by simp))
-        have hstop := hvalid.1
-        change retain false [p₀] = true at hstop
-        rw [show retain false [p₀] = actualExtendedThirdCompactInitialPolicy e m N false [p₀] from
-          actualExtendedThirdCompactUpperPolicy_through_two e h m N false [p₀] (by simp)] at hstop
-        have hfirst := ((actualExtendedThirdCompactInitialPolicy_first_iff e m N p₀ hpr₀.pos).mp hstop).2
-        have hdesc := (roughPrimeUniverse_pairwise_gt N (cap N) w z).sublist hsub
-        have hp₁₀ : p₁ < p₀ := (List.pairwise_cons.mp hdesc).1 p₁ List.mem_cons_self
-        have hp₂₁ : p₂ < p₁ :=
-          (List.pairwise_cons.mp (List.pairwise_cons.mp hdesc).2).1 p₂ List.mem_cons_self
-        have hcoord {u v : ℕ} (hu : 0 < u) (huv : u ≤ v) :
-            Real.log (u : ℝ) / Real.log N ≤ Real.log (v : ℝ) / Real.log N :=
-          div_le_div_of_nonneg_right (Real.log_le_log (by exact_mod_cast hu)
-            (by exact_mod_cast huv)) hLog.le
-        have h₂ : epsilon^2 ≤ Real.log (p₂ : ℝ) / Real.log N := by
-          apply (le_div_iff₀ hLog).mpr
-          have hlow := Real.log_le_log (Real.rpow_pos_of_pos hNp _)
-            (mem_roughPrimeUniverse_lower (hsub.subset (show p₂ ∈ p₀ :: p₁ :: p₂ :: tail by simp)))
-          rw [Real.log_rpow hNp] at hlow
-          simpa only [mul_comm] using hlow
-        apply active_of_actual_first_stop hfirst
-        · rfl
-        · exact ⟨div_nonneg (Real.log_nonneg (by exact_mod_cast hpr₂.pos)) hLog.le,
-            hcoord hpr₂.pos hp₂₁.le, hcoord (hpr₂.pos.trans hp₂₁) hp₁₀.le⟩
-        · exact halign.trans h₂
+        exact valid_word_third_active_of_presieve (by omega : 1 < N) halign hsub hrank hvalid
       obtain ⟨j, hj, ht⟩ := hCell
       rw [actualExtendedThirdCompactRawLevel_on_cell hj ht] at hProd
       rw [hsel, List.prod_reverse, hps] at hProd
