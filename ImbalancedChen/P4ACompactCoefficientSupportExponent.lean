@@ -65,7 +65,7 @@ theorem compactPolicy_implies_ordinary_root
             at hp
           have hpair : ordinaryRosserPrefixAdmissible false
               ((N : ℝ) ^ (thirdPrefixTheta - 2 * e)) history ∧
-              (history.length = 1 → actualExtendedThirdCompactFirstStop e m N history) := by
+              (¬history.length = 1 ∨ actualExtendedThirdCompactFirstStop e m N history) := by
             simpa [actualExtendedThirdCompactInitialPolicy, oddFirstExitPolicy] using hp
           exact hpair.1
         · have hraw : ordinaryRosserPrefixAdmissible false
