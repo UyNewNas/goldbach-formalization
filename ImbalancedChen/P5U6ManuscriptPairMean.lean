@@ -94,13 +94,29 @@ def ordinaryPairWeight (U : ℝ) (p : ℕ × ℕ) : ℝ :=
   (1 / ((p.1 : ℝ) - 2) * (1 / ((p.2 : ℝ) - 2))) *
     (1 / (1 - pairPointAt U p 0 - pairPointAt U p 1))
 
+theorem pairResidualLog {b : ℕ} {Q : ℝ} {p : ℕ × ℕ}
+    (hU : 1 < Q / (b : ℝ)) (hp₁ : p.1.Prime) (hp₂ : p.2.Prime) :
+    Real.log (Q / ((b * p.1 * p.2 : ℕ) : ℝ)) =
+      Real.log (Q / b) * (1 - pairPointAt (Q / b) p 0 - pairPointAt (Q / b) p 1) := by
+  let U := Q / (b : ℝ)
+  rw [show Q / ((b * p.1 * p.2 : ℕ) : ℝ) = U / (p.1 : ℝ) / (p.2 : ℝ) by
+    simp only [U, Nat.cast_mul, div_div, mul_assoc]]
+  have h₁p : (0 : ℝ) < p.1 := Nat.cast_pos.mpr hp₁.pos
+  have h₂p : (0 : ℝ) < p.2 := Nat.cast_pos.mpr hp₂.pos
+  rw [Real.log_div (div_pos (zero_lt_one.trans hU) h₁p).ne' h₂p.ne',
+    Real.log_div (zero_lt_one.trans hU).ne' h₁p.ne']
+  simp only [pairPointAt, Matrix.cons_val_zero, Matrix.cons_val_one]
+  change Real.log U - Real.log (p.1 : ℝ) - Real.log (p.2 : ℝ) =
+    Real.log U * (1 - Real.log (p.1 : ℝ) / Real.log U - Real.log (p.2 : ℝ) / Real.log U)
+  have hUlog : Real.log U ≠ 0 := (Real.log_pos hU).ne'
+  simp only [mul_sub, mul_one, ← mul_div_assoc, mul_div_cancel_left₀ _ hUlog]
+
 theorem ordinaryPairTheta_le {N b : ℕ} {Q : ℝ} {p : ℕ × ℕ} (hN : 4 ≤ N)
     (hb : 0 < b) (hU : 1 < Q / (b : ℝ)) (hp₁ : p.1.Prime) (hp₂ : p.2.Prime)
     (h₂₁ : 2 < p.1) (h₂₂ : 2 < p.2) (hcop : (b * p.1 * p.2).Coprime N)
     (hsum : 0 < 1 - pairPointAt (Q / b) p 0 - pairPointAt (Q / b) p 1) :
     Theta N Q {b * p.1 * p.2} (fun _ => 1) ≤
       Theta N Q {b} (fun _ => 1) * ordinaryPairWeight (Q / b) p := by
-  let U := Q / (b : ℝ)
   have h₁N := hcop.of_dvd_left ((dvd_mul_left p.1 b).trans (dvd_mul_right _ _))
   have h₂N := hcop.of_dvd_left (dvd_mul_left p.2 (b * p.1))
   have h₁ := wu_inserted_arithmetic_weight_le (by omega) hb hp₁ h₂₁ h₁N
@@ -109,18 +125,7 @@ theorem ordinaryPairTheta_le {N b : ℕ} {Q : ℝ} {p : ℕ × ℕ} (hN : 4 ≤ 
   have hp₂r : (2 : ℝ) < p.2 := by exact_mod_cast h₂₂
   have hli : 0 ≤ logarithmicIntegral N :=
     (by positivity : (0 : ℝ) ≤ N / (2 * Real.log (N : ℝ))).trans (box_trueLi_lower hN)
-  have hlog : Real.log (Q / ((b * p.1 * p.2 : ℕ) : ℝ)) =
-      Real.log U * (1 - pairPointAt U p 0 - pairPointAt U p 1) := by
-    rw [show Q / ((b * p.1 * p.2 : ℕ) : ℝ) = U / (p.1 : ℝ) / (p.2 : ℝ) by
-      simp only [U, Nat.cast_mul, div_div, mul_assoc]]
-    have h₁p : (0 : ℝ) < p.1 := Nat.cast_pos.mpr hp₁.pos
-    have h₂p : (0 : ℝ) < p.2 := Nat.cast_pos.mpr hp₂.pos
-    rw [Real.log_div (div_pos (zero_lt_one.trans hU) h₁p).ne' h₂p.ne',
-      Real.log_div (zero_lt_one.trans hU).ne' h₁p.ne']
-    simp only [pairPointAt, Matrix.cons_val_zero, Matrix.cons_val_one]
-    change Real.log U - Real.log (p.1 : ℝ) - Real.log (p.2 : ℝ) = _
-    have hUlog : Real.log U ≠ 0 := (Real.log_pos hU).ne'
-    simp only [mul_sub, mul_one, ← mul_div_assoc, mul_div_cancel_left₀ _ hUlog]
+  have hlog := pairResidualLog hU hp₁ hp₂
   have hnum := h₂.trans (div_le_div_of_nonneg_right h₁ (sub_pos.mpr hp₂r).le)
   have hout := mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right hnum
     (mul_nonneg (Real.log_pos hU).le hsum.le)) (by positivity : 0 ≤ 4 * logarithmicIntegral N)
@@ -128,7 +133,6 @@ theorem ordinaryPairTheta_le {N b : ℕ} {Q : ℝ} {p : ℕ × ℕ} (hN : 4 ≤ 
   change _ * (wuSingularSeries ((b * p.1 * p.2) * N) /
     ((Nat.totient (b * p.1 * p.2) : ℝ) * Real.log (Q / ((b * p.1 * p.2 : ℕ) : ℝ)))) ≤ _
   rw [hlog]
-  dsimp only [U]
   simp only [div_eq_mul_inv, mul_inv_rev]
   simp only [div_eq_mul_inv, mul_inv_rev] at hout
   convert hout using 1 <;> first | rfl | ring
