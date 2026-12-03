@@ -31,7 +31,7 @@ theorem relativePrime_physical {N p : ℕ} {Q chi : ℝ} {old : List ℕ}
     physicalLevel N Q old*relativePrime Q old p=physicalPrime N p := by
   have hl := parentWindow_logs h
   unfold physicalLevel relativePrime physicalPrime
-  field_simp [(Real.log_pos hl.2.1).ne',hl.1.ne'] <;> ring
+  field_simp [(Real.log_pos hl.2.1).ne',hl.1.ne']
 
 theorem single_residual_level (Q : ℝ) (old : List ℕ) (p : ℕ) :
     residualLevel Q (singleWord old p)=residualLevel Q old/(p : ℝ) := by
@@ -40,7 +40,7 @@ theorem single_residual_level (Q : ℝ) (old : List ℕ) (p : ℕ) :
 theorem pair_residual_level (Q : ℝ) (old : List ℕ) (small large : ℕ) :
     residualLevel Q (pairWord old small large)=
       residualLevel Q old/((large : ℝ)*(small : ℝ)) := by
-  simp [residualLevel,parentProduct,pairWord,Nat.cast_mul,div_div,mul_assoc]
+  simp [residualLevel,parentProduct,pairWord,Nat.cast_mul,div_div]
 
 theorem single_actual_residual {rule : SingleRule} {N : ℕ} {Q chi : ℝ} {old : List ℕ}
     {p : Fin (N+1)} (hp : p ∈ singleChildren rule N Q old chi) :
@@ -151,19 +151,17 @@ theorem single_residual_square {rule : SingleRule} {N : ℕ} {Q chi : ℝ} {old 
       have hw : 1≤buchstabArgument Q old p.val := by
         have hd := h.2.2.1
         cases up
-        · have hs : 2≤s := hd.1
+        · have hs : 2 ≤ s := hd.1
           have hm : s-1≤buchstabArgument Q old p.val := hd.2.1
           linarith only [hs,hm]
         · have hm : max 2 (s-1)≤buchstabArgument Q old p.val := hd.2.1
           exact le_trans (by linarith [le_max_left (2 : ℝ) (s-1)]) hm
       have hp0 : 0<Real.log (p.val : ℝ) := Real.log_pos (by exact_mod_cast h.1.1.one_lt)
       have hh := (le_div_iff₀ hp0).mp hw
-      dsimp [buchstabArgument] at hh
       have hraw : 2*Real.log (p.val : ℝ)≤Real.log (residualLevel Q old) := by
         linarith only [hh]
       have hdiv := div_le_div_of_nonneg_right hraw hlog.1.le
-      unfold physicalPrime physicalLevel
-      convert hdiv using 1 <;> ring
+      simpa only [physicalPrime, physicalLevel, mul_div_assoc] using hdiv
   | w1 target anchor =>
       have hu : relativePrime Q old p.val<1/W1Target target := h.2.2.1.2
       have hs : (2 : ℝ)≤W1Target target := by

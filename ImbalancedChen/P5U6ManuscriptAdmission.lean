@@ -1,6 +1,7 @@
 import ImbalancedChen.P5U6ManuscriptPhysical
 import ImbalancedChen.P2EnhancedLowerFinitePhysicalGraph
 import ImbalancedChen.P2EnhancedLowerPrimeChildCarriers
+import ImbalancedChen.P2EnhancedLowerPrimeChildGeometry
 import ImbalancedChen.P2ActualPairPlanRunSupport
 import ImbalancedChen.ActualSelectedSubproductParameters
 
@@ -331,6 +332,171 @@ theorem manuscriptSeedChild_of_actual_prime {N : ℕ} (hN : 1 < N) {E : Pair →
   · exact congrArg (fun y => (manuscriptLowerNode x).physical.slots ++ [unselected y]) hcoord
   · rw [← hs]
     exact hgeo.2.2.2.2.2.2.2.2.2.1
+
+open P5OriginalActionMassBound (W1Target W1Anchor W1Domain originalW2At originalW2At_mem
+  originalRepairedW2Bank_geometry W2SingletonDomain W2PairDomain a0 a1)
+open P2EnhancedLowerPrimeChildCarriers (relativePrime pairChildren mem_pairChildren)
+open P2EnhancedLowerPrimeChildGeometry (relativePrime_physical single_actual_residual
+  single_residual_square pair_residual_squares parentWindow_logs)
+
+/-- The first actual Buchstab child, with its literal integer history,
+is the input to the W comparisons, singletons, and pairs. The parent residual
+is measured at that same total level, and the inherited ceiling is its third prime. -/
+theorem manuscriptSeedChild_W_actions {N : ℕ} (hN : 1 < N) {E : Pair → Prop}
+    {p : Pair} (hp : p ∈ manuscriptRows N E) {q : Fin (N + 1)}
+    (hq : q ∈ singleChildren
+      (.buchstab false (argument (currentChenUpsilon6LogCoordinates N p)))
+      N (manuscriptPrimeLevel N p) [p.2, p.1] (currentChenUpsilon6LogCoordinates N p 0))
+    (hseed : P2EnhancedLowerPrimeChildCarriers.buchstabArgument
+      (manuscriptPrimeLevel N p) [p.2, p.1] q.val ≤ 11 / 5) :
+    let v := P2EnhancedLowerPrimeChildCarriers.buchstabArgument
+      (manuscriptPrimeLevel N p) [p.2, p.1] q.val
+    let n := manuscriptSeedChild (currentChenUpsilon6LogCoordinates N p) v
+    let Q := manuscriptPrimeLevel N p
+    let old := [p.2, p.1, q.val]
+    let chi := physicalPrime N q.val
+    (∀ (i : Fin 7) (j : Fin 10), incomingAllowed n.upper (.w1Fixed i j) ∧
+      LocalDomain n.physical (.w1Fixed i j) ![0, 0]) ∧
+    (∀ (bank : Fin 36) (anchor : Bool), v ≤ (originalW2At bank).s →
+      incomingAllowed n.upper (.w2Fixed bank anchor) ∧
+      LocalDomain n.physical (.w2Fixed bank anchor) ![0, 0]) ∧
+    (∀ (i : Fin 7) (j : Fin 10) (r : Fin (N + 1)),
+      r ∈ singleChildren (.w1 i j) N Q old chi →
+      incomingAllowed n.upper (.w1Singleton i j) ∧
+      LocalDomain n.physical (.w1Singleton i j) ![physicalPrime N r.val, 0]) ∧
+    (∀ (bank : Fin 36) (piece : Fin 3) (r : Fin (N + 1)),
+      v ≤ (originalW2At bank).s → r ∈ singleChildren (.w2 bank piece) N Q old chi →
+      incomingAllowed n.upper (.w2Singleton bank piece) ∧
+      LocalDomain n.physical (.w2Singleton bank piece) ![physicalPrime N r.val, 0]) ∧
+    (∀ (bank : Fin 36) (piece : Fin 4) (r : Fin (N + 1) × Fin (N + 1)),
+      v ≤ (originalW2At bank).s → r ∈ pairChildren bank piece N Q old chi →
+      incomingAllowed n.upper (.w2Pair bank piece) ∧
+      LocalDomain n.physical (.w2Pair bank piece)
+        ![physicalPrime N r.1.val, physicalPrime N r.2.val]) := by
+  let x := currentChenUpsilon6LogCoordinates N p
+  let Q := manuscriptPrimeLevel N p
+  let v := P2EnhancedLowerPrimeChildCarriers.buchstabArgument Q [p.2, p.1] q.val
+  let n := manuscriptSeedChild x v
+  let old := [p.2, p.1, q.val]
+  let chi := physicalPrime N q.val
+  have hg := manuscriptSeedChild_of_actual_prime hN hp hq hseed
+  have hslots : n.physical.slots =
+      (manuscriptLowerNode x).physical.slots ++ [unselected chi] := hg.1
+  have hc := congrArg List.getLast? hslots
+  change some (unselected (residual x / (v + 1))) = some (unselected chi) at hc
+  have hchi : residual x / (v + 1) = chi := congrArg
+    P2EnhancedLowerPhysicalNode.Slot.exponent (Option.some.inj hc)
+  have hceiling : n.physical.ceiling = chi := hchi
+  have harg : n.physical.argument = v := hg.2.1
+  have hres : P2EnhancedLowerPhysicalNode.residual n.physical = residual x - chi := by
+    change P2EnhancedLowerPhysicalNode.residual
+      (P2EnhancedLowerPhysicalNode.appendOne (manuscriptLowerNode x).physical
+        (residual x / (v + 1)) _) = _
+    rw [P2EnhancedLowerPhysicalNode.residual_appendOne, manuscriptLowerNode_residual, hchi]
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hrootLevel : P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q [p.2, p.1] = residual x := by
+    unfold P2EnhancedLowerPrimeChildGeometry.physicalLevel Q x
+    rw [manuscriptPrimeResidualLevel hN hp, Real.log_rpow (zero_lt_one.trans hNr)]
+    exact mul_div_cancel_right₀ _ (Real.log_pos hNr).ne'
+  have hlevel : P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q old =
+      P2EnhancedLowerPhysicalNode.residual n.physical := by
+    rw [hres, ← hrootLevel]
+    exact (single_actual_residual hq).2.2
+  have hchildDomain := (mem_singleChildren.mp hq).2.2.1
+  change (2 ≤ argument x) ∧ v ∈ P5OriginalActionMassBound.buchstabLowerDomain (argument x)
+    at hchildDomain
+  have hv : 0 < v := by linarith only [hchildDomain.1, hchildDomain.2.1]
+  have hfactor : P2EnhancedLowerPhysicalNode.residual n.physical = v * chi := by
+    rw [hres]
+    have hmul := (div_eq_iff (by linarith only [hv] : v + 1 ≠ 0)).mp hchi
+    nlinarith only [hmul]
+  have hlog_pos {r : ℕ} (hr : r.Prime) : 0 < physicalPrime N r :=
+    div_pos (Real.log_pos (by exact_mod_cast hr.one_lt)) (Real.log_pos hNr)
+  have hchi_pos : 0 < chi := hlog_pos (mem_singleChildren.mp hq).1.1
+  have hpositive (hwindow : parentWindow N Q old chi) :
+      0 < P2EnhancedLowerPhysicalNode.residual n.physical :=
+    hlevel ▸ (parentWindow_logs hwindow).2.2
+  have hrelative (hwindow : parentWindow N Q old chi) (r : ℕ) :
+      physicalPrime N r / P2EnhancedLowerPhysicalNode.residual n.physical =
+        relativePrime Q old r := by
+    apply (div_eq_iff (hpositive hwindow).ne').mpr
+    rw [mul_comm, ← hlevel]
+    exact (relativePrime_physical hwindow).symm
+  have hcut {target : ℝ} (ht : v ≤ target) :
+      P2EnhancedLowerPhysicalNode.residual n.physical / target ≤ n.physical.ceiling := by
+    rw [hceiling, hfactor]
+    apply (div_le_iff₀ (hv.trans_le ht)).mpr
+    rw [mul_comm chi target]
+    exact mul_le_mul_of_nonneg_right ht hchi_pos.le
+  have hadmit {rule : P2EnhancedLowerPrimeChildCarriers.SingleRule} {r : Fin (N + 1)}
+      (hr : r ∈ singleChildren rule N Q old chi) :
+      OneGate n.physical (physicalPrime N r.val) := by
+    have hrm := mem_singleChildren.mp hr
+    exact ⟨hlog_pos hrm.1.1, hceiling.symm ▸ hrm.2.2.2.1.le,
+      hlevel ▸ single_residual_square hr⟩
+  have hseed_pos : 0 < P2EnhancedLowerPhysicalNode.residual n.physical := by
+    rw [hfactor]
+    exact mul_pos hv hchi_pos
+  have hW1 (i : Fin 7) : v ≤ W1Target i := by
+    unfold W1Target
+    linarith only [hseed, (Nat.cast_nonneg i.val : (0 : ℝ) ≤ i.val)]
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro i j
+    have ha : v ≤ W1Anchor j := by
+      unfold W1Anchor
+      linarith only [hseed, (Nat.cast_nonneg j.val : (0 : ℝ) ≤ j.val)]
+    exact ⟨rfl, hseed_pos, harg.symm ▸ hW1 i, hcut ha⟩
+  · intro bank anchor ht
+    let params := originalW2At bank
+    obtain ⟨h0, h01, _, _, _, _, _, h3, _⟩ :=
+      originalRepairedW2Bank_geometry params (originalW2At_mem bank)
+    have hmin : (0 : ℝ) < a0 params := (by norm_num : (0 : ℝ) < 1 / 5).trans_le h0
+    have hs0 : 0 < params.s0 := one_div_pos.mp hmin
+    have hphi1 : 0 < params.phi1 := one_div_pos.mp (hmin.trans_le h01)
+    have h3' : a1 params ≤ 1 / 3 := by linarith only [h3]
+    have hs0lo : 3 ≤ params.s0 := by
+      have hh := (div_le_iff₀ hs0).mp (h01.trans h3')
+      linarith only [hh]
+    have hphi1lo : 3 ≤ params.phi1 := by
+      have hh := (div_le_iff₀ hphi1).mp h3'
+      linarith only [hh]
+    have ha : v ≤ (if anchor then params.s0 else params.phi1) := by
+      split <;> linarith only [hseed, hs0lo, hphi1lo]
+    exact ⟨rfl, hseed_pos, harg.symm ▸ ht, hcut ha⟩
+  · intro i j r hr
+    have hrm := mem_singleChildren.mp hr
+    have hd : relativePrime Q old r.val ∈ W1Domain i j := hrm.2.2.1
+    have ht := hW1 i
+    refine ⟨rfl, hpositive hrm.2.1, hadmit hr, ?_, harg.symm ▸ ht, hcut ht⟩
+    change physicalPrime N r.val / P2EnhancedLowerPhysicalNode.residual n.physical ∈ W1Domain i j
+    rwa [hrelative hrm.2.1 r.val]
+  · intro bank piece r ht hr
+    have hrm := mem_singleChildren.mp hr
+    have hd : relativePrime Q old r.val ∈ W2SingletonDomain (originalW2At bank) piece := hrm.2.2.1
+    refine ⟨rfl, hpositive hrm.2.1, hadmit hr, ?_, harg.symm ▸ ht, hcut ht⟩
+    change physicalPrime N r.val / P2EnhancedLowerPhysicalNode.residual n.physical ∈
+      W2SingletonDomain (originalW2At bank) piece
+    rwa [hrelative hrm.2.1 r.val]
+  · intro bank piece r ht hr
+    have hrm := mem_pairChildren.mp hr
+    have hsmall := hrm.1.1.1
+    have hsorted : physicalPrime N r.1.val < physicalPrime N r.2.val :=
+      div_lt_div_of_pos_right (Real.log_lt_log (by exact_mod_cast hsmall.pos)
+        (by exact_mod_cast hrm.2.2.1)) (Real.log_pos hNr)
+    have hs := pair_residual_squares hr
+    rw [hlevel] at hs
+    have hvector : P2EnhancedLowerPhysicalTransition.normalized n.physical
+        ![physicalPrime N r.1.val, physicalPrime N r.2.val] =
+        P2EnhancedLowerPrimeChildCarriers.pairPoint Q old r.1.val r.2.val := by
+      funext i
+      fin_cases i
+      · exact hrelative hrm.2.1 r.1.val
+      · exact hrelative hrm.2.1 r.2.val
+    have hd : P2EnhancedLowerPrimeChildCarriers.pairPoint Q old r.1.val r.2.val ∈
+        W2PairDomain (originalW2At bank) piece := hrm.2.2.2.1
+    exact ⟨rfl, hpositive hrm.2.1,
+      ⟨hlog_pos hsmall, hsorted, hceiling.symm ▸ hrm.2.2.2.2.2.1.le, hs.1.le, hs.2.le⟩,
+      hvector.symm ▸ hd, harg.symm ▸ ht, hcut ht⟩
 
 open P2PhysicalIncomingPrefixCells (CapPlan)
 open P2LowerCapPlanIntegerRetention (coordinate coordinate_power physicalWord physicalWord_power run_word)
