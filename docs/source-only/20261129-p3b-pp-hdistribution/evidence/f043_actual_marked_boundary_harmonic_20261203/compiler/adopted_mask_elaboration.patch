@@ -1,0 +1,29 @@
+--- a/ImbalancedChen/P1AdoptedE0E1ActualSupport.lean
++++ b/ImbalancedChen/P1AdoptedE0E1ActualSupport.lean
+@@ -20,7 +20,7 @@
+ 
+ namespace ImbalancedChen.Certificates.PairedV2.FullMask.P1E0E1
+ 
+-open Set
++open Classical Set
+ open scoped BigOperators
+ 
+ /-- Literal E0 strip labels, with no gain, floor, or endpoint estimates. -/
+@@ -199,7 +199,7 @@
+   classical
+   by_cases h : deletionMask N p
+   · obtain ⟨r, hr, huniq⟩ := (deletionMask_unique_owner N p).1 h
+-    rw [Set.indicator_of_mem h]
++    rw [Set.indicator_of_mem (show p ∈ {q | deletionMask N q} from h)]
+     symm
+     calc
+       (∑ s : Row, if primePairCoordinates N p ∈ pairCell s then f p else 0) =
+@@ -211,7 +211,7 @@
+         · intro hrnot
+           exact False.elim (hrnot (Finset.mem_univ r))
+       _ = f p := if_pos hr
+-  · rw [Set.indicator_of_notMem h]
++  · rw [Set.indicator_of_notMem (show p ∉ {q | deletionMask N q} from h)]
+     symm
+     apply Finset.sum_eq_zero
+     intro r _
