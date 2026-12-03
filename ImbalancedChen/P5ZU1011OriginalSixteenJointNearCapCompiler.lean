@@ -136,6 +136,48 @@ theorem compiled_legality {n N : ℕ} (hN : 1<N) {E : ℕ×ℕ→Prop} {eta : �
   exact joint_row_legality hN hs _ _ eta heta (gridBox_valid n _) (gridBox_lower_positive n _ 3)
     hc (cell_subset_closed_box n _ hg)
 
+/-- For the short-seed rows of the actual fixed compiler, the manuscript
+comparison cutoff is below the physical cutoff, which is strictly below
+the fixed stable ceiling at the least-prime wall. -/
+theorem compiled_short_seed_cutoff {n N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop} {eta : ℚ}
+    (heta : 0 < eta) {t : Four} (ht : t ∈ ordinaryTuples n N E)
+    (hshort : (physicalResidual (selectedPolicy n N t) (ownerBox n N t) eta : ℝ) /
+      (cutoffExponent (selectedPolicy n N t) (ownerBox n N t) eta : ℝ) ≤ 11 / 5) :
+    1 < D n N eta t ^ (5 / 11 : ℝ) ∧
+      D n N eta t ^ (5 / 11 : ℝ) ≤ Z n N eta t ∧
+      Z n N eta t < (N : ℝ) ^ ((ownerBox n N t).lo 3 : ℝ) ∧
+      (N : ℝ) ^ ((ownerBox n N t).lo 3 : ℝ) ≤ (t.1.1 : ℝ) := by
+  let B := ownerBox n N t
+  let p := selectedPolicy n N t
+  let L : ℝ := physicalResidual p B eta
+  let z : ℝ := cutoffExponent p B eta
+  obtain ⟨hs, htag⟩ := Finset.mem_filter.mp ht
+  have hc := (boxPolicy_certificate B htag).2
+  have hpar := U1011OriginalSixteenNearCapBoxProfiles.rational_parameters p B eta
+    (gridBox_valid n _) (gridBox_lower_positive n _ 3) hc heta
+  have hz : 0 < z := Rat.cast_pos.mpr hpar.2.2.2.2.2.2
+  have hξ : 0 < (xi p B eta : ℝ) := Rat.cast_pos.mpr hpar.2.2.2.1
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hNp := zero_lt_one.trans hNr
+  have hD := (compiled_legality hN heta ht).2.1
+  refine ⟨Real.one_lt_rpow hD (by norm_num), ?_, ?_, ?_⟩
+  · change ((N : ℝ) ^ L) ^ (5 / 11 : ℝ) ≤ (N : ℝ) ^ z
+    rw [← Real.rpow_mul hNp.le]
+    apply Real.rpow_le_rpow_of_exponent_le hNr.le
+    have hh := (div_le_iff₀ hz).mp hshort
+    linarith only [hh]
+  · change (N : ℝ) ^ z < (N : ℝ) ^ (B.lo 3 : ℝ)
+    apply Real.rpow_lt_rpow_of_exponent_lt hNr
+    have hh : z ≤ (B.lo 3 : ℝ) - (xi p B eta : ℝ) := by
+      change (cutoffExponent p B eta : ℝ) ≤ _
+      exact_mod_cast (min_le_left (B.lo 3 - xi p B eta) (physicalResidual p B eta / (2 + rho p B eta)))
+    linarith only [hh, hξ]
+  · have hm := owner_mem n (U1011OriginalFifteenJointNativeRows.joint_coordinates_cube hN hs)
+    have hlo := (cell_subset_closed_box n _ hm).1 3
+    change (N : ℝ) ^ (B.lo 3 : ℝ) ≤ (slots t 3 : ℝ)
+    rw [← slot_rpow hN hs]
+    exact Real.rpow_le_rpow_of_exponent_le hNr.le hlo
+
 theorem joint_row_active_full_modulus_cap {N d : ℕ} (hN : 1<N) {E : ℕ×ℕ→Prop}
     {t : Four} (ht : t∈jointSelector N E) (p : Policy) (B : Box) (eta : ℚ)
     (hb : coordinates N t∈B.region) (hd : rowCoefficient p B eta N d≠0) :
