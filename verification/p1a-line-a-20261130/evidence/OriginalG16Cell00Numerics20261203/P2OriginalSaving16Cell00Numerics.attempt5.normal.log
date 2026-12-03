@@ -1,0 +1,67 @@
+ImbalancedChen.P2OriginalSaving16Cell00Numerics.original_lu_checked (s : Fin 8) :
+  P2OriginalSaving19RowCertificate.LUCheck (rowVertices s) (certificate s)
+ImbalancedChen/P2OriginalSaving16Cell00Numerics.lean:196:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  jensenQ (rowVertices s)
+in the target expression
+  literalCell.simplices[s].simplexId = ↑s ∧
+    literalCell.simplices[s].vertexIds.size = 9 ∧
+      (∀ (k : Fin 9), literalCell.simplices[s].vertexIds.getD (↑k) 0 < literalCell.vertices.size) ∧
+        0 < literalRows[s].physicalVolume ∧
+          0 < gapTotalQ (simplexVertices literalCell literalCell.simplices[s]) ∧
+            literalRows[s].physicalVolume = literalRows[s].physicalVolume ∧
+              literalCell.simplices[s].meanGap = gapTotalQ (simplexVertices literalCell literalCell.simplices[s]) / 9 ∧
+                literalCell.simplices[s].gapWeightedMeans.size = 10 ∧
+                  (∀ (j : Fin 10),
+                      literalCell.simplices[s].gapWeightedMeans.getD (↑j) 0 =
+                        meansQ (simplexVertices literalCell literalCell.simplices[s]) j) ∧
+                    literalCell.simplices[s].jensenBound =
+                        jensenQ (simplexVertices literalCell literalCell.simplices[s]) ∧
+                      literalCell.simplices[s].jensenFloor =
+                        q96Floor (jensenQ (simplexVertices literalCell literalCell.simplices[s]))
+
+s : Fin 8
+hj :
+  jensenQ (rowVertices s) =
+    4 * literalRows[s].physicalVolume * (gapTotalQ (rowVertices s) / 9) / ∏ j, meansQ (rowVertices s) j
+⊢ literalCell.simplices[s].simplexId = ↑s ∧
+    literalCell.simplices[s].vertexIds.size = 9 ∧
+      (∀ (k : Fin 9), literalCell.simplices[s].vertexIds.getD (↑k) 0 < literalCell.vertices.size) ∧
+        0 < literalRows[s].physicalVolume ∧
+          0 < gapTotalQ (simplexVertices literalCell literalCell.simplices[s]) ∧
+            literalRows[s].physicalVolume = literalRows[s].physicalVolume ∧
+              literalCell.simplices[s].meanGap = gapTotalQ (simplexVertices literalCell literalCell.simplices[s]) / 9 ∧
+                literalCell.simplices[s].gapWeightedMeans.size = 10 ∧
+                  (∀ (j : Fin 10),
+                      literalCell.simplices[s].gapWeightedMeans.getD (↑j) 0 =
+                        meansQ (simplexVertices literalCell literalCell.simplices[s]) j) ∧
+                    literalCell.simplices[s].jensenBound =
+                        jensenQ (simplexVertices literalCell literalCell.simplices[s]) ∧
+                      literalCell.simplices[s].jensenFloor =
+                        q96Floor (jensenQ (simplexVertices literalCell literalCell.simplices[s]))
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    s
+  has type
+    Fin 8
+  but is expected to have type
+    Fin literalCell.simplices.size
+  in the application
+    getElem literalCell.simplices s
+ImbalancedChen.P2OriginalSaving16Cell00Numerics.literal_simplex_operations (s : Fin literalCell.simplices.size) :
+  simplexValid literalCell s
+'ImbalancedChen.P2OriginalSaving16Cell00Numerics.original_lu_checked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P2OriginalSaving16Cell00Numerics.original_volume_binding' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P2OriginalSaving16Cell00Numerics.literal_simplex_operations' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P2OriginalSaving16Cell00Numerics.literal_q96_aggregate' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
