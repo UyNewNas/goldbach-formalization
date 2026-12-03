@@ -182,7 +182,7 @@ def manuscriptWSeedOrdinaryFeedbackRemainder (N : ℕ) (t : ℕ × ℕ) (q : ℕ
   ∑ p ∈ A \ (manuscriptWSeedFeedbackPairs N t q (j.castLE (by decide : 2 ≤ 4))).image
     (fun r => (r.2.val, r.1.val)), cleanCount N B (B * p.2 * p.1) z
 
-private def movingPairRemainder (N : ℕ) (t : ℕ × ℕ) (q : ℕ) (j : Fin 2) : ℝ :=
+def manuscriptWSeedMovingFeedbackRemainder (N : ℕ) (t : ℕ × ℕ) (q : ℕ) (j : Fin 2) : ℝ :=
   let B := t.1 * t.2 * q
   let cut := seedCutoff (manuscriptPrimeLevel N t) B
   let A := manuscriptTuples (cut (227 / 50)) (cut (353 / 100)) (cut (29 / 10))
@@ -204,7 +204,7 @@ def manuscriptWSeedFeedbackRemainder (N : ℕ) (t : ℕ × ℕ) (q : ℕ) : ℝ 
   4 * cleanCount N B B (cut (227 / 50)) + cleanCount N B B (cut (353 / 100)) +
     (∑ j : Fin 3, singletonRemainder N t q j) +
     (∑ j : Fin 2, manuscriptWSeedOrdinaryFeedbackRemainder N t q j) +
-    (∑ j : Fin 2, movingPairRemainder N t q j) + feedbackTail N B cut
+    (∑ j : Fin 2, manuscriptWSeedMovingFeedbackRemainder N t q j) + feedbackTail N B cut
 
 /-- The seven positive child counts, with the original window labels
 and all cofactor cutoffs retained. -/
@@ -241,10 +241,10 @@ theorem manuscriptWSeed_twentyOne_feedback_split {N : ℕ} (hN : 1 < N)
         manuscriptWSeedOrdinaryFeedbackRemainder N t q 1 := hOrd 1
   have h7 : manuscriptGamma N B z₀ z₁ z₂ z₃ z₄ 7 =
       (∑ r ∈ manuscriptWSeedFeedbackPairs N t q 2, pairFeedbackCount t q 2 r) +
-        movingPairRemainder N t q 0 := hMov 0
+        manuscriptWSeedMovingFeedbackRemainder N t q 0 := hMov 0
   have h8 : manuscriptGamma N B z₀ z₁ z₂ z₃ z₄ 8 =
       (∑ r ∈ manuscriptWSeedFeedbackPairs N t q 3, pairFeedbackCount t q 3 r) +
-        movingPairRemainder N t q 1 := hMov 1
+        manuscriptWSeedMovingFeedbackRemainder N t q 1 := hMov 1
   have hsw : manuscriptSwitched N B z₀ z₁ z₂ z₃ z₄ =
       manuscriptGamma N B z₀ z₁ z₂ z₃ z₄ 7 +
         (manuscriptGamma N B z₀ z₁ z₂ z₃ z₄ 8 + feedbackTail N B cut) := rfl

@@ -676,12 +676,20 @@ private theorem movingPairLabel_prime_floor {N : ℕ} {E : ℕ × ℕ → Prop} 
   · exact hp _ (moving_pair_label_word hj ▸ List.mem_cons_self)
   · exact hp _ (moving_pair_label_word hj ▸ List.mem_cons_of_mem _ List.mem_cons_self)
 
-private def movingPairAPPart (N : ℕ) (t : ℕ × ℕ) (q : ℕ)
+/-- The signed native upper sum over the chosen original moving-pair
+labels and the requested range of complete physical moduli. -/
+def manuscriptWSeedMovingPairSubfamilyAP
+    (S : ℕ → (ℕ × ℕ) → ℕ → Fin 2 → Finset (List ℕ)) (N : ℕ) (t : ℕ × ℕ) (q : ℕ)
     (keep : ℕ → Prop) [DecidablePred keep] : ℝ :=
-  ∑ j : Fin 2, ∑ l ∈ manuscriptWSeedSwitchTuples N t q (7 + j.val),
+  ∑ j : Fin 2, ∑ l ∈ S N t q j,
     let d := t.1 * t.2 * q * l.prod
     manuscriptNativePairAPPart N d N (manuscriptWSeedMovingPairUpperCutoff N t q l)
       (manuscriptPrimeLevel N t / (d : ℝ)) keep
+
+private def movingPairAPPart (N : ℕ) (t : ℕ × ℕ) (q : ℕ)
+    (keep : ℕ → Prop) [DecidablePred keep] : ℝ :=
+  manuscriptWSeedMovingPairSubfamilyAP
+    (fun n row p j => manuscriptWSeedSwitchTuples n row p (7 + j.val)) N t q keep
 
 /-- The actual moving-pair remainder on the long side of the classical BV
 cutoff. The same native coefficient is used at each full physical modulus. -/
@@ -693,6 +701,7 @@ private theorem movingPairRemainder_eq_parts (N : ℕ) (D : ℝ) (t : ℕ × ℕ
       movingPairAPPart N t q (fun m => m ≤ panModulusCutoff N D) +
       manuscriptWSeedMovingPairLong N D t q := by
   unfold manuscriptWSeedMovingPairRemainder manuscriptWSeedMovingPairLong movingPairAPPart
+    manuscriptWSeedMovingPairSubfamilyAP
   simp only [← Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro j _
@@ -700,29 +709,42 @@ private theorem movingPairRemainder_eq_parts (N : ℕ) (D : ℝ) (t : ℕ × ℕ
   intro l _
   rw [← manuscriptNativePairAPPart_split, manuscriptNativePairAPPart_all]
 
-private theorem eventually_movingPair_short_paid (delta : ℝ) (hdelta : 0 < delta) :
+private theorem eventually_movingPairSubfamily_short_paid
+    (S : ℕ → (ℕ × ℕ) → ℕ → Fin 2 → Finset (List ℕ))
+    (hS : ∀ N t q j, S N t q j ⊆ manuscriptWSeedSwitchTuples N t q (7 + j.val))
+    (delta : ℝ) (hdelta : 0 < delta) :
     ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
       |∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
-        movingPairAPPart N t q (fun m => m ≤ panModulusCutoff N D)| ≤ delta * singularNormalization N := by
-  obtain ⟨D, hD, hBV⟩ := exists_manuscriptWSeed_native_pair_short_paid movingPairLabels
+        manuscriptWSeedMovingPairSubfamilyAP S N t q (fun m => m ≤ panModulusCutoff N D)| ≤ delta * singularNormalization N := by
+  let labels (N : ℕ) (E : ℕ × ℕ → Prop) : Finset MovingPairLabel :=
+    (manuscriptRows N E).sigma fun t => (manuscriptWSeedPrimes N t).sigma fun q =>
+      (Finset.univ : Finset (Fin 2)).sigma fun i => S N t q i
+  have hlabels (N : ℕ) (E : ℕ × ℕ → Prop) : labels N E ⊆ movingPairLabels N E := by
+    intro j hj
+    obtain ⟨ht, hj⟩ := Finset.mem_sigma.mp hj
+    obtain ⟨hq, hj⟩ := Finset.mem_sigma.mp hj
+    obtain ⟨hi, hp⟩ := Finset.mem_sigma.mp hj
+    exact Finset.mem_sigma.mpr ⟨ht, Finset.mem_sigma.mpr
+      ⟨hq, Finset.mem_sigma.mpr ⟨hi, hS _ _ _ _ hp⟩⟩⟩
+  obtain ⟨D, hD, hBV⟩ := exists_manuscriptWSeed_native_pair_short_paid labels
     movingPairPrefix (fun j => j.2.2.1) movingPairSlot id
     (fun N j => manuscriptWSeedMovingPairUpperCutoff N j.1 j.2.1 j.2.2.2)
     (fun N j => manuscriptPrimeLevel N j.1 / (movingPairPrefix j : ℝ))
     movingPairPrefix_eq_prod (by
       intro N E j k hj hk hi hs
-      exact movingPairLabel_eq_of_tag_slot hj hk hi hs)
-    (fun _ _ hN _ hj => movingPairLabel_prime_floor hN hj) delta hdelta
+      exact movingPairLabel_eq_of_tag_slot (hlabels N E hj) (hlabels N E hk) hi hs)
+    (fun N E hN _ hj => movingPairLabel_prime_floor hN (hlabels N E hj)) delta hdelta
   refine ⟨D, hD, ?_⟩
   filter_upwards [hBV] with N h
   intro E
-  have hsum : (∑ j ∈ movingPairLabels N E,
+  have hsum : (∑ j ∈ labels N E,
       manuscriptNativePairAPPart N (movingPairPrefix j) N
         (manuscriptWSeedMovingPairUpperCutoff N j.1 j.2.1 j.2.2.2)
         (manuscriptPrimeLevel N j.1 / (movingPairPrefix j : ℝ))
         (fun m => m ≤ panModulusCutoff N D)) =
       ∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
-        movingPairAPPart N t q (fun m => m ≤ panModulusCutoff N D) := by
-    simp only [movingPairLabels, Finset.sum_sigma, movingPairAPPart]
+        manuscriptWSeedMovingPairSubfamilyAP S N t q (fun m => m ≤ panModulusCutoff N D) := by
+    simp only [labels, Finset.sum_sigma, manuscriptWSeedMovingPairSubfamilyAP]
     apply Finset.sum_congr rfl
     intro t ht
     apply Finset.sum_congr rfl
@@ -732,11 +754,19 @@ private theorem eventually_movingPair_short_paid (delta : ℝ) (hdelta : 0 < del
     apply Finset.sum_congr rfl
     intro l hl
     have hj : (⟨t, q, j, l⟩ : MovingPairLabel) ∈ movingPairLabels N E :=
-      Finset.mem_sigma.mpr ⟨ht, Finset.mem_sigma.mpr ⟨hq, Finset.mem_sigma.mpr ⟨Finset.mem_univ j, hl⟩⟩⟩
+      Finset.mem_sigma.mpr ⟨ht, Finset.mem_sigma.mpr ⟨hq, Finset.mem_sigma.mpr ⟨Finset.mem_univ j, hS N t q j hl⟩⟩⟩
     rw [movingPairPrefix_eq hj]
   rw [← hsum]
   exact h E
 
+
+private theorem eventually_movingPair_short_paid (delta : ℝ) (hdelta : 0 < delta) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
+      |∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+        movingPairAPPart N t q (fun m => m ≤ panModulusCutoff N D)| ≤ delta * singularNormalization N := by
+  exact eventually_movingPairSubfamily_short_paid
+    (fun N t q j => manuscriptWSeedSwitchTuples N t q (7 + j.val))
+    (fun _ _ _ _ => subset_rfl) delta hdelta
 
 /-- Classical BV pays the short physical moduli in the actual Gamma7 and
 Gamma8 count. Only the native signed long remainder is still charged. -/
@@ -763,6 +793,88 @@ theorem exists_manuscriptWSeed_moving_pair_count_le_frozen_with_long
   have hp := (le_abs_self _).trans (hshort E)
   simp only [Finset.sum_add_distrib]
   linarith only [h, hp]
+
+/-- The ordinary main term at one retained moving-pair prefix. -/
+def manuscriptWSeedMovingPairThetaTerm (N : ℕ) (t : ℕ × ℕ) (q : ℕ) (l : List ℕ) : ℝ :=
+  let d := t.1 * t.2 * q * l.prod
+  if d.Coprime N then Theta N (manuscriptPrimeLevel N t) {d} (fun _ => 1) else 0
+
+/-- The ordinary moving-pair estimate on a subfamily. The native AP
+terms on both sides of the classical cutoff use exactly that subfamily. -/
+theorem exists_manuscriptWSeedMovingPairSubfamily_upper
+    (S : ℕ → (ℕ × ℕ) → ℕ → Fin 2 → Finset (List ℕ))
+    (hS : ∀ N t q j, S N t q j ⊆ manuscriptWSeedSwitchTuples N t q (7 + j.val))
+    (epsilon delta : ℝ) (heps : 0 < epsilon) (hdelta : 0 < delta) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop, Even N → ∀ E : ℕ × ℕ → Prop,
+      (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+        ∑ j : Fin 2, ∑ l ∈ S N t q j,
+          let B := t.1 * t.2 * q
+          cleanCount N B (B * l.prod) (l.getD (l.length - 2) 0 : ℝ)) ≤
+        (1 + epsilon) * (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+          ∑ j : Fin 2, ∑ l ∈ S N t q j, manuscriptWSeedMovingPairThetaTerm N t q l) +
+        (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+          manuscriptWSeedMovingPairSubfamilyAP S N t q (fun m => panModulusCutoff N D < m)) +
+        delta * singularNormalization N := by
+  obtain ⟨D, hD, hshort⟩ := eventually_movingPairSubfamily_short_paid S hS
+    (delta / 2) (half_pos hdelta)
+  refine ⟨D, hD, ?_⟩
+  filter_upwards [hshort, eventually_manuscriptWSeed_moving_pair_upper epsilon heps,
+    eventually_moving_pair_centre_paid (delta / 2) (half_pos hdelta)] with N hshort hupper hcentre
+  intro he E
+  let total (f : (ℕ × ℕ) → ℕ → List ℕ → ℝ) :=
+    ∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t, ∑ j : Fin 2, ∑ l ∈ S N t q j, f t q l
+  let B (t : ℕ × ℕ) (q : ℕ) := t.1 * t.2 * q
+  let d (t : ℕ × ℕ) (q : ℕ) (l : List ℕ) := B t q * l.prod
+  let Q (t : ℕ × ℕ) := manuscriptPrimeLevel N t
+  let C (t : ℕ × ℕ) (q : ℕ) (l : List ℕ) :=
+    cleanCount N (B t q) (d t q l) (l.getD (l.length - 2) 0 : ℝ)
+  let bad (t : ℕ × ℕ) (q : ℕ) (l : List ℕ) :=
+    if ¬ (d t q l).Coprime N then C t q l else 0
+  let th := manuscriptWSeedMovingPairThetaTerm N
+  let short (t : ℕ × ℕ) (q : ℕ) (l : List ℕ) :=
+    manuscriptNativePairAPPart N (d t q l) N (manuscriptWSeedMovingPairUpperCutoff N t q l)
+      (Q t / (d t q l : ℝ)) (fun m => m ≤ panModulusCutoff N D)
+  let long (t : ℕ × ℕ) (q : ℕ) (l : List ℕ) :=
+    manuscriptNativePairAPPart N (d t q l) N (manuscriptWSeedMovingPairUpperCutoff N t q l)
+      (Q t / (d t q l : ℝ)) (fun m => panModulusCutoff N D < m)
+  have hsplit (t : ℕ × ℕ) (q : ℕ) (l : List ℕ) :
+      short t q l + long t q l =
+        if (d t q l).Coprime N then nativeUpperRemainder N (d t q l) N
+          (manuscriptWSeedMovingPairUpperCutoff N t q l) (Q t / (d t q l : ℝ)) else 0 := by
+    dsimp only [short, long]
+    rw [← manuscriptNativePairAPPart_split, manuscriptNativePairAPPart_all]
+  have hterm (t : ℕ × ℕ) (ht : t ∈ manuscriptRows N E) (q : ℕ)
+      (hq : q ∈ manuscriptWSeedPrimes N t) (j : Fin 2) (l : List ℕ) (hl : l ∈ S N t q j) :
+      C t q l ≤ (1 + epsilon) * th t q l + (short t q l + long t q l) + bad t q l := by
+    have hmean : th t q l =
+        (if (d t q l).Coprime N then Theta N (Q t) {d t q l} (fun _ => 1) else 0) := rfl
+    rw [hsplit, hmean]
+    by_cases hc : (d t q l).Coprime N
+    · simpa only [bad, if_pos hc, if_neg (not_not_intro hc), add_zero] using
+        hupper he E t ht q hq j l (hS _ _ _ _ hl)
+    · simp only [bad, if_neg hc, if_pos hc, mul_zero, add_zero, zero_add, le_refl]
+  have hall : total C ≤ (1 + epsilon) * total th + (total short + total long) + total bad := by
+    unfold total
+    simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+    exact Finset.sum_le_sum (fun t ht => Finset.sum_le_sum (fun q hq =>
+      Finset.sum_le_sum (fun j _ => Finset.sum_le_sum (hterm t ht q hq j))))
+  have hbad : total bad ≤ delta / 2 * singularNormalization N := by
+    refine le_trans ?_ (hcentre he E)
+    unfold total
+    apply Finset.sum_le_sum
+    intro t _
+    apply Finset.sum_le_sum
+    intro q _
+    apply Finset.sum_le_sum
+    intro j _
+    apply Finset.sum_le_sum_of_subset_of_nonneg (hS N t q j)
+    intro l _ _
+    unfold bad C cleanCount
+    split_ifs <;> positivity
+  have hs : total short ≤ delta / 2 * singularNormalization N := (abs_le.mp (hshort E)).2
+  change total C ≤ (1 + epsilon) * total th + total long + delta * singularNormalization N
+  linarith only [hall, hbad, hs]
+
 
 end
 

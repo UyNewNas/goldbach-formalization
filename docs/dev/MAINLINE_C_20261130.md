@@ -751,6 +751,29 @@ Rosser 系数、真实截点和完整模数。原角区计数单独保留。
 A 线同系数密度仍保留。F084 与 `hLower` 开放，本轮新增闭合冻稿公式和
 数值格均为零。
 
+## F084-S1 扣除已抽取反馈后的 Γ7 与 Γ8 补集（2026-12-03）
+
+`manuscriptWSeed_moving_feedback_remainder_eq` 把实际一次替换中的
+`Γ7`、`Γ8` 余项写成原有序双素数词减去已抽取的 D7、D8 子族。
+保留每个词的较小素数作为移动截点。子族的五素数模数与目标互素，
+其实际 `Theta_Q` 质量从原三角和矩形两个普通主项中精确扣除。
+
+`exists_manuscriptWSeed_moving_feedback_remainder_upper` 复用原普通移动
+上筛、五槽重数和经典 Bombieri–Vinogradov 估计。短模数和中心误差
+合用给定的 `delta` 预算。`manuscriptWSeedMovingFeedbackLong` 只累加
+保留词的原 Rosser 有符号系数，仍按完整物理模数划分长短。
+`exists_manuscriptWSeed_moving_pairs_with_feedback_upper` 将该上界接回
+原 `Γ7+Γ8`。如果选中子项已有实际缺陷 `J`，原父计数就按同一
+`Q` 下选中子族的质量取得这份扣减。
+[移动补集及原计数出口](../../ImbalancedChen/P5U6ManuscriptFeedbackMovingComplement.lean)
+
+六个模块通过严格编译与独立内核回放。五个精确接口检查通过，七项
+传递公理核对只含 `propext`、`Classical.choice`、`Quot.sound`。
+
+三个负单子的 Buchstab 补集与同一历史的四轮实际计数仍待完成。
+真实 signed PP 和必要的 A 线同系数密度仍是供给边。
+F084 和 `hLower` 开放，本轮新增闭合冻稿公式与数值格均为零。
+
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 
 `manuscriptRawDensity_eq_buchstab_upper` 在原无预筛载体上，将实际行密度展开为

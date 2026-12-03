@@ -1201,6 +1201,61 @@ theorem manuscriptWSeed_gamma56_split {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ →
       rw [Finset.sum_map, hmap, add_comm]
       rfl
 
+open P2EnhancedTwentyOneManuscriptWords (manuscriptTuples manuscriptBox edge) in
+/-- Each actual D7/D8 feedback word belongs to its original moving
+Gamma7/Gamma8 carrier, with the smaller prime first. -/
+theorem manuscriptWSeed_gamma78_child_word {N : ℕ} (hN : 1 < N)
+    {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
+    {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    (piece : Fin 2) {r : Fin (N + 1) × Fin (N + 1)}
+    (hr : r ∈ pairChildren 0 (Fin.natAdd 2 piece) N
+      (manuscriptPrimeLevel N t) [t.2, t.1, q] (physicalPrime N q)) :
+    let B := t.1 * t.2 * q
+    let cut := P2EnhancedTwentyOneSameQWeighted.cutoff (manuscriptPrimeLevel N t) B
+    [r.1.val, r.2.val] ∈ manuscriptTuples (cut (227 / 50)) (cut (353 / 100))
+      (cut (29 / 10)) (cut (61 / 25)) (cut (11 / 5)) (7 + piece.val) := by
+  intro b cut
+  let z₀ := cut (227 / 50)
+  let z₁ := cut (353 / 100)
+  let z₂ := cut (29 / 10)
+  let z₃ := cut (61 / 25)
+  let z₄ := cut (11 / 5)
+  let i := 7 + piece.val
+  let A := manuscriptTuples z₀ z₁ z₂ z₃ z₄ i
+  change [r.1.val, r.2.val] ∈ A
+  obtain ⟨h01, h12, h23, h34⟩ :=
+    P2EnhancedTwentyOneSameQWeighted.cutoff_order (manuscriptPrimeLevel N t) b
+    (seed_child_cutoff_le hN ht hq).1.le
+  have hm := mem_pairChildren.mp hr
+  have hsmall (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.1.1.pos s
+  have hlarge (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.2.1.pos s
+  have hlo : z₀ < (r.1.val : ℝ) := by
+    apply (hsmall (227 / 50)).1.mpr
+    have hd := hm.2.2.2.1
+    fin_cases piece <;> exact hd.1
+  have hhi : (r.2.val : ℝ) < z₂ := by
+    have hd := hm.2.2.2.1
+    fin_cases piece
+    · exact ((hlarge (353 / 100)).2.mpr hd.2.2).trans_le h12
+    · exact (hlarge (29 / 10)).2.mpr hd.2.2.2
+  have hlt : (r.1.val : ℝ) < r.2.val := by exact_mod_cast hm.2.2.1
+  have htop : (r.2.val : ℝ) < z₄ + 1 := (hhi.trans_le (h23.trans h34)).trans (lt_add_one z₄)
+  have hp := mem_primeWindow.mpr ⟨hm.1.1.1, Nat.coprime_one_right _, hlo.le, hlt.trans htop⟩
+  have hr' := mem_primeWindow.mpr ⟨hm.1.2.1, Nat.coprime_one_right _, (hlo.trans hlt).le, htop⟩
+  have hlen : (manuscriptBox i).length = 2 := by fin_cases piece <;> rfl
+  unfold A manuscriptTuples
+  refine Finset.mem_filter.mpr ⟨?_, ?_⟩
+  · rw [hlen, secondFunctionalMother_tuple_mem]
+    change [r.1.val, r.2.val].length = 2 ∧ [r.1.val, r.2.val].Pairwise (· < ·) ∧
+      ∀ p ∈ [r.1.val, r.2.val], p ∈ primeWindow 1 z₀ (z₄ + 1)
+    exact ⟨rfl, by simpa using hm.2.2.1, by simpa using And.intro hp hr'⟩
+  · have hd := hm.2.2.2.1
+    fin_cases piece
+    · have hlargeHi : (r.2.val : ℝ) < z₁ := (hlarge (353 / 100)).2.mpr hd.2.2
+      exact .cons ⟨hlo, hlt.trans hlargeHi⟩ (.cons ⟨hlo.trans hlt, hlargeHi⟩ .nil)
+    · exact .cons ⟨hlo, (hsmall (353 / 100)).2.mpr hd.2.1⟩
+        (.cons ⟨(hlarge (353 / 100)).1.mpr hd.2.2.1, hhi⟩ .nil)
+
 open P2EnhancedTwentyOneManuscriptWords (manuscriptGamma manuscriptTuples manuscriptBox edge) in
 open P2EnhancedTwentyOneTrimError (cleanCount) in
 /-- D7 and D8 occur in Gamma7 and Gamma8 with the actual smaller prime
@@ -1239,40 +1294,10 @@ theorem manuscriptWSeed_gamma78_split {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ →
   have hmap : F.map toWord = F.image (fun r => [r.1.val, r.2.val]) := by
     rw [Finset.map_eq_image]
     rfl
-  obtain ⟨h01, h12, h23, h34⟩ := P2EnhancedTwentyOneSameQWeighted.cutoff_order Q b
-    (seed_child_cutoff_le hN ht hq).1.le
   have hsub : F.map toWord ⊆ A := by
     intro l hl
     obtain ⟨r, hr, rfl⟩ := Finset.mem_map.mp hl
-    have hm := mem_pairChildren.mp (hF hr)
-    have hsmall (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.1.1.pos s
-    have hlarge (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.2.1.pos s
-    have hlo : z₀ < (r.1.val : ℝ) := by
-      apply (hsmall (227 / 50)).1.mpr
-      have hd := hm.2.2.2.1
-      fin_cases piece <;> exact hd.1
-    have hhi : (r.2.val : ℝ) < z₂ := by
-      have hd := hm.2.2.2.1
-      fin_cases piece
-      · exact ((hlarge (353 / 100)).2.mpr hd.2.2).trans_le h12
-      · exact (hlarge (29 / 10)).2.mpr hd.2.2.2
-    have hlt : (r.1.val : ℝ) < r.2.val := by exact_mod_cast hm.2.2.1
-    have htop : (r.2.val : ℝ) < z₄ + 1 := (hhi.trans_le (h23.trans h34)).trans (lt_add_one z₄)
-    have hp := mem_primeWindow.mpr ⟨hm.1.1.1, Nat.coprime_one_right _, hlo.le, hlt.trans htop⟩
-    have hr' := mem_primeWindow.mpr ⟨hm.1.2.1, Nat.coprime_one_right _, (hlo.trans hlt).le, htop⟩
-    have hlen : (manuscriptBox i).length = 2 := by fin_cases piece <;> rfl
-    unfold A manuscriptTuples
-    refine Finset.mem_filter.mpr ⟨?_, ?_⟩
-    · rw [hlen, secondFunctionalMother_tuple_mem]
-      change [r.1.val, r.2.val].length = 2 ∧ [r.1.val, r.2.val].Pairwise (· < ·) ∧
-        ∀ p ∈ [r.1.val, r.2.val], p ∈ primeWindow 1 z₀ (z₄ + 1)
-      exact ⟨rfl, by simpa using hm.2.2.1, by simpa using And.intro hp hr'⟩
-    · have hd := hm.2.2.2.1
-      fin_cases piece
-      · have hlargeHi : (r.2.val : ℝ) < z₁ := (hlarge (353 / 100)).2.mpr hd.2.2
-        exact .cons ⟨hlo, hlt.trans hlargeHi⟩ (.cons ⟨hlo.trans hlt, hlargeHi⟩ .nil)
-      · exact .cons ⟨hlo, (hsmall (353 / 100)).2.mpr hd.2.1⟩
-          (.cons ⟨(hlarge (353 / 100)).1.mpr hd.2.2.1, hhi⟩ .nil)
+    exact manuscriptWSeed_gamma78_child_word hN ht hq piece (hF hr)
   let f (l : List ℕ) := cleanCount N b (b * l.prod) (l.getD (l.length - 2) 0)
   change manuscriptGamma N b z₀ z₁ z₂ z₃ z₄ i =
     (∑ r ∈ F, cleanCount N b (b * r.1.val * r.2.val) (r.1.val : ℝ)) +
