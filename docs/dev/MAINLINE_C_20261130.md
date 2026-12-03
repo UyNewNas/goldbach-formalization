@@ -487,13 +487,24 @@ signed PP 供应。原种子证书使用 `Kseed = 6.81`，再与普通 `Γ7,Γ8`
 处理实数残余尺度上的所选槽倒数。`eventually_manuscriptWSeed_switch_triple_bulk_le_theta`
 对七个盒同时给出原父行 `Theta_Q` 单位下的上界
 `(omegaCap*G_j/4 + epsilon)*Theta_Q`。`G_j` 是闭原盒上
-`1/(u*v^2*w)` 的实际积分。仍需将七个积分识别为冻稿闭式并继续接入其他切换项。
-整个 F084、H248 四轮反馈和 `hLower` 仍为 OPEN。
+`1/(u*v^2*w)` 的实际积分。
 [父行三素数几何上界](../../ImbalancedChen/P5U6ManuscriptSwitchedTripleMean.lean)
 
 五个变更模块通过严格编译，连同上一轮切换质量模块共六个模块通过独立内核
 回放。八项接口类型核对通过，传递公理仅有 `propext`、`Classical.choice`、
 `Quot.sound`。
+
+`manuscriptWSeedSwitchTripleIntegral_eq_fibre` 沿原中间槽 `v` 切片，将闭盒积分
+化为两端槽对数积分之积，再以 `1/v^2` 积分。`manuscriptWSeedSwitchTripleIntegral_eq_frozen`
+逐项计算七个一维积分，证明 `omegaCap*G_j` 精确等于冻稿对应的 `switchedMass`。
+`eventually_manuscriptWSeed_switch_triple_bulk_le_frozen` 由此把冻稿系数直接用于
+`Γ9`–`Γ15` 的实际非单位计数，保留原父行 `Theta_Q`、`1/4` 和任意正误差预算。
+后续仍需完成 `Γ16`–`Γ21` 的非单位界及 `Γ20`、`Γ21` 的单位面界。F084 整体、
+H248 四轮反馈和 `hLower` 仍为 OPEN。
+[冻稿闭式及实际计数接口](../../ImbalancedChen/P5U6ManuscriptSwitchedTripleIntegral.lean)
+
+本轮两个变更模块通过严格编译，连同原三素数盒模块共三个模块通过独立内核回放。
+四项接口类型核对通过，传递公理仅有 `propext`、`Classical.choice`、`Quot.sound`。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 

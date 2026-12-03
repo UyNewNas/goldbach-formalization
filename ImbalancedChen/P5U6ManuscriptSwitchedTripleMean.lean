@@ -52,6 +52,21 @@ private theorem triple_box (j : Fin 7) {x : Fin 3 → ℝ} (hx : OriginalTriple 
   · exact ⟨h₁.1.trans hx.2.1.1, hx.2.1.2.trans h₁.2⟩
   · exact ⟨h₂.1.trans hx.2.2.1.1, hx.2.2.1.2.trans h₂.2⟩
 
+/-- The original closed triple domain is compact inside its positive
+coordinate cube. -/
+theorem isCompact_manuscriptWSeedSwitchTripleDomain (j : Fin 7) :
+    IsCompact {x : Fin 3 → ℝ | OriginalTriple j (x 0) (x 1) (x 2)} := by
+  have hclosed : IsClosed {x : Fin 3 → ℝ | OriginalTriple j (x 0) (x 1) (x 2)} := by
+    rw [show {x : Fin 3 → ℝ | OriginalTriple j (x 0) (x 1) (x 2)} =
+      ⋂ k, {x | tripleForms k x ≤ tripleBounds j k} by
+        ext x
+        simp only [Set.mem_ofPred_eq, Set.mem_iInter, triple_closed_gates]]
+    exact isClosed_iInter fun k => isClosed_le (tripleForms k).continuous continuous_const
+  refine (isCompact_univ_pi (fun _ : Fin 3 => isCompact_Icc (a := (50 / 227 : ℝ)) (b := 5 / 11))).of_isClosed_subset
+    hclosed ?_
+  intro x hx
+  exact Set.mem_univ_pi.mpr (triple_box j hx)
+
 /-- The exact geometric kernel of the closed original three-slot box
 with the middle exponent as the extra denominator. -/
 def manuscriptWSeedSwitchTripleIntegral (j : Fin 7) : ℝ :=
