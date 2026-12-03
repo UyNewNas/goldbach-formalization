@@ -1,0 +1,35 @@
+{
+  "baseline": "0402b41ba16ffc9fb6a98739225b61e08f6843aa",
+  "toolchain": "Lean 4.33.0-rc1",
+  "source_blob": "745a5b58ca13c3b3a393f32952dcfd9e01a2f6d0",
+  "source_sha256": "c5223c43caf2506fcec1fdafcb805d9e21f2901b00e0a84eee9f33dbd4cac84b",
+  "object_sha256": "a62d81e887818b5cbcef7891db13177b56fadad7f8ceef822fb8547131c24ad3",
+  "normal_and_kernel": {
+    "task_id": "job_db5f386393a648f6bc00bca2bae5ea19",
+    "exit_code": 0,
+    "seconds": 39.11566209793091,
+    "command": "set -euo pipefail; root=/workspace/p1a-g16-pulling-reuse-20261203; cd \"$root/src\"; sed -i 's/ring_nf <;> exact le_rfl/ring_nf; exact le_rfl/g' ImbalancedChen/P2OriginalSaving16PullingFaceInduction.lean; export LEAN_PATH=\"$(python3 -c 'import json;print(\":\".join(json.load(open(\"../CONTEXT.json\"))[\"LEAN_PATH\"]))')\"; lean=/workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean; \"$lean\" -DmaxRecDepth=100000 -DmaxHeartbeats=4000000 -DmaxErrors=8 -DwarningAsError=true -o ../lib/ImbalancedChen/P2OriginalSaving16PullingFaceInduction.olean ImbalancedChen/P2OriginalSaving16PullingFaceInduction.lean 2>&1 | tee ../evidence/attempt5.normal.log; sha256sum ImbalancedChen/P2OriginalSaving16PullingFaceInduction.lean ../lib/ImbalancedChen/P2OriginalSaving16PullingFaceInduction.olean; /workspace/toolchains/lean-4.33.0-rc1-linux/bin/leanchecker --verbose ImbalancedChen.P2OriginalSaving16PullingFaceInduction 2>&1 | tee ../evidence/attempt5.kernel.log"
+  },
+  "dag": {
+    "task_id": "job_6fce2fd1e86a4f979e7ca4acb0a2ee06",
+    "exit_code": 0,
+    "seconds": 7.19536828994751,
+    "project_nodes": 18,
+    "project_modules": 3,
+    "project_axioms": [],
+    "command": "set -euo pipefail; root=/workspace/p1a-g16-pulling-reuse-20261203; cd \"$root\"; python3 - <<'PY'\nfrom pathlib import Path\np=Path('/workspace/p1a-g16-top16-20261203/DeclarationDagAudit.lean');s=p.read_text();s=s.replace('import ImbalancedChen.P2OriginalSaving16Cell09Top16OwnedIntegral','import ImbalancedChen.P2OriginalSaving16PullingFaceInduction',1);a=s.index('  let roots := #[');b=s.index('  let moduleOf',a);s=s[:a]+'  let roots := #[``ImbalancedChen.P2OriginalSaving16PullingFaceInduction.pull_pair_separated]\\n'+s[b:];s=s.replace('/workspace/p1a-g16-top16-20261203/evidence/declaration-dag.json','/workspace/p1a-g16-pulling-reuse-20261203/evidence/declaration-dag.json');s=s[:s.index('#print axioms')]+ '#print axioms ImbalancedChen.P2OriginalSaving16PullingFaceInduction.pull_pair_separated\\n';Path('DeclarationDagAudit.lean').write_text(s)\nPY\nexport LEAN_PATH=\"$(python3 -c 'import json;print(\":\".join(json.load(open(\"CONTEXT.json\"))[\"LEAN_PATH\"]))')\"; /workspace/toolchains/lean-4.33.0-rc1-linux/bin/lean -DwarningAsError=true DeclarationDagAudit.lean 2>&1 | tee evidence/declaration-dag-audit.log; python3 - <<'PY'\nimport json\np=json.load(open('evidence/declaration-dag.json'));print('modules',sorted(set(n['module'] for n in p['nodes'])));print('project_axioms',[n['name'] for n in p['nodes'] if n['kind']=='axiom']); print('nodes',p['project_node_count']);print('root_edges', [(n['name'],n['type_edges'],n['value_edges']) for n in p['nodes'] if n['name'] in p['roots']]);\nPY\nsha256sum evidence/declaration-dag.json DeclarationDagAudit.lean evidence/declaration-dag-audit.log"
+  },
+  "screen": {
+    "task_id": "job_1d4b58ff163f480bbadf00c65f14b8ea",
+    "exit_code": 0,
+    "seconds": 1.29862380027771
+  },
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "new_phase_I_formula_closures": 0,
+  "new_original_formula_closures": 0,
+  "new_integral_rows": 0
+}
