@@ -1068,6 +1068,28 @@ def manuscriptWSeedTwentyOne (N : ℕ) (t : ℕ × ℕ) (q : ℕ) : ℝ :=
   P2EnhancedTwentyOneManuscript.manuscriptLocal N b
     (z (227 / 50)) (z (353 / 100)) (z (29 / 10)) (z (61 / 25)) (z (11 / 5))
 
+private theorem seed_relativePrime_cutoff_iff {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    {p : ℕ} (hp : 0 < p) (s : ℝ) :
+    let Q := manuscriptPrimeLevel N t
+    let cut := P2EnhancedTwentyOneSameQWeighted.cutoff Q (t.1 * t.2 * q) s
+    let x := relativePrime Q [t.2, t.1, q] p
+    (cut < (p : ℝ) ↔ 1 / s < x) ∧ ((p : ℝ) < cut ↔ x < 1 / s) := by
+  let R := manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)
+  have hR : 1 < R := (seed_child_cutoff_le hN ht hq).1
+  have hpos := zero_lt_one.trans hR
+  have hlevel : residualLevel (manuscriptPrimeLevel N t) [t.2, t.1, q] = R := by
+    simp only [R, residualLevel, parentProduct, List.prod_cons, List.prod_nil, mul_one,
+      mul_assoc, mul_left_comm]
+  dsimp only
+  unfold relativePrime P2EnhancedTwentyOneSameQWeighted.cutoff
+  rw [hlevel]
+  have hp' : (0 : ℝ) < p := Nat.cast_pos.mpr hp
+  have hcut := Real.rpow_pos_of_pos hpos (1 / s)
+  constructor
+  · rw [lt_div_iff₀ (Real.log_pos hR), ← Real.log_rpow hpos, Real.log_lt_log_iff hcut hp']
+  · rw [div_lt_iff₀ (Real.log_pos hR), ← Real.log_rpow hpos, Real.log_lt_log_iff hp' hcut]
+
 open P2EnhancedTwentyOneManuscript (manuscriptPair) in
 open P2EnhancedTwentyOneTrimError (cleanCount) in
 /-- The chosen actual D5 or D6 pairs are a subfamily of the corresponding
@@ -1107,36 +1129,16 @@ theorem manuscriptWSeed_gamma56_split {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ →
     intro p hp
     obtain ⟨r, hr, rfl⟩ := Finset.mem_map.mp hp
     have hm := mem_pairChildren.mp (hF hr)
-    have hp₁ : (0 : ℝ) < r.1.val := Nat.cast_pos.mpr hm.1.1.1.pos
-    have hp₂ : (0 : ℝ) < r.2.val := Nat.cast_pos.mpr hm.1.2.1.pos
-    have hR := (seed_child_cutoff_le hN ht hq).1
-    have hR0 : 0 < Q / (b : ℝ) := zero_lt_one.trans hR
-    have hlevel : residualLevel Q [t.2, t.1, q] = Q / (b : ℝ) := by
-      simp only [b, residualLevel, parentProduct, List.prod_cons, List.prod_nil, mul_one,
-        mul_assoc, mul_left_comm]
-    have hlo {p : ℕ} {s : ℝ} (hp : (0 : ℝ) < p)
-        (h : 1 / s < relativePrime Q [t.2, t.1, q] p) : cut s < (p : ℝ) := by
-      unfold relativePrime at h
-      rw [hlevel] at h
-      have hlog := (lt_div_iff₀ (Real.log_pos hR)).mp h
-      apply (Real.log_lt_log_iff (Real.rpow_pos_of_pos hR0 _) hp).mp
-      rw [Real.log_rpow hR0]
-      exact hlog
-    have hhi {p : ℕ} {s : ℝ} (hp : (0 : ℝ) < p)
-        (h : relativePrime Q [t.2, t.1, q] p < 1 / s) : (p : ℝ) < cut s := by
-      unfold relativePrime at h
-      rw [hlevel] at h
-      have hlog := (div_lt_iff₀ (Real.log_pos hR)).mp h
-      apply (Real.log_lt_log_iff hp (Real.rpow_pos_of_pos hR0 _)).mp
-      rw [Real.log_rpow hR0]
-      exact hlog
+    have hsmall (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.1.1.pos s
+    have hlarge (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.2.1.pos s
     have ⟨hsmallLo, hsmallHi, hlargeLo, hlargeHi⟩ :
         z < (r.1.val : ℝ) ∧ (r.1.val : ℝ) < u ∧ v < (r.2.val : ℝ) ∧ (r.2.val : ℝ) < w := by
       have hd := hm.2.2.2.1
       fin_cases piece
-      · exact ⟨hlo hp₁ hd.1, hhi hp₁ (hd.2.1.trans hd.2.2.1),
-          hlo hp₂ (hd.1.trans hd.2.1), hhi hp₂ hd.2.2.1⟩
-      · exact ⟨hlo hp₁ hd.1, hhi hp₁ hd.2.1, hlo hp₂ hd.2.2.1, hhi hp₂ hd.2.2.2⟩
+      · exact ⟨(hsmall (227 / 50)).1.mpr hd.1, (hsmall (29 / 10)).2.mpr (hd.2.1.trans hd.2.2.1),
+          (hlarge (227 / 50)).1.mpr (hd.1.trans hd.2.1), (hlarge (29 / 10)).2.mpr hd.2.2.1⟩
+      · exact ⟨(hsmall (227 / 50)).1.mpr hd.1, (hsmall (353 / 100)).2.mpr hd.2.1,
+          (hlarge (29 / 10)).1.mpr hd.2.2.1, (hlarge (61 / 25)).2.mpr hd.2.2.2⟩
     have hleft := mem_primeWindow.mpr ⟨hm.1.1.1, Nat.coprime_one_right _, hsmallLo.le, hsmallHi⟩
     have hright := mem_primeWindow.mpr ⟨hm.1.2.1, Nat.coprime_one_right _, hlargeLo.le, hlargeHi⟩
     exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hright, hleft⟩,
@@ -1150,6 +1152,287 @@ theorem manuscriptWSeed_gamma56_split {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ →
     _ = _ := by
       rw [Finset.sum_map, hmap, add_comm]
       rfl
+
+open P2EnhancedTwentyOneManuscriptWords (manuscriptGamma manuscriptTuples manuscriptBox edge) in
+open P2EnhancedTwentyOneTrimError (cleanCount) in
+/-- D7 and D8 occur in Gamma7 and Gamma8 with the actual smaller prime
+as their moving cutoff. Separating any admitted subfamily preserves the
+cost of the entire complementary switched domain. -/
+theorem manuscriptWSeed_gamma78_split {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    (piece : Fin 2) (F : Finset (Fin (N + 1) × Fin (N + 1)))
+    (hF : F ⊆ pairChildren 0 (Fin.natAdd 2 piece) N
+      (manuscriptPrimeLevel N t) [t.2, t.1, q] (physicalPrime N q)) :
+    let b := t.1 * t.2 * q
+    let cut := P2EnhancedTwentyOneSameQWeighted.cutoff (manuscriptPrimeLevel N t) b
+    let i := 7 + piece.val
+    let A := manuscriptTuples (cut (227 / 50)) (cut (353 / 100)) (cut (29 / 10))
+      (cut (61 / 25)) (cut (11 / 5)) i
+    manuscriptGamma N b (cut (227 / 50)) (cut (353 / 100)) (cut (29 / 10))
+      (cut (61 / 25)) (cut (11 / 5)) i =
+      (∑ r ∈ F, cleanCount N b (b * r.1.val * r.2.val) (r.1.val : ℝ)) +
+        ∑ l ∈ A \ F.image (fun r => [r.1.val, r.2.val]),
+          cleanCount N b (b * l.prod) (l.getD (l.length - 2) 0) := by
+  let b := t.1 * t.2 * q
+  let Q := manuscriptPrimeLevel N t
+  let cut := P2EnhancedTwentyOneSameQWeighted.cutoff Q b
+  let z₀ := cut (227 / 50)
+  let z₁ := cut (353 / 100)
+  let z₂ := cut (29 / 10)
+  let z₃ := cut (61 / 25)
+  let z₄ := cut (11 / 5)
+  let i := 7 + piece.val
+  let A := manuscriptTuples z₀ z₁ z₂ z₃ z₄ i
+  let toWord : (Fin (N + 1) × Fin (N + 1)) ↪ List ℕ :=
+    ⟨fun r => [r.1.val, r.2.val], fun p r h => by
+      have h₁ : p.1.val = r.1.val := congrArg (fun l : List ℕ => l.getD 0 0) h
+      have h₂ : p.2.val = r.2.val := congrArg (fun l : List ℕ => l.getD 1 0) h
+      exact Prod.ext (Fin.ext h₁) (Fin.ext h₂)⟩
+  have hmap : F.map toWord = F.image (fun r => [r.1.val, r.2.val]) := by
+    rw [Finset.map_eq_image]
+    rfl
+  obtain ⟨h01, h12, h23, h34⟩ := P2EnhancedTwentyOneSameQWeighted.cutoff_order Q b
+    (seed_child_cutoff_le hN ht hq).1.le
+  have hsub : F.map toWord ⊆ A := by
+    intro l hl
+    obtain ⟨r, hr, rfl⟩ := Finset.mem_map.mp hl
+    have hm := mem_pairChildren.mp (hF hr)
+    have hsmall (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.1.1.pos s
+    have hlarge (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.2.1.pos s
+    have hlo : z₀ < (r.1.val : ℝ) := by
+      apply (hsmall (227 / 50)).1.mpr
+      have hd := hm.2.2.2.1
+      fin_cases piece <;> exact hd.1
+    have hhi : (r.2.val : ℝ) < z₂ := by
+      have hd := hm.2.2.2.1
+      fin_cases piece
+      · exact ((hlarge (353 / 100)).2.mpr hd.2.2).trans_le h12
+      · exact (hlarge (29 / 10)).2.mpr hd.2.2.2
+    have hlt : (r.1.val : ℝ) < r.2.val := by exact_mod_cast hm.2.2.1
+    have htop : (r.2.val : ℝ) < z₄ + 1 := (hhi.trans_le (h23.trans h34)).trans (lt_add_one z₄)
+    have hp := mem_primeWindow.mpr ⟨hm.1.1.1, Nat.coprime_one_right _, hlo.le, hlt.trans htop⟩
+    have hr' := mem_primeWindow.mpr ⟨hm.1.2.1, Nat.coprime_one_right _, (hlo.trans hlt).le, htop⟩
+    have hlen : (manuscriptBox i).length = 2 := by fin_cases piece <;> rfl
+    unfold A manuscriptTuples
+    refine Finset.mem_filter.mpr ⟨?_, ?_⟩
+    · rw [hlen, secondFunctionalMother_tuple_mem]
+      change [r.1.val, r.2.val].length = 2 ∧ [r.1.val, r.2.val].Pairwise (· < ·) ∧
+        ∀ p ∈ [r.1.val, r.2.val], p ∈ primeWindow 1 z₀ (z₄ + 1)
+      exact ⟨rfl, by simpa using hm.2.2.1, by simpa using And.intro hp hr'⟩
+    · have hd := hm.2.2.2.1
+      fin_cases piece
+      · have hlargeHi : (r.2.val : ℝ) < z₁ := (hlarge (353 / 100)).2.mpr hd.2.2
+        exact .cons ⟨hlo, hlt.trans hlargeHi⟩ (.cons ⟨hlo.trans hlt, hlargeHi⟩ .nil)
+      · exact .cons ⟨hlo, (hsmall (353 / 100)).2.mpr hd.2.1⟩
+          (.cons ⟨(hlarge (353 / 100)).1.mpr hd.2.2.1, hhi⟩ .nil)
+  let f (l : List ℕ) := cleanCount N b (b * l.prod) (l.getD (l.length - 2) 0)
+  change manuscriptGamma N b z₀ z₁ z₂ z₃ z₄ i =
+    (∑ r ∈ F, cleanCount N b (b * r.1.val * r.2.val) (r.1.val : ℝ)) +
+      ∑ l ∈ A \ F.image (fun r => [r.1.val, r.2.val]), f l
+  calc
+    _ = ∑ l ∈ A, f l := rfl
+    _ = (∑ l ∈ A \ F.map toWord, f l) + ∑ l ∈ F.map toWord, f l := (Finset.sum_sdiff hsub).symm
+    _ = _ := by
+      rw [Finset.sum_map, hmap, add_comm]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro r _
+      change cleanCount N b (b * [r.1.val, r.2.val].prod)
+        (([r.1.val, r.2.val].getD ([r.1.val, r.2.val].length - 2) 0 : ℕ) : ℝ) = _
+      simp [mul_assoc]
+
+open P2EnhancedTwentyOneManuscript (manuscriptSingle) in
+open P2EnhancedTwentyOneTrimError (cleanCount) in
+/-- The three actual W2 singleton carriers lie in their original
+negative occurrences. Each split preserves the cost of the complement
+and the fixed comparison cutoff of the remaining cofactor. -/
+theorem manuscriptWSeed_gamma234_split {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    (piece : Fin 3) (F : Finset (Fin (N + 1)))
+    (hF : F ⊆ singleChildren (.w2 0 piece) N
+      (manuscriptPrimeLevel N t) [t.2, t.1, q] (physicalPrime N q)) :
+    let b := t.1 * t.2 * q
+    let cut := P2EnhancedTwentyOneSameQWeighted.cutoff (manuscriptPrimeLevel N t) b
+    let z := cut (227 / 50)
+    let u := cut ((![11 / 5, 29 / 10, 61 / 25] : Fin 3 → ℝ) piece)
+    manuscriptSingle N b z u = (∑ r ∈ F, cleanCount N b (b * r.val) z) +
+      ∑ p ∈ primeWindow 1 z u \ F.map Fin.valEmbedding, cleanCount N b (b * p) z := by
+  let b := t.1 * t.2 * q
+  let cut := P2EnhancedTwentyOneSameQWeighted.cutoff (manuscriptPrimeLevel N t) b
+  let z := cut (227 / 50)
+  let u := cut ((![11 / 5, 29 / 10, 61 / 25] : Fin 3 → ℝ) piece)
+  have hsub : F.map Fin.valEmbedding ⊆ primeWindow 1 z u := by
+    intro p hp
+    obtain ⟨r, hr, rfl⟩ := Finset.mem_map.mp hp
+    have hm := mem_singleChildren.mp (hF hr)
+    have hcoords (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.1.pos s
+    have hd := hm.2.2.1
+    change relativePrime (manuscriptPrimeLevel N t) [t.2, t.1, q] r.val ∈
+      P5OriginalActionMassBound.W2SingletonDomain parameters piece at hd
+    have hlo : z < (r.val : ℝ) := by
+      apply (hcoords (227 / 50)).1.mpr
+      fin_cases piece <;> exact hd.1
+    have hhi : (r.val : ℝ) < u := by
+      fin_cases piece
+      · exact (hcoords (11 / 5)).2.mpr hd.2
+      · exact (hcoords (29 / 10)).2.mpr hd.2
+      · exact (hcoords (61 / 25)).2.mpr hd.2
+    exact mem_primeWindow.mpr ⟨hm.1.1, Nat.coprime_one_right _, hlo.le, hhi⟩
+  let f (p : ℕ) := cleanCount N b (b * p) z
+  change (∑ p ∈ primeWindow 1 z u, f p) =
+    (∑ r ∈ F, f r.val) + ∑ p ∈ primeWindow 1 z u \ F.map Fin.valEmbedding, f p
+  rw [← Finset.sum_sdiff hsub, Finset.sum_map, add_comm]
+  rfl
+
+open P2EnhancedTwentyOneTrimError (cleanCarrier cleanCount) in
+open P2EnhancedLiteralSieveError (literalCarrier) in
+private theorem cleanCount_buchstab (N b D : ℕ) {z w : ℝ} (hzw : z ≤ w) :
+    cleanCount N b D z = cleanCount N b D w +
+      ∑ p ∈ primeWindow 1 z w, cleanCount N b (D * p) (p : ℝ) := by
+  have h := finite_buchstab (cleanCarrier N b D z) (fun p => (N - p) / D) (primeWindow 1 z w)
+  have hkeep : siftedIndices (cleanCarrier N b D z) (fun p => (N - p) / D) (primeWindow 1 z w) =
+      cleanCarrier N b D w := by
+    ext p
+    have hp := Finset.ext_iff.mp (siftedIndices_sieveCarrier N D 1 hzw) p
+    simp only [siftedIndices, Finset.mem_filter] at hp
+    simp only [siftedIndices, cleanCarrier, literalCarrier, Finset.mem_filter]
+    tauto
+  have hmass : firstMass (cleanCarrier N b D z) (fun p => (N - p) / D) (primeWindow 1 z w) =
+      ∑ p ∈ primeWindow 1 z w, ((cleanCarrier N b (D * p) (p : ℝ)).card : ℤ) := by
+    unfold firstMass
+    apply Finset.sum_congr rfl
+    intro q hq
+    congr 2
+    ext p
+    have hp := Finset.ext_iff.mp (firstCarrier_eq N D 1 hq) p
+    simp only [Finset.mem_filter] at hp
+    simp only [cleanCarrier, literalCarrier, Finset.mem_filter]
+    tauto
+  rw [hkeep, hmass] at h
+  have hsum : ((cleanCarrier N b D z).card : ℤ) = ((cleanCarrier N b D w).card : ℤ) +
+      ∑ p ∈ primeWindow 1 z w, ((cleanCarrier N b (D * p) (p : ℝ)).card : ℤ) := by
+    linarith only [h]
+  unfold cleanCount
+  exact_mod_cast hsum
+
+open P2EnhancedTwentyOneTrimError (cleanCount) in
+open P2EnhancedSeedSingletonPrimitive (profile s0) in
+/-- The supported singleton has the original fixed W2 cutoff. Its
+Buchstab correction starts at argument 11/5 and ends at the actual
+upper endpoint of the window. All counts keep the same cleaning divisor. -/
+theorem manuscriptWSeed_singleton_buchstab {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    (piece : Fin 3) {r : Fin (N + 1)}
+    (hr : r ∈ singleChildren (.w2 0 piece) N (manuscriptPrimeLevel N t) [t.2, t.1, q]
+      (physicalPrime N q))
+    (hsupport : profile (relativePrime (manuscriptPrimeLevel N t) [t.2, t.1, q] r.val) ≤ 16 / 5) :
+    let b := t.1 * t.2 * q
+    let Q := manuscriptPrimeLevel N t
+    let z := P2EnhancedTwentyOneSameQWeighted.cutoff Q b (227 / 50)
+    let w := P2EnhancedTwentyOneSameQWeighted.cutoff Q (b * r.val) (16 / 5)
+    (cleanCount N b (b * r.val) w = cleanCount N b (b * r.val) z +
+      ∑ p ∈ primeWindow 1 w z, cleanCount N b (b * r.val * p) (p : ℝ)) ∧
+    ∀ p ∈ primeWindow 1 w z,
+      profile (relativePrime Q [t.2, t.1, q] r.val) - 1 <
+        buchstabArgument Q (singleWord [t.2, t.1, q] r.val) p ∧
+      buchstabArgument Q (singleWord [t.2, t.1, q] r.val) p ≤ 11 / 5 := by
+  let b := t.1 * t.2 * q
+  let Q := manuscriptPrimeLevel N t
+  let R := Q / (b : ℝ)
+  let z := P2EnhancedTwentyOneSameQWeighted.cutoff Q b (227 / 50)
+  let w := P2EnhancedTwentyOneSameQWeighted.cutoff Q (b * r.val) (16 / 5)
+  let u := relativePrime Q [t.2, t.1, q] r.val
+  have hR : 1 < R := (seed_child_cutoff_le hN ht hq).1
+  have hRp := zero_lt_one.trans hR
+  have hrp : (0 : ℝ) < r.val := Nat.cast_pos.mpr (mem_singleChildren.mp hr).1.1.pos
+  have hlevel : residualLevel Q [t.2, t.1, q] = R := by
+    simp only [R, b, residualLevel, parentProduct, List.prod_cons, List.prod_nil, mul_one,
+      mul_assoc, mul_left_comm]
+  have hlogz : Real.log z = Real.log R / (227 / 50) := by
+    unfold z P2EnhancedTwentyOneSameQWeighted.cutoff
+    rw [Real.log_rpow hRp]
+    ring
+  have hratio : Real.log (R / (r.val : ℝ)) = profile u * Real.log z := by
+    unfold u relativePrime
+    rw [hlevel, hlogz, Real.log_div hRp.ne' hrp.ne']
+    unfold profile s0
+    field_simp [(Real.log_pos hR).ne']
+  have hw : w = (R / (r.val : ℝ)) ^ (1 / (16 / 5 : ℝ)) := by
+    unfold w P2EnhancedTwentyOneSameQWeighted.cutoff R
+    rw [Nat.cast_mul, div_div]
+  have hw0 := div_pos hRp hrp
+  have hz0 : 0 < z := Real.rpow_pos_of_pos hRp _
+  have hzlog : 0 < Real.log z := by
+    rw [hlogz]
+    exact div_pos (Real.log_pos hR) (by norm_num)
+  have hcut : w ≤ z := by
+    rw [hw]
+    apply (Real.log_le_log_iff (Real.rpow_pos_of_pos hw0 _) hz0).mp
+    rw [Real.log_rpow hw0, hratio]
+    have hb := mul_le_mul_of_nonneg_right hsupport hzlog.le
+    linarith only [hb]
+  refine ⟨cleanCount_buchstab N b (b * r.val) hcut, ?_⟩
+  intro p hp
+  have hchildLevel : residualLevel Q (singleWord [t.2, t.1, q] r.val) = R / (r.val : ℝ) := by
+    rw [P2EnhancedLowerPrimeChildGeometry.single_residual_level, hlevel]
+  have hD : 1 < R / (r.val : ℝ) := hchildLevel ▸ (single_actual_residual hr).1
+  have hProfile : 0 < profile u := by
+    have h := Real.log_pos hD
+    rw [hratio] at h
+    by_contra! hp
+    exact (not_lt_of_ge (mul_nonpos_of_nonpos_of_nonneg hp hzlog.le)) h
+  have hzPow : (R / (r.val : ℝ)) ^ (1 / profile u) = z := by
+    apply Real.log_injOn_pos (Real.rpow_pos_of_pos hw0 _) hz0
+    rw [Real.log_rpow hw0, hratio]
+    field_simp [hProfile.ne']
+  obtain ⟨hpPrime, _, hpLo, hpHi⟩ := mem_primeWindow.mp hp
+  have hp1 : (1 : ℝ) < p := by exact_mod_cast hpPrime.one_lt
+  have hshift := buchstab_shifted_parameter hD hp1 hProfile (by norm_num : (0 : ℝ) < 16 / 5)
+    (hw ▸ hpLo) (hzPow.symm ▸ hpHi)
+  unfold buchstabArgument
+  rw [hchildLevel]
+  rw [Real.log_div hw0.ne' (zero_lt_one.trans hp1).ne'] at hshift
+  exact ⟨hshift.1, hshift.2.trans_eq (by norm_num)⟩
+
+open P2EnhancedTwentyOneManuscript (manuscriptSingle) in
+open P2EnhancedTwentyOneTrimError (cleanCount) in
+open P2EnhancedSeedSingletonPrimitive (profile) in
+/-- Substituting the supported singleton expansions into the original
+negative Gamma occurrences keeps the complementary cost negative and
+the nested child counts positive. -/
+theorem manuscriptWSeed_gamma234_buchstab {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    (piece : Fin 3) (F : Finset (Fin (N + 1)))
+    (hF : F ⊆ singleChildren (.w2 0 piece) N
+      (manuscriptPrimeLevel N t) [t.2, t.1, q] (physicalPrime N q))
+    (hsupport : ∀ r ∈ F, profile (relativePrime (manuscriptPrimeLevel N t) [t.2, t.1, q] r.val) ≤ 16 / 5) :
+    let b := t.1 * t.2 * q
+    let Q := manuscriptPrimeLevel N t
+    let cut := P2EnhancedTwentyOneSameQWeighted.cutoff Q b
+    let z := cut (227 / 50)
+    let u := cut ((![11 / 5, 29 / 10, 61 / 25] : Fin 3 → ℝ) piece)
+    let w (r : Fin (N + 1)) := P2EnhancedTwentyOneSameQWeighted.cutoff Q (b * r.val) (16 / 5)
+    (-manuscriptSingle N b z u) =
+      -(∑ r ∈ F, cleanCount N b (b * r.val) (w r)) +
+        (∑ r ∈ F, ∑ p ∈ primeWindow 1 (w r) z, cleanCount N b (b * r.val * p) (p : ℝ)) -
+        ∑ p ∈ primeWindow 1 z u \ F.map Fin.valEmbedding, cleanCount N b (b * p) z := by
+  let b := t.1 * t.2 * q
+  let Q := manuscriptPrimeLevel N t
+  let cut := P2EnhancedTwentyOneSameQWeighted.cutoff Q b
+  let z := cut (227 / 50)
+  let u := cut ((![11 / 5, 29 / 10, 61 / 25] : Fin 3 → ℝ) piece)
+  let w (r : Fin (N + 1)) := P2EnhancedTwentyOneSameQWeighted.cutoff Q (b * r.val) (16 / 5)
+  have hsplit := manuscriptWSeed_gamma234_split hN ht hq piece F hF
+  have hsum : (∑ r ∈ F, cleanCount N b (b * r.val) (w r)) =
+      (∑ r ∈ F, cleanCount N b (b * r.val) z) +
+        ∑ r ∈ F, ∑ p ∈ primeWindow 1 (w r) z, cleanCount N b (b * r.val * p) (p : ℝ) := by
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun r hr =>
+      (manuscriptWSeed_singleton_buchstab hN ht hq piece (hF hr) (hsupport r hr)).1
+  change manuscriptSingle N b z u = (∑ r ∈ F, cleanCount N b (b * r.val) z) +
+    ∑ p ∈ primeWindow 1 z u \ F.map Fin.valEmbedding, cleanCount N b (b * p) z at hsplit
+  change -manuscriptSingle N b z u = _
+  linarith only [hsplit, hsum]
 
 open P2EnhancedTwentyOneSameQWeighted (Theta) in
 open P2EnhancedLiteralSieveError (exceptionalOutputs exceptionalOutputs_card_le literalCount) in
