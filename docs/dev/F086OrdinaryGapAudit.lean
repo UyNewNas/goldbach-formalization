@@ -220,3 +220,8 @@ theorem f086_actual_cell_sameQ_guard :
 #print axioms U1011OriginalSameQSeed.exists_cell_gammaOne_long
 #print axioms U1011OriginalSameQSeed.cell_gammaOne_native_scope
 #check @U1011OriginalSameQSeed.exists_cell_gammaOne_long
+#print axioms P2EnhancedNegativeSingletonBase.negative_singleton_native_window_lower
+#print axioms U1011OriginalSameQSeed.exists_cell_gammaTwoFour_long
+#print axioms U1011OriginalSameQSeed.cell_gammaTwoFour_native_scope
+#print axioms U1011OriginalSameQSeed.exists_cell_short_seed_with_first_four
+#check @U1011OriginalSameQSeed.exists_cell_short_seed_with_first_four

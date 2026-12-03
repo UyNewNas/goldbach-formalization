@@ -1,6 +1,9 @@
 import ImbalancedChen.P5ZU1011OriginalSixteenJointNearCapCompiler
 import ImbalancedChen.P5ZU1011StaticNativeTopFourExtension
 import ImbalancedChen.P2EnhancedTwentyOneSourceComparison
+import ImbalancedChen.P2EnhancedSingletonCommonBetaWindows
+import ImbalancedChen.P2EnhancedSingletonCommonBetaShort
+import ImbalancedChen.P5ZU1011OriginalSixteenNativeHarmonic
 import ImbalancedChen.P5U6ManuscriptPositiveBase
 import ImbalancedChen.P5zElevenErrorTransport
 
@@ -27,6 +30,12 @@ open P2EnhancedTwentyOneSameQWeighted (cutoff Phi Theta weightedQuotient)
 open P5U6CausalLevelGeometry (sieveCount_le_nativeUpper nativeUpperDensity_bound nativeUpperRemainder)
 open AnalyticNumberTheory.LargeSieve.Bombieri1965Richert418
 open MathlibNt.SieveTheory.LiuWeight (panModulusCutoff)
+open P2EnhancedSingletonSignedAP (singletonRetainEven singletonCommonBetaRemainder
+  exists_singleton_common_beta_log_child_lower common_beta_short_marked_singleton_log_saving_on_windows
+  singleton_common_beta_modulus_lt)
+open P2EnhancedNegativeSingletonBase (negative_singleton_native_window_lower)
+open P2EnhancedSingletonBaseIntegral (singletonBase)
+open P2EnhancedSingletonNativeLower (atomTheta)
 
 private theorem quotient_le_sourceCount (N b : ℕ) (z : ℝ) :
     ((chenSiftedQuotientPrimeSource N b z).card : ℝ) ≤ (sourceSieveCount N b (b * N) z : ℝ) := by
@@ -57,6 +66,14 @@ private theorem prefix_injOn_joint {N : ℕ} {E : ℕ × ℕ → Prop} :
   have huZ : (1 : ℝ) ≤ (u.1.1 : ℝ) := by exact_mod_cast hupos.le
   exact (U1011StaticNativeTopFourExtension.actual_native_tuple_divisor_unique ht' hu' h1 h1 htZ huZ
     (by simpa only [mul_one] using h)).1
+
+private theorem joint_slot_floor {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop} {t : Four}
+    (ht : t ∈ P5U1011JointOverlap.jointSelector N E) (i : Fin 4) :
+    (N : ℝ) ^ (417 / 5000 : ℝ) ≤ (slots t i : ℝ) := by
+  have hi := (mem_logPrimeBox.mp (joint_coordinates_cube hN ht)) i
+  rw [← slot_rpow hN ht]
+  apply Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hN.le)
+  simpa [lower, Rat.cast_div] using hi.1
 
 private theorem cell_level_bounds {n : ℕ} {eta : ℚ} (heta : 0 < eta) (j : Grid n)
     (hordinary : chosenTag (gridBox n j) ≠ 0) :
@@ -220,11 +237,9 @@ theorem eventually_cell_short_seed {n : ℕ} (E : ℕ × ℕ → Prop)
     change q ∣ ∏ i : Fin 4, slots t i at hqd
     obtain ⟨i, _, hqi⟩ := ((Nat.prime_iff.mp hqP).dvd_finsetProd_iff (slots t)).mp hqd
     have heq := (Nat.prime_dvd_prime_iff_eq hqP (slots_prime hs i)).mp hqi
-    rw [heq, ← slot_rpow hN hs i]
-    have hi := (mem_logPrimeBox.mp (joint_coordinates_cube hN hs)) i
-    apply Real.rpow_le_rpow_of_exponent_le hN1.le
-    have hia : a ≤ coordinates N t i := by simpa [lower, a, Rat.cast_div] using hi.1
-    exact (div_le_self ha0 (by norm_num : (1 : ℝ) ≤ 227 / 50)).trans hia
+    rw [heq]
+    exact (Real.rpow_le_rpow_of_exponent_le hN1.le
+      (div_le_self ha0 (by norm_num : (1 : ℝ) ≤ 227 / 50))).trans (joint_slot_floor hN hs i)
   · intro b hb
     obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hb
     exact (hcell t ht).2.2
@@ -500,6 +515,304 @@ theorem exists_cell_gammaOne_long {n : ℕ} (E : ℕ × ℕ → Prop)
     linarith only [h1, h2]
   have hm' := hm hEven
   exact hm'.trans ((add_le_add_right hA _).trans_eq (by ring))
+
+/-- The original upper endpoints of the Γ2, Γ3 and Γ4 windows, in order. -/
+def singletonArgs : Fin 3 → ℝ := ![11 / 5, 29 / 10, 61 / 25]
+
+/-- The three original negative singleton counts in the 21-term sum. -/
+def gammaTwoFour (N : ℕ) (Q : ℝ) (D : Finset ℕ) : ℝ :=
+  ∑ b ∈ D, ∑ i : Fin 3,
+    fourthRowMotherSingle N b (b * N) (cutoff Q b (227 / 50)) (cutoff Q b (singletonArgs i))
+
+private def gammaTwoFourAPPart (N : ℕ) (Q : ℝ) (D : Finset ℕ) (beta : ℝ)
+    (keep : ℕ → Prop) [DecidablePred keep] : ℝ :=
+  ∑ b ∈ D, ∑ i : Fin 3,
+    ∑ p ∈ primeWindow (b * N) (cutoff Q b (227 / 50)) (cutoff Q b (singletonArgs i)),
+      let z := cutoff Q b (227 / 50)
+      let R := Q / ((b * p : ℕ) : ℝ)
+      let w := (N : ℝ) ^ (beta ^ 2)
+      ∑ e ∈ actualLowerSmallRoughModuli (singletonRetainEven R) ((b * p) * N) N w z,
+        if keep ((b * p) * e) then
+          actualLowerSmallRoughRho (singletonRetainEven R) ((b * p) * N) N w z ((N : ℝ) ^ beta) e *
+            primeAPError N ((b * p) * e) N else 0
+
+/-- Signed lower-sieve remainder on the complete long physical moduli of
+the three singleton windows. -/
+def gammaTwoFourLongAP (N : ℕ) (Q : ℝ) (D : Finset ℕ) (beta X : ℝ) : ℝ :=
+  gammaTwoFourAPPart N Q D beta (fun m => panModulusCutoff N X < m)
+
+/-- The child modulus of each actual negative singleton stays under the
+original cap after its common-beta attachment. -/
+theorem cell_gammaTwoFour_native_scope {n N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
+    {t : Four} (ht : t ∈ (ordinaryTuples n N E).filter (fun u => coordinates N u ∈ cell n j))
+    (beta : ℝ) (i : Fin 3) {q k : ℕ} :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    let Q := (N : ℝ) ^ level
+    let b := fullPrefix t
+    let z := cutoff Q b (227 / 50)
+    let R := Q / ((b * q : ℕ) : ℝ)
+    let w := (N : ℝ) ^ (beta ^ 2)
+    let rho := actualLowerSmallRoughRho (singletonRetainEven R) ((b * q) * N) N w z ((N : ℝ) ^ beta)
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    level + beta < 153 / 256 →
+    q ∈ primeWindow (b * N) z (cutoff Q b (singletonArgs i)) →
+    k ∈ actualLowerSmallRoughModuli (singletonRetainEven R) ((b * q) * N) N w z → rho k ≠ 0 →
+    Squarefree (b * q * k) ∧ (b * q * k).Coprime N ∧
+      ((b * q * k : ℕ) : ℝ) < (N : ℝ) ^ (153 / 256 : ℝ) ∧ |rho k| ≤ 1 := by
+  intro B p level Q b z R w rho hshort hbeta hq hk hnonzero
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hNp := zero_lt_one.trans hNr
+  have hs := (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1
+  have hprofile := (cell_level_bounds heta j hordinary).1
+  have hRa := (cell_row_bounds hN E heta j ht hprofile hshort).1
+  let L := Q / (b : ℝ)
+  have hL : 1 < L := (Real.one_lt_rpow hNr (by norm_num : (0 : ℝ) < 417 / 5000)).trans_le hRa
+  have hLp := zero_lt_one.trans hL
+  obtain ⟨hqP, hqcop, _, hqhi⟩ := mem_primeWindow.mp hq
+  have hq0 : (0 : ℝ) < q := Nat.cast_pos.mpr hqP.pos
+  have hR : R = L / (q : ℝ) := by
+    simp only [R, L, Nat.cast_mul, div_eq_mul_inv, mul_inv_rev]
+    ring
+  have hsz : (1 / (227 / 50) : ℝ) + 1 / singletonArgs i ≤ 1 := by
+    fin_cases i <;> norm_num [singletonArgs]
+  have hz1 : 1 < z := Real.one_lt_rpow hL (by norm_num)
+  have hzR : z ≤ R := by
+    rw [hR, le_div_iff₀ hq0]
+    calc
+      _ ≤ z * cutoff Q b (singletonArgs i) := mul_le_mul_of_nonneg_left hqhi.le (zero_le_one.trans hz1.le)
+      _ = L ^ (1 / (227 / 50) + 1 / singletonArgs i : ℝ) := (Real.rpow_add hLp _ _).symm
+      _ ≤ _ := (Real.rpow_le_rpow_of_exponent_le hL.le hsz).trans_eq (Real.rpow_one _)
+  have hmod := singleton_common_beta_modulus_lt (hz1.trans_le hzR) hzR hnonzero
+  have hb : 0 < b := Finset.prod_pos (fun i _ => (slots_prime hs i).pos)
+  have hparent : (0 : ℝ) < (b * q : ℕ) := Nat.cast_pos.mpr (Nat.mul_pos hb hqP.pos)
+  have hsf := actualLowerSmallRoughModuli_squarefree _ _ _ _ _ hk
+  have hkcop := actualLowerSmallRoughModuli_coprime_target _ _ _ _ _ hk
+  have hqcb := hqcop.of_dvd_right (dvd_mul_right b N)
+  have hqcN := hqcop.of_dvd_right (dvd_mul_left N b)
+  have hkb := hkcop.of_dvd_right (dvd_mul_right (b * q) N)
+  have hkN := hkcop.of_dvd_right (dvd_mul_left N (b * q))
+  have hbN := subproduct_coprime_target hs Finset.univ
+  refine ⟨(Nat.squarefree_mul hkb.symm).mpr ⟨(Nat.squarefree_mul hqcb.symm).mpr
+      ⟨U1011OriginalFifteenTopFourUniqueness.fullPrefix_squarefree hs, hqP.squarefree⟩, hsf⟩,
+    Nat.coprime_mul_iff_left.mpr ⟨Nat.coprime_mul_iff_left.mpr ⟨hbN, hqcN⟩, hkN⟩,
+    ?_, actualLowerSmallRoughRho_abs_le_one _ _ _ _ _ _ _⟩
+  rw [Nat.cast_mul]
+  calc
+    _ < ((b * q : ℕ) : ℝ) * (R * (N : ℝ) ^ beta) := mul_lt_mul_of_pos_left hmod hparent
+    _ = (N : ℝ) ^ (level + beta) := by
+      rw [Real.rpow_add hNp]
+      change _ = Q * (N : ℝ) ^ beta
+      change _ * ((Q / ↑(b * q)) * (N : ℝ) ^ beta) = _
+      field_simp [hparent.ne']
+    _ < _ := Real.rpow_lt_rpow_of_exponent_lt hNr hbeta
+
+/-- The ordinary lower bounds for Γ2–Γ4 on the same four-prime cell.
+One beta is used on all three windows, with room below the original
+full-modulus cap. The classical short sum is paid before the long signed
+sum is consumed in the negative direction. -/
+theorem exists_cell_gammaTwoFour_long {n : ℕ} (E : ℕ × ℕ → Prop)
+    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
+    (epsilon reserve : ℝ) (hepsilon : 0 < epsilon) (hreserve : 0 < reserve) :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    ∃ beta : ℝ, 0 < beta ∧ beta < 1 / 8 ∧ level + beta < 153 / 256 ∧
+      beta ^ 2 ≤ (417 / 5000 : ℝ) / (227 / 50) ∧
+      ∃ X : ℝ, 0 < X ∧ ∀ᶠ N : ℕ in atTop, Even N →
+        let Q := (N : ℝ) ^ level
+        let S := (ordinaryTuples n N E).filter (fun t => coordinates N t ∈ cell n j)
+        let D := S.image fullPrefix
+        ((∑ i : Fin 3, singletonBase (227 / 50) (singletonArgs i)) - epsilon) *
+          Theta N Q D (fun _ => 1) + gammaTwoFourLongAP N Q D beta X -
+          reserve * singularNormalization N ≤ gammaTwoFour N Q D := by
+  intro B p level hshort
+  let a : ℝ := 417 / 5000
+  let e := a / (227 / 50)
+  have ha : 0 < a := by norm_num [a]
+  have he : 0 < e := by dsimp only [e]; positivity
+  have ⟨hprofile, hlevel⟩ := cell_level_bounds heta j hordinary
+  let δ := min 1 (epsilon / 18)
+  have hδ : 0 < δ := lt_min zero_lt_one (by linarith only [hepsilon])
+  have hbetaMax : 0 < (153 / 256 : ℝ) - level := sub_pos.mpr hlevel
+  obtain ⟨beta, hβ, hβeight, hβcap, hβe, Tchild, _, hchild⟩ :=
+    exists_singleton_common_beta_log_child_lower he hδ hbetaMax
+  let childError (N d cap : ℕ) (z R : ℝ) :=
+    singletonCommonBetaRemainder N d cap ((N : ℝ) ^ (beta ^ 2)) z R ((N : ℝ) ^ beta)
+  have hδeps : δ ≤ (epsilon / 3) / 6 := by
+    exact (min_le_right _ _).trans_eq (by ring)
+  obtain ⟨T, hT, hwindow⟩ := negative_singleton_native_window_lower he (show 0 < epsilon / 3 by positivity)
+    hδ (min_le_left _ _) hδeps Tchild childError hchild
+  obtain ⟨X, hX, C, _, hshortAP⟩ := common_beta_short_marked_singleton_log_saving_on_windows
+    (ι := Four) (rank := 4) (beta := beta) (U := 3) he (W := 1) zero_le_one (by norm_num)
+  have hpay := p5z_eventually_logCube_le_singularNormalization C reserve hreserve
+  refine ⟨beta, hβ, hβeight, by linarith only [hβcap], hβe, X, hX, ?_⟩
+  filter_upwards [eventually_ge_atTop T, hshortAP, hpay] with N hNT hshortN hpayN
+  intro hEven Q S D
+  have hN : 1 < N := by have := hT.trans hNT; omega
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hQN : Q ≤ (N : ℝ) :=
+    (Real.rpow_le_rpow_of_exponent_le hNr.le (hlevel.le.trans (by norm_num))).trans_eq (Real.rpow_one _)
+  have hS : S ⊆ P5U1011JointOverlap.jointSelector N E :=
+    fun _ ht => (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1
+  have hprefix := prefix_injOn_joint.mono (show (S : Set Four) ⊆ _ from hS)
+  have hdata (t : Four) (ht : t ∈ S) :
+      0 < fullPrefix t ∧ 1 < Q / (fullPrefix t : ℝ) ∧
+      (N : ℝ) ^ e ≤ cutoff Q (fullPrefix t) (227 / 50) ∧ cutoff Q (fullPrefix t) (227 / 50) ≤ N := by
+    have ⟨hRa, hz, hcut⟩ := cell_row_bounds hN E heta j ht hprofile hshort
+    have hR := (Real.one_lt_rpow hNr ha).trans_le hRa
+    refine ⟨Finset.prod_pos (fun i _ => (slots_prime (hS ht) i).pos), hR, ?_, ?_⟩
+    · calc
+        _ = ((N : ℝ) ^ a) ^ (1 / (227 / 50) : ℝ) := by
+          dsimp only [e]
+          rw [← Real.rpow_mul (Nat.cast_nonneg _), div_eq_mul_inv, one_div]
+        _ ≤ _ := Real.rpow_le_rpow (Real.rpow_nonneg (Nat.cast_nonneg _) a) hRa (by norm_num)
+    · have hcut' : cutoff Q (fullPrefix t) (227 / 50) ≤ cutoff Q (fullPrefix t) (11 / 5) :=
+        Real.rpow_le_rpow_of_exponent_le hR.le (by norm_num)
+      have h1 := (mem_chenAdditivePrimeCarrier.mp (joint_carrier_order (hS ht)).1).1
+      exact hcut'.trans (hcut.trans (hz.trans (by exact_mod_cast h1.le)))
+  have hargs (i : Fin 3) : 2 ≤ singletonArgs i ∧ singletonArgs i ≤ 227 / 50 ∧
+      2 ≤ (227 / 50 : ℝ) * (1 - 1 / singletonArgs i) := by
+    fin_cases i <;> norm_num [singletonArgs]
+  let K := (∑ i : Fin 3, singletonBase (227 / 50) (singletonArgs i)) - epsilon
+  let z (b : ℕ) := cutoff Q b (227 / 50)
+  let R (b : ℕ) (q : ℕ) := Q / ((b * q : ℕ) : ℝ)
+  let P (b : ℕ) (i : Fin 3) := primeWindow (b * N) (z b) (cutoff Q b (singletonArgs i))
+  have hrow (b : ℕ) (hb : b ∈ D) : K * atomTheta N b (Q / b) +
+      (∑ i : Fin 3, ∑ q ∈ P b i, childError N (b * q) N (z b) (R b q)) ≤
+      ∑ i : Fin 3, fourthRowMotherSingle N b (b * N) (z b) (cutoff Q b (singletonArgs i)) := by
+    obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hb
+    obtain ⟨hd, hR, hlow, hcap⟩ := hdata t ht
+    have hh := Finset.sum_le_sum (s := (Finset.univ : Finset (Fin 3))) (fun i _ =>
+      hwindow N (fullPrefix t) N hNT hEven hd Q (227 / 50) (singletonArgs i) hQN hR
+        (hargs i).1 (hargs i).2.1 (by norm_num) (hargs i).2.2 hlow hcap)
+    rw [Finset.sum_add_distrib, ← Finset.sum_mul, Finset.sum_sub_distrib] at hh
+    have hε : (∑ _i : Fin 3, epsilon / 3) = epsilon := by
+      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
+      ring
+    rw [hε] at hh
+    exact hh
+  have hΘ : (∑ b ∈ D, atomTheta N b (Q / b)) = Theta N Q D (fun _ => 1) := by
+    unfold Theta
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun b _ => by simp only [one_mul, atomTheta]; ring)
+  have hsplit (b q : ℕ) :
+      childError N (b * q) N (z b) (R b q) =
+      ∑ e' ∈ actualLowerSmallRoughModuli (singletonRetainEven (R b q)) ((b * q) * N) N
+        ((N : ℝ) ^ (beta ^ 2)) (z b),
+        ((if (b * q) * e' ≤ panModulusCutoff N X then
+            actualLowerSmallRoughRho (singletonRetainEven (R b q)) ((b * q) * N) N
+              ((N : ℝ) ^ (beta ^ 2)) (z b) ((N : ℝ) ^ beta) e' * primeAPError N ((b * q) * e') N else 0) +
+          (if panModulusCutoff N X < (b * q) * e' then
+            actualLowerSmallRoughRho (singletonRetainEven (R b q)) ((b * q) * N) N
+              ((N : ℝ) ^ (beta ^ 2)) (z b) ((N : ℝ) ^ beta) e' * primeAPError N ((b * q) * e') N else 0)) := by
+    unfold childError singletonCommonBetaRemainder
+    apply Finset.sum_congr rfl
+    intro k _
+    by_cases hk : (b * q) * k ≤ panModulusCutoff N X
+    · simp only [if_pos hk, if_neg (not_lt_of_ge hk), add_zero]
+    · simp only [if_neg hk, if_pos (lt_of_not_ge hk), zero_add]
+  have herror : (∑ b ∈ D, ∑ i : Fin 3, ∑ q ∈ P b i, childError N (b * q) N (z b) (R b q)) =
+      gammaTwoFourAPPart N Q D beta (fun m => m ≤ panModulusCutoff N X) + gammaTwoFourLongAP N Q D beta X := by
+    simp only [gammaTwoFourLongAP, gammaTwoFourAPPart, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl (fun b _ => Finset.sum_congr rfl
+      (fun i _ => Finset.sum_congr rfl (fun q _ => hsplit b q)))
+  have hsum := Finset.sum_le_sum (s := D) hrow
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, hΘ, herror] at hsum
+  have hf (t : Four) (ht : t ∈ S) (i : Fin 4) : (N : ℝ) ^ e ≤ (slots t i : ℝ) := by
+    exact (Real.rpow_le_rpow_of_exponent_le hNr.le
+      (div_le_self ha.le (by norm_num : (1 : ℝ) ≤ 227 / 50))).trans (joint_slot_floor hN (hS ht) i)
+  have hshortBound : |gammaTwoFourAPPart N Q D beta (fun m => m ≤ panModulusCutoff N X)| ≤
+      reserve * singularNormalization N := by
+    have hh := hshortN N (fun _ => Q) (fun t i => P (fullPrefix t) i) (fun t _ _ => z (fullPrefix t))
+      S fullPrefix (fun _ => 1) slots U1011OriginalSixteenNativeHarmonic.slots_injective.injOn
+      (fun _ _ => rfl) (fun t ht => slots_prime (hS ht))
+      (fun t ht => subproduct_coprime_target (hS ht) Finset.univ) hf
+      (fun t ht i q hq => by
+        obtain ⟨hprime, hcop, hlo, _⟩ := mem_primeWindow.mp hq
+        exact ⟨hprime, hcop, (hdata t ht).2.2.1.trans hlo⟩)
+      (fun _ _ => by norm_num)
+    apply le_trans _ hpayN
+    simpa only [gammaTwoFourAPPart, D, Finset.sum_image hprefix, one_mul, P, z, Real.rpow_ofNat] using hh
+  change K * Theta N Q D (fun _ => 1) + gammaTwoFourLongAP N Q D beta X -
+    reserve * singularNormalization N ≤ gammaTwoFour N Q D
+  change _ ≤ gammaTwoFour N Q D at hsum
+  linarith only [hsum, (abs_le.mp hshortBound).1]
+
+/-- The two ordinary pair counts and the remaining switched occurrences
+of the quotient comparison, with their original window endpoints. -/
+def gammaFiveTwentyOne (N : ℕ) (Q : ℝ) (D : Finset ℕ) : ℝ :=
+  ∑ b ∈ D,
+    let a := cutoff Q b (227 / 50)
+    let u := cutoff Q b (353 / 100)
+    let v := cutoff Q b (29 / 10)
+    let w := cutoff Q b (61 / 25)
+    let f := cutoff Q b (11 / 5)
+    fourthRowMotherPair N b N a v a v + fourthRowMotherPair N b N a u v w +
+      P2EnhancedTwentyOneQuotientFinite.quotientSwitched N b N a u v w f
+
+/-- The actual short-seed comparison after the first four ordinary
+occurrences. Each long remainder retains the sign of its own occurrence. -/
+theorem exists_cell_short_seed_with_first_four {n : ℕ} (E : ℕ × ℕ → Prop)
+    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
+    (epsilon reserve : ℝ) (hepsilon : 0 < epsilon) (hreserve : 0 < reserve) :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    ∃ beta : ℝ, 0 < beta ∧ beta < 1 / 8 ∧ level + beta < 153 / 256 ∧
+      beta ^ 2 ≤ (417 / 5000 : ℝ) / (227 / 50) ∧
+      ∃ X₁ X₂ : ℝ, 0 < X₁ ∧ 0 < X₂ ∧ ∀ᶠ N : ℕ in atTop, Even N →
+        let Q := (N : ℝ) ^ level
+        let S := (ordinaryTuples n N E).filter (fun t => coordinates N t ∈ cell n j)
+        let D := S.image fullPrefix
+        5 * (∑ t ∈ S, U11Adaptive.weight N t) ≤
+          (4 * wuUpperCoefficient (227 / 50) + wuUpperCoefficient (353 / 100) -
+            (∑ i : Fin 3, singletonBase (227 / 50) (singletonArgs i)) + epsilon) *
+              Theta N Q D (fun _ => 1) + gammaFiveTwentyOne N Q D +
+            gammaOneLongAP N Q D X₁ - gammaTwoFourLongAP N Q D beta X₂ + reserve * singularNormalization N := by
+  intro B p level hshort
+  let e := epsilon / 3
+  let r := reserve / 2
+  have he : 0 < e := by dsimp only [e]; positivity
+  have hr : 0 < r := by dsimp only [r]; positivity
+  obtain ⟨X₁, hX₁, hbase⟩ := exists_cell_gammaOne_long E heta j hordinary e r he hr hshort
+  obtain ⟨beta, hβ, hβ8, hβlevel, hβfloor, X₂, hX₂, hnegative⟩ :=
+    exists_cell_gammaTwoFour_long E heta j hordinary e r he hr hshort
+  refine ⟨beta, hβ, hβ8, hβlevel, hβfloor, X₁, X₂, hX₁, hX₂, ?_⟩
+  have hcomparison := eventually_cell_short_seed E heta j hordinary e he hshort
+  filter_upwards [hcomparison, hbase, hnegative] with N hcount hbox hneg
+  intro hEven Q S D
+  have hsplit : weightedQuotient N Q D (fun _ => 1) ≤
+      gammaOne N Q D - gammaTwoFour N Q D + gammaFiveTwentyOne N Q D := by
+    unfold weightedQuotient gammaOne gammaTwoFour gammaFiveTwentyOne
+    simp only [one_mul, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+    apply Finset.sum_le_sum
+    intro b _
+    simp only [P2EnhancedTwentyOneSameQWeighted.localQuotient,
+      P2EnhancedTwentyOneQuotientFinite.quotientLocal, Fin.sum_univ_succ, Fin.sum_univ_zero,
+      singletonArgs, Matrix.cons_val_zero, Matrix.cons_val_succ, add_zero]
+    have hmono (u : ℝ) : fourthRowMotherSingle N b (b * N) (cutoff Q b (227 / 50)) u ≤
+        fourthRowMotherSingle N b N (cutoff Q b (227 / 50)) u := by
+      unfold fourthRowMotherSingle
+      apply Finset.sum_le_sum_of_subset_of_nonneg
+      · intro q hq
+        obtain ⟨hp, hcop, hlo, hhi⟩ := mem_primeWindow.mp hq
+        exact mem_primeWindow.mpr ⟨hp, hcop.of_dvd_right (dvd_mul_left N b), hlo, hhi⟩
+      · intro q _ _
+        unfold sourceSieveCount
+        positivity
+    linarith only [hmono (cutoff Q b (11 / 5)), hmono (cutoff Q b (29 / 10)), hmono (cutoff Q b (61 / 25))]
+  have h := hcount hEven
+  change _ ≤ weightedQuotient N Q D (fun _ => 1) + e * Theta N Q D (fun _ => 1) at h
+  have h' := h.trans (add_le_add_left hsplit _)
+  have hx := hbox hEven
+  have hy := hneg hEven
+  dsimp only [e, r] at h' hx hy
+  linarith only [h', hx, hy]
 
 end
 

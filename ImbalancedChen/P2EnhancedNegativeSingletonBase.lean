@@ -184,10 +184,27 @@ theorem exists_singleton_trim_theta_budget {eta epsilon : ℝ} (heta : 0 < eta) 
       (try dsimp only [atomTheta, R, L]) <;> ring
   exact herr
 
-/-- The original singleton window uses a child bound at the same
-native level. The child error is carried through the exact window sum. -/
-theorem negative_singleton_base_of_child_lower {eta epsilon δ : ℝ}
-    (heta : 0 < eta) (heps : 0 < epsilon) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hδeps : δ ≤ epsilon / 12)
+private theorem fourthRowMotherSingle_eq_sieve_window (N d : ℕ) (z y : ℝ) :
+    fourthRowMotherSingle N d (d * N) z y =
+      ∑ p ∈ primeWindow (d * N) z y, (sieveCount N (d * p) ((d * p) * N) z : ℝ) := by
+  apply Finset.sum_congr rfl
+  intro p hp
+  obtain ⟨hprime, _, hlow, _⟩ := mem_primeWindow.mp hp
+  have hcarrier : sourceSieveCarrier N (d * p) (d * N) z =
+      sieveCarrier N (d * p) ((d * p) * N) z := by
+    rw [sourceSieveCarrier_eq_ite]
+    have hd' : Sifted (d * N) d z := fun q hq hcop _ hd =>
+      (hq.coprime_iff_not_dvd.mp hcop) (dvd_mul_of_dvd_left hd N)
+    have hp' : Sifted (d * N) p z := sifted_prime_of_le hprime hlow
+    rw [if_pos (sifted_mul_iff _ _ _ _ |>.mpr ⟨hd', hp'⟩)]
+    ext ell
+    simp only [sieveCarrier, Finset.mem_filter, appended_mask_iff hprime hlow]
+  rw [sourceSieveCount, sieveCount, hcarrier]
+
+/-- The native window on the original upper-bound side, with the cutoff
+retained when the appended prime is included in the target mask. -/
+theorem negative_singleton_native_window_lower {eta epsilon δ : ℝ}
+    (heta : 0 < eta) (heps : 0 < epsilon) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hδeps : δ ≤ epsilon / 6)
     (T1 : ℕ) (childError : ℕ → ℕ → ℕ → ℝ → ℝ → ℝ)
     (hnative : ∀ N d cap : ℕ, T1 ≤ N → Even N → 0 < d → d ≤ N →
       ∀ z R s : ℝ, (N : ℝ) ^ eta ≤ z → z ≤ (cap : ℝ) → 1 < R → R ≤ N →
@@ -197,17 +214,15 @@ theorem negative_singleton_base_of_child_lower {eta epsilon δ : ℝ}
     ∃ T : ℕ, 4 ≤ T ∧ ∀ N d cap : ℕ, T ≤ N → Even N → 0 < d →
       ∀ Q s0 t : ℝ, Q ≤ (N : ℝ) → 1 < Q / (d : ℝ) → 2 ≤ t → t ≤ s0 → s0 ≤ 5 →
       2 ≤ s0 * (1 - 1 / t) → (N : ℝ) ^ eta ≤ cutoff Q d s0 → cutoff Q d s0 ≤ cap →
-      (∀ q ∈ d.primeFactors, (N : ℝ) ^ eta ≤ (q : ℝ)) →
       (singletonBase s0 t - epsilon) * atomTheta N d (Q / (d : ℝ)) +
         (∑ p ∈ primeWindow (d * N) (cutoff Q d s0) (cutoff Q d t),
           childError N (d * p) cap (cutoff Q d s0) (Q / ((d * p : ℕ) : ℝ))) ≤
-          manuscriptSingle N d (cutoff Q d s0) (cutoff Q d t) := by
-  obtain ⟨T2, hT2, hmult⟩ := singleton_prime_multiplier heta (half_pos heps)
-  obtain ⟨Ttrim, hTtrim, htrimPaid⟩ := exists_singleton_trim_theta_budget heta (half_pos heps)
+          fourthRowMotherSingle N d (d * N) (cutoff Q d s0) (cutoff Q d t) := by
+  obtain ⟨T2, hT2, hmult⟩ := singleton_prime_multiplier heta heps
   obtain ⟨T5, hPow⟩ := eventually_atTop.mp
     (box_eventually_log_power_budget 0 (c := 4) (by norm_num) heta)
-  refine ⟨max T1 (max T2 (max Ttrim T5)), by omega, ?_⟩
-  intro N d cap hNT he hd Q s0 t hQN hR ht ht0 hs05 hgate hcut hcap hold
+  refine ⟨max T1 (max T2 T5), by omega, ?_⟩
+  intro N d cap hNT he hd Q s0 t hQN hR ht ht0 hs05 hgate hcut hcap
   have hN : 4 ≤ N := by omega
   let R := Q / (d : ℝ)
   let z := cutoff Q d s0
@@ -223,13 +238,8 @@ theorem negative_singleton_base_of_child_lower {eta epsilon δ : ℝ}
   have hs0 : 0 < s0 := by linarith
   have htpos : 0 < t := by linarith
   have hRpos : 0 < R := lt_trans zero_lt_one hR
-  have hzR : z ≤ R := Real.rpow_le_self_of_one_le hR.le
-    ((div_le_iff₀ hs0).mpr (by linarith))
   have hyR : y ≤ R := Real.rpow_le_self_of_one_le hR.le
     ((div_le_iff₀ htpos).mpr (by linarith))
-  have hsize : (d : ℝ) * (N : ℝ) ^ eta ≤ N := by
-    rw [mul_comm]
-    exact ((le_div_iff₀ hdpos).mp (hcut.trans hzR)).trans hQN
   have hli : 0 ≤ logarithmicIntegral N :=
     (by positivity : 0 ≤ (N : ℝ) / (2 * Real.log N)).trans (box_trueLi_lower hN)
   have hΘ : 0 ≤ atomTheta N d R := by
@@ -275,7 +285,7 @@ theorem negative_singleton_base_of_child_lower {eta epsilon δ : ℝ}
     exact hnative N (d*p) cap (by omega) he (Nat.mul_pos hd hpp.pos) hdchild
       z _ _ hcut hcap hchild1 hchildN harg h2 h4
   have hmult' := hmult N d (by omega) hd hdN R s0 t δ hR ht ht0 hs05 hgate
-    hcut hδ.le hδ1 (by linarith only [hδeps])
+    hcut hδ.le hδ1 hδeps
   have hmain := mul_le_mul_of_nonneg_right hmult' hΘ
   have hsum := sum_le_sum (fun p hp => hstat p hp)
   rw [sum_add_distrib] at hsum
@@ -288,17 +298,52 @@ theorem negative_singleton_base_of_child_lower {eta epsilon δ : ℝ}
     apply sum_congr rfl
     intro p _
     ring
-  change (singletonBase s0 t - epsilon / 2) * atomTheta N d R ≤
+  change (singletonBase s0 t - epsilon) * atomTheta N d R ≤
     (∑ p ∈ P, (Real.log (childArg R s0 p - 1) - δ) /
       (((p : ℝ) - 2) * (1 - Real.log (p : ℝ) / Real.log R))) * atomTheta N d R at hmain
   rw [hcollect] at hmain
-  have htrim := native_singleton_le_manuscript hN he hd heta hcut (y := y)
-  have herr := htrimPaid N d (by omega) hd hdN Q hQN hR hold hsize
-  change (singletonBase s0 t - epsilon / 2) * atomTheta N d R ≤ _ at hmain
-  change _ ≤ manuscriptSingle N d z y + _ at htrim
-  change (singletonBase s0 t - epsilon) * atomTheta N d R +
-    (∑ p ∈ P, childError N (d*p) cap z (Q / ((d*p : ℕ) : ℝ))) ≤ _
-  linarith
+  rw [← fourthRowMotherSingle_eq_sieve_window] at hsum
+  linarith only [hmain, hsum]
+
+/-- The original singleton window uses a child bound at the same
+native level. The child error is carried through the exact window sum. -/
+theorem negative_singleton_base_of_child_lower {eta epsilon δ : ℝ}
+    (heta : 0 < eta) (heps : 0 < epsilon) (hδ : 0 < δ) (hδ1 : δ ≤ 1) (hδeps : δ ≤ epsilon / 12)
+    (T1 : ℕ) (childError : ℕ → ℕ → ℕ → ℝ → ℝ → ℝ)
+    (hnative : ∀ N d cap : ℕ, T1 ≤ N → Even N → 0 < d → d ≤ N →
+      ∀ z R s : ℝ, (N : ℝ) ^ eta ≤ z → z ≤ (cap : ℝ) → 1 < R → R ≤ N →
+      s = Real.log R / Real.log z → 2 ≤ s → s ≤ 4 →
+      (Real.log (s - 1) - δ) * atomTheta N d R + childError N d cap z R ≤
+        (sieveCount N d (d * N) z : ℝ)) :
+    ∃ T : ℕ, 4 ≤ T ∧ ∀ N d cap : ℕ, T ≤ N → Even N → 0 < d →
+      ∀ Q s0 t : ℝ, Q ≤ (N : ℝ) → 1 < Q / (d : ℝ) → 2 ≤ t → t ≤ s0 → s0 ≤ 5 →
+      2 ≤ s0 * (1 - 1 / t) → (N : ℝ) ^ eta ≤ cutoff Q d s0 → cutoff Q d s0 ≤ cap →
+      (∀ q ∈ d.primeFactors, (N : ℝ) ^ eta ≤ (q : ℝ)) →
+      (singletonBase s0 t - epsilon) * atomTheta N d (Q / (d : ℝ)) +
+        (∑ p ∈ primeWindow (d * N) (cutoff Q d s0) (cutoff Q d t),
+          childError N (d * p) cap (cutoff Q d s0) (Q / ((d * p : ℕ) : ℝ))) ≤
+          manuscriptSingle N d (cutoff Q d s0) (cutoff Q d t) := by
+  obtain ⟨T1', hT1', hnative'⟩ := negative_singleton_native_window_lower heta (half_pos heps)
+    hδ hδ1 (by linarith only [hδeps]) T1 childError hnative
+  obtain ⟨Ttrim, _, htrimPaid⟩ := exists_singleton_trim_theta_budget heta (half_pos heps)
+  refine ⟨max T1' Ttrim, hT1'.trans (le_max_left _ _), ?_⟩
+  intro N d cap hN he hd Q s0 t hQN hR ht ht0 hs05 hgate hcut hcap hold
+  have hN4 : 4 ≤ N := hT1'.trans ((le_max_left _ _).trans hN)
+  have hdpos : (0 : ℝ) < d := Nat.cast_pos.mpr hd
+  have hdN : d ≤ N := by
+    have h := ((lt_div_iff₀ hdpos).mp hR).le
+    rw [one_mul] at h
+    exact_mod_cast h.trans hQN
+  have hzR : cutoff Q d s0 ≤ Q / (d : ℝ) := Real.rpow_le_self_of_one_le hR.le
+    ((div_le_iff₀ (by linarith : 0 < s0)).mpr (by linarith))
+  have hsize : (d : ℝ) * (N : ℝ) ^ eta ≤ N := by
+    rw [mul_comm]
+    exact ((le_div_iff₀ hdpos).mp (hcut.trans hzR)).trans hQN
+  have hbound := hnative' N d cap ((le_max_left _ _).trans hN) he hd Q s0 t hQN hR ht ht0 hs05 hgate hcut hcap
+  have herr := htrimPaid N d ((le_max_right _ _).trans hN) hd hdN Q hQN hR hold hsize
+  have htrim := native_singleton_le_manuscript hN4 he hd heta hcut (y := cutoff Q d t)
+  rw [← fourthRowMotherSingle_eq_sieve_window] at htrim
+  linarith only [hbound, htrim, herr]
 
 /-- The original negative singleton estimate with the native signed AP
 remainder retained. The threshold works for all three upper limits and
