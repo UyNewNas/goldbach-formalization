@@ -23,7 +23,7 @@ noncomputable section
 open Set MeasureTheory Filter Topology
 open Classical
 open scoped BigOperators
-open U11Integral U11Canonical U11H248 U1011H248Partition
+open U11Integral U11Canonical U11H248 U1011H248Partition Part5UpperTables
 open U1011OriginalSixteenPolicyBank U1011AdaptivePrimeError
 
 /-- State data are values of the actual original sixteen policy circuit. -/
@@ -62,7 +62,7 @@ def frozenMinimum (s : State) : LogFour → ℝ :=
   envelope bank (frozenCandidate s)
 
 def actualCandidate : ℕ → LogFour → ℝ :=
-  guarded eligible actualSwitched (ordinaryKernel H248 residual)
+  guarded eligible actualSwitched (ordinaryKernel H248 U1011OriginalSixteenPolicyBank.residual)
 
 def actualMinimum : LogFour → ℝ := envelope bank actualCandidate
 
@@ -86,6 +86,7 @@ theorem continuous_frozenOrdinary (s : State) (p : Policy) :
 
 theorem continuousOn_frozenCandidate (s : State) (c : ℕ) :
     ContinuousOn (frozenCandidate s c) compactBox := by
+  change ContinuousOn (fun v => frozenCandidate s c v) compactBox
   have hs : ContinuousOn actualSwitched compactBox :=
     continuousOn_canonical_switched_compactBox currentK
   by_cases hc : c = 0
@@ -133,7 +134,7 @@ theorem candidate_eq_on_state (s : State) (mask : Set (ℝ × ℝ))
     (c : ℕ) (hc : c ∈ tags bank) :
     actualCandidate c v = frozenCandidate s c v := by
   rcases Finset.mem_insert.mp hc with rfl | hc
-  · simp only [actualCandidate, guarded, frozenCandidate, if_pos rfl]
+  · simp [actualCandidate, guarded, frozenCandidate]
   · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hc
     have hj16 : j < 16 := Finset.mem_range.mp hj
     let p : Policy := ⟨j, hj16⟩
@@ -144,7 +145,7 @@ theorem candidate_eq_on_state (s : State) (mask : Set (ℝ × ℝ))
       have hordinary := frozenOrdinary_eq_actual s p mask hv hs ha
       simpa only [actualCandidate, guarded, Nat.succ_ne_zero, if_false,
         Nat.pred_succ, if_pos hjEligible, frozenCandidate, dif_pos hj16,
-        if_pos ha, ordinaryKernel, residual, p] using hordinary.symm
+        if_pos ha, ordinaryKernel, U1011OriginalSixteenPolicyBank.residual, p] using hordinary.symm
     · have hjIneligible : ¬eligible j v := fun h => ha (he.mp h)
       simp only [actualCandidate, guarded, Nat.succ_ne_zero, if_false,
         Nat.pred_succ, if_neg hjIneligible, frozenCandidate, dif_pos hj16,
@@ -206,7 +207,7 @@ theorem tendsto_actual_sixteen_state {r : ℕ} (s : State) (mask : Set (ℝ × �
         (fun _ => (59 / 250 : ℝ)) ∩ R, actualMinimum v * ∏ i, 1 / v i := by
     apply setIntegral_congr_fun ((measurableSet_logPrimeBox _ _).inter hR)
     intro v hv
-    rw [hpoint v hv.2]
+    exact congrArg (fun z : ℝ => z * ∏ i, 1 / v i) (hpoint v hv.2).symm
   rw [hind, ← hint]
   exact hlim
 

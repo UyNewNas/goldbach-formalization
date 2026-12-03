@@ -89,28 +89,14 @@ def testOffset (p : Policy) (b : Bool) : Test → ℝ :=
     capOffset p b,capOffset p b,capOffset p b,capOffset p b,
     capOffset p b-1/2,25/128]
 
-private theorem half_gate_iff (p : Policy) (b : Bool) (v : LogFour) :
-    (-capLinear p b) v<capOffset p b-1/2 ↔ (1/2:ℝ)<affineCap p b v := by
-  simp only [ContinuousLinearMap.neg_apply,affineCap]
-  linarith
-
-private theorem cap_gate_iff (p : Policy) (b : Bool) (F : LogFour →L[ℝ] ℝ) (v : LogFour) :
-    (F-capLinear p b) v<capOffset p b ↔ F v<affineCap p b v := by
-  simp only [ContinuousLinearMap.sub_apply,affineCap]
-  linarith
-
-private theorem w_balance_gate_iff (p : Policy) (b : Bool) (v : LogFour) :
-    ((1/2:ℝ) • ContinuousLinearMap.proj 0-capLinear p b) v<capOffset p b-1/2 ↔
-      (1+v 0)/2<affineCap p b v := by
-  simp only [ContinuousLinearMap.sub_apply,ContinuousLinearMap.smul_apply,
-    ContinuousLinearMap.proj_apply,smul_eq_mul,affineCap]
-  linarith
-
 theorem testPass_iff_affine (p : Policy) (b : Bool) (i : Test) (v : LogFour) :
     testPass p b i v ↔ (testEnabled p i → testLinear p b i v<testOffset p b i) := by
   fin_cases i <;>
-    simp [testPass,testEnabled,testLinear,testOffset,half_gate_iff,cap_gate_iff,
-      w_balance_gate_iff,fullSquareLinear_apply,selectedSquareLinear_apply]
+    simp [testPass,testEnabled,testLinear,testOffset,affineCap,sub_lt_iff_lt_add,add_comm,
+      fullSquareLinear_apply,selectedSquareLinear_apply]
+  apply imp_congr_right
+  intro _
+  constructor <;> intro h <;> linarith only [h]
 
 theorem typedEligible_iff_all_tests {p : Policy} {b : Bool} {v : LogFour}
     (hb : branchOwned p b v) : TypedEligible p v ↔ ∀ i, testPass p b i v := by
@@ -137,7 +123,7 @@ theorem exists_statusHolds (p : Policy) (b : Bool) (v : LogFour) :
     intro i hij
     by_contra hi
     have hiF : i ∈ F := Finset.mem_filter.mpr ⟨Finset.mem_univ _,hi⟩
-    have hji : j≤i := Finset.min'_le F i hiF
+    have hji : j ≤ i := Finset.min'_le F i hiF
     exact (not_le_of_gt hij) hji
 
 theorem statusHolds_unique {p : Policy} {b : Bool} {v : LogFour} {s t : Status}
@@ -190,7 +176,7 @@ theorem typedEligible_iff_status_none {p : Policy} {v : LogFour} {s : PolicyStat
       have h := hs.2
       rw [hstatus] at h
       simp only [statusHolds] at h
-      simp [hstatus,h]
+      simp [h]
   | some j =>
       have h := hs.2
       rw [hstatus] at h
@@ -198,7 +184,7 @@ theorem typedEligible_iff_status_none {p : Policy} {v : LogFour} {s : PolicyStat
       · intro hall
         exact (h.1 (hall j)).elim
       · intro hn
-        simp [hstatus] at hn
+        simp at hn
 
 /-- Actual strict/weak affine gates. Failure is weak and branch ties stay
 with left, so no boundary is dropped or assigned twice. -/
@@ -228,8 +214,8 @@ def failGate (p : Policy) (b : Bool) (i : Test) : MixedGate :=
 theorem branchGate_iff (p : Policy) (b : Bool) (v : LogFour) :
     (branchGate p b).Holds v ↔ branchOwned p b v := by
   by_cases hp : p.val<15 <;> cases b <;>
-    simp [branchGate,branchOwned,MixedGate.Holds,trueGate,falseGate,hp,
-      ContinuousLinearMap.sub_apply,affineCap] <;> linarith
+    simp [branchGate,branchOwned,MixedGate.Holds,trueGate,falseGate,hp,affineCap] <;>
+    (constructor <;> intro h <;> linarith only [h])
 
 theorem passGate_iff (p : Policy) (b : Bool) (i : Test) (v : LogFour) :
     (passGate p b i).Holds v ↔ testPass p b i v := by
@@ -240,9 +226,7 @@ theorem failGate_iff (p : Policy) (b : Bool) (i : Test) (v : LogFour) :
     (failGate p b i).Holds v ↔ ¬testPass p b i v := by
   rw [testPass_iff_affine]
   by_cases hi : testEnabled p i
-  · simp only [failGate,if_pos hi,MixedGate.Holds,Bool.false_eq_true,if_false,
-      ContinuousLinearMap.neg_apply,hi,true_implies]
-    linarith
+  · simp [failGate,MixedGate.Holds,hi]
   · simp [failGate,MixedGate.Holds,falseGate,hi]
 
 /-- One cap-ownership row, eleven possible strict earlier tests, and one
@@ -306,7 +290,7 @@ theorem MixedGate.measurableSet_holds (g : MixedGate) : MeasurableSet {v | g.Hol
   · simpa [MixedGate.Holds,h] using measurableSet_lt g.linear.continuous.measurable measurable_const
 
 theorem measurableSet_policyCell (p : Policy) (s : PolicyState) : MeasurableSet (policyCell p s) := by
-  rw [policyCell_eq_affineCell]
+  rw [policyCell_eq_affineCell, affineCell, Set.ofPred_forall]
   exact MeasurableSet.iInter (fun k => MixedGate.measurableSet_holds (gateFamily p s k))
 
 end
