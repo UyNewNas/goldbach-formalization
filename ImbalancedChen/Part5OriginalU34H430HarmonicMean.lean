@@ -1,8 +1,8 @@
-import ImbalancedChen.Part5OriginalU34H430Integrable
+import ImbalancedChen.Part5OriginalU34H430IntegralOrder
 import ImbalancedChen.CurrentChenSinglePrimeHarmonicMean
 import ImbalancedChen.ActualPrimeIcoCellTestFunctions
 
-/-! The genuine H430 upper coefficient has a harmonic limit on the
+/-! The genuine H248 and H430 upper coefficients have harmonic limits on the
 original single-prime bands. The finite table is integrated by its
 actual closed-knot atoms; the positive-width clamp is not discarded. -/
 namespace ImbalancedChen.Part5UpperTables.OriginalU34
@@ -247,30 +247,32 @@ private theorem antitone_mainResidual : Antitone mainResidual := by
 private theorem antitone_tailResidual : Antitone tailResidual := fun _ _ hxy =>
   sub_le_sub_left hxy _
 
-/-- Original U3 ideal-tail H430 harmonic coefficient limit. -/
-theorem tendsto_U3H430_nativeHarmonic :
-    Tendsto (fun N => nativeHarmonic N (1/3) U3H430Coefficient) atTop
-      (𝓝 (∫ t in Ico a (1/3:ℝ), U3H430Coefficient t)) := by
+private theorem tendsto_U3_nativeHarmonic_for_table (nums : Fin 200 → ℤ) :
+    let f := (Iio tailCutoff).indicator (branchCoefficient nums mainResidual) +
+      (Ici tailCutoff).indicator (branchCoefficient nums tailResidual)
+    Tendsto (fun N => nativeHarmonic N (1/3) f) atTop
+      (𝓝 (∫ t in Ico a (1/3:ℝ), f t)) := by
+  intro f
   let S := Ico a (1/3:ℝ)
   let S0 := S ∩ Iio tailCutoff
   let S1 := S ∩ Ici tailCutoff
-  have h0 := tendsto_branch_nativeHarmonic H430Numerators mainResidual continuous_mainResidual
+  have h0 := tendsto_branch_nativeHarmonic nums mainResidual continuous_mainResidual
     antitone_mainResidual (fun _ ht => mainResidual_bounds ht) (1/3) (by norm_num [a]) le_rfl
     S0 (measurableSet_Ico.inter measurableSet_Iio) (by unfold S0 S; infer_instance) inter_subset_left
-  have h1 := tendsto_branch_nativeHarmonic H430Numerators tailResidual continuous_tailResidual
+  have h1 := tendsto_branch_nativeHarmonic nums tailResidual continuous_tailResidual
     antitone_tailResidual (fun _ ht => tailResidual_bounds ht) (1/3) (by norm_num [a]) le_rfl
     S1 (measurableSet_Ico.inter measurableSet_Ici) (by unfold S1 S; infer_instance) inter_subset_left
-  have hi : (∫ t in S, U3H430Coefficient t) =
-      (∫ t in S0, branchCoefficient H430Numerators mainResidual t) +
-        ∫ t in S1, branchCoefficient H430Numerators tailResidual t := by
-    unfold U3H430Coefficient
+  have hi : (∫ t in S, f t) =
+      (∫ t in S0, branchCoefficient nums mainResidual t) +
+        ∫ t in S1, branchCoefficient nums tailResidual t := by
+    dsimp only [f, Pi.add_apply]
     rw [integral_add
       (((integrableOn_branchCoefficient continuous_mainResidual
-        (fun _ ht => mainResidual_bounds ht) H430Numerators).mono_set Ico_subset_Icc_self).indicator measurableSet_Iio)
+        (fun _ ht => mainResidual_bounds ht) nums).mono_set Ico_subset_Icc_self).indicator measurableSet_Iio)
       (((integrableOn_branchCoefficient continuous_tailResidual
-        (fun _ ht => tailResidual_bounds ht) H430Numerators).mono_set Ico_subset_Icc_self).indicator measurableSet_Ici),
+        (fun _ ht => tailResidual_bounds ht) nums).mono_set Ico_subset_Icc_self).indicator measurableSet_Ici),
       setIntegral_indicator measurableSet_Iio, setIntegral_indicator measurableSet_Ici]
-  change Tendsto _ atTop (𝓝 (∫ t in S, U3H430Coefficient t))
+  change Tendsto _ atTop (𝓝 (∫ t in S, f t))
   rw [hi]
   apply (h0.add h1).congr'
   filter_upwards [eventually_ge_atTop (2:ℕ)] with N hN
@@ -280,22 +282,21 @@ theorem tendsto_U3H430_nativeHarmonic :
   intro p hp
   have ht : coordinate N p ∈ S := coordinate_mem hN le_rfl hp
   by_cases h : coordinate N p < tailCutoff
-  · simp only [Pi.add_apply,U3H430Coefficient,indicator_of_mem (show coordinate N p ∈ S0 from ⟨ht,h⟩),
+  · simp only [f,Pi.add_apply,indicator_of_mem (show coordinate N p ∈ S0 from ⟨ht,h⟩),
       indicator_of_notMem (show coordinate N p ∉ S1 from fun hn => (not_le.mpr h) hn.2),
       indicator_of_mem (show coordinate N p ∈ Iio tailCutoff from h),
       indicator_of_notMem (show coordinate N p ∉ Ici tailCutoff from not_le.mpr h),add_zero]
   · have hh := le_of_not_gt h
-    simp only [Pi.add_apply,U3H430Coefficient,indicator_of_mem (show coordinate N p ∈ S1 from ⟨ht,hh⟩),
+    simp only [f,Pi.add_apply,indicator_of_mem (show coordinate N p ∈ S1 from ⟨ht,hh⟩),
       indicator_of_notMem (show coordinate N p ∉ S0 from fun hn => h hn.2),
       indicator_of_mem (show coordinate N p ∈ Ici tailCutoff from hh),
       indicator_of_notMem (show coordinate N p ∉ Iio tailCutoff from h),zero_add]
 
-/-- Original U4 H430 harmonic coefficient limit. -/
-theorem tendsto_U4H430_nativeHarmonic :
-    Tendsto (fun N => nativeHarmonic N (59/250) U4H430Coefficient) atTop
-      (𝓝 (∫ t in Ico a (59/250:ℝ), U4H430Coefficient t)) := by
+private theorem tendsto_U4_nativeHarmonic_for_table (nums : Fin 200 → ℤ) :
+    Tendsto (fun N => nativeHarmonic N (59/250) (branchCoefficient nums mainResidual)) atTop
+      (𝓝 (∫ t in Ico a (59/250:ℝ), branchCoefficient nums mainResidual t)) := by
   let S := Ico a (59/250:ℝ)
-  have h := tendsto_branch_nativeHarmonic H430Numerators mainResidual continuous_mainResidual
+  have h := tendsto_branch_nativeHarmonic nums mainResidual continuous_mainResidual
     antitone_mainResidual (fun _ ht => mainResidual_bounds ht) (59/250)
     (by norm_num [a]) (by norm_num) S measurableSet_Ico (by unfold S; infer_instance) Subset.rfl
   apply h.congr'
@@ -304,7 +305,31 @@ theorem tendsto_U4H430_nativeHarmonic :
   apply Finset.sum_congr rfl
   intro p hp
   have ht : coordinate N p ∈ S := coordinate_mem hN (by norm_num) hp
-  simp only [indicator_of_mem ht,U4H430Coefficient]
+  simp only [indicator_of_mem ht]
+
+/-- Original U3 ideal-tail H430 harmonic coefficient limit. -/
+theorem tendsto_U3H430_nativeHarmonic :
+    Tendsto (fun N => nativeHarmonic N (1/3) U3H430Coefficient) atTop
+      (𝓝 (∫ t in Ico a (1/3:ℝ), U3H430Coefficient t)) :=
+  tendsto_U3_nativeHarmonic_for_table H430Numerators
+
+/-- Original U4 H430 harmonic coefficient limit. -/
+theorem tendsto_U4H430_nativeHarmonic :
+    Tendsto (fun N => nativeHarmonic N (59/250) U4H430Coefficient) atTop
+      (𝓝 (∫ t in Ico a (59/250:ℝ), U4H430Coefficient t)) :=
+  tendsto_U4_nativeHarmonic_for_table H430Numerators
+
+/-- Original U3 ideal-tail H248 harmonic coefficient limit. -/
+theorem tendsto_U3H248_nativeHarmonic :
+    Tendsto (fun N => nativeHarmonic N (1/3) U3H248Coefficient) atTop
+      (𝓝 (∫ t in Ico a (1/3:ℝ), U3H248Coefficient t)) :=
+  tendsto_U3_nativeHarmonic_for_table H248Numerators
+
+/-- Original U4 H248 harmonic coefficient limit. -/
+theorem tendsto_U4H248_nativeHarmonic :
+    Tendsto (fun N => nativeHarmonic N (59/250) U4H248Coefficient) atTop
+      (𝓝 (∫ t in Ico a (59/250:ℝ), U4H248Coefficient t)) :=
+  tendsto_U4_nativeHarmonic_for_table H248Numerators
 
 end
 end ImbalancedChen.Part5UpperTables.OriginalU34

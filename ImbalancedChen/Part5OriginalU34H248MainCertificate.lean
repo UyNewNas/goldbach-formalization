@@ -1,11 +1,12 @@
 import ImbalancedChen.Part5OriginalU34H248MainMajorant
+import ImbalancedChen.Part5OriginalU34H430HarmonicMean
 
 /-! Complete ordinary-main numerical costs in the original H248 ledger.
 Three affine intervals, with the shared U4 prefix evaluated only once.
 The delayed correction above five is included in the first interval. -/
 namespace ImbalancedChen.Part5UpperTables.OriginalU34
 noncomputable section
-open Set MeasureTheory
+open Set MeasureTheory Filter
 open Part5OriginalUpsilon5CausalDictionary (a)
 open P5OriginalCoefficientArithmetic (savedU3 savedU4)
 
@@ -124,6 +125,19 @@ theorem U34H248_original_saved :
     norm_num [savedU3]
   · apply U4_mainOrdinary_le.trans
     norm_num [savedU4]
+
+/-- The saved H248 endpoints bound the two actual prime harmonic sums with
+one threshold, including the entire ideal tail in the U3 sum. -/
+theorem eventually_U34H248_nativeHarmonic_le_saved (δ : ℝ) (hδ : 0 < δ) :
+    ∀ᶠ N : ℕ in atTop,
+      nativeHarmonic N (1/3) U3H248Coefficient ≤ savedU3 + δ ∧
+      nativeHarmonic N (59/250) U4H248Coefficient ≤ savedU4 + δ := by
+  obtain ⟨h₃, h₄⟩ := U34H248_original_saved
+  filter_upwards [tendsto_U3H248_nativeHarmonic.eventually_lt_const
+      (h₃.trans_lt (lt_add_of_pos_right _ hδ)),
+    tendsto_U4H248_nativeHarmonic.eventually_lt_const
+      (h₄.trans_lt (lt_add_of_pos_right _ hδ))] with N h₃ h₄
+  exact ⟨h₃.le, h₄.le⟩
 
 end
 end ImbalancedChen.Part5UpperTables.OriginalU34
