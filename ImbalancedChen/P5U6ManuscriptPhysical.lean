@@ -1,6 +1,7 @@
 import ImbalancedChen.P5U6ManuscriptAdoptedNumerical
 import ImbalancedChen.P5OriginalU5H248ActiveCells
 import ImbalancedChen.CurrentChenP5CausalPrimeCorrectionPayment
+import ImbalancedChen.CurrentChenP5CausalRhoFactorization
 import ImbalancedChen.UniformPrimeTail
 import AnalyticNumberTheory.PrimeDistribution.PrimeNumberTheorem
 
@@ -25,6 +26,11 @@ noncomputable section
 literal deletion mask. -/
 def manuscriptRows (N : ℕ) (E : ℕ × ℕ → Prop) : Finset (ℕ × ℕ) :=
   (sixthSupport N).filter (fun t => ¬ E t ∧ 2 ≤ argument (currentChenUpsilon6LogCoordinates N t))
+
+private theorem manuscriptRows_subset_integer (N : ℕ) (E : ℕ × ℕ → Prop) :
+    manuscriptRows N E ⊆ Finset.Icc 1 N ×ˢ Finset.Icc 1 N := by
+  intro t ht
+  exact original_pair_carrier_subset_integer N (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1
 
 private theorem coords_eq_tuple (N : ℕ) (p : Fin 2 → ℕ) :
     currentChenUpsilon6LogCoordinates N (p 0, p 1) = actualPrimeTupleLog N p := by
@@ -226,6 +232,48 @@ theorem manuscriptRows_active_le_physicalLevel {N : ℕ} (hN : 1 < N)
       unfold rowResidual residual
       ring
 
+/-- The original rough cap leaves room below the manuscript's total carrier
+cap for a sufficiently small common attachment precision. -/
+theorem manuscriptRows_active_lt_total_carrier {N : ℕ} (hN : 1 < N)
+    {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
+    (policy : List ℕ → Bool) {precision : ℝ}
+    (he : 0 < precision) (heSmall : precision < 1 / 1000)
+    (hrough : ∀ q ∈ fixedEvenRoughSupport policy N (Nat.ceil (cutoff N))
+        (attachedSmallCutoff N precision t) (cutoff N),
+        fixedEvenRoughCoefficient policy N (Nat.ceil (cutoff N))
+          (attachedSmallCutoff N precision t) (cutoff N) q ≠ 0 →
+        (q : ℝ) ≤ (N : ℝ) ^ residual (currentChenUpsilon6LogCoordinates N t))
+    {k : ℕ} (hk : k ∈ Active policy N (Nat.ceil (cutoff N))
+      (attachedSmallCutoff N precision t) (cutoff N) (attachedSmallLevel N precision t)) :
+    (((t.1 * t.2) * k : ℕ) : ℝ) < (N : ℝ) ^ (599 / 1000 : ℝ) := by
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hNp := zero_lt_one.trans hNr
+  obtain ⟨j, _, q, hq, rfl, hj, hqn⟩ :=
+    P5CausalRhoQuotientBridge.active_small_factor _ _ _ _ _ _ hk
+  let x := currentChenUpsilon6LogCoordinates N t
+  let R := residual x
+  have hj' : (j : ℝ) ≤ (N : ℝ) ^ (R * precision) := hj.le
+  have hq' : (q : ℝ) ≤ (N : ℝ) ^ R := hrough q hq hqn
+  have hk' : ((j * q : ℕ) : ℝ) ≤ (N : ℝ) ^ (R + R * precision) := by
+    rw [Nat.cast_mul, add_comm R, Real.rpow_add hNp]
+    exact mul_le_mul hj' hq' (Nat.cast_nonneg _) (Real.rpow_nonneg hNp.le _)
+  have hb := pair_product_power hNr (Finset.mem_filter.mp ht).1
+  have hR : R ≤ 1 / 2 := (rowResidual_bounds hN ht).2
+  have hsmall : R * precision ≤ (1 / 2 : ℝ) * (1 / 1000) :=
+    (mul_le_mul_of_nonneg_right hR he.le).trans (by linarith only [heSmall])
+  have hexp : x 0 + x 1 + (R + R * precision) < (599 / 1000 : ℝ) := by
+    have hbase : x 0 + x 1 + R = physicalLevel (x 0) (x 1) := by
+      dsimp only [R, residual]
+      ring
+    rw [← add_assoc, hbase]
+    linarith only [original_U6_level_le_cap x, hsmall]
+  calc
+    _ ≤ (N : ℝ) ^ (x 0 + x 1) * (N : ℝ) ^ (R + R * precision) := by
+      rw [show (N : ℝ) ^ (x 0 + x 1) = ((t.1 * t.2 : ℕ) : ℝ) from hb, Nat.cast_mul]
+      exact mul_le_mul_of_nonneg_left hk' (Nat.cast_nonneg _)
+    _ = (N : ℝ) ^ (x 0 + x 1 + (R + R * precision)) := (Real.rpow_add hNp _ _).symm
+    _ < _ := Real.rpow_lt_rpow_of_exponent_lt hNr hexp
+
 /-- Count minorant on the exact manuscript carrier, with the same mask
 and signed coefficient. The positive correction uses only active moduli. -/
 theorem manuscriptRows_lower_with_active_cost {N : ℕ} (hN : 1 < N)
@@ -272,10 +320,8 @@ theorem eventually_manuscriptRows_lower_prime_corrections_paid (delta : ℝ) (hd
   intro precision he he8 E policy hcap
   have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
   have hcost := hpaid (manuscriptRows N E) policy
-    (attachedSmallCutoff N precision) (attachedSmallLevel N precision) (by
-      intro t ht
-      exact original_pair_carrier_subset_integer N
-        (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1) (by
+    (attachedSmallCutoff N precision) (attachedSmallLevel N precision)
+    (manuscriptRows_subset_integer N E) (by
       intro t ht k hk
       exact (hcap t ht k hk).trans (Real.rpow_le_rpow_of_exponent_le hN1
         (original_U6_level_le_cap (currentChenUpsilon6LogCoordinates N t))))
@@ -387,6 +433,32 @@ def manuscriptSignedPrimeSum (N : ℕ) (precision : ℝ) (E : ℕ × ℕ → Pro
         (attachedSmallCutoff N precision t) (cutoff N) (attachedSmallLevel N precision t) k *
       finitePrimitiveDiscrepancy (chenPrimePrefix N) (fun _ => 1) N ((t.1 * t.2) * k)
 
+/-- The exact primitive discrepancy of the original sixth count on its
+active factor labels. The marked prefix and attached signs are unchanged. -/
+theorem manuscriptSignedPrimeSum_eq_three_blocks (N : ℕ) (precision : ℝ)
+    (E : ℕ × ℕ → Prop) (policy : (ℕ × ℕ) → List ℕ → Bool) :
+    manuscriptSignedPrimeSum N precision E policy =
+      ∑ t ∈ manuscriptRows N E,
+        ∑ x ∈ P5CausalRhoFactorization.activePairs (policy t) N (Nat.ceil (cutoff N))
+            (attachedSmallCutoff N precision t) (cutoff N) (attachedSmallLevel N precision t),
+          P5CausalRhoFactorization.coefficient (policy t) N (Nat.ceil (cutoff N))
+            (attachedSmallCutoff N precision t) (cutoff N) (attachedSmallLevel N precision t) x *
+          finitePrimitiveDiscrepancy (chenPrimePrefix N) (fun _ => 1) N
+            (((t.1 * t.2) * x.1) * x.2) := by
+  unfold manuscriptSignedPrimeSum
+  apply Finset.sum_congr rfl
+  intro t _
+  let f := finitePrimitiveDiscrepancy (chenPrimePrefix N) (fun _ => 1) N
+  rw [← P5CausalRhoQuotientBridge.sum_eq_active (policy t) N (Nat.ceil (cutoff N))
+    (attachedSmallCutoff N precision t) (cutoff N) (attachedSmallLevel N precision t)
+    (fun k => f ((t.1 * t.2) * k))]
+  rw [P5CausalRhoFactorization.signed_physical_sum_fubini, P5CausalRhoFactorization.activePairs,
+    Finset.sum_filter]
+  exact Finset.sum_congr rfl fun x _ => by
+    split_ifs with h
+    · rfl
+    · rw [not_ne_iff.mp h, zero_mul]
+
 private theorem manuscript_main_signed_eq (N : ℕ) (precision : ℝ) (E : ℕ × ℕ → Prop)
     (policy : (ℕ × ℕ) → List ℕ → Bool) :
     (∑ t ∈ manuscriptRows N E,
@@ -427,9 +499,9 @@ private theorem manuscript_main_ge {N : ℕ} (hN : 1 < N) (precision eta : ℝ)
   simp only [div_eq_mul_inv]
   ring
 
-/-- The original row policy must supply the adopted raw lower density,
-the rough support with room for the small factor, and the signed error
-for the attached coefficient on those very rows. -/
+/-- The original row policy supplies the adopted raw lower density, the
+rough support at the original residual level, and the signed error for
+the same attached coefficient. The small factor uses the total carrier reserve. -/
 def ManuscriptU6Suppliers : Prop :=
   ∀ eta : ℝ, 0 < eta → ∀ ppError : ℝ, 0 < ppError →
     ∃ precisionMax : ℝ, 0 < precisionMax ∧
@@ -442,8 +514,7 @@ def ManuscriptU6Suppliers : Prop :=
               (attachedSmallCutoff N precision t) (cutoff N),
             fixedEvenRoughCoefficient (policy t) N (Nat.ceil (cutoff N))
               (attachedSmallCutoff N precision t) (cutoff N) q ≠ 0 →
-            (q : ℝ) ≤ (N : ℝ) ^
-              (residual (currentChenUpsilon6LogCoordinates N t) * (1 - precision))) ∧
+            (q : ℝ) ≤ (N : ℝ) ^ residual (currentChenUpsilon6LogCoordinates N t)) ∧
         -ppError * singularNormalization N ≤ manuscriptSignedPrimeSum N precision
           (fun _ => False) policy
 
@@ -470,11 +541,12 @@ theorem eventually_manuscript_Upsilon6_ge_of_suppliers
     linarith only [h]
   obtain ⟨precisionMax, hmax, hlicensed⟩ := hlicense eta heta (epsilon / 4) heps4
   obtain ⟨precision, hp, hp8, hpmax, N₀, hN₀, hprojection⟩ :=
-    exists_manuscriptPhysicalDensity_ge_raw eta precisionMax heta hmax
+    exists_manuscriptPhysicalDensity_ge_raw eta (min precisionMax (1 / 1000)) heta
+      (lt_min hmax (by norm_num))
   filter_upwards [hharm, hmass, eventually_prefix_relative r hr,
-    eventually_ge_atTop N₀, hlicensed precision hp hp8 hpmax,
-    eventually_manuscriptRows_lower_prime_corrections_paid (epsilon / 4) heps4]
-    with N hh hM hpi hN hpol hcount
+    eventually_ge_atTop N₀, hlicensed precision hp hp8 (hpmax.trans_le (min_le_left _ _)),
+    eventually_uniform_pairCorrectionCost (599 / 1000) (by norm_num) (epsilon / 4) heps4]
+    with N hh hM hpi hN hpol hcorrection
   intro hEven
   obtain ⟨policy, hraw, hpp⟩ := hpol hEven
   have hN1 : 1 < N := by omega
@@ -520,9 +592,13 @@ theorem eventually_manuscript_Upsilon6_ge_of_suppliers
       _ = _ := by dsimp only [eta]; field_simp; ring
   have hphysical := manuscript_main_ge hN1 precision eta policy (fun t ht => (hraw t ht).1)
     (fun t ht => hprojection N hN hEven _ t ht (policy t))
-  have hcount' := hcount precision hp hp8 (fun _ => False) policy
-    (fun t ht k hk => manuscriptRows_active_le_physicalLevel hN1 ht (policy t)
-      precision (hraw t ht).2 hk)
+  have hcost := hcorrection (manuscriptRows N (fun _ => False)) policy
+    (attachedSmallCutoff N precision) (attachedSmallLevel N precision)
+    (manuscriptRows_subset_integer N (fun _ => False))
+    (fun t ht k hk => (manuscriptRows_active_lt_total_carrier hN1 ht (policy t)
+      hp (hpmax.trans_le (min_le_right _ _)) (hraw t ht).2 hk).le)
+  have hfinite := manuscriptRows_lower_with_active_cost hN1 hp hp8 (fun _ => False) policy
+  have hcount' := (sub_le_sub_left hcost _).trans hfinite
   rw [manuscript_main_signed_eq] at hcount'
   change P * s * (manuscriptPrimeHarmonic N - (2 * eta) * manuscriptMass N) ≤ _ at hphysical
   change (c - epsilon) * H ≤ _
