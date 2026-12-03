@@ -170,7 +170,7 @@ theorem exists_manuscriptPhysicalDensity_ge_raw (eta precisionMax : ℝ)
   dsimp only [R] at hproj herror
   linarith only [hproj, herror, hscale]
 
-private theorem manuscriptRows_attachment_gates {N : ℕ} (hN : 1 < N)
+theorem manuscriptRows_attachment_gates {N : ℕ} (hN : 1 < N)
     {precision : ℝ} (he : 0 < precision) (he8 : precision < 1 / 8)
     {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) :
     1 < attachedSmallLevel N precision t ∧
