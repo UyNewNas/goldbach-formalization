@@ -69,20 +69,16 @@ theorem manuscriptWSeed_pair_wall_iff {N : ℕ} {t : ℕ × ℕ} {q : ℕ} {p : 
     div_lt_iff₀ hl]
   norm_num [add_comm]
 
-/-- At the original cutoff the rough argument in the fifth positive
-product, including its D5- wall, uses the inherited parent ratio. -/
-theorem manuscriptWSeed_fifth_roughArgument_lower {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
-    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
-    {p : ℕ × ℕ} (hp : p ∈ manuscriptWSeedPairPrimes N t q 0) :
+/-- The inherited W2 parent ratio, in the physical residual coordinate
+used by both the corner and the switched Buchstab masses. -/
+theorem manuscriptWSeed_parent_rough_geometry {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t) :
     let b := t.1 * t.2 * q
-    let m := b * p.1 * p.2
-    let z := seedCutoff (manuscriptPrimeLevel N t) b (227 / 50)
-    (4313 / 725 : ℝ) ≤ Real.log ((N : ℝ) / (m : ℝ)) / Real.log z := by
+    let U := manuscriptPrimeLevel N t / (b : ℝ)
+    (N : ℝ) ^ a < U ∧ 2 ≤ Real.log ((N : ℝ) / (b : ℝ)) / Real.log U := by
   let b := t.1 * t.2 * q
-  let m := b * p.1 * p.2
   let Q := manuscriptPrimeLevel N t
   let U := Q / (b : ℝ)
-  let z := seedCutoff Q b (227 / 50)
   let x := currentChenUpsilon6LogCoordinates N t
   let T := x 1 + x 0 + physicalPrime N q
   let L := P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q [t.2, t.1, q]
@@ -112,9 +108,15 @@ theorem manuscriptWSeed_fifth_roughArgument_lower {N : ℕ} (hN : 1 < N) {E : �
     have hprod : parentProduct [t.2, t.1, q] = b := by
       simp only [parentProduct, b, List.prod_cons, List.prod_nil, mul_one, Nat.mul_assoc, Nat.mul_left_comm]
     simp only [L, U, P2EnhancedLowerPrimeChildGeometry.physicalLevel, residualLevel, hprod]
-  have ha := (manuscriptWSeed_feedback_level hN ht hq).2.2.2
-  change 2 ≤ (1 - T) / L at ha
-  have ha' : 2 ≤ alpha := by
+  have hgeometry := manuscriptWSeed_feedback_level hN ht hq
+  refine ⟨?_, ?_⟩
+  · have hlarge : a < L := hgeometry.2.1
+    rw [hL] at hlarge
+    apply (Real.log_lt_log_iff (Real.rpow_pos_of_pos hN0 _) hU0).mp
+    rw [Real.log_rpow hN0]
+    exact (lt_div_iff₀ hlogN).mp hlarge
+  · have ha : 2 ≤ (1 - T) / L := hgeometry.2.2.2
+    change 2 ≤ alpha
     rw [hT, hL] at ha
     unfold alpha
     rw [Real.log_div hN0.ne' hb0]
@@ -122,6 +124,30 @@ theorem manuscriptWSeed_fifth_roughArgument_lower {N : ℕ} (hN : 1 < N) {E : �
         (Real.log N - Real.log (b : ℝ)) / Real.log U := by
       field_simp [hlogN.ne', hlogU.ne']
     exact heq ▸ ha
+
+/-- At the original cutoff the rough argument in the fifth positive
+product, including its D5- wall, uses the inherited parent ratio. -/
+theorem manuscriptWSeed_fifth_roughArgument_lower {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    {p : ℕ × ℕ} (hp : p ∈ manuscriptWSeedPairPrimes N t q 0) :
+    let b := t.1 * t.2 * q
+    let m := b * p.1 * p.2
+    let z := seedCutoff (manuscriptPrimeLevel N t) b (227 / 50)
+    (4313 / 725 : ℝ) ≤ Real.log ((N : ℝ) / (m : ℝ)) / Real.log z := by
+  let b := t.1 * t.2 * q
+  let m := b * p.1 * p.2
+  let Q := manuscriptPrimeLevel N t
+  let U := Q / (b : ℝ)
+  let z := seedCutoff Q b (227 / 50)
+  let alpha := Real.log ((N : ℝ) / (b : ℝ)) / Real.log U
+  have ha' : 2 ≤ alpha := (manuscriptWSeed_parent_rough_geometry hN ht hq).2
+  obtain ⟨hb, hU, _, _, _, _⟩ := manuscriptWSeed_comparison_admitted hN ht hq
+  change 1 < U at hU
+  have hU0 := zero_lt_one.trans hU
+  have hlogU := Real.log_pos hU
+  have hN1 : (1 : ℝ) < N := by exact_mod_cast hN
+  have hN0 := zero_lt_one.trans hN1
+  have hb0 : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hb.ne'
   have hp' := Finset.mem_filter.mp hp
   obtain ⟨hp₁, hp₂⟩ := Finset.mem_product.mp hp'.1
   have hp₁prime := (mem_primeWindow.mp hp₁).1

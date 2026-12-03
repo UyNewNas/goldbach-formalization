@@ -456,6 +456,25 @@ signed PP 供应。原种子证书使用 `Kseed = 6.81`，再与普通 `Γ7,Γ8`
 十四项接口类型检查及传递公理检查通过，公理仅有 `propext`、
 `Classical.choice`、`Quot.sound`。
 
+## F084-S1 原切换尾项的粗余因子总质量（2026-12-03）
+
+`manuscriptWSeed_parent_rough_geometry` 复用同一保留行和种子素数的物理层级，
+给出原 `U = Q/B > N^a` 及 `α = log(N/B)/log U ≥ 2`。`Γ9`–`Γ19` 的指定
+槽至多四个且每个不超过 `U^(5/11)`，因此商一的完整物理乘积至多
+`N^(1-2a/11)`。固定秩的实际乘积重数界将这十一项的全部商一质量吸收到任给的
+`epsilon*singularNormalization N`，阈值统一于原行删除掩码。
+
+`eventually_manuscriptWSeed_switched_mass_le_bulk_add_high_units` 上界正计数定理
+中的同一个无筛质量。非单位部分保留每个原编号、实际 `X = N/(B·l.prod)`、
+倒数第二素数 `z`、闭门 `z ≤ X` 和 `ω(log X/log z)`。在临界点附近使用已有的
+素数计数界，其余范围用钉定的 `u ≤ 100` 一致 Buchstab 定理；`Γ20,Γ21` 的
+商一质量仍为原清理条件下的字面计数。剩余无筛工作是把实际 bulk 和这两条单位
+曲面分别接到冻稿 `M̂₉`–`M̂₂₁`；同系数密度和 signed PP 的依赖边照旧。
+[实际无筛质量上界](../../ImbalancedChen/P5U6ManuscriptSwitchedMass.lean)
+
+四个工程模块通过严格编译，五个模块通过独立内核回放，八项公开接口类型已
+核对。传递公理限定为 `propext`、`Classical.choice`、`Quot.sound`。
+
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 
 `manuscriptRawDensity_eq_buchstab_upper` 在原无预筛载体上，将实际行密度展开为

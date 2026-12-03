@@ -27,7 +27,7 @@ private theorem manuscriptSwitchBox_length_ge_two {i : ℕ} (hi : i ∈ secondFu
   obtain ⟨hlo, hhi⟩ := hb
   interval_cases i <;> decide
 
-private theorem switchTuple_mem {N : ℕ} {t : ℕ × ℕ} {q i : ℕ} {l : List ℕ}
+theorem manuscriptWSeed_switch_tuple_mem {N : ℕ} {t : ℕ × ℕ} {q i : ℕ} {l : List ℕ}
     (hl : l ∈ manuscriptWSeedSwitchTuples N t q i) :
     l.length = (manuscriptBox i).length ∧
       l.Pairwise (· < ·) ∧
@@ -38,10 +38,10 @@ private theorem switchTuple_mem {N : ℕ} {t : ℕ × ℕ} {q i : ℕ} {l : List
   exact ⟨hlen, hsort, fun p hp' => ⟨(mem_primeWindow.mp (hp p hp')).1,
     (mem_primeWindow.mp (hp p hp')).2.2.1⟩⟩
 
-private theorem switch_cutoff_mem {N : ℕ} {t : ℕ × ℕ} {q i : ℕ} {l : List ℕ}
+theorem manuscriptWSeed_switch_cutoff_mem {N : ℕ} {t : ℕ × ℕ} {q i : ℕ} {l : List ℕ}
     (hi : i ∈ secondFunctionalMotherPrefixIndices) (hl : l ∈ manuscriptWSeedSwitchTuples N t q i) :
     l.getD (l.length - 2) 0 ∈ l := by
-  have hlen := (switchTuple_mem hl).1
+  have hlen := (manuscriptWSeed_switch_tuple_mem hl).1
   have hmin := manuscriptSwitchBox_length_ge_two hi
   have hidx : l.length - 2 < l.length := by omega
   exact (List.getD_eq_getElem l 0 hidx).symm ▸ List.getElem_mem hidx
@@ -125,7 +125,7 @@ private theorem switchLabel_admitted {N i : ℕ} (hN : 1 < N)
   have hprod : (switchWord ⟨(x, y), q, l, r⟩).prod < N :=
     (switchWord_prod (x, y) q l hrpos).symm ▸ hproduct
   obtain ⟨hb, _, _, hold, hz, _⟩ := manuscriptWSeed_comparison_admitted hN ht hq
-  have hsel := (switchTuple_mem hl).2.2
+  have hsel := (manuscriptWSeed_switch_tuple_mem hl).2.2
   have hbase (k : Fin 3) :
       let s := (![x, y, q] : Fin 3 → ℕ) k
       s.Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ (s : ℝ) := by
@@ -145,7 +145,7 @@ private theorem switchLabel_admitted {N i : ℕ} (hN : 1 < N)
     · exact hbase 2
     · exact ⟨(hsel p hp).1, hz.trans (hsel p hp).2⟩
     · have hp' := Nat.prime_of_mem_primeFactorsList hp
-      have hz' := hz.trans (hsel _ (switch_cutoff_mem hi hl)).2
+      have hz' := hz.trans (hsel _ (manuscriptWSeed_switch_cutoff_mem hi hl)).2
       exact ⟨hp', hz'.trans (hrough p hp' (Nat.dvd_of_mem_primeFactorsList hp))⟩
   refine ⟨hprod, hslots, ?_⟩
   exact P2MarkedSourceRankCore.list_length_le_floor_inv (by exact_mod_cast hN) (by norm_num [a]) _
@@ -156,7 +156,7 @@ private theorem switchWord_injOn (N : ℕ) (E : ℕ × ℕ → Prop) (i : ℕ) :
   have hdata (j : ManuscriptWSeedSwitchLabel) (hj : j ∈ manuscriptWSeedSwitchLabels N E i) :
       j.2.2.1.length = (manuscriptBox i).length ∧ 0 < j.2.2.2 := by
     obtain ⟨hl, hr⟩ := Finset.mem_sigma.mp (Finset.mem_sigma.mp (Finset.mem_sigma.mp hj).2).2
-    exact ⟨(switchTuple_mem hl).1, (mem_roughNumbers.mp (Finset.mem_filter.mp hr).1).1⟩
+    exact ⟨(manuscriptWSeed_switch_tuple_mem hl).1, (mem_roughNumbers.mp (Finset.mem_filter.mp hr).1).1⟩
   intro j hj j' hj' h
   have heq : switchWord j = switchWord j' := h
   simp only [switchWord, List.cons.injEq] at heq
@@ -243,7 +243,7 @@ theorem manuscriptWSeed_gamma_positive_count_eq {N i : ℕ} (hN : 4 ≤ N) (he :
     cleanCount N b (b * l.prod) (l.getD (l.length - 2) 0)) = _
   apply Finset.sum_congr rfl
   intro l hl
-  have hc : 0 < l.prod := List.prod_pos (fun p hp => ((switchTuple_mem hl).2.2 p hp).1.pos)
+  have hc : 0 < l.prod := List.prod_pos (fun p hp => ((manuscriptWSeed_switch_tuple_mem hl).2.2 p hp).1.pos)
   rw [manuscriptCleanCount_eq_prime_complements hN he hb hc]
   change (((manuscriptWSeedSwitchCofactors N t q l).filter
     (fun r => (N - b * l.prod * r).Prime)).card : ℝ) = _
