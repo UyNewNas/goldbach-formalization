@@ -965,7 +965,7 @@ theorem manuscriptWSeed_prefix_prime_coprime {N : ℕ} (hN : 1 < N) {E : ℕ × 
   · exact (mem_chenAdditivePrimeCarrier.mp h₂).2
   · exact ⟨hq'.1, hq'.2.1.of_dvd_right (dvd_mul_left _ _)⟩
 
-private theorem seed_mark_prime_ge_next {N : ℕ} (hN : 1 < N)
+theorem seed_mark_prime_ge_next {N : ℕ} (hN : 1 < N)
     {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
     {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t) :
     0 < t.1 * t.2 * q ∧ ∀ p ∈ (t.1 * t.2 * q).primeFactors, q ≤ p := by
