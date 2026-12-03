@@ -5,7 +5,7 @@ import ImbalancedChen.P5OriginalLowerGainThirdStoredReader
 
 namespace ImbalancedChen.P5OriginalRestoreThirdEnvelope.LowerGainThreeCertificate
 
-set_option maxHeartbeats 2000000 in
+set_option maxHeartbeats 8000000 in
 noncomputable def page188 : Page storedReader 196609 where
   groups := [
     { bin := (132, 122), rows := [

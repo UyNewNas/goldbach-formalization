@@ -9,6 +9,16 @@
 对应的带符号长端供应仍待完成。
 [起点实际计数](../../ImbalancedChen/P5OriginalStartsClassicalTail.lean)
 
+本地恢复已严格编译原 `I₃(h_s) ≥ 3/32` 的 210 页和积分出口。第 170 页起
+编译使用 `maxRecDepth=20000`。第 170、188、
+200 页只把 Lean 心跳上限从 200 万调到 800 万，三页的行数据和证明表达式与原
+归档一致。原积分出口源码、精确类型和 Q160 分子均保持原样。本地端点
+`.olean` 的 SHA-256 为
+`51d54817e9b4eed8e3b8879feb8a09fa6322e782afd7c456e7e0e5fd0f2a15d8`，
+该哈希对应本地重建的对象，原归档的对象哈希记录在先前验收回执中。端点和三页
+调整均通过独立内核回放。起点计数整链仍需 F073 的归档对象恢复。
+[实际积分出口](../../ImbalancedChen/Certificates/F089Third/Endpoint.lean)
+
 `eventually_S1_count_and_representation` 消费八组估计给出的 `D12 ≥ 1.946 H_N`
 和 `b=3/4` 下按 `K₁ = 6.761766` 的实际坏接收者上界。它保留一半已认证的
 严格余量，得到实际 `RealDb` 的正下界和 `N = p + r*q` 的素性、大小见证。
