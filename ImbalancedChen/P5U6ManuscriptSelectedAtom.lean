@@ -151,6 +151,56 @@ theorem manuscriptRows_pairPolicy_selected_atom {depth mesh : ℕ}
       (by rwa [hscale])
     exact Or.inr ⟨hsmall, hDA, hkey, hpart.perm, hleft, hright⟩
 
+/-- Choose a common fine width before the marked rows and boxes. One half
+of the original two-part cap margin pays the rounded slots, and the other
+half remains below the original physical level. The beta precision is
+small enough for the same local scale in every row. -/
+theorem exists_manuscriptRows_atom_reserves {e zeta precision : ℝ}
+    (he : 0 < e) (heSmall : e ≤ 1 / 1000)
+    (hp : 0 < precision) (hp8 : precision < 1 / 8) (hprec : precision ≤ zeta / 4) :
+    ∃ sigma : ℝ, 0 < sigma ∧ sigma ≤ e / 32 ∧
+      (∀ {N : ℕ}, 1 < N → ∀ {E : ℕ × ℕ → Prop} {t : ℕ × ℕ},
+          t ∈ manuscriptRows N E → ∀ {level : ℝ},
+        let x := currentChenUpsilon6LogCoordinates N t
+        level + 2 * e ≤ physicalLevel (x 0) (x 1) →
+          level + sigma * ((level - (coordinate N t.2 + coordinate N t.1)) /
+            precision ^ 2 + 3) ≤ physicalLevel (x 0) (x 1) - e) ∧
+      (∀ {q0 kappa : ℝ}, kappa ≤ e / 8 → q0 ≤ 1 + kappa → q0 * precision ≤ zeta / 2) := by
+  let sigma := e * (precision ^ 2 / 2)
+  have hp2 : precision ^ 2 ≤ (1 / 8 : ℝ) ^ 2 := pow_le_pow_left₀ hp.le hp8.le 2
+  have hσ : 0 < sigma := mul_pos he (half_pos (pow_pos hp 2))
+  have hσle : sigma ≤ e / 32 := by
+    simpa only [sigma, mul_one_div, mul_one] using
+      mul_le_mul_of_nonneg_left (show precision ^ 2 / 2 ≤ (1 / 32 : ℝ) by linarith only [hp2]) he.le
+  refine ⟨sigma, hσ, hσle, ?_, ?_⟩
+  · intro N hN E t ht level
+    dsimp only
+    intro hgap
+    let x := currentChenUpsilon6LogCoordinates N t
+    have hx := mem_currentChenUpsilon6LogRectangle.mp (manuscriptRows_mem_domain hN ht).1
+    have ha : 0 ≤ a := by norm_num [a]
+    have hcoords : 0 ≤ coordinate N t.2 + coordinate N t.1 :=
+      add_nonneg ((by norm_num : (0 : ℝ) ≤ 19 / 125).trans hx.2.2.1) (ha.trans hx.1)
+    have hlevel : level ≤ 1 := by
+      linarith only [hgap, he, P5CausalPrimeCorrectionPayment.original_U6_level_le_cap x]
+    have hwidth : sigma * ((level - (coordinate N t.2 + coordinate N t.1)) /
+        precision ^ 2 + 3) ≤ e := calc
+      _ ≤ sigma * (1 / precision ^ 2 + 3) := by
+        have hres : level - (coordinate N t.2 + coordinate N t.1) ≤ 1 := by
+          linarith only [hlevel, hcoords]
+        exact mul_le_mul_of_nonneg_left
+          (add_le_add_left (div_le_div_of_nonneg_right hres (sq_nonneg precision)) 3) hσ.le
+      _ = e * ((1 + 3 * precision ^ 2) / 2) := by
+        dsimp only [sigma]
+        field_simp [hp.ne']
+      _ ≤ e := by
+        simpa only [mul_one] using mul_le_mul_of_nonneg_left
+          (show (1 + 3 * precision ^ 2) / 2 ≤ 1 by linarith only [hp2]) he.le
+    linarith only [hgap, hwidth]
+  · intro q0 kappa hk hq
+    have htwo : q0 ≤ 2 := by linarith only [heSmall, hk, hq]
+    exact (mul_le_mul_of_nonneg_right htwo hp.le).trans (by linarith only [hprec])
+
 set_option maxHeartbeats 800000 in
 /-- The original selected slot and the full-word repair both meet the
 four strict medium size tests after attaching the actual Rosser factor

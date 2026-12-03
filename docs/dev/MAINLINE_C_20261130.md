@@ -123,6 +123,23 @@ F041/F043 仍供应同一物理系数的独立长模数 signed PP；F084 与 S1
 
 ## F084-S1 实际长和的稳定盒分解（2026-12-03）
 
+`manuscriptU6Suppliers_of_pairPolicy_long` 在同一原第六行 `pairPolicy` 上
+用已有的有限 cap 检验推出实际粗支撑，并复用经典 BV 支付一半 signed PP
+预算。原始密度和长模数和使用同一有限策略，长端使用余下的一半预算。
+出口直接供应现有 `eventually_manuscript_Upsilon6_ge_S1`。原策略的
+H248 加权行密度、有限 cap 许可及同策略的长模数解析下界仍待供应。
+
+`exists_manuscriptRows_atom_reserves` 先于选行选盒固定共同细宽
+`σ = e * precision² / 2`。给定原策略层级距原行物理层级至少 `2e`，
+细盒取整总共至多支付 `e`，留下原中程分组所需的 `e`。当
+`precision ≤ ζ/4` 时，同一局部尺度比也满足第三组的小因子预算。
+这两条界接入现有三因子定理。原策略在保留行上提供该统一层级余量仍待完成。
+[细盒与附着参数](../../ImbalancedChen/P5U6ManuscriptSelectedAtom.lean)
+
+两个变更模块及中间卷积模块均通过严格编译和独立内核回放。Lean 已核对新增 U6
+出口能经原八组计数接到 S1 表示定理。两项新出口的传递公理仅为
+`propext`、`Classical.choice`、`Quot.sound`。
+
 `manuscriptLongPrimeSum_stable_cells` 把同一个实际长模数和精确写成稳定标签的
 有限和，加没有稳定代表的原项，再减去行掩码删去的原项。所有项保留原始符号、
 完整物理模数截点和 primitive 差值。由实际 `153/256` 粗支撑选定统一细度后，

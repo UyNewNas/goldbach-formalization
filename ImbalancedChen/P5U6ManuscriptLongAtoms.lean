@@ -563,6 +563,42 @@ theorem manuscriptLongStableCell_eq_convolution {mesh N : ℕ}
   rw [hcoe] at hconv
   exact hcell.trans hconv
 
+/-- On the original first-exit policy, the coarse ceiling supplies the
+marked rough support and ordinary BV pays half of the allowed signed error.
+The remaining long estimate uses exactly the policy used for raw density. -/
+theorem manuscriptU6Suppliers_of_pairPolicy_long
+    (h : ∀ eta : ℝ, 0 < eta → ∀ error : ℝ, 0 < error →
+      ∀ B : ℝ, 0 ≤ B → ∃ (mesh : ℕ) (P : CapPlan 5 mesh) (left right seed : ℝ),
+        PlanCeiling P (153 / 256) ∧ seed ≤ 153 / 256 ∧
+        (∀ᶠ N : ℕ in Filter.atTop, Even N →
+          (manuscriptPrimeHarmonic N - eta * manuscriptMass N) *
+            (singularSeries N / Real.log (N : ℝ)) ≤
+            ∑ t ∈ manuscriptRows N (fun _ => False),
+              manuscriptRawDensity N (pairPolicy P left right seed N t) /
+                (Nat.totient (t.1 * t.2) : ℝ)) ∧
+        ∃ precisionMax : ℝ, 0 < precisionMax ∧
+          ∀ precision : ℝ, 0 < precision → precision < 1 / 8 → precision < precisionMax →
+            ∀ᶠ N : ℕ in Filter.atTop, Even N →
+              -error * singularNormalization N ≤
+                manuscriptLongPrimeSum B N precision (fun _ => False)
+                  (pairPolicy P left right seed N)) :
+    ManuscriptU6Suppliers := by
+  intro eta heta error herror
+  obtain ⟨B, hB, hshort⟩ := eventually_manuscript_short_prime_sum_paid (error / 2) (half_pos herror)
+  obtain ⟨mesh, P, left, right, seed, hP, hseed, hdensity, precisionMax, hpMax, hlong⟩ :=
+    h eta heta (error / 2) (half_pos herror) B hB
+  refine ⟨precisionMax, hpMax, ?_⟩
+  intro precision hp hp8 hpMax'
+  filter_upwards [Filter.eventually_gt_atTop (1 : ℕ), hdensity,
+    hlong precision hp hp8 hpMax', hshort] with N hN hd hl hs
+  intro hEven
+  let policy := pairPolicy P left right seed N
+  refine ⟨policy, hd hEven, ?_, ?_⟩
+  · intro t ht q hq _
+    exact manuscriptRows_pairPolicy_marked_rough_le P hP left right seed hseed hN ht _ hq
+  · have hshortN := (abs_le.mp (hs precision hp hp8 (fun _ => False) policy)).1
+    linarith only [hshortN, hl hEven]
+
 end
 
 end ImbalancedChen.P5U6CausalLevelGeometry
