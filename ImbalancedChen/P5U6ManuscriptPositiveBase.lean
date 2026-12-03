@@ -28,19 +28,11 @@ def nativeUpperRemainder (N d cap : ℕ) (z R : ℝ) : ℝ :=
   ∑ k ∈ actualSmallRosserSupport (d * N) cap z,
     actualSmallRosserPlus (d * N) cap z R k * primeAPError N (d * k) N
 
-theorem cleanCount_le_nativeUpper (N b d cap : ℕ) {y z R : ℝ}
-    (hzy : z ≤ y) (hcap : z ≤ (cap : ℝ)) (hR : 1 < R) (hzR : z ≤ R) :
-    cleanCount N b d y ≤
+theorem sieveCount_le_nativeUpper (N d cap : ℕ) {z R : ℝ}
+    (hcap : z ≤ (cap : ℝ)) (hR : 1 < R) (hzR : z ≤ R) :
+    (sieveCount N d (d * N) z : ℝ) ≤
       logarithmicIntegral N / (Nat.totient d : ℝ) * actualSmallRosserPlusDensity (d * N) cap z R +
         nativeUpperRemainder N d cap z R := by
-  have hsub : literalCarrier N d y ⊆ sieveCarrier N d (d * N) z := by
-    intro p hp
-    obtain ⟨hr, hprime, hdvd, hs⟩ := Finset.mem_filter.mp hp
-    exact Finset.mem_filter.mpr ⟨hr, hprime, hdvd, fun r hr _ hlt =>
-      hs r hr (Nat.coprime_one_right _) (hlt.trans_le hzy)⟩
-  have hcount : cleanCount N b d y ≤ (sieveCount N d (d * N) z : ℝ) :=
-    (cleanCount_le_literalCount _ _ _ _).trans (by unfold literalCount sieveCount; exact_mod_cast Finset.card_le_card hsub)
-  refine hcount.trans ?_
   let S := actualSmallRosserSupport (d * N) cap z
   let c := actualSmallRosserPlus (d * N) cap z R
   have hcop (k : ℕ) (hk : k ∈ S) : d.Coprime k :=
@@ -57,6 +49,20 @@ theorem cleanCount_le_nativeUpper (N b d cap : ℕ) {y z R : ℝ}
   by_cases hc : (actualSmallPrimeProduct (d * N) cap z).Coprime ((N - p) / d)
   · simpa only [S, c, physicalDivisorSum, if_pos hc] using h
   · simpa only [S, c, physicalDivisorSum, if_neg hc] using h
+
+theorem cleanCount_le_nativeUpper (N b d cap : ℕ) {y z R : ℝ}
+    (hzy : z ≤ y) (hcap : z ≤ (cap : ℝ)) (hR : 1 < R) (hzR : z ≤ R) :
+    cleanCount N b d y ≤
+      logarithmicIntegral N / (Nat.totient d : ℝ) * actualSmallRosserPlusDensity (d * N) cap z R +
+        nativeUpperRemainder N d cap z R := by
+  have hsub : literalCarrier N d y ⊆ sieveCarrier N d (d * N) z := by
+    intro p hp
+    obtain ⟨hr, hprime, hdvd, hs⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_filter.mpr ⟨hr, hprime, hdvd, fun r hr _ hlt =>
+      hs r hr (Nat.coprime_one_right _) (hlt.trans_le hzy)⟩
+  have hcount : cleanCount N b d y ≤ (sieveCount N d (d * N) z : ℝ) :=
+    (cleanCount_le_literalCount _ _ _ _).trans (by unfold literalCount sieveCount; exact_mod_cast Finset.card_le_card hsub)
+  exact hcount.trans (sieveCount_le_nativeUpper N d cap hcap hR hzR)
 
 theorem nativeUpperDensity_bound {eta epsilon : ℝ} (heta : 0 < eta) (heps : 0 < epsilon) :
     ∃ T : ℕ, 2 ≤ T ∧ ∀ N b cap : ℕ, T ≤ N → Even N → 0 < b → b ≤ N →

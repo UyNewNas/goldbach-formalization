@@ -216,3 +216,7 @@ theorem f086_actual_cell_sameQ_guard :
 
 #print axioms f086_actual_cell_sameQ_guard
 #print axioms U1011OriginalSameQSeed.eventually_cell_short_seed
+#print axioms U1011OriginalSameQSeed.eventually_cell_gammaOne
+#print axioms U1011OriginalSameQSeed.exists_cell_gammaOne_long
+#print axioms U1011OriginalSameQSeed.cell_gammaOne_native_scope
+#check @U1011OriginalSameQSeed.exists_cell_gammaOne_long
