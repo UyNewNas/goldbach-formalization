@@ -43,11 +43,12 @@ private theorem appended_mask_iff {N d p n : ℕ} {z : ℝ} (hp : p.Prime) (hz :
       · exact (not_lt_of_ge hz) (h ▸ hqz)
   · exact fun hs q hq hcop => hs q hq (hcop.of_dvd_right hmask)
 
-theorem native_singleton_le_manuscript {N d : ℕ} {eta z y : ℝ}
+theorem native_singleton_le_clean_at_cutoffs {N d : ℕ} {eta z y : ℝ}
     (hN : 4 ≤ N) (he : Even N) (hd : 0 < d) (heta : 0 < eta)
-    (hcut : (N : ℝ) ^ eta ≤ z) :
-    (∑ p ∈ primeWindow (d * N) z y, (sieveCount N (d * p) ((d * p) * N) z : ℝ)) ≤
-      manuscriptSingle N d z y +
+    (hcut : (N : ℝ) ^ eta ≤ z) (zAt : ℕ → ℝ)
+    (hcutAt : ∀ p ∈ primeWindow 1 z y, (N : ℝ) ^ eta ≤ zAt p ∧ zAt p ≤ p) :
+    (∑ p ∈ primeWindow (d * N) z y, (sieveCount N (d * p) ((d * p) * N) (zAt p) : ℝ)) ≤
+      (∑ p ∈ primeWindow 1 z y, cleanCount N d (d * p) (zAt p)) +
         (2 / eta) * (trimExceptions N d ∅ ((N : ℝ) ^ eta)).card := by
   let X := primeWindow 1 z y
   let T := trimExceptions N d ∅ ((N : ℝ) ^ eta)
@@ -60,45 +61,56 @@ theorem native_singleton_le_manuscript {N d : ℕ} {eta z y : ℝ}
     have h := Nat.coprime_one_right p
     tauto
   have hdiff := masked_tuple_sum_difference (r := 1) (d := d) X (fun p _ => p) id
-    (fun _ => z) hN he hd heta (fun _ _ _ _ h => congrFun h 0)
+    zAt hN he hd heta (fun _ _ _ _ h => congrFun h 0)
     (fun p hp _ => ⟨(ht p hp).1, dvd_refl p, (ht p hp).2⟩)
   simp only [Fin.forall_fin_one, id_eq, pow_one] at hdiff
   rw [← sum_filter, hfilter] at hdiff
   have htrim := literal_sum_le_clean_sum_add (r := 1) (d := d) ∅ X X
-    (fun p _ => p) id (fun _ => z) hN he hd heta
-    (fun _ _ _ _ h => congrFun h 0) (fun _ _ => hcut)
+    (fun p _ => p) id zAt hN he hd heta
+    (fun _ _ _ _ h => congrFun h 0) (fun p hp => (hcutAt p hp).1)
     (fun p hp => sifted_prime_of_le (ht p hp).1 (ht p hp).2)
     (fun p hp _ => ⟨(ht p hp).1, dvd_refl p, (ht p hp).2⟩) (fun _ hp _ => hp)
   simp only [id_eq, pow_one] at htrim
   have hcar (p : ℕ) (hp : p ∈ primeWindow (d * N) z y) :
-      sieveCarrier N (d * p) ((d * p) * N) z = sieveCarrier N (d * p) (d * N) z := by
-    obtain ⟨hpp, _, hzp, _⟩ := mem_primeWindow.mp hp
+      sieveCarrier N (d * p) ((d * p) * N) (zAt p) = sieveCarrier N (d * p) (d * N) (zAt p) := by
+    obtain ⟨hpp, _, hlo, hhi⟩ := mem_primeWindow.mp hp
+    have hp' : p ∈ X := mem_primeWindow.mpr ⟨hpp, Nat.coprime_one_right _, hlo, hhi⟩
     ext ell
-    simp only [sieveCarrier, mem_filter, appended_mask_iff hpp hzp]
+    simp only [sieveCarrier, mem_filter, appended_mask_iff hpp (hcutAt p hp').2]
   have hsubset : primeWindow (d * N) z y ⊆ primeWindow N z y := by
     intro p hp
     obtain ⟨hpp, hc, hzp, hpy⟩ := mem_primeWindow.mp hp
     exact mem_primeWindow.mpr ⟨hpp, hc.of_dvd_right (dvd_mul_left N d), hzp, hpy⟩
   have hsum (p : ℕ) (hp : p ∈ primeWindow (d * N) z y) :
-      (sieveCount N (d * p) ((d * p) * N) z : ℝ) =
-        ((sieveCarrier N (d * p) (d * N) z).card : ℝ) := by
+      (sieveCount N (d * p) ((d * p) * N) (zAt p) : ℝ) =
+        ((sieveCarrier N (d * p) (d * N) (zAt p)).card : ℝ) := by
     simp only [sieveCount, Int.cast_natCast, hcar p hp]
   have hOld : ((exceptionalOutputs N d).card : ℝ) ≤ T.card := by
     dsimp only [T]
     exact_mod_cast (card_le_card (subset_union_left : exceptionalOutputs N d ⊆
       trimExceptions N d ∅ ((N : ℝ) ^ eta)))
   calc
-    _ = ∑ p ∈ primeWindow (d * N) z y, ((sieveCarrier N (d * p) (d * N) z).card : ℝ) :=
+    _ = ∑ p ∈ primeWindow (d * N) z y, ((sieveCarrier N (d * p) (d * N) (zAt p)).card : ℝ) :=
       sum_congr rfl hsum
-    _ ≤ ∑ p ∈ primeWindow N z y, ((sieveCarrier N (d * p) (d * N) z).card : ℝ) :=
+    _ ≤ ∑ p ∈ primeWindow N z y, ((sieveCarrier N (d * p) (d * N) (zAt p)).card : ℝ) :=
       sum_le_sum_of_subset_of_nonneg hsubset (fun _ _ _ => Nat.cast_nonneg _)
-    _ ≤ (∑ p ∈ X, literalCount N (d * p) z) + (1 / eta) * (exceptionalOutputs N d).card := by
+    _ ≤ (∑ p ∈ X, literalCount N (d * p) (zAt p)) + (1 / eta) * (exceptionalOutputs N d).card := by
       linarith only [(abs_le.mp hdiff).2]
-    _ ≤ (∑ p ∈ X, cleanCount N d (d * p) z) + (1 / eta) * T.card + (1 / eta) * T.card :=
+    _ ≤ (∑ p ∈ X, cleanCount N d (d * p) (zAt p)) + (1 / eta) * T.card + (1 / eta) * T.card :=
       add_le_add htrim (mul_le_mul_of_nonneg_left hOld (by positivity))
-    _ = _ := by unfold manuscriptSingle; dsimp only [X, T]; ring
+    _ = _ := by dsimp only [X, T]; ring
 
-private theorem atomTheta_insertion {N d p : ℕ} {Q : ℝ} (hN : 0 < N) (hd : 0 < d)
+theorem native_singleton_le_manuscript {N d : ℕ} {eta z y : ℝ}
+    (hN : 4 ≤ N) (he : Even N) (hd : 0 < d) (heta : 0 < eta)
+    (hcut : (N : ℝ) ^ eta ≤ z) :
+    (∑ p ∈ primeWindow (d * N) z y, (sieveCount N (d * p) ((d * p) * N) z : ℝ)) ≤
+      manuscriptSingle N d z y +
+        (2 / eta) * (trimExceptions N d ∅ ((N : ℝ) ^ eta)).card := by
+  have h := native_singleton_le_clean_at_cutoffs hN he hd heta hcut (y := y) (fun _ => z)
+    (fun p hp => ⟨hcut, (mem_primeWindow.mp hp).2.2.1⟩)
+  exact h
+
+theorem atomTheta_insertion {N d p : ℕ} {Q : ℝ} (hN : 0 < N) (hd : 0 < d)
     (hp : p.Prime) (hp2 : 2 < p) (hc : p.Coprime (d * N)) (hR : 1 < Q / (d : ℝ)) :
     atomTheta N (d * p) (Q / ((d * p : ℕ) : ℝ)) =
       atomTheta N d (Q / (d : ℝ)) /
@@ -109,6 +121,68 @@ private theorem atomTheta_insertion {N d p : ℕ} {Q : ℝ} (hN : 0 < N) (hd : 0
   unfold atomTheta
   simp only [Nat.cast_mul]
   convert congrArg (fun x : ℝ => 4 * logarithmicIntegral N * x) h using 1 <;> ring
+
+/-- The removal of the old mask and the squarefree correction fit in
+the parent Theta allowance at either admitted singleton cutoff. -/
+theorem exists_singleton_trim_theta_budget {eta epsilon : ℝ} (heta : 0 < eta) (heps : 0 < epsilon) :
+    ∃ T : ℕ, 4 ≤ T ∧ ∀ N d : ℕ, T ≤ N → 0 < d → d ≤ N → ∀ Q : ℝ,
+      Q ≤ (N : ℝ) → 1 < Q / (d : ℝ) →
+      (∀ q ∈ d.primeFactors, (N : ℝ) ^ eta ≤ (q : ℝ)) →
+      (d : ℝ) * (N : ℝ) ^ eta ≤ N →
+      (2 / eta) * ((trimExceptions N d ∅ ((N : ℝ) ^ eta)).card : ℝ) ≤
+        epsilon * atomTheta N d (Q / (d : ℝ)) := by
+  have hU := liuUniversalProduct_pos
+  have hlog2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  let C := (2 / eta) * (1 / eta + 2 + 1 / Real.log 2)
+  obtain ⟨T3, hT3, hpay⟩ := power_log_error_budget 1 (C := C) (α := eta)
+    (ε := 2 * liuUniversalProduct * epsilon) (by dsimp [C]; positivity) heta (by positivity)
+  have hlogTop : Tendsto (fun N : ℕ => Real.log (N : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  obtain ⟨T4, hLog⟩ := eventually_atTop.mp
+    (hlogTop.eventually (eventually_ge_atTop (1 : ℝ)))
+  obtain ⟨T5, hPow⟩ := eventually_atTop.mp
+    (box_eventually_log_power_budget 0 (c := 4) (by norm_num) heta)
+  refine ⟨max 4 (max T3 (max T4 T5)), by omega, ?_⟩
+  intro N d hNT hd hdN Q hQN hR hold hsize
+  have hN : 4 ≤ N := by omega
+  let R := Q / (d : ℝ)
+  let L := Real.log (N : ℝ)
+  have hlog : 1 ≤ L := hLog N (by omega)
+  have hz4 : 4 ≤ (N : ℝ) ^ eta := by simpa only [pow_zero, mul_one] using hPow N (by omega)
+  have hRN : R ≤ N := residual_level_le_N hd hQN
+  have hE := trimExceptions_card_le (∅ : Finset ℝ) (show 1 < N by omega) hd hdN heta
+    hold hsize ((by norm_num : (2 : ℝ) ≤ 4).trans hz4)
+  simp only [card_empty, Nat.cast_zero, add_zero] at hE
+  let V := (N : ℝ) / ((d : ℝ) * (N : ℝ) ^ eta)
+  have hErr : (2 / eta) * ((trimExceptions N d ∅ ((N : ℝ) ^ eta)).card : ℝ) ≤
+      C * (N : ℝ) * L / (N : ℝ) ^ eta * (1 / (d : ℝ)) := by
+    have hc1 := le_mul_of_one_le_right (show 0 ≤ (1 / eta + 2 : ℝ) by positivity) hlog
+    have hc : 1 / eta + L / Real.log 2 + 2 ≤ (1 / eta + 2 + 1 / Real.log 2) * L := by
+      calc
+        _ = (1 / eta + 2) + L / Real.log 2 := by ring
+        _ ≤ (1 / eta + 2) * L + L / Real.log 2 := add_le_add hc1 le_rfl
+        _ = _ := by ring
+    calc
+      _ ≤ (2 / eta) * ((1 / eta + L / Real.log 2 + 2) * V) := by
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        simpa only [V, L, mul_div_assoc] using hE
+      _ ≤ (2 / eta) * (((1 / eta + 2 + 1 / Real.log 2) * L) * V) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hc (by dsimp [V]; positivity)) (by positivity)
+      _ = _ := by dsimp only [C, V]; ring
+  have htheta := Theta_lower hN Q {d} (fun _ => (1 : ℝ))
+      (fun a ha => (mem_singleton.mp ha).symm ▸ hd)
+      (fun _ _ => zero_le_one)
+      (fun a ha => (mem_singleton.mp ha).symm ▸ ⟨hR, hRN⟩)
+  simp only [Theta, sum_singleton, one_mul] at htheta
+  have hPaid := mul_le_mul_of_nonneg_right (hpay N (by omega : T3 ≤ N))
+    (by positivity : 0 ≤ (1 / (d : ℝ)))
+  rw [pow_one] at hPaid
+  have herr : (2 / eta) * ((trimExceptions N d ∅ ((N : ℝ) ^ eta)).card : ℝ) ≤
+      epsilon * atomTheta N d R := by
+    apply hErr.trans (hPaid.trans _)
+    convert mul_le_mul_of_nonneg_left htheta (heps.le) using 1 <;>
+      (try dsimp only [atomTheta, R, L]) <;> ring
+  exact herr
 
 /-- The original singleton window uses a child bound at the same
 native level. The child error is carried through the exact window sum. -/
@@ -129,26 +203,16 @@ theorem negative_singleton_base_of_child_lower {eta epsilon δ : ℝ}
           childError N (d * p) cap (cutoff Q d s0) (Q / ((d * p : ℕ) : ℝ))) ≤
           manuscriptSingle N d (cutoff Q d s0) (cutoff Q d t) := by
   obtain ⟨T2, hT2, hmult⟩ := singleton_prime_multiplier heta (half_pos heps)
-  have hU := liuUniversalProduct_pos
-  have hlog2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
-  let C := (2 / eta) * (1 / eta + 2 + 1 / Real.log 2)
-  obtain ⟨T3, hT3, hpay⟩ := power_log_error_budget 1 (C := C) (α := eta)
-    (ε := 2 * liuUniversalProduct * (epsilon / 2)) (by dsimp [C]; positivity) heta (by positivity)
-  have hlogTop : Tendsto (fun N : ℕ => Real.log (N : ℝ)) atTop atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  obtain ⟨T4, hLog⟩ := eventually_atTop.mp
-    (hlogTop.eventually (eventually_ge_atTop (1 : ℝ)))
+  obtain ⟨Ttrim, hTtrim, htrimPaid⟩ := exists_singleton_trim_theta_budget heta (half_pos heps)
   obtain ⟨T5, hPow⟩ := eventually_atTop.mp
     (box_eventually_log_power_budget 0 (c := 4) (by norm_num) heta)
-  refine ⟨max T1 (max T2 (max T3 (max T4 T5))), by omega, ?_⟩
+  refine ⟨max T1 (max T2 (max Ttrim T5)), by omega, ?_⟩
   intro N d cap hNT he hd Q s0 t hQN hR ht ht0 hs05 hgate hcut hcap hold
   have hN : 4 ≤ N := by omega
   let R := Q / (d : ℝ)
   let z := cutoff Q d s0
   let y := cutoff Q d t
   let P := primeWindow (d * N) z y
-  let L := Real.log (N : ℝ)
-  have hlog : 1 ≤ L := hLog N (by omega)
   have hz4 : 4 ≤ (N : ℝ) ^ eta := by simpa only [pow_zero, mul_one] using hPow N (by omega)
   have hRN : R ≤ N := residual_level_le_N hd hQN
   have hdpos : (0 : ℝ) < d := Nat.cast_pos.mpr hd
@@ -167,7 +231,7 @@ theorem negative_singleton_base_of_child_lower {eta epsilon δ : ℝ}
     rw [mul_comm]
     exact ((le_div_iff₀ hdpos).mp (hcut.trans hzR)).trans hQN
   have hli : 0 ≤ logarithmicIntegral N :=
-    (by positivity : 0 ≤ (N : ℝ) / (2 * L)).trans (box_trueLi_lower hN)
+    (by positivity : 0 ≤ (N : ℝ) / (2 * Real.log N)).trans (box_trueLi_lower hN)
   have hΘ : 0 ≤ atomTheta N d R := by
     have hc := wuSingularSeries_pos (d*N) (Nat.mul_pos hd (by omega))
     have hl := Real.log_pos hR
@@ -229,38 +293,7 @@ theorem negative_singleton_base_of_child_lower {eta epsilon δ : ℝ}
       (((p : ℝ) - 2) * (1 - Real.log (p : ℝ) / Real.log R))) * atomTheta N d R at hmain
   rw [hcollect] at hmain
   have htrim := native_singleton_le_manuscript hN he hd heta hcut (y := y)
-  have hE := trimExceptions_card_le (∅ : Finset ℝ) (show 1 < N by omega) hd hdN heta
-    hold hsize ((by norm_num : (2 : ℝ) ≤ 4).trans hz4)
-  simp only [card_empty, Nat.cast_zero, add_zero] at hE
-  let V := (N : ℝ) / ((d : ℝ) * (N : ℝ) ^ eta)
-  have hErr : (2 / eta) * ((trimExceptions N d ∅ ((N : ℝ) ^ eta)).card : ℝ) ≤
-      C * (N : ℝ) * L / (N : ℝ) ^ eta * (1 / (d : ℝ)) := by
-    have hc1 := le_mul_of_one_le_right (show 0 ≤ (1 / eta + 2 : ℝ) by positivity) hlog
-    have hc : 1 / eta + L / Real.log 2 + 2 ≤ (1 / eta + 2 + 1 / Real.log 2) * L := by
-      calc
-        _ = (1 / eta + 2) + L / Real.log 2 := by ring
-        _ ≤ (1 / eta + 2) * L + L / Real.log 2 := add_le_add hc1 le_rfl
-        _ = _ := by ring
-    calc
-      _ ≤ (2 / eta) * ((1 / eta + L / Real.log 2 + 2) * V) := by
-        apply mul_le_mul_of_nonneg_left _ (by positivity)
-        simpa only [V, L, mul_div_assoc] using hE
-      _ ≤ (2 / eta) * (((1 / eta + 2 + 1 / Real.log 2) * L) * V) :=
-        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hc (by dsimp [V]; positivity)) (by positivity)
-      _ = _ := by dsimp only [C, V]; ring
-  have htheta := Theta_lower hN Q {d} (fun _ => (1 : ℝ))
-      (fun a ha => (mem_singleton.mp ha).symm ▸ hd)
-      (fun _ _ => zero_le_one)
-      (fun a ha => (mem_singleton.mp ha).symm ▸ ⟨hR, hRN⟩)
-  simp only [Theta, sum_singleton, one_mul] at htheta
-  have hPaid := mul_le_mul_of_nonneg_right (hpay N (by omega : T3 ≤ N))
-    (by positivity : 0 ≤ (1 / (d : ℝ)))
-  rw [pow_one] at hPaid
-  have herr : (2 / eta) * ((trimExceptions N d ∅ ((N : ℝ) ^ eta)).card : ℝ) ≤
-      (epsilon / 2) * atomTheta N d R := by
-    apply hErr.trans (hPaid.trans _)
-    convert mul_le_mul_of_nonneg_left htheta (by positivity : 0 ≤ epsilon / 2) using 1 <;>
-      (try dsimp only [atomTheta, R, L]) <;> ring
+  have herr := htrimPaid N d (by omega) hd hdN Q hQN hR hold hsize
   change (singletonBase s0 t - epsilon / 2) * atomTheta N d R ≤ _ at hmain
   change _ ≤ manuscriptSingle N d z y + _ at htrim
   change (singletonBase s0 t - epsilon) * atomTheta N d R +

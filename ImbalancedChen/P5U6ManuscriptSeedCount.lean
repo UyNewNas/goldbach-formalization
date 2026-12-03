@@ -1314,6 +1314,38 @@ theorem manuscriptWSeed_gamma78_split {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ →
         (([r.1.val, r.2.val].getD ([r.1.val, r.2.val].length - 2) 0 : ℕ) : ℝ) = _
       simp [mul_assoc]
 
+/-- Each selected outer singleton lies in the original native window
+at the actual prefix and is coprime to that prefix and the target. -/
+theorem manuscriptWSeed_gamma234_child_window {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    (piece : Fin 3) {r : Fin (N + 1)}
+    (hr : r ∈ singleChildren (.w2 0 piece) N
+      (manuscriptPrimeLevel N t) [t.2, t.1, q] (physicalPrime N q)) :
+    let B := t.1 * t.2 * q
+    let cut := P2EnhancedTwentyOneSameQWeighted.cutoff (manuscriptPrimeLevel N t) B
+    r.val ∈ primeWindow (B * N) (cut (227 / 50))
+      (cut ((![11 / 5, 29 / 10, 61 / 25] : Fin 3 → ℝ) piece)) := by
+  intro B cut
+  let z := cut (227 / 50)
+  let u := cut ((![11 / 5, 29 / 10, 61 / 25] : Fin 3 → ℝ) piece)
+  have hm := mem_singleChildren.mp hr
+  have hcoords (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.1.pos s
+  have hd := hm.2.2.1
+  change relativePrime (manuscriptPrimeLevel N t) [t.2, t.1, q] r.val ∈
+    P5OriginalActionMassBound.W2SingletonDomain parameters piece at hd
+  have hlo : z < (r.val : ℝ) := by
+    apply (hcoords (227 / 50)).1.mpr
+    fin_cases piece <;> exact hd.1
+  have hhi : (r.val : ℝ) < u := by
+    fin_cases piece
+    · exact (hcoords (11 / 5)).2.mpr hd.2
+    · exact (hcoords (29 / 10)).2.mpr hd.2
+    · exact (hcoords (61 / 25)).2.mpr hd.2
+  have hprod : parentProduct [t.2, t.1, q] = B := by simp [B, parentProduct]; ac_rfl
+  have hcop := hm.1.2
+  rw [hprod, mul_comm N B] at hcop
+  exact mem_primeWindow.mpr ⟨hm.1.1, hcop, hlo.le, hhi⟩
+
 open P2EnhancedTwentyOneManuscript (manuscriptSingle) in
 open P2EnhancedTwentyOneTrimError (cleanCount) in
 /-- The three actual W2 singleton carriers lie in their original
@@ -1337,20 +1369,8 @@ theorem manuscriptWSeed_gamma234_split {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ �
   have hsub : F.map Fin.valEmbedding ⊆ primeWindow 1 z u := by
     intro p hp
     obtain ⟨r, hr, rfl⟩ := Finset.mem_map.mp hp
-    have hm := mem_singleChildren.mp (hF hr)
-    have hcoords (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.1.pos s
-    have hd := hm.2.2.1
-    change relativePrime (manuscriptPrimeLevel N t) [t.2, t.1, q] r.val ∈
-      P5OriginalActionMassBound.W2SingletonDomain parameters piece at hd
-    have hlo : z < (r.val : ℝ) := by
-      apply (hcoords (227 / 50)).1.mpr
-      fin_cases piece <;> exact hd.1
-    have hhi : (r.val : ℝ) < u := by
-      fin_cases piece
-      · exact (hcoords (11 / 5)).2.mpr hd.2
-      · exact (hcoords (29 / 10)).2.mpr hd.2
-      · exact (hcoords (61 / 25)).2.mpr hd.2
-    exact mem_primeWindow.mpr ⟨hm.1.1, Nat.coprime_one_right _, hlo.le, hhi⟩
+    obtain ⟨hp, _, hlo, hhi⟩ := mem_primeWindow.mp (manuscriptWSeed_gamma234_child_window hN ht hq piece (hF hr))
+    exact mem_primeWindow.mpr ⟨hp, Nat.coprime_one_right _, hlo, hhi⟩
   let f (p : ℕ) := cleanCount N b (b * p) z
   change (∑ p ∈ primeWindow 1 z u, f p) =
     (∑ r ∈ F, f r.val) + ∑ p ∈ primeWindow 1 z u \ F.map Fin.valEmbedding, f p

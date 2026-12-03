@@ -800,6 +800,29 @@ F084 和 `hLower` 开放，本轮新增闭合冻稿公式与数值格均为零�
 同系数的短余项与带符号长余项分开。四轮实际递推仍待完成。
 F084 与 `hLower` 开放，本轮新增闭合冻稿公式与数值格均为零。
 
+## F084-S1 原三个负单子补集的 common-beta 上界（2026-12-03）
+
+`exists_manuscriptWSeed_singleton_feedback_remainder_upper` 证明
+`Γ2`–`Γ4` 的实际带符号补集上界。未选外层素数使用原固定截点，
+已选外层素数使用 `16/5` 对应的原 Buchstab 移动截点。两类都使用
+同一个 `beta` 及各标签原有的 `Q/(Bp)`。移动截点增加的普通下筛
+主项支付已抽取子族的实际 `Theta_Q` 质量。
+
+补集上界保留原三个普通下筛积分、负号的已抽取质量、负号的同系数
+长 AP 余项，以及给定的中心与短模数误差。按完整模数分割后，短端
+复用三槽重数和经典 Bombieri–Vinogradov，长端继续使用原 Rosser
+系数。已验收的固定截点出口仍由相同的短模数定理推出。
+[实际补集上界与短长分割](../../ImbalancedChen/P5U6ManuscriptFeedbackSingletonComplement.lean)
+[1106 冻结稿的短种子 Buchstab 子项](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/sieve-appendix.tex#L948)
+
+16 个目标通过严格编译，7 个改动模块通过独立内核回放，3 个出口
+通过精确类型检查。10 项传递公理核对只含 `propext`、`Classical.choice`、`Quot.sound`。
+
+原三负项可以接入七族反馈的一次更新。后续仍须在同一历史上接通
+实际子计数的前一轮缺陷，完成四轮递推。F041/F043 的真实 signed PP
+与 A 线必要的同系数密度仍保留。F084 与 `hLower` 开放，本轮新增
+闭合冻稿公式和数值格均为零。
+
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 
 `manuscriptRawDensity_eq_buchstab_upper` 在原无预筛载体上，将实际行密度展开为

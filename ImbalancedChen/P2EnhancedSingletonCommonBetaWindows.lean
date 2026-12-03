@@ -20,34 +20,18 @@ open MathlibNt.SieveTheory.LiLiuPrereqWF.SmallRosser
 open AnalyticNumberTheory.LargeSieve.Bombieri1965Richert418
 open scoped Classical
 
-/-- Specialize the existing window aggregation to one common small-prime
-level. The actual AP remainder is retained, without assuming its estimate. -/
-theorem exists_three_negative_singletons_common_beta {ι : Type*}
-    {eta epsilon epsilonMax : ℝ} (heta : 0 < eta) (heps : 0 < epsilon)
-    (hMax : 0 < epsilonMax) :
+/-- At either actual child cutoff in the admitted power range, the
+ordinary lower logarithm and its signed common-beta remainder use the
+same native level. The choice of beta is common to all these cutoffs. -/
+theorem exists_singleton_common_beta_log_child_lower
+    {eta δ epsilonMax : ℝ} (heta : 0 < eta) (hδ : 0 < δ) (hMax : 0 < epsilonMax) :
     ∃ beta : ℝ, 0 < beta ∧ beta < 1 / 8 ∧ beta < epsilonMax ∧ beta ^ 2 ≤ eta ∧
-      ∃ T : ℕ, 4 ≤ T ∧ ∀ N cap : ℕ, T ≤ N → Even N →
-      ∀ (Q s0 : ℝ) (t : Fin 3 → ℝ) (E : Finset ι) (B : ι → ℕ) (weight : ι → ℝ),
-      Q ≤ (N : ℝ) → s0 ≤ 5 →
-      (∀ i, 2 ≤ t i ∧ t i ≤ s0 ∧ 2 ≤ s0 * (1 - 1 / t i)) →
-      (∀ j ∈ E, 0 < B j ∧ 0 ≤ weight j ∧ 1 < Q / (B j : ℝ)) →
-      (∀ j ∈ E, (N : ℝ) ^ eta ≤ cutoff Q (B j) s0 ∧ cutoff Q (B j) s0 ≤ cap) →
-      (∀ j ∈ E, ∀ p ∈ (B j).primeFactors, (N : ℝ) ^ eta ≤ (p : ℝ)) →
-      ((∑ i : Fin 3, singletonBase s0 (t i)) - epsilon) *
-        (4 * logarithmicIntegral N * ∑ j ∈ E, weight j * wuSingularSeries (B j * N) /
-          ((Nat.totient (B j) : ℝ) * Real.log (Q / B j))) +
-        (∑ j ∈ E, weight j * ∑ i : Fin 3,
-          ∑ p ∈ primeWindow (B j * N) (cutoff Q (B j) s0) (cutoff Q (B j) (t i)),
-            singletonCommonBetaRemainder N (B j * p) cap ((N : ℝ) ^ (beta ^ 2))
-              (cutoff Q (B j) s0) (Q / ((B j * p : ℕ) : ℝ)) ((N : ℝ) ^ beta)) ≤
-      ∑ j ∈ E, weight j * ∑ i : Fin 3,
-        manuscriptSingle N (B j) (cutoff Q (B j) s0) (cutoff Q (B j) (t i)) := by
-  let δ := min 1 (epsilon / 36)
-  have hδ : 0 < δ := lt_min zero_lt_one (by positivity)
-  have hδ1 : δ ≤ 1 := min_le_left _ _
-  have hδeps : δ ≤ (epsilon / 3) / 12 := calc
-    δ ≤ epsilon / 36 := min_le_right _ _
-    _ = (epsilon / 3) / 12 := by ring
+      ∃ T : ℕ, 4 ≤ T ∧ ∀ N d cap : ℕ, T ≤ N → Even N → 0 < d → d ≤ N →
+      ∀ z R s : ℝ, (N : ℝ) ^ eta ≤ z → z ≤ (cap : ℝ) → 1 < R → R ≤ N →
+      s = Real.log R / Real.log z → 2 ≤ s → s ≤ 4 →
+      (Real.log (s - 1) - δ) * atomTheta N d R +
+        singletonCommonBetaRemainder N d cap ((N : ℝ) ^ (beta ^ 2)) z R ((N : ℝ) ^ beta) ≤
+        (sieveCount N d (d * N) z : ℝ) := by
   obtain ⟨beta, hb, hb8, hbMax, hbEta, Tβ, hTβ, hBeta⟩ :=
     exists_singleton_common_beta_child_lower eta (max eta 1) (2 * δ) epsilonMax
       heta (le_max_left _ _) (by positivity) hMax
@@ -113,9 +97,43 @@ theorem exists_three_negative_singletons_common_beta {ι : Type*}
     apply le_trans (add_le_add ?_ le_rfl) hcount
     have h := mul_le_mul_of_nonneg_left hmain hfactor
     convert h using 1 ; unfold atomTheta ; ring
+  exact ⟨beta, hb, hb8, hbMax, hbEta, max Tβ Tρ, hTβ.trans (le_max_left _ _), hnative⟩
+
+/-- Specialize the existing window aggregation to one common small-prime
+level. The actual AP remainder is retained, without assuming its estimate. -/
+theorem exists_three_negative_singletons_common_beta {ι : Type*}
+    {eta epsilon epsilonMax : ℝ} (heta : 0 < eta) (heps : 0 < epsilon)
+    (hMax : 0 < epsilonMax) :
+    ∃ beta : ℝ, 0 < beta ∧ beta < 1 / 8 ∧ beta < epsilonMax ∧ beta ^ 2 ≤ eta ∧
+      ∃ T : ℕ, 4 ≤ T ∧ ∀ N cap : ℕ, T ≤ N → Even N →
+      ∀ (Q s0 : ℝ) (t : Fin 3 → ℝ) (E : Finset ι) (B : ι → ℕ) (weight : ι → ℝ),
+      Q ≤ (N : ℝ) → s0 ≤ 5 →
+      (∀ i, 2 ≤ t i ∧ t i ≤ s0 ∧ 2 ≤ s0 * (1 - 1 / t i)) →
+      (∀ j ∈ E, 0 < B j ∧ 0 ≤ weight j ∧ 1 < Q / (B j : ℝ)) →
+      (∀ j ∈ E, (N : ℝ) ^ eta ≤ cutoff Q (B j) s0 ∧ cutoff Q (B j) s0 ≤ cap) →
+      (∀ j ∈ E, ∀ p ∈ (B j).primeFactors, (N : ℝ) ^ eta ≤ (p : ℝ)) →
+      ((∑ i : Fin 3, singletonBase s0 (t i)) - epsilon) *
+        (4 * logarithmicIntegral N * ∑ j ∈ E, weight j * wuSingularSeries (B j * N) /
+          ((Nat.totient (B j) : ℝ) * Real.log (Q / B j))) +
+        (∑ j ∈ E, weight j * ∑ i : Fin 3,
+          ∑ p ∈ primeWindow (B j * N) (cutoff Q (B j) s0) (cutoff Q (B j) (t i)),
+            singletonCommonBetaRemainder N (B j * p) cap ((N : ℝ) ^ (beta ^ 2))
+              (cutoff Q (B j) s0) (Q / ((B j * p : ℕ) : ℝ)) ((N : ℝ) ^ beta)) ≤
+      ∑ j ∈ E, weight j * ∑ i : Fin 3,
+        manuscriptSingle N (B j) (cutoff Q (B j) s0) (cutoff Q (B j) (t i)) := by
+  let δ := min 1 (epsilon / 36)
+  have hδ : 0 < δ := lt_min zero_lt_one (by positivity)
+  have hδ1 : δ ≤ 1 := min_le_left _ _
+  have hδeps : δ ≤ (epsilon / 3) / 12 := calc
+    δ ≤ epsilon / 36 := min_le_right _ _
+    _ = (epsilon / 3) / 12 := by ring
+  obtain ⟨beta, hb, hb8, hbMax, hbEta, Tchild, _, hnative⟩ :=
+    exists_singleton_common_beta_log_child_lower heta hδ hMax
+  let childError : ℕ → ℕ → ℕ → ℝ → ℝ → ℝ := fun N d cap z R =>
+    singletonCommonBetaRemainder N d cap ((N : ℝ) ^ (beta ^ 2)) z R ((N : ℝ) ^ beta)
   obtain ⟨T, hT, hwindow⟩ := negative_singleton_base_of_child_lower
     (eta := eta) (epsilon := epsilon / 3) heta (by positivity) hδ hδ1 hδeps
-    (max Tβ Tρ) childError hnative
+    Tchild childError hnative
   refine ⟨beta, hb, hb8, hbMax, hbEta, ?_⟩
   exact three_negative_singletons_of_window_lower (ι := ι) (eta := eta) (epsilon := epsilon)
     T hT (fun N d cap Q s0 t =>

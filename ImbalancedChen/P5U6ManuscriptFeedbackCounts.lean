@@ -42,7 +42,20 @@ private theorem singletonPairs_members {N : ℕ} {t : ℕ × ℕ} {q : ℕ} {j :
   obtain ⟨hp, hs⟩ := Finset.mem_sigma.mp hpair
   exact ⟨hp, (Finset.mem_filter.mp hs).1, (Finset.mem_filter.mp hs).2.1⟩
 
-private theorem singletonPairs_window {N : ℕ} (hN : 1 < N)
+/-- The selected outer primes belong to the original coprime window. -/
+theorem manuscriptWSeed_singleton_feedback_parents_subset {N : ℕ} (hN : 1 < N)
+    {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
+    {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t) (j : Fin 3) :
+    let B := t.1 * t.2 * q
+    let cut := seedCutoff (manuscriptPrimeLevel N t) B
+    (manuscriptWSeedSingletonFeedbackParents N t q j).map Fin.valEmbedding ⊆
+      primeWindow (B * N) (cut (227 / 50)) (cut ((![11 / 5, 29 / 10, 61 / 25] : Fin 3 → ℝ) j)) := by
+  intro B cut p hp
+  obtain ⟨r, hr, rfl⟩ := Finset.mem_map.mp hp
+  obtain ⟨pair, hpair, rfl⟩ := Finset.mem_image.mp hr
+  exact manuscriptWSeed_gamma234_child_window hN ht hq j (singletonPairs_members hpair).1
+
+theorem manuscriptWSeed_singleton_feedback_window {N : ℕ} (hN : 1 < N)
     {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
     {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t) {j : Fin 3}
     {r : Fin (N + 1) × Fin (N + 1)} (hr : r ∈ manuscriptWSeedFeedbackSingles N t q j) :
@@ -119,7 +132,7 @@ theorem manuscriptWSeed_singleton_feedback_seconds_eq {N : ℕ} (hN : 1 < N)
   · intro hs
     obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hs
     obtain ⟨hk, hk₁⟩ := Finset.mem_filter.mp hk
-    have hsWin := mem_primeWindow.mp (singletonPairs_window hN ht hq hk).2
+    have hsWin := mem_primeWindow.mp (manuscriptWSeed_singleton_feedback_window hN ht hq hk).2
     have hcop := ((mem_manuscriptWSeedFeedbackSingles hN ht hq j k).mp hk).2.1.2
     rw [hk₁] at hcop hsWin
     exact mem_primeWindow.mpr ⟨hsWin.1, hcop, hsWin.2.2⟩
@@ -201,7 +214,7 @@ theorem eventually_manuscriptWSeed_singleton_feedback_fibre_theta_le
     rw [hx, ← hp₁]
     exact hmem.2.2.1.2.le.trans (P2EnhancedSeedSingletonPrimitive.literal_bounds j).2.2.2.1
   have hgHi : g ≤ 16 / 5 := by
-    simpa only [g, hp₁] using (singletonPairs_window hN1 ht hq hp).1
+    simpa only [g, hp₁] using (manuscriptWSeed_singleton_feedback_window hN1 ht hq hp).1
   have hU0 := zero_lt_one.trans hU
   have hR0 : 0 < R := by
     change 0 < Q / ((B * r.val : ℕ) : ℝ)
@@ -474,13 +487,13 @@ private theorem singleton_count_split {N : ℕ} (hN : 1 < N)
   have hsup (r : Fin (N + 1)) (hr : r ∈ A) :
       profile (relativePrime Q [t.2, t.1, q] r.val) ≤ 16 / 5 := by
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hr
-    exact (singletonPairs_window hN ht hq hp).1
+    exact (manuscriptWSeed_singleton_feedback_window hN ht hq hp).1
   have hsec (r : Fin (N + 1)) : manuscriptWSeedSingletonFeedbackSeconds N t q j r ⊆ primeWindow 1 (w r) z := by
     intro s hs
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hs
     obtain ⟨hpF, hp₁⟩ := Finset.mem_filter.mp hp
     rw [← hp₁]
-    exact (singletonPairs_window hN ht hq hpF).2
+    exact (manuscriptWSeed_singleton_feedback_window hN ht hq hpF).2
   have hsum :
       (∑ r ∈ A, ∑ s ∈ primeWindow 1 (w r) z, C r s) =
       (∑ r ∈ A, ∑ s ∈ primeWindow 1 (w r) z \ manuscriptWSeedSingletonFeedbackSeconds N t q j r, C r s) +
