@@ -42,6 +42,18 @@ def manuscriptWSeedChildTwentyOne (N D : ℕ) (Q : ℝ) : ℝ :=
   manuscriptLocal N D (seedCutoff Q D (227 / 50)) (seedCutoff Q D (353 / 100))
     (seedCutoff Q D (29 / 10)) (seedCutoff Q D (61 / 25)) (seedCutoff Q D (11 / 5))
 
+theorem cleanCount_le_literalCount_of_cutoff_le {N B D : ℕ} {z y : ℝ}
+    (hN : 4 ≤ N) (he : Even N) (hy : y ≤ z) :
+    cleanCount N B D z ≤ literalCount N D y := by
+  refine (cleanCount_le_literalCount N B D z).trans ?_
+  unfold literalCount
+  exact_mod_cast (Finset.card_le_card (by
+    intro p hp
+    obtain ⟨hpn, hprime, hd, hf⟩ := (mem_literalCarrier_iff hN he).mp hp
+    exact (mem_literalCarrier_iff hN he).mpr
+      ⟨hpn, hprime, hd, fun q hq hqz => hf q hq (hqz.trans_le hy)⟩ :
+    literalCarrier N D z ⊆ literalCarrier N D (y)))
+
 private theorem eventually_feedback_comparison (epsilon : ℝ) (hepsilon : 0 < epsilon) :
     ∀ᶠ N : ℕ in atTop, 1 < N ∧ (Even N → ∀ (B r s : ℕ) (Q z : ℝ),
       let D := B * r * s
@@ -83,15 +95,7 @@ private theorem eventually_feedback_comparison (epsilon : ℝ) (hepsilon : 0 < e
         exact hlo.trans hz₁
     · rw [((Nat.dvd_prime hs).mp hds).resolve_left hpp.ne_one]
       exact hlo.trans hz₂
-  have hcount : cleanCount N B D z ≤ literalCount N D (seedCutoff Q D (11 / 5)) := by
-    refine (cleanCount_le_literalCount N B D z).trans ?_
-    unfold literalCount
-    exact_mod_cast (Finset.card_le_card (by
-      intro p hp
-      obtain ⟨hpn, hprime, hd, hf⟩ := (mem_literalCarrier_iff (hT.trans hNT) he).mp hp
-      exact (mem_literalCarrier_iff (hT.trans hNT) he).mpr
-        ⟨hpn, hprime, hd, fun q hq hqz => hf q hq (hqz.trans_le hz)⟩ :
-      literalCarrier N D z ⊆ literalCarrier N D (seedCutoff Q D (11 / 5))))
+  have hcount := cleanCount_le_literalCount_of_cutoff_le (B := B) (D := D) (hT.trans hNT) he hz
   have hc := hcmp N hNT he Q {()} (fun _ => D) (fun _ => 1)
     (11 / 5) (227 / 50) (353 / 100) (29 / 10) (61 / 25) hQN
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -100,25 +104,19 @@ private theorem eventually_feedback_comparison (epsilon : ℝ) (hepsilon : 0 < e
   exact (mul_le_mul_of_nonneg_left hcount (by norm_num)).trans
     (by simpa only [Finset.sum_singleton, one_mul, manuscriptWSeedChildTwentyOne, Theta] using hc)
 
-/-- Uniform finite comparison for the four supported original pair windows.
-The first two use the fixed original cutoff and the last two the smaller
-prime. The same Q and the actual five-prime modulus enter the next seed. -/
-theorem eventually_manuscriptWSeed_pair_feedback_comparison
-    (epsilon : ℝ) (hepsilon : 0 < epsilon) :
-    ∀ᶠ N : ℕ in atTop, Even N → ∀ (E : ℕ × ℕ → Prop) (t : ℕ × ℕ),
-      t ∈ manuscriptRows N E → ∀ q ∈ manuscriptWSeedPrimes N t,
-      ∀ (piece : Fin 4) (r : Fin (N + 1) × Fin (N + 1)),
-      let B := t.1 * t.2 * q
-      let Q := manuscriptPrimeLevel N t
-      let old := [t.2, t.1, q]
-      let D := B * r.1.val * r.2.val
-      r ∈ pairChildren 0 piece N Q old (physicalPrime N q) →
-      P5OriginalFeedbackDomains.pairProfile parameters piece (pairPoint Q old r.1.val r.2.val) ≤ 11 / 5 →
-      5 * cleanCount N B D (if piece.val < 2 then seedCutoff Q B (227 / 50) else (r.1.val : ℝ)) ≤
-        manuscriptWSeedChildTwentyOne N D Q + epsilon * Theta N Q {D} (fun _ => 1) := by
-  filter_upwards [eventually_feedback_comparison epsilon hepsilon] with N hNcmp
-  obtain ⟨hN, hcmp⟩ := hNcmp
-  intro he E t ht q hq piece r
+theorem manuscriptWSeed_pair_feedback_admitted
+    {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop} {t : ℕ × ℕ}
+    (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    (piece : Fin 4) (r : Fin (N + 1) × Fin (N + 1)) :
+    let B := t.1 * t.2 * q
+    let Q := manuscriptPrimeLevel N t
+    let old := [t.2, t.1, q]
+    let D := B * r.1.val * r.2.val
+    r ∈ pairChildren 0 piece N Q old (physicalPrime N q) →
+    P5OriginalFeedbackDomains.pairProfile parameters piece (pairPoint Q old r.1.val r.2.val) ≤ 11 / 5 →
+    (a / 5 : ℝ) ≤ Real.log (Q / (D : ℝ)) / Real.log (N : ℝ) ∧ 1 < Q / (D : ℝ) ∧
+    seedCutoff Q D (11 / 5) ≤ (if piece.val < 2 then seedCutoff Q B (227 / 50) else (r.1.val : ℝ)) ∧
+    seedCutoff Q D (11 / 5) ≤ (r.1.val : ℝ) ∧ seedCutoff Q D (11 / 5) ≤ (r.2.val : ℝ) := by
   dsimp only
   intro hr hshort
   let B := t.1 * t.2 * q
@@ -135,7 +133,7 @@ theorem eventually_manuscriptWSeed_pair_feedback_comparison
     rw [parentProduct, (pairWord_history old r.1.val r.2.val).2.2, hBprod]
     dsimp only [D]
     ac_rfl
-  obtain ⟨hB, hU, hQN, hprev, _, _⟩ := manuscriptWSeed_comparison_admitted hN ht hq
+  have hU := (manuscriptWSeed_comparison_admitted hN ht hq).2.1
   obtain ⟨hp, hw, hord, hx, _, _, _⟩ := mem_pairChildren.mp hr
   have hx' : x ∈ P5OriginalActionMassBound.W2PairDomain parameters piece := hx
   have hL : a < L := (manuscriptWSeed_feedback_level hN ht hq).2.1
@@ -178,30 +176,49 @@ theorem eventually_manuscriptWSeed_pair_feedback_comparison
       rw [← hLlog]
       exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hN.le) hfixedCut
     · exact hseed
-  exact hcmp he B _ _ Q z hB hp.1.1 hp.2.1 hQN hprev (hRlog ▸ hRmin) hR hz hseed
-    (hseed.trans (by exact_mod_cast hord.le))
+  exact ⟨hRlog ▸ hRmin, hR, hz, hseed, hseed.trans (by exact_mod_cast hord.le)⟩
 
-/-- Uniform finite comparison for the nested Buchstab counts from the
-three negative singleton occurrences. The actual cutoff is the last prime. -/
-theorem eventually_manuscriptWSeed_singleton_feedback_comparison
+/-- Uniform finite comparison for the four supported original pair windows.
+The first two use the fixed original cutoff and the last two the smaller
+prime. The same Q and the actual five-prime modulus enter the next seed. -/
+theorem eventually_manuscriptWSeed_pair_feedback_comparison
     (epsilon : ℝ) (hepsilon : 0 < epsilon) :
     ∀ᶠ N : ℕ in atTop, Even N → ∀ (E : ℕ × ℕ → Prop) (t : ℕ × ℕ),
       t ∈ manuscriptRows N E → ∀ q ∈ manuscriptWSeedPrimes N t,
-      ∀ (piece : Fin 3) (r s : Fin (N + 1)),
+      ∀ (piece : Fin 4) (r : Fin (N + 1) × Fin (N + 1)),
       let B := t.1 * t.2 * q
       let Q := manuscriptPrimeLevel N t
       let old := [t.2, t.1, q]
-      let parent := singleWord old r.val
-      let D := B * r.val * s.val
-      r ∈ singleChildren (.w2 0 piece) N Q old (physicalPrime N q) →
-      s ∈ singleChildren (.buchstab false (profile (relativePrime Q old r.val)))
-        N Q parent (physicalPrime N r.val) →
-      buchstabArgument Q parent s.val ≤ 11 / 5 →
-      5 * cleanCount N B D (s.val : ℝ) ≤
+      let D := B * r.1.val * r.2.val
+      r ∈ pairChildren 0 piece N Q old (physicalPrime N q) →
+      P5OriginalFeedbackDomains.pairProfile parameters piece (pairPoint Q old r.1.val r.2.val) ≤ 11 / 5 →
+      5 * cleanCount N B D (if piece.val < 2 then seedCutoff Q B (227 / 50) else (r.1.val : ℝ)) ≤
         manuscriptWSeedChildTwentyOne N D Q + epsilon * Theta N Q {D} (fun _ => 1) := by
   filter_upwards [eventually_feedback_comparison epsilon hepsilon] with N hNcmp
   obtain ⟨hN, hcmp⟩ := hNcmp
-  intro he E t ht q hq piece r s
+  intro he E t ht q hq piece r
+  dsimp only
+  intro hr hshort
+  obtain ⟨hRmin, hR, hz, hz₁, hz₂⟩ := manuscriptWSeed_pair_feedback_admitted hN ht hq piece r hr hshort
+  obtain ⟨hB, _, hQN, hprev, _, _⟩ := manuscriptWSeed_comparison_admitted hN ht hq
+  have hm := mem_pairChildren.mp hr
+  exact hcmp he _ _ _ _ _ hB hm.1.1.1 hm.1.2.1 hQN hprev hRmin hR hz hz₁ hz₂
+
+theorem manuscriptWSeed_singleton_feedback_admitted
+    {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop} {t : ℕ × ℕ}
+    (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    (piece : Fin 3) (r s : Fin (N + 1)) :
+    let B := t.1 * t.2 * q
+    let Q := manuscriptPrimeLevel N t
+    let old := [t.2, t.1, q]
+    let parent := singleWord old r.val
+    let D := B * r.val * s.val
+    r ∈ singleChildren (.w2 0 piece) N Q old (physicalPrime N q) →
+    s ∈ singleChildren (.buchstab false (profile (relativePrime Q old r.val)))
+      N Q parent (physicalPrime N r.val) →
+    buchstabArgument Q parent s.val ≤ 11 / 5 →
+    (a / 5 : ℝ) ≤ Real.log (Q / (D : ℝ)) / Real.log (N : ℝ) ∧ 1 < Q / (D : ℝ) ∧
+    seedCutoff Q D (11 / 5) ≤ (s.val : ℝ) ∧ seedCutoff Q D (11 / 5) ≤ (r.val : ℝ) := by
   dsimp only
   intro hr hs hshort
   let B := t.1 * t.2 * q
@@ -220,7 +237,6 @@ theorem eventually_manuscriptWSeed_singleton_feedback_comparison
     rw [parentProduct, (singleWord_history parent s.val).2.2]
     change parentProduct (singleWord old r.val) * s.val = D
     rw [parentProduct, (singleWord_history old r.val).2.2, hBprod]
-  obtain ⟨hB, _, hQN, hprev, _, _⟩ := manuscriptWSeed_comparison_admitted hN ht hq
   have hr' := mem_singleChildren.mp hr
   have hs' := mem_singleChildren.mp hs
   have hu : u ∈ P5OriginalActionMassBound.W2SingletonDomain parameters piece := hr'.2.2.1
@@ -255,8 +271,35 @@ theorem eventually_manuscriptWSeed_singleton_feedback_comparison
   have horder : (s.val : ℝ) ≤ r.val := by
     rw [← feedback_prime_power hN hs'.1.1.pos, ← feedback_prime_power hN hr'.1.1.pos]
     exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hN.le) hs'.2.2.2.1.le
-  exact hcmp he B _ _ Q (s.val : ℝ) hB hr'.1.1 hs'.1.1 hQN hprev
-    (hRlog ▸ hRmin) hR hseed (hseed.trans horder) hseed
+  exact ⟨hRlog ▸ hRmin, hR, hseed, hseed.trans horder⟩
+
+/-- Uniform finite comparison for the nested Buchstab counts from the
+three negative singleton occurrences. The actual cutoff is the last prime. -/
+theorem eventually_manuscriptWSeed_singleton_feedback_comparison
+    (epsilon : ℝ) (hepsilon : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, Even N → ∀ (E : ℕ × ℕ → Prop) (t : ℕ × ℕ),
+      t ∈ manuscriptRows N E → ∀ q ∈ manuscriptWSeedPrimes N t,
+      ∀ (piece : Fin 3) (r s : Fin (N + 1)),
+      let B := t.1 * t.2 * q
+      let Q := manuscriptPrimeLevel N t
+      let old := [t.2, t.1, q]
+      let parent := singleWord old r.val
+      let D := B * r.val * s.val
+      r ∈ singleChildren (.w2 0 piece) N Q old (physicalPrime N q) →
+      s ∈ singleChildren (.buchstab false (profile (relativePrime Q old r.val)))
+        N Q parent (physicalPrime N r.val) →
+      buchstabArgument Q parent s.val ≤ 11 / 5 →
+      5 * cleanCount N B D (s.val : ℝ) ≤
+        manuscriptWSeedChildTwentyOne N D Q + epsilon * Theta N Q {D} (fun _ => 1) := by
+  filter_upwards [eventually_feedback_comparison epsilon hepsilon] with N hNcmp
+  obtain ⟨hN, hcmp⟩ := hNcmp
+  intro he E t ht q hq piece r s
+  dsimp only
+  intro hr hs hshort
+  obtain ⟨hRmin, hR, hseed, hz₁⟩ := manuscriptWSeed_singleton_feedback_admitted hN ht hq piece r s hr hs hshort
+  obtain ⟨hB, _, hQN, hprev, _, _⟩ := manuscriptWSeed_comparison_admitted hN ht hq
+  exact hcmp he _ _ _ _ _ hB (mem_singleChildren.mp hr).1.1 (mem_singleChildren.mp hs).1.1
+    hQN hprev hRmin hR hseed hz₁ hseed
 
 end
 

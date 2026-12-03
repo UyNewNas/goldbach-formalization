@@ -15,7 +15,7 @@ open P2SeedOmegaLiteralFibre (a1 a2 ordinaryTriangle ordinaryRectangle omegaCap)
 open P2SeedOmegaLiteralFunctional (badMassLog switchCost actualJ2omega)
 open P5OriginalCoefficientArithmetic (K0)
 
-private theorem manuscriptWSeed_theta_sum_nonneg {N : ℕ} (hN : 4 ≤ N) (E : ℕ × ℕ → Prop) :
+theorem manuscriptWSeed_theta_sum_nonneg {N : ℕ} (hN : 4 ≤ N) (E : ℕ × ℕ → Prop) :
     0 ≤ ∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
       Theta N (manuscriptPrimeLevel N t) {t.1 * t.2 * q} (fun _ => 1) := by
   apply Finset.sum_nonneg

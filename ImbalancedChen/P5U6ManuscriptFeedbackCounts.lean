@@ -13,7 +13,7 @@ open P2EnhancedLowerPrimeChildCarriers
 open P2EnhancedSeedSingletonPrimitive (parameters profile a0 s0)
 open P2EnhancedTwentyOneSameQWeighted (Theta)
 open P2EnhancedTwentyOneTrimError (cleanCarrier cleanCount)
-open P2EnhancedLiteralSieveError (mem_literalCarrier_iff)
+open P2EnhancedLiteralSieveError (literalCount mem_literalCarrier_iff)
 open P2EnhancedTwentyOneManuscript (manuscriptSingle manuscriptPair manuscriptLocal)
 open P2EnhancedTwentyOneManuscriptWords (manuscriptGamma manuscriptSwitched manuscriptTuples)
 
@@ -554,7 +554,7 @@ def manuscriptWSeedMovingFeedbackRemainder (N : ℕ) (t : ℕ × ℕ) (q : ℕ) 
   ∑ l ∈ A \ (manuscriptWSeedFeedbackPairs N t q (Fin.natAdd 2 j)).image
     (fun r => [r.1.val, r.2.val]), cleanCount N B (B * l.prod) (l.getD (l.length - 2) 0)
 
-private def feedbackTail (N B : ℕ) (cut : ℝ → ℝ) : ℝ :=
+def manuscriptWSeedFeedbackTail (N B : ℕ) (cut : ℝ → ℝ) : ℝ :=
   ((secondFunctionalMotherPrefixIndices.drop 2).map
     (manuscriptGamma N B (cut (227 / 50)) (cut (353 / 100)) (cut (29 / 10))
       (cut (61 / 25)) (cut (11 / 5)))).sum
@@ -568,7 +568,7 @@ def manuscriptWSeedFeedbackRemainder (N : ℕ) (t : ℕ × ℕ) (q : ℕ) : ℝ 
   4 * cleanCount N B B (cut (227 / 50)) + cleanCount N B B (cut (353 / 100)) +
     (∑ j : Fin 3, manuscriptWSeedSingletonFeedbackRemainder N t q j) +
     (∑ j : Fin 2, manuscriptWSeedOrdinaryFeedbackRemainder N t q j) +
-    (∑ j : Fin 2, manuscriptWSeedMovingFeedbackRemainder N t q j) + feedbackTail N B cut
+    (∑ j : Fin 2, manuscriptWSeedMovingFeedbackRemainder N t q j) + manuscriptWSeedFeedbackTail N B cut
 
 /-- The seven positive child counts, with the original window labels
 and all cofactor cutoffs retained. -/
@@ -611,7 +611,7 @@ theorem manuscriptWSeed_twentyOne_feedback_split {N : ℕ} (hN : 1 < N)
         manuscriptWSeedMovingFeedbackRemainder N t q 1 := hMov 1
   have hsw : manuscriptSwitched N B z₀ z₁ z₂ z₃ z₄ =
       manuscriptGamma N B z₀ z₁ z₂ z₃ z₄ 7 +
-        (manuscriptGamma N B z₀ z₁ z₂ z₃ z₄ 8 + feedbackTail N B cut) := rfl
+        (manuscriptGamma N B z₀ z₁ z₂ z₃ z₄ 8 + manuscriptWSeedFeedbackTail N B cut) := rfl
   change -manuscriptSingle N B z₀ z₄ = manuscriptWSeedSingletonFeedbackRemainder N t q 0 +
     (∑ r ∈ manuscriptWSeedFeedbackSingles N t q 0, singletonFeedbackCount t q r) at hs₀
   change -manuscriptSingle N B z₀ z₂ = manuscriptWSeedSingletonFeedbackRemainder N t q 1 +
@@ -628,6 +628,50 @@ theorem manuscriptWSeed_twentyOne_feedback_split {N : ℕ} (hN : 1 < N)
   dsimp only [B, cut, z₀, z₁]
   ring
 
+
+/-- The preceding short-seed counts on the seven actual tagged
+children, with the same total level and their own enlarged moduli. -/
+def manuscriptWSeedFeedbackSeedCount (N : ℕ) (t : ℕ × ℕ) (q : ℕ) : ℝ :=
+  let B := t.1 * t.2 * q
+  let Q := manuscriptPrimeLevel N t
+  let C (r : Fin (N + 1) × Fin (N + 1)) :=
+    let D := B * r.1.val * r.2.val
+    literalCount N D (seedCutoff Q D (11 / 5))
+  (∑ j : Fin 3, ∑ r ∈ manuscriptWSeedFeedbackSingles N t q j, C r) +
+    ∑ j : Fin 4, ∑ r ∈ manuscriptWSeedFeedbackPairs N t q j, C r
+
+/-- Each occurrence uses its preceding short-seed count at the same
+actual prefix. Cutoff monotonicity includes all of its cleaned outputs. -/
+theorem manuscriptWSeed_feedback_count_le_seed_count {N : ℕ} (hN : 4 ≤ N) (he : Even N)
+    {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
+    {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t) :
+    manuscriptWSeedFeedbackCount N t q ≤ manuscriptWSeedFeedbackSeedCount N t q := by
+  have hN1 : 1 < N := by omega
+  unfold manuscriptWSeedFeedbackCount manuscriptWSeedFeedbackSeedCount
+  apply add_le_add
+  · apply Finset.sum_le_sum
+    intro j _
+    apply Finset.sum_le_sum
+    intro r hr
+    obtain ⟨hr₁, hr₂, hshort⟩ := singletonPairs_members hr
+    exact cleanCount_le_literalCount_of_cutoff_le hN he
+      (manuscriptWSeed_singleton_feedback_admitted hN1 ht hq j r.1 r.2 hr₁ hr₂ hshort).2.2.1
+  · apply Finset.sum_le_sum
+    intro j _
+    apply Finset.sum_le_sum
+    intro r hr
+    obtain ⟨hpair, hshort⟩ := Finset.mem_filter.mp hr
+    exact cleanCount_le_literalCount_of_cutoff_le hN he
+      (manuscriptWSeed_pair_feedback_admitted hN1 ht hq j r hpair hshort).2.2.1
+
+/-- The same-level mass of the seven actual tagged feedback families. -/
+def manuscriptWSeedFeedbackTheta (N : ℕ) (t : ℕ × ℕ) (q : ℕ) : ℝ :=
+  let B := t.1 * t.2 * q
+  let Q := manuscriptPrimeLevel N t
+  (∑ j : Fin 3, ∑ r ∈ manuscriptWSeedFeedbackSingles N t q j,
+    Theta N Q {B * r.1.val * r.2.val} (fun _ => 1)) +
+  ∑ j : Fin 4, ∑ r ∈ manuscriptWSeedFeedbackPairs N t q j,
+    Theta N Q {B * r.1.val * r.2.val} (fun _ => 1)
 
 /-- The next twenty-one-term cost and its finite correction, summed over
 the same seven families and on the same physical level Q. -/
