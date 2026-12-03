@@ -562,13 +562,36 @@ B 线输入为原编号和秩上同系数的一个 signed PP 和。冻结尾项�
 
 `eventually_manuscriptWSeed_moving_pair_count_le_frozen` 对任意保留行给出
 两项实际正计数的上界，保留上述两个普通费用和准确的带符号
-`manuscriptWSeedMovingPairRemainder`。这个余项仍覆盖完整模数范围，
-短模数经典 BV 支付及长模数供应的拆分待接入。F084 整体、H248 四轮反馈和
-`hLower` 仍为 OPEN。
+`manuscriptWSeedMovingPairRemainder`。这个接口保留完整模数范围。
 [移动截点与实际普通计数](../../ImbalancedChen/P5U6ManuscriptMovingPairs.lean)
 
 六个相关模块通过严格编译，三个模块通过独立内核回放。六项公开接口类型核对通过，
 传递公理只有 `propext`、`Classical.choice`、`Quot.sound`。
+
+## F084-S1 移动双子的短段支付与普通种子装配（2026-12-03）
+
+两组普通双子复用同一个经典 BV 支付证明。固定完整模数 `m = dk` 后，两个原项标签
+与五个大素数槽至多有 `2 * floor(1/eta)^5` 种，标记确定后筛除数 `k` 唯一。
+原生上筛系数的绝对值至多一，短模数的总费用为 `O(N/log^3 N)`。统一截点和阈值
+先于行掩码选定。
+[共用的经典支付](../../ImbalancedChen/P5U6ManuscriptPairShort.lean)
+
+`exists_manuscriptWSeed_moving_pair_count_le_frozen_with_long` 把短段费用与
+已证的非互素中心费用各计入一半误差预算。原 `Γ7,Γ8` 的实际计数上界保留两项
+冻稿积分与 `manuscriptWSeedMovingPairLong`，其中完整模数严格大于
+`panModulusCutoff N D`，并使用原生上筛的原系数。
+[实际移动双子的长段](../../ImbalancedChen/P5U6ManuscriptMovingPairs.lean)
+
+`exists_manuscriptRows_lower_of_repaired_seed_with_long_remainders` 将普通基底、
+四个普通双子、角区及正切换尾项接到实际未删第六行，保留原 `1/5`。
+负单子长余项在正费用括号内取负号，正基底和两组普通双子长余项取正号。
+角区和切换尾项仍分别接收同一物理上筛系数的 signed PP，A 线密度输入仍为 `K0`。
+标量种子费用尚需精确识别为冻稿 `actualJ2omega` 的归一化表达式，H248 四轮反馈、
+F084 整体和 `hLower` 仍为 OPEN。
+[实际第六行的普通种子下界](../../ImbalancedChen/P5U6ManuscriptRepairedSeed.lean)
+
+五个相关模块通过严格编译，三个改动模块通过独立内核回放。六项公开接口类型核对
+通过，传递公理只有 `propext`、`Classical.choice`、`Quot.sound`。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 

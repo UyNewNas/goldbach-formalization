@@ -1,3 +1,4 @@
+import ImbalancedChen.P5U6ManuscriptPairShort
 import ImbalancedChen.P5U6ManuscriptSwitchedProduct
 import ImbalancedChen.P5U6ManuscriptCornerGeometry
 import ImbalancedChen.P2EnhancedSeedPairD7Integral
@@ -17,6 +18,7 @@ open P2EnhancedTwentyOneSameQWeighted (cutoff Theta Theta_pos)
 open P2EnhancedTwentyOneTrimError (cleanCount)
 open AnalyticNumberTheory.LargeSieve.Bombieri1965Richert418 (logarithmicIntegral)
 open MathlibNt.SieveTheory.JurkatRichert1965ChenGammaOneQOne (jr1965F_eq_of_le_three)
+open MathlibNt.SieveTheory.LiuWeight (panModulusCutoff)
 
 private theorem moving_pair_slots {N q : ℕ} {t : ℕ × ℕ} (j : Fin 2) {l : List ℕ}
     (hl : l ∈ manuscriptWSeedSwitchTuples N t q (7 + j.val)) :
@@ -595,6 +597,157 @@ theorem eventually_manuscriptWSeed_moving_pair_count_le_frozen
       ∑ j : Fin 2, ∑ l ∈ manuscriptWSeedSwitchTuples N t q (7 + j.val), Bad t q l) ≤
       delta * singularNormalization N := hc
   exact htotal.trans (add_le_add le_rfl hbad)
+
+
+private abbrev MovingPairLabel := Σ _ : ℕ × ℕ, Σ _ : ℕ, Σ _ : Fin 2, List ℕ
+
+private def movingPairLabels (N : ℕ) (E : ℕ × ℕ → Prop) : Finset MovingPairLabel :=
+  (manuscriptRows N E).sigma fun t => (manuscriptWSeedPrimes N t).sigma fun q =>
+    (Finset.univ : Finset (Fin 2)).sigma fun j => manuscriptWSeedSwitchTuples N t q (7 + j.val)
+
+private def movingPairSlot (j : MovingPairLabel) : Fin 5 → ℕ :=
+  ![j.1.1, j.1.2, j.2.1, j.2.2.2.getD 0 0, j.2.2.2.getD 1 0]
+
+private def movingPairPrefix (j : MovingPairLabel) : ℕ :=
+  j.1.1 * j.1.2 * j.2.1 * j.2.2.2.getD 0 0 * j.2.2.2.getD 1 0
+
+private theorem movingPairPrefix_eq_prod (j : MovingPairLabel) :
+    (∏ i, movingPairSlot j i) = movingPairPrefix j := by
+  simp only [movingPairSlot, movingPairPrefix, Fin.prod_univ_succ, Fin.prod_univ_zero,
+    Matrix.cons_val_zero, Matrix.cons_val_succ, mul_one, mul_assoc]
+
+private theorem moving_pair_label_word {N : ℕ} {E : ℕ × ℕ → Prop} {j : MovingPairLabel}
+    (hj : j ∈ movingPairLabels N E) :
+    [movingPairSlot j 3, movingPairSlot j 4] = j.2.2.2 := by
+  have hl := (Finset.mem_sigma.mp (Finset.mem_sigma.mp (Finset.mem_sigma.mp hj).2).2).2
+  obtain ⟨p, r, h, _⟩ := moving_pair_slots j.2.2.1 hl
+  change [j.2.2.2.getD 0 0, j.2.2.2.getD 1 0] = j.2.2.2
+  rw [h]
+  rfl
+
+private theorem movingPairPrefix_eq {N : ℕ} {E : ℕ × ℕ → Prop} {j : MovingPairLabel}
+    (hj : j ∈ movingPairLabels N E) :
+    movingPairPrefix j = j.1.1 * j.1.2 * j.2.1 * j.2.2.2.prod := by
+  have h := congrArg List.prod (moving_pair_label_word hj)
+  change (j.2.2.2.getD 0 0 * (j.2.2.2.getD 1 0 * 1)) = j.2.2.2.prod at h
+  rw [mul_one] at h
+  unfold movingPairPrefix
+  rw [mul_assoc (j.1.1 * j.1.2 * j.2.1), h]
+
+private theorem movingPairLabel_eq_of_tag_slot {N : ℕ} {E : ℕ × ℕ → Prop}
+    {j k : MovingPairLabel} (hj : j ∈ movingPairLabels N E) (hk : k ∈ movingPairLabels N E)
+    (hi : j.2.2.1 = k.2.2.1) (h : movingPairSlot j = movingPairSlot k) : j = k := by
+  have hs (i : Fin 5) := congrFun h i
+  have ht : j.1 = k.1 := Prod.ext (hs 0) (hs 1)
+  have hq : j.2.1 = k.2.1 := hs 2
+  have hl : j.2.2.2 = k.2.2.2 := by
+    rw [← moving_pair_label_word hj, ← moving_pair_label_word hk, h]
+  exact Sigma.ext ht (heq_of_eq (Sigma.ext hq (heq_of_eq (Sigma.ext hi (heq_of_eq hl)))))
+
+private theorem movingPairLabel_prime_floor {N : ℕ} {E : ℕ × ℕ → Prop} (hN : 1 < N)
+    {j : MovingPairLabel} (hj : j ∈ movingPairLabels N E) (i : Fin 5) :
+    (movingPairSlot j i).Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ movingPairSlot j i := by
+  obtain ⟨ht, hrest⟩ := Finset.mem_sigma.mp hj
+  obtain ⟨hq, hpair⟩ := Finset.mem_sigma.mp hrest
+  have hl := (Finset.mem_sigma.mp hpair).2
+  have hz := (manuscriptWSeed_comparison_admitted hN ht hq).2.2.2.2.1
+  have hp (p : ℕ) (hp : p ∈ j.2.2.2) : p.Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ p :=
+    let h := (manuscriptWSeed_switch_tuple_mem hl).2.2 p hp
+    ⟨h.1, hz.trans h.2⟩
+  fin_cases i
+  · exact manuscriptWSeed_parent_slot_prime_floor hN ht hq 0
+  · exact manuscriptWSeed_parent_slot_prime_floor hN ht hq 1
+  · exact manuscriptWSeed_parent_slot_prime_floor hN ht hq 2
+  · exact hp _ (moving_pair_label_word hj ▸ List.mem_cons_self)
+  · exact hp _ (moving_pair_label_word hj ▸ List.mem_cons_of_mem _ List.mem_cons_self)
+
+private def movingPairAPPart (N : ℕ) (t : ℕ × ℕ) (q : ℕ)
+    (keep : ℕ → Prop) [DecidablePred keep] : ℝ :=
+  ∑ j : Fin 2, ∑ l ∈ manuscriptWSeedSwitchTuples N t q (7 + j.val),
+    let d := t.1 * t.2 * q * l.prod
+    manuscriptNativePairAPPart N d N (manuscriptWSeedMovingPairUpperCutoff N t q l)
+      (manuscriptPrimeLevel N t / (d : ℝ)) keep
+
+/-- The actual moving-pair remainder on the long side of the classical BV
+cutoff. The same native coefficient is used at each full physical modulus. -/
+def manuscriptWSeedMovingPairLong (N : ℕ) (D : ℝ) (t : ℕ × ℕ) (q : ℕ) : ℝ :=
+  movingPairAPPart N t q (fun m => panModulusCutoff N D < m)
+
+private theorem movingPairRemainder_eq_parts (N : ℕ) (D : ℝ) (t : ℕ × ℕ) (q : ℕ) :
+    manuscriptWSeedMovingPairRemainder N t q =
+      movingPairAPPart N t q (fun m => m ≤ panModulusCutoff N D) +
+      manuscriptWSeedMovingPairLong N D t q := by
+  unfold manuscriptWSeedMovingPairRemainder manuscriptWSeedMovingPairLong movingPairAPPart
+  simp only [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro j _
+  apply Finset.sum_congr rfl
+  intro l _
+  rw [← manuscriptNativePairAPPart_split, manuscriptNativePairAPPart_all]
+
+private theorem eventually_movingPair_short_paid (delta : ℝ) (hdelta : 0 < delta) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
+      |∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+        movingPairAPPart N t q (fun m => m ≤ panModulusCutoff N D)| ≤ delta * singularNormalization N := by
+  obtain ⟨D, hD, hBV⟩ := exists_manuscriptWSeed_native_pair_short_paid movingPairLabels
+    movingPairPrefix (fun j => j.2.2.1) movingPairSlot id
+    (fun N j => manuscriptWSeedMovingPairUpperCutoff N j.1 j.2.1 j.2.2.2)
+    (fun N j => manuscriptPrimeLevel N j.1 / (movingPairPrefix j : ℝ))
+    movingPairPrefix_eq_prod (by
+      intro N E j k hj hk hi hs
+      exact movingPairLabel_eq_of_tag_slot hj hk hi hs)
+    (fun _ _ hN _ hj => movingPairLabel_prime_floor hN hj) delta hdelta
+  refine ⟨D, hD, ?_⟩
+  filter_upwards [hBV] with N h
+  intro E
+  have hsum : (∑ j ∈ movingPairLabels N E,
+      manuscriptNativePairAPPart N (movingPairPrefix j) N
+        (manuscriptWSeedMovingPairUpperCutoff N j.1 j.2.1 j.2.2.2)
+        (manuscriptPrimeLevel N j.1 / (movingPairPrefix j : ℝ))
+        (fun m => m ≤ panModulusCutoff N D)) =
+      ∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+        movingPairAPPart N t q (fun m => m ≤ panModulusCutoff N D) := by
+    simp only [movingPairLabels, Finset.sum_sigma, movingPairAPPart]
+    apply Finset.sum_congr rfl
+    intro t ht
+    apply Finset.sum_congr rfl
+    intro q hq
+    apply Finset.sum_congr rfl
+    intro j _
+    apply Finset.sum_congr rfl
+    intro l hl
+    have hj : (⟨t, q, j, l⟩ : MovingPairLabel) ∈ movingPairLabels N E :=
+      Finset.mem_sigma.mpr ⟨ht, Finset.mem_sigma.mpr ⟨hq, Finset.mem_sigma.mpr ⟨Finset.mem_univ j, hl⟩⟩⟩
+    rw [movingPairPrefix_eq hj]
+  rw [← hsum]
+  exact h E
+
+
+/-- Classical BV pays the short physical moduli in the actual Gamma7 and
+Gamma8 count. Only the native signed long remainder is still charged. -/
+theorem exists_manuscriptWSeed_moving_pair_count_le_frozen_with_long
+    (epsilon delta : ℝ) (heps : 0 < epsilon) (hdelta : 0 < delta) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop, Even N → ∀ E : ℕ × ℕ → Prop,
+      (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+        let B := t.1 * t.2 * q
+        let z := cutoff (manuscriptPrimeLevel N t) B
+        manuscriptGamma N B (z (227 / 50)) (z (353 / 100)) (z (29 / 10)) (z (61 / 25)) (z (11 / 5)) 7 +
+        manuscriptGamma N B (z (227 / 50)) (z (353 / 100)) (z (29 / 10)) (z (61 / 25)) (z (11 / 5)) 8) ≤
+        (ordinaryTriangle a1 + ordinaryRectangle a1 a2 + epsilon) *
+          (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+            Theta N (manuscriptPrimeLevel N t) {t.1 * t.2 * q} (fun _ => 1)) +
+        (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t, manuscriptWSeedMovingPairLong N D t q) +
+        delta * singularNormalization N := by
+  obtain ⟨D, hD, hshort⟩ := eventually_movingPair_short_paid (delta / 2) (half_pos hdelta)
+  refine ⟨D, hD, ?_⟩
+  filter_upwards [hshort, eventually_manuscriptWSeed_moving_pair_count_le_frozen
+    epsilon (delta / 2) heps (half_pos hdelta)] with N hshort hcount
+  intro he E
+  have h := hcount he E
+  simp only [movingPairRemainder_eq_parts N D, Finset.sum_add_distrib] at h
+  have hp := (le_abs_self _).trans (hshort E)
+  simp only [Finset.sum_add_distrib]
+  linarith only [h, hp]
 
 end
 

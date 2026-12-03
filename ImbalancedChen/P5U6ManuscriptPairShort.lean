@@ -36,6 +36,21 @@ private theorem pairPrefix_eq (j : PairLabel) : (∏ i, pairSlot j i) = pairPref
   simp only [pairSlot, pairPrefix, pairBase, Fin.prod_univ_succ, Fin.prod_univ_zero, Matrix.cons_val_zero,
     Matrix.cons_val_succ, mul_one, mul_assoc]
 
+/-- The three physical seed marks are prime and exceed the common
+large-prime floor used by both ordinary pair families. -/
+theorem manuscriptWSeed_parent_slot_prime_floor {N q : ℕ} {E : ℕ × ℕ → Prop} {t : ℕ × ℕ}
+    (hN : 1 < N) (ht : t ∈ manuscriptRows N E) (hq : q ∈ manuscriptWSeedPrimes N t)
+    (k : Fin 3) :
+    let p := (![t.1, t.2, q] : Fin 3 → ℕ) k
+    p.Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ p := by
+  obtain ⟨hb, _, _, hf, _, _⟩ := manuscriptWSeed_comparison_admitted hN ht hq
+  have hp := (manuscriptWSeed_prefix_prime_coprime hN ht hq k).1
+  refine ⟨hp, hf _ (Nat.mem_primeFactors.mpr ⟨hp, ?_, hb.ne'⟩)⟩
+  fin_cases k
+  · exact (dvd_mul_right _ _).trans (dvd_mul_right _ _)
+  · exact (dvd_mul_left _ _).trans (dvd_mul_right _ _)
+  · exact dvd_mul_left _ _
+
 private theorem pairLabel_prime_floor {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
     {j : PairLabel} (hj : j ∈ pairLabels N E) (i : Fin 5) :
     (pairSlot j i).Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ pairSlot j i := by
@@ -46,20 +61,11 @@ private theorem pairLabel_prime_floor {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ →
   obtain ⟨hx, hy⟩ := Finset.mem_product.mp hp'.1
   have hx' := mem_primeWindow.mp hx
   have hy' := mem_primeWindow.mp hy
-  have ⟨hb, _, _, hf, hz, _⟩ := manuscriptWSeed_comparison_admitted hN ht hq
-  have hpref (k : Fin 3) :
-      let p := (![j.1.1, j.1.2, j.2.1] : Fin 3 → ℕ) k
-      p.Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ p := by
-    have hh := (manuscriptWSeed_prefix_prime_coprime hN ht hq k).1
-    refine ⟨hh, hf _ (Nat.mem_primeFactors.mpr ⟨hh, ?_, hb.ne'⟩)⟩
-    fin_cases k
-    · exact (dvd_mul_right _ _).trans (dvd_mul_right _ _)
-    · exact (dvd_mul_left _ _).trans (dvd_mul_right _ _)
-    · exact dvd_mul_left _ _
+  have hz := (manuscriptWSeed_comparison_admitted hN ht hq).2.2.2.2.1
   fin_cases i
-  · exact hpref 0
-  · exact hpref 1
-  · exact hpref 2
+  · exact manuscriptWSeed_parent_slot_prime_floor hN ht hq 0
+  · exact manuscriptWSeed_parent_slot_prime_floor hN ht hq 1
+  · exact manuscriptWSeed_parent_slot_prime_floor hN ht hq 2
   · exact ⟨hx'.1, hz.trans hx'.2.2.1⟩
   · exact ⟨hy'.1, (hz.trans hx'.2.2.1).trans (by exact_mod_cast hp'.2.1.le)⟩
 
@@ -70,31 +76,51 @@ private theorem pairPrefix_pos {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
 
 private def pairMultiplicity : ℕ := 2 * ⌊1 / (a / (227 / 50))⌋₊ ^ 5
 
-private theorem pairLabels_card_le {N m : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
-    (hm : 0 < m) (hmN : m ≤ N) (S : Finset PairLabel) (hS : S ⊆ pairLabels N E)
-    (hd : ∀ j ∈ S, pairPrefix j ∣ m) : S.card ≤ pairMultiplicity := by
-  let P := m.primeFactors.filter (fun p : ℕ => (N : ℝ) ^ (a / (227 / 50)) ≤ p)
-  have hmem (j : S) (i : Fin 5) : pairSlot j.val i ∈ P := by
-    have h := pairLabel_prime_floor hN (hS j.property) i
-    have hi : pairSlot j.val i ∣ pairPrefix j.val := by
-      rw [← pairPrefix_eq]
-      exact dvd_prod_of_mem (pairSlot j.val) (Finset.mem_univ i)
+private theorem five_prime_prefix_count_le {ι : Type*} {N m : ℕ} {eta : ℝ}
+    (hN : 1 < N) (hm : 0 < m) (hmN : m ≤ N) (heta : 0 < eta)
+    (S : Finset ι) (baseModulus : ι → ℕ) (tag : ι → Fin 2) (slot : ι → Fin 5 → ℕ)
+    (hprod : ∀ j, (∏ i, slot j i) = baseModulus j)
+    (hinjective : ∀ ⦃j k⦄, j ∈ S → k ∈ S → tag j = tag k → slot j = slot k → j = k)
+    (hfloor : ∀ j ∈ S, ∀ i, (slot j i).Prime ∧ (N : ℝ) ^ eta ≤ slot j i)
+    (hd : ∀ j ∈ S, baseModulus j ∣ m) : S.card ≤ 2 * ⌊1 / eta⌋₊ ^ 5 := by
+  let P := m.primeFactors.filter (fun p : ℕ => (N : ℝ) ^ eta ≤ p)
+  have hmem (j : S) (i : Fin 5) : slot j.val i ∈ P := by
+    have h := hfloor j.val j.property i
+    have hi : slot j.val i ∣ baseModulus j.val := by
+      rw [← hprod]
+      exact dvd_prod_of_mem (slot j.val) (Finset.mem_univ i)
     exact Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨h.1, hi.trans (hd _ j.property), hm.ne'⟩, h.2⟩
-  let encode (j : S) : Fin 2 × (Fin 5 → P) := (j.val.2.2.1, fun i => ⟨pairSlot j.val i, hmem j i⟩)
+  let encode (j : S) : Fin 2 × (Fin 5 → P) := (tag j.val, fun i => ⟨slot j.val i, hmem j i⟩)
   have hinj : Function.Injective encode := by
     intro j k h
-    have hi := congrArg Prod.fst h
-    have hs (i : Fin 5) := congrArg (fun w : Fin 2 × (Fin 5 → P) => (w.2 i).val) h
-    have ht : j.val.1 = k.val.1 := Prod.ext (hs 0) (hs 1)
-    have hq : j.val.2.1 = k.val.2.1 := hs 2
-    have hp : j.val.2.2.2 = k.val.2.2.2 := Prod.ext (hs 3) (hs 4)
     apply Subtype.ext
-    exact Sigma.ext ht (heq_of_eq (Sigma.ext hq (heq_of_eq (Sigma.ext hi (heq_of_eq hp)))))
+    apply hinjective j.property k.property
+    · exact congrArg Prod.fst h
+    · funext i
+      exact congrArg (fun w : Fin 2 × (Fin 5 → P) => (w.2 i).val) h
   have hcard : S.card ≤ 2 * P.card ^ 5 := by
     simpa only [Fintype.card_prod, Fintype.card_fin, Fintype.card_pi_const, Fintype.card_coe] using
       Fintype.card_le_of_injective encode hinj
   exact hcard.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left
-    (largePrimeDivisors_card_le hN hm hmN (by norm_num [a] : 0 < a / (227 / 50))) _))
+    (largePrimeDivisors_card_le hN hm hmN heta) _))
+
+private theorem pairLabel_eq_of_tag_slot {j k : PairLabel}
+    (hi : j.2.2.1 = k.2.2.1) (h : pairSlot j = pairSlot k) : j = k := by
+  have hs (i : Fin 5) := congrFun h i
+  have ht : j.1 = k.1 := Prod.ext (hs 0) (hs 1)
+  have hq : j.2.1 = k.2.1 := hs 2
+  have hp : j.2.2.2 = k.2.2.2 := Prod.ext (hs 3) (hs 4)
+  exact Sigma.ext ht (heq_of_eq (Sigma.ext hq (heq_of_eq (Sigma.ext hi (heq_of_eq hp)))))
+
+private theorem pairLabels_card_le {N m : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    (hm : 0 < m) (hmN : m ≤ N) (S : Finset PairLabel) (hS : S ⊆ pairLabels N E)
+    (hd : ∀ j ∈ S, pairPrefix j ∣ m) : S.card ≤ pairMultiplicity :=
+  five_prime_prefix_count_le hN hm hmN (by norm_num [a]) S pairPrefix
+    (fun j => j.2.2.1) pairSlot pairPrefix_eq
+    (by
+      intro j k _ _ ht hs
+      exact pairLabel_eq_of_tag_slot ht hs)
+    (fun _ hj => pairLabel_prime_floor hN (hS hj)) hd
 
 private def pairCount (N : ℕ) (j : PairLabel) : ℝ :=
   cleanCount N (pairBase j) (pairPrefix j) (seedCutoff (manuscriptPrimeLevel N j.1) (pairBase j) (227 / 50))
@@ -139,15 +165,34 @@ private def pairR (N : ℕ) (j : PairLabel) : ℝ := manuscriptPrimeLevel N j.1 
 
 private def pairY (N : ℕ) (j : PairLabel) : ℝ := manuscriptWSeedPairUpperCutoff N j.1 j.2.1 j.2.2.2
 
-private def pairSupport (N : ℕ) (j : PairLabel) : Finset ℕ :=
-  actualSmallRosserSupport (pairPrefix j * N) (Nat.ceil (cutoff N)) (pairY N j)
+/-- The native upper pair remainder on a chosen range of the full modulus. -/
+def manuscriptNativePairAPPart (N d cap : ℕ) (y R : ℝ)
+    (keep : ℕ → Prop) [DecidablePred keep] : ℝ :=
+  ∑ k ∈ actualSmallRosserSupport (d * N) cap y,
+    if d.Coprime N ∧ keep (d * k) then
+      actualSmallRosserPlus (d * N) cap y R k * primeAPError N (d * k) N else 0
 
-private def pairCoefficient (N : ℕ) (j : PairLabel) (k : ℕ) : ℝ :=
-  actualSmallRosserPlus (pairPrefix j * N) (Nat.ceil (cutoff N)) (pairY N j) (pairR N j) k
+theorem manuscriptNativePairAPPart_all (N d cap : ℕ) (y R : ℝ) :
+    manuscriptNativePairAPPart N d cap y R (fun _ => True) =
+      if d.Coprime N then nativeUpperRemainder N d cap y R else 0 := by
+  simp only [manuscriptNativePairAPPart, nativeUpperRemainder, and_true,
+    Finset.sum_ite_irrel, Finset.sum_const_zero]
+
+theorem manuscriptNativePairAPPart_split (N d cap X : ℕ) (y R : ℝ) :
+    manuscriptNativePairAPPart N d cap y R (fun _ => True) =
+      manuscriptNativePairAPPart N d cap y R (fun m => m ≤ X) +
+        manuscriptNativePairAPPart N d cap y R (fun m => X < m) := by
+  simp only [manuscriptNativePairAPPart, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro k _
+  by_cases hc : d.Coprime N
+  · by_cases hs : d * k ≤ X
+    · simp [hs, not_lt_of_ge hs]
+    · simp [hs, lt_of_not_ge hs]
+  · simp [hc]
 
 private def pairAPPart (N : ℕ) (j : PairLabel) (keep : ℕ → Prop) [DecidablePred keep] : ℝ :=
-  ∑ k ∈ pairSupport N j, if (pairPrefix j).Coprime N ∧ keep (pairPrefix j * k) then
-    pairCoefficient N j k * primeAPError N (pairPrefix j * k) N else 0
+  manuscriptNativePairAPPart N (pairPrefix j) (Nat.ceil (cutoff N)) (pairY N j) (pairR N j) keep
 
 /-- The ordinary positive doubletons retain the original native upper
 coefficient and complete modulus on their target-coprime long range. -/
@@ -155,12 +200,24 @@ def manuscriptWSeedPairLong (N : ℕ) (D : ℝ) (t : ℕ × ℕ) (q : ℕ) : ℝ
   ∑ i : Fin 2, ∑ p ∈ manuscriptWSeedOrdinaryPairs N t q i,
     pairAPPart N ⟨t, q, i, p⟩ (fun m => panModulusCutoff N D < m)
 
-private theorem eventually_pairShort_paid (delta : ℝ) (hdelta : 0 < delta) :
+/-- A single classical BV payment for two kinds of native upper pair
+occurrences, each marked by the five primes in its physical prefix. -/
+theorem exists_manuscriptWSeed_native_pair_short_paid {ι : Type*}
+    (labels : ℕ → (ℕ × ℕ → Prop) → Finset ι) (baseModulus : ι → ℕ)
+    (tag : ι → Fin 2) (slot : ι → Fin 5 → ℕ)
+    (cap : ℕ → ℕ) (cut level : ℕ → ι → ℝ)
+    (hprod : ∀ j, (∏ i, slot j i) = baseModulus j)
+    (hinjective : ∀ N E ⦃j k⦄, j ∈ labels N E → k ∈ labels N E →
+      tag j = tag k → slot j = slot k → j = k)
+    (hfloor : ∀ N E, 1 < N → ∀ j ∈ labels N E, ∀ i,
+      (slot j i).Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ slot j i)
+    (delta : ℝ) (hdelta : 0 < delta) :
     ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
-      |∑ j ∈ pairLabels N E, pairAPPart N j (fun m => m ≤ panModulusCutoff N D)| ≤
-        delta * singularNormalization N := by
+      |∑ j ∈ labels N E, manuscriptNativePairAPPart N (baseModulus j) (cap N) (cut N j) (level N j)
+          (fun m => m ≤ panModulusCutoff N D)| ≤ delta * singularNormalization N := by
   obtain ⟨D, hD, C, hC, hBV⟩ := richert418 (3 : ℝ) (by norm_num)
-  let M : ℝ := (pairMultiplicity : ℝ) + 1
+  let multiplicity : ℕ := 2 * ⌊1 / (a / (227 / 50))⌋₊ ^ 5
+  let M : ℝ := (multiplicity : ℝ) + 1
   have hM : 0 < M := by dsimp [M]; positivity
   have hlogTop : Tendsto (fun N : ℕ => Real.log (N : ℝ)) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
@@ -177,10 +234,16 @@ private theorem eventually_pairShort_paid (delta : ℝ) (hdelta : 0 < delta) :
     exact (div_le_self (Real.rpow_nonneg (Nat.cast_nonneg _) _) (Real.one_le_rpow hlog hD.le)).trans
       (by simpa only [Real.rpow_one] using
         Real.rpow_le_rpow_of_exponent_le hNr (by norm_num : (1 / 2 : ℝ) ≤ 1))
-  let modulus (u : Σ _ : PairLabel, ℕ) := pairPrefix u.1 * u.2
-  let f (u : Σ _ : PairLabel, ℕ) := pairCoefficient N u.1 u.2 * primeAPError N (modulus u) N
-  let A := (pairLabels N E).sigma (pairSupport N)
-  let S := A.filter (fun u => (pairPrefix u.1).Coprime N ∧ modulus u ≤ X)
+  let support (n : ℕ) (j : ι) := actualSmallRosserSupport (baseModulus j * n) (cap n) (cut n j)
+  let coeff (n : ℕ) (j : ι) (k : ℕ) :=
+    actualSmallRosserPlus (baseModulus j * n) (cap n) (cut n j) (level n j) k
+  have hprefix_pos {j : ι} (hj : j ∈ labels N E) : 0 < baseModulus j := by
+    rw [← hprod j]
+    exact Finset.prod_pos (fun i _ => (hfloor N E hN1 j hj i).1.pos)
+  let modulus (u : Σ _ : ι, ℕ) := baseModulus u.1 * u.2
+  let f (u : Σ _ : ι, ℕ) := (coeff N) u.1 u.2 * primeAPError N (modulus u) N
+  let A := (labels N E).sigma ((support N))
+  let S := A.filter (fun u => (baseModulus u.1).Coprime N ∧ modulus u ≤ X)
   let T := S.image modulus
   have hmod (m : ℕ) (hm : m ∈ T) : 0 < m ∧ m ≤ X ∧ m.Coprime N := by
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hm
@@ -188,27 +251,34 @@ private theorem eventually_pairShort_paid (delta : ℝ) (hdelta : 0 < delta) :
     obtain ⟨huJ, huK⟩ := Finset.mem_sigma.mp huA
     have hpos := (actualSmallRosserSupport_squarefree _ _ _ huK).ne_zero
     have hcop := (actualSmallRosserSupport_coprime_target _ _ _ huK).of_dvd_right (dvd_mul_left N _)
-    exact ⟨Nat.mul_pos (pairPrefix_pos hN1 huJ) (Nat.pos_of_ne_zero hpos), huX, huN.mul_left hcop⟩
+    exact ⟨Nat.mul_pos (hprefix_pos huJ) (Nat.pos_of_ne_zero hpos), huX, huN.mul_left hcop⟩
   have hmass (m : ℕ) (hm : m ∈ T) :
-      (∑ u ∈ S.filter (fun u => modulus u = m), |pairCoefficient N u.1 u.2|) ≤ M := by
+      (∑ u ∈ S.filter (fun u => modulus u = m), |(coeff N) u.1 u.2|) ≤ M := by
     let F := S.filter (fun u => modulus u = m)
-    have hlabel (u : Σ _ : PairLabel, ℕ) (hu : u ∈ F) : u.1 ∈ pairLabels N E :=
+    have hlabel (u : Σ _ : ι, ℕ) (hu : u ∈ F) : u.1 ∈ labels N E :=
       (Finset.mem_sigma.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hu).1).1).1
-    have hfull (u : Σ _ : PairLabel, ℕ) (hu : u ∈ F) : pairPrefix u.1 * u.2 = m :=
+    have hfull (u : Σ _ : ι, ℕ) (hu : u ∈ F) : baseModulus u.1 * u.2 = m :=
       (Finset.mem_filter.mp hu).2
-    have hinj : Set.InjOn (fun u : Σ _ : PairLabel, ℕ => u.1) (F : Set (Σ _ : PairLabel, ℕ)) := by
+    have hinj : Set.InjOn (fun u : Σ _ : ι, ℕ => u.1) (F : Set (Σ _ : ι, ℕ)) := by
       intro u hu v hv h
       change u.1 = v.1 at h
       have hk : u.2 = v.2 := by
-        apply Nat.eq_of_mul_eq_mul_left (pairPrefix_pos hN1 (hlabel u hu))
+        apply Nat.eq_of_mul_eq_mul_left (hprefix_pos (hlabel u hu))
         rw [hfull u hu, h, hfull v hv]
       exact Sigma.ext h (heq_of_eq hk)
-    have hF : F.card ≤ pairMultiplicity := by
+    have hF : F.card ≤ multiplicity := by
       rw [← Finset.card_image_of_injOn hinj]
-      apply pairLabels_card_le hN1 (hmod m hm).1 ((hmod m hm).2.1.trans hXN)
+      apply five_prime_prefix_count_le hN1 (hmod m hm).1 ((hmod m hm).2.1.trans hXN)
+        (by norm_num [a]) _ baseModulus tag slot hprod
+      · intro j k hj hk ht hs
+        apply hinjective N E ?_ ?_ ht hs
+        · obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hj
+          exact hlabel u hu
+        · obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hk
+          exact hlabel u hu
       · intro j hj
         obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hj
-        exact hlabel u hu
+        exact hfloor N E hN1 _ (hlabel u hu)
       · intro j hj
         obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hj
         rw [← hfull u hu]
@@ -216,11 +286,11 @@ private theorem eventually_pairShort_paid (delta : ℝ) (hdelta : 0 < delta) :
     calc
       _ ≤ ∑ _u ∈ F, (1 : ℝ) := Finset.sum_le_sum (fun u _ => actualSmallRosserPlus_abs_le_one _ _ _ _ _)
       _ = (F.card : ℝ) := by simp
-      _ ≤ M := (show (F.card : ℝ) ≤ pairMultiplicity by exact_mod_cast hF).trans
+      _ ≤ M := (show (F.card : ℝ) ≤ multiplicity by exact_mod_cast hF).trans
         (le_add_of_nonneg_right zero_le_one)
-  have hmaps (u : Σ _ : PairLabel, ℕ) (hu : u ∈ S) : modulus u ∈ T := Finset.mem_image_of_mem _ hu
-  have hsum : (∑ u ∈ S, f u) = ∑ j ∈ pairLabels N E, pairAPPart N j (fun m => m ≤ X) := by
-    simp only [S, A, f, modulus, Finset.sum_filter, Finset.sum_sigma, pairAPPart]
+  have hmaps (u : Σ _ : ι, ℕ) (hu : u ∈ S) : modulus u ∈ T := Finset.mem_image_of_mem _ hu
+  have hsum : (∑ u ∈ S, f u) = ∑ j ∈ labels N E, manuscriptNativePairAPPart N (baseModulus j) (cap N) (cut N j) (level N j) (fun m => m ≤ X) := by
+    simp only [S, A, f, modulus, Finset.sum_filter, Finset.sum_sigma, manuscriptNativePairAPPart, support, coeff]
   rw [← hsum]
   refine (abs_sum_le_sum_abs _ _).trans ?_
   rw [← Finset.sum_fiberwise_of_maps_to hmaps (fun u => |f u|)]
@@ -229,7 +299,7 @@ private theorem eventually_pairShort_paid (delta : ℝ) (hdelta : 0 < delta) :
       apply Finset.sum_le_sum
       intro m hm
       have hfactor : (∑ u ∈ S.filter (fun u => modulus u = m), |f u|) =
-          (∑ u ∈ S.filter (fun u => modulus u = m), |pairCoefficient N u.1 u.2|) * |primeAPError N m N| := by
+          (∑ u ∈ S.filter (fun u => modulus u = m), |(coeff N) u.1 u.2|) * |primeAPError N m N| := by
         rw [Finset.sum_mul]
         exact Finset.sum_congr rfl (fun u hu => by simp only [f, abs_mul, (Finset.mem_filter.mp hu).2])
       rw [hfactor]
@@ -244,6 +314,15 @@ private theorem eventually_pairShort_paid (delta : ℝ) (hdelta : 0 < delta) :
       mul_le_mul_of_nonneg_left (hBVN hpaid.1) hM.le
     _ = M * C * (N : ℝ) / Real.log (N : ℝ) ^ (3 : ℕ) := by rw [Real.rpow_ofNat]; ring
     _ ≤ _ := hpaid.2
+
+private theorem eventually_pairShort_paid (delta : ℝ) (hdelta : 0 < delta) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
+      |∑ j ∈ pairLabels N E, pairAPPart N j (fun m => m ≤ panModulusCutoff N D)| ≤
+        delta * singularNormalization N :=
+  exists_manuscriptWSeed_native_pair_short_paid pairLabels pairPrefix
+    (fun j => j.2.2.1) pairSlot (fun N => Nat.ceil (cutoff N)) pairY pairR pairPrefix_eq
+    (fun _ _ _ _ _ _ => pairLabel_eq_of_tag_slot)
+    (fun _ _ hN _ hj => pairLabel_prime_floor hN hj) delta hdelta
 
 private def pairCoprimeTheta (N : ℕ) (j : PairLabel) : ℝ :=
   if (pairPrefix j).Coprime N then Theta N (manuscriptPrimeLevel N j.1) {pairPrefix j} (fun _ => 1) else 0
@@ -285,15 +364,9 @@ theorem exists_manuscriptWSeedOrdinaryPairs_upper_with_long_remainder (epsilon d
     calc
       _ = (pairMultiplicity : ℝ) / Real.log 2 * Real.log N := by ring
       _ ≤ _ := by simpa only [Real.rpow_zero, mul_one, pow_one] using hcentre
-  have hsplit (j : PairLabel) : pairAPPart N j (fun _ => True) = short j + long j := by
-    simp only [short, long, pairAPPart, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro k _
-    by_cases hc : (pairPrefix j).Coprime N
-    · by_cases hs : pairPrefix j * k ≤ panModulusCutoff N D
-      · rw [if_pos ⟨hc, trivial⟩, if_pos ⟨hc, hs⟩, if_neg (fun h => (not_lt_of_ge hs) h.2), add_zero]
-      · rw [if_pos ⟨hc, trivial⟩, if_neg (fun h => hs h.2), if_pos ⟨hc, lt_of_not_ge hs⟩, zero_add]
-    · rw [if_neg (fun h => hc h.1), if_neg (fun h => hc h.1), if_neg (fun h => hc h.1), add_zero]
+  have hsplit (j : PairLabel) : pairAPPart N j (fun _ => True) = short j + long j :=
+    manuscriptNativePairAPPart_split N (pairPrefix j) (Nat.ceil (cutoff N))
+      (panModulusCutoff N D) (pairY N j) (pairR N j)
   have hwhole (j : PairLabel) (hj : j ∈ A) : pairCount N j ≤
       (1 + epsilon) * th j + short j + long j +
         if ¬ (pairPrefix j).Coprime N then pairCount N j else 0 := by
@@ -304,11 +377,7 @@ theorem exists_manuscriptWSeedOrdinaryPairs_upper_with_long_remainder (epsilon d
       have h := hu he E j.1 ht j.2.1 hq j.2.2.1 j.2.2.2 hp
       have hrem : nativeUpperRemainder N (pairPrefix j) (Nat.ceil (cutoff N)) (pairY N j) (pairR N j) =
           pairAPPart N j (fun _ => True) := by
-        unfold pairAPPart
-        apply Finset.sum_congr rfl
-        intro k _
-        rw [if_pos ⟨hc, trivial⟩]
-        rfl
+        rw [pairAPPart, manuscriptNativePairAPPart_all, if_pos hc]
       change pairCount N j ≤ (1 + epsilon) * Theta N (manuscriptPrimeLevel N j.1) {pairPrefix j} (fun _ => 1) +
         nativeUpperRemainder N (pairPrefix j) (Nat.ceil (cutoff N)) (pairY N j) (pairR N j) at h
       rw [hrem, hsplit] at h
@@ -316,7 +385,7 @@ theorem exists_manuscriptWSeedOrdinaryPairs_upper_with_long_remainder (epsilon d
       rw [if_pos hc, if_neg (fun h => h hc), add_zero]
       linarith only [h]
     · have hz (keep : ℕ → Prop) [DecidablePred keep] : pairAPPart N j keep = 0 := by
-        unfold pairAPPart
+        unfold pairAPPart manuscriptNativePairAPPart
         exact Finset.sum_eq_zero (fun _ _ => if_neg (fun h => hc h.1))
       unfold th short long pairCoprimeTheta
       rw [if_neg hc, if_pos hc, hz, hz, mul_zero, add_zero, add_zero, zero_add]
