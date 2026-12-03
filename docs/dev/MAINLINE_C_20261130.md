@@ -728,6 +728,29 @@ H248 的第六行消费者还须将后继的实际子计数及其有限修正代
 F041/F043 的真实 signed PP 与必要的 A 线同系数密度仍保留。
 F084 和 `hLower` 开放，本轮新增闭合冻稿公式与数值格均为零。
 
+## F084-S1 扣除已抽取反馈后的 Γ5+ 与 Γ6 补集（2026-12-03）
+
+`manuscriptWSeed_ordinary_feedback_remainder_eq` 证明，原一次替换留下的
+`Γ5`、`Γ6` 两个实际余项恰由保留的普通双子计数与原角区计数组成。
+选中的 D5+ 与 D6 子项属于原普通载体，且各自完整物理模数与目标互素。
+因此可从原普通 `Theta_Q` 和中精确扣除这两族的实际五素数质量。
+
+`exists_manuscriptWSeed_ordinary_feedback_remainder_upper` 用原普通主积分
+界住补集，从主项显式扣除已抽取的实际质量。用同一五槽重数引理和经典
+Bombieri–Vinogradov 估计支付短端，用原中心预算支付非互素输出。
+剩余 `manuscriptWSeedOrdinaryFeedbackLong` 只在补集上求和，继续使用原
+Rosser 系数、真实截点和完整模数。原角区计数单独保留。
+[补集主项与同系数长余项](../../ImbalancedChen/P5U6ManuscriptFeedbackOrdinaryComplement.lean)
+
+三个改动模块、两个已有消费者及原双子主项模块均通过严格编译和独立内核回放。
+四个接口通过类型断言，连同原窗口成员定理，五项公理核对仅含
+`propext`、`Classical.choice`、`Quot.sound`。
+
+当前 H248 消费仍需 `Γ7`、`Γ8` 的移动截点补集和负单子的带符号补集，
+随后才可把后继费用与同一历史的四轮计数接起来。真实 signed PP 和必要的
+A 线同系数密度仍保留。F084 与 `hLower` 开放，本轮新增闭合冻稿公式和
+数值格均为零。
+
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 
 `manuscriptRawDensity_eq_buchstab_upper` 在原无预筛载体上，将实际行密度展开为

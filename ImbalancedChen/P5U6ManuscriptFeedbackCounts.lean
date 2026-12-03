@@ -170,7 +170,7 @@ private def singletonFeedbackCount {N : ℕ} (t : ℕ × ℕ) (q : ℕ)
   let B := t.1 * t.2 * q
   cleanCount N B (B * r.1.val * r.2.val) (r.2.val : ℝ)
 
-private def ordinaryPairRemainder (N : ℕ) (t : ℕ × ℕ) (q : ℕ) (j : Fin 2) : ℝ :=
+def manuscriptWSeedOrdinaryFeedbackRemainder (N : ℕ) (t : ℕ × ℕ) (q : ℕ) (j : Fin 2) : ℝ :=
   let B := t.1 * t.2 * q
   let cut := seedCutoff (manuscriptPrimeLevel N t) B
   let z := cut (227 / 50)
@@ -203,7 +203,7 @@ def manuscriptWSeedFeedbackRemainder (N : ℕ) (t : ℕ × ℕ) (q : ℕ) : ℝ 
   let cut := seedCutoff (manuscriptPrimeLevel N t) B
   4 * cleanCount N B B (cut (227 / 50)) + cleanCount N B B (cut (353 / 100)) +
     (∑ j : Fin 3, singletonRemainder N t q j) +
-    (∑ j : Fin 2, ordinaryPairRemainder N t q j) +
+    (∑ j : Fin 2, manuscriptWSeedOrdinaryFeedbackRemainder N t q j) +
     (∑ j : Fin 2, movingPairRemainder N t q j) + feedbackTail N B cut
 
 /-- The seven positive child counts, with the original window labels
@@ -235,10 +235,10 @@ theorem manuscriptWSeed_twentyOne_feedback_split {N : ℕ} (hN : 1 < N)
     (manuscriptWSeedFeedbackPairs N t q (Fin.natAdd 2 j)) (Finset.filter_subset _ _)
   have h5 : manuscriptPair N B z₀ z₂ z₀ z₂ =
       (∑ r ∈ manuscriptWSeedFeedbackPairs N t q 0, pairFeedbackCount t q 0 r) +
-        ordinaryPairRemainder N t q 0 := hOrd 0
+        manuscriptWSeedOrdinaryFeedbackRemainder N t q 0 := hOrd 0
   have h6 : manuscriptPair N B z₀ z₁ z₂ z₃ =
       (∑ r ∈ manuscriptWSeedFeedbackPairs N t q 1, pairFeedbackCount t q 1 r) +
-        ordinaryPairRemainder N t q 1 := hOrd 1
+        manuscriptWSeedOrdinaryFeedbackRemainder N t q 1 := hOrd 1
   have h7 : manuscriptGamma N B z₀ z₁ z₂ z₃ z₄ 7 =
       (∑ r ∈ manuscriptWSeedFeedbackPairs N t q 2, pairFeedbackCount t q 2 r) +
         movingPairRemainder N t q 0 := hMov 0

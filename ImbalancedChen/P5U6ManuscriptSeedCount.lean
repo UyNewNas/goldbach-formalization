@@ -1117,6 +1117,38 @@ private theorem seed_relativePrime_cutoff_iff {N : ℕ} (hN : 1 < N) {E : ℕ ×
   · rw [lt_div_iff₀ (Real.log_pos hR), ← Real.log_rpow hpos, Real.log_lt_log_iff hcut hp']
   · rw [div_lt_iff₀ (Real.log_pos hR), ← Real.log_rpow hpos, Real.log_lt_log_iff hp' hcut]
 
+/-- The actual first two feedback pair branches are located at the
+physical endpoints of their ordinary Gamma5 and Gamma6 carriers. -/
+theorem manuscriptWSeed_gamma56_child_windows {N : ℕ} (hN : 1 < N)
+    {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
+    {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    (piece : Fin 2) {r : Fin (N + 1) × Fin (N + 1)}
+    (hr : r ∈ pairChildren 0 (piece.castLE (by decide : 2 ≤ 4)) N
+      (manuscriptPrimeLevel N t) [t.2, t.1, q] (physicalPrime N q)) :
+    let b := t.1 * t.2 * q
+    let cut := P2EnhancedTwentyOneSameQWeighted.cutoff (manuscriptPrimeLevel N t) b
+    let z := cut (227 / 50)
+    let u := cut ((![29 / 10, 353 / 100] : Fin 2 → ℝ) piece)
+    let v := cut ((![227 / 50, 29 / 10] : Fin 2 → ℝ) piece)
+    let w := cut ((![29 / 10, 61 / 25] : Fin 2 → ℝ) piece)
+    r.1.val ∈ primeWindow 1 z u ∧ r.2.val ∈ primeWindow 1 v w ∧
+      r.1.val < r.2.val ∧ z < (r.1.val : ℝ) ∧ v < (r.2.val : ℝ) := by
+  intro b cut z u v w
+  have hm := mem_pairChildren.mp hr
+  have hsmall (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.1.1.pos s
+  have hlarge (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.2.1.pos s
+  have ⟨hsmallLo, hsmallHi, hlargeLo, hlargeHi⟩ :
+      z < (r.1.val : ℝ) ∧ (r.1.val : ℝ) < u ∧ v < (r.2.val : ℝ) ∧ (r.2.val : ℝ) < w := by
+    have hd := hm.2.2.2.1
+    fin_cases piece
+    · exact ⟨(hsmall (227 / 50)).1.mpr hd.1, (hsmall (29 / 10)).2.mpr (hd.2.1.trans hd.2.2.1),
+        (hlarge (227 / 50)).1.mpr (hd.1.trans hd.2.1), (hlarge (29 / 10)).2.mpr hd.2.2.1⟩
+    · exact ⟨(hsmall (227 / 50)).1.mpr hd.1, (hsmall (353 / 100)).2.mpr hd.2.1,
+        (hlarge (29 / 10)).1.mpr hd.2.2.1, (hlarge (61 / 25)).2.mpr hd.2.2.2⟩
+  have hleft := mem_primeWindow.mpr ⟨hm.1.1.1, Nat.coprime_one_right _, hsmallLo.le, hsmallHi⟩
+  have hright := mem_primeWindow.mpr ⟨hm.1.2.1, Nat.coprime_one_right _, hlargeLo.le, hlargeHi⟩
+  exact ⟨hleft, hright, hm.2.2.1, hsmallLo, hlargeLo⟩
+
 open P2EnhancedTwentyOneManuscript (manuscriptPair) in
 open P2EnhancedTwentyOneTrimError (cleanCount) in
 /-- The chosen actual D5 or D6 pairs are a subfamily of the corresponding
@@ -1155,21 +1187,10 @@ theorem manuscriptWSeed_gamma56_split {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ →
   have hsub : F.map toPair ⊆ A := by
     intro p hp
     obtain ⟨r, hr, rfl⟩ := Finset.mem_map.mp hp
-    have hm := mem_pairChildren.mp (hF hr)
-    have hsmall (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.1.1.pos s
-    have hlarge (s : ℝ) := seed_relativePrime_cutoff_iff hN ht hq hm.1.2.1.pos s
-    have ⟨hsmallLo, hsmallHi, hlargeLo, hlargeHi⟩ :
-        z < (r.1.val : ℝ) ∧ (r.1.val : ℝ) < u ∧ v < (r.2.val : ℝ) ∧ (r.2.val : ℝ) < w := by
-      have hd := hm.2.2.2.1
-      fin_cases piece
-      · exact ⟨(hsmall (227 / 50)).1.mpr hd.1, (hsmall (29 / 10)).2.mpr (hd.2.1.trans hd.2.2.1),
-          (hlarge (227 / 50)).1.mpr (hd.1.trans hd.2.1), (hlarge (29 / 10)).2.mpr hd.2.2.1⟩
-      · exact ⟨(hsmall (227 / 50)).1.mpr hd.1, (hsmall (353 / 100)).2.mpr hd.2.1,
-          (hlarge (29 / 10)).1.mpr hd.2.2.1, (hlarge (61 / 25)).2.mpr hd.2.2.2⟩
-    have hleft := mem_primeWindow.mpr ⟨hm.1.1.1, Nat.coprime_one_right _, hsmallLo.le, hsmallHi⟩
-    have hright := mem_primeWindow.mpr ⟨hm.1.2.1, Nat.coprime_one_right _, hlargeLo.le, hlargeHi⟩
+    obtain ⟨hleft, hright, hord, hsmallLo, hlargeLo⟩ :=
+      manuscriptWSeed_gamma56_child_windows hN ht hq piece (hF hr)
     exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hright, hleft⟩,
-      hm.2.2.1, hsmallLo, hlargeLo⟩
+      hord, hsmallLo, hlargeLo⟩
   let f (p : ℕ × ℕ) := cleanCount N b (b * p.2 * p.1) z
   change manuscriptPair N b z u v w = (∑ r ∈ F, cleanCount N b (b * r.1.val * r.2.val) z) +
     ∑ p ∈ A \ F.image (fun r => (r.2.val, r.1.val)), f p

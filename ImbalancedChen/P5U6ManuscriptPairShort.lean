@@ -315,17 +315,13 @@ theorem exists_manuscriptWSeed_native_pair_short_paid {ι : Type*}
     _ = M * C * (N : ℝ) / Real.log (N : ℝ) ^ (3 : ℕ) := by rw [Real.rpow_ofNat]; ring
     _ ≤ _ := hpaid.2
 
-private theorem eventually_pairShort_paid (delta : ℝ) (hdelta : 0 < delta) :
-    ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
-      |∑ j ∈ pairLabels N E, pairAPPart N j (fun m => m ≤ panModulusCutoff N D)| ≤
-        delta * singularNormalization N :=
-  exists_manuscriptWSeed_native_pair_short_paid pairLabels pairPrefix
-    (fun j => j.2.2.1) pairSlot (fun N => Nat.ceil (cutoff N)) pairY pairR pairPrefix_eq
-    (fun _ _ _ _ _ _ => pairLabel_eq_of_tag_slot)
-    (fun _ _ hN _ hj => pairLabel_prime_floor hN hj) delta hdelta
+/-- The native ordinary mean at one target-coprime physical prefix. -/
+def manuscriptWSeedOrdinaryPairThetaTerm (N : ℕ) (t : ℕ × ℕ) (q : ℕ) (p : ℕ × ℕ) : ℝ :=
+  let d := t.1 * t.2 * q * p.1 * p.2
+  if d.Coprime N then Theta N (manuscriptPrimeLevel N t) {d} (fun _ => 1) else 0
 
 private def pairCoprimeTheta (N : ℕ) (j : PairLabel) : ℝ :=
-  if (pairPrefix j).Coprime N then Theta N (manuscriptPrimeLevel N j.1) {pairPrefix j} (fun _ => 1) else 0
+  manuscriptWSeedOrdinaryPairThetaTerm N j.1 j.2.1 j.2.2.2
 
 /-- The ordinary pair mean over the same target-coprime prefixes that
 occur in the long remainder. The other outputs are charged separately. -/
@@ -335,6 +331,101 @@ def manuscriptWSeedCoprimePairTheta (N : ℕ) (t : ℕ × ℕ) (q : ℕ) : ℝ :
 
 /-- One classical payment and one centre payment cover all ordinary
 pair counts. The only AP term on the right is the actual signed long sum. -/
+theorem exists_manuscriptWSeedOrdinaryPairSubfamily_upper
+    (S : ℕ → (ℕ × ℕ) → ℕ → Fin 2 → Finset (ℕ × ℕ))
+    (hS : ∀ N t q i, S N t q i ⊆ manuscriptWSeedOrdinaryPairs N t q i)
+    (epsilon delta : ℝ) (heps : 0 < epsilon) (hdelta : 0 < delta) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop, Even N → ∀ E : ℕ × ℕ → Prop,
+      (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+        ∑ i : Fin 2, ∑ p ∈ S N t q i,
+          let b := t.1 * t.2 * q
+          cleanCount N b (b * p.1 * p.2) (seedCutoff (manuscriptPrimeLevel N t) b (227 / 50))) ≤
+        (1 + epsilon) * (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+          ∑ i : Fin 2, ∑ p ∈ S N t q i, manuscriptWSeedOrdinaryPairThetaTerm N t q p) +
+        (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+          ∑ i : Fin 2, ∑ p ∈ S N t q i,
+            let d := t.1 * t.2 * q * p.1 * p.2
+            manuscriptNativePairAPPart N d (Nat.ceil (cutoff N))
+              (manuscriptWSeedPairUpperCutoff N t q p)
+              (manuscriptPrimeLevel N t / (d : ℝ)) (fun m => panModulusCutoff N D < m)) +
+        delta * singularNormalization N := by
+  let labels (N : ℕ) (E : ℕ × ℕ → Prop) : Finset PairLabel :=
+    (manuscriptRows N E).sigma fun t => (manuscriptWSeedPrimes N t).sigma fun q =>
+      (Finset.univ : Finset (Fin 2)).sigma fun i => S N t q i
+  have hlabels (N : ℕ) (E : ℕ × ℕ → Prop) : labels N E ⊆ pairLabels N E := by
+    intro j hj
+    obtain ⟨ht, hj⟩ := Finset.mem_sigma.mp hj
+    obtain ⟨hq, hj⟩ := Finset.mem_sigma.mp hj
+    obtain ⟨hi, hp⟩ := Finset.mem_sigma.mp hj
+    exact Finset.mem_sigma.mpr ⟨ht, Finset.mem_sigma.mpr
+      ⟨hq, Finset.mem_sigma.mpr ⟨hi, hS _ _ _ _ hp⟩⟩⟩
+  obtain ⟨D, hD, hshort⟩ :=
+    exists_manuscriptWSeed_native_pair_short_paid labels pairPrefix (fun j => j.2.2.1)
+      pairSlot (fun N => Nat.ceil (cutoff N)) pairY pairR pairPrefix_eq
+      (fun _ _ _ _ _ _ => pairLabel_eq_of_tag_slot)
+      (fun N E hN _ hj => pairLabel_prime_floor hN (hlabels N E hj)) (delta / 2) (half_pos hdelta)
+  have hlog2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  refine ⟨D, hD, ?_⟩
+  filter_upwards [hshort, eventually_manuscriptWSeedOrdinaryPair_upper epsilon heps, eventually_ge_atTop (4 : ℕ),
+    eventually_powerLog_le_singularNormalization ((pairMultiplicity : ℝ) / Real.log 2) 0 1 (by norm_num)
+      (delta / 2) (half_pos hdelta)] with N hshortN hu hN hcentre
+  intro he E
+  let A := labels N E
+  let th := pairCoprimeTheta N
+  let short (j : PairLabel) := pairAPPart N j (fun m => m ≤ panModulusCutoff N D)
+  let long (j : PairLabel) := pairAPPart N j (fun m => panModulusCutoff N D < m)
+  have hpay : (∑ j ∈ A.filter (fun j => ¬ (pairPrefix j).Coprime N), pairCount N j) ≤
+      delta / 2 * singularNormalization N := by
+    have hc := (le_div_iff₀ hlog2).mpr (primeFactors_card_mul_log_two_le N (by omega))
+    refine (Finset.sum_le_sum_of_subset_of_nonneg
+      (Finset.filter_subset_filter _ (hlabels N E)) (fun j _ _ => ?_)).trans
+      ((pair_bad_counts_le hN he E).trans ((mul_le_mul_of_nonneg_left hc (Nat.cast_nonneg _)).trans ?_))
+    · unfold pairCount cleanCount
+      positivity
+    ·
+      calc
+        _ = (pairMultiplicity : ℝ) / Real.log 2 * Real.log N := by ring
+        _ ≤ _ := by simpa only [Real.rpow_zero, mul_one, pow_one] using hcentre
+  have hsplit (j : PairLabel) : pairAPPart N j (fun _ => True) = short j + long j :=
+    manuscriptNativePairAPPart_split N (pairPrefix j) (Nat.ceil (cutoff N))
+      (panModulusCutoff N D) (pairY N j) (pairR N j)
+  have hth (j : PairLabel) : th j =
+      (if (pairPrefix j).Coprime N then Theta N (manuscriptPrimeLevel N j.1) {pairPrefix j}
+        (fun _ => 1) else 0) := rfl
+  have hwhole (j : PairLabel) (hj : j ∈ A) : pairCount N j ≤
+      (1 + epsilon) * th j + short j + long j +
+        if ¬ (pairPrefix j).Coprime N then pairCount N j else 0 := by
+    by_cases hc : (pairPrefix j).Coprime N
+    · obtain ⟨ht, hq'⟩ := Finset.mem_sigma.mp hj
+      obtain ⟨hq, hp'⟩ := Finset.mem_sigma.mp hq'
+      have hp := (Finset.mem_sigma.mp hp').2
+      have h := hu he E j.1 ht j.2.1 hq j.2.2.1 j.2.2.2 (hS _ _ _ _ hp)
+      have hrem : nativeUpperRemainder N (pairPrefix j) (Nat.ceil (cutoff N)) (pairY N j) (pairR N j) =
+          pairAPPart N j (fun _ => True) := by
+        rw [pairAPPart, manuscriptNativePairAPPart_all, if_pos hc]
+      change pairCount N j ≤ (1 + epsilon) * Theta N (manuscriptPrimeLevel N j.1) {pairPrefix j} (fun _ => 1) +
+        nativeUpperRemainder N (pairPrefix j) (Nat.ceil (cutoff N)) (pairY N j) (pairR N j) at h
+      rw [hrem, hsplit] at h
+      rw [hth, if_pos hc, if_neg (fun h => h hc), add_zero]
+      linarith only [h]
+    · have hz (keep : ℕ → Prop) [DecidablePred keep] : pairAPPart N j keep = 0 := by
+        unfold pairAPPart manuscriptNativePairAPPart
+        exact Finset.sum_eq_zero (fun _ _ => if_neg (fun h => hc h.1))
+      unfold short long
+      rw [hth, if_neg hc, if_pos hc, hz, hz, mul_zero, add_zero, add_zero, zero_add]
+  have hall := Finset.sum_le_sum hwhole
+  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_filter] at hall
+  have hbound : (∑ j ∈ A, pairCount N j) ≤
+      (1 + epsilon) * (∑ j ∈ A, th j) + (∑ j ∈ A, long j) + delta * singularNormalization N := by
+    have hs := (abs_le.mp (hshortN E)).2
+    change (∑ j ∈ A, short j) ≤ delta / 2 * singularNormalization N at hs
+    linarith only [hall, hpay, hs]
+  dsimp only
+  simpa only [A, labels, Finset.sum_sigma, pairCount, pairBase, pairPrefix, th, long,
+    pairCoprimeTheta, pairAPPart, pairY, pairR] using hbound
+
+/-- Pay the centre and short terms on a subfamily of the ordinary pair
+occurrences. The long sum uses only those same labels and coefficients. -/
 theorem exists_manuscriptWSeedOrdinaryPairs_upper_with_long_remainder (epsilon delta : ℝ)
     (heps : 0 < epsilon) (hdelta : 0 < delta) :
     ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop, Even N → ∀ E : ℕ × ℕ → Prop,
@@ -346,56 +437,14 @@ theorem exists_manuscriptWSeedOrdinaryPairs_upper_with_long_remainder (epsilon d
           manuscriptWSeedCoprimePairTheta N t q) +
         (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t, manuscriptWSeedPairLong N D t q) +
         delta * singularNormalization N := by
-  obtain ⟨D, hD, hshort⟩ := eventually_pairShort_paid (delta / 2) (half_pos hdelta)
-  have hlog2 := Real.log_pos (by norm_num : (1 : ℝ) < 2)
+  have h := exists_manuscriptWSeedOrdinaryPairSubfamily_upper manuscriptWSeedOrdinaryPairs
+    (fun _ _ _ _ => subset_rfl) epsilon delta heps hdelta
+  obtain ⟨D, hD, h⟩ := h
   refine ⟨D, hD, ?_⟩
-  filter_upwards [hshort, eventually_manuscriptWSeedOrdinaryPair_upper epsilon heps, eventually_ge_atTop (4 : ℕ),
-    eventually_powerLog_le_singularNormalization ((pairMultiplicity : ℝ) / Real.log 2) 0 1 (by norm_num)
-      (delta / 2) (half_pos hdelta)] with N hshortN hu hN hcentre
+  filter_upwards [h] with N h
   intro he E
-  let A := pairLabels N E
-  let th := pairCoprimeTheta N
-  let short (j : PairLabel) := pairAPPart N j (fun m => m ≤ panModulusCutoff N D)
-  let long (j : PairLabel) := pairAPPart N j (fun m => panModulusCutoff N D < m)
-  have hpay : (∑ j ∈ A.filter (fun j => ¬ (pairPrefix j).Coprime N), pairCount N j) ≤
-      delta / 2 * singularNormalization N := by
-    have hc := (le_div_iff₀ hlog2).mpr (primeFactors_card_mul_log_two_le N (by omega))
-    refine (pair_bad_counts_le hN he E).trans ((mul_le_mul_of_nonneg_left hc (Nat.cast_nonneg _)).trans ?_)
-    calc
-      _ = (pairMultiplicity : ℝ) / Real.log 2 * Real.log N := by ring
-      _ ≤ _ := by simpa only [Real.rpow_zero, mul_one, pow_one] using hcentre
-  have hsplit (j : PairLabel) : pairAPPart N j (fun _ => True) = short j + long j :=
-    manuscriptNativePairAPPart_split N (pairPrefix j) (Nat.ceil (cutoff N))
-      (panModulusCutoff N D) (pairY N j) (pairR N j)
-  have hwhole (j : PairLabel) (hj : j ∈ A) : pairCount N j ≤
-      (1 + epsilon) * th j + short j + long j +
-        if ¬ (pairPrefix j).Coprime N then pairCount N j else 0 := by
-    by_cases hc : (pairPrefix j).Coprime N
-    · obtain ⟨ht, hq'⟩ := Finset.mem_sigma.mp hj
-      obtain ⟨hq, hp'⟩ := Finset.mem_sigma.mp hq'
-      have hp := (Finset.mem_sigma.mp hp').2
-      have h := hu he E j.1 ht j.2.1 hq j.2.2.1 j.2.2.2 hp
-      have hrem : nativeUpperRemainder N (pairPrefix j) (Nat.ceil (cutoff N)) (pairY N j) (pairR N j) =
-          pairAPPart N j (fun _ => True) := by
-        rw [pairAPPart, manuscriptNativePairAPPart_all, if_pos hc]
-      change pairCount N j ≤ (1 + epsilon) * Theta N (manuscriptPrimeLevel N j.1) {pairPrefix j} (fun _ => 1) +
-        nativeUpperRemainder N (pairPrefix j) (Nat.ceil (cutoff N)) (pairY N j) (pairR N j) at h
-      rw [hrem, hsplit] at h
-      unfold th pairCoprimeTheta
-      rw [if_pos hc, if_neg (fun h => h hc), add_zero]
-      linarith only [h]
-    · have hz (keep : ℕ → Prop) [DecidablePred keep] : pairAPPart N j keep = 0 := by
-        unfold pairAPPart manuscriptNativePairAPPart
-        exact Finset.sum_eq_zero (fun _ _ => if_neg (fun h => hc h.1))
-      unfold th short long pairCoprimeTheta
-      rw [if_neg hc, if_pos hc, hz, hz, mul_zero, add_zero, add_zero, zero_add]
-  have hall := Finset.sum_le_sum hwhole
-  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_filter] at hall
-  have hbound : (∑ j ∈ A, pairCount N j) ≤
-      (1 + epsilon) * (∑ j ∈ A, th j) + (∑ j ∈ A, long j) + delta * singularNormalization N := by
-    linarith only [hall, hpay, (abs_le.mp (hshortN E)).2]
-  simpa only [A, pairLabels, Finset.sum_sigma, pairCount, pairBase, pairPrefix, th, long,
-    manuscriptWSeedCoprimePairTheta, manuscriptWSeedPairLong] using hbound
+  simpa only [manuscriptWSeedCoprimePairTheta, manuscriptWSeedPairLong, pairCoprimeTheta,
+    pairAPPart, pairBase, pairPrefix, pairY, pairR] using h he E
 
 open P2EnhancedSingletonBaseIntegral (singletonBase) in
 /-- The original sixth count with ordinary pair centre and short costs
