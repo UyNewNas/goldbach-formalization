@@ -61,7 +61,7 @@ theorem guarded_envelope_abs_sub_le (bank : Finset ℕ)
   apply envelope_abs_sub_le
   intro c hc
   rcases Finset.mem_insert.mp hc with rfl | hc
-  · simpa only [guarded, if_pos rfl] using hs
+  · simpa [guarded] using hs
   · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hc
     by_cases helig : eligible j v
     · simpa [guarded, helig] using ho j hj helig

@@ -59,7 +59,7 @@ theorem measurableSet_scalarCell (a : AtomState) : MeasurableSet (scalarCell a) 
 /-- All sixteen true residuals are read together, including every zero
 exterior and marked knot. Division remains the actual total real division. -/
 theorem measurableSet_cell (sigma : BankState) : MeasurableSet (cell sigma) := by
-  simp only [cell, commonCell, setOf_forall]
+  simp only [cell, commonCell, Set.ofPred_forall]
   apply MeasurableSet.iInter
   intro j
   exact (measurableSet_scalarCell (sigma j)).preimage
@@ -116,8 +116,8 @@ theorem integrableOn_weighted_actualMinimum (mask : Set (ℝ×ℝ))
     exact mul_nonneg (actualMinimum_bounds mask v hv).1
       (harmonicDensity_nonneg_on_original mask v hv)
   · filter_upwards [ae_restrict_mem (measurableSet_originalDomain mask hm)] with v hv
-    simpa only [mul_comm] using mul_le_mul_of_nonneg_right
-      (actualMinimum_bounds mask v hv).2 (harmonicDensity_nonneg_on_original mask v hv)
+    exact (mul_le_mul_of_nonneg_right (actualMinimum_bounds mask v hv).2
+      (harmonicDensity_nonneg_on_original mask v hv)).trans_eq (mul_comm _ _)
 
 /-- Every common state is integrable because its TRUE frozen minimum is
 identical there to the actual original-bank minimum. -/

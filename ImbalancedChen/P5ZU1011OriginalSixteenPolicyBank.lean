@@ -14,7 +14,7 @@ namespace ImbalancedChen.P5Z.U1011OriginalSixteenPolicyBank
 noncomputable section
 open Set MeasureTheory
 open Classical
-open U11Integral U11H248
+open U11Integral U11H248 Part5UpperTables
 open scoped BigOperators
 
 abbrev Policy := Fin 16
@@ -63,18 +63,18 @@ def capOffset (p : Policy) (left : Bool) : ℝ :=
 def affineCap (p : Policy) (left : Bool) (v : LogFour) : ℝ := capLinear p left v+capOffset p left
 
 theorem selectedLinear_apply (p : Policy) (v : LogFour) : selectedLinear p v=selectedMass p v := by
-  simp only [selectedLinear,selectedMass,ContinuousLinearMap.sum_apply]
+  simp only [selectedLinear,selectedMass,sum_apply]
   apply Finset.sum_congr rfl
   intro i _
   by_cases hi : Selected p i <;> simp [hi]
 
 theorem sumLinear_apply (v : LogFour) : sumLinear v=U11SelectedLargest.prefixSum v := by
-  simp [sumLinear,ContinuousLinearMap.sum_apply,Fin.sum_univ_succ,U11SelectedLargest.prefixSum]
-  <;> ring
+  simp [sumLinear,Fin.sum_univ_succ,U11SelectedLargest.prefixSum]
+  ring
 
 theorem fullSquareLinear_apply (j : Fin 4) (v : LogFour) : fullSquareLinear j v=fullSquare j v := by
-  simp only [fullSquareLinear,fullSquare,ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.sum_apply,ContinuousLinearMap.smul_apply,
+  simp only [fullSquareLinear,fullSquare,add_apply,
+    sum_apply,smul_apply,
     ContinuousLinearMap.proj_apply,smul_eq_mul]
   congr 1
   apply Finset.sum_congr rfl
@@ -83,33 +83,36 @@ theorem fullSquareLinear_apply (j : Fin 4) (v : LogFour) : fullSquareLinear j v=
 
 theorem selectedSquareLinear_apply (p : Policy) (j : Fin 4) (v : LogFour) :
     selectedSquareLinear p j v=selectedSquare p j v := by
-  simp only [selectedSquareLinear,selectedSquare,ContinuousLinearMap.add_apply,
-    ContinuousLinearMap.sum_apply,ContinuousLinearMap.smul_apply,
+  simp only [selectedSquareLinear,selectedSquare,add_apply,
+    sum_apply,smul_apply,
     ContinuousLinearMap.proj_apply,smul_eq_mul,selectedLinear_apply]
   congr 2
   apply Finset.sum_congr rfl
   intro i _
-  by_cases hi : i.val<j.val ∧ ¬Selected p i <;> simp [hi]
+  by_cases hi : i<j ∧ ¬Selected p i <;> simp [hi]
 
 theorem cap_eq_affine_circuit (p : Policy) (v : LogFour) :
     cap p v=if p.val<15 then min (affineCap p true v) (affineCap p false v)
       else affineCap p true v := by
   by_cases hp : p.val<15
   · simp only [cap,affineCap,capLinear,capOffset,if_pos hp,if_true,Bool.false_eq_true,
-      if_false,ContinuousLinearMap.smul_apply,smul_eq_mul,selectedLinear_apply]
+      if_false,smul_apply,smul_eq_mul,selectedLinear_apply]
     congr 1 <;> ring
   · simp only [cap,affineCap,capLinear,capOffset,if_neg hp,
-      ContinuousLinearMap.smul_apply,ContinuousLinearMap.proj_apply,smul_eq_mul]
+      smul_apply,ContinuousLinearMap.proj_apply,smul_eq_mul]
     ring
 
 def first : Policy := ⟨0,by norm_num⟩
 def wPolicy : Policy := ⟨15,by norm_num⟩
 
 theorem selectedMass_first (v : LogFour) : selectedMass first v=v 0 := by
-  norm_num [selectedMass,Selected,sourceId,first,Fin.sum_univ_succ]
+  norm_num [selectedMass,Selected,sourceId,first,Fin.sum_univ_succ,
+    show Nat.testBit 1 1 = false by decide, show Nat.testBit 1 2 = false by decide,
+    show Nat.testBit 1 3 = false by decide]
 
 theorem cap_first (v : LogFour) : cap first v=U11SelectedLargest.cap v := by
-  simp [cap,first,selectedMass_first,U11SelectedLargest.cap]
+  rw [cap, if_pos (show first.val < 15 by decide), selectedMass_first]
+  rfl
 
 theorem typedResidual_first (v : LogFour) :
     typedResidual first v=U11SelectedLargest.residual 0 v := by
@@ -119,7 +122,8 @@ theorem selectedSquare_first_of_unselected (j : Fin 4) (v : LogFour)
     (hj : ¬Selected first j) : selectedSquare first j v=fullSquare j v := by
   fin_cases j <;> norm_num [Selected,sourceId,first] at hj
   all_goals norm_num [selectedSquare,selectedMass,Selected,sourceId,first,
-    fullSquare,Fin.sum_univ_succ] <;> ring
+    fullSquare,Fin.sum_univ_succ,show Nat.testBit 1 1 = false by decide,
+    show Nat.testBit 1 2 = false by decide, show Nat.testBit 1 3 = false by decide]
 
 theorem first_fullSquares (v : LogFour) :
     (∀ j : Fin 4, fullSquare j v<cap first v) ↔
@@ -134,8 +138,11 @@ theorem first_fullSquares (v : LogFour) :
     norm_num [fullSquare,Fin.sum_univ_succ] at h0 h1 h2 h3
     exact ⟨by linarith,by linarith,by linarith,by linarith⟩
   · intro h j
-    fin_cases j <;> norm_num [fullSquare,Fin.sum_univ_succ] <;>
-      linarith [h.1,h.2.1,h.2.2.1,h.2.2.2]
+    fin_cases j
+    · simpa [fullSquare,Fin.sum_univ_succ] using h.1
+    · simpa [fullSquare,Fin.sum_univ_succ] using h.2.1
+    · simpa [fullSquare,Fin.sum_univ_succ] using h.2.2.1
+    · simpa [fullSquare,Fin.sum_univ_succ,add_assoc] using h.2.2.2
 
 /-- Exact mask1 correspondence with the already existing single-policy
 source, including all full and selected squares, not only its cap. -/
@@ -180,7 +187,7 @@ theorem bank_sourceIds : bank.image (fun j => j+1)=Finset.Icc 1 16 := by
 theorem fullSquare_last (v : LogFour) :
     fullSquare 3 v=U11SelectedLargest.prefixSum v+v 3 := by
   simp [fullSquare,Fin.sum_univ_succ,U11SelectedLargest.prefixSum]
-  <;> ring
+  ring
 
 /-- The TRUE full eligibility, for every one of the sixteen original
 policies, supplies residual>w. No artificial residual>=2w is required. -/
@@ -218,29 +225,28 @@ theorem continuous_fullSquare (j : Fin 4) : Continuous (fullSquare j) := by
     exact continuous_const
 
 theorem continuous_cap (p : Policy) : Continuous (cap p) := by
+  change Continuous (fun v => cap p v)
   by_cases hp : p.val<15
   · simp only [cap,if_pos hp]
     exact ((continuous_const.add (continuous_selectedMass p)).div_const 2).min
       (continuous_const.sub ((continuous_selectedMass p).const_mul (3/2:ℝ)))
   · simp only [cap,if_neg hp]
-    exact continuous_const.sub ((continuous_apply 2).const_mul (3/8:ℝ))
+    fun_prop
 
 theorem measurableSet_typedEligible (p : Policy) : MeasurableSet {v | TypedEligible p v} := by
   have hc := (continuous_cap p).measurable
   have hf : MeasurableSet {v | ∀ j : Fin 4, fullSquare j v<cap p v} := by
+    rw [Set.ofPred_forall]
     exact MeasurableSet.iInter (fun j => measurableSet_lt (continuous_fullSquare j).measurable hc)
   have hextra : MeasurableSet {v | if p.val<15 then
       ∀ j : Fin 4, ¬Selected p j → selectedSquare p j v<cap p v
       else (1+v 0)/2<cap p v ∧ v 0<(25/128:ℝ)} := by
     by_cases hp : p.val<15
-    · simp only [if_pos hp,setOf_forall]
-      apply MeasurableSet.iInter
-      intro j
-      by_cases hj : Selected p j
-      · simp only [hj,not_true_eq_false,false_implies,setOf_true]
-        exact MeasurableSet.univ
-      · simpa only [hj,not_false_eq_true,true_implies] using
-          measurableSet_lt (continuous_selectedSquare p j).measurable hc
+    · have hs (j : Fin 4) : MeasurableSet {v | ¬Selected p j → selectedSquare p j v<cap p v} := by
+        by_cases hj : Selected p j
+        · simp [hj]
+        · simpa [hj] using measurableSet_lt (continuous_selectedSquare p j).measurable hc
+      simpa only [if_pos hp, Set.ofPred_forall] using MeasurableSet.iInter hs
     · simp only [if_neg hp]
       have ht : Measurable (fun v : LogFour => (1+v 0)/2) := by fun_prop
       exact (measurableSet_lt ht hc).inter (measurableSet_lt (measurable_pi_apply 0) measurable_const)
@@ -249,10 +255,11 @@ theorem measurableSet_typedEligible (p : Policy) : MeasurableSet {v | TypedEligi
 theorem measurableSet_eligible (j : ℕ) : MeasurableSet {v | eligible j v} := by
   by_cases hj : j<16
   · simpa only [eligible,dif_pos hj] using measurableSet_typedEligible ⟨j,hj⟩
-  · simp only [eligible,dif_neg hj,setOf_false]
+  · simp only [eligible,dif_neg hj,Set.ofPred_false]
     exact MeasurableSet.empty
 
 theorem measurable_residual (j : ℕ) : Measurable (residual j) := by
+  change Measurable (fun v => residual j v)
   by_cases hj : j<16
   · simp only [residual,dif_pos hj,typedResidual]
     exact ((continuous_cap ⟨j,hj⟩).sub U11SelectedLargest.continuous_prefixSum).measurable
