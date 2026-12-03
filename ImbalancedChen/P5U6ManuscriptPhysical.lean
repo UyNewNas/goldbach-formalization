@@ -82,9 +82,10 @@ theorem manuscriptRows_mem_domain {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Pro
 private abbrev rowResidual (N : ℕ) (t : ℕ × ℕ) :=
   residual (currentChenUpsilon6LogCoordinates N t)
 
-private theorem rowResidual_bounds {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+theorem manuscriptRows_residual_bounds {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
     {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) :
-    2 * a ≤ rowResidual N t ∧ rowResidual N t ≤ 1 / 2 := by
+    let R := residual (currentChenUpsilon6LogCoordinates N t)
+    2 * a ≤ R ∧ R ≤ 1 / 2 := by
   have hx := manuscriptRows_mem_domain hN ht
   have hc := mem_currentChenUpsilon6LogRectangle.mp hx.1
   have hlev := (physicalLevel_bounds hc.1 hc.2.1.le hc.2.2.1 hc.2.2.2.le).2
@@ -133,7 +134,7 @@ theorem exists_manuscriptPhysicalDensity_ge_raw (eta precisionMax : ℝ)
   have hNr : (1 : ℝ) < N := by exact_mod_cast hN1
   have hNpos := zero_lt_one.trans hNr
   let R := rowResidual N t
-  have hR := rowResidual_bounds hN1 ht
+  have hR := manuscriptRows_residual_bounds hN1 ht
   have hRp : 0 < R := ha2.trans_le hR.1
   have hr : a / R ∈ Icc (2 * a) (1 / 2) := by
     refine ⟨(le_div_iff₀ hRp).mpr ?_, (div_le_iff₀ hRp).mpr ?_⟩
@@ -177,7 +178,7 @@ theorem manuscriptRows_attachment_gates {N : ℕ} (hN : 1 < N)
       attachedSmallCutoff N precision t ≤ attachedSmallLevel N precision t ∧
       attachedSmallCutoff N precision t ≤ cutoff N := by
   have hNr : (1 : ℝ) < N := by exact_mod_cast hN
-  obtain ⟨hlo, hhi⟩ := rowResidual_bounds hN ht
+  obtain ⟨hlo, hhi⟩ := manuscriptRows_residual_bounds hN ht
   have hpos : 0 < rowResidual N t := (by norm_num [a] : 0 < 2 * a).trans_le hlo
   have he2 : precision ^ 2 ≤ precision := by
     nlinarith only [mul_nonneg he.le (show 0 ≤ 1 - precision by linarith)]
@@ -232,6 +233,32 @@ theorem manuscriptRows_active_le_physicalLevel {N : ℕ} (hN : 1 < N)
       unfold rowResidual residual
       ring
 
+/-- Attaching the actual Rosser factor uses at most the row's attachment
+exponent. This keeps the support bound at the level of the given row. -/
+theorem manuscriptRows_active_le_of_marked_rough {N : ℕ} (hN : 1 < N)
+    {t : ℕ × ℕ}
+    (policy : List ℕ → Bool) {precision level : ℝ}
+    (hrough : ∀ q ∈ fixedEvenRoughSupport policy N (Nat.ceil (cutoff N))
+        (attachedSmallCutoff N precision t) (cutoff N),
+        fixedEvenRoughCoefficient policy N (Nat.ceil (cutoff N))
+          (attachedSmallCutoff N precision t) (cutoff N) q ≠ 0 →
+        (((t.1 * t.2) * q : ℕ) : ℝ) ≤ (N : ℝ) ^ level)
+    {k : ℕ} (hk : k ∈ Active policy N (Nat.ceil (cutoff N))
+      (attachedSmallCutoff N precision t) (cutoff N) (attachedSmallLevel N precision t)) :
+    (((t.1 * t.2) * k : ℕ) : ℝ) ≤ (N : ℝ) ^
+      (level + residual (currentChenUpsilon6LogCoordinates N t) * precision) := by
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hNp := zero_lt_one.trans hNr
+  obtain ⟨j, _, q, hq, rfl, hj, hqn⟩ :=
+    P5CausalRhoQuotientBridge.active_small_factor _ _ _ _ _ _ hk
+  calc
+    _ = (((t.1 * t.2) * q : ℕ) : ℝ) * (j : ℝ) := by
+      push_cast
+      ring
+    _ ≤ (N : ℝ) ^ level * (N : ℝ) ^ (rowResidual N t * precision) :=
+      mul_le_mul (hrough q hq hqn) hj.le (Nat.cast_nonneg _) (Real.rpow_nonneg hNp.le _)
+    _ = _ := (Real.rpow_add hNp _ _).symm
+
 /-- The marked rough support uses the original finite-policy cap. The
 absolute attachment exponent fits in the remaining total carrier margin. -/
 theorem manuscriptRows_active_lt_total_carrier_of_marked_rough {N : ℕ} (hN : 1 < N)
@@ -247,23 +274,11 @@ theorem manuscriptRows_active_lt_total_carrier_of_marked_rough {N : ℕ} (hN : 1
       (attachedSmallCutoff N precision t) (cutoff N) (attachedSmallLevel N precision t)) :
     (((t.1 * t.2) * k : ℕ) : ℝ) < (N : ℝ) ^ (599 / 1000 : ℝ) := by
   have hNr : (1 : ℝ) < N := by exact_mod_cast hN
-  have hNp := zero_lt_one.trans hNr
-  obtain ⟨j, _, q, hq, rfl, hj, hqn⟩ :=
-    P5CausalRhoQuotientBridge.active_small_factor _ _ _ _ _ _ hk
-  let R := residual (currentChenUpsilon6LogCoordinates N t)
-  have hR : R ≤ 1 / 2 := (rowResidual_bounds hN ht).2
-  have hsmall : R * precision ≤ (1 / 2 : ℝ) * (1 / 1000) :=
-    (mul_le_mul_of_nonneg_right hR he.le).trans (by linarith only [heSmall])
-  have hexp : 153 / 256 + R * precision < (599 / 1000 : ℝ) := by
-    linarith only [hsmall]
-  calc
-    _ = (((t.1 * t.2) * q : ℕ) : ℝ) * (j : ℝ) := by
-      push_cast
-      ring
-    _ ≤ (N : ℝ) ^ (153 / 256 : ℝ) * (N : ℝ) ^ (R * precision) :=
-      mul_le_mul (hrough q hq hqn) hj.le (Nat.cast_nonneg _) (Real.rpow_nonneg hNp.le _)
-    _ = (N : ℝ) ^ (153 / 256 + R * precision) := (Real.rpow_add hNp _ _).symm
-    _ < _ := Real.rpow_lt_rpow_of_exponent_lt hNr hexp
+  have hsmall : rowResidual N t * precision ≤ (1 / 2 : ℝ) * (1 / 1000) :=
+    (mul_le_mul_of_nonneg_right (manuscriptRows_residual_bounds hN ht).2 he.le).trans
+      (by linarith only [heSmall])
+  exact (manuscriptRows_active_le_of_marked_rough hN policy hrough hk).trans_lt
+    (Real.rpow_lt_rpow_of_exponent_lt hNr (by linarith only [hsmall]))
 
 theorem manuscriptRows_active_lt_total_carrier {N : ℕ} (hN : 1 < N)
     {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
@@ -361,7 +376,7 @@ theorem manuscriptRowCoefficient_le_of_right_endpoints {N : ℕ} (hN : 1 < N)
   have hfloor := P5OriginalU5H248ActiveCells.adopted_floor_le_on_Icc_of_right_endpoints
     hanti hendpoints (manuscriptAdoptedDomain_argument_mem hx)
   have hR : 0 ≤ rowResidual N t :=
-    (by norm_num [a] : 0 ≤ 2 * a).trans (rowResidual_bounds hN ht).1
+    (by norm_num [a] : 0 ≤ 2 * a).trans (manuscriptRows_residual_bounds hN ht).1
   unfold manuscriptRowCoefficient
   exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (add_le_add (le_refl _) hfloor)
     (by norm_num)) hR

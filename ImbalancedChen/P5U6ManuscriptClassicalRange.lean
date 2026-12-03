@@ -13,12 +13,67 @@ noncomputable section
 open Filter
 open scoped Classical BigOperators
 open MathlibNt.SieveTheory.LiuWeight (panModulusCutoff)
+open P5CausalPrimeCorrectionPayment (cutoff)
 
 def manuscriptLongPrimeSum (B : ℝ) (N : ℕ) (precision : ℝ) (E : ℕ × ℕ → Prop)
     (policy : (ℕ × ℕ) → List ℕ → Bool) : ℝ :=
   ∑ q ∈ (manuscriptModuli N precision E policy).filter (fun q => panModulusCutoff N B < q),
     manuscriptModulusCoefficient N precision E policy q *
       finitePrimitiveDiscrepancy (chenPrimePrefix N) (fun _ => 1) N q
+
+/-- Every term in the long marked range has at least one rough prime
+beyond the original pair. The pair with only a small Rosser attachment
+is below the ordinary BV cutoff at any fixed logarithmic loss. -/
+theorem eventually_manuscript_long_mark_has_rough_factor (B : ℝ) :
+    ∀ᶠ N : ℕ in atTop,
+      ∀ precision : ℝ, 0 < precision → precision < 1 / 1000 →
+        ∀ (E : ℕ × ℕ → Prop) (policy : (ℕ × ℕ) → List ℕ → Bool) (m : ManuscriptMark),
+          m ∈ manuscriptMarks N precision E policy → panModulusCutoff N B < manuscriptModulus m →
+          ∃ j ∈ actualSmallRosserSupport N (Nat.ceil (cutoff N)) (attachedSmallCutoff N precision m.1),
+            ∃ r ∈ fixedEvenRoughSupport (policy m.1) N (Nat.ceil (cutoff N))
+                (attachedSmallCutoff N precision m.1) (cutoff N),
+              1 < r ∧ m.2 = j * r ∧ (j : ℝ) < attachedSmallLevel N precision m.1 ∧
+              fixedEvenRoughCoefficient (policy m.1) N (Nat.ceil (cutoff N))
+                (attachedSmallCutoff N precision m.1) (cutoff N) r ≠ 0 := by
+  filter_upwards [eventually_gt_atTop (1 : ℕ),
+    Wu2008DoubleSieve.eventually_log_rpow_le_rpow B (by norm_num : (0 : ℝ) < 1 / 10)]
+    with N hN hlog
+  intro precision he heSmall E policy m hm hlong
+  obtain ⟨ht, hk⟩ := Finset.mem_sigma.mp hm
+  obtain ⟨j, hj, r, hr, hprod, hjSize, hrCoef⟩ :=
+    P5CausalRhoQuotientBridge.active_small_factor _ _ _ _ _ _ hk
+  refine ⟨j, hj, r, hr, ?_, hprod, hjSize, hrCoef⟩
+  have hrPos := Nat.pos_of_ne_zero
+    (fixedEvenRoughSupport_roughPrimeSupportedAt _ _ _ _ _ hr).1
+  by_contra hnot
+  have hrOne : r = 1 := by omega
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hNp := zero_lt_one.trans hNr
+  let x := currentChenUpsilon6LogCoordinates N m.1
+  obtain ⟨_, hu, _, hv⟩ := mem_currentChenUpsilon6LogRectangle.mp (manuscriptRows_mem_domain hN ht).1
+  have hsmall : residual x * precision ≤ (1 / 2 : ℝ) * (1 / 1000) :=
+    (mul_le_mul_of_nonneg_right (manuscriptRows_residual_bounds hN ht).2 he.le).trans
+      (by linarith only [heSmall])
+  have hexp : x 0 + x 1 + residual x * precision ≤ 2 / 5 := by
+    change x 0 < h at hu
+    change x 1 < d at hv
+    norm_num [h, d] at hu hv
+    linarith only [hu, hv, hsmall]
+  have hmod : (manuscriptModulus m : ℝ) ≤ (N : ℝ) ^ (2 / 5 : ℝ) := by
+    simp only [manuscriptModulus, hprod, hrOne, mul_one, Nat.cast_mul]
+    rw [← Nat.cast_mul, ← pair_product_power hNr (Finset.mem_filter.mp ht).1]
+    calc
+      _ ≤ (N : ℝ) ^ (x 0 + x 1) * (N : ℝ) ^ (residual x * precision) :=
+        mul_le_mul_of_nonneg_left hjSize.le (Real.rpow_nonneg hNp.le _)
+      _ = (N : ℝ) ^ (x 0 + x 1 + residual x * precision) := (Real.rpow_add hNp _ _).symm
+      _ ≤ _ := Real.rpow_le_rpow_of_exponent_le hNr.le hexp
+  apply (not_le_of_gt hlong)
+  apply Nat.le_floor
+  apply (le_div_iff₀ (Real.rpow_pos_of_pos (Real.log_pos hNr) _)).mpr
+  calc
+    _ ≤ (N : ℝ) ^ (2 / 5 : ℝ) * (N : ℝ) ^ (1 / 10 : ℝ) :=
+      mul_le_mul hmod hlog (Real.rpow_nonneg (Real.log_pos hNr).le _) (Real.rpow_nonneg hNp.le _)
+    _ = (N : ℝ) ^ (1 / 2 : ℝ) := by rw [← Real.rpow_add hNp]; norm_num
 
 private theorem primitive_eq_AP_and_centre (N q : ℕ) :
     finitePrimitiveDiscrepancy (chenPrimePrefix N) (fun _ => 1) N q =

@@ -515,7 +515,8 @@ private theorem manuscript_pairPolicy_retained_word {depth mesh : ℕ}
       N (Nat.ceil (cutoff N)) w (cutoff N)) :
     ∃ primes : List ℕ, primes.prod = q ∧ (∀ p ∈ primes, p.Prime) ∧
       (coordinate N t.2 + coordinate N t.1 + (primes.map (coordinate N)).sum ≤ level) ∧
-      SquareGates level (coordinate N t.2 + coordinate N t.1) (primes.map (coordinate N)) := by
+      SquareGates level (coordinate N t.2 + coordinate N t.1) (primes.map (coordinate N)) ∧
+      primes.Sublist (roughPrimeUniverse N (Nat.ceil (cutoff N)) w (cutoff N)) := by
   let H := pairRoot N t seed
   have hNr : (1 : ℝ) < N := by exact_mod_cast hN
   obtain ⟨primes, hsub, hacc, rfl⟩ :=
@@ -550,22 +551,18 @@ private theorem manuscript_pairPolicy_retained_word {depth mesh : ℕ}
     hsort hnonneg hacc
   rw [run_word, List.sum_append] at hsum
   exact ⟨primes, rfl, hp, by simpa [H, pairRoot] using hsum,
-    by simpa [H, pairRoot] using hsquares⟩
+    by simpa [H, pairRoot] using hsquares, hsub⟩
 
-/-- The actual first-exit policy supplies the marked rough support at the
-original sixth row. The same finite run also supplies all its tail squares. -/
-theorem manuscriptRows_pairPolicy_marked_rough_le {depth mesh : ℕ}
-    (P : CapPlan depth mesh) (hP : PlanCeiling P (153 / 256))
-    (left right seed : ℝ) (hseed : seed ≤ 153 / 256) {N : ℕ} (hN : 1 < N)
+/-- The actual first-exit policy supplies the marked rough support at its
+chosen row level. -/
+theorem manuscriptRows_pairPolicy_marked_rough_le_at_level {depth mesh : ℕ}
+    (P : CapPlan depth mesh) {level : ℝ} (hP : PlanCeiling P level)
+    (left right seed : ℝ) (hseed : seed ≤ level) {N : ℕ} (hN : 1 < N)
     {E : Pair → Prop} {t : Pair} (ht : t ∈ manuscriptRows N E) (w : ℝ)
+    (hfirst : coordinate N t.2 + coordinate N t.1 + 2 * a ≤ level)
     {q : ℕ} (hq : q ∈ fixedEvenRoughSupport (pairPolicy P left right seed N t)
       N (Nat.ceil (cutoff N)) w (cutoff N)) :
-    (((t.1 * t.2) * q : ℕ) : ℝ) ≤ (N : ℝ) ^ (153 / 256 : ℝ) := by
-  let x := currentChenUpsilon6LogCoordinates N t
-  have hx := manuscriptRows_mem_domain hN ht
-  have hfirst : coordinate N t.2 + coordinate N t.1 + 2 * a ≤ 153 / 256 := by
-    simpa [x, currentChenUpsilon6LogCoordinates, coordinate, add_comm] using
-      ((root_squares_at_argument_ge_two hx.1 hx.2).2.2.trans (original_U6_level_le_cap x))
+    (((t.1 * t.2) * q : ℕ) : ℝ) ≤ (N : ℝ) ^ level := by
   obtain ⟨primes, rfl, hp, hsum, _⟩ :=
     manuscript_pairPolicy_retained_word P hP left right seed hseed hN w hfirst hq
   have hNr : (1 : ℝ) < N := by exact_mod_cast hN
@@ -577,6 +574,37 @@ theorem manuscriptRows_pairPolicy_marked_rough_le {depth mesh : ℕ}
   apply Real.rpow_le_rpow_of_exponent_le hNr.le
   simpa [coordinate, currentChenUpsilon6LogCoordinates, add_comm]
     using hsum
+
+/-- The manuscript's common ceiling bounds the marked rough support. -/
+theorem manuscriptRows_pairPolicy_marked_rough_le {depth mesh : ℕ}
+    (P : CapPlan depth mesh) (hP : PlanCeiling P (153 / 256))
+    (left right seed : ℝ) (hseed : seed ≤ 153 / 256) {N : ℕ} (hN : 1 < N)
+    {E : Pair → Prop} {t : Pair} (ht : t ∈ manuscriptRows N E) (w : ℝ)
+    {q : ℕ} (hq : q ∈ fixedEvenRoughSupport (pairPolicy P left right seed N t)
+      N (Nat.ceil (cutoff N)) w (cutoff N)) :
+    (((t.1 * t.2) * q : ℕ) : ℝ) ≤ (N : ℝ) ^ (153 / 256 : ℝ) := by
+  have hx := manuscriptRows_mem_domain hN ht
+  apply manuscriptRows_pairPolicy_marked_rough_le_at_level P hP left right seed hseed hN ht w _ hq
+  simpa [currentChenUpsilon6LogCoordinates, coordinate, add_comm] using
+    ((root_squares_at_argument_ge_two hx.1 hx.2).2.2.trans
+      (original_U6_level_le_cap (currentChenUpsilon6LogCoordinates N t)))
+
+/-- The complete physical support of this continuation stays within the
+selected row's level after charging the actual Rosser attachment. -/
+theorem manuscriptRows_pairPolicy_active_le_at_level {depth mesh : ℕ}
+    (P : CapPlan depth mesh) {level : ℝ} (hP : PlanCeiling P level)
+    (left right seed : ℝ) (hseed : seed ≤ level) {N : ℕ} (hN : 1 < N)
+    {E : Pair → Prop} {t : Pair} (ht : t ∈ manuscriptRows N E) (precision : ℝ)
+    (hfirst : coordinate N t.2 + coordinate N t.1 + 2 * a ≤ level)
+    {k : ℕ} (hk : k ∈ P5CausalRhoQuotientBridge.active (pairPolicy P left right seed N t)
+      N (Nat.ceil (cutoff N)) (attachedSmallCutoff N precision t) (cutoff N)
+        (attachedSmallLevel N precision t)) :
+    (((t.1 * t.2) * k : ℕ) : ℝ) ≤ (N : ℝ) ^
+      (level + residual (currentChenUpsilon6LogCoordinates N t) * precision) := by
+  apply manuscriptRows_active_le_of_marked_rough hN _ _ hk
+  intro q hq _
+  exact manuscriptRows_pairPolicy_marked_rough_le_at_level P hP left right seed hseed
+    hN ht _ hfirst hq
 
 private theorem dwell_of_exponent_squares {N : ℕ} (hN : 1 < (N : ℝ)) (level : ℝ)
     (primes : List ℕ) (hp : ∀ p ∈ primes, 0 < p)
@@ -605,7 +633,9 @@ private theorem dwell_of_exponent_squares {N : ℕ} (hN : 1 < (N : ℝ)) (level 
 
 /-- Recover the whole original prime word, with the marked larger prime in
 front. Every full square is now available to the existing selected-prefix
-allocation and to the full-word repair when the right capacity is below one. -/
+allocation and to the full-word repair when the right capacity is below one.
+The rough cutoff bounds the number of remaining slots using only the
+residual exponent. -/
 theorem manuscriptRows_pairPolicy_dwell_support {depth mesh : ℕ}
     (P : CapPlan depth mesh) {level : ℝ} (hP : PlanCeiling P level)
     (left right seed : ℝ) (hseed : seed ≤ level) {N : ℕ} (hN : 1 < N)
@@ -615,8 +645,10 @@ theorem manuscriptRows_pairPolicy_dwell_support {depth mesh : ℕ}
     {q : ℕ} (hq : q ∈ fixedEvenRoughSupport (pairPolicy P left right seed N t)
       N (Nat.ceil (cutoff N)) w (cutoff N)) :
     ∃ primes : List ℕ, primes.prod = q ∧ (∀ p ∈ primes, p.Prime) ∧
+      (∀ τ : ℝ, (N : ℝ) ^ τ ≤ w →
+        (primes.length : ℝ) * τ ≤ level - (coordinate N t.2 + coordinate N t.1)) ∧
       actualDwellSupport ((N : ℝ) ^ level) (t.2 :: t.1 :: primes) := by
-  obtain ⟨primes, hprod, hp, _, htail⟩ :=
+  obtain ⟨primes, hprod, hp, hsum, htail, hsub⟩ :=
     manuscript_pairPolicy_retained_word P hP left right seed hseed hN w hfirst hq
   obtain ⟨htp, htq⟩ := Finset.mem_product.mp (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1
   have hp1 := (mem_chenAdditivePrimeCarrier.mp htp).2.1
@@ -631,12 +663,28 @@ theorem manuscriptRows_pairPolicy_dwell_support {depth mesh : ℕ}
   have hroot := mem_currentChenUpsilon6LogRectangle.mp (manuscriptRows_mem_domain hN ht).1
   have hy : coordinate N t.2 < d := hroot.2.2.2
   have hx : coordinate N t.1 < h := hroot.2.1
-  refine ⟨primes, hprod, hp, dwell_of_exponent_squares hNr level _ hpos ?_⟩
-  change (0 + 2 * coordinate N t.2 ≤ level) ∧
-    ((0 + coordinate N t.2) + 2 * coordinate N t.1 ≤ level) ∧ _
-  simp only [zero_add]
-  exact ⟨by norm_num [d] at hy; linarith only [hy, hhalf],
-    by norm_num [h, a] at hx hfirst; linarith only [hx, hfirst], htail⟩
+  refine ⟨primes, hprod, hp, ?_, dwell_of_exponent_squares hNr level _ hpos ?_⟩
+  · intro τ hτ
+    have hmin (p : ℕ) (hpm : p ∈ primes) : τ ≤ coordinate N p := by
+      apply (Real.rpow_le_rpow_left_iff hNr).mp
+      rw [coordinate_power hNr (hp p hpm).pos]
+      exact hτ.trans (mem_roughPrimeUniverse_lower (hsub.subset hpm))
+    have hlength (ps : List ℕ) (hslots : ∀ p ∈ ps, τ ≤ coordinate N p) :
+        (ps.length : ℝ) * τ ≤ (ps.map (coordinate N)).sum := by
+      induction ps with
+      | nil => simp
+      | cons p ps ih =>
+        have hpmin := hslots p (List.mem_cons_self ..)
+        have hps := ih (fun q hq => hslots q (List.mem_cons_of_mem p hq))
+        simp only [List.length_cons, Nat.cast_add, Nat.cast_one, add_mul, one_mul,
+          List.map_cons, List.sum_cons]
+        linarith only [hpmin, hps]
+    exact (hlength primes hmin).trans (by linarith only [hsum])
+  · change (0 + 2 * coordinate N t.2 ≤ level) ∧
+      ((0 + coordinate N t.2) + 2 * coordinate N t.1 ≤ level) ∧ _
+    simp only [zero_add]
+    exact ⟨by norm_num [d] at hy; linarith only [hy, hhalf],
+      by norm_num [h, a] at hx hfirst; linarith only [hx, hfirst], htail⟩
 
 /-- The marked pair-root policy gives primitive squarefree active moduli
 within the full carrier reserve after the small-prime attachment. -/
