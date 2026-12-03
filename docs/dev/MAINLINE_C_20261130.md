@@ -290,8 +290,20 @@ Buchstab 子项以正号进入。内层素数窗口在归一化后严格高于�
 两个改动模块通过本地严格编译和独立内核回放。三项出口类型已核对，四项
 传递公理检查仅含 `propext`、`Classical.choice`、`Quot.sound`。
 
-普通双子项的加权主项仍须取平均。三个实际长端分别保留其有符号需求，普通正基底
-及正双子项需要上界，负窗口需要下界。
+`eventually_manuscriptWSeedCoprimePairTheta_le` 将实际互素双子主项统一上界为
+原 `D5+` 与 `D6` 上 `1/[uv(1-u-v)]` 的积分和，另加任意小的父行 `Theta_Q` 误差。
+每行使用自己的真实 `U = Q/B`。算术权重复用 `wu_inserted_arithmetic_weight_le`
+两次，完整保留 `C(Bp₁p₂N)/φ(Bp₁p₂)` 与 `log(Q/(Bp₁p₂))` 的原归一化。
+取二的整数幂 `n` 使 `n ≤ U < 2n`，再使用已有素数箱平均。固定连续上截函数支付对数坐标
+变化及仿射边界，且枚举尺度 `n` 的唯一素因子二已排除在两个大素数槽之外。
+`exists_manuscriptRows_lower_of_ordinary_seed_integrals_with_long_remainders`
+在同一实际第六计数中替换普通双子主项，保留原 `1/5` 及三条实际长端。
+[原普通双子积分与实际第六计数](../../ImbalancedChen/P5U6ManuscriptPairMean.lean)
+
+普通双子平均模块通过本地严格编译和独立内核回放。三项声明的类型已核对，
+传递公理仅含 `propext`、`Classical.choice`、`Quot.sound`。
+
+三个实际长端分别保留其有符号需求，普通正基底及正双子项需要上界，负窗口需要下界。
 原角区与切换项的正乘积成本及同一保留策略的四轮反馈仍待接入 H248 行增量。
 F084 与 S1 `hLower` 仍为 OPEN。
 
