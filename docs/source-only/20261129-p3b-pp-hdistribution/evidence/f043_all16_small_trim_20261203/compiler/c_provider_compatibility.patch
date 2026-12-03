@@ -1,0 +1,185 @@
+--- a/ImbalancedChen/P5OriginalJointPresievedArithmeticSupport.lean
++++ b/ImbalancedChen/P5OriginalJointPresievedArithmeticSupport.lean
+@@ -71,7 +71,7 @@
+   have hposP : 0<fullPrefix m.1 := by
+     rw [fullPrefix_eq_multiplier]
+     exact joint_multiplier_pos hsource
+-  have hposR : 0<m.2 := Nat.pos_of_ne_zero hsfR.ne_zero
++  have hposR : 0 < m.2 := Nat.pos_of_ne_zero hsfR.ne_zero
+   refine ⟨Nat.mul_pos hposP hposR,(Nat.squarefree_mul hcop).mpr ⟨hsfP,hsfR⟩,
+     Nat.coprime_mul_iff_left.mpr ⟨hcopP,hcopR⟩,jointSigma_abs_le_one hN heta E hw _,?_⟩
+   obtain ⟨e,heS,d,hd,her,heB,hdc⟩ := actualSmallRoughRho_ne_zero_factors
+--- a/ImbalancedChen/P5OriginalJointCommonBetaModel.lean
++++ b/ImbalancedChen/P5OriginalJointCommonBetaModel.lean
+@@ -79,7 +79,8 @@
+   have hs := (Finset.mem_filter.mp ht).1
+   have hlegal := U1011OriginalSixteenJointNearCapCompiler.compiled_legality hN heta ht
+   have hz : U1011OriginalSixteenJointNearCapCompiler.Z n N eta t≤(slots t 3:ℝ) := by
+-    simpa only [slots,Matrix.cons_val_three] using hlegal.2.2.1
++    change _ ≤ (t.1.1 : ℝ)
++    exact hlegal.2.2.1
+   have hb := fullPrefix_coprime_lowered_sieve hs hz
+   have hdvd := (Nat.mem_divisors.mp (rowSupport_subset_full_divisors hw hr)).1
+   rw [currentChen_actualSmallPrimeProduct_eq_sieveProduct N _ _ (Nat.le_ceil _)] at hdvd
+@@ -98,7 +99,7 @@
+         ∑t∈U1011OriginalSixteenJointNearCapCompiler.ordinaryTuples n N E,
+           ∑r∈rowSupport n N eta w t,
+             rowCoefficient n N eta w B t r/(Nat.totient (fullPrefix t*r):ℝ) := by
+-      simpa only [jointDensity,physicalDensitySum,one_div,div_eq_mul_inv] using hp.symm
++      simpa only [jointDensity,physicalDensitySum,one_div,div_eq_mul_inv,one_mul] using hp.symm
+     _ = _ := by
+       apply Finset.sum_congr rfl
+       intro t ht
+--- a/ImbalancedChen/P5OriginalOrdinaryPresievedDensityComparison.lean
++++ b/ImbalancedChen/P5OriginalOrdinaryPresievedDensityComparison.lean
+@@ -47,7 +47,8 @@
+   have hs := (Finset.mem_filter.mp htOrd).1
+   have hlegal := U1011OriginalSixteenJointNearCapCompiler.compiled_legality hN heta htOrd
+   have hz : U1011OriginalSixteenJointNearCapCompiler.Z n N eta t≤(slots t 3:ℝ) := by
+-    simpa only [slots,Matrix.cons_val_three] using hlegal.2.2.1
++    change _ ≤ (t.1.1 : ℝ)
++    exact hlegal.2.2.1
+   have hb := fullPrefix_coprime_lowered_sieve hs hz
+   have hdvd := (Nat.mem_divisors.mp (rowSupport_subset_full_divisors hw hr)).1
+   rw [currentChen_actualSmallPrimeProduct_eq_sieveProduct N _ _ (Nat.le_ceil _)] at hdvd
+@@ -65,7 +66,7 @@
+     physicalDensitySum (physicalSupport n N eta w E) (presievedSigma n N eta w B E) =
+         ∑t∈tuples n N E,∑r∈rowSupport n N eta w t,
+           rowCoefficient n N eta w B t r/(Nat.totient (fullPrefix t*r):ℝ) := by
+-      simpa only [physicalDensitySum,one_div,div_eq_mul_inv] using hpush.symm
++      simpa only [physicalDensitySum,one_div,div_eq_mul_inv,one_mul] using hpush.symm
+     _ = _ := by
+       apply Finset.sum_congr rfl
+       intro t ht
+@@ -112,7 +113,6 @@
+   have hprojection := fixedRoughDensity_presieveProjection (ordinaryRetainOdd L) N cap
+     ((N:ℝ)^(nu*epsilon^2)) z hwz
+   rw [full_ordinary_density N cap z L hL] at hprojection
+-  dsimp only at herror ⊢
+   linarith
+ 
+ /-- The genuine common-beta physical coefficient has the original native
+--- a/ImbalancedChen/P5ZU1011OriginalSixteenNearCapCommonSmallParameters.lean
++++ b/ImbalancedChen/P5ZU1011OriginalSixteenNearCapCommonSmallParameters.lean
+@@ -97,7 +97,9 @@
+     exact_mod_cast kappaMax_le_cell eta _ hj
+   have hβ : (ellMax n eta:ℝ)≤(cellDelta n eta (owner n (coordinates N t)):ℝ)/2 := by
+     exact_mod_cast ellMax_le_cell eta _ hj
+-  have heighth : (kappaMax n eta:ℝ)≤(1/8:ℝ) := by exact_mod_cast kappaMax_le_eighth n eta
++  have heighth : (kappaMax n eta:ℝ)≤(1/8:ℝ) := by
++    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
++      (Rat.cast_le (K := ℝ)).mpr (kappaMax_le_eighth n eta)
+   exact ⟨hk.trans heighth,hk.trans hκ,hβ⟩
+ 
+ theorem selected_W_delta {n : ℕ} (eta : ℚ) (j : Grid n) (hW : boxPolicy (gridBox n j)=wPolicy) :
+--- a/ImbalancedChen/P5ZU1011OriginalSixteenCommonSmallParameters.lean
++++ b/ImbalancedChen/P5ZU1011OriginalSixteenCommonSmallParameters.lean
+@@ -105,7 +105,7 @@
+     (hf : ∀j:Grid n,U1011OriginalSixteenStaticCellWinner.chosenTag (gridBox n j)=0) :
+     selectedCells n=∅ ∧ kappaMax n=1/8 ∧ ellMax n=1/8 := by
+   have he : selectedCells n=∅ := by
+-    apply Finset.eq_empty_iff_forall_not_mem.mpr
++    apply Finset.eq_empty_iff_forall_notMem.mpr
+     intro j hj
+     exact (mem_selectedCells j).mp hj (hf j)
+   exact ⟨he,empty_selected_defaults n he⟩
+@@ -125,7 +125,9 @@
+     exact_mod_cast kappaMax_le_cell _ hj
+   have hβ : (ellMax n:ℝ)≤(cellDelta n (owner n (coordinates N t)):ℝ)/2 := by
+     exact_mod_cast ellMax_le_cell _ hj
+-  have heighth : (kappaMax n:ℝ)≤(1/8:ℝ) := by exact_mod_cast kappaMax_le_eighth n
++  have heighth : (kappaMax n:ℝ)≤(1/8:ℝ) := by
++    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
++      (Rat.cast_le (K := ℝ)).mpr (kappaMax_le_eighth n)
+   exact ⟨hk.trans heighth,hk.trans hκ,hβ⟩
+ 
+ theorem selected_W_delta {n : ℕ} (j : Grid n) (hW : boxPolicy (gridBox n j)=wPolicy) :
+--- a/ImbalancedChen/P5ZU1011OriginalW16JointSmallBeta.lean
++++ b/ImbalancedChen/P5ZU1011OriginalW16JointSmallBeta.lean
+@@ -66,7 +66,9 @@
+       _ = _ := by rw [←Real.rpow_mul_natCast hn0.le]; congr 1; norm_num; ring
+   have heLog := (Real.le_rpow_iff_log_le hePos hn0).1 hePower.le
+   have hdQ := (rational_parameters B eta heta hvalid hpositive htest).2.2.1
+-  have hd : 0≤delta := by exact_mod_cast hdQ.le
++  have hd : 0≤delta := by
++    dsimp only [delta]
++    exact_mod_cast hdQ.le
+   have hellL := mul_le_mul_of_nonneg_right hellsmall hL.le
+   have hdL := mul_nonneg hd hL.le
+   change abc.1*abc.2.1*(e*abc.2.2)=e*(fullPrefix t*tail.prod) ∧
+@@ -77,7 +79,7 @@
+       _ = _ := by rw [hprod]
+   · intro kappa hk0 hk
+     obtain ⟨hfirst,hsecond,hthird⟩ := huniform kappa hk0 hk
+-    simp only [Nat.cast_mul]
++    simp only [U1011OriginalW16NearCapSmallBeta.attachedFactors,Nat.cast_mul]
+     refine ⟨?_,?_,?_⟩
+     · calc
+         A^2*(abc.2.1:ℝ)*((e:ℝ)*(abc.2.2:ℝ))^2 =
+@@ -99,18 +101,22 @@
+         Real.log_mul (by positivity) ha.ne',Real.log_mul (by positivity) hApos.ne',
+         Real.log_rpow (div_pos (mul_pos hApos hc) hb),
+         Real.log_div (mul_ne_zero hApos.ne' hc.ne') hb.ne',Real.log_mul hApos.ne' hc.ne'] at hthirdLog
+-      simp only [Real.log_pow] at hthirdLog
++      simp only [Real.log_pow,Nat.cast_ofNat] at hthirdLog
++      change (A * ((e : ℝ) * abc.2.2) / (abc.2.1 : ℝ)) ^ (7 / 16 : ℝ) * A *
++        (abc.1 : ℝ) * (abc.2.1 : ℝ) ^ 5 * ((e : ℝ) * abc.2.2) ^ 2 ≤
++        (N : ℝ) ^ (2 - 2 * delta)
+       apply Real.le_rpow_of_log_le hn0
+       rw [Real.log_mul (by positivity) (by positivity),Real.log_mul (by positivity) (by positivity),
+         Real.log_mul (by positivity) ha.ne',Real.log_mul (by positivity) hApos.ne',
+         Real.log_rpow (div_pos (mul_pos hApos (mul_pos hePos hc)) hb),
+         Real.log_div (mul_ne_zero hApos.ne' (mul_ne_zero hePos.ne' hc.ne')) hb.ne',
+         Real.log_mul hApos.ne' (mul_ne_zero hePos.ne' hc.ne')]
+-      simp only [Real.log_pow,Real.log_mul hePos.ne' hc.ne']
++      simp only [Real.log_pow,Nat.cast_ofNat,Real.log_mul hePos.ne' hc.ne']
++      dsimp only [delta] at hdL ⊢
+       nlinarith only [hthirdLog,heLog,hellL,hdL]
+ 
+ end
+ end ImbalancedChen.P5Z.U1011OriginalW16JointSmallBeta
+-
+-
+-
++
++
++
+--- a/ImbalancedChen/P5ZU1011OriginalW16JointFactors.lean
++++ b/ImbalancedChen/P5ZU1011OriginalW16JointFactors.lean
+@@ -68,8 +68,8 @@
+       · simpa [firstThree] using slots_pos hj 2)
+   have hlate := (native_W_critical hN hj B eta heta hvalid hpositive htest hbox).2.2.2
+   have hZ := (U1011OriginalW16JointNative.near_cap_legality hN ht B eta heta hvalid hpositive htest hbox).2.2.1
+-  have h32 : (slots t 3:ℝ)≤slots t 2 := by
+-    exact_mod_cast ((slots_strictAnti hj) (by norm_num : (2:Fin 4)<3)).le
++  have h32 : (slots t 3:ℝ) ≤ slots t 2 := by
++    exact_mod_cast ((slots_strictAnti hj) (by decide : (2:Fin 4)<3)).le
+   have hslots : ∀q∈input,(0:ℝ)<q ∧ (q:ℝ)≤U := by
+     intro q hq
+     rcases List.mem_cons.mp hq with rfl|hq
+@@ -92,12 +92,14 @@
+       (completedBins B eta N t A tail).right.prod=fullPrefix t*tail.prod := by
+     have hh : (((completedBins B eta N t A tail).left.prod*(completedBins B eta N t A tail).middle.prod*
+         (completedBins B eta N t A tail).right.prod:ℕ):ℝ)=((fullPrefix t*tail.prod:ℕ):ℝ) := by
+-      simpa [completedBins,total,wp,actualNatList_cast_prod,input,initial,fullPrefix,
+-        Fin.prod_univ_succ,List.prod_append,Nat.cast_mul,mul_assoc] using hprod
++      have hlist : [slots t 0,slots t 1] ++ input = specified t ++ tail := rfl
++      rw [hlist] at hprod
++      simpa only [U1011OriginalW16NearCapFactors.completedBins,total,wp,actualNatList_cast_prod,input,initial,
++        List.prod_append,U1011OriginalW16AttachedWellSupport.specified_product,Nat.cast_mul] using hprod
+     exact_mod_cast hh
+   have hnatpos : 0<(completedBins B eta N t A tail).left.prod ∧
+       0<(completedBins B eta N t A tail).middle.prod ∧ 0<(completedBins B eta N t A tail).right.prod := by
+-    simpa only [Positive,wp,actualNatList_cast_prod,Nat.cast_pos] using hpos
++    simpa only [Positive,wp,actualNatList_cast_prod,Nat.cast_pos,U1011OriginalW16NearCapFactors.completedBins,input,initial] using hpos
+   refine ⟨htrace,hnat,hnatpos,?_⟩
+   rcases hcases with hbounded|⟨hlo,hhi,hleft,hright⟩
+   · exact Or.inl hbounded
+@@ -177,5 +179,5 @@
+ 
+ end
+ end ImbalancedChen.P5Z.U1011OriginalW16JointFactors
+-
+-
++
++
