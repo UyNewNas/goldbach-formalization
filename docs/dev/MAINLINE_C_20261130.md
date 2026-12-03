@@ -5,9 +5,22 @@
 `eventually_grouped_starts_lower_with_tailPP` 把 `3 D_a + D_h` 的物理密度下界
 接到实际 `3 U1 + U2`。素数前缀渐近、中心费用、经典短模数与模数素数均值
 修正均已支付。长端仍是同两份舍入系数上的 singleton PP，保留 `3:1` 和有符号
-和。输入的支撑界可由实际起点的 `q < N^(299/500)` 提供。起点数值密度接入及
-对应的带符号长端供应仍待完成。
+和。输入的支撑界由实际起点的 `q < N^(299/500)` 提供。
 [起点实际计数](../../ImbalancedChen/P5OriginalStartsClassicalTail.lean)
+
+`exists_S1_grouped_starts_count_with_tailPP` 将原普通起点、第二起点的
+`I₃(h_s) ≥ 3/32` 和 F073 恢复下界接到这两个实际计数。共同完整历史、
+`rho`、网格与 beta 参数保留原有次序。下界系数为
+`3*savedL1 + savedL2 + ordinaryStartChange - removedH248 + 3/32 + slantedRestoration - δ`。
+长端交接保留同一对物理系数上 `3*compiledTailPP(ra) + compiledTailPP(rh)`
+的下界。这个带符号下界到位后，起点组可接入八组 S1 计数消费者。
+[S1 起点出口](../../ImbalancedChen/P5OriginalS1StartCount.lean)
+
+第三层 cap 定理按原全名、类型和证明移到物理表模块，使共同物理系数
+可直接导入该引理。实际起点依赖链的 12 个模块通过本地编译及独立内核
+回放，四项受审查出口只使用 `propext`、`Classical.choice`、`Quot.sound`。
+起点定理的精确类型和现有计数消费者的接口均已核对。完整冻结 F089 的
+六项数值端点仍有未完成项。
 
 本地恢复已严格编译原 `I₃(h_s) ≥ 3/32` 的 210 页和积分出口。第 170 页起
 编译使用 `maxRecDepth=20000`。第 170、188、
@@ -16,7 +29,9 @@
 `.olean` 的 SHA-256 为
 `51d54817e9b4eed8e3b8879feb8a09fa6322e782afd7c456e7e0e5fd0f2a15d8`，
 该哈希对应本地重建的对象，原归档的对象哈希记录在先前验收回执中。端点和三页
-调整均通过独立内核回放。起点计数整链仍需 F073 的归档对象恢复。
+调整均通过独立内核回放。F073 的 119 个归档对象已在本地恢复，逐一核对 SHA-256。
+重新使用的 `Final.olean` 与已验收归档完全相同，哈希为
+`a51438ad2863a43175832c53e9f733cbfa48462d130d369ac07556f57670c179`。
 [实际积分出口](../../ImbalancedChen/Certificates/F089Third/Endpoint.lean)
 
 `eventually_S1_count_and_representation` 消费八组估计给出的 `D12 ≥ 1.946 H_N`

@@ -1,5 +1,5 @@
 import ImbalancedChen.P5OriginalLowerGainTentStability
-import ImbalancedChen.P5OriginalLowerSourceRestore
+import ImbalancedChen.P5OriginalLowerSourceTable
 
 /-! F089: the literal historical third ideal cap (all seven nonempty
 subsets and the largest W plane), compared to the same actual cell cap.

@@ -1,4 +1,4 @@
-import ImbalancedChen.P5OriginalLowerSourceRestore
+import ImbalancedChen.P5OriginalLowerSourceTable
 import ImbalancedChen.ActualFrozenFrontierDensity
 
 /-! F089: exact finite chronological lower-start density differences.
