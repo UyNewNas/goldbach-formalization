@@ -349,6 +349,215 @@ theorem eventually_manuscriptCorner_smooth_upper_collar_mass_le (r : ℕ)
     simpa only [sub_self, Real.rpow_zero, mul_one] using hconst
   exact hsum.trans (hcardR.trans (by nlinarith only [hpay₁, hpay₂]))
 
+private theorem exists_corner_finiteWall_mass_le {ι : Type*} [Fintype ι] {k : ℕ}
+    (hk : 0 < k) (eta : ℝ) (he : 0 < eta)
+    (v : ι → Fin k → ℝ) (c : ι → ℝ) (hv : ∀ j, ∃ i i', v j i ≠ v j i')
+    (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∃ delta : ℝ, 0 < delta ∧ ∀ᶠ N : ℕ in atTop,
+      ∀ S : Finset (Fin k → Fin (N + 1)), S ⊆ Part3.labelledPrimeTuples k N →
+      (∀ w ∈ S, Part3.labelledProduct w ≤ N ∧
+        (∀ i, (N : ℝ) ^ eta ≤ ((w i).val : ℝ)) ∧
+        ∃ j, |(∑ i, v j i * actualPrimeTupleLog N (fun i => (w i).val) i) - c j| ≤ delta) →
+      (S.card : ℝ) ≤ epsilon * ((N : ℝ) / Real.log N) := by
+  cases k with
+  | zero => omega
+  | succ k =>
+    let e := Fintype.equivFin ι
+    have hproper (j : Fin (Fintype.card ι)) :
+        ∃ i : Fin k, v (e.symm j) i.castSucc ≠ v (e.symm j) (Fin.last k) := by
+      by_contra! h
+      have heq (i : Fin (k + 1)) : v (e.symm j) i = v (e.symm j) (Fin.last k) :=
+        Fin.lastCases rfl h i
+      obtain ⟨i, i', hi⟩ := hv (e.symm j)
+      exact hi ((heq i).trans (heq i').symm)
+    obtain ⟨delta, hd, h⟩ := exists_manuscriptCorner_completeWall_mass_le eta he
+      (fun j => v (e.symm j)) (fun j => c (e.symm j)) hproper epsilon heps
+    refine ⟨delta, hd, ?_⟩
+    filter_upwards [h] with N hN
+    intro S hS hdata
+    apply hN S hS
+    intro w hw
+    obtain ⟨hprod, hlo, j, hj⟩ := hdata w hw
+    exact ⟨hprod, hlo, e j, by simpa only [Equiv.symm_apply_apply] using hj⟩
+
+/-- The actual smooth corner mass uses the original sharp unsifted mass
+plus an arbitrarily small reserve. The same width and thin physical
+upper collar work for every positive lower trim parameter. -/
+theorem exists_manuscriptWSeedCornerSmooth_mass_le (r : ℕ) (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∃ widthMax : ℝ, 0 < widthMax ∧ ∀ᶠ N : ℕ in atTop,
+      ∀ Y width collar : ℝ, 0 < Y → 0 < width → width ≤ widthMax → 0 < collar →
+        collar ≤ (N : ℝ) / Real.log (N : ℝ) ^ 2 →
+        (∑ w ∈ Part3.labelledPrimeTuples (5 + r) N,
+          manuscriptWSeedCornerSmoothProfile N Y width collar (fun i => (w i).val)) ≤
+        (∑ w ∈ Part3.labelledPrimeTuples (5 + r) N,
+          manuscriptWSeedCornerRankWeight N (fun _ => False) (5 + r) w) +
+          epsilon * ((N : ℝ) / Real.log N) := by
+  let k := 5 + r
+  let eta := (a / (227 / 50)) / 2
+  let K : ℕ := k ^ k * ⌊1 / (a / 2)⌋₊
+  have he : 0 < eta := by norm_num [eta, a]
+  obtain ⟨delta, hd, hw⟩ := exists_corner_finiteWall_mass_le (by omega : 0 < 5 + r) eta he
+    (cornerSmoothWallVector r) (cornerSmoothWallBound r) (cornerSmoothWallVector_has_distinct_coords r)
+    (epsilon / 3) (by positivity)
+  refine ⟨min delta eta, lt_min hd he, ?_⟩
+  filter_upwards [hw, eventually_ge_atTop (2 : ℕ),
+    eventually_manuscriptCorner_smooth_upper_collar_mass_le r (epsilon / 3) (by positivity),
+    eventually_power_le_prime_mass K (a / 2) (epsilon / 3) (by norm_num [a]) (by positivity)]
+      with N hW hN hcollar hex
+  intro Y width collar hY hwidth hwidthMax hc hcol
+  have hN1 : 1 < N := by omega
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN1
+  let T := Part3.labelledPrimeTuples (5 + r) N
+  let G := manuscriptWSeedCornerGeometricCarrier N (5 + r)
+  let V : (Fin (5 + r) → Fin (N + 1)) → ℝ :=
+    fun w => manuscriptWSeedCornerSmoothProfile N Y width collar (fun i => (w i).val)
+  let S := T.filter (fun w => Part3.labelledProduct w < N ∧ w ∉ G ∧ V w ≠ 0)
+  have hS : S ⊆ T := Finset.filter_subset _ _
+  have hG : G ⊆ T := Finset.filter_subset _ _
+  have hbad : (S.card : ℝ) ≤ (epsilon / 3) * ((N : ℝ) / Real.log N) := by
+    apply hW S hS
+    intro w hw
+    obtain ⟨hwT, hprod, hG, hV⟩ := Finset.mem_filter.mp hw
+    have hp (i : Fin (5 + r)) : 0 < ((w i).val : ℝ) :=
+      Nat.cast_pos.mpr ((Finset.mem_filter.mp hwT).2 i).pos
+    have hfloor := (manuscriptWSeedCornerSmoothProfile_support hN1 hwidth hY hc hp hV).1
+    refine ⟨hprod.le, fun i => ?_, ?_⟩
+    · have hη : eta ≤ a / (227 / 50) - width := by
+        have hwd := hwidthMax.trans (min_le_right delta eta)
+        dsimp only [eta] at hwd ⊢
+        linarith only [hwd]
+      exact (Real.rpow_le_rpow_of_exponent_le hNr.le hη).trans (hfloor i).le
+    · obtain ⟨j, hj⟩ := manuscriptWSeedCornerSmoothProfile_wall_of_extra hN1 hwidth hwT hprod hV hG
+      exact ⟨j, hj.trans (hwidthMax.trans (min_le_left delta eta))⟩
+  have hC := hcollar Y width collar hY hwidth hc hcol
+  have hsharp := manuscriptWSeedCornerGeometricCarrier_mass_le hN1 k
+  have hscale : (N : ℝ) / (N : ℝ) ^ (a / 2) = (N : ℝ) ^ (1 - a / 2) := by
+    rw [Real.rpow_sub (zero_lt_one.trans hNr), Real.rpow_one]
+  rw [hscale] at hsharp
+  have hsum : (∑ w ∈ T, V w) ≤ (G.card : ℝ) +
+      (∑ w ∈ T.filter (fun w => N ≤ Part3.labelledProduct w), V w) + S.card := by
+    calc
+      _ ≤ ∑ w ∈ T, ((if w ∈ G then (1 : ℝ) else 0) +
+          (if N ≤ Part3.labelledProduct w then V w else 0) + (if w ∈ S then 1 else 0)) := by
+        apply Finset.sum_le_sum
+        intro w hw
+        have hV := manuscriptWSeedCornerSmoothProfile_bounds N Y width collar (fun i => (w i).val)
+        have hnonneg : 0 ≤ V w := hV.1
+        have hle : V w ≤ 1 := hV.2
+        have h₂ : 0 ≤ (if N ≤ Part3.labelledProduct w then V w else 0) := by
+          split_ifs <;> positivity
+        have h₃ : 0 ≤ (if w ∈ S then (1 : ℝ) else 0) := by split_ifs <;> norm_num
+        by_cases hG : w ∈ G
+        · rw [if_pos hG]
+          linarith only [hle, h₂, h₃]
+        rw [if_neg hG, zero_add]
+        by_cases hP : N ≤ Part3.labelledProduct w
+        · rw [if_pos hP]
+          exact le_add_of_nonneg_right h₃
+        rw [if_neg hP, zero_add]
+        by_cases hz : V w = 0
+        · rw [hz]
+          exact h₃
+        · have hs : w ∈ S := Finset.mem_filter.mpr ⟨hw, lt_of_not_ge hP, hG, hz⟩
+          rw [if_pos hs]
+          exact hle
+      _ = _ := by
+        rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.sum_filter,
+          ← Finset.sum_filter, ← Finset.sum_filter]
+        rw [Finset.filter_mem_eq_inter, Finset.inter_eq_right.mpr hG,
+          Finset.filter_mem_eq_inter, Finset.inter_eq_right.mpr hS]
+        simp
+  change (G.card : ℝ) ≤ (∑ w ∈ T, manuscriptWSeedCornerRankWeight N (fun _ => False) (5 + r) w) +
+    (K : ℝ) * (N : ℝ) ^ (1 - a / 2) at hsharp
+  change (∑ w ∈ T.filter (fun w => N ≤ Part3.labelledProduct w), V w) ≤
+    (epsilon / 3) * ((N : ℝ) / Real.log N) at hC
+  exact hsum.trans (by linarith only [hsharp, hC, hbad, hex])
+
+open P2SeedOmegaLiteralFibre (omegaCap) in
+open P2SeedOmegaLiteralFunctional (badMassLog) in
+open P2EnhancedTwentyOneSameQWeighted (Theta) in
+open Wu2008DoubleSieve in
+/-- All smooth corner ranks fit the original logarithmic mass budget in
+the exact parent Theta units. Only the positive sieve constant and its
+distribution input remain to be applied to this mass. -/
+theorem exists_manuscriptWSeedCornerSmooth_mass_le_theta (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∃ widthMax : ℝ, 0 < widthMax ∧ ∀ᶠ N : ℕ in atTop,
+      ∀ Y width collar : ℝ, 0 < Y → 0 < width → width ≤ widthMax → 0 < collar →
+        collar ≤ (N : ℝ) / Real.log (N : ℝ) ^ 2 →
+        (wuSingularSeries N / Real.log N) *
+          (∑ r ∈ Finset.range (⌊(a / (227 / 50))⁻¹⌋₊ + 1 - 5),
+            ∑ w ∈ Part3.labelledPrimeTuples (5 + r) N,
+              manuscriptWSeedCornerSmoothProfile N Y width collar (fun i => (w i).val)) ≤
+          (omegaCap * (227 / 50) / 4 * badMassLog + epsilon) *
+            (∑ t ∈ manuscriptRows N (fun _ => False), ∑ q ∈ manuscriptWSeedPrimes N t,
+              Theta N (manuscriptPrimeLevel N t) {t.1 * t.2 * q} (fun _ => 1)) +
+            epsilon * singularNormalization N := by
+  let H := ⌊(a / (227 / 50))⁻¹⌋₊ + 1
+  let R := Finset.range (H - 5)
+  have hR : R.Nonempty := ⟨0, Finset.mem_range.mpr (by norm_num [H, a])⟩
+  have hRpos : 0 < (R.card : ℝ) := Nat.cast_pos.mpr (Finset.card_pos.mpr hR)
+  let e := epsilon / (R.card : ℝ)
+  have he : 0 < e := div_pos heps hRpos
+  choose W hW hWlarge using fun r : ℕ => exists_manuscriptWSeedCornerSmooth_mass_le r e he
+  let widthMax := R.inf' hR W
+  have hwidthMax : 0 < widthMax := (Finset.lt_inf'_iff hR).mpr (fun r _ => hW r)
+  have hlarge := (eventually_all_finset R).mpr (fun r _ => hWlarge r)
+  refine ⟨widthMax, hwidthMax, ?_⟩
+  filter_upwards [hlarge, eventually_ge_atTop (2 : ℕ),
+    eventually_manuscriptWSeedCornerMass_le_theta epsilon heps] with N hNw hN hTheta
+  intro Y width collar hY hw0 hw hc hcol
+  have hN1 : 1 < N := by omega
+  have hN0 : 0 < N := by omega
+  let F (k : ℕ) := ∑ w ∈ Part3.labelledPrimeTuples k N,
+    manuscriptWSeedCornerRankWeight N (fun _ => False) k w
+  let G (r : ℕ) := ∑ w ∈ Part3.labelledPrimeTuples (5 + r) N,
+    manuscriptWSeedCornerSmoothProfile N Y width collar (fun i => (w i).val)
+  have hF (k : ℕ) : 0 ≤ F k := Finset.sum_nonneg (fun _ _ => by
+    unfold manuscriptWSeedCornerRankWeight
+    split_ifs <;> norm_num)
+  have hsum : (∑ r ∈ R, G r) ≤ (∑ k ∈ Finset.range H, F k) +
+      epsilon * ((N : ℝ) / Real.log N) := by
+    have hind : Set.InjOn (fun r : ℕ => 5 + r) (R : Set ℕ) := fun x _ y _ h => Nat.add_left_cancel h
+    have himage : R.image (fun r : ℕ => 5 + r) ⊆ Finset.range H := by
+      intro k hk
+      obtain ⟨r, hr, rfl⟩ := Finset.mem_image.mp hk
+      have hb := Finset.mem_range.mp hr
+      exact Finset.mem_range.mpr (by omega)
+    calc
+      _ ≤ ∑ r ∈ R, (F (5 + r) + e * ((N : ℝ) / Real.log N)) := by
+        exact Finset.sum_le_sum (fun r hr => hNw r hr Y width collar hY hw0
+          (hw.trans (Finset.inf'_le W hr)) hc hcol)
+      _ = (∑ k ∈ R.image (fun r : ℕ => 5 + r), F k) + epsilon * ((N : ℝ) / Real.log N) := by
+        rw [Finset.sum_add_distrib, Finset.sum_image hind, Finset.sum_const, nsmul_eq_mul]
+        dsimp only [e]
+        field_simp [hRpos.ne']
+      _ ≤ _ := add_le_add (Finset.sum_le_sum_of_subset_of_nonneg himage (fun k _ _ => hF k)) le_rfl
+  let M := ∑ t ∈ manuscriptRows N (fun _ => False), ∑ q ∈ manuscriptWSeedPrimes N t,
+    manuscriptWSeedCornerMass N t q
+  have hM : M = ∑ k ∈ Finset.range H, F k := manuscriptWSeed_corner_positive_mass_eq hN1 _
+  let CN := wuSingularSeries N / Real.log N
+  have hCN : 0 ≤ CN :=
+    div_nonneg (wuSingularSeries_pos N hN0).le (Real.log_pos (by exact_mod_cast hN1)).le
+  have hnorm : CN * (epsilon * ((N : ℝ) / Real.log N)) = epsilon * singularNormalization N := by
+    dsimp only [CN, singularNormalization]
+    rw [wuSingularSeries_eq_liu N hN0, ← currentChen_singularSeries_eq_liuSingularSeries]
+    ring
+  have hmain : CN * M ≤ (omegaCap * (227 / 50) / 4 * badMassLog + epsilon) *
+      (∑ t ∈ manuscriptRows N (fun _ => False), ∑ q ∈ manuscriptWSeedPrimes N t,
+        Theta N (manuscriptPrimeLevel N t) {t.1 * t.2 * q} (fun _ => 1)) := by
+    dsimp only [M]
+    simp only [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro t ht
+    apply Finset.sum_le_sum
+    intro q hq
+    exact hTheta (fun _ => False) t ht q hq
+  calc
+    _ ≤ CN * ((∑ k ∈ Finset.range H, F k) + epsilon * ((N : ℝ) / Real.log N)) :=
+      mul_le_mul_of_nonneg_left hsum hCN
+    _ = CN * M + epsilon * singularNormalization N := by rw [mul_add, hM, hnorm]
+    _ ≤ _ := add_le_add hmain le_rfl
+
 end
 
 end ImbalancedChen.P5U6CausalLevelGeometry

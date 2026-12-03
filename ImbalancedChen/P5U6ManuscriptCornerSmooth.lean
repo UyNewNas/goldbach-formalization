@@ -41,6 +41,125 @@ private def cornerMargins {r : ℕ} (branch : Bool) (x : Fin (5 + r) → ℝ) (i
   | 10 => (10 / 29) * S - v
   | _ => v + 2 * u - S
 
+private def cornerHeadVector (r : ℕ) (i : Fin 5) : Fin (5 + r) → ℝ :=
+  Pi.single (Fin.castAdd r i) 1
+
+private def cornerPlaneVector (r : ℕ) (branch : Bool) : Fin (5 + r) → ℝ :=
+  -(cornerHeadVector r 0) - (if branch then (5 / 2 : ℝ) else 1 / 2) • cornerHeadVector r 1
+
+/-- Finite list of the actual wall tests, including the omitted diagonals.
+The order and diagonal pairs always have different indices. -/
+abbrev CornerSmoothWall (r : ℕ) :=
+  ((Bool × Fin 12) ⊕ (Bool × Fin r)) ⊕
+    ({ij : Fin r × Fin r // ij.1 < ij.2} ⊕
+      {ij : Fin (5 + r) × Fin (5 + r) // ij.1 < ij.2})
+
+private def cornerMarginVector (r : ℕ) (b : Bool) (i : Fin 12) : Fin (5 + r) → ℝ :=
+  let z := cornerHeadVector r
+  let R := cornerPlaneVector r b
+  let S := R - z 2
+  match i.val with
+  | 0 => z 0
+  | 1 => -z 0
+  | 2 => z 1
+  | 3 => -z 1
+  | 4 => cornerPlaneVector r (!b) - R
+  | 5 => R
+  | 6 => z 2 - (5 / 16 : ℝ) • R
+  | 7 => -z 2
+  | 8 => z 3 - (50 / 227 : ℝ) • S
+  | 9 => z 4 - z 3
+  | 10 => (10 / 29 : ℝ) • S - z 4
+  | _ => z 4 + (2 : ℝ) • z 3 - S
+
+def cornerSmoothWallVector (r : ℕ) : CornerSmoothWall r → Fin (5 + r) → ℝ
+  | .inl (.inl (b, i)) => cornerMarginVector r b i
+  | .inl (.inr (b, i)) => Pi.single (Fin.natAdd 5 i) 1 -
+    (50 / 227 : ℝ) • (cornerPlaneVector r b - cornerHeadVector r 2)
+  | .inr (.inl ij) => Pi.single (Fin.natAdd 5 ij.val.2) 1 - Pi.single (Fin.natAdd 5 ij.val.1) 1
+  | .inr (.inr ij) => Pi.single ij.val.2 1 - Pi.single ij.val.1 1
+
+def cornerSmoothWallBound (r : ℕ) : CornerSmoothWall r → ℝ
+  | .inl (.inl (b, i)) => -cornerMargins b (0 : Fin (5 + r) → ℝ) i
+  | .inl (.inr (b, _)) => (50 / 227) * cornerPlane b (0 : Fin (5 + r) → ℝ)
+  | .inr _ => 0
+
+private theorem cornerMargin_eq_wall {r : ℕ} (b : Bool) (i : Fin 12) (x : Fin (5 + r) → ℝ) :
+    cornerMarginVector r b i ⬝ᵥ x + cornerMargins (r := r) b 0 i = cornerMargins b x i := by
+  cases b <;> fin_cases i <;>
+    simp [cornerMarginVector, cornerMargins, cornerPlaneVector, cornerPlane, cornerHeadVector, cornerHead,
+      add_dotProduct, sub_dotProduct, neg_dotProduct, smul_dotProduct, single_dotProduct] <;> ring
+
+private theorem cornerTail_eq_wall {r : ℕ} (b : Bool) (i : Fin r) (x : Fin (5 + r) → ℝ) :
+    cornerSmoothWallVector r (.inl (.inr (b, i))) ⬝ᵥ x -
+      cornerSmoothWallBound r (.inl (.inr (b, i))) =
+        cornerTail x i - (50 / 227) * (cornerPlane b x - cornerHead x 2) := by
+  cases b <;> simp [cornerSmoothWallVector, cornerSmoothWallBound, cornerPlaneVector, cornerPlane,
+    cornerHeadVector, cornerHead, cornerTail, sub_dotProduct, neg_dotProduct, smul_dotProduct,
+    single_dotProduct] <;> ring
+
+private theorem corner_order_eq_wall {r : ℕ} (ij : {ij : Fin r × Fin r // ij.1 < ij.2})
+    (x : Fin (5 + r) → ℝ) :
+    cornerSmoothWallVector r (.inr (.inl ij)) ⬝ᵥ x -
+      cornerSmoothWallBound r (.inr (.inl ij)) = cornerTail x ij.val.2 - cornerTail x ij.val.1 := by
+  simp [cornerSmoothWallVector, cornerSmoothWallBound, cornerTail, sub_dotProduct, single_dotProduct]
+
+private theorem corner_diagonal_eq_wall {r : ℕ}
+    (ij : {ij : Fin (5 + r) × Fin (5 + r) // ij.1 < ij.2}) (x : Fin (5 + r) → ℝ) :
+    cornerSmoothWallVector r (.inr (.inr ij)) ⬝ᵥ x -
+      cornerSmoothWallBound r (.inr (.inr ij)) = x ij.val.2 - x ij.val.1 := by
+  simp [cornerSmoothWallVector, cornerSmoothWallBound, sub_dotProduct, single_dotProduct]
+
+private def cornerMarginWitness (i : Fin 12) : Fin 5 × Fin 5 :=
+  match i.val with
+  | 0 | 1 => (0, 1)
+  | 2 | 3 | 4 => (1, 0)
+  | 5 => (0, 2)
+  | 6 | 7 => (2, 3)
+  | 8 | 9 | 10 => (3, 4)
+  | _ => (4, 3)
+
+private theorem cornerHeadVector_apply_head (r : ℕ) (i j : Fin 5) :
+    cornerHeadVector r i (Fin.castAdd r j) = if j = i then 1 else 0 := by
+  rw [cornerHeadVector, Pi.single_apply]
+  simp
+
+private theorem cornerHead_ne_tail {r : ℕ} (i : Fin 5) (j : Fin r) :
+    Fin.castAdd r i ≠ Fin.natAdd 5 j := by
+  intro he
+  have h := congrArg Fin.val he
+  change i.val = 5 + j.val at h
+  omega
+
+/-- None of the actual wall normals is constant across the prime slots. -/
+theorem cornerSmoothWallVector_has_distinct_coords (r : ℕ) (j : CornerSmoothWall r) :
+    ∃ i i' : Fin (5 + r), cornerSmoothWallVector r j i ≠ cornerSmoothWallVector r j i' := by
+  rcases j with ⟨⟨b, m⟩ | ⟨b, i⟩⟩ | ⟨ij⟩ | ⟨ij⟩
+  · refine ⟨Fin.castAdd r (cornerMarginWitness m).1, Fin.castAdd r (cornerMarginWitness m).2, ?_⟩
+    cases b <;> fin_cases m <;>
+      norm_num [cornerSmoothWallVector, cornerMarginVector, cornerMarginWitness, cornerPlaneVector,
+        Pi.sub_apply, Pi.add_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul, cornerHeadVector_apply_head,
+        Fin.ext_iff]
+  · refine ⟨Fin.castAdd r (2 : Fin 5), Fin.castAdd r (3 : Fin 5), ?_⟩
+    have h₂ : (2 : ℕ) ≠ 5 + i.val := by omega
+    have h₃ : (3 : ℕ) ≠ 5 + i.val := by omega
+    cases b <;>
+      norm_num [cornerSmoothWallVector, cornerPlaneVector, Pi.sub_apply, Pi.neg_apply,
+        Pi.smul_apply, smul_eq_mul, Pi.single_apply, cornerHead_ne_tail, cornerHeadVector_apply_head,
+        Fin.ext_iff, h₂, h₃]
+  · obtain ⟨⟨i, j⟩, hij⟩ := ij
+    refine ⟨Fin.natAdd 5 i, Fin.natAdd 5 j, ?_⟩
+    have hne : Fin.natAdd 5 i ≠ Fin.natAdd 5 j := by
+      intro he
+      have h := congrArg Fin.val he
+      change 5 + i.val = 5 + j.val at h
+      exact (ne_of_lt hij) (show i = j from Fin.ext (Nat.add_left_cancel h))
+    norm_num [cornerSmoothWallVector, Pi.sub_apply, Pi.single_apply, hne, Ne.symm hne]
+  · obtain ⟨⟨i, j⟩, hij⟩ := ij
+    refine ⟨i, j, ?_⟩
+    have hne := ne_of_lt hij
+    norm_num [cornerSmoothWallVector, Pi.sub_apply, Pi.single_apply, hne, Ne.symm hne]
+
 private def cornerBranchRamp {r : ℕ} (width : ℝ) (branch : Bool) (x : Fin (5 + r) → ℝ) : ℝ :=
   (∏ i, smoothGateUpperStep width (cornerMargins branch x i)) *
   (∏ i : Fin r, smoothGateUpperStep width
@@ -312,6 +431,130 @@ theorem manuscriptWSeedCornerSmoothProfile_support {r N : ℕ} (hN : 1 < N)
       exact lt_of_not_ge (fun h => hl (Real.smoothTransition.zero_of_nonpos h))
     simpa only [one_mul] using (lt_div_iff₀ hY).mp (show 1 < (∏ i, p i) / Y by linarith)
   · linarith only [smoothGateUpperStep_nonzero_support hc hu]
+
+private theorem cornerWord_parts {r : ℕ} {α : Type*} (x : Fin (5 + r) → α) :
+    List.ofFn x =
+      [cornerHead x 0, cornerHead x 1, cornerHead x 2, cornerHead x 3, cornerHead x 4] ++
+        List.ofFn (cornerTail x) := List.ofFn_add
+
+/-- Below the complete-product endpoint, every extra smooth word lies
+in a strip of an actual wall. This includes duplicate-prime words. -/
+theorem manuscriptWSeedCornerSmoothProfile_wall_of_extra {N r : ℕ} (hN : 1 < N)
+    {Y width collar : ℝ} (hwidth : 0 < width) {w : Fin (5 + r) → Fin (N + 1)}
+    (hw : w ∈ Part3.labelledPrimeTuples (5 + r) N)
+    (hprod : Part3.labelledProduct w < N)
+    (hV : manuscriptWSeedCornerSmoothProfile N Y width collar (fun i => (w i).val) ≠ 0)
+    (hG : w ∉ manuscriptWSeedCornerGeometricCarrier N (5 + r)) :
+    ∃ j : CornerSmoothWall r,
+      |(∑ i, cornerSmoothWallVector r j i * actualPrimeTupleLog N (fun i => (w i).val) i) -
+        cornerSmoothWallBound r j| ≤ width := by
+  let wNat : Fin (5 + r) → ℕ := fun i => (w i).val
+  let x := actualPrimeTupleLog N wNat
+  by_contra! hbad
+  have hstrict (j : CornerSmoothWall r)
+      (hn : -width < cornerSmoothWallVector r j ⬝ᵥ x - cornerSmoothWallBound r j) :
+      0 < cornerSmoothWallVector r j ⬝ᵥ x - cornerSmoothWallBound r j := by
+    by_contra! hz
+    exact (not_le_of_gt (hbad j)) (by
+      change |cornerSmoothWallVector r j ⬝ᵥ x - cornerSmoothWallBound r j| ≤ width
+      rw [abs_of_nonpos hz]
+      linarith only [hn])
+  have hRamp : manuscriptWSeedCornerLogRamp width x ≠ 0 := right_ne_zero_of_mul hV
+  have hb : ∃ b : Bool, cornerBranchRamp width b x ≠ 0 := by
+    by_contra! h
+    exact hRamp (by simp [manuscriptWSeedCornerLogRamp, h false, h true])
+  obtain ⟨b, hb⟩ := hb
+  unfold cornerBranchRamp at hb
+  have hcore := left_ne_zero_of_mul (left_ne_zero_of_mul hb)
+  have htail := right_ne_zero_of_mul (left_ne_zero_of_mul hb)
+  have horder := right_ne_zero_of_mul hb
+  have hm (i : Fin 12) : 0 < cornerMargins b x i := by
+    let j : CornerSmoothWall r := .inl (.inl (b, i))
+    have heq : cornerSmoothWallVector r j ⬝ᵥ x - cornerSmoothWallBound r j = cornerMargins b x i := by
+      exact (sub_neg_eq_add _ _).trans (cornerMargin_eq_wall b i x)
+    rw [← heq]
+    apply hstrict j
+    rw [heq]
+    exact smoothGateUpperStep_nonzero_support hwidth (Finset.prod_ne_zero_iff.mp hcore i (Finset.mem_univ i))
+  have ht (i : Fin r) : (50 / 227) * (cornerPlane b x - cornerHead x 2) < cornerTail x i := by
+    apply sub_pos.mp
+    rw [← cornerTail_eq_wall b i x]
+    apply hstrict
+    rw [cornerTail_eq_wall]
+    exact smoothGateUpperStep_nonzero_support hwidth (Finset.prod_ne_zero_iff.mp htail i (Finset.mem_univ i))
+  have ho {i j : Fin r} (hij : i < j) : cornerTail x i < cornerTail x j := by
+    apply sub_pos.mp
+    rw [← corner_order_eq_wall ⟨(i, j), hij⟩]
+    apply hstrict
+    rw [corner_order_eq_wall]
+    have hi := Finset.prod_ne_zero_iff.mp horder i (Finset.mem_univ i)
+    exact smoothGateUpperStep_nonzero_support hwidth
+      (by simpa only [if_pos hij] using Finset.prod_ne_zero_iff.mp hi j (Finset.mem_univ j))
+  have hnd : (List.ofFn wNat).Nodup := by
+    apply List.nodup_ofFn.mpr
+    intro i j hij
+    have hx : x i = x j := by simp only [x, actualPrimeTupleLog, hij]
+    by_contra hne
+    have hnodiag (s t : Fin (5 + r)) (hst : s < t) (heq : x s = x t) : False := by
+      apply not_le_of_gt (hbad (.inr (.inr ⟨(s, t), hst⟩)))
+      change |cornerSmoothWallVector r _ ⬝ᵥ x - cornerSmoothWallBound r _| ≤ width
+      rw [corner_diagonal_eq_wall ⟨(s, t), hst⟩, heq, sub_self, abs_zero]
+      exact hwidth.le
+    exact (lt_or_gt_of_ne hne).elim (fun hlt => hnodiag i j hlt hx) (fun hlt => hnodiag j i hlt hx.symm)
+  have hp (i : Fin (5 + r)) : 0 < (wNat i : ℝ) := Nat.cast_pos.mpr ((Finset.mem_filter.mp hw).2 i).pos
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hlog := Real.log_pos hNr
+  have hsort : (List.ofFn (cornerTail wNat)).SortedLE := by
+    apply List.sortedLE_ofFn_iff.mpr
+    intro i j hij
+    rcases eq_or_lt_of_le hij with rfl | hlt
+    · rfl
+    · have hl := (div_lt_div_iff_of_pos_right hlog).mp (ho hlt)
+      have hn := (Real.log_lt_log_iff (hp (Fin.natAdd 5 i)) (hp (Fin.natAdd 5 j))).mp hl
+      exact_mod_cast hn.le
+  have hs : (List.ofFn (cornerTail x)) = (List.ofFn (cornerTail wNat)).map (physicalPrime N) := by
+    exact List.ofFn_comp' (cornerTail wNat) (physicalPrime N)
+  have hP : 0 < (Part3.labelledProduct w : ℝ) := by
+    rw [Part3.labelledProduct, Nat.cast_prod]
+    exact Finset.prod_pos (fun i _ => hp i)
+  have hsum : ∑ i, x i < 1 := by
+    simp only [x, actualPrimeTupleLog, ← Finset.sum_div]
+    rw [← Real.log_prod (fun i _ => (hp i).ne'), ← Nat.cast_prod, div_lt_one hlog]
+    exact Real.log_lt_log hP (Nat.cast_lt.mpr hprod)
+  have hlin : cornerHead x 0 + cornerHead x 1 + cornerHead x 2 + cornerHead x 3 +
+      cornerHead x 4 + (List.ofFn (cornerTail x)).sum < 1 := by
+    rw [← List.sum_ofFn, cornerWord_parts, List.sum_append] at hsum
+    simpa only [List.sum_cons, List.sum_nil, add_zero, add_assoc] using hsum
+  have hc : min (cornerPlane false x) (cornerPlane true x) = cornerPlane b x := by
+    have hm4 : cornerPlane b x ≤ cornerPlane (!b) x := (sub_pos.mp (hm 4)).le
+    cases b
+    · exact min_eq_left hm4
+    · exact min_eq_right hm4
+  have hgeom : manuscriptWSeedCornerLogGates ![cornerHead x 0, cornerHead x 1]
+      (cornerHead x 2) (cornerHead x 3) (cornerHead x 4) (List.ofFn (cornerTail x)) := by
+    unfold manuscriptWSeedCornerLogGates
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+    have hceq : min (1 / 2 - cornerHead x 1 / 2 - cornerHead x 0)
+        (57 / 64 - 5 / 2 * cornerHead x 1 - cornerHead x 0) = cornerPlane b x := hc
+    rw [hceq]
+    refine ⟨?_, (sub_pos.mp (hm 5)).le, (sub_pos.mp (hm 6)).le, sub_pos.mp (hm 7),
+      sub_pos.mp (hm 8), sub_pos.mp (hm 9), sub_pos.mp (hm 10), (sub_pos.mp (hm 11)).le, ?_, hlin⟩
+    · apply mem_currentChenUpsilon6LogRectangle.mpr
+      exact ⟨(sub_pos.mp (hm 0)).le, sub_pos.mp (hm 1), (sub_pos.mp (hm 2)).le, sub_pos.mp (hm 3)⟩
+    · intro y hy
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hy
+      exact (ht i).le
+  let t := (cornerHead wNat 0, cornerHead wNat 1)
+  let q := cornerHead wNat 2
+  let p := (cornerHead wNat 3, cornerHead wNat 4)
+  have hx : currentChenUpsilon6LogCoordinates N t = ![cornerHead x 0, cornerHead x 1] := by
+    funext i
+    fin_cases i <;> rfl
+  apply hG
+  refine Finset.mem_filter.mpr ⟨hw, t, q, p, List.ofFn (cornerTail wNat),
+    cornerWord_parts wNat, hsort, hnd, ?_⟩
+  rw [hx, ← hs]
+  exact hgeom
 
 /-- The removed lower collar is paid on the actual positive count by
 the number of complete products and the fixed-rank label multiplicity. -/

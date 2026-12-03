@@ -385,9 +385,23 @@ Buchstab 子项以正号进入。内层素数窗口在归一化后严格高于�
 仅有 `propext`、`Classical.choice`、`Quot.sound`。原角区整除排除及
 低端截除复用同一个完整乘积重数计数。
 
-角区仍需把光滑上包各门的实际差集接到上述墙带费用，以及定量混合 Euler
-导数界和同一 A 线上筛系数的 signed PP 输入。切换项的正乘积成本及同一
-保留策略的四轮反馈仍待接入 H248 行增量。
+`manuscriptWSeedCornerSmoothProfile_wall_of_extra` 将 `m<N` 上的新增正权重
+逐点送入实际墙带。两支仿射余量的分支门、原窗口、粗尾槽门、排序门和重复
+素数对均有明确的仿射式。每条式子至少有两个不同的槽系数，所以完整乘积平面
+上的投影仍为真墙。原严格端点的等号进入同一墙带预算。
+
+`exists_manuscriptWSeedCornerSmooth_mass_le_theta` 为所有有效秩选定同一个
+光滑宽度上限。光滑无筛质量经 `C(N)/log N` 归一化后，上界保留原
+`omegaCap*(227/50)/4*badMassLog` 父行常数，另有任意小的
+`epsilon*sum Theta_Q` 和 `epsilon*singularNormalization N`。物理上端过渡带
+仍可取任意正宽度至多 `N/(log N)^2`，低端截点仍可取原 `N^(1-kappa_0)`。
+[实际差集与父行无筛质量](../../ImbalancedChen/P5U6ManuscriptCornerWallMass.lean)
+
+两个变更模块通过严格编译及独立内核回放。四项公开定理通过类型断言，传递公理
+仅有 `propext`、`Classical.choice`、`Quot.sound`。
+
+角区仍需定量混合 Euler 导数界、同一 A 线上筛系数的正计数交接及 signed PP 输入。
+切换项的正乘积成本及同一保留策略的四轮反馈仍待接入 H248 行增量。
 F084 与 S1 `hLower` 仍为 OPEN。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
