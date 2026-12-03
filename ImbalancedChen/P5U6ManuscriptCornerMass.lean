@@ -28,35 +28,27 @@ local notation "seedCutoff" => P2EnhancedTwentyOneSameQWeighted.cutoff
 def manuscriptWSeedCornerPairs (N : ℕ) (t : ℕ × ℕ) (q : ℕ) : Finset (ℕ × ℕ) :=
   manuscriptWSeedPairPrimes N t q 0 \ manuscriptWSeedOrdinaryPairs N t q 0
 
-/-- The positive unsifted cofactors for the same clean D5- term. -/
-def manuscriptWSeedCornerCofactors (N : ℕ) (t : ℕ × ℕ) (q : ℕ) (p : ℕ × ℕ) : Finset ℕ :=
-  let b := t.1 * t.2 * q
-  let m := b * p.1 * p.2
-  let z := seedCutoff (manuscriptPrimeLevel N t) b (227 / 50)
-  (roughNumbers ((N : ℝ) / (m : ℝ)) z).filter (fun r =>
-    m * r < N ∧ Squarefree (p.1 * p.2 * r) ∧ b.Coprime (p.1 * p.2 * r))
+/-- The actual rough cofactor after the prefix `b` and the selected
+product `c`, with the original cleaning conditions on the whole quotient. -/
+def manuscriptCleanPositiveCofactors (N b c : ℕ) (z : ℝ) : Finset ℕ :=
+  (roughNumbers ((N : ℝ) / ((b * c : ℕ) : ℝ)) z).filter (fun r =>
+    b * c * r < N ∧ Squarefree (c * r) ∧ b.Coprime (c * r))
 
-/-- Prime outputs in the original clean pair count are exactly the
-prime complements of the corresponding positive product. -/
-theorem manuscriptWSeed_corner_count_eq_prime_complements {N : ℕ} (hN : 4 ≤ N) (he : Even N)
-    (t : ℕ × ℕ) (q : ℕ) (p : ℕ × ℕ) (hb : 0 < t.1 * t.2 * q)
-    (hp₁ : 0 < p.1) (hp₂ : 0 < p.2) :
-    let b := t.1 * t.2 * q
-    let m := b * p.1 * p.2
-    let z := seedCutoff (manuscriptPrimeLevel N t) b (227 / 50)
-    cleanCount N b m z =
-      (((manuscriptWSeedCornerCofactors N t q p).filter (fun r => (N - m * r).Prime)).card : ℝ) := by
-  let b := t.1 * t.2 * q
-  let m := b * p.1 * p.2
-  let z := seedCutoff (manuscriptPrimeLevel N t) b (227 / 50)
+/-- The same clean count is the prime-complement test of the actual
+cofactor product. The statement includes the cofactor one. -/
+theorem manuscriptCleanCount_eq_prime_complements {N b c : ℕ} (hN : 4 ≤ N) (he : Even N)
+    (hb : 0 < b) (hc : 0 < c) (z : ℝ) :
+    cleanCount N b (b * c) z =
+      (((manuscriptCleanPositiveCofactors N b c z).filter (fun r => (N - b * c * r).Prime)).card : ℝ) := by
+  let m := b * c
   let f (n : ℕ) := (N - n) / m
   let S := cleanCarrier N b m z
-  let T := (manuscriptWSeedCornerCofactors N t q p).filter (fun r => (N - m * r).Prime)
-  have hm : 0 < m := Nat.mul_pos (Nat.mul_pos hb hp₁) hp₂
+  let T := (manuscriptCleanPositiveCofactors N b c z).filter (fun r => (N - m * r).Prime)
+  have hm : 0 < m := Nat.mul_pos hb hc
   have hmR : (0 : ℝ) < m := Nat.cast_pos.mpr hm
-  have hquot (r : ℕ) : m * r / b = p.1 * p.2 * r := by
-    change (b * p.1 * p.2) * r / b = _
-    rw [show b * p.1 * p.2 * r = b * (p.1 * p.2 * r) by ring, Nat.mul_div_cancel_left _ hb]
+  have hquot (r : ℕ) : m * r / b = c * r := by
+    change (b * c) * r / b = _
+    rw [show b * c * r = b * (c * r) by ring, Nat.mul_div_cancel_left _ hb]
   have himage : S.image f = T := by
     ext r
     constructor
@@ -75,7 +67,7 @@ theorem manuscriptWSeed_corner_count_eq_prime_complements {N : ℕ} (hN : 4 ≤ 
         rw [mul_comm, ← Nat.cast_mul, hprod]
         exact_mod_cast Nat.sub_le N n
       have hres : Rough z (f n) := rough_iff_no_small_prime.mpr hrough
-      have hclean : Squarefree (p.1 * p.2 * f n) ∧ b.Coprime (p.1 * p.2 * f n) := by
+      have hclean : Squarefree (c * f n) ∧ b.Coprime (c * f n) := by
         rw [← hquot, hprod]
         exact hnclean
       have hlt : m * f n < N := hprod.symm ▸ Nat.sub_lt (by omega : 0 < N) hnp.pos
@@ -112,6 +104,28 @@ theorem manuscriptWSeed_corner_count_eq_prime_complements {N : ℕ} (hN : 4 ≤ 
     omega
   change ((S.card : ℕ) : ℝ) = T.card
   rw [← himage, Finset.card_image_of_injOn hinj]
+
+/-- The positive unsifted cofactors for the same clean D5- term. -/
+def manuscriptWSeedCornerCofactors (N : ℕ) (t : ℕ × ℕ) (q : ℕ) (p : ℕ × ℕ) : Finset ℕ :=
+  let b := t.1 * t.2 * q
+  let m := b * p.1 * p.2
+  let z := seedCutoff (manuscriptPrimeLevel N t) b (227 / 50)
+  (roughNumbers ((N : ℝ) / (m : ℝ)) z).filter (fun r =>
+    m * r < N ∧ Squarefree (p.1 * p.2 * r) ∧ b.Coprime (p.1 * p.2 * r))
+
+/-- Prime outputs in the original clean pair count are exactly the
+prime complements of the corresponding positive product. -/
+theorem manuscriptWSeed_corner_count_eq_prime_complements {N : ℕ} (hN : 4 ≤ N) (he : Even N)
+    (t : ℕ × ℕ) (q : ℕ) (p : ℕ × ℕ) (hb : 0 < t.1 * t.2 * q)
+    (hp₁ : 0 < p.1) (hp₂ : 0 < p.2) :
+    let b := t.1 * t.2 * q
+    let m := b * p.1 * p.2
+    let z := seedCutoff (manuscriptPrimeLevel N t) b (227 / 50)
+    cleanCount N b m z =
+      (((manuscriptWSeedCornerCofactors N t q p).filter (fun r => (N - m * r).Prime)).card : ℝ) := by
+  simpa only [manuscriptWSeedCornerCofactors, manuscriptCleanPositiveCofactors, Nat.mul_assoc] using
+    manuscriptCleanCount_eq_prime_complements hN he hb (Nat.mul_pos hp₁ hp₂)
+      (seedCutoff (manuscriptPrimeLevel N t) (t.1 * t.2 * q) (227 / 50))
 
 /-- The unsifted mass to which the original positive product estimate applies. -/
 def manuscriptWSeedCornerMass (N : ℕ) (t : ℕ × ℕ) (q : ℕ) : ℝ :=
@@ -255,42 +269,47 @@ theorem manuscriptWSeed_corner_rank_support {N : ℕ} (hN : 1 < N) {E : ℕ × �
     exact ⟨rfl, hprod, fun i => hslots _ (heq.symm ▸ List.mem_ofFn.mpr ⟨i, rfl⟩), hrank⟩
   · exact (hu (if_neg h)).elim
 
-/-- Exact PP reindexing for every product test. In particular this
-transports both the congruence and the reciprocal-totient centre terms. -/
-theorem manuscriptWSeed_corner_rank_product_sum {N : ℕ} (hN : 1 < N) (E : ℕ × ℕ → Prop) (k : ℕ)
-    (F : ℕ → ℝ) :
-    (∑ u ∈ Part3.labelledPrimeTuples k N, manuscriptWSeedCornerRankWeight N E k u * F (Part3.labelledProduct u)) =
-      ∑ j ∈ (manuscriptWSeedCornerLabels N E).filter (fun j => (cornerWord j).length = k), F (cornerWord j).prod := by
-  let C := manuscriptWSeedCornerLabels N E
-  let P := C.filter (fun j => (cornerWord j).length = k)
+/-- An injective encoding by ordered marked prime words preserves every
+test of the full product in a fixed rank. -/
+theorem manuscript_marked_word_rank_product_sum {ι : Type*} {N k : ℕ}
+    (C : Finset ι) (word : ι → List ℕ) (F : ℕ → ℝ)
+    (hprod : ∀ j ∈ C, (word j).prod < N)
+    (hprime : ∀ j ∈ C, ∀ p ∈ word j, p.Prime)
+    (hinj : Set.InjOn word (C : Set ι)) :
+    (∑ u ∈ Part3.labelledPrimeTuples k N,
+      (if ∃ j ∈ C, word j = List.ofFn (fun i => (u i).val) then (1 : ℝ) else 0) *
+        F (Part3.labelledProduct u)) =
+      ∑ j ∈ C.filter (fun j => (word j).length = k), F (word j).prod := by
+  let P := C.filter (fun j => (word j).length = k)
   let A := (Part3.labelledPrimeTuples k N).filter
-    (fun u => ∃ j ∈ C, cornerWord j = List.ofFn (fun i => (u i).val))
-  have enc_exists (j : ManuscriptWSeedCornerLabel) (hj : j ∈ P) :
-      ∃ u ∈ A, cornerWord j = List.ofFn (fun i => (u i).val) := by
+    (fun u => ∃ j ∈ C, word j = List.ofFn (fun i => (u i).val))
+  have enc_exists (j : ι) (hj : j ∈ P) :
+      ∃ u ∈ A, word j = List.ofFn (fun i => (u i).val) := by
     obtain ⟨hjC, hjlen⟩ := Finset.mem_filter.mp hj
-    obtain ⟨hprod, hslots, _⟩ := cornerLabel_admitted hN hjC
-    let w := cornerWord j
+    have hp := hprod j hjC
+    have hslots := hprime j hjC
+    let w := word j
     have hw : w.length = k := hjlen
     have hcap (i : Fin w.length) : w.get i < N + 1 := by
       have hmem := List.get_mem w i
       have hd := List.dvd_prod hmem
-      have hwpos : 0 < w.prod := List.prod_pos (fun p hp => (hslots p hp).1.pos)
-      exact ((Nat.le_of_dvd hwpos hd).trans hprod.le).trans_lt (Nat.lt_succ_self _)
+      have hwpos : 0 < w.prod := List.prod_pos (fun p hp => (hslots p hp).pos)
+      exact ((Nat.le_of_dvd hwpos hd).trans hp.le).trans_lt (Nat.lt_succ_self _)
     let u (i : Fin k) : Fin (N + 1) := ⟨w.get (Fin.cast hw.symm i), hcap _⟩
     have huword : w = List.ofFn (fun i => (u i).val) := by
       dsimp only [u]
       exact (List.ofFn_get w).symm.trans (List.ofFn_congr hw w.get)
     have hup : u ∈ Part3.labelledPrimeTuples k N := by
       unfold Part3.labelledPrimeTuples
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun i => (hslots _ (List.get_mem w (Fin.cast hw.symm i))).1⟩
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun i => hslots _ (List.get_mem w (Fin.cast hw.symm i))⟩
     exact ⟨u, Finset.mem_filter.mpr ⟨hup, ⟨j, hjC, huword⟩⟩, huword⟩
   choose enc hencA henc using enc_exists
-  simp only [manuscriptWSeedCornerRankWeight, ite_mul, one_mul, zero_mul, ← Finset.sum_filter]
-  change (∑ u ∈ A, F (Part3.labelledProduct u)) = ∑ j ∈ P, F (cornerWord j).prod
+  simp only [ite_mul, one_mul, zero_mul, ← Finset.sum_filter]
+  change (∑ u ∈ A, F (Part3.labelledProduct u)) = ∑ j ∈ P, F (word j).prod
   symm
   refine Finset.sum_bij (fun j hj => enc j hj) hencA ?_ ?_ ?_
   · intro j hj j' hj' h
-    apply cornerWord_injOn N E (Finset.mem_filter.mp hj).1 (Finset.mem_filter.mp hj').1
+    apply hinj (Finset.mem_filter.mp hj).1 (Finset.mem_filter.mp hj').1
     exact (henc j hj).trans (by rw [h]; exact (henc j' hj').symm)
   · intro u hu
     obtain ⟨j, hj, hword⟩ := (Finset.mem_filter.mp hu).2
@@ -302,6 +321,17 @@ theorem manuscriptWSeed_corner_rank_product_sum {N : ℕ} (hN : 1 < N) (E : ℕ 
     exact congrFun (List.ofFn_injective hh) i
   · intro j hj
     rw [henc j hj, List.prod_ofFn, Part3.labelledProduct]
+
+/-- Exact PP reindexing for every product test. In particular this
+transports both the congruence and the reciprocal-totient centre terms. -/
+theorem manuscriptWSeed_corner_rank_product_sum {N : ℕ} (hN : 1 < N) (E : ℕ × ℕ → Prop) (k : ℕ)
+    (F : ℕ → ℝ) :
+    (∑ u ∈ Part3.labelledPrimeTuples k N, manuscriptWSeedCornerRankWeight N E k u * F (Part3.labelledProduct u)) =
+      ∑ j ∈ (manuscriptWSeedCornerLabels N E).filter (fun j => (cornerWord j).length = k), F (cornerWord j).prod := by
+  exact manuscript_marked_word_rank_product_sum _ cornerWord F
+    (fun _ hj => (cornerLabel_admitted hN hj).1)
+    (fun _ hj p hp => ((cornerLabel_admitted hN hj).2.1 p hp).1)
+    (cornerWord_injOn N E)
 
 theorem manuscriptWSeed_corner_product_sum {N : ℕ} (hN : 1 < N) (E : ℕ × ℕ → Prop) (F : ℕ → ℝ) :
     (∑ k ∈ Finset.range (⌊(a / (227 / 50))⁻¹⌋₊ + 1), ∑ u ∈ Part3.labelledPrimeTuples k N,

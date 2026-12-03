@@ -130,6 +130,50 @@ private theorem manuscriptCorner_eventually_smooth_auxiliary_costs
   rw [hsmallEq] at hsmallN
   linarith only [hcopmass, hsmallN]
 
+/-- The actual compact upper coefficient used by the first-stage positive
+costs supplies the same active modulus scope, unit bound, and majorant. -/
+theorem manuscript_compactUpper_active_scope
+    {e h precision : ℝ} {m N : ℕ} (he : e ≤ 1 / 384) (hp : 0 < precision)
+    (hreserve : precision ≤ 2 * e) (hN : 4 ≤ N) :
+    let policy := fun N => actualExtendedThirdCompactUpperPolicy e h m N false
+    let Q := attachedUpperModuli 1 thirdPrefixRho precision policy id
+    let rho := attachedUpperCoefficient 1 thirdPrefixRho precision policy id
+    let D := p5z_activeModuli (Q N) (rho N)
+    D ⊆ Finset.Icc 1 N ∧ (∀ q ∈ D, |rho N q| ≤ 1) ∧
+      ∀ n : ℕ, (if Nat.Coprime n (sieveProduct N ⌈(N : ℝ) ^ thirdPrefixRho⌉₊) then (1 : ℝ) else 0) ≤
+        physicalDivisorSum D (rho N) n := by
+  intro policy Q rho D
+  have hNr : (1 : ℝ) < N := by exact_mod_cast (show 1 < N by omega)
+  have hD : D ⊆ Finset.Icc 1 N := by
+    intro q hq
+    obtain ⟨hqQ, hqr⟩ := Finset.mem_filter.mp hq
+    have hqpos := P4BPrimitiveModulusEndpoints.attachedUpperModuli_pos
+      1 thirdPrefixRho precision policy id N hqQ
+    have hqR := P4ACompactCoefficientSupportExponent.attachedUpperCoefficient_ne_zero_lt_theta
+      e h precision m N id (by omega) he hreserve hqr
+    have hle : (q : ℝ) ≤ N := hqR.le.trans (by
+      nth_rw 2 [← Real.rpow_one (N : ℝ)]
+      exact Real.rpow_le_rpow_of_exponent_le hNr.le (by norm_num [thirdPrefixTheta]))
+    exact Finset.mem_Icc.mpr ⟨hqpos, Nat.cast_le.mp hle⟩
+  have hb (q : ℕ) (_ : q ∈ D) : |rho N q| ≤ 1 :=
+    actualSmallRoughRho_abs_le_one (policy N) N N _ _ _ q
+  let z := ⌈(N : ℝ) ^ thirdPrefixRho⌉₊
+  have hprec : precision ≤ 1 := by linarith only [he, hreserve]
+  have hsq : precision ^ 2 ≤ thirdPrefixRho := by
+    apply (pow_le_pow_left₀ hp.le (by linarith only [he, hreserve] : precision ≤ 1 / 192) 2).trans
+    norm_num [thirdPrefixRho]
+  have hcap : (N : ℝ) ^ ((1 : ℝ) * thirdPrefixRho) ≤ (id N : ℝ) := by
+    simpa only [id_eq, Real.rpow_one] using
+      Real.rpow_le_rpow_of_exponent_le hNr.le (by norm_num [thirdPrefixRho] :
+        (1 : ℝ) * thirdPrefixRho ≤ 1)
+  have hmajor (n : ℕ) : (if Nat.Coprime n (sieveProduct N z) then (1 : ℝ) else 0) ≤
+      physicalDivisorSum D (rho N) n := by
+    rw [p5z_active_physicalDivisorSum]
+    have hb := attachedUpperCoefficient_majorant (by norm_num : (0 : ℝ) < 1) hp hprec hsq
+      policy id (by omega) hcap n
+    simpa only [one_mul, z] using hb
+  exact ⟨hD, hb, hmajor⟩
+
 open P2EnhancedTwentyOneTrimError (cleanCount) in
 open P2EnhancedTwentyOneSameQWeighted (Theta Theta_pos cutoff) in
 open P2SeedOmegaLiteralFibre (omegaCap) in
@@ -196,34 +240,8 @@ theorem exists_manuscriptWSeedCorner_count_le_of_compact_upper
   have hY : 0 < Y := Real.rpow_pos_of_pos hnpos _
   have hc : 0 < collar := div_pos hnpos (pow_pos hlog 2)
   let D := p5z_activeModuli (Q N) (rho N)
-  have hD : D ⊆ Finset.Icc 1 N := by
-    intro q hq
-    obtain ⟨hqQ, hqr⟩ := Finset.mem_filter.mp hq
-    have hqpos := P4BPrimitiveModulusEndpoints.attachedUpperModuli_pos
-      1 thirdPrefixRho precision policy id N hqQ
-    have hqR := P4ACompactCoefficientSupportExponent.attachedUpperCoefficient_ne_zero_lt_theta
-      e h precision m N id (by omega) he hreserve hqr
-    have hle : (q : ℝ) ≤ N := hqR.le.trans (by
-      nth_rw 2 [← Real.rpow_one (N : ℝ)]
-      exact Real.rpow_le_rpow_of_exponent_le hNr.le (by norm_num [thirdPrefixTheta]))
-    exact Finset.mem_Icc.mpr ⟨hqpos, Nat.cast_le.mp hle⟩
-  have hb (q : ℕ) (_ : q ∈ D) : |rho N q| ≤ 1 :=
-    actualSmallRoughRho_abs_le_one (policy N) N N _ _ _ q
   let z := ⌈(N : ℝ) ^ thirdPrefixRho⌉₊
-  have hprec : precision ≤ 1 := by linarith only [he, hreserve]
-  have hsq : precision ^ 2 ≤ thirdPrefixRho := by
-    apply (pow_le_pow_left₀ hp.le (by linarith only [he, hreserve] : precision ≤ 1 / 192) 2).trans
-    norm_num [thirdPrefixRho]
-  have hcap : (N : ℝ) ^ ((1 : ℝ) * thirdPrefixRho) ≤ (id N : ℝ) := by
-    simpa only [id_eq, Real.rpow_one] using
-      Real.rpow_le_rpow_of_exponent_le hNr.le (by norm_num [thirdPrefixRho] :
-        (1 : ℝ) * thirdPrefixRho ≤ 1)
-  have hmajor (n : ℕ) : (if Nat.Coprime n (sieveProduct N z) then (1 : ℝ) else 0) ≤
-      physicalDivisorSum D (rho N) n := by
-    rw [p5z_active_physicalDivisorSum]
-    have hb := attachedUpperCoefficient_majorant (by norm_num : (0 : ℝ) < 1) hp hprec hsq
-      policy id (by omega) hcap n
-    simpa only [one_mul, z] using hb
+  obtain ⟨hD, hb, hmajor⟩ := manuscript_compactUpper_active_scope (h := h) (m := m) he hp hreserve hN
   let T (r : ℕ) := Part3.labelledPrimeTuples (5 + r) N
   let V (r : ℕ) := manuscriptWSeedCornerSmoothWeight kappa width r N
   let M := ∑ r ∈ R, p5z_labelledMass (T r) (V r)

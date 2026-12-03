@@ -430,8 +430,31 @@ signed PP 权重相同的等式均通过核对。传递公理只有 `propext`、
 `Classical.choice`、`Quot.sound`。
 
 角区正计数仍需上述 A 线密度界和 B 线 signed PP 输入。
-切换项的正乘积成本及同一保留策略的四轮反馈仍待接入 H248 行增量。
 F084 与 S1 `hLower` 仍为 OPEN。
+
+## F084-S1 原切换尾项的有限正计数（2026-12-03）
+
+`manuscriptWSeed_switched_frozen_split` 依照冻稿的普通基底公式，将实际
+`manuscriptSwitched` 分成普通双子 `Γ7,Γ8` 和正乘积费用 `Γ9`–`Γ21`。
+对每个原编号，`manuscriptWSeed_switch_product_sum` 给出任意完整乘积测试的
+精确重排。标记仍为原三前缀素数、指定有序素数槽和粗余因子的有序素因子。
+余因子截点仍为指定槽的倒数第二个素数。重叠的原编号分别求和，原清理条件
+包含无平方及与前缀互素。`manuscriptWSeed_switch_count_eq_unit_add_nonunit`
+精确分出商一的素数补数判定，`Γ20,Γ21` 的商一项保留在实际费用中。
+[原编号、单位余因子与乘积重排](../../ImbalancedChen/P5U6ManuscriptSwitchedProduct.lean)
+
+`eventually_manuscriptWSeed_switched_tail_count_le_compact_upper` 将十三项接到
+`D5-` 使用的同一实际 compact upper 系数和完整模数集。小素数补数和互素中心的
+总损失吸收到任给的 `epsilon*singularNormalization N`。保留实际无筛质量乘物理
+密度，以及跨原编号和秩的一个原符号 signed PP 和。该定理仍需实际无筛质量的
+冻稿 `M̂₉`–`M̂₂₁` 上界、A 线同系数 `K0 = 6.7619` 密度和 B 线同系数
+signed PP 供应。原种子证书使用 `Kseed = 6.81`，再与普通 `Γ7,Γ8` 及四轮反馈
+接入 H248。F084 与 `hLower` 仍为 OPEN。
+[切换尾项的正计数](../../ImbalancedChen/P5U6ManuscriptSwitchedPositive.lean)
+
+四个变更模块通过严格编译，连同既有角区导数模块共五个模块通过独立内核回放。
+十四项接口类型检查及传递公理检查通过，公理仅有 `propext`、
+`Classical.choice`、`Quot.sound`。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 
