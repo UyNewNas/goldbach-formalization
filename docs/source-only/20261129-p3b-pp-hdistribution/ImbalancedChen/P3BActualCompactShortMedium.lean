@@ -23,13 +23,8 @@ open private sum_factor_eq_dyadic card_indices_le from ImbalancedChen.P3BAll16Co
 def compactShortModuli (e h epsilon : ℝ) (m N : ℕ) (cap : ℕ → ℕ) : Finset ℕ :=
   (activeModuli e h epsilon m N cap).filter (fun q => (q : ℝ) ≤ (N : ℝ) ^ (21 / 100 : ℝ))
 
-private def shortCoefficient (e h epsilon : ℝ) (m : ℕ) (cap : ℕ → ℕ)
-    (Q : ℕ → Finset ℕ)
-    (N q : ℕ) : ℝ :=
-  if q ∈ Q N then
-    attachedUpperCoefficient 1 thirdPrefixRho epsilon
-      (fun M => actualExtendedThirdCompactUpperPolicy e h m M false) cap N q
-  else 0
+private def shortCoefficient (Q : ℕ → Finset ℕ) (rho : ℕ → ℕ → ℝ)
+    (N q : ℕ) : ℝ := if q ∈ Q N then rho N q else 0
 
 private def withSecondFactor (d : MediumAtom) (f : ℕ → ℝ) (i : ℕ) : MediumAtom :=
   { d with
@@ -50,15 +45,15 @@ private theorem withSecondFactor_error (d : MediumAtom) (f : ℕ → ℝ) (i : �
   simp [h]
 
 private structure ShortRow (K : ℕ) (v b trim width : ℝ)
-    (e h epsilon : ℝ) (mesh : ℕ) (cap : ℕ → ℕ) (Q : ℕ → Finset ℕ) where
+    (Q : ℕ → Finset ℕ) (rho : ℕ → ℕ → ℝ) where
   source : Row K b trim width v
   i : ℕ
-  active : ∃ q, piece (shortCoefficient e h epsilon mesh cap Q source.N) i q ≠ 0
+  active : ∃ q, piece (shortCoefficient Q rho source.N) i q ≠ 0
 
-private abbrev ShortRow.atom {K : ℕ} {v b trim width e h epsilon : ℝ}
-    {mesh : ℕ} {cap : ℕ → ℕ} {Q : ℕ → Finset ℕ}
-    (w : ShortRow K v b trim width e h epsilon mesh cap Q) : MediumAtom :=
-  withSecondFactor w.source.atom (shortCoefficient e h epsilon mesh cap Q w.source.N) w.i
+private abbrev ShortRow.atom {K : ℕ} {v b trim width : ℝ}
+    {Q : ℕ → Finset ℕ} {rho : ℕ → ℕ → ℝ}
+    (w : ShortRow K v b trim width Q rho) : MediumAtom :=
+  withSecondFactor w.source.atom (shortCoefficient Q rho w.source.N) w.i
 
 private theorem short_numeric {x U Q v s kap : ℝ} {N : ℕ}
     (hx : 1 < x) (hv : 0 < v) (hvmax : v ≤ 1/1000)
@@ -117,9 +112,9 @@ private theorem short_family
     (hv : 0 < v) (hvmax : v ≤ 1/1000) (hwidth : 0 < width)
     (hkap : 0 < kap) (hsmall : kap ≤ (v/2000)/200)
     (hreserve : trim + width < kap / (4 * (1 + kap)))
-    {e h epsilon : ℝ} (he₀ : 0 ≤ e) (he : e ≤ 1/384) (hepsilon : epsilon ≤ e)
-    (mesh : ℕ) (cap : ℕ → ℕ)
-    (Q : ℕ → Finset ℕ) (hQshort : ∀ N, Q N ⊆ compactShortModuli e h epsilon mesh N cap)
+    (Q : ℕ → Finset ℕ) (rho : ℕ → ℕ → ℝ)
+    (hQshort : ∀ N, 2 ≤ N → ∀ q ∈ Q N, 0 < q ∧ q.Coprime N ∧ |rho N q| ≤ 1 ∧
+      (q : ℝ) ≤ (N : ℝ)^(21/100 : ℝ))
     (J₀ : ℕ) (hJ : 2 ≤ J₀)
     {M H E : ℕ+ → Type} [∀ z, Countable (M z)] [∀ z, Countable (H z)]
     [∀ z, MeasurableSpace (M z)] [∀ z, MeasurableSingletonClass (M z)]
@@ -131,7 +126,7 @@ private theorem short_family
     (hClassical : ClassicalInputs M H E t khol RM RH lambda RE J₀
       (min (1 / 4 : ℝ) (((((v/2000)) / 280) / 8) / (44 * (kap + 120))))) :
     ∃ N₀ : ℕ,
-      let I := {w : ShortRow K v b trim width e h epsilon mesh cap Q // N₀ ≤ w.source.N}
+      let I := {w : ShortRow K v b trim width Q rho // N₀ ≤ w.source.N}
       RestrictedMediumTarget (fun i : I => i.val.atom) := by
   have hgap : 1 / (1 + kap) < 1 - trim - width := by
     have hmul := (lt_div_iff₀ (by positivity : 0 < 4 * (1 + kap))).mp hreserve
@@ -140,7 +135,7 @@ private theorem short_family
   obtain ⟨Ns, hSW, hsrc⟩ := exists_actual_medium_family_nonmodulus_licences K hK
     (b := b) hwidth hkap hv hgap
   let N₀ := max 2 Ns
-  let I := {w : ShortRow K v b trim width e h epsilon mesh cap Q // N₀ ≤ w.source.N}
+  let I := {w : ShortRow K v b trim width Q rho // N₀ ≤ w.source.N}
   have hSW' : UniformAuxiliarySW (fun i : I => i.val.atom) 1 := by
     intro A hA
     obtain ⟨D, hD, x₀, hx₀, hBound⟩ := hSW A hA
@@ -151,7 +146,7 @@ private theorem short_family
       MediumAdmissible 11 (v/2000) kap (1 / (2048 * Real.exp width)) i.val.atom := by
     let w := i.val
     let s := w.source
-    let f := shortCoefficient e h epsilon mesh cap Q s.N
+    let f := shortCoefficient Q rho s.N
     have hN2 : 2 ≤ s.N := (le_max_left _ _).trans i.property
     obtain ⟨hU, hV, hx, hLo, hHi, hUlo, hUhi, hα, hrough, hβ⟩ :=
       hsrc ⟨s, (le_max_right _ _).trans i.property⟩
@@ -162,7 +157,7 @@ private theorem short_family
       have hmem : q ∈ Q s.N := by
         by_contra hnot
         exact hf (if_neg hnot)
-      exact active_length_le hq (mem_filter.mp (hQshort _ hmem)).2
+      exact active_length_le hq (hQshort _ hN2 q hmem).2.2.2
     have hx1 : 1 < s.atom.scale :=
       (Real.one_lt_exp_iff.mpr (Real.exp_pos 1)).trans hx
     have hNum := short_numeric hx1 hv hvmax rfl hsmall hUlo hUhi (length_one_le w.i)
@@ -172,10 +167,8 @@ private theorem short_family
       have hm : q ∈ Q s.N := by
         by_contra hnot
         exact hq (if_neg hnot)
-      have hh := activeModuli_geometry e h epsilon mesh s.N cap hN2 he₀ he hepsilon
-        (mem_filter.mp (hQshort _ hm)).1
-      exact ⟨by simpa only [f, shortCoefficient, if_pos hm, Complex.norm_real, Real.norm_eq_abs]
-        using hh.2.2.2.1, hh.2.2.1⟩
+      have hh := hQshort s.N hN2 q hm
+      exact ⟨by simpa only [f, shortCoefficient, if_pos hm] using hh.2.2.1, hh.2.1⟩
     have hUnit (q : ℕ) : |f q| ≤ 1 := by
       by_cases hq : f q = 0
       · simp [hq]
@@ -211,9 +204,9 @@ private theorem short_medium_modes
     {v b trim width kap : ℝ} (hv : 0 < v) (hvmax : v ≤ 1/1000) (hwidth : 0 < width)
     (hkap : 0 < kap) (hsmall : kap ≤ (v/2000)/200)
     (hreserve : trim + width < kap / (4 * (1 + kap)))
-    {e h epsilon : ℝ} (he₀ : 0 ≤ e) (he : e ≤ 1/384) (hepsilon : epsilon ≤ e)
-    (mesh : ℕ) (cap : ℕ → ℕ)
-    (Q : ℕ → Finset ℕ) (hQshort : ∀ N, Q N ⊆ compactShortModuli e h epsilon mesh N cap)
+    (Q : ℕ → Finset ℕ) (rho : ℕ → ℕ → ℝ)
+    (hQshort : ∀ N, 2 ≤ N → ∀ q ∈ Q N, 0 < q ∧ q.Coprime N ∧ |rho N q| ≤ 1 ∧
+      (q : ℝ) ≤ (N : ℝ)^(21/100 : ℝ))
     (J₀ : ℕ) (hJ : 2 ≤ J₀)
     {Mₛ Hₛ Eₛ : ℕ+ → Type} [∀ z, Countable (Mₛ z)] [∀ z, Countable (Hₛ z)]
     [∀ z, MeasurableSpace (Mₛ z)] [∀ z, MeasurableSingletonClass (Mₛ z)]
@@ -230,14 +223,13 @@ private theorem short_medium_modes
     (∀ p₀ p₁ : List ℕ, List.Forall₂ Owns s.pair.1 p₀ →
       List.Forall₂ Owns s.pair.2 p₁ → p₀.prod ≤ s.N ∧ p₁.prod ≤ s.N) →
     let QN := Q s.N
-    let ρ := attachedUpperCoefficient 1 thirdPrefixRho epsilon
-      (fun M => actualExtendedThirdCompactUpperPolicy e h mesh M false) cap s.N
+    let ρ := rho s.N
     ‖finiteProductSignedError (widenedCarrier width s.N) QN s.N (fun q => (ρ q : ℂ))
       (modeBlockMass K s.N s.j s.order s.pair s.xi)‖ ≤
         ‖s.modeScalar‖ * (D * s.N / Real.log s.N ^ A) := by
   intro A hA
-  obtain ⟨Nw, hsave⟩ := short_family K hK hv hvmax (b := b) (h := h)
-    hwidth hkap hsmall hreserve he₀ he hepsilon mesh cap Q hQshort J₀ hJ t khol RM RH lambda RE hClassical
+  obtain ⟨Nw, hsave⟩ := short_family K hK hv hvmax (b := b)
+    hwidth hkap hsmall hreserve Q rho hQshort J₀ hJ t khol RM RH lambda RE hClassical
   obtain ⟨B, hB, x0, hx0, hbound⟩ := hsave (A + 1) (by positivity)
   have hgap : 1 / (1 + kap) < 1 - trim - width := by
     have hmul := (lt_div_iff₀ (by positivity : 0 < 4 * (1 + kap))).mp hreserve
@@ -253,17 +245,17 @@ private theorem short_medium_modes
   have hB' : 0 < B' := by dsimp [B', C]; positivity
   refine ⟨13 * c * B', by positivity, N0, ?_⟩
   intro s hs hU hCaps QN ρ
-  let f := shortCoefficient e h epsilon mesh cap Q s.N
+  let f := shortCoefficient Q rho s.N
   let I := indices ((s.N : ℝ)^(21/100 : ℝ))
   have hSupport (q : ℕ) (hq : f q ≠ 0) : q ∈ QN := by
     by_contra hn
     exact hq (if_neg hn)
-  have hCut (q : ℕ) (hq : f q ≠ 0) : (q : ℝ) ≤ (s.N : ℝ)^(21/100 : ℝ) :=
-    (mem_filter.mp (hQshort _ (hSupport q hq))).2
   have hwN : Nw ≤ s.N := (le_max_left _ _).trans ((le_max_right _ _).trans hs)
   have hmN : Nm ≤ s.N :=
     (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hs))
   have hN2 : 2 ≤ s.N := (le_max_left _ _).trans hs
+  have hCut (q : ℕ) (hq : f q ≠ 0) : (q : ℝ) ≤ (s.N : ℝ)^(21/100 : ℝ) :=
+    (hQshort s.N hN2 q (hSupport q hq)).2.2.2
   have hN : 1 < (s.N : ℝ) := by exact_mod_cast (show 1 < s.N by omega)
   have hceil : ⌈x0 ^ (1 + kap)⌉₊ ≤ s.N :=
     (le_max_left _ _).trans ((le_max_right _ _).trans
@@ -276,19 +268,17 @@ private theorem short_medium_modes
     simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos _) hexp
   have hf0 : f 0 = 0 := by
     by_contra hn
-    have hq := activeModuli_geometry e h epsilon mesh s.N cap hN2 he₀ he hepsilon
-      (mem_filter.mp (hQshort _ (hSupport 0 hn))).1
-    exact (lt_irrefl 0) hq.1
+    exact (lt_irrefl 0) (hQshort s.N hN2 0 (hSupport 0 hn)).1
   have hone (owner : Block) (ho : owner ∈ s.ownerBank) (i : ℕ) :
       ‖(withSecondFactor (s.ownerAtom owner) f i).signedError‖ ≤ B' * s.N / Real.log s.N ^ (A + 1) := by
     obtain ⟨vrow, hNv, hvrow⟩ := s.ownerAtom_in_family ho
-    let d := withSecondFactor vrow.atom (shortCoefficient e h epsilon mesh cap Q vrow.N) i
+    let d := withSecondFactor vrow.atom (shortCoefficient Q rho vrow.N) i
     have heq : withSecondFactor (s.ownerAtom owner) f i = d := by
       dsimp only [d, f]
       rw [hNv, hvrow]
     rw [heq]
-    by_cases hActive : ∃ q, piece (shortCoefficient e h epsilon mesh cap Q vrow.N) i q ≠ 0
-    · let row : ShortRow K v b trim width e h epsilon mesh cap Q := ⟨vrow, i, hActive⟩
+    by_cases hActive : ∃ q, piece (shortCoefficient Q rho vrow.N) i q ≠ 0
+    · let row : ShortRow K v b trim width Q rho := ⟨vrow, i, hActive⟩
       have hmoving := hmove vrow.N (hNv.symm ▸ hmN) vrow.j vrow.order vrow.pair vrow.witness vrow.occupied
         vrow.i vrow.owner vrow.ps vrow.owns vrow.owner_owns
       dsimp only at hmoving
@@ -370,6 +360,100 @@ open private blockPairMass_eq_zero_of_unoccupied from ImbalancedChen.P3BActualRe
 open private eventually_paired_block_of_retained_modes projected_order_of_paired_blocks
   eventually_paired_smooth_of_projected_orders from ImbalancedChen.P3BAll16ActualPairedSmoothPP
 
+/-- The signed discrepancy on the actual paired source for positive,
+coprime, one-bounded modulus weights below the one-factor threshold.
+The identical coefficient enters the count and coprime mean. -/
+theorem eventually_short_moduli_occupied_retained_modes
+    (P K : ℕ) (hK : 2 ≤ K)
+    {v b trim width kap alpha a : ℝ} (hv : 0 < v) (hvmax : v ≤ 1/1000)
+    (hb : 0 < b) (hwidth : 0 < width)
+    (hkap : 0 < kap) (hsmall : kap ≤ (v/2000)/200)
+    (hreserve : trim + width < kap / (4 * (1 + kap)))
+    (hshort : 18 * v < a) (hgapExponent : a < alpha)
+    (hgap : 2 * width ≤ P4BOuterRampRoughness.baseline b trim - alpha)
+    (Q : ℕ → Finset ℕ) (rho : ℕ → ℕ → ℝ)
+    (hQshort : ∀ N, 2 ≤ N → ∀ q ∈ Q N, 0 < q ∧ q.Coprime N ∧ |rho N q| ≤ 1 ∧
+      (q : ℝ) ≤ (N : ℝ)^(21/100 : ℝ))
+    (J₀ : ℕ) (hJ : 2 ≤ J₀)
+    {Mₛ Hₛ Eₛ : ℕ+ → Type} [∀ z, Countable (Mₛ z)] [∀ z, Countable (Hₛ z)]
+    [∀ z, MeasurableSpace (Mₛ z)] [∀ z, MeasurableSingletonClass (Mₛ z)]
+    [∀ z, MeasurableSpace (Hₛ z)] [∀ z, MeasurableSingletonClass (Hₛ z)]
+    [∀ z, Fintype (Eₛ z)]
+    (t : ∀ z, Mₛ z → ℝ) (khol : ∀ z, Hₛ z → ℕ)
+    (RM : ∀ z, Bool → Mₛ z → ℤ → ℂ) (RH : ∀ z, Bool → Hₛ z → ℕ → ℂ)
+    (lambda : ∀ z, Eₛ z → ℝ) (RE : ∀ z, Bool → Eₛ z → ℤ → ℂ)
+    (hClassical : ClassicalInputs Mₛ Hₛ Eₛ t khol RM RH lambda RE J₀
+      (min (1 / 4 : ℝ) ((((v/2000) / 280) / 8) / (44 * (kap + 120))))) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop,
+      let QN := Q N
+      let ρ := rho N
+      ∀ (j : Fin 2 → ℕ) (order : Fin 2 → Fin 3) (pair : List Block × List Block),
+        pair ∈ blockPairBank N order →
+        (∃ t : Fin 2 → Fin (N + 1), blockPairWeight K b trim width N j order pair t ≠ 0) →
+        ∀ xi : EuclideanSpace ℝ (Fin 2), ‖xi‖ ≤ 1 + Real.log (N : ℝ) →
+          ‖finiteProductSignedError (widenedCarrier width N) QN N (fun q => (ρ q : ℂ))
+            (modeBlockMass K N j order pair xi)‖ ≤ D * N / Real.log N ^ P := by
+  obtain ⟨D, hD, Nv, hmode⟩ := short_medium_modes K hK hv hvmax (b := b)
+    hwidth hkap hsmall hreserve Q rho hQshort J₀ hJ t khol RM RH lambda RE hClassical
+    ((P + 2 : ℕ) : ℝ) (by positivity)
+  have hscaleGap : 1 / (1 + kap) < 1 - trim - width := by
+    have hmul := (lt_div_iff₀ (by positivity : 0 < 4 * (1 + kap))).mp hreserve
+    apply (div_lt_iff₀ (by positivity : 0 < 1 + kap)).2
+    nlinarith only [hmul, hkap]
+  have ha : 0 < a := by linarith
+  have hgapA : 2 * width ≤ P4BOuterRampRoughness.baseline b trim - a := by linarith
+  refine ⟨36 * D + 1, by positivity, ?_⟩
+  filter_upwards [eventually_ge_atTop Nv, eventually_ge_atTop (2 : ℕ), eventually_one_le_nat_log,
+    eventually_occupied_medium_mode_error_eq_atom_sum K hb hwidth hv hshort hgapExponent hgap,
+    eventually_owned_group_products_le_target K hb hwidth ha hgapA,
+    eventually_actual_medium_owner_local_window K hK (b := b) hwidth hkap hv hscaleGap,
+    eventually_occupied_noMedium_retainedMode_logAccuracy_of_modulus_support
+      K P hb hwidth hv hshort hgapExponent hgap (by linarith)] with
+    N hNv hN hlog hRows hCaps hWin hLong
+  intro QN ρ j order pair hbank hocc xi hxi
+  obtain ⟨witness, hw⟩ := hocc
+  cases hbranch : firstMedium (originalLower (completeChartScale j) v)
+      (originalUpper (completeChartScale j) v) (pair.1 ++ pair.2) with
+  | none =>
+    have hArt (q : ℕ) (hq : q ∈ QN) := hQshort N hN q hq
+    have hQ : QN ⊆ Ioc 0 ⌊(N : ℝ) ^ (3/5 : ℝ)⌋₊ := by
+      intro q hq
+      exact mem_Ioc.mpr ⟨(hArt q hq).1, Nat.le_floor ((hArt q hq).2.2.2.trans
+        (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (show 1 ≤ N by omega)) (by norm_num)))⟩
+    have hbound := hLong QN (fun q => (ρ q : ℂ)) hQ
+      (fun q hq => (hArt q hq).2.1.symm)
+      (fun q hq => by simpa only [ρ,Complex.norm_real,Real.norm_eq_abs] using (hArt q hq).2.2.1)
+      j order pair hbank ⟨witness, hw⟩ hbranch xi hxi
+    apply hbound.trans
+    apply div_le_div_of_nonneg_right _ (by positivity)
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right
+      (show (1 : ℝ) ≤ 36 * D + 1 by linarith only [hD]) (Nat.cast_nonneg N)
+  | some pos =>
+    let seed : MediumAtom :=
+      ⟨1, 1, 1, 1, 1, N, 0, 0, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0⟩
+    obtain ⟨s, hsn, hsj, hso, hsp, hsxi, _, _, _, _⟩ :=
+      hRows j order pair witness hbank hw pos hbranch xi hxi seed
+    have hsN : 2 ≤ s.N := hsn.symm ▸ hN
+    rw [← hsn] at hWin hCaps
+    have hMed := (firstMedium_some s.first).choose_spec.1
+    have hLocal := hWin s.j s.order s.pair s.witness s.occupied s.i s.owner s.ps
+      s.owns s.owner_owns hMed s.xi s.retained
+    dsimp only at hLocal
+    rw [s.dyadic] at hLocal
+    have hBound := hmode s (hsn.symm ▸ hNv) hLocal.1
+      (hCaps s.j s.order s.pair s.witness s.occupied)
+    have hslog : 1 ≤ Real.log s.N := hsn.symm ▸ hlog
+    have hScalar := modeScalar_norm_le_log_sq s hsN hslog
+    dsimp only at hBound
+    rw [hsn, hsj, hso, hsp, hsxi, Real.rpow_natCast] at hBound
+    rw [hsn] at hScalar
+    calc
+      _ ≤ ‖s.modeScalar‖ * (D * (N : ℝ) / Real.log N ^ (P + 2)) := hBound
+      _ ≤ (36 * Real.log N ^ 2) * (D * (N : ℝ) / Real.log N ^ (P + 2)) :=
+        mul_le_mul_of_nonneg_right hScalar (by positivity)
+      _ = 36 * D * (N : ℝ) / Real.log N ^ P := by rw [pow_add]; field_simp
+      _ ≤ _ := by gcongr; linarith
+
 /-- The occupied retained modes on a fixed subcarrier of the original
 low physical compact moduli. This permits removing the moduli already
 paid by the rough-rank-two estimate without altering their coefficient. -/
@@ -404,66 +488,15 @@ theorem eventually_compact_short_subset_occupied_retained_modes
         ∀ xi : EuclideanSpace ℝ (Fin 2), ‖xi‖ ≤ 1 + Real.log (N : ℝ) →
           ‖finiteProductSignedError (widenedCarrier width N) QN N (fun q => (ρ q : ℂ))
             (modeBlockMass K N j order pair xi)‖ ≤ D * N / Real.log N ^ P := by
-  obtain ⟨D, hD, Nv, hmode⟩ := short_medium_modes K hK hv hvmax (b := b) (h := h)
-    hwidth hkap hsmall hreserve he₀ he hepsilon mesh cap Q hQshort J₀ hJ t khol RM RH lambda RE hClassical
-    ((P + 2 : ℕ) : ℝ) (by positivity)
-  have hscaleGap : 1 / (1 + kap) < 1 - trim - width := by
-    have hmul := (lt_div_iff₀ (by positivity : 0 < 4 * (1 + kap))).mp hreserve
-    apply (div_lt_iff₀ (by positivity : 0 < 1 + kap)).2
-    nlinarith only [hmul, hkap]
-  have ha : 0 < a := by linarith
-  have hgapA : 2 * width ≤ P4BOuterRampRoughness.baseline b trim - a := by linarith
-  refine ⟨36 * D + 1, by positivity, ?_⟩
-  filter_upwards [eventually_ge_atTop Nv, eventually_ge_atTop (2 : ℕ), eventually_one_le_nat_log,
-    eventually_occupied_medium_mode_error_eq_atom_sum K hb hwidth hv hshort hgapExponent hgap,
-    eventually_owned_group_products_le_target K hb hwidth ha hgapA,
-    eventually_actual_medium_owner_local_window K hK (b := b) hwidth hkap hv hscaleGap,
-    eventually_occupied_noMedium_retainedMode_logAccuracy_of_modulus_support
-      K P hb hwidth hv hshort hgapExponent hgap (by linarith)] with
-    N hNv hN hlog hRows hCaps hWin hLong
-  intro QN ρ j order pair hbank hocc xi hxi
-  obtain ⟨witness, hw⟩ := hocc
-  cases hbranch : firstMedium (originalLower (completeChartScale j) v)
-      (originalUpper (completeChartScale j) v) (pair.1 ++ pair.2) with
-  | none =>
-    have hArt (q : ℕ) (hq : q ∈ QN) :=
-      activeModuli_geometry e h epsilon mesh N cap hN he₀ he hepsilon (mem_filter.mp (hQshort _ hq)).1
-    have hQ : QN ⊆ Ioc 0 ⌊(N : ℝ) ^ (3/5 : ℝ)⌋₊ := by
-      intro q hq
-      exact mem_Ioc.mpr ⟨(hArt q hq).1, Nat.le_floor ((mem_filter.mp (hQshort _ hq)).2.trans
-        (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (show 1 ≤ N by omega)) (by norm_num)))⟩
-    have hbound := hLong QN (fun q => (ρ q : ℂ)) hQ
-      (fun q hq => (hArt q hq).2.2.1.symm) (fun q hq => (hArt q hq).2.2.2.1)
-      j order pair hbank ⟨witness, hw⟩ hbranch xi hxi
-    apply hbound.trans
-    apply div_le_div_of_nonneg_right _ (by positivity)
-    simpa only [one_mul] using mul_le_mul_of_nonneg_right
-      (show (1 : ℝ) ≤ 36 * D + 1 by linarith only [hD]) (Nat.cast_nonneg N)
-  | some pos =>
-    let seed : MediumAtom :=
-      ⟨1, 1, 1, 1, 1, N, 0, 0, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0⟩
-    obtain ⟨s, hsn, hsj, hso, hsp, hsxi, _, _, _, _⟩ :=
-      hRows j order pair witness hbank hw pos hbranch xi hxi seed
-    have hsN : 2 ≤ s.N := hsn.symm ▸ hN
-    rw [← hsn] at hWin hCaps
-    have hMed := (firstMedium_some s.first).choose_spec.1
-    have hLocal := hWin s.j s.order s.pair s.witness s.occupied s.i s.owner s.ps
-      s.owns s.owner_owns hMed s.xi s.retained
-    dsimp only at hLocal
-    rw [s.dyadic] at hLocal
-    have hBound := hmode s (hsn.symm ▸ hNv) hLocal.1
-      (hCaps s.j s.order s.pair s.witness s.occupied)
-    have hslog : 1 ≤ Real.log s.N := hsn.symm ▸ hlog
-    have hScalar := modeScalar_norm_le_log_sq s hsN hslog
-    dsimp only at hBound
-    rw [hsn, hsj, hso, hsp, hsxi, Real.rpow_natCast] at hBound
-    rw [hsn] at hScalar
-    calc
-      _ ≤ ‖s.modeScalar‖ * (D * (N : ℝ) / Real.log N ^ (P + 2)) := hBound
-      _ ≤ (36 * Real.log N ^ 2) * (D * (N : ℝ) / Real.log N ^ (P + 2)) :=
-        mul_le_mul_of_nonneg_right hScalar (by positivity)
-      _ = 36 * D * (N : ℝ) / Real.log N ^ P := by rw [pow_add]; field_simp
-      _ ≤ _ := by gcongr; linarith
+  let rho (N : ℕ) := attachedUpperCoefficient 1 thirdPrefixRho epsilon
+    (fun M => actualExtendedThirdCompactUpperPolicy e h mesh M false) cap N
+  have hQ (N : ℕ) (hN : 2 ≤ N) (q : ℕ) (hq : q ∈ Q N) :
+      0 < q ∧ q.Coprime N ∧ |rho N q| ≤ 1 ∧ (q : ℝ) ≤ (N : ℝ)^(21/100 : ℝ) := by
+    obtain ⟨ha,hcut⟩ := mem_filter.mp (hQshort N hq)
+    have hg := activeModuli_geometry e h epsilon mesh N cap hN he₀ he hepsilon ha
+    exact ⟨hg.1,hg.2.2.1,by simpa only [rho,Complex.norm_real,Real.norm_eq_abs] using hg.2.2.2.1,hcut⟩
+  exact eventually_short_moduli_occupied_retained_modes P K hK hv hvmax hb hwidth hkap hsmall
+    hreserve hshort hgapExponent hgap Q rho hQ J₀ hJ t khol RM RH lambda RE hClassical
 
 /-- The low physical moduli of the actual compact upper coefficient pay
 the occupied retained modes in both Heath--Brown branches. -/
