@@ -29,11 +29,11 @@ theorem manuscriptRows_pairPolicy_selected_atom {depth mesh : ℕ}
     (hhalf : 1 / 2 ≤ level)
     (hfirst : coordinate N t.2 + coordinate N t.1 + 2 * a ≤ level)
     {q : ℕ} (hq : q ∈ fixedEvenRoughSupport (pairPolicy P left right seed N t)
-      N (Nat.ceil (cutoff N)) (attachedSmallCutoff N precision t) (cutoff N))
+      N (Nat.ceil (cutoff N)) (manuscriptBetaCutoff N precision) (cutoff N))
     (sigma : ℝ) (hsigma : 0 ≤ sigma) {x cover A : ℝ} (hx : 1 < x) (hxN : x ≤ N)
     (hbudget : (Real.log (N : ℝ) / Real.log x) *
       (level + sigma * ((level - (coordinate N t.2 + coordinate N t.1)) /
-        (2 * a * precision ^ 2) + 3)) ≤ cover)
+        precision ^ 2 + 3)) ≤ cover)
     (hA : 1 ≤ A) (hAupper : A ≤ x ^ (1 / 3 : ℝ)) :
     ∃ primes : List ℕ, primes.prod = q ∧
       ∀ (label : ℕ) (rest : List ℕ) (slots : List (ℕ × ℕ)),
@@ -59,20 +59,15 @@ theorem manuscriptRows_pairPolicy_selected_atom {depth mesh : ℕ}
   let key := fun l => (upper l : ℝ)
   let C := D / (A * key label)
   have hNreal : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
-  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast hN.le
   have hq0 : 1 ≤ q0 := (le_div_iff₀ (Real.log_pos hx)).mpr (by
     simpa only [one_mul] using Real.log_le_log (zero_lt_one.trans hx) hxN)
   have hlevel : 0 ≤ level := (by norm_num : (0 : ℝ) ≤ 1 / 2).trans hhalf
-  have hτ : 0 < 2 * a * precision ^ 2 := by
-    exact mul_pos (by norm_num [a]) (pow_pos he 2)
-  have hcut : (N : ℝ) ^ (2 * a * precision ^ 2) ≤ attachedSmallCutoff N precision t := by
-    exact Real.rpow_le_rpow_of_exponent_le hN1
-      (mul_le_mul_of_nonneg_right (manuscriptRows_residual_bounds hN ht).1 (sq_nonneg precision))
+  have hτ : 0 < precision ^ 2 := pow_pos he 2
   have hlen := congrArg List.length hvalues
   simp only [List.length_map, List.length_cons] at hlen
   have hslots : (slots.length : ℝ) + 1 ≤
-      (level - (coordinate N t.2 + coordinate N t.1)) / (2 * a * precision ^ 2) + 3 := by
-    have h := (le_div_iff₀ hτ).mpr (hlength _ hcut)
+      (level - (coordinate N t.2 + coordinate N t.1)) / precision ^ 2 + 3 := by
+    have h := (le_div_iff₀ hτ).mpr (hlength _ le_rfl)
     rw [hlen]
     push_cast
     linarith only [h]
@@ -167,8 +162,8 @@ theorem manuscriptRows_pairPolicy_attached_atom {depth mesh : ℕ}
     {precision : ℝ} (he : 0 < precision) (hhalf : 1 / 2 ≤ level)
     (hfirst : coordinate N t.2 + coordinate N t.1 + 2 * a ≤ level)
     {k : ℕ} (hk : k ∈ P5CausalRhoQuotientBridge.active (pairPolicy P left right seed N t)
-      N (Nat.ceil (cutoff N)) (attachedSmallCutoff N precision t) (cutoff N)
-        (attachedSmallLevel N precision t))
+      N (Nat.ceil (cutoff N)) (manuscriptBetaCutoff N precision) (cutoff N)
+        (manuscriptBetaLevel N precision))
     {e kappa zeta sigma x cover A : ℝ} (hx : 1 < x) (hxN : x ≤ N)
     (he0 : 0 < e) (heSmall : e ≤ 1 / 1000) (hkappa : kappa ≤ e / 8)
     (hzeta : 0 < zeta) (hzetaSmall : zeta ≤ e / 16)
@@ -177,11 +172,11 @@ theorem manuscriptRows_pairPolicy_attached_atom {depth mesh : ℕ}
     (hcover : cover ≤ physicalLevel (currentChenUpsilon6LogCoordinates N t 0)
         (currentChenUpsilon6LogCoordinates N t 1) - e)
     (hwidth : level + sigma * ((level - (coordinate N t.2 + coordinate N t.1)) /
-        (2 * a * precision ^ 2) + 3) ≤ cover)
-    (hbeta : Real.log (N : ℝ) / Real.log x * (precision / 2) ≤ zeta / 2)
+        precision ^ 2 + 3) ≤ cover)
+    (hbeta : Real.log (N : ℝ) / Real.log x * precision ≤ zeta / 2)
     (hA : 1 ≤ A) (hAupper : A ≤ x ^ (1 / 3 - zeta)) :
-    ∃ j ∈ actualSmallRosserSupport N (Nat.ceil (cutoff N)) (attachedSmallCutoff N precision t),
-      ∃ primes : List ℕ, k = j * primes.prod ∧ (j : ℝ) < (N : ℝ) ^ (precision / 2) ∧
+    ∃ j ∈ actualSmallRosserSupport N (Nat.ceil (cutoff N)) (manuscriptBetaCutoff N precision),
+      ∃ primes : List ℕ, k = j * primes.prod ∧ (j : ℝ) < (N : ℝ) ^ precision ∧
         ∀ (label : ℕ) (rest : List ℕ) (slots : List (ℕ × ℕ)),
           slots.map Prod.fst = label :: rest →
           slots.map Prod.snd = t.2 :: t.1 :: primes →
@@ -199,7 +194,7 @@ theorem manuscriptRows_pairPolicy_attached_atom {depth mesh : ℕ}
               (ab.1, ab.2, [])
           let B₁ := (groups.1.map key).prod
           let B₂ := (groups.2.1.map key).prod
-          let B₃ := (N : ℝ) ^ (precision / 2) * (groups.2.2.map key).prod
+          let B₃ := (N : ℝ) ^ precision * (groups.2.2.map key).prod
           let U := A * x ^ zeta
           let sigmaMedium := zeta / 2000
           (groups.1 ++ groups.2.1 ++ groups.2.2).Perm (label :: rest) ∧
@@ -208,7 +203,7 @@ theorem manuscriptRows_pairPolicy_attached_atom {depth mesh : ℕ}
             U ^ (1 + 2 * (7 / 32 : ℝ)) * B₁ * B₂ ^ (5 - 2 * (7 / 32 : ℝ)) *
               B₃ ^ (2 + 2 * (7 / 32 : ℝ)) < x ^ (2 - 15 * sigmaMedium) := by
   let q0 := Real.log (N : ℝ) / Real.log x
-  let ell := q0 * (precision / 2)
+  let ell := q0 * precision
   let delta := zeta - ell / 2
   let theta := q0 * cover + 2 * zeta
   let D := x ^ (q0 * cover)
@@ -223,7 +218,7 @@ theorem manuscriptRows_pairPolicy_attached_atom {depth mesh : ℕ}
   have hellLe : ell ≤ zeta / 2 := hbeta
   have hdelta : 3 * zeta / 4 ≤ delta := by dsimp only [delta]; linarith only [hellLe]
   have hdeltaLe : delta ≤ zeta := by dsimp only [delta]; linarith only [hell]
-  have hS : (N : ℝ) ^ (precision / 2) = S := physical_power_eq_local hNp hx _
+  have hS : (N : ℝ) ^ precision = S := physical_power_eq_local hNp hx _
   have hSpos : 0 < S := Real.rpow_pos_of_pos hxp _
   have hcap : D * S = x ^ (theta - 2 * delta) := by
     dsimp only [D, S, theta, delta]
@@ -246,10 +241,7 @@ theorem manuscriptRows_pairPolicy_attached_atom {depth mesh : ℕ}
   obtain ⟨primes, hp, hallocate⟩ := manuscriptRows_pairPolicy_selected_atom P hP left right seed
     hseed hN ht he hhalf hfirst hr sigma hsigma hx hxN
     (mul_le_mul_of_nonneg_left hwidth (zero_le_one.trans hq0)) hA hAweak
-  refine ⟨j, hj, primes, hkprod.trans (congrArg (j * ·) hp.symm), hjSize.trans_le ?_, ?_⟩
-  · exact Real.rpow_le_rpow_of_exponent_le hNr.le (by
-      have h := mul_le_mul_of_nonneg_right (manuscriptRows_residual_bounds hN ht).2 he.le
-      linarith only [h])
+  refine ⟨j, hj, primes, hkprod.trans (congrArg (j * ·) hp.symm), hjSize, ?_⟩
   intro label rest slots hlabels hvalues hmem
   have hslot : t.2 ∈ actualPrimeFineLabelFinset N sigma label := by
     cases slots with

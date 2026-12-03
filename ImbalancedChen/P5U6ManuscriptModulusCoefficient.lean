@@ -16,7 +16,7 @@ def manuscriptMarks (N : ℕ) (precision : ℝ) (E : ℕ × ℕ → Prop)
     (policy : (ℕ × ℕ) → List ℕ → Bool) : Finset ManuscriptMark :=
   (manuscriptRows N E).sigma fun t =>
     Active (policy t) N (Nat.ceil (cutoff N))
-      (attachedSmallCutoff N precision t) (cutoff N) (attachedSmallLevel N precision t)
+      (manuscriptBetaCutoff N precision) (cutoff N) (manuscriptBetaLevel N precision)
 
 def manuscriptModulus (m : ManuscriptMark) : ℕ :=
   (m.1.1 * m.1.2) * m.2
@@ -24,7 +24,7 @@ def manuscriptModulus (m : ManuscriptMark) : ℕ :=
 def manuscriptMarkCoefficient (N : ℕ) (precision : ℝ)
     (policy : (ℕ × ℕ) → List ℕ → Bool) (m : ManuscriptMark) : ℝ :=
   actualLowerSmallRoughRho (policy m.1) N (Nat.ceil (cutoff N))
-    (attachedSmallCutoff N precision m.1) (cutoff N) (attachedSmallLevel N precision m.1) m.2
+    (manuscriptBetaCutoff N precision) (cutoff N) (manuscriptBetaLevel N precision) m.2
 
 def manuscriptModuli (N : ℕ) (precision : ℝ) (E : ℕ × ℕ → Prop)
     (policy : (ℕ × ℕ) → List ℕ → Bool) : Finset ℕ :=
@@ -36,7 +36,7 @@ def manuscriptModulusCoefficient (N : ℕ) (precision : ℝ) (E : ℕ × ℕ →
     manuscriptMarkCoefficient N precision policy m
 
 /-- Each active complete modulus determines its original pair and its
-attached divisor, even when the small cutoff varies between rows. -/
+attached divisor on the common-beta carrier. -/
 theorem manuscriptModulus_injOn {N : ℕ} (hN : 1 < N) {precision : ℝ}
     (he : 0 < precision) (he8 : precision < 1 / 8) (E : ℕ × ℕ → Prop)
     (policy : (ℕ × ℕ) → List ℕ → Bool) :
@@ -48,12 +48,11 @@ theorem manuscriptModulus_injOn {N : ℕ} (hN : 1 < N) {precision : ℝ}
   have hkSixth := (Finset.mem_filter.mp hkrow).1
   have hmRough := P5CausalRhoQuotientBridge.row_multiplier_rough hmSixth
   have hkRough := P5CausalRhoQuotientBridge.row_multiplier_rough hkSixth
-  have hmSmall := (manuscriptRows_attachment_gates hN he he8 hmrow).2.2
-  have hkSmall := (manuscriptRows_attachment_gates hN he he8 hkrow).2.2
+  have hw := (manuscriptBeta_gates hN he he8).2.2
   have hmk := P5CausalRhoQuotientBridge.moduli_coprime_multiplier (policy k.1) N
-    (Nat.ceil (cutoff N)) (m.1.1 * m.1.2) _ _ hkSmall hmRough (Finset.mem_filter.mp hkActive).1
+    (Nat.ceil (cutoff N)) (m.1.1 * m.1.2) _ _ hw hmRough (Finset.mem_filter.mp hkActive).1
   have hkm := P5CausalRhoQuotientBridge.moduli_coprime_multiplier (policy m.1) N
-    (Nat.ceil (cutoff N)) (k.1.1 * k.1.2) _ _ hmSmall hkRough (Finset.mem_filter.mp hmActive).1
+    (Nat.ceil (cutoff N)) (k.1.1 * k.1.2) _ _ hw hkRough (Finset.mem_filter.mp hmActive).1
   change (m.1.1 * m.1.2) * m.2 = (k.1.1 * k.1.2) * k.2 at hprod
   have hb : m.1.1 * m.1.2 = k.1.1 * k.1.2 := Nat.dvd_antisymm
     (hmk.dvd_of_dvd_mul_right (hprod ▸ dvd_mul_right (m.1.1 * m.1.2) m.2))
@@ -116,7 +115,7 @@ theorem manuscriptModuli_squarefree_coprime {N : ℕ} (hN : 1 < N) {precision : 
   obtain ⟨ht, hk⟩ := Finset.mem_sigma.mp hm
   have ht' := (Finset.mem_filter.mp ht).1
   have hk' := (Finset.mem_filter.mp hk).1
-  have hw := (manuscriptRows_attachment_gates hN he he8 ht).2.2
+  have hw := (manuscriptBeta_gates hN he he8).2.2
   have hcop := P5CausalRhoQuotientBridge.moduli_coprime_multiplier (policy m.1) N
     (Nat.ceil (cutoff N)) (m.1.1 * m.1.2) _ _ hw
     (P5CausalRhoQuotientBridge.row_multiplier_rough ht') hk'

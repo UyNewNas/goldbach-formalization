@@ -597,11 +597,11 @@ theorem manuscriptRows_pairPolicy_active_le_at_level {depth mesh : ℕ}
     {E : Pair → Prop} {t : Pair} (ht : t ∈ manuscriptRows N E) (precision : ℝ)
     (hfirst : coordinate N t.2 + coordinate N t.1 + 2 * a ≤ level)
     {k : ℕ} (hk : k ∈ P5CausalRhoQuotientBridge.active (pairPolicy P left right seed N t)
-      N (Nat.ceil (cutoff N)) (attachedSmallCutoff N precision t) (cutoff N)
-        (attachedSmallLevel N precision t)) :
+      N (Nat.ceil (cutoff N)) (manuscriptBetaCutoff N precision) (cutoff N)
+        (manuscriptBetaLevel N precision)) :
     (((t.1 * t.2) * k : ℕ) : ℝ) ≤ (N : ℝ) ^
-      (level + residual (currentChenUpsilon6LogCoordinates N t) * precision) := by
-  apply manuscriptRows_active_le_of_marked_rough hN _ _ hk
+      (level + precision) := by
+  apply manuscript_active_le_of_marked_rough hN _ _ hk
   intro q hq _
   exact manuscriptRows_pairPolicy_marked_rough_le_at_level P hP left right seed hseed
     hN ht _ hfirst hq
@@ -696,8 +696,8 @@ theorem manuscriptRows_pairPolicy_active_block_data {depth mesh : ℕ}
     {x : ℕ × ℕ} :
     let policy := pairPolicy P left right seed N t
     let cap := Nat.ceil (cutoff N)
-    let w := attachedSmallCutoff N precision t
-    let L := attachedSmallLevel N precision t
+    let w := manuscriptBetaCutoff N precision
+    let L := manuscriptBetaLevel N precision
     let b := t.1 * t.2
     let m := (b * x.1) * x.2
     x ∈ P5CausalRhoFactorization.activePairs policy N cap w (cutoff N) L →
@@ -707,20 +707,20 @@ theorem manuscriptRows_pairPolicy_active_block_data {depth mesh : ℕ}
           (m : ℝ) < (N : ℝ) ^ (599 / 1000 : ℝ) := by
   dsimp only
   intro hx
-  have hw := (manuscriptRows_attachment_gates hN he
-    (heSmall.trans (by norm_num : (1 : ℝ) / 1000 < 1 / 8)) ht).2.2
+  have hw := (manuscriptBeta_gates hN he
+    (heSmall.trans (by norm_num : (1 : ℝ) / 1000 < 1 / 8))).2.2
   have hpair := (Finset.mem_filter.mp hx).1
   obtain ⟨hb1, hb2, h12, hsf, hcop⟩ := P5CausalRhoFactorization.original_U6_three_block_data
     (Finset.mem_filter.mp ht).1 _ _ _ hw hpair
   have hk : x.1 * x.2 ∈ P5CausalRhoQuotientBridge.active
       (pairPolicy P left right seed N t) N (Nat.ceil (cutoff N))
-      (attachedSmallCutoff N precision t) (cutoff N) (attachedSmallLevel N precision t) := by
+      (manuscriptBetaCutoff N precision) (cutoff N) (manuscriptBetaLevel N precision) := by
     rw [P5CausalRhoFactorization.active_eq_image]
     exact Finset.mem_image.mpr ⟨x, hx, rfl⟩
   refine ⟨hb1, hb2, h12, hsf, hcop,
     P5CausalRhoFactorization.coefficient_abs_le_one _ _ _ _ _ _ hpair, ?_⟩
   rw [Nat.mul_assoc]
-  exact manuscriptRows_active_lt_total_carrier_of_marked_rough hN ht _ he heSmall
+  exact manuscriptBeta_active_lt_total_carrier hN _ heSmall
     (fun _ hq _ => manuscriptRows_pairPolicy_marked_rough_le P hP left right seed hseed
       hN ht _ hq) hk
 

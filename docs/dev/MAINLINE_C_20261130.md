@@ -1,5 +1,26 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## F084-S1 实际第六项共用一对 beta 权重（2026-12-03）
+
+实际第六项的密度投影、有限计数、有符号余项和三因子支撑现在使用同一
+`w = N^(ε²)` 与 `L = N^ε`。`manuscriptRows_beta_eq_mask` 证明将原标记
+乘积并入目标掩码时，两套 Rosser 权重及其小因子支撑逐项相同。
+原行依赖的附着余量引理仍可用于原先的行内估计。
+[物理系数与投影](../../ImbalancedChen/P5U6ManuscriptPhysical.lean)
+
+实际细盒宽度使用 `ε²` 给粗素数槽数设上界。公共小因子支付 `q₀ ε`，
+附着后仍满足原四条严格中程尺寸界。经典 BV 支付证明在新系数上已经重编。
+`manuscriptLongPrimeSum_eq_common_beta` 用保留粗词的长度奇偶选择同一对
+权重，并在乘上小因子后的完整模数上判断原长短截点。
+[长模数精确重排](../../ImbalancedChen/P5U6ManuscriptClassicalRange.lean)
+
+七个相关模块通过严格编译和独立内核回放，八个抽查出口的传递公理均只有
+`propext`、`Classical.choice`、`Quot.sound`。
+
+整盒取舍的一致性与实际 W 反馈的加权 H248 密度仍待证明。
+长模数的解析下界由 F041/F043 提供，精确对象为 `manuscriptLongPrimeSum`。
+本轮闭合的是公共附着前提，F084 和 S1 `hLower` 仍为 OPEN。
+
 ## F084-S1 小 Rosser 因子附着后的四条尺寸界（2026-12-03）
 
 `manuscriptRows_pairPolicy_attached_atom` 从原第六行的实际活跃系数提取
