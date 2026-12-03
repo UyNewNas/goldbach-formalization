@@ -449,7 +449,60 @@ theorem manuscriptWSeedCornerRankSupport_subset_geometric {N k : ℕ} (hN : 1 < 
     exact Finset.mem_filter.mpr ⟨hwT, t, q, p, l, heq, ho, hd, hg⟩
   · exact (hwW rfl).elim
 
+/-- Counting a set of complete products pays the full fixed-rank label
+multiplicity. The target set can be a wall collar or a trim interval. -/
+theorem manuscriptCorner_labelled_card_le_of_product_mem {N k : ℕ}
+    (S : Finset (Fin k → Fin (N + 1))) (hS : S ⊆ Part3.labelledPrimeTuples k N)
+    (M : Finset ℕ) (hm : ∀ w ∈ S, Part3.labelledProduct w ∈ M) :
+    S.card ≤ M.card * k ^ k := by
+  calc
+    _ = ∑ m ∈ M, (S.filter (fun w => Part3.labelledProduct w = m)).card :=
+      Finset.card_eq_sum_card_fiberwise hm
+    _ ≤ ∑ _m ∈ M, k ^ k :=
+      Finset.sum_le_sum (fun m _ => p5z_marked_prime_product_fibre_card_le S hS m)
+    _ = _ := by simp
+
 open P2EnhancedSingletonSignedAP (largePrimeDivisors_card_le) in
+/-- A large prime shared with the target gives the original product
+exception bound even when the offending prime slot varies by word. -/
+theorem manuscriptCorner_large_target_divisor_card_le {N k : ℕ} (hN : 1 < N) {eta : ℝ}
+    (he : 0 < eta) (S : Finset (Fin k → Fin (N + 1))) (hS : S ⊆ Part3.labelledPrimeTuples k N)
+    (hdata : ∀ w ∈ S, Part3.labelledProduct w ≤ N ∧
+      ∃ p : ℕ, p.Prime ∧ (N : ℝ) ^ eta ≤ p ∧ p ∣ N ∧ p ∣ Part3.labelledProduct w) :
+    (S.card : ℝ) ≤ (k ^ k * ⌊1 / eta⌋₊ : ℕ) * ((N : ℝ) / (N : ℝ) ^ eta) := by
+  let Z := (N : ℝ) ^ eta
+  let P := N.primeFactors.filter (fun p : ℕ => Z ≤ (p : ℝ))
+  let M := P.biUnion (positiveMultiplesUpTo N)
+  have hNpos : 0 < N := by omega
+  have hmaps (w) (hw : w ∈ S) : Part3.labelledProduct w ∈ M := by
+    obtain ⟨hNw, p, hp, hlarge, hpN, hdiv⟩ := hdata w hw
+    have hpos : 0 < Part3.labelledProduct w :=
+      Finset.prod_pos (fun i _ => ((Finset.mem_filter.mp (hS hw)).2 i).pos)
+    exact Finset.mem_biUnion.mpr
+      ⟨p, Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨hp, hpN, hNpos.ne'⟩, hlarge⟩,
+        mem_positiveMultiplesUpTo.mpr ⟨hpos, hNw, hdiv⟩⟩
+  have hX := manuscriptCorner_labelled_card_le_of_product_mem S hS M hmaps
+  have hP := largePrimeDivisors_card_le hN hNpos (le_refl N) he
+  have hM : (M.card : ℝ) ≤ (⌊1 / eta⌋₊ : ℕ) * ((N : ℝ) / Z) := by
+    calc
+      _ ≤ ∑ p ∈ P, ((positiveMultiplesUpTo N p).card : ℝ) := by
+        exact_mod_cast (Finset.card_biUnion_le : M.card ≤ ∑ p ∈ P, (positiveMultiplesUpTo N p).card)
+      _ ≤ ∑ _p ∈ P, (N : ℝ) / Z := by
+        apply Finset.sum_le_sum
+        intro p hp
+        obtain ⟨hpP, hpZ⟩ := Finset.mem_filter.mp hp
+        exact (positiveMultiplesUpTo_card_cast_le N (Nat.prime_of_mem_primeFactors hpP).pos).trans
+          (div_le_div_of_nonneg_left (Nat.cast_nonneg _) (by dsimp only [Z]; positivity) hpZ)
+      _ = (P.card : ℝ) * ((N : ℝ) / Z) := by simp
+      _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hP) (by dsimp only [Z]; positivity)
+  calc
+    _ ≤ (M.card : ℝ) * (k ^ k : ℕ) := by exact_mod_cast hX
+    _ ≤ ((⌊1 / eta⌋₊ : ℕ) * ((N : ℝ) / Z)) * (k ^ k : ℕ) :=
+      mul_le_mul_of_nonneg_right hM (Nat.cast_nonneg _)
+    _ = _ := by
+      rw [Nat.cast_mul]
+      ring
+
 /-- Removing the three-slot target exclusion enlarges the actual source
 by only a fixed-power unsifted mass, with the labelled multiplicities. -/
 theorem manuscriptWSeedCornerGeometricCarrier_mass_le {N : ℕ} (hN : 1 < N) (k : ℕ) :
@@ -461,10 +514,6 @@ theorem manuscriptWSeedCornerGeometricCarrier_mass_le {N : ℕ} (hN : 1 < N) (k 
   let G := manuscriptWSeedCornerGeometricCarrier N k
   let A := T.filter (fun w => W w ≠ 0)
   let X := G \ A
-  let Z := (N : ℝ) ^ (a / 2)
-  let P := N.primeFactors.filter (fun p : ℕ => Z ≤ (p : ℝ))
-  let M := P.biUnion (positiveMultiplesUpTo N)
-  have hNpos : 0 < N := by omega
   have hA : A ⊆ G := manuscriptWSeedCornerRankSupport_subset_geometric hN
   have hAMass : (A.card : ℝ) = ∑ w ∈ T, W w := by
     calc
@@ -477,8 +526,8 @@ theorem manuscriptWSeedCornerGeometricCarrier_mass_le {N : ℕ} (hN : 1 < N) (k 
         by_cases h : W w = 0
         · simp [h]
         · exact (if_pos h).trans (manuscriptWSeed_corner_rank_support hN h).1.symm
-  have hmaps : ∀ w ∈ X, Part3.labelledProduct w ∈ M := by
-    intro w hw
+  have hdata (w) (hw : w ∈ X) : Part3.labelledProduct w ≤ N ∧
+      ∃ s : ℕ, s.Prime ∧ (N : ℝ) ^ (a / 2) ≤ s ∧ s ∣ N ∧ s ∣ Part3.labelledProduct w := by
     obtain ⟨hwG, hwA⟩ := Finset.mem_sdiff.mp hw
     obtain ⟨hwT, t, q, p, l, heq, hs, hd, hg⟩ := Finset.mem_filter.mp hwG
     have hcop : ¬ (t.1 * t.2 * q).Coprime N := by
@@ -514,45 +563,13 @@ theorem manuscriptWSeedCornerGeometricCarrier_mass_le {N : ℕ} (hN : 1 < N) (k 
     obtain ⟨hvN, _, hlarge⟩ := corner_geometric_word_bounds hN hg hprime
     rw [← heq] at hvN
     have hv : v.prod = Part3.labelledProduct w := List.prod_ofFn
-    have hvpos := List.prod_pos (fun s hs => (hp s hs).pos)
-    exact Finset.mem_biUnion.mpr ⟨s,
-      Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨hsprime, hsN, hNpos.ne'⟩, hlarge s hs⟩,
-      mem_positiveMultiplesUpTo.mpr
-        ⟨hv ▸ hvpos, hv ▸ hvN.le, hv ▸ List.dvd_prod (hprefix s hs)⟩⟩
-  have hX : X.card ≤ M.card * k ^ k := by
-    calc
-      _ = ∑ m ∈ M, (X.filter (fun w => Part3.labelledProduct w = m)).card :=
-        Finset.card_eq_sum_card_fiberwise hmaps
-      _ ≤ ∑ _m ∈ M, k ^ k := by
-        apply Finset.sum_le_sum
-        intro m _
-        exact p5z_marked_prime_product_fibre_card_le X
-          (fun w hw => (Finset.mem_filter.mp (Finset.mem_sdiff.mp hw).1).1) m
-      _ = _ := by simp
-  have hP := largePrimeDivisors_card_le hN hNpos (le_refl N) (by norm_num [a] : 0 < a / 2)
-  have hM : (M.card : ℝ) ≤ (⌊1 / (a / 2)⌋₊ : ℕ) * ((N : ℝ) / Z) := by
-    calc
-      _ ≤ ∑ p ∈ P, ((positiveMultiplesUpTo N p).card : ℝ) := by
-        exact_mod_cast (Finset.card_biUnion_le : M.card ≤ ∑ p ∈ P, (positiveMultiplesUpTo N p).card)
-      _ ≤ ∑ _p ∈ P, (N : ℝ) / Z := by
-        apply Finset.sum_le_sum
-        intro p hp
-        obtain ⟨hpP, hpZ⟩ := Finset.mem_filter.mp hp
-        exact (positiveMultiplesUpTo_card_cast_le N (Nat.prime_of_mem_primeFactors hpP).pos).trans
-          (div_le_div_of_nonneg_left (Nat.cast_nonneg _) (by dsimp only [Z]; positivity) hpZ)
-      _ = (P.card : ℝ) * ((N : ℝ) / Z) := by simp
-      _ ≤ _ := mul_le_mul_of_nonneg_right (by exact_mod_cast hP) (by dsimp only [Z]; positivity)
+    exact ⟨hv ▸ hvN.le, s, hsprime, hlarge s hs, hsN, hv ▸ List.dvd_prod (hprefix s hs)⟩
+  have hX := manuscriptCorner_large_target_divisor_card_le hN (by norm_num [a] : 0 < a / 2) X
+    (fun w hw => (Finset.mem_filter.mp (Finset.mem_sdiff.mp hw).1).1) hdata
   have hcard := Finset.card_sdiff_add_card_eq_card hA
-  change (G.card : ℝ) ≤ _ + (_ : ℝ) * ((N : ℝ) / Z)
   calc
     _ = (A.card : ℝ) + X.card := by exact_mod_cast hcard.symm.trans (Nat.add_comm _ _)
-    _ ≤ (A.card : ℝ) + (M.card : ℝ) * (k ^ k : ℕ) :=
-      add_le_add le_rfl (by exact_mod_cast hX)
-    _ ≤ _ := by
-      rw [hAMass, Nat.cast_mul, Nat.cast_pow]
-      exact add_le_add le_rfl (by
-        convert mul_le_mul_of_nonneg_right hM (by positivity : 0 ≤ (k : ℝ) ^ k) using 1
-        ring)
+    _ ≤ _ := hAMass ▸ add_le_add le_rfl hX
 
 /-- The exclusion cost is negligible even in the final counting units. -/
 theorem eventually_manuscriptWSeedCornerGeometricCarrier_mass_le (k : ℕ)

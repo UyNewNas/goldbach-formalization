@@ -337,10 +337,8 @@ theorem manuscriptWSeedCorner_positive_sum_le_smooth {N r : ℕ} (hN : 1 < N)
       (Nat.le_floor_iff (by positivity : 0 ≤ 2 * Y)).mpr (Finset.mem_filter.mp hw).2.le⟩
   have hCount : L.card ≤ ⌊2 * Y⌋₊ * k ^ k := by
     calc
-      _ = ∑ m ∈ Finset.Icc 1 ⌊2 * Y⌋₊, (L.filter (fun w => Part3.labelledProduct w = m)).card :=
-        Finset.card_eq_sum_card_fiberwise hmaps
-      _ ≤ ∑ _m ∈ Finset.Icc 1 ⌊2 * Y⌋₊, k ^ k :=
-        Finset.sum_le_sum (fun m _ => p5z_marked_prime_product_fibre_card_le L hL m)
+      _ ≤ (Finset.Icc 1 ⌊2 * Y⌋₊).card * k ^ k :=
+        manuscriptCorner_labelled_card_le_of_product_mem L hL _ hmaps
       _ = _ := by simp
   have hPaid : (L.card : ℝ) ≤ ((k ^ k : ℕ) : ℝ) * (2 * Y) := by
     calc

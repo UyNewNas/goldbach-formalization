@@ -370,9 +370,24 @@ Buchstab 子项以正号进入。内层素数窗口在归一化后严格高于�
 新模块通过严格编译，连同两个本轮编译的依赖通过独立内核回放。十一项公开定理通过类型
 断言，传递公理仅有 `propext`、`Classical.choice`、`Quot.sound`。
 
-角区仍需光滑上包的无筛质量增量预算、定量混合 Euler 导数界及同一 A 线上筛系数
-的 signed PP 输入。切换项的正乘积成本及同一保留策略的四轮反馈仍待接入
-H248 行增量。
+`exists_manuscriptCorner_completeWall_mass_le` 对固定秩的有限组仿射墙证明
+任意小的 `epsilon*N/log N` 无筛质量界。先支付远低于 `N` 的完整乘积与
+含 `N` 的大素因子的标记，再消去末槽对数坐标。只要墙面在完整乘积平面上的
+限制非常数，其余槽可复用已有倒素数墙带估计。末槽的实际素数个数以已有
+素数计数上界支付。宽度先于统一的大 `N` 阈值选定。
+
+`eventually_manuscriptCorner_smooth_upper_collar_mass_le` 已支付同一光滑权重
+在 `m ≥ N` 的附加质量，包含 `m=N`。过渡带宽度至多 `N/(log N)^2` 时，
+完整乘积整数个数乘固定秩重数给出任意小的 `epsilon*N/log N` 费用。
+[完整乘积的墙带与上端费用](../../ImbalancedChen/P5U6ManuscriptCornerWallMass.lean)
+
+三个改动模块通过严格编译及独立内核回放。八项公开出口通过类型断言，传递公理
+仅有 `propext`、`Classical.choice`、`Quot.sound`。原角区整除排除及
+低端截除复用同一个完整乘积重数计数。
+
+角区仍需把光滑上包各门的实际差集接到上述墙带费用，以及定量混合 Euler
+导数界和同一 A 线上筛系数的 signed PP 输入。切换项的正乘积成本及同一
+保留策略的四轮反馈仍待接入 H248 行增量。
 F084 与 S1 `hLower` 仍为 OPEN。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
