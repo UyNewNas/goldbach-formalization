@@ -123,8 +123,13 @@ U10 无删行低带及 U11 固定删行高带。在 `S = ∅` 时，已用 Lean 
 `Quot.sound`。
 [实际联合积分极限](../../ImbalancedChen/P5ZU1011SameRhoActualMaskDensityIntegral.lean)
 
-F086 的后续交接需要实际零标签分支的上界、同系数主项到原联合核及
-`K₀` 数值端点的比较，以及对应的带符号分布供应。
+`tendsto_unmasked_fallback_harmonic` 给出 S1 实际零标签行的正切换调和
+极限。权重保留完整物理前缀的倒 totient，原 U10 低带和 U11 高带分别
+在各自的原域上与同一批零标签格相交。出口通过严格编译和独立内核回放，
+只依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+F086 的实际零标签计数还需要相应的正切换上界。同系数主项到原联合核
+及 `K₀` 数值端点的比较、对应的带符号分布供应仍待完成。
 
 ## F085-S1 原 U7、U8、U9 共用实际 A 线上筛系数（2026-12-03）
 
