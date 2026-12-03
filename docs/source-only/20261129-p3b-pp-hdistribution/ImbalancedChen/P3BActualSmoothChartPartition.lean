@@ -51,17 +51,15 @@ theorem chartWeight_coordinate_lt_twice_scale
 
 /-- The original dyadic partition preserves the signed prime discrepancy
 before expanding the Heath–Brown terms. -/
-theorem primeProductSignedError_eq_sum_actual_smooth_charts
-    {b kappa nu r epsilon width : ℝ} {N : ℕ} (_hN : 2 ≤ N) (hwidth : 0 < width)
-    (retain : ℕ → List ℕ → Bool) (cap : ℕ → ℕ) :
+theorem primeProductSignedError_eq_sum_actual_smooth_charts_for_moduli
+    {b kappa width : ℝ} {N : ℕ} (hwidth : 0 < width)
+    (Q : Finset ℕ) (rho : ℕ → ℝ) :
     let X : ℝ := Real.exp width * (N : ℝ)
-    let Q := attachedUpperModuli nu r epsilon retain cap N
-    let rho := attachedUpperCoefficient nu r epsilon retain cap N
     let V := smoothPhysicalPairOuterRamp b N (manuscriptHalfProductCutoff kappa N) width
     primeProductSignedError 2 N N Q rho V =
       ∑ j ∈ originalChartBank 2 X,
         primeProductSignedError 2 N N Q rho (chartWeight b kappa width N j) := by
-  intro X Q rho V
+  intro X V
   have hX : (N : ℝ) ≤ X := by
     change (N : ℝ) ≤ Real.exp width * (N : ℝ)
     have hExp : (1 : ℝ) ≤ Real.exp width := by
@@ -88,6 +86,18 @@ theorem primeProductSignedError_eq_sum_actual_smooth_charts
     have hLog : (Nat.ceil X : ℝ) < (2 : ℝ) ^ (Nat.log 2 (Nat.ceil X) + 1) := by
       exact_mod_cast Nat.lt_pow_succ_log_self (by decide : 1 < (2 : ℕ)) (Nat.ceil X)
     exact ((htN.trans hX).trans (Nat.le_ceil X)).trans hLog.le
+
+theorem primeProductSignedError_eq_sum_actual_smooth_charts
+    {b kappa nu r epsilon width : ℝ} {N : ℕ} (_hN : 2 ≤ N) (hwidth : 0 < width)
+    (retain : ℕ → List ℕ → Bool) (cap : ℕ → ℕ) :
+    let X : ℝ := Real.exp width * (N : ℝ)
+    let Q := attachedUpperModuli nu r epsilon retain cap N
+    let rho := attachedUpperCoefficient nu r epsilon retain cap N
+    let V := smoothPhysicalPairOuterRamp b N (manuscriptHalfProductCutoff kappa N) width
+    primeProductSignedError 2 N N Q rho V =
+      ∑ j ∈ originalChartBank 2 X,
+        primeProductSignedError 2 N N Q rho (chartWeight b kappa width N j) :=
+  primeProductSignedError_eq_sum_actual_smooth_charts_for_moduli hwidth _ _
 
 /-- The actual smooth rank-two discrepancy is the sum of the nine order
 choices on every original dyadic chart, minus one proper-power residual on

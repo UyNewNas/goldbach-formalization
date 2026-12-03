@@ -149,14 +149,12 @@ def roughMask {N : ℕ} (K : ℕ) (j : Fin 2 → ℕ) (t : Fin 2 → Fin (N + 1)
   if (labelledProduct t).Coprime (smallProduct (chartRoughness K j)) then 1 else 0
 
 /-- Inserting this auxiliary mask on an actual prime chart is exact for
-the same attached moduli, signed coefficient, and physical residue. -/
-theorem eventually_roughMask_preserves_actual_smooth_primeChart
-    (K : ℕ) {b kappa nu r epsilon width a : ℝ} (hb : 0 < b) (ha : 0 < a) (hwidth : 0 < width)
+the same moduli, signed coefficient, and physical residue. -/
+theorem eventually_roughMask_preserves_actual_smooth_primeChart_for_moduli
+    (K : ℕ) {b kappa width a : ℝ} (hb : 0 < b) (ha : 0 < a) (hwidth : 0 < width)
     (hgap : 2 * width ≤ P4BOuterRampRoughness.baseline b kappa - a)
-    (retain : ℕ → List ℕ → Bool) (cap : ℕ → ℕ) :
-    ∀ᶠ N : ℕ in atTop, ∀ j : Fin 2 → ℕ,
-      let Q := attachedUpperModuli nu r epsilon retain cap N
-      let rho := attachedUpperCoefficient nu r epsilon retain cap N
+    :
+    ∀ᶠ N : ℕ in atTop, ∀ (j : Fin 2 → ℕ) (Q : Finset ℕ) (rho : ℕ → ℝ),
       primeProductSignedError 2 N N Q rho
           (fun t => chartWeight b kappa width N j t * roughMask K j t) =
         primeProductSignedError 2 N N Q rho (chartWeight b kappa width N j) := by
@@ -189,6 +187,21 @@ theorem eventually_roughMask_preserves_actual_smooth_primeChart
   change (chartWeight b kappa width N j t * roughMask K j t) * _ =
     chartWeight b kappa width N j t * _
   rw [hWeights t ht]
+
+theorem eventually_roughMask_preserves_actual_smooth_primeChart
+    (K : ℕ) {b kappa nu r epsilon width a : ℝ} (hb : 0 < b) (ha : 0 < a) (hwidth : 0 < width)
+    (hgap : 2 * width ≤ P4BOuterRampRoughness.baseline b kappa - a)
+    (retain : ℕ → List ℕ → Bool) (cap : ℕ → ℕ) :
+    ∀ᶠ N : ℕ in atTop, ∀ j : Fin 2 → ℕ,
+      let Q := attachedUpperModuli nu r epsilon retain cap N
+      let rho := attachedUpperCoefficient nu r epsilon retain cap N
+      primeProductSignedError 2 N N Q rho
+          (fun t => chartWeight b kappa width N j t * roughMask K j t) =
+        primeProductSignedError 2 N N Q rho (chartWeight b kappa width N j) := by
+  filter_upwards [eventually_roughMask_preserves_actual_smooth_primeChart_for_moduli
+    K hb ha hwidth hgap] with N hN
+  intro j Q rho
+  exact hN j Q rho
 
 end
 end ImbalancedChen.P3BActualSmoothRoughCutoff
