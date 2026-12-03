@@ -774,6 +774,32 @@ A 线同系数密度仍保留。F084 与 `hLower` 开放，本轮新增闭合冻
 真实 signed PP 和必要的 A 线同系数密度仍是供给边。
 F084 和 `hLower` 开放，本轮新增闭合冻稿公式与数值格均为零。
 
+## F084-S1 负单子内层补集与普通主项差（2026-12-03）
+
+`manuscriptWSeed_singleton_feedback_seconds_eq` 在原 `Γ2`–`Γ4`
+的每个已选外层素数处核对第二素数窗口。内层保留原移动下端点和
+固定严格上端点，并精确包含与完整旧前缀及 `N` 互素的第二素数。
+
+`eventually_manuscriptWSeed_negative_feedback_inner_paid` 证明正号内层
+补集只可能计到整除 `N` 的输出素数。对每个这样的输出 `n`，
+五个有序素数槽都属于 `(N-n).primeFactors`。连同三个原窗口，
+总量至多为 `3 * (log N / log 2)^6`，可用任意正的中心误差预算支付。
+原外层补集仍取固定截点，已选外层素数仍取 `16/5` 对应的移动截点，
+两项均保留负号。
+
+`eventually_manuscriptWSeed_singleton_feedback_fibre_theta_le` 在每个
+已选外层素数处给出真实内层 `Theta_Q` 质量的普通上界。原筛参数
+记为 `g`，系数为 `log((11/5)/(g-1)) + epsilon`。其中对数
+对应移动截点与固定截点下两项普通下筛主项的差。
+[原有限拆分与两个补集估计](../../ImbalancedChen/P5U6ManuscriptFeedbackCounts.lean)
+
+改动模块和两个直接消费者通过严格编译与独立内核回放。三个精确接口
+检查通过，五条定理的传递公理仅为 `propext`、`Classical.choice`、`Quot.sound`。
+
+下一个计数缺口是对两类外层截点统一使用原 common-beta 下筛，并把
+同系数的短余项与带符号长余项分开。四轮实际递推仍待完成。
+F084 与 `hLower` 开放，本轮新增闭合冻稿公式与数值格均为零。
+
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 
 `manuscriptRawDensity_eq_buchstab_upper` 在原无预筛载体上，将实际行密度展开为
