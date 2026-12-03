@@ -16,7 +16,7 @@ class ProductionCell(G.Cell):
 def load_all(root):
     return [ProductionCell(c.c,c.v,c.rows,c.records,c.sources) for c in G.load_all(root)]
 
-def table(prefix,ty,values,index,chunk=32,*,split_shape=False):
+def table(prefix,ty,values,index,chunk=32,*,split_shape=False,shape_comment=None):
     # Each row lookup reduces only one bounded literal block.
     chunks=[values[i:i+chunk] for i in range(0,len(values),chunk)]
     body=""
@@ -31,7 +31,10 @@ def table(prefix,ty,values,index,chunk=32,*,split_shape=False):
     body+=f"theorem {prefix}Shape : {shape} := by"
     if split_shape and len(chunks)>1:
         goals=", ".join(["?_"]*len(chunks))
-        body+="\n  set_option maxRecDepth 4096 in\n"
+        body+="\n"
+        if shape_comment:
+            body+=f"  -- {shape_comment}\n"
+        body+="  set_option maxRecDepth 4096 in\n"
         body+=f"    refine ⟨{goals}⟩ <;> decide +kernel\n"
     else:
         body+=" decide +kernel\n"
@@ -46,8 +49,15 @@ def bank (i : Fin {n}) : QPoint := vertexArray[i.val]!
 def point (i : Fin {n}) : ScaledPoint := scaledArray[i.val]!
 theorem shape : vertexArray.size = {n} ∧ scaledArray.size = {n} := by decide +kernel
 """
-    body+=table("rowCode","ℕ",[sum(v*n**k for k,v in enumerate(r["vertex_ids"])) for r in C.rows],m)
-    body+=table("savedQ96","ℤ",C.floors,m)
+    # Retain the exact checked source previously emitted by the local bank
+    # patch, so its receipts and all downstream row receipts can be replayed.
+    shape_options = (
+        {"split_shape": True, "shape_comment": "G19_SHAPE_SPLIT"}
+        if m > 2048 else {}
+    )
+    row_codes = [sum(v*n**k for k,v in enumerate(r["vertex_ids"])) for r in C.rows]
+    body+=table("rowCode","ℕ",row_codes,m,**shape_options)
+    body+=table("savedQ96","ℤ",C.floors,m,**shape_options)
     body+=f"""def ids (i : Fin {m}) (k : Fin 9) : Fin {n} :=
   ⟨(rowCode i / {n}^k.val) % {n}, Nat.mod_lt _ (by decide)⟩
 """

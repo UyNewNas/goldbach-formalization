@@ -258,7 +258,9 @@ theorem shape : planeArray.size = {m} ∧ testArray.size = {m} := by decide +ker
 #print axioms planes_distinct
 """
     return emit(root,name,module(name,[C.name+"Bank"],body))
-ENDPOINT_BALANCED_BATCHES=128
+# Preserve the verified legacy endpoints, whose largest range count is 274.
+# Cell12 has 413 ranges with the production batch size of 16.
+ENDPOINT_BALANCED_BATCHES=300
 
 def endpoint_case_leaf(a,b,mod,prefix):
     indent=" "*len(prefix)
