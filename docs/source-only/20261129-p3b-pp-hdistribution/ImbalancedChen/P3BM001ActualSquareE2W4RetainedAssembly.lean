@@ -55,8 +55,8 @@ private theorem log_count_le_rpow {n : ℕ} {x M δ : ℝ}
     _ = _ := by ring
 
 set_option maxHeartbeats 1400000 in
-private theorem f041ActualBeta_rectangular_retained_assembly {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) :
-    ∃ K : ℝ, 0 < K ∧
+private theorem f041ActualBeta_rectangular_charts {δ : ℝ} (hδ : 0 < δ) :
+    ∃ Kb : ℝ, 0 < Kb ∧
       ∀ {B : ℕ} {σ κ c₀ : ℝ} {a : MediumAtom}
         (_ha : MediumAdmissible B σ κ c₀ a) (_hσ : 0 < σ)
         {j k d w sep b₁ b₂ : ℕ} {i : Fin 3} {y : E2GridIndex → ℕ}
@@ -66,34 +66,24 @@ private theorem f041ActualBeta_rectangular_retained_assembly {η ε : ℝ} (hη 
         (_hLam : actualDispersionLambda a d w ≠ 0)
         (_hSlice : f041W2RoughSlice a d k sep (actualSquareE2Cutoff a j k)
           i y b₁ b₂ t p₁ p₂ u₁ u₂ ≠ 0)
-        (_hp : p ∈ f041W4RectangularOccupiedBlocks a d (2^u₁.2) (2^u₂.2) (2^u₂.1) i)
-        (M : ℝ) (_hM : 0 ≤ M),
+        (_hp : p ∈ f041W4RectangularOccupiedBlocks a d (2^u₁.2) (2^u₂.2) (2^u₂.1) i),
       let H := actualSquareE2Cutoff a j k
       let S := (2:ℕ)^u₁.1
       let β := f041ActualBeta a k S i y p₁ t H p
       let T := ((f041BetaImage a k S i y H p).filter (fun q => q.1 ≠ 0)).filter
         (fun q => a.residue.natAbs.Coprime q.2)
-      let X := a.scale^η
-      let J := f041CommonPoissonCutoff ((2:ℝ)^p.1) ((2:ℝ)^p.2.1) X
-      let prefactor := a.U^2/(a.Q1^2*(2:ℝ)^u₁.2*(2:ℝ)^u₂.2*((2:ℝ)^u₁.1)^2*(2:ℝ)^u₂.1)
-      let normalization := prefactor/(a.U^2/a.Q1)^2
-      (∀ (u v r : ℕ) (negativeU negativeM : Bool),
-        (commonBlock J r).Nonempty →
-        normalization *
-          ‖∑ q ∈ f041SignedDyadicBetaCarrier a k S i y H p (2^u) (2^v) negativeU,
-            β q * f041BetaKernelSignedPoissonBlock a p q X r negativeM‖ ≤ M) →
-      normalization * ‖∑ q ∈ T, β q * f041BetaKernelCommonNonzeroPoisson a p q X‖ ≤
-        K*a.scale^ε*M := by
-  let δ := ε/3
-  have hδ : 0 < δ := by dsimp [δ]; positivity
+      ∃ charts : Finset (Bool × ℕ × ℕ),
+        (charts.card:ℝ) ≤ 2*(Kb*a.scale^δ)^2 ∧
+        (∀ s ∈ charts, (2:ℝ)^s.2.1 ≤ a.scale^(100:ℝ) ∧ (2:ℝ)^s.2.2 ≤ a.scale^(100:ℝ)) ∧
+        ∀ f : F041BetaKey → ℂ,
+          (∑ q ∈ T, β q*f q) = ∑ s ∈ charts,
+            ∑ q ∈ f041SignedDyadicBetaCarrier a k S i y H p (2^s.2.1) (2^s.2.2) s.1,
+              β q*f q := by
   let Kb := 1+100/(δ*Real.log 2)
-  let Kf := 1+(η+8)/(δ*Real.log 2)
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hKb : 0 < Kb := by dsimp [Kb]; positivity
-  have hKf : 0 < Kf := by dsimp [Kf]; positivity
-  refine ⟨4*Kb^2*Kf,by positivity,?_⟩
-  intro B σ κ c₀ a ha hσ j k d w sep b₁ b₂ i y t p₁ p₂ u₁ u₂ p hd hw hLam hSlice hp M hM
-    H S β T X J prefactor normalization hBlocks
+  refine ⟨Kb,by dsimp [Kb]; positivity,?_⟩
+  intro B σ κ c₀ a ha hσ j k d w sep b₁ b₂ i y t p₁ p₂ u₁ u₂ p hd hw hLam hSlice hp
+    H S β T
   let x := a.scale
   let P := (T.filter (fun q => β q ≠ 0))
   let chart (q : F041BetaKey) : Bool × ℕ × ℕ :=
@@ -102,20 +92,10 @@ private theorem f041ActualBeta_rectangular_retained_assembly {η ε : ℝ} (hη 
   let U (s : Bool × ℕ × ℕ) := f041SignedDyadicBetaCarrier a k S i y H p (2^s.2.1) (2^s.2.2) s.1
   let dmax : ℕ := ⌊x^(100:ℝ)⌋₊
   let W := range (dmax.log2+1)
-  let frequencies := range (Nat.log 2 J+1)
-  let C : ℝ := 2^p.2.1
-  let D : ℝ := 2^p.1
   let F : ℝ := 2^p.2.2
-  let g := normalization
-  let retained (q : F041BetaKey) := f041BetaKernelCommonNonzeroPoisson a p q X
-  let mode (r : ℕ) (s : Bool) := fun q => f041BetaKernelSignedPoissonBlock a p q X r s
   obtain ⟨hx,hS,hH,hSc,hHc,hFc,_⟩ := f041Rectangular_physicalCaps ha hσ hd hw hLam hSlice hp
   obtain ⟨hx2,hUx,_,hQ2x,hQ3x⟩ := f041Physical_atom_caps ha hσ
   have hx0 : 0 < x := zero_lt_one.trans_le hx
-  have hX : 0 ≤ X := by dsimp [X]; positivity
-  have hD : 0 < D := by dsimp [D]; positivity
-  have hD1 : 1 ≤ D := by dsimp [D]; exact one_le_pow₀ (by norm_num)
-  have hg : 0 ≤ g := by dsimp [g,normalization,prefactor]; positivity
   have hSn : 1 ≤ (S:ℝ) := by exact_mod_cast hS
   have hF1 : 1 ≤ F := by dsimp [F]; exact one_le_pow₀ (by norm_num)
   have hkey (q : F041BetaKey) (hq : q ∈ P) :
@@ -228,31 +208,108 @@ private theorem f041ActualBeta_rectangular_retained_assembly {η ε : ℝ} (hη 
       _ ≤ (((univ : Finset Bool) ×ˢ (W ×ˢ W)).card:ℝ) := by exact_mod_cast card_le_card hsub
       _ = 2*(W.card:ℝ)^2 := by simp only [card_product,Fintype.card_bool,card_univ,Nat.cast_mul,Nat.cast_ofNat,pow_two]
       _ ≤ _ := by gcongr
+  refine ⟨charts,hchartSize,?_,hsum⟩
+  intro s hs
+  obtain ⟨q,hq,rfl⟩ := mem_image.mp hs
+  obtain ⟨hn,hz,huCap,hzCap⟩ := hkey q hq
+  exact ⟨((chart_length_iff (Nat.pos_of_ne_zero (Int.natAbs_ne_zero.mpr hn))).mpr rfl).1.trans huCap,
+    ((chart_length_iff hz).mpr rfl).1.trans hzCap⟩
+
+private theorem f041Rectangular_modulus_cap
+    {B : ℕ} {σ κ c₀ : ℝ} {a : MediumAtom}
+    (ha : MediumAdmissible B σ κ c₀ a) (hσ : 0 < σ)
+    {d k sep b₁ b₂ : ℕ} {i : Fin 3} {y : E2GridIndex → ℕ} {H : ℝ}
+    {t : ZMod (f041FourierPeriod a)} {p₁ p₂ u₁ u₂ : ℕ × ℕ}
+    (p : F041W4Block) (hd : 0 < d)
+    (hSlice : f041W2RoughSlice a d k sep H i y b₁ b₂ t p₁ p₂ u₁ u₂ ≠ 0)
+    (hp : p ∈ f041W4RectangularOccupiedBlocks a d (2^u₁.2) (2^u₂.2) (2^u₂.1) i) :
+    (2:ℝ)^p.2.1 ≤ a.scale^(8:ℝ) := by
+  let x := a.scale
+  let C : ℝ := 2^p.2.1
+  obtain ⟨hx2,hUx,_,hQ2x,hQ3x⟩ := f041Physical_atom_caps ha hσ
+  obtain ⟨_,_,z,hz,_,_⟩ := f041W2RoughSlice_nonzero_factors hSlice
+  obtain ⟨hs,hr⟩ := mem_product.mp hz
+  obtain ⟨hcR,hcS⟩ := f041OccupiedRoughBlock_cap a (2^u₂.2) (2^u₂.1)
+    ⟨z.2,by simpa only [dyadicCarrier,pow_succ,Nat.mul_comm] using hr⟩
+    ⟨z.1,by simpa only [dyadicCarrier,pow_succ,Nat.mul_comm] using hs⟩
+  have hCbank := (f041RectangularOccupiedW4_caps ha d (2^u₁.2) (2^u₂.2) (2^u₂.1) i
+    hd (by positivity) (by positivity) (by positivity) p hp).2.1
+  have hRcx : ((2^u₂.2:ℕ):ℝ) ≤ 2*x :=
+    hcR.trans (mul_le_mul_of_nonneg_left hQ3x (by norm_num))
+  have hScx : ((2^u₂.1:ℕ):ℝ) ≤ 2*x :=
+    hcS.trans (mul_le_mul_of_nonneg_left hQ2x (by norm_num))
+  change C ≤ x^(8:ℝ)
+  have hC : C ≤ x^(8:ℝ) := by
+    have h32 : (32:ℝ) ≤ x^(5:ℕ) := by
+      have hh := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 2) hx2 5
+      norm_num at hh
+      exact hh
+    calc
+      _ ≤ 8*a.U*((2^u₂.2:ℕ):ℝ)*((2^u₂.1:ℕ):ℝ) := hCbank
+      _ ≤ 8*x*(2*x)*(2*x) := by gcongr
+      _ = 32*x^3 := by ring
+      _ ≤ x^5*x^3 := by gcongr
+      _ = _ := by
+        rw [show x^(8:ℝ) = x^(8:ℕ) from Real.rpow_natCast x 8]
+        ring
+  exact hC
+
+set_option maxHeartbeats 1400000 in
+private theorem f041ActualBeta_rectangular_retained_assembly {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) :
+    ∃ K : ℝ, 0 < K ∧
+      ∀ {B : ℕ} {σ κ c₀ : ℝ} {a : MediumAtom}
+        (_ha : MediumAdmissible B σ κ c₀ a) (_hσ : 0 < σ)
+        {j k d w sep b₁ b₂ : ℕ} {i : Fin 3} {y : E2GridIndex → ℕ}
+        {t : ZMod (f041FourierPeriod a)} {p₁ p₂ u₁ u₂ : ℕ × ℕ}
+        (p : F041W4Block)
+        (_hd : d ∈ dyadicCarrier j) (_hw : w ∈ dyadicCarrier k)
+        (_hLam : actualDispersionLambda a d w ≠ 0)
+        (_hSlice : f041W2RoughSlice a d k sep (actualSquareE2Cutoff a j k)
+          i y b₁ b₂ t p₁ p₂ u₁ u₂ ≠ 0)
+        (_hp : p ∈ f041W4RectangularOccupiedBlocks a d (2^u₁.2) (2^u₂.2) (2^u₂.1) i)
+        (M : ℝ) (_hM : 0 ≤ M),
+      let H := actualSquareE2Cutoff a j k
+      let S := (2:ℕ)^u₁.1
+      let β := f041ActualBeta a k S i y p₁ t H p
+      let T := ((f041BetaImage a k S i y H p).filter (fun q => q.1 ≠ 0)).filter
+        (fun q => a.residue.natAbs.Coprime q.2)
+      let X := a.scale^η
+      let J := f041CommonPoissonCutoff ((2:ℝ)^p.1) ((2:ℝ)^p.2.1) X
+      let prefactor := a.U^2/(a.Q1^2*(2:ℝ)^u₁.2*(2:ℝ)^u₂.2*((2:ℝ)^u₁.1)^2*(2:ℝ)^u₂.1)
+      let normalization := prefactor/(a.U^2/a.Q1)^2
+      (∀ (u v r : ℕ) (negativeU negativeM : Bool),
+        (commonBlock J r).Nonempty →
+        normalization *
+          ‖∑ q ∈ f041SignedDyadicBetaCarrier a k S i y H p (2^u) (2^v) negativeU,
+            β q * f041BetaKernelSignedPoissonBlock a p q X r negativeM‖ ≤ M) →
+      normalization * ‖∑ q ∈ T, β q * f041BetaKernelCommonNonzeroPoisson a p q X‖ ≤
+        K*a.scale^ε*M := by
+  let δ := ε/3
+  have hδ : 0 < δ := by dsimp [δ]; positivity
+  obtain ⟨Kb,hKb,hcharts⟩ := f041ActualBeta_rectangular_charts hδ
+  let Kf := 1+(η+8)/(δ*Real.log 2)
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hKf : 0 < Kf := by dsimp [Kf]; positivity
+  refine ⟨4*Kb^2*Kf,by positivity,?_⟩
+  intro B σ κ c₀ a ha hσ j k d w sep b₁ b₂ i y t p₁ p₂ u₁ u₂ p hd hw hLam hSlice hp M hM
+    H S β T X J prefactor normalization hBlocks
+  let x := a.scale
+  obtain ⟨charts,hchartSize,_,hsum⟩ := hcharts ha hσ p hd hw hLam hSlice hp
+  let U (s : Bool × ℕ × ℕ) := f041SignedDyadicBetaCarrier a k S i y H p (2^s.2.1) (2^s.2.2) s.1
+  let frequencies := range (Nat.log 2 J+1)
+  let C : ℝ := 2^p.2.1
+  let D : ℝ := 2^p.1
+  let g := normalization
+  let retained (q : F041BetaKey) := f041BetaKernelCommonNonzeroPoisson a p q X
+  let mode (r : ℕ) (s : Bool) := fun q => f041BetaKernelSignedPoissonBlock a p q X r s
+  have hx : 1 ≤ x := one_le_mul_of_one_le_of_one_le ha.1 ha.2.1
+  have hx0 : 0 < x := zero_lt_one.trans_le hx
+  have hX : 0 ≤ X := by dsimp [X]; positivity
+  have hD : 0 < D := by dsimp [D]; positivity
+  have hD1 : 1 ≤ D := by dsimp [D]; exact one_le_pow₀ (by norm_num)
+  have hg : 0 ≤ g := by dsimp [g,normalization,prefactor]; positivity
   have hfreqSize : (frequencies.card:ℝ) ≤ Kf*x^δ := by
-    obtain ⟨_,_,z,hz,_,_⟩ := f041W2RoughSlice_nonzero_factors hSlice
-    obtain ⟨hs,hr⟩ := mem_product.mp hz
-    obtain ⟨hcR,hcS⟩ := f041OccupiedRoughBlock_cap a (2^u₂.2) (2^u₂.1)
-      ⟨z.2,by simpa only [dyadicCarrier,pow_succ,Nat.mul_comm] using hr⟩
-      ⟨z.1,by simpa only [dyadicCarrier,pow_succ,Nat.mul_comm] using hs⟩
-    have hCbank := (f041RectangularOccupiedW4_caps ha d (2^u₁.2) (2^u₂.2) (2^u₂.1) i
-      (dyadicCarrier_pos hd) (by positivity) (by positivity) (by positivity) p hp).2.1
-    have hRcx : ((2^u₂.2:ℕ):ℝ) ≤ 2*x :=
-      hcR.trans (mul_le_mul_of_nonneg_left hQ3x (by norm_num))
-    have hScx : ((2^u₂.1:ℕ):ℝ) ≤ 2*x :=
-      hcS.trans (mul_le_mul_of_nonneg_left hQ2x (by norm_num))
-    have hC : C ≤ x^(8:ℝ) := by
-      have h32 : (32:ℝ) ≤ x^(5:ℕ) := by
-        have hh := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 2) hx2 5
-        norm_num at hh
-        exact hh
-      calc
-        _ ≤ 8*a.U*((2^u₂.2:ℕ):ℝ)*((2^u₂.1:ℕ):ℝ) := hCbank
-        _ ≤ 8*x*(2*x)*(2*x) := by gcongr
-        _ = 32*x^3 := by ring
-        _ ≤ x^5*x^3 := by gcongr
-        _ = _ := by
-          rw [show x^(8:ℝ) = x^(8:ℕ) from Real.rpow_natCast x 8]
-          ring
+    have hC : C ≤ x^(8:ℝ) := f041Rectangular_modulus_cap ha hσ p (dyadicCarrier_pos hd) hSlice hp
     have hJ : (J:ℝ) ≤ x^(η+8) := by
       change (⌊(C/D)*X⌋₊:ℝ) ≤ _
       calc
