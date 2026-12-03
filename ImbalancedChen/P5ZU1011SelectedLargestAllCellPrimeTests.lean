@@ -30,13 +30,13 @@ def mixed {r : ℕ} (F : Fin r → LogFour →L[ℝ] ℝ) (c : Fin r → ℝ)
 
 theorem measurableSet_mixed {r : ℕ} (F : Fin r → LogFour →L[ℝ] ℝ)
     (c : Fin r → ℝ) (weak : Fin r → Bool) : MeasurableSet (mixed F c weak) := by
-  simp only [mixed, setOf_forall]
+  simp only [mixed, Set.ofPred_forall]
   apply MeasurableSet.iInter
   intro j
   by_cases hj : weak j = true
-  · simp only [hj, ↓reduceIte]
+  · simp only [hj, if_true]
     exact (isClosed_le (F j).continuous continuous_const).measurableSet
-  · simp only [hj, ↓reduceIte]
+  · simp only [hj]
     exact (isOpen_lt (F j).continuous continuous_const).measurableSet
 
 theorem tendsto_prime_mixed {r : ℕ} (F : Fin r → LogFour →L[ℝ] ℝ)
@@ -52,18 +52,16 @@ theorem tendsto_prime_mixed {r : ℕ} (F : Fin r → LogFour →L[ℝ] ℝ)
     F c hF _ (measurableSet_mixed F c weak) ?_ ?_ f hf
   · intro v hv j
     by_cases hj : weak j = true
-    · simpa only [hj, ↓reduceIte] using (hv j).le
-    · simpa only [hj, ↓reduceIte] using hv j
+    · simpa only [hj, if_true] using (hv j).le
+    · simpa only [hj, Bool.false_eq_true, if_false] using hv j
   · intro v hv j
     by_cases hj : weak j = true
-    · simpa only [hj, ↓reduceIte] using hv j
-    · exact (by simpa only [hj, ↓reduceIte] using hv j : F j v < c j).le
+    · simpa only [hj, if_true] using hv j
+    · exact (by simpa only [hj, Bool.false_eq_true, if_false] using hv j : F j v < c j).le
 
 def supportForms : Fin 6 → LogFour →L[ℝ] ℝ :=
-  ![-ContinuousLinearMap.proj 3,
-    ContinuousLinearMap.proj 3-ContinuousLinearMap.proj 2,
-    ContinuousLinearMap.proj 2-ContinuousLinearMap.proj 1,
-    ContinuousLinearMap.proj 1,-ContinuousLinearMap.proj 0,ContinuousLinearMap.proj 0]
+  let proj (i : Fin 4) : LogFour →L[ℝ] ℝ := ContinuousLinearMap.proj i
+  ![-proj 3, proj 3-proj 2, proj 2-proj 1, proj 1, -proj 0, proj 0]
 def supportBounds : Fin 6 → ℝ := ![-(417/5000:ℝ),0,0,19/125,-(19/125:ℝ),59/250]
 def supportWeak : Fin 6 → Bool := ![true,false,false,false,true,false]
 
@@ -78,13 +76,24 @@ theorem supportForms_ne_zero : ∀ j, supportForms j ≠ 0 := by
   have h1 := congrArg (fun F : LogFour →L[ℝ] ℝ => F ![0,1,0,0]) he
   have h2 := congrArg (fun F : LogFour →L[ℝ] ℝ => F ![0,0,1,0]) he
   have h3 := congrArg (fun F : LogFour →L[ℝ] ℝ => F ![0,0,0,1]) he
-  fin_cases j <;> norm_num [supportForms] at *
+  fin_cases j
+  · change -(1 : ℝ) = 0 at h3
+    norm_num at h3
+  · change (0 : ℝ) - 1 = 0 at h2
+    norm_num at h2
+  · change (0 : ℝ) - 1 = 0 at h1
+    norm_num at h1
+  · change (1 : ℝ) = 0 at h1
+    norm_num at h1
+  · change -(1 : ℝ) = 0 at h0
+    norm_num at h0
+  · change (1 : ℝ) = 0 at h0
+    norm_num at h0
 
 def thresholdSlope : Fin 5 → LogFour →L[ℝ] ℝ :=
-  ![0,2 • ContinuousLinearMap.proj 0,
-    ContinuousLinearMap.proj 0+2 • ContinuousLinearMap.proj 1,
-    ContinuousLinearMap.proj 0+ContinuousLinearMap.proj 1+2 • ContinuousLinearMap.proj 2,
-    prefixLinear+ContinuousLinearMap.proj 3]
+  let proj (i : Fin 4) : LogFour →L[ℝ] ℝ := ContinuousLinearMap.proj i
+  ![0, (2 : ℝ) • proj 0, proj 0 + (2 : ℝ) • proj 1,
+    proj 0 + proj 1 + (2 : ℝ) • proj 2, prefixLinear + proj 3]
 def thresholdConstant : Fin 5 → ℝ := ![1/2,0,0,0,0]
 
 def eligibleFormsCap (left : Bool) (i : Fin 5) : LogFour →L[ℝ] ℝ :=
@@ -100,9 +109,10 @@ theorem eligibleForms_ne_zero : ∀ j, eligibleForms j ≠ 0 := by
   have hcap (left : Bool) (i : Fin 5) : eligibleFormsCap left i ≠ 0 := by
     intro he
     have h0 := congrArg (fun F : LogFour →L[ℝ] ℝ => F ![1,0,0,0]) he
-    have h1 := congrArg (fun F : LogFour →L[ℝ] ℝ => F ![0,1,0,0]) he
+    have h₂ : (![1,0,0,0] : LogFour) 2 = 0 := rfl
+    have h₃ : (![1,0,0,0] : LogFour) 3 = 0 := rfl
     cases left <;> fin_cases i <;>
-      norm_num [eligibleFormsCap, thresholdSlope, capLinear, prefixLinear] at *
+      norm_num [eligibleFormsCap, thresholdSlope, capLinear, prefixLinear, h₂, h₃] at h0
   simp only [eligibleForms, Fin.forall_fin_add, Fin.append_left, Fin.append_right]
   exact ⟨hcap true,hcap false⟩
 
@@ -124,16 +134,12 @@ theorem branchCell_residual {left : Bool} {v : LogFour} (hv : v ∈ branchCell l
   have h := hv 0
   cases left
   · have hc : 57/64-(3/2:ℝ)*v 0 ≤ (1+v 0)/2 := by
-      simp only [branchForm, branchBound, Bool.false_eq_true, if_false,
-        capLinear, capConstant, ContinuousLinearMap.sub_apply,
-        ContinuousLinearMap.smul_apply, ContinuousLinearMap.proj_apply,smul_eq_mul] at h
+      simp [branchForm, branchBound, capLinear, capConstant] at h
       linarith
     rw [branchResidual_false]
     simp only [U11SelectedLargest.residual,U11SelectedLargest.cap,min_eq_right hc]
   · have hc : (1+v 0)/2 ≤ 57/64-(3/2:ℝ)*v 0 := by
-      simp only [branchForm, branchBound, if_true, capLinear, capConstant,
-        ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
-        ContinuousLinearMap.proj_apply,smul_eq_mul] at h
+      simp [branchForm, branchBound, capLinear, capConstant] at h
       linarith
     rw [branchResidual_true]
     simp only [U11SelectedLargest.residual,U11SelectedLargest.cap,min_eq_left hc]
@@ -171,20 +177,18 @@ theorem atomForms_ne_zero (left : Bool) (state : AtomState) :
   have hm : minusW ≠ 0 := by
     intro he
     have h3 := congrArg (fun F : LogFour →L[ℝ] ℝ => F ![0,0,0,1]) he
-    norm_num [minusW] at h3
+    change -(1 : ℝ) = 0 at h3
+    norm_num at h3
   cases state with
-  | none => intro j; fin_cases j <;> simp only [atomForms,Matrix.cons_val_zero,
-      Matrix.cons_val_one,Matrix.cons_val] <;>
+  | none => intro j; fin_cases j <;>
       first | exact hm | exact knotForm_ne_zero _ _ | exact neg_ne_zero.mpr (knotForm_ne_zero _ _)
   | some state =>
     cases state with
-    | inl i => intro j; fin_cases j <;> simp only [atomForms,Matrix.cons_val_zero,
-        Matrix.cons_val_one,Matrix.cons_val] <;>
+    | inl i => intro j; fin_cases j <;>
         first | exact hm | exact knotForm_ne_zero _ _ | exact neg_ne_zero.mpr (knotForm_ne_zero _ _)
     | inr i =>
       by_cases hi : i.val=50 <;> intro j <;> fin_cases j <;>
-        simp only [atomForms,hi,↓reduceIte,Matrix.cons_val_zero,
-          Matrix.cons_val_one,Matrix.cons_val] <;>
+        simp only [atomForms, hi, if_true, if_false] <;>
         first | exact hm | exact knotForm_ne_zero _ _ | exact neg_ne_zero.mpr (knotForm_ne_zero _ _)
 
 def pieceForms (left : Bool) (state : AtomState) : Fin (6+(10+(1+4))) → LogFour →L[ℝ] ℝ :=
@@ -224,24 +228,26 @@ theorem piece_eligible {left : Bool} {state : AtomState} {v : LogFour}
     have hl := he (Fin.castAdd 5 i)
     have hr := he (Fin.natAdd 5 i)
     simp only [eligibleForms,eligibleBounds,Fin.append_left,Fin.append_right,
-      eligibleFormsCap,eligibleBoundsCap,ContinuousLinearMap.sub_apply] at hl hr
+      eligibleFormsCap,eligibleBoundsCap,sub_apply] at hl hr
     apply lt_min
-    · simp only [capLinear,capConstant,if_true,ContinuousLinearMap.smul_apply,
+    · simp only [capLinear,capConstant,if_true,smul_apply,
         ContinuousLinearMap.proj_apply,smul_eq_mul] at hl
       linarith
     · simp only [capLinear,capConstant,Bool.false_eq_true,if_false,
-        ContinuousLinearMap.smul_apply,ContinuousLinearMap.proj_apply,smul_eq_mul] at hr
+        smul_apply,ContinuousLinearMap.proj_apply,smul_eq_mul] at hr
       linarith
   have h0 := ht 0
   have h1 := ht 1
   have h2 := ht 2
   have h3 := ht 3
   have h4 := ht 4
-  simp only [thresholdSlope,thresholdConstant,prefixLinear,ContinuousLinearMap.zero_apply,
-    ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,
+  simp only [thresholdSlope,thresholdConstant,prefixLinear,zero_apply,
+    add_apply,smul_apply,
     ContinuousLinearMap.proj_apply,smul_eq_mul,Matrix.cons_val_zero,Matrix.cons_val_one,
     Matrix.cons_val,zero_add,add_zero] at h0 h1 h2 h3 h4
-  exact ⟨rfl,h0,⟨h1,h2,h3,h4⟩,⟨h2,h3,h4⟩⟩
+  have hlast : v 0 + v 1 + v 2 + 2 * v 3 < U11SelectedLargest.cap v := by
+    linarith only [h4]
+  exact ⟨rfl,h0,⟨h1,h2,h3,hlast⟩,⟨h2,h3,hlast⟩⟩
 
 theorem piece_lookup {left : Bool} {state : AtomState} {v : LogFour}
     (hv : v ∈ piece left state) :
@@ -254,9 +260,9 @@ theorem piece_lookup {left : Bool} {state : AtomState} {v : LogFour}
   cases state with
   | none =>
     have h0 := ha 0
-    simp only [atomForms,atomBounds,atomWeak,Matrix.cons_val_zero,if_false,
-      ContinuousLinearMap.neg_apply,knotForm,ContinuousLinearMap.sub_apply,
-      ContinuousLinearMap.smul_apply,ContinuousLinearMap.proj_apply,smul_eq_mul,
+    simp only [atomForms,atomBounds,atomWeak,Matrix.cons_val_zero,Bool.false_eq_true,if_false,
+      neg_apply,knotForm,sub_apply,
+      smul_apply,ContinuousLinearMap.proj_apply,smul_eq_mul,
       lastKnot,floorGrid] at h0
     have hq : 5 < U11SelectedLargest.residual 0 v/v 3 := (lt_div_iff₀ hw).2 (by linarith)
     exact H248_eq_stateValue ((mem_scalarCell_none_iff _).2 hq)
@@ -267,8 +273,8 @@ theorem piece_lookup {left : Bool} {state : AtomState} {v : LogFour}
       have h1 := ha 1
       have h2 := ha 2
       simp only [atomForms,atomBounds,atomWeak,Matrix.cons_val_zero,Matrix.cons_val_one,
-        Matrix.cons_val,if_false,ContinuousLinearMap.neg_apply,knotForm,
-        ContinuousLinearMap.sub_apply,ContinuousLinearMap.smul_apply,
+        Matrix.cons_val,Bool.false_eq_true,if_false,neg_apply,knotForm,
+        sub_apply,smul_apply,
         ContinuousLinearMap.proj_apply,smul_eq_mul,twoKnot,lowerKnot,upperKnot] at h0 h1 h2
       have htwo : floorGrid 50 = (2:ℝ) := by norm_num [floorGrid]
       rw [htwo] at h0
@@ -283,7 +289,7 @@ theorem piece_lookup {left : Bool} {state : AtomState} {v : LogFour}
       by_cases hj : j.val=50
       · have h0 := ha 0
         simp only [atomForms,atomBounds,atomWeak,if_pos hj,Matrix.cons_val_zero,if_true,
-          knotForm,ContinuousLinearMap.sub_apply,ContinuousLinearMap.smul_apply,
+          knotForm,sub_apply,smul_apply,
           ContinuousLinearMap.proj_apply,smul_eq_mul,twoKnot] at h0
         have htwo : floorGrid 50 = (2:ℝ) := by norm_num [floorGrid]
         rw [htwo] at h0
@@ -295,8 +301,8 @@ theorem piece_lookup {left : Bool} {state : AtomState} {v : LogFour}
         have h1 := ha 1
         have h2 := ha 2
         simp only [atomForms,atomBounds,atomWeak,if_neg hj,Matrix.cons_val_zero,
-          Matrix.cons_val_one,Matrix.cons_val,if_true,ContinuousLinearMap.neg_apply,
-          knotForm,ContinuousLinearMap.sub_apply,ContinuousLinearMap.smul_apply,
+          Matrix.cons_val_one,Matrix.cons_val,if_true,neg_apply,
+          knotForm,sub_apply,smul_apply,
           ContinuousLinearMap.proj_apply,smul_eq_mul,twoKnot] at h0 h1 h2
         have htwo : floorGrid 50 = (2:ℝ) := by norm_num [floorGrid]
         rw [htwo] at h0
@@ -306,7 +312,8 @@ theorem piece_lookup {left : Bool} {state : AtomState} {v : LogFour}
           rw [max_eq_right ((le_div_iff₀ hw).2 (by linarith)),heq]
         have hjR : (j.val:ℝ)≤200 := by exact_mod_cast (show j.val≤200 by omega)
         have hgrid : floorGrid j.val ∈ Icc (1:ℝ) 5 := by
-          constructor <;> dsimp [floorGrid] <;> linarith [Nat.cast_nonneg j.val]
+          have hj0 : (0 : ℝ) ≤ j.val := Nat.cast_nonneg _
+          constructor <;> dsimp only [floorGrid] <;> linarith only [hj0, hjR]
         exact H248_eq_stateValue (show U11SelectedLargest.residual 0 v/v 3 ∈
           scalarCell (some (.inr j)) from ⟨by rwa [hquery],hquery⟩)
 
@@ -331,8 +338,8 @@ theorem continuousOn_pieceMinimum (state : AtomState) : ContinuousOn (pieceMinim
       intro v hv
       exact ⟨fun j => (hv j (mem_univ _)).1,fun j => (hv j (mem_univ _)).2⟩)
   have hd : ContinuousOn (fun v => max (417/5000:ℝ) (U11SelectedLargest.residual 0 v)) Cube :=
-    continuousOn_const.max (U11SelectedLargest.continuous_residual 0).continuousOn
-  exact hs.min (continuousOn_const.div hd (fun v _ =>
+    continuousOn_const.sup (U11SelectedLargest.continuous_residual 0).continuousOn
+  exact hs.inf (continuousOn_const.div hd (fun v _ =>
     (lt_of_lt_of_le (by norm_num : (0:ℝ)<417/5000)
       (le_max_left _ _)).ne'))
 
@@ -375,7 +382,7 @@ theorem tendsto_actual_original_allCell_piece (left : Bool) (state : AtomState) 
         (fun _ => (59/250:ℝ)) ∩ piece left state, actualMinimum v * ∏ i, 1/v i := by
     apply setIntegral_congr_fun ((measurableSet_logPrimeBox _ _).inter (measurableSet_mixed _ _ _))
     intro v hv
-    rw [pieceMinimum_eq_actual hv.2]
+    exact congrArg (fun z : ℝ => z * ∏ i, 1 / v i) (pieceMinimum_eq_actual hv.2)
   rw [htest,←hint]
   exact tendsto_actual_allCell_piece left state
 

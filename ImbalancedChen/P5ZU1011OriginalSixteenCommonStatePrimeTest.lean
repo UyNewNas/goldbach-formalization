@@ -107,7 +107,7 @@ theorem tendsto_original_sixteen_commonCell
     apply setIntegral_congr_fun ((measurableSet_logPrimeBox _ _).inter
       (measurableSet_originalCell ∅ MeasurableSet.empty s))
     intro v hv
-    rw [hpoint v hv.2]
+    exact congrArg (fun z : ℝ => z * ∏ i, 1 / v i) (hpoint v hv.2).symm
   rw [hind, ← hint]
   exact hlim
 

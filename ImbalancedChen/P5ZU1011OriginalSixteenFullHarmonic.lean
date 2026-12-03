@@ -39,11 +39,13 @@ theorem domain_subset_box : domain ⊆ box := by
   fin_cases i <;> dsimp <;> constructor <;> linarith
 
 theorem harmonicDensity_eq_prod (v : LogFour) : harmonicDensity v=∏ i, 1/v i := by
-  simp only [harmonicDensity,Fin.prod_univ_succ,Finset.prod_empty,mul_one,one_div,mul_inv_rev]
+  simp only [harmonicDensity,Fin.prod_univ_succ,Fin.prod_univ_zero,mul_one,one_div,mul_inv_rev]
+  change (v 3)⁻¹ * ((v 2)⁻¹ * ((v 1)⁻¹ * (v 0)⁻¹)) =
+    (v 0)⁻¹ * ((v 1)⁻¹ * ((v 2)⁻¹ * (v 3)⁻¹))
   ring
 
 theorem measurableSet_piece (s : State) : MeasurableSet (piece s) :=
-  (measurableSet_originalDomain ∅ measurableSet_empty).inter
+  (measurableSet_originalDomain ∅ MeasurableSet.empty).inter
     (U1011OriginalSixteenAffineState.measurableSet_commonCell s)
 
 /-- Every original point owns one COMPLETE common state. The cost here
@@ -55,13 +57,12 @@ theorem sum_piece_indicator (v : LogFour) :
     have hs₀ : v ∈ U1011OriginalSixteenAffineState.commonCell s₀ :=
       U1011OriginalSixteenAffineState.chosenState_mem v
         ((originalDomain_denominators_pos ∅ v hd).1)
-    rw [Finset.sum_eq_single s₀]
-    · exact (indicator_of_mem ⟨hd,hs₀⟩ _).trans (indicator_of_mem hd _).symm
+    rw [Finset.sum_eq_single_of_mem s₀ (Finset.mem_univ s₀)]
+    · have hp : v ∈ piece s₀ := ⟨hd, hs₀⟩
+      rw [indicator_of_mem hp, indicator_of_mem hd]
     · intro s _ hne
       exact indicator_of_notMem (fun hs => hne
         (U1011OriginalSixteenAffineState.commonCell_unique hs.2 hs₀)) _
-    · intro hs
-      exact (hs (Finset.mem_univ _)).elim
   · rw [indicator_of_notMem hd]
     apply Finset.sum_eq_zero
     intro s _
@@ -100,7 +101,7 @@ theorem primeMean_eq_state_sum (N : ℕ) : primeMean N=∑ s : State, statePrime
 
 theorem integrableOn_actual_weighted :
     IntegrableOn (fun v => actualMinimum v*harmonicDensity v) domain volume :=
-  U1011OriginalSixteenReassembly.integrableOn_weighted_actualMinimum ∅ measurableSet_empty
+  U1011OriginalSixteenReassembly.integrableOn_weighted_actualMinimum ∅ MeasurableSet.empty
 
 theorem integral_eq_complete_state_sum :
     (∫ v in domain, actualMinimum v*harmonicDensity v)=
@@ -113,7 +114,8 @@ theorem integral_eq_complete_state_sum :
     simpa only [IntegrableOn,Measure.restrict_restrict (measurableSet_piece s),inter_comm] using hh
   calc
     _ = ∫ v in box, domain.indicator (fun v => actualMinimum v*harmonicDensity v) v := by
-      rw [setIntegral_indicator (measurableSet_originalDomain ∅ measurableSet_empty)]
+      have hd : MeasurableSet domain := measurableSet_originalDomain ∅ MeasurableSet.empty
+      rw [setIntegral_indicator hd]
       have heq : box ∩ domain=domain := inter_eq_right.mpr domain_subset_box
       rw [heq]
     _ = ∫ v in box, ∑ s : State,
@@ -131,7 +133,7 @@ theorem integral_eq_complete_state_sum :
       rw [setIntegral_indicator (measurableSet_piece s)]
       apply setIntegral_congr_fun ((measurableSet_logPrimeBox _ _).inter (measurableSet_piece s))
       intro v _
-      rw [harmonicDensity_eq_prod]
+      exact congrArg (fun z : ℝ => actualMinimum v * z) (harmonicDensity_eq_prod v)
 
 /-- Complete ORIGINAL16 unmasked harmonic mean. Each state mean below
 is a proved direct PNT supplier with actual nonlinear clipped cost, not a
