@@ -2,6 +2,7 @@ import ImbalancedChen.P5U6ManuscriptPhysical
 import ImbalancedChen.P2EnhancedLowerFinitePhysicalGraph
 import ImbalancedChen.P2EnhancedLowerPrimeChildCarriers
 import ImbalancedChen.P2ActualPairPlanRunSupport
+import ImbalancedChen.ActualSelectedSubproductParameters
 
 /-! The original sixth pair supplies a typed lower node. Its first
 Buchstab child admits the upper short-seed comparison at the same total
@@ -395,6 +396,59 @@ theorem manuscriptRows_pairPolicy_marked_rough_le {depth mesh : ℕ}
   apply Real.rpow_le_rpow_of_exponent_le hNr.le
   simpa [H, pairRoot, coordinate, currentChenUpsilon6LogCoordinates, add_comm]
     using hsum
+
+/-- The original larger marked slot is selected at the sixth root. Its
+two upper constraints and lower constraint hold for the enlarged endpoint
+at the local complete-product scale, using the reserve below the root cap. -/
+theorem manuscriptRows_selected_critical_interval {N : ℕ} (hN : 1 < N)
+    {E : Pair → Prop} {t : Pair} (ht : t ∈ manuscriptRows N E)
+    {e kappa zeta q0 cover upper : ℝ} (he : 0 < e) (heSmall : e ≤ 1 / 1000)
+    (hkappa : kappa ≤ e / 8) (hzeta : zeta ≤ e / 16)
+    (hq0 : 1 ≤ q0) (hqmax : q0 ≤ 1 + kappa)
+    (hcover : cover ≤ physicalLevel (currentChenUpsilon6LogCoordinates N t 0)
+        (currentChenUpsilon6LogCoordinates N t 1) - e)
+    (hupper : currentChenUpsilon6LogCoordinates N t 1 ≤ upper)
+    (hinflate : upper ≤ currentChenUpsilon6LogCoordinates N t 1 + e / 32) :
+    let theta := q0 * cover + 2 * zeta
+    2 * theta - 1 ≤ q0 * upper ∧
+      q0 * upper ≤ actualSelectedSubproductUpper (1 + 3 * kappa) theta := by
+  let x := currentChenUpsilon6LogCoordinates N t
+  let theta := q0 * cover + 2 * zeta
+  have hx := (manuscriptRows_mem_domain hN ht).1
+  obtain ⟨ha, _, htlo, hthi⟩ := mem_currentChenUpsilon6LogRectangle.mp hx
+  have hv := physicalLevel_eq_v_of_sixth ha htlo
+  have hcap := original_U6_level_le_cap x
+  have hcle : cover ≤ 1 := by linarith only [hcover, hcap, he]
+  have hscaleCover : (q0 - 1) * cover ≤ kappa :=
+    (mul_le_of_le_one_right (sub_nonneg.mpr hq0) hcle).trans (by linarith only [hqmax])
+  have htheta : theta + e / 2 ≤ VariableEnvelope.v (x 1) := by
+    dsimp only [theta]
+    linarith only [hscaleCover, hcover, hv, hkappa, hzeta, he]
+  have hupperHalf : upper ≤ 1 / 2 := by
+    norm_num [d] at hthi
+    linarith only [hthi, hinflate, heSmall]
+  have hupperNonneg : 0 ≤ upper := by
+    norm_num [h] at htlo
+    linarith only [htlo, hupper]
+  have hslotLower : x 1 ≤ q0 * upper := hupper.trans (le_mul_of_one_le_left hupperNonneg hq0)
+  have hscaleUpper : (q0 - 1) * upper ≤ e / 16 := by
+    calc
+      _ ≤ (q0 - 1) * (1 / 2) := mul_le_mul_of_nonneg_left hupperHalf (sub_nonneg.mpr hq0)
+      _ ≤ _ := by linarith only [hqmax, hkappa]
+  have hslotUpper : q0 * upper ≤ x 1 + e / 8 := by
+    linarith only [hscaleUpper, hinflate, he]
+  have hmargin : theta + e / 4 ≤ VariableEnvelope.v (q0 * upper) := by
+    rw [VariableEnvelope.v_eq_min] at htheta ⊢
+    have hleft := htheta.trans (min_le_left _ _)
+    have hright := htheta.trans (min_le_right _ _)
+    refine le_min ?_ ?_
+    · dsimp only [VariableEnvelope.A] at hleft ⊢
+      linarith only [hleft, hslotLower, he]
+    · dsimp only [VariableEnvelope.C] at hright ⊢
+      linarith only [hright, hslotUpper, he]
+  exact (actualSelectedSubproduct_critical_iff _ _ _).mp
+    ((le_add_of_nonneg_right (show 0 ≤ e / 8 by positivity)).trans
+      (actualSelectedSubproductV_residue_margin he.le (by linarith only [hkappa, he]) hmargin))
 
 end
 end ImbalancedChen.P5U6CausalLevelGeometry
