@@ -15,18 +15,22 @@ open P2PhysicalIncomingPrefixCells (CapPlan)
 open P5CausalPrimeCorrectionPayment (cutoff)
 open MathlibNt.SieveTheory.LiuWeight (panModulusCutoff)
 
-private theorem slotBox_forall₂ (B : ℕ → Finset ℕ) (word ps : List ℕ)
-    (hp : ps ∈ actualPrimeSlotBox B word) :
-    List.Forall₂ (fun j p => p ∈ B j) word ps := by
+theorem actualPrimeSlotBox_mem_iff_forall₂ (B : ℕ → Finset ℕ) (word ps : List ℕ) :
+    ps ∈ actualPrimeSlotBox B word ↔ List.Forall₂ (fun j p => p ∈ B j) word ps := by
   induction word generalizing ps with
   | nil =>
-      have h : ps = [] := by simpa [actualPrimeSlotBox] using hp
-      subst ps
-      exact List.Forall₂.nil
+      cases ps <;> simp [actualPrimeSlotBox]
   | cons j word ih =>
-      obtain ⟨⟨p, qs⟩, hpair, rfl⟩ := Finset.mem_image.mp hp
-      obtain ⟨hp, hqs⟩ := Finset.mem_product.mp hpair
-      exact .cons hp (ih qs hqs)
+      constructor
+      · intro h
+        obtain ⟨⟨p, qs⟩, hpair, rfl⟩ := Finset.mem_image.mp h
+        obtain ⟨hp, hqs⟩ := Finset.mem_product.mp hpair
+        exact .cons hp ((ih qs).mp hqs)
+      · intro h
+        cases h with
+        | cons hp hqs =>
+            exact Finset.mem_image.mpr ⟨(_, _), Finset.mem_product.mpr
+              ⟨hp, (ih _).mpr hqs⟩, rfl⟩
 
 /-- Both marks and all rough slots are above the common presieve cutoff.
 Only the rough slots carry the residual rough-universe test. -/
@@ -46,7 +50,7 @@ private theorem atomSlots_prime {N marked₀ marked₁ j p : ℕ} {precision tau
   (mem_actualPrimeFineLabelFinset.mp (Finset.mem_filter.mp hp).1).1
 
 set_option maxHeartbeats 800000 in
-private theorem atomSlots_vector {r N : ℕ} (hr : 2 ≤ r) (precision tau : ℝ)
+theorem manuscriptAtomSlots_vector {r N : ℕ} (hr : 2 ≤ r) (precision tau : ℝ)
     (label : Fin r → ℕ) (ps : List ℕ)
     (hps : ps ∈ actualPrimeSlotBox
       (manuscriptAtomSlots N precision tau (label ⟨0, by omega⟩) (label ⟨1, by omega⟩))
@@ -54,7 +58,7 @@ private theorem atomSlots_vector {r N : ℕ} (hr : 2 ≤ r) (precision tau : ℝ
     ∃ y : Fin r → ℕ, List.ofFn y = ps ∧
       ∀ i, y i ∈ manuscriptAtomSlots N precision tau (label ⟨0, by omega⟩)
         (label ⟨1, by omega⟩) (label i) := by
-  have hrel := slotBox_forall₂ _ _ _ hps
+  have hrel := (actualPrimeSlotBox_mem_iff_forall₂ _ _ _).mp hps
   rw [List.forall₂_iff_get] at hrel
   obtain ⟨hlen, hget⟩ := hrel
   simp only [List.length_ofFn] at hlen
@@ -71,7 +75,7 @@ private theorem atomSlots_vector {r N : ℕ} (hr : 2 ≤ r) (precision tau : ℝ
     rw [List.get_eq_getElem, List.get_eq_getElem, List.getElem_ofFn] at hv
     exact hv
 
-private theorem atomSlots_rough_sublist {r N : ℕ} (hr : 2 ≤ r) (precision tau : ℝ)
+theorem manuscriptAtomSlots_rough_sublist {r N : ℕ} (hr : 2 ≤ r) (precision tau : ℝ)
     (label : Fin r → ℕ) (y : Fin r → ℕ)
     (hy : ∀ i, y i ∈ manuscriptAtomSlots N precision tau (label ⟨0, by omega⟩)
       (label ⟨1, by omega⟩) (label i))
@@ -368,13 +372,13 @@ theorem manuscriptMarkedAtom_long_convolution {r mesh N : ℕ} (hr : 2 ≤ r)
     apply Finset.sum_congr rfl
     intro ps hps
     obtain ⟨hbox, hsort⟩ := Finset.mem_filter.mp hps
-    obtain ⟨y, hyps, hy⟩ := atomSlots_vector hr precision tau label ps hbox
+    obtain ⟨y, hyps, hy⟩ := manuscriptAtomSlots_vector hr precision tau label ps hbox
     have hyg : (fun i : Fin r => ps.getD i.val 0) = y := by
       funext i
       rw [← hyps, List.getD_eq_getElem _ _ (by simpa only [List.length_ofFn] using i.isLt),
         List.getElem_ofFn]
     have hysort : (List.ofFn y).SortedGT := hyps ▸ hsort
-    have hysub := atomSlots_rough_sublist hr precision tau label y hy hmarks hysort
+    have hysub := manuscriptAtomSlots_rough_sublist hr precision tau label y hy hmarks hysort
     have heq := manuscriptMarkedRoughCoefficient_eq_on_atom hr P left right seed hends hN htau
       hwidth label x y hx (fun i => (Finset.mem_filter.mp (hy i)).1) haway hxsub hysub
     dsimp only

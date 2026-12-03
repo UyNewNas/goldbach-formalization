@@ -1,5 +1,24 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## F084-S1 实际长和的稳定盒分解（2026-12-03）
+
+`manuscriptLongPrimeSum_stable_cells` 把同一个实际长模数和精确写成稳定标签的
+有限和，加没有稳定代表的原项，再减去行掩码删去的原项。所有项保留原始符号、
+完整物理模数截点和 primitive 差值。由实际 `153/256` 粗支撑选定统一细度后，
+`manuscriptLongIndex_wall_of_unrepresented` 将没有稳定代表的原项定位到原仿射墙带。
+
+`manuscriptLongStableCell_eq_convolution` 把任一有实际稳定代表的原始纤维直接
+接到三组卷积。同一纤维的实际保留索引与剪裁后的严格降序素数盒双向对应。
+原粗槽析因数、带符号 Rosser 权重及完整模数测试保持一致。
+[有限重排与实际卷积](../../ImbalancedChen/P5U6ManuscriptLongAtoms.lean)
+
+两个变更的 Lean 模块通过严格编译和独立内核回放，七个出口的传递公理仅为
+`propext`、`Classical.choice`、`Quot.sound`。
+
+同一实际策略的加权 H248 密度仍待供应。墙带和删行的有符号余项仍须在长模数
+估计中支付。F041/F043 的解析输入继续使用同一物理系数；F084 和 S1
+`hLower` 仍为 OPEN。
+
 ## F084-S1 稳定第六行盒的实际带符号卷积（2026-12-03）
 
 `manuscriptMarkedAtom_long_convolution` 将单个稳定细盒的实际长模数贡献精确展开为
