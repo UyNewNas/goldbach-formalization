@@ -130,19 +130,13 @@ private theorem word_injective {N cap : ℕ} (hN : 2 ≤ N) {w z tau L ζ : ℝ}
   exact Prod.ext ((congrArg Prod.fst he₁).symm.trans htag)
     (hrec₁.symm.trans ((congrArg (List.map Int.ofNat) heq).trans hrec₂))
 
-private theorem retained_rank_and_labels {N cap : ℕ} (hN : 2 ≤ N)
-    {ω tau L ζ : ℝ} (hω : 0 < ω) (ht : 0 < tau) (hL : 1 ≤ L)
-    (d : MediumAtom) (keep : List ℕ → Bool) (tag : ℕ → List Bool) {key : Key}
-    (hk : key ∈ highCells keep tag N cap ((N:ℝ)^ω) ((N:ℝ)^(19/96:ℝ)) tau)
-    (partition : LegalPartition N tau L ζ d key) :
-    (word key).length ≤ rankBound ω ∧ ∀ j ∈ word key, j < labelBound tau := by
-  let w := (N:ℝ)^ω
-  let z := (N:ℝ)^(19/96:ℝ)
-  obtain ⟨e, hraw, he, _⟩ := high_cell_upper_endpoint hN ht hk
-  obtain ⟨ps, hs, hprod, hword, hpr⟩ := retained_box (by omega : 1 < N) ht hraw he
-  have hNr : (1:ℝ) < N := by exact_mod_cast (show 1 < N by omega)
-  have hNp := zero_lt_one.trans hNr
-  have hlen : ps.length = (word key).length := by rw [← hword, List.length_map]
+private theorem slotBox_product_le_legal_partition {N : ℕ} {w tau L ζ : ℝ}
+    {d : MediumAtom} {key : Key} {ps : List ℕ} (hL : 1 ≤ L)
+    (hs : ps ∈ actualPrimeSlotBox (indexedBins N tau w key)
+      (List.finRange (word key).length)) (partition : LegalPartition N tau L ζ d key) :
+    (ps.prod:ℝ) ≤
+      slotEndpoint N tau key partition.first * slotEndpoint N tau key partition.second *
+        (L * slotEndpoint N tau key partition.third) := by
   let upper (i : Fin (word key).length) := actualPrimeFineLabelIntegerUpper N tau ((word key).get i)
   let B := indexedBins N tau w key
   have hP : (ps.prod:ℝ) ≤ wp (fun i => (upper i:ℝ)) (List.finRange (word key).length) := by
@@ -163,11 +157,39 @@ private theorem retained_rank_and_labels {N cap : ℕ} (hN : 2 ≤ N)
     exact Nat.cast_nonneg _
   have h1 := partition.sizes.1
   have h2 := partition.sizes.2.1
-  have heN : (ps.prod:ℝ) < N := by
-    rw [hgroups] at hP
-    exact (hP.trans (mul_le_mul_of_nonneg_left (by
-      simpa only [one_mul] using mul_le_mul_of_nonneg_right hL hEnd3)
-      (mul_nonneg (zero_le_one.trans h1) (zero_le_one.trans h2)))).trans_lt partition.sizes.2.2.2.1
+  rw [hgroups] at hP
+  exact hP.trans (mul_le_mul_of_nonneg_left (by
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right hL hEnd3)
+    (mul_nonneg (zero_le_one.trans h1) (zero_le_one.trans h2)))
+
+/-- Every raw witness to the actual tagged word lies below the product
+of any legal complete-scale partition of that word. -/
+theorem raw_modulus_le_legal_partition {N cap q : ℕ} (hN : 1 < N)
+    {w z tau L ζ : ℝ} (ht : 0 < tau) (hL : 1 ≤ L)
+    {d : MediumAtom} {keep : List ℕ → Bool} {tag : ℕ → List Bool}
+    (hq : q ∈ rawSupport keep N cap w z)
+    (p : LegalPartition N tau L ζ d (label tag N tau q)) :
+    (q:ℝ) ≤ slotEndpoint N tau (label tag N tau q) p.first *
+      slotEndpoint N tau (label tag N tau q) p.second *
+      (L * slotEndpoint N tau (label tag N tau q) p.third) := by
+  obtain ⟨ps, hs, hprod, _, _⟩ := retained_box (tag := tag) hN ht hq rfl
+  simpa only [hprod] using slotBox_product_le_legal_partition hL hs p
+
+private theorem retained_rank_and_labels {N cap : ℕ} (hN : 2 ≤ N)
+    {ω tau L ζ : ℝ} (hω : 0 < ω) (ht : 0 < tau) (hL : 1 ≤ L)
+    (d : MediumAtom) (keep : List ℕ → Bool) (tag : ℕ → List Bool) {key : Key}
+    (hk : key ∈ highCells keep tag N cap ((N:ℝ)^ω) ((N:ℝ)^(19/96:ℝ)) tau)
+    (partition : LegalPartition N tau L ζ d key) :
+    (word key).length ≤ rankBound ω ∧ ∀ j ∈ word key, j < labelBound tau := by
+  let w := (N:ℝ)^ω
+  let z := (N:ℝ)^(19/96:ℝ)
+  obtain ⟨e, hraw, he, _⟩ := high_cell_upper_endpoint hN ht hk
+  obtain ⟨ps, hs, hprod, hword, hpr⟩ := retained_box (by omega : 1 < N) ht hraw he
+  have hNr : (1:ℝ) < N := by exact_mod_cast (show 1 < N by omega)
+  have hNp := zero_lt_one.trans hNr
+  have hlen : ps.length = (word key).length := by rw [← hword, List.length_map]
+  have heN : (ps.prod:ℝ) < N :=
+    (slotBox_product_le_legal_partition hL hs partition).trans_lt partition.sizes.2.2.2.1
   have hsmall : (N:ℝ)^(ω*((word key).length:ℝ)) ≤ (ps.prod:ℝ) := by
     have h := List.prod_map_le_prod_map₀ (s := ps) (fun _ => w) (fun p => (p:ℝ))
       (fun _ _ => by dsimp only [w]; positivity) (fun p hp => mem_roughPrimeUniverse_lower (hpr p hp))
