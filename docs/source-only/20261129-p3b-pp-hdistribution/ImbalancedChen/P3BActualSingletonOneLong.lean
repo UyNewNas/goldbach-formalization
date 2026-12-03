@@ -416,14 +416,14 @@ private theorem eventually_singleton_mobius_below_long {a ζ : ℝ} (ha : 0 < a)
 
 /-- The occupied no-Medium row with exactly one long occurrence in C's
 original smooth singleton test has arbitrary retained-mode log accuracy.
-The modulus sum is on the actual joint coefficient above the same cutoff. -/
-theorem eventually_actual_joint_singleton_oneLong_logAccuracy
-    (K A : ℕ) {κ ζ : ℝ} (hκ : κ < 1) (hζ : 0 < ζ) (hpower : 30*ζ < 1/20) :
+The original physical filter is applied to the actual joint modulus family. -/
+theorem eventually_actual_joint_singleton_oneLong_polylog_logAccuracy
+    (K A freqPower : ℕ) {κ ζ : ℝ} (hκ : κ < 1) (hζ : 0 < ζ) (hpower : 30*ζ < 1/20) :
     ∀ᶠ N : ℕ in atTop, ∀ (n : ℕ) (eta : ℚ), 0 < eta → ∀ (nu eps : ℝ),
       0 < nu → 0 < eps → eps < epsilonBudget n eta nu →
-      ∀ (E : ℕ × ℕ → Prop) (cutoff j : ℕ) (o : Fin 3) (row : List Block)
+      ∀ (E : ℕ × ℕ → Prop) (keep : ℕ → Prop) (_ : DecidablePred keep) (j : ℕ) (o : Fin 3) (row : List Block)
         (t : Fin 1 → Fin (N+1)) (τ : ℝ),
-        |τ| ≤ 2*Real.pi*(1+Real.log (N:ℝ)) →
+        |τ| ≤ 2*Real.pi*(1+Real.log (N:ℝ)^freqPower) →
         jointSingletonChartWeight 3 N κ j t ≠ 0 →
         let X := (2:ℝ)^j
         let z := singletonChartRoughness K j
@@ -433,18 +433,18 @@ theorem eventually_actual_joint_singleton_oneLong_logAccuracy
         (longBlocks (originalUpper X ζ) row).length = 1 →
         let w := (N:ℝ)^(nu*eps^2)
         let B := (N:ℝ)^(nu*eps)
-        let Q := (jointSupport n N eta w E).filter (fun q => cutoff < q)
+        let Q := (jointSupport n N eta w E).filter keep
         let rho := jointPresievedSigma n N eta w B E
         ‖finiteProductSignedError (Icc 1 (64*N)) Q N (fun q => (rho q:ℂ))
           (singletonRetainedMass z y τ o row)‖ ≤
           (2*(2+4*Real.pi))*(N:ℝ)/Real.log (N:ℝ)^A := by
   have ha : 0 < 1-κ := sub_pos.mpr hκ
-  have hBrun := eventually_modulated_oneLong (13/20:ℝ) (by norm_num) (A+2) 6 1536 (by norm_num)
+  have hBrun := eventually_modulated_oneLong (13/20:ℝ) (by norm_num) (A+(freqPower+1)) 6 1536 (by norm_num)
   filter_upwards [eventually_original_singleton_short_mass hζ hpower,
     eventually_singleton_rough_budget K ha, eventually_singleton_mobius_below_long ha hζ,
     hBrun, eventually_one_le_nat_log, eventually_ge_atTop (32:ℕ)]
     with N hShortN hRoughN hMobiusN hBrunN hlog hN
-  intro n eta heta nu eps hnu heps he E cutoff j o row t τ hτ ht X z y hOcc hBranch hOne w B Q rho
+  intro n eta heta nu eps hnu heps he E keep _ j o row t τ hτ ht X z y hOcc hBranch hOne w B Q rho
   have hX : 1 ≤ X := one_le_pow₀ (by norm_num)
   have hNpos : 0 < N := by omega
   have hN1 : (1:ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
@@ -556,10 +556,12 @@ theorem eventually_actual_joint_singleton_oneLong_logAccuracy
   have hEst := hBrunN S Q' P α ρ (2^k) (2^(k+1)) (Nat.floor z) hz1 hzx
     (fun p hp => mem_primesUpTo.mp hp) (fun q hq => (hdata q hq).1)
     (fun q hq => (hdata q hq).2.2.1.symm) hPr hMean f
-  have hVar : intervalVariation (2^k) (2^(k+1)) f ≤ (2+4*Real.pi)*l := by
+  have hlF : 1 ≤ l^freqPower := one_le_pow₀ hlog
+  have hVar : intervalVariation (2^k) (2^(k+1)) f ≤ (2+4*Real.pi)*l^freqPower := by
     refine (longProfile_intervalVariation_le k r τ hk1).trans ?_
-    have hFreq : |τ| ≤ 4*Real.pi*l := hτ.trans (by nlinarith [Real.pi_pos])
-    nlinarith [hFreq]
+    have hFreq : |τ| ≤ 4*Real.pi*l^freqPower := hτ.trans (by
+      nlinarith only [mul_nonneg (Real.pi_pos.le) (sub_nonneg.mpr hlF)])
+    nlinarith only [hFreq,hlF]
   have hQexact (C : Finset ℕ) :
       finiteProductSignedError C Q' N ρ (singletonRetainedMass z y τ o row) =
         finiteProductSignedError C Q N ρ (singletonRetainedMass z y τ o row) := by
@@ -575,13 +577,38 @@ theorem eventually_actual_joint_singleton_oneLong_logAccuracy
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (roleScalar_pos hk1 r)]
   have hScalar := longRoleScalar_le_log N k r hk1 hcap hlog
   calc
-    _ ≤ (2*l) * (((2+4*Real.pi)*l) * ((N:ℝ)/l^(A+2))) := by
+    _ ≤ (2*l) * (((2+4*Real.pi)*l^freqPower) * ((N:ℝ)/l^(A+(freqPower+1)))) := by
       apply mul_le_mul hScalar _ (norm_nonneg _) (by positivity)
       exact hEst.trans (mul_le_mul_of_nonneg_right hVar (by positivity))
     _ = _ := by
-      rw [pow_add]
+      rw [pow_add l A, pow_succ l freqPower]
       field_simp
       ring
+
+theorem eventually_actual_joint_singleton_oneLong_logAccuracy
+    (K A : ℕ) {κ ζ : ℝ} (hκ : κ < 1) (hζ : 0 < ζ) (hpower : 30*ζ < 1/20) :
+    ∀ᶠ N : ℕ in atTop, ∀ (n : ℕ) (eta : ℚ), 0 < eta → ∀ (nu eps : ℝ),
+      0 < nu → 0 < eps → eps < epsilonBudget n eta nu →
+      ∀ (E : ℕ × ℕ → Prop) (cutoff j : ℕ) (o : Fin 3) (row : List Block)
+        (t : Fin 1 → Fin (N+1)) (τ : ℝ),
+        |τ| ≤ 2*Real.pi*(1+Real.log (N:ℝ)) →
+        jointSingletonChartWeight 3 N κ j t ≠ 0 →
+        let X := (2:ℝ)^j
+        let z := singletonChartRoughness K j
+        let y := (2*X)^(1/3:ℝ)
+        blockCoefficient z y o.val (t 0).val row ≠ 0 →
+        firstMedium (originalLower X ζ) (originalUpper X ζ) row = none →
+        (longBlocks (originalUpper X ζ) row).length = 1 →
+        let w := (N:ℝ)^(nu*eps^2)
+        let B := (N:ℝ)^(nu*eps)
+        let Q := (jointSupport n N eta w E).filter (fun q => cutoff < q)
+        let rho := jointPresievedSigma n N eta w B E
+        ‖finiteProductSignedError (Icc 1 (64*N)) Q N (fun q => (rho q:ℂ))
+          (singletonRetainedMass z y τ o row)‖ ≤
+          (2*(2+4*Real.pi))*(N:ℝ)/Real.log (N:ℝ)^A := by
+  filter_upwards [eventually_actual_joint_singleton_oneLong_polylog_logAccuracy K A 1 hκ hζ hpower] with N hN
+  intro n eta heta nu eps hnu heps he E cutoff
+  simpa only [pow_one] using hN n eta heta nu eps hnu heps he E (fun q => cutoff < q) inferInstance
 
 end
 end ImbalancedChen.P5Z.OriginalJointPresievedCompiler

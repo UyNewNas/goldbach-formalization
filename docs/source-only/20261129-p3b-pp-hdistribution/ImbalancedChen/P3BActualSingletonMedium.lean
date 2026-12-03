@@ -348,14 +348,14 @@ theorem eventually_actual_joint_singleton_medium_eq_atom_sum
 
 /-- An occupied original singleton atom, with its actual owner and
 retained frequency. The seed supplies only the three modulus bands. -/
-structure OccupiedSingletonMedium (K : ℕ) (κ ζ : ℝ) where
+structure OccupiedSingletonMedium (K : ℕ) (κ ζ : ℝ) (freqPower : ℕ := 1) where
   N : ℕ
   j : ℕ
   o : Fin 3
   row : List Block
   t : Fin 1 → Fin (N+1)
   τ : ℝ
-  retained : |τ| ≤ 2*Real.pi*(1+Real.log (N : ℝ))
+  retained : |τ| ≤ 2*Real.pi*(1+Real.log (N : ℝ)^freqPower)
   chart : jointSingletonChartWeight 3 N κ j t ≠ 0
   occupied : blockCoefficient (singletonChartRoughness K j) ((2*(2 : ℝ)^j)^(1/3 : ℝ))
     o.val (t 0).val row ≠ 0
@@ -366,23 +366,23 @@ structure OccupiedSingletonMedium (K : ℕ) (κ ζ : ℝ) where
   owner_mem : owner ∈ source.ownerBank
   seed : MediumAtom
 
-abbrev OccupiedSingletonMedium.atom {K : ℕ} {κ ζ : ℝ} (r : OccupiedSingletonMedium K κ ζ) :=
+abbrev OccupiedSingletonMedium.atom {K freqPower : ℕ} {κ ζ : ℝ} (r : OccupiedSingletonMedium K κ ζ freqPower) :=
   r.source.atom r.seed r.owner
 
 private theorem eventually_singleton_medium_local
-    (K : ℕ) (hK : 2 ≤ K) {κ ζ kap : ℝ} (hζ : 0 < ζ) (hkap : 0 < kap)
+    (K freqPower : ℕ) (hK : 2 ≤ K) {κ ζ kap : ℝ} (hζ : 0 < ζ) (hkap : 0 < kap)
     (hgap : 1/(1+kap) < 1-κ) :
-    ∀ᶠ N : ℕ in atTop, ∀ r : OccupiedSingletonMedium K κ ζ, r.N = N →
+    ∀ᶠ N : ℕ in atTop, ∀ r : OccupiedSingletonMedium K κ ζ freqPower, r.N = N →
       let d := r.atom
       0 < r.j ∧ Real.exp (Real.exp 3) ≤ d.scale ∧
       (1/32 : ℝ)*d.scale ≤ (N : ℝ) ∧ (N : ℝ) ≤ d.scale^(1+kap) ∧
       d.scale^(2*ζ) ≤ d.U ∧ d.U ≤ d.scale^(1/3+ζ/2) ∧
       d.scale ≤ (2 : ℝ)^(6*K+2)*chartXplus (SingletonMediumRow.cutoffIndex r.j) ∧
-      |r.τ| ≤ Real.log d.scale ^ (2 : ℕ) := by
+      |r.τ| ≤ Real.log d.scale ^ (freqPower+1) := by
   let a := 1-κ
   have ha : 0 < a := (by positivity : 0 < 1/(1+kap)).trans hgap
   let B := 1/3+ζ/4
-  let F := 2*Real.pi*(2+kap)
+  let F := 2*Real.pi*(1+(1+kap)^freqPower)
   have hB : 0 < B := by dsimp [B]; positivity
   obtain ⟨T₀,hT₀⟩ := eventually_atTop.mp
     ((tendsto_rpow_atTop hζ).eventually_ge_atTop ((64 : ℝ)^(3*ζ)))
@@ -472,23 +472,31 @@ private theorem eventually_singleton_medium_local
   refine ⟨hj,hTx,?_,hMove,hlo,hhi,hCap,?_⟩
   · change (1/32 : ℝ)*x ≤ (r.N : ℝ)
     linarith only [hPhys,hpN]
-  · calc
-      _ ≤ 2*Real.pi*(1+Real.log (r.N : ℝ)) := r.retained
-      _ ≤ 2*Real.pi*((2+kap)*Real.log x) :=
-        mul_le_mul_of_nonneg_left (by nlinarith only [hLnN,hLog₁]) (by positivity)
-      _ = F*Real.log x := by dsimp [F]; ring
-      _ ≤ Real.log x ^ (2 : ℕ) := by
-        simpa only [pow_two] using mul_le_mul_of_nonneg_right
-          ((le_max_right _ _).trans hLog) (zero_le_one.trans hLog₁)
+  · have hlogN : 0 ≤ Real.log (r.N : ℝ) := Real.log_nonneg (by
+      exact_mod_cast (show 1 ≤ r.N by omega))
+    have hp := pow_le_pow_left₀ hlogN hLnN freqPower
+    rw [mul_pow] at hp
+    have hl : 1 ≤ Real.log x ^ freqPower := one_le_pow₀ hLog₁
+    calc
+      _ ≤ 2*Real.pi*(1+Real.log (r.N : ℝ)^freqPower) := r.retained
+      _ ≤ 2*Real.pi*(1+(1+kap)^freqPower*Real.log x^freqPower) :=
+        mul_le_mul_of_nonneg_left (by linarith only [hp]) (by positivity)
+
+      _ ≤ F*Real.log x^freqPower := by
+        dsimp [F]
+        nlinarith only [mul_nonneg Real.pi_pos.le (sub_nonneg.mpr hl)]
+      _ ≤ Real.log x ^ (freqPower+1) := by
+        rw [pow_succ, mul_comm F]
+        exact mul_le_mul_of_nonneg_left ((le_max_right _ _).trans hLog) (by positivity)
 
 /-- The F041 source-side gates and one auxiliary SW family for the actual
 original C singleton. The threshold is uniform in rows, owners, modes,
 and all modulus fields. -/
-theorem exists_actual_joint_singleton_medium_nonmodulus_licences
-    (K : ℕ) (hK : 2 ≤ K) {κ ζ kap : ℝ} (hζ : 0 < ζ) (hkap : 0 < kap)
+theorem exists_actual_joint_singleton_medium_polylog_nonmodulus_licences
+    (K freqPower : ℕ) (hK : 2 ≤ K) {κ ζ kap : ℝ} (hζ : 0 < ζ) (hkap : 0 < kap)
     (hgap : 1/(1+kap) < 1-κ) :
     ∃ N₀ : ℕ,
-      let I := {r : OccupiedSingletonMedium K κ ζ // N₀ ≤ r.N}
+      let I := {r : OccupiedSingletonMedium K κ ζ freqPower // N₀ ≤ r.N}
       UniformAuxiliarySW (fun r : I => r.val.atom) 1 ∧
       ∀ r : I,
         let d := r.val.atom
@@ -500,8 +508,8 @@ theorem exists_actual_joint_singleton_medium_nonmodulus_licences
         (∀ n ∈ d.alphaCarrier, d.alpha n ≠ 0 → ∀ p : ℕ, p.Prime → p ∣ n →
           d.scale^(1/(Real.log (Real.log d.scale))^3) < (p : ℝ)) ∧
         ∀ m ∈ d.betaCarrier, ‖d.beta m‖ ≤ (m.divisors.card : ℝ)^5 := by
-  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp (eventually_singleton_medium_local K hK hζ hkap hgap)
-  let I := {r : OccupiedSingletonMedium K κ ζ // N₀ ≤ r.N}
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp (eventually_singleton_medium_local K freqPower hK hζ hkap hgap)
+  let I := {r : OccupiedSingletonMedium K κ ζ freqPower // N₀ ≤ r.N}
   let base (r : I) := attachMediumOwner r.val.seed r.val.N r.val.owner r.val.τ r.val.τ r.val.source.factors.prod 1
   have he (r : I) := r.val.source.atom_eq_attachRole r.val.seed r.val.owner
     (hN₀ r.val.N r.property r.val rfl).1
@@ -510,7 +518,7 @@ theorem exists_actual_joint_singleton_medium_nonmodulus_licences
     simp_rw [OccupiedSingletonMedium.atom, he]
     apply uniformAuxiliarySW_of_attached_roles base K (fun r => r.val.source.k)
       (fun r => SingletonMediumRow.cutoffIndex r.val.j) (fun r => r.val.source.y)
-      (fun r => r.val.τ) (fun r => r.val.source.role) 2 1 (by norm_num)
+      (fun r => r.val.τ) (fun r => r.val.source.role) (freqPower+1 : ℕ) 1 (by positivity)
     · exact fun r => r.val.source.nontrivial
     · exact fun r => lower_one_le r.val.owner
     · intro r _
@@ -518,7 +526,7 @@ theorem exists_actual_joint_singleton_medium_nonmodulus_licences
       simpa only [OccupiedSingletonMedium.atom, he r] using h
     · intro r _
       have h := (hN₀ r.val.N r.property r.val rfl).2.2.2.2.2.2.2
-      simpa only [OccupiedSingletonMedium.atom, he r, Real.rpow_ofNat] using h
+      simpa only [OccupiedSingletonMedium.atom, he r, Real.rpow_natCast] using h
   · intro r
     obtain ⟨_, hLarge, hLo, hHi, hULo, hUHi, hCap, _⟩ := hN₀ r.val.N r.property r.val rfl
     have hLg : Real.exp (Real.exp 1) < r.val.atom.scale :=
@@ -536,6 +544,24 @@ theorem exists_actual_joint_singleton_medium_nonmodulus_licences
     · rw [hRes]; exact hLo
     · rw [hRes]; exact hHi
     · exact fun m _ => r.val.source.beta_bound r.val.seed r.val.owner m
+
+theorem exists_actual_joint_singleton_medium_nonmodulus_licences
+    (K : ℕ) (hK : 2 ≤ K) {κ ζ kap : ℝ} (hζ : 0 < ζ) (hkap : 0 < kap)
+    (hgap : 1/(1+kap) < 1-κ) :
+    ∃ N₀ : ℕ,
+      let I := {r : OccupiedSingletonMedium K κ ζ // N₀ ≤ r.N}
+      UniformAuxiliarySW (fun r : I => r.val.atom) 1 ∧
+      ∀ r : I,
+        let d := r.val.atom
+        1 ≤ d.U ∧ 1 ≤ d.V ∧ Real.exp (Real.exp 1) < d.scale ∧
+        (1/32 : ℝ)*d.scale ≤ (d.residue.natAbs : ℝ) ∧
+        (d.residue.natAbs : ℝ) ≤ d.scale^(1+kap) ∧
+        d.scale^(2*ζ) ≤ d.U ∧ d.U ≤ d.scale^(1/3+ζ/2) ∧
+        (∀ n ∈ d.alphaCarrier, ‖d.alpha n‖ ≤ 1) ∧
+        (∀ n ∈ d.alphaCarrier, d.alpha n ≠ 0 → ∀ p : ℕ, p.Prime → p ∣ n →
+          d.scale^(1/(Real.log (Real.log d.scale))^3) < (p : ℝ)) ∧
+        ∀ m ∈ d.betaCarrier, ‖d.beta m‖ ≤ (m.divisors.card : ℝ)^5 := by
+  exact exists_actual_joint_singleton_medium_polylog_nonmodulus_licences K 1 hK hζ hkap hgap
 
 end
 end ImbalancedChen.P5Z.OriginalJointPresievedCompiler

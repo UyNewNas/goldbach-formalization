@@ -25,8 +25,8 @@ private def factoredSingleton (d : MediumAtom) (n N m r : ℕ) (eta : ℚ)
     (nu eps : ℝ) (key : Key n m r) (i : ℕ × ℕ × ℕ) : MediumAtom :=
   withComputedWFactors d n N m r eta (nu*eps^2) (nu*eps) key i.1 i.2.1 i.2.2
 
-private structure SingletonCellAtom (n R K : ℕ) (eta : ℚ) (nu eps trim : ℝ) where
-  source : OccupiedSingletonMedium K trim (zeta n eta)
+private structure SingletonCellAtom (n R K freqPower : ℕ) (eta : ℚ) (nu eps trim : ℝ) where
+  source : OccupiedSingletonMedium K trim (zeta n eta) freqPower
   m : ℕ
   r : ℕ
   rank_le : r ≤ R
@@ -37,29 +37,29 @@ private structure SingletonCellAtom (n R K : ℕ) (eta : ℚ) (nu eps trim : ℝ
   active : let d := factoredSingleton source.atom n source.N m r eta nu eps key indices
     (∃ q, d.gamma1 q ≠ 0) ∧ (∃ q, d.gamma2 q ≠ 0) ∧ (∃ q, d.gamma3 q ≠ 0)
 
-private abbrev SingletonCellAtom.atom {n R K : ℕ} {eta : ℚ} {nu eps trim : ℝ}
-    (w : SingletonCellAtom n R K eta nu eps trim) : MediumAtom :=
+private abbrev SingletonCellAtom.atom {n R K freqPower : ℕ} {eta : ℚ} {nu eps trim : ℝ}
+    (w : SingletonCellAtom n R K freqPower eta nu eps trim) : MediumAtom :=
   factoredSingleton w.source.atom n w.source.N w.m w.r eta nu eps w.key w.indices
 
 private theorem existing_singleton_family_gates
-    (n R K : ℕ) (hK : 2 ≤ K) (eta : ℚ) (heta : 0 < eta) {nu eps : ℝ}
+    (n R K freqPower : ℕ) (hK : 2 ≤ K) (eta : ℚ) (heta : 0 < eta) {nu eps : ℝ}
     (hnu : 0 < nu) (heps : 0 < eps) (he : eps < epsilonBudget n eta nu)
     {trim kap : ℝ} (hkap : 0 < kap) (hsmall : kap ≤ sigma n eta/200)
     (htrim : 0 < trim) (hreserve : trim < kap/(4*(1+kap))) :
     ∃ N₀ m₀ : ℕ, 2 ≤ N₀ ∧
-      let I := {r : SingletonCellAtom n R K eta nu eps trim // N₀ ≤ r.source.N ∧ m₀ ≤ r.m}
+      let I := {r : SingletonCellAtom n R K freqPower eta nu eps trim // N₀ ≤ r.source.N ∧ m₀ ≤ r.m}
       UniformAuxiliarySW (fun r : I => r.val.atom) 1 ∧
       ∀ r : I, MediumAdmissible 5 (sigma n eta) kap (1/32) r.val.atom := by
   have hgap : 1/(1+kap) < 1-trim := by
     have hh := (lt_div_iff₀ (by positivity : 0 < 4*(1+kap))).mp hreserve
     apply (div_lt_iff₀ (by positivity : 0 < 1+kap)).mpr
     nlinarith only [hh,hkap]
-  obtain ⟨Ns,hSW,hsrc⟩ := exists_actual_joint_singleton_medium_nonmodulus_licences
-    K hK (analytic_choice_bounds n eta heta).1 hkap hgap
+  obtain ⟨Ns,hSW,hsrc⟩ := exists_actual_joint_singleton_medium_polylog_nonmodulus_licences
+    K freqPower hK (analytic_choice_bounds n eta heta).1 hkap hgap
   obtain ⟨Nb,m₀,hNb,hnum⟩ := exists_computed_all16_medium_numeric_threshold n R eta heta
     hnu heps he (c := 1/512) (C := 32) (by norm_num) (by norm_num) hkap hsmall htrim hreserve
   let N₀ := max Ns Nb
-  let I := {r : SingletonCellAtom n R K eta nu eps trim // N₀ ≤ r.source.N ∧ m₀ ≤ r.m}
+  let I := {r : SingletonCellAtom n R K freqPower eta nu eps trim // N₀ ≤ r.source.N ∧ m₀ ≤ r.m}
   refine ⟨N₀,m₀,hNb.trans (le_max_right _ _),?_,?_⟩
   · change UniformAuxiliarySW (fun r : I => r.val.atom) 1
     intro P hP
@@ -143,8 +143,8 @@ private theorem existing_singleton_family_gates
 /-- The F043 retained Medium mode on the actual marked modulus carrier
 of every certified original C whole cell. The original restoring scalar
 and signed coefficients stay in the estimate. -/
-theorem exists_actual_joint_singleton_all16_medium_log_saving
-    (n R K : ℕ) (hK : 2 ≤ K) (eta : ℚ) (heta : 0 < eta) {nu eps : ℝ}
+theorem exists_actual_joint_singleton_all16_medium_polylog_log_saving
+    (n R K freqPower : ℕ) (hK : 2 ≤ K) (eta : ℚ) (heta : 0 < eta) {nu eps : ℝ}
     (hnu : 0 < nu) (heps : 0 < eps) (he : eps < epsilonBudget n eta nu)
     {trim kap : ℝ} (hkap : 0 < kap) (hsmall : kap ≤ sigma n eta/200)
     (htrim : 0 < trim) (hreserve : trim < kap/(4*(1+kap)))
@@ -161,7 +161,7 @@ theorem exists_actual_joint_singleton_all16_medium_log_saving
     ∀ P : ℝ, 0 < P → ∃ D : ℝ, 0 < D ∧ ∃ N₀ m₀ : ℕ,
       ∀ (N j : ℕ) (o : Fin 3) (row : List Block)
         (p : Fin 1 → Fin (N+1)) (τ : ℝ) (position : ℕ),
-      N₀ ≤ N → |τ| ≤ 2*Real.pi*(1+Real.log (N : ℝ)) →
+      N₀ ≤ N → |τ| ≤ 2*Real.pi*(1+Real.log (N : ℝ)^freqPower) →
       jointSingletonChartWeight 3 N trim j p ≠ 0 →
       let X := (2 : ℝ)^j
       let z := singletonChartRoughness K j
@@ -177,10 +177,10 @@ theorem exists_actual_joint_singleton_all16_medium_log_saving
       ‖orderScalar o * (P3BActualNormalizedOccurrences.occurrenceScalarProduct (roles o.val) row : ℂ)‖ *
         (D*N/Real.log (N : ℝ)^P) := by
   intro P hP
-  obtain ⟨Ns,m₀,hNs,hSW,hAdmissible⟩ := existing_singleton_family_gates n R K hK eta heta
+  obtain ⟨Ns,m₀,hNs,hSW,hAdmissible⟩ := existing_singleton_family_gates n R K freqPower hK eta heta
     hnu heps he hkap hsmall htrim hreserve
   obtain ⟨hz,_,hσ,hσmax⟩ := analytic_choice_bounds n eta heta
-  let I := {r : SingletonCellAtom n R K eta nu eps trim // Ns ≤ r.source.N ∧ m₀ ≤ r.m}
+  let I := {r : SingletonCellAtom n R K freqPower eta nu eps trim // Ns ≤ r.source.N ∧ m₀ ≤ r.m}
   have hEstimate : RestrictedMediumTarget (fun i : I => i.val.atom) :=
     f041RestrictedMedium_of_classical_spectral_inputs _ 5 1 J₀ hJ hσ hσmax
       (c₀ := 1/32) hkap.le (by linarith) (by norm_num)
@@ -224,9 +224,9 @@ theorem exists_actual_joint_singleton_all16_medium_log_saving
       · by_cases h₃ : ∃ q, d.gamma3 q ≠ 0
         · have hF : firstMedium (originalLower X (zeta n eta)) (originalUpper X (zeta n eta)) row =
               some s.position.val := hposition.symm ▸ hFirst
-          let source : OccupiedSingletonMedium K trim (zeta n eta) :=
+          let source : OccupiedSingletonMedium K trim (zeta n eta) freqPower :=
             ⟨N,j,o,row,p,τ,hτ,ht,hOcc,s,hF,owner,ho,seed⟩
-          let atom : SingletonCellAtom n R K eta nu eps trim :=
+          let atom : SingletonCellAtom n R K freqPower eta nu eps trim :=
             ⟨source,m,r,hr,M,key,hCell,i,⟨h₁,h₂,h₃⟩⟩
           let a : I := ⟨atom,hnS,hm⟩
           have had := hAdmissible a
@@ -301,6 +301,42 @@ theorem exists_actual_joint_singleton_all16_medium_log_saving
     _ ≤ 7*(C^3*(B'*N/Real.log (N : ℝ)^P)) :=
       mul_le_mul_of_nonneg_right (by exact_mod_cast hcard) (by positivity)
     _ = _ := by ring
+
+theorem exists_actual_joint_singleton_all16_medium_log_saving
+    (n R K : ℕ) (hK : 2 ≤ K) (eta : ℚ) (heta : 0 < eta) {nu eps : ℝ}
+    (hnu : 0 < nu) (heps : 0 < eps) (he : eps < epsilonBudget n eta nu)
+    {trim kap : ℝ} (hkap : 0 < kap) (hsmall : kap ≤ sigma n eta/200)
+    (htrim : 0 < trim) (hreserve : trim < kap/(4*(1+kap)))
+    (J₀ : ℕ) (hJ : 2 ≤ J₀)
+    {Mₛ Hₛ Eₛ : ℕ+ → Type} [∀ z, Countable (Mₛ z)] [∀ z, Countable (Hₛ z)]
+    [∀ z, MeasurableSpace (Mₛ z)] [∀ z, MeasurableSingletonClass (Mₛ z)]
+    [∀ z, MeasurableSpace (Hₛ z)] [∀ z, MeasurableSingletonClass (Hₛ z)]
+    [∀ z, Fintype (Eₛ z)]
+    (t : ∀ z, Mₛ z → ℝ) (khol : ∀ z, Hₛ z → ℕ)
+    (RM : ∀ z, Bool → Mₛ z → ℤ → ℂ) (RH : ∀ z, Bool → Hₛ z → ℕ → ℂ)
+    (lambda : ∀ z, Eₛ z → ℝ) (RE : ∀ z, Bool → Eₛ z → ℤ → ℂ)
+    (hClassical : ClassicalInputs Mₛ Hₛ Eₛ t khol RM RH lambda RE J₀
+      (min (1/4 : ℝ) (((sigma n eta/280)/8)/(44*(kap+120))))) :
+    ∀ P : ℝ, 0 < P → ∃ D : ℝ, 0 < D ∧ ∃ N₀ m₀ : ℕ,
+      ∀ (N j : ℕ) (o : Fin 3) (row : List Block)
+        (p : Fin 1 → Fin (N+1)) (τ : ℝ) (position : ℕ),
+      N₀ ≤ N → |τ| ≤ 2*Real.pi*(1+Real.log (N : ℝ)) →
+      jointSingletonChartWeight 3 N trim j p ≠ 0 →
+      let X := (2 : ℝ)^j
+      let z := singletonChartRoughness K j
+      let y := (2*X)^(1/3 : ℝ)
+      blockCoefficient z y o.val (p 0).val row ≠ 0 →
+      firstMedium (originalLower X (zeta n eta)) (originalUpper X (zeta n eta)) row = some position →
+      ∀ {m r : ℕ}, m₀ ≤ m → r ≤ R → ∀ {M : Set (ℝ × ℝ)} (key : Key n m r),
+      WholeCell eta (nu*eps^2) M key.1 key.2.1 key.2.2 →
+      let Q := wholeCellModuli N eta (nu*eps^2) key.1 key.2.1 key.2.2
+      let rho := jointPresievedSigma n N eta ((N : ℝ)^(nu*eps^2)) ((N : ℝ)^(nu*eps)) (nativeMask M N)
+      ‖finiteProductSignedError (Icc 1 (64*N)) Q N (fun q => (rho q : ℂ))
+        (singletonRetainedMass z y τ o row)‖ ≤
+      ‖orderScalar o * (P3BActualNormalizedOccurrences.occurrenceScalarProduct (roles o.val) row : ℂ)‖ *
+        (D*N/Real.log (N : ℝ)^P) := by
+  simpa only [pow_one] using exists_actual_joint_singleton_all16_medium_polylog_log_saving n R K 1 hK eta heta hnu heps he
+    hkap hsmall htrim hreserve J₀ hJ t khol RM RH lambda RE hClassical
 
 end
 end ImbalancedChen.P5Z.OriginalJointPresievedCompiler

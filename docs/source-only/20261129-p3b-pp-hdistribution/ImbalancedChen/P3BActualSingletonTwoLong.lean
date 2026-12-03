@@ -445,13 +445,13 @@ private theorem singleton_long_dyadic (a : Occurrence) {B : ℝ}
 /-- The occupied no-Medium row with two long occurrences in the same
 original singleton group has arbitrary retained-mode log accuracy on
 the actual C high-modulus coefficient. -/
-theorem eventually_actual_joint_singleton_twoLong_logAccuracy
-    (K A : ℕ) {κ ζ : ℝ} (hκ : κ < 1) (hζ : 0 < ζ) (hpower : 30*ζ < 1/20) :
+theorem eventually_actual_joint_singleton_twoLong_polylog_logAccuracy
+    (K A freqPower : ℕ) {κ ζ : ℝ} (hκ : κ < 1) (hζ : 0 < ζ) (hpower : 30*ζ < 1/20) :
     ∀ᶠ N : ℕ in atTop, ∀ (n : ℕ) (eta : ℚ), 0 < eta → ∀ (nu eps : ℝ),
       0 < nu → 0 < eps → eps < epsilonBudget n eta nu →
-      ∀ (E : ℕ × ℕ → Prop) (cutoff j : ℕ) (o : Fin 3) (row : List Block)
+      ∀ (E : ℕ × ℕ → Prop) (keep : ℕ → Prop) (_ : DecidablePred keep) (j : ℕ) (o : Fin 3) (row : List Block)
         (t : Fin 1 → Fin (N+1)) (τ : ℝ),
-        |τ| ≤ 2*Real.pi*(1+Real.log (N:ℝ)) →
+        |τ| ≤ 2*Real.pi*(1+Real.log (N:ℝ)^freqPower) →
         jointSingletonChartWeight 3 N κ j t ≠ 0 →
         let X := (2:ℝ)^j
         let z := singletonChartRoughness K j
@@ -461,7 +461,7 @@ theorem eventually_actual_joint_singleton_twoLong_logAccuracy
         (longBlocks (originalUpper X ζ) row).length = 2 →
         let w := (N:ℝ)^(nu*eps^2)
         let B := (N:ℝ)^(nu*eps)
-        let Q := (jointSupport n N eta w E).filter (fun q => cutoff < q)
+        let Q := (jointSupport n N eta w E).filter keep
         let rho := jointPresievedSigma n N eta w B E
         ‖finiteProductSignedError (Icc 1 (64*N)) Q N (fun q => (rho q:ℂ))
           (singletonRetainedMass z y τ o row)‖ ≤
@@ -469,12 +469,13 @@ theorem eventually_actual_joint_singleton_twoLong_logAccuracy
   let C : ℝ := 64+(2+4*Real.pi)^2
   have hC : 0≤C := by dsimp [C]; positivity
   have ha : 0 < 1-κ := sub_pos.mpr hκ
-  have hBrun := eventually_twoLongJointSignedError_logAccuracy (A+2) 4 C hC
+  let V := max 4 (2*freqPower)
+  have hBrun := eventually_twoLongJointSignedError_logAccuracy (A+2) V C hC
   filter_upwards [eventually_twoLong_short_budget hζ hpower,
     eventually_singleton_rough_budget K ha, eventually_singleton_mobius_below_long ha hζ,
     hBrun, eventually_one_le_nat_log, eventually_ge_atTop (32:ℕ)]
     with N hShortN hRoughN hMobiusN hBrunN hlog hN
-  intro n eta heta nu eps hnu heps he E cutoff j o row t τ hτ ht X z y hOcc hBranch hTwo w B Q rho
+  intro n eta heta nu eps hnu heps he E keep _ j o row t τ hτ ht X z y hOcc hBranch hTwo w B Q rho
   have hX : 1 ≤ X := one_le_pow₀ (by norm_num)
   have hNpos : 0 < N := by omega
   have hN1 : (1:ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
@@ -536,7 +537,7 @@ theorem eventually_actual_joint_singleton_twoLong_logAccuracy
     change 2^k * (2^r * lowerProduct short) = _ at h1
     rw [Nat.mul_assoc,h1]
     exact hProd.2.1.trans hpN
-  have hJoint : J * ((2^(k+1):ℕ):ℝ) * ((2^(r+1):ℕ):ℝ) ≤ C*(N:ℝ)*l^4 := by
+  have hJoint : J * ((2^(k+1):ℕ):ℝ) * ((2^(r+1):ℕ):ℝ) ≤ C*(N:ℝ)*l^V := by
     let T := lowerProduct short
     have hL : 1+l≤2*l := by linarith
     have hMass' : J ≤ (2*l)^(4:ℕ)*(T:ℝ) := by
@@ -552,28 +553,34 @@ theorem eventually_actual_joint_singleton_twoLong_logAccuracy
       _ ≤ 64*l^4*(N:ℝ) := mul_le_mul_of_nonneg_left hProdReal (by positivity)
       _ = 64*(N:ℝ)*l^4 := by ring
       _ ≤ _ := by
-        apply mul_le_mul_of_nonneg_right _ (by positivity)
-        apply mul_le_mul_of_nonneg_right _ (by positivity)
-        dsimp [C]
-        linarith [sq_nonneg (2+4*Real.pi)]
+        apply mul_le_mul
+        · apply mul_le_mul_of_nonneg_right _ (by positivity)
+          dsimp [C]
+          linarith only [sq_nonneg (2+4*Real.pi)]
+        · exact pow_le_pow_right₀ hlog (le_max_left _ _)
+        · positivity
+        · positivity
   obtain ⟨hz1,hzx⟩ := hRoughN j hBounds.1 hBounds.2
   let f := longProfile k u.1 τ
   let g := longProfile r v.1 τ
-  have hFreq : |τ| ≤ 4*Real.pi*l := hτ.trans (by nlinarith [Real.pi_pos])
+  have hlF : 1 ≤ l^freqPower := one_le_pow₀ hlog
+  have hFreq : |τ| ≤ 4*Real.pi*l^freqPower := hτ.trans (by
+    nlinarith only [mul_nonneg (Real.pi_pos.le) (sub_nonneg.mpr hlF)])
   have longVar (k : ℕ) (a : Role) (hk1 : (1:ℝ)<((2^k:ℕ):ℝ)) :
-      intervalVariation (2^k) (2^(k+1)) (longProfile k a τ) ≤ (2+4*Real.pi)*l := by
+      intervalVariation (2^k) (2^(k+1)) (longProfile k a τ) ≤ (2+4*Real.pi)*l^freqPower := by
     refine (longProfile_intervalVariation_le k a τ hk1).trans ?_
-    nlinarith only [hFreq,hlog]
+    nlinarith only [hFreq,hlF]
   have hVar :
-      intervalVariation (2^k) (2^(k+1)) f * intervalVariation (2^r) (2^(r+1)) g ≤ C*l^4 := by
+      intervalVariation (2^k) (2^(k+1)) f * intervalVariation (2^r) (2^(r+1)) g ≤ C*l^V := by
     calc
-      _ ≤ ((2+4*Real.pi)*l)*((2+4*Real.pi)*l) :=
+      _ ≤ ((2+4*Real.pi)*l^freqPower)*((2+4*Real.pi)*l^freqPower) :=
         mul_le_mul (longVar k u.1 hk1) (longVar r v.1 hr1) (intervalVariation_nonneg _ _ _)
           (by positivity)
-      _ = (2+4*Real.pi)^2*l^2 := by ring
+      _ = (2+4*Real.pi)^2*l^(2*freqPower) := by
+        rw [Nat.mul_comm 2 freqPower,pow_mul]; ring
       _ ≤ _ := by
         exact mul_le_mul (by dsimp [C]; linarith)
-          (pow_le_pow_right₀ hlog (by norm_num)) (by positivity) hC
+          (pow_le_pow_right₀ hlog (le_max_right _ _)) (by positivity) hC
   have hEst := hBrunN Q' ρ (2^k) (2^(k+1)) (2^r) (2^(r+1)) (Nat.floor z) S P α f g
     hQsub (fun q hq => (hdata q hq).2.2.1.symm) hρ hz1 hzx
     (fun p hp => mem_primesUpTo.mp hp) (longProfile_norm_le_one k u.1 τ hk1)
@@ -625,13 +632,13 @@ private theorem eventually_singleton_scale_growth {a d D : ℝ}
 An occupied chart row has one or two long occurrences by the original
 chart reserves, and each of these cases has an actual same-coefficient
 signed estimate. -/
-theorem eventually_actual_joint_singleton_noMedium_logAccuracy
-    (K A : ℕ) {κ ζ : ℝ} (hκ : κ < 1) (hζ : 0 < ζ) (hpower : 30*ζ < 1/20) :
+theorem eventually_actual_joint_singleton_noMedium_polylog_logAccuracy
+    (K A freqPower : ℕ) {κ ζ : ℝ} (hκ : κ < 1) (hζ : 0 < ζ) (hpower : 30*ζ < 1/20) :
     ∀ᶠ N : ℕ in atTop, ∀ (n : ℕ) (eta : ℚ), 0 < eta → ∀ (nu eps : ℝ),
       0 < nu → 0 < eps → eps < epsilonBudget n eta nu →
-      ∀ (E : ℕ × ℕ → Prop) (cutoff j : ℕ) (o : Fin 3) (row : List Block)
+      ∀ (E : ℕ × ℕ → Prop) (keep : ℕ → Prop) (_ : DecidablePred keep) (j : ℕ) (o : Fin 3) (row : List Block)
         (t : Fin 1 → Fin (N+1)) (τ : ℝ),
-        |τ| ≤ 2*Real.pi*(1+Real.log (N:ℝ)) →
+        |τ| ≤ 2*Real.pi*(1+Real.log (N:ℝ)^freqPower) →
         jointSingletonChartWeight 3 N κ j t ≠ 0 →
         let X := (2:ℝ)^j
         let z := singletonChartRoughness K j
@@ -640,7 +647,7 @@ theorem eventually_actual_joint_singleton_noMedium_logAccuracy
         firstMedium (originalLower X ζ) (originalUpper X ζ) row = none →
         let w := (N:ℝ)^(nu*eps^2)
         let B := (N:ℝ)^(nu*eps)
-        let Q := (jointSupport n N eta w E).filter (fun q => cutoff < q)
+        let Q := (jointSupport n N eta w E).filter keep
         let rho := jointPresievedSigma n N eta w B E
         ‖finiteProductSignedError (Icc 1 (64*N)) Q N (fun q => (rho q:ℂ))
           (singletonRetainedMass z y τ o row)‖ ≤
@@ -651,10 +658,10 @@ theorem eventually_actual_joint_singleton_noMedium_logAccuracy
   have hLong := eventually_singleton_scale_growth (D:=4)
     (d:=3*ζ/4) ha (by positivity) (by norm_num)
   filter_upwards [hShort,hLong,eventually_ge_atTop (2:ℕ),eventually_one_le_nat_log,
-    eventually_actual_joint_singleton_oneLong_logAccuracy K A hκ hζ hpower,
-    eventually_actual_joint_singleton_twoLong_logAccuracy K A hκ hζ hpower]
+    eventually_actual_joint_singleton_oneLong_polylog_logAccuracy K A freqPower hκ hζ hpower,
+    eventually_actual_joint_singleton_twoLong_polylog_logAccuracy K A freqPower hκ hζ hpower]
     with N hShortN hLongN hN hlog hOneN hTwoN
-  intro n eta heta nu eps hnu heps he E cutoff j o row t τ hτ ht X z y hOcc hBranch w B Q rho
+  intro n eta heta nu eps hnu heps he E keep _ j o row t τ hτ ht X z y hOcc hBranch w B Q rho
   have hBounds := occupied_singleton_chart_bounds (by omega : 0<N) ht
   have hX : 1≤X := one_le_pow₀ (by norm_num)
   have hz : 0≤z := by
@@ -680,11 +687,60 @@ theorem eventually_actual_joint_singleton_noMedium_logAccuracy
     (by simpa only [show (2:ℝ)*2=4 by norm_num] using hLongN X hBounds.1) hBranch).1
   have hden : 0 ≤ Real.log (N:ℝ)^A := pow_nonneg (zero_le_one.trans hlog) _
   rcases hCases with h₁ | h₂
-  · exact (hOneN n eta heta nu eps hnu heps he E cutoff j o row t τ hτ ht hOcc hBranch h₁).trans
+  · exact (hOneN n eta heta nu eps hnu heps he E keep _ j o row t τ hτ ht hOcc hBranch h₁).trans
       (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) (Nat.cast_nonneg _)) hden)
   · have hπ : 0 ≤ Real.pi := Real.pi_pos.le
-    exact (hTwoN n eta heta nu eps hnu heps he E cutoff j o row t τ hτ ht hOcc hBranch h₂).trans
+    exact (hTwoN n eta heta nu eps hnu heps he E keep _ j o row t τ hτ ht hOcc hBranch h₂).trans
       (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) (Nat.cast_nonneg _)) hden)
+
+theorem eventually_actual_joint_singleton_twoLong_logAccuracy
+    (K A : ℕ) {κ ζ : ℝ} (hκ : κ < 1) (hζ : 0 < ζ) (hpower : 30*ζ < 1/20) :
+    ∀ᶠ N : ℕ in atTop, ∀ (n : ℕ) (eta : ℚ), 0 < eta → ∀ (nu eps : ℝ),
+      0 < nu → 0 < eps → eps < epsilonBudget n eta nu →
+      ∀ (E : ℕ × ℕ → Prop) (cutoff j : ℕ) (o : Fin 3) (row : List Block)
+        (t : Fin 1 → Fin (N+1)) (τ : ℝ),
+        |τ| ≤ 2*Real.pi*(1+Real.log (N:ℝ)) →
+        jointSingletonChartWeight 3 N κ j t ≠ 0 →
+        let X := (2:ℝ)^j
+        let z := singletonChartRoughness K j
+        let y := (2*X)^(1/3:ℝ)
+        blockCoefficient z y o.val (t 0).val row ≠ 0 →
+        firstMedium (originalLower X ζ) (originalUpper X ζ) row = none →
+        (longBlocks (originalUpper X ζ) row).length = 2 →
+        let w := (N:ℝ)^(nu*eps^2)
+        let B := (N:ℝ)^(nu*eps)
+        let Q := (jointSupport n N eta w E).filter (fun q => cutoff < q)
+        let rho := jointPresievedSigma n N eta w B E
+        ‖finiteProductSignedError (Icc 1 (64*N)) Q N (fun q => (rho q:ℂ))
+          (singletonRetainedMass z y τ o row)‖ ≤
+          12*(N:ℝ)/Real.log (N:ℝ)^A := by
+  filter_upwards [eventually_actual_joint_singleton_twoLong_polylog_logAccuracy K A 1 hκ hζ hpower] with N hN
+  intro n eta heta nu eps hnu heps he E cutoff
+  simpa only [pow_one] using hN n eta heta nu eps hnu heps he E (fun q => cutoff < q) inferInstance
+
+theorem eventually_actual_joint_singleton_noMedium_logAccuracy
+    (K A : ℕ) {κ ζ : ℝ} (hκ : κ < 1) (hζ : 0 < ζ) (hpower : 30*ζ < 1/20) :
+    ∀ᶠ N : ℕ in atTop, ∀ (n : ℕ) (eta : ℚ), 0 < eta → ∀ (nu eps : ℝ),
+      0 < nu → 0 < eps → eps < epsilonBudget n eta nu →
+      ∀ (E : ℕ × ℕ → Prop) (cutoff j : ℕ) (o : Fin 3) (row : List Block)
+        (t : Fin 1 → Fin (N+1)) (τ : ℝ),
+        |τ| ≤ 2*Real.pi*(1+Real.log (N:ℝ)) →
+        jointSingletonChartWeight 3 N κ j t ≠ 0 →
+        let X := (2:ℝ)^j
+        let z := singletonChartRoughness K j
+        let y := (2*X)^(1/3:ℝ)
+        blockCoefficient z y o.val (t 0).val row ≠ 0 →
+        firstMedium (originalLower X ζ) (originalUpper X ζ) row = none →
+        let w := (N:ℝ)^(nu*eps^2)
+        let B := (N:ℝ)^(nu*eps)
+        let Q := (jointSupport n N eta w E).filter (fun q => cutoff < q)
+        let rho := jointPresievedSigma n N eta w B E
+        ‖finiteProductSignedError (Icc 1 (64*N)) Q N (fun q => (rho q:ℂ))
+          (singletonRetainedMass z y τ o row)‖ ≤
+          (12+2*(2+4*Real.pi))*(N:ℝ)/Real.log (N:ℝ)^A := by
+  filter_upwards [eventually_actual_joint_singleton_noMedium_polylog_logAccuracy K A 1 hκ hζ hpower] with N hN
+  intro n eta heta nu eps hnu heps he E cutoff
+  simpa only [pow_one] using hN n eta heta nu eps hnu heps he E (fun q => cutoff < q) inferInstance
 
 end
 end ImbalancedChen.P5Z.OriginalJointPresievedCompiler

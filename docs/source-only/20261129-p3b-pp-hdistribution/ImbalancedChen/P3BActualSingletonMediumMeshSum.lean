@@ -35,8 +35,8 @@ private theorem certified_count (n m R : ℕ) (eta : ℚ) (omega : ℝ) (M : Set
 has arbitrary log accuracy even when the fine mesh grows as log^J. The
 summands are the same signed original cell moduli occurring in the
 physical partition, with no restriction on the original ALL16 policy. -/
-theorem eventually_actual_singleton_medium_whole_mesh_log_saving
-    (n R K J : ℕ) (hK : 2 ≤ K) (hMesh : 0 < J) (eta : ℚ) (heta : 0 < eta)
+theorem eventually_actual_singleton_medium_whole_mesh_polylog_log_saving
+    (n R K J freqPower : ℕ) (hK : 2 ≤ K) (hMesh : 0 < J) (eta : ℚ) (heta : 0 < eta)
     {nu eps : ℝ} (hnu : 0 < nu) (heps : 0 < eps) (he : eps < epsilonBudget n eta nu)
     {trim kap : ℝ} (hkap : 0 < kap) (hsmall : kap ≤ sigma n eta/200)
     (htrim : 0 < trim) (hreserve : trim < kap/(4*(1+kap)))
@@ -52,7 +52,7 @@ theorem eventually_actual_singleton_medium_whole_mesh_log_saving
       (min (1/4 : ℝ) (((sigma n eta/280)/8)/(44*(kap+120))))) :
     ∀ P : ℝ, 0 < P → ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop,
       ∀ (j : ℕ) (o : Fin 3) (row : List Block) (p : Fin 1 → Fin (N+1)) (τ : ℝ) (position : ℕ),
-      |τ| ≤ 2*Real.pi*(1+Real.log (N : ℝ)) →
+      |τ| ≤ 2*Real.pi*(1+Real.log (N : ℝ)^freqPower) →
       jointSingletonChartWeight 3 N trim j p ≠ 0 →
       let X := (2 : ℝ)^j
       let z := singletonChartRoughness K j
@@ -70,8 +70,8 @@ theorem eventually_actual_singleton_medium_whole_mesh_log_saving
         (D*N/Real.log (N : ℝ)^P) := by
   intro P hP
   let A := P+(J*(4+R) : ℕ)
-  obtain ⟨B,hB,N₀,m₀,hLocal⟩ := exists_actual_joint_singleton_all16_medium_log_saving
-    n R K hK eta heta hnu heps he hkap hsmall htrim hreserve
+  obtain ⟨B,hB,N₀,m₀,hLocal⟩ := exists_actual_joint_singleton_all16_medium_polylog_log_saving
+    n R K freqPower hK eta heta hnu heps he hkap hsmall htrim hreserve
     J₀ hJ₀ t khol RM RH lambda RE hClassical A (by dsimp [A]; positivity)
   let C := (R+1 : ℝ)*(n+1)^4*3^(4+R)
   have hC : 0 < C := by dsimp [C]; positivity
@@ -118,6 +118,42 @@ theorem eventually_actual_singleton_medium_whole_mesh_log_saving
       rw [Real.rpow_add hLp,Real.rpow_natCast]
       field_simp
     _ = _ := rfl
+
+theorem eventually_actual_singleton_medium_whole_mesh_log_saving
+    (n R K J : ℕ) (hK : 2 ≤ K) (hMesh : 0 < J) (eta : ℚ) (heta : 0 < eta)
+    {nu eps : ℝ} (hnu : 0 < nu) (heps : 0 < eps) (he : eps < epsilonBudget n eta nu)
+    {trim kap : ℝ} (hkap : 0 < kap) (hsmall : kap ≤ sigma n eta/200)
+    (htrim : 0 < trim) (hreserve : trim < kap/(4*(1+kap)))
+    (J₀ : ℕ) (hJ₀ : 2 ≤ J₀)
+    {Mₛ Hₛ Eₛ : ℕ+ → Type} [∀ z, Countable (Mₛ z)] [∀ z, Countable (Hₛ z)]
+    [∀ z, MeasurableSpace (Mₛ z)] [∀ z, MeasurableSingletonClass (Mₛ z)]
+    [∀ z, MeasurableSpace (Hₛ z)] [∀ z, MeasurableSingletonClass (Hₛ z)]
+    [∀ z, Fintype (Eₛ z)]
+    (t : ∀ z, Mₛ z → ℝ) (khol : ∀ z, Hₛ z → ℕ)
+    (RM : ∀ z, Bool → Mₛ z → ℤ → ℂ) (RH : ∀ z, Bool → Hₛ z → ℕ → ℂ)
+    (lambda : ∀ z, Eₛ z → ℝ) (RE : ∀ z, Bool → Eₛ z → ℤ → ℂ)
+    (hClassical : ClassicalInputs Mₛ Hₛ Eₛ t khol RM RH lambda RE J₀
+      (min (1/4 : ℝ) (((sigma n eta/280)/8)/(44*(kap+120))))) :
+    ∀ P : ℝ, 0 < P → ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop,
+      ∀ (j : ℕ) (o : Fin 3) (row : List Block) (p : Fin 1 → Fin (N+1)) (τ : ℝ) (position : ℕ),
+      |τ| ≤ 2*Real.pi*(1+Real.log (N : ℝ)) →
+      jointSingletonChartWeight 3 N trim j p ≠ 0 →
+      let X := (2 : ℝ)^j
+      let z := singletonChartRoughness K j
+      let y := (2*X)^(1/3 : ℝ)
+      blockCoefficient z y o.val (p 0).val row ≠ 0 →
+      firstMedium (originalLower X (zeta n eta)) (originalUpper X (zeta n eta)) row = some position →
+      ∀ M : Set (ℝ × ℝ),
+      let m := ⌈Real.log (N : ℝ)^J⌉₊
+      let omega := nu*eps^2
+      let rho := jointPresievedSigma n N eta ((N : ℝ)^omega) ((N : ℝ)^(nu*eps)) (nativeMask M N)
+      ‖∑ key ∈ certifiedWholeKeys n m R eta omega M,
+        finiteProductSignedError (Icc 1 (64*N)) (rankedWholeModuli N eta omega key) N
+          (fun q => (rho q : ℂ)) (singletonRetainedMass z y τ o row)‖ ≤
+      ‖orderScalar o * (P3BActualNormalizedOccurrences.occurrenceScalarProduct (roles o.val) row : ℂ)‖ *
+        (D*N/Real.log (N : ℝ)^P) := by
+  simpa only [pow_one] using eventually_actual_singleton_medium_whole_mesh_polylog_log_saving n R K J 1 hK hMesh eta heta hnu heps he
+    hkap hsmall htrim hreserve J₀ hJ₀ t khol RM RH lambda RE hClassical
 
 end
 end ImbalancedChen.P5Z.OriginalJointPresievedCompiler
