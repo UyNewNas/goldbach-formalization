@@ -568,6 +568,21 @@ theorem manuscriptPrimeHarmonic_eq_rows {N : ℕ} (hN : 1 < N) :
 def manuscriptMass (N : ℕ) : ℝ :=
   ∑ t ∈ manuscriptRows N (fun _ => False), 1 / (Nat.totient (t.1 * t.2) : ℝ)
 
+private theorem manuscriptMass_eq_box_sum {N : ℕ} (hN : 1 < N) :
+    manuscriptMass N = ∑ p ∈ manuscriptPrimePairs N, ∏ i, 1 / ((p i : ℝ) - 1) := by
+  rw [manuscriptMass, manuscriptRows_sum_eq hN]
+  apply Finset.sum_congr rfl
+  intro p hp
+  have hbox := (Finset.mem_filter.mp hp).1
+  have hbounds := mem_actualPrimeBoxTuples_iff.mp hbox
+  have hinj : Function.Injective p := by
+    apply StrictMono.injective
+    apply Fin.strictMono_iff_lt_succ.mpr
+    intro i
+    fin_cases i
+    exact_mod_cast (hbounds 0).2.2.2.trans_le (hbounds 1).2.2.1
+  rw [← actualPrimeBoxTuple_reciprocalTotient hbox hinj, Fin.prod_univ_two]
+
 private theorem eventually_manuscriptMass_le :
     ∃ A : ℝ, 0 < A ∧ ∀ᶠ N : ℕ in atTop, manuscriptMass N ≤ A := by
   have hlim := tendsto_actualPrimeBoxMass ![a, h] ![h, d]
@@ -578,27 +593,52 @@ private theorem eventually_manuscriptMass_le :
   refine ⟨|M| + 1, by positivity, ?_⟩
   filter_upwards [(tendsto_order.1 hlim).2 _ hA, eventually_ge_atTop (2 : ℕ)] with N hmass hN
   apply le_trans ?_ hmass.le
-  rw [manuscriptMass, manuscriptRows_sum_eq (by omega : 1 < N)]
+  rw [manuscriptMass_eq_box_sum (by omega : 1 < N)]
   unfold actualPrimeBoxMass
-  calc
-    _ = ∑ p ∈ manuscriptPrimePairs N, ∏ i, 1 / ((p i : ℝ) - 1) := by
-      apply Finset.sum_congr rfl
-      intro p hp
-      have hbox := (Finset.mem_filter.mp hp).1
-      have hbounds := mem_actualPrimeBoxTuples_iff.mp hbox
-      have hne : p 0 ≠ p 1 := by
-        have hlt : (p 0 : ℝ) < p 1 := (hbounds 0).2.2.2.trans_le (hbounds 1).2.2.1
-        exact Nat.ne_of_lt (by exact_mod_cast hlt)
-      have hinj : Function.Injective p := by
-        intro i j hij
-        fin_cases i <;> fin_cases j
-        · rfl
-        · exact (hne hij).elim
-        · exact (hne hij.symm).elim
-        · rfl
-      rw [← actualPrimeBoxTuple_reciprocalTotient hbox hinj, Fin.prod_univ_two]
-    _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-      (fun _ hp _ => actualPrimeBoxWeight_nonneg hp)
+  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+    (fun _ hp _ => actualPrimeBoxWeight_nonneg hp)
+
+/-- A fixed rectangle inside the original residual gate has positive
+prime mass. This converts absolute losses into the original relative
+budget against the actual unpaired rows. -/
+theorem exists_eventually_manuscriptMass_pos_floor :
+    ∃ m : ℝ, 0 < m ∧ ∀ᶠ N : ℕ in atTop, m ≤ manuscriptMass N := by
+  let lo : Fin 2 → ℝ := ![a, h]
+  let hi : Fin 2 → ℝ := ![1 / 10, 1 / 5]
+  have hlo (i : Fin 2) : 0 < lo i := by fin_cases i <;> norm_num [lo, a, h]
+  have hb (i : Fin 2) : lo i < hi i := by fin_cases i <;> norm_num [lo, hi, a, h]
+  let M := ∏ i : Fin 2, Real.log (hi i / lo i)
+  have hM : 0 < M := Finset.prod_pos fun i _ =>
+    Real.log_pos ((one_lt_div (hlo i)).mpr (hb i))
+  refine ⟨M / 2, half_pos hM, ?_⟩
+  have hlim := tendsto_actualPrimeBoxMass lo hi hlo hb
+  filter_upwards [(tendsto_order.1 hlim).1 (M / 2) (half_lt_self hM),
+    eventually_gt_atTop (1 : ℕ)] with N hbox hN
+  refine hbox.le.trans ?_
+  rw [manuscriptMass_eq_box_sum hN]
+  unfold actualPrimeBoxMass
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · intro p hp
+    obtain ⟨hprime, hx⟩ := (mem_actualPrimeBoxTuples_log_iff hN lo hi p).mp hp
+    let x := actualPrimeTupleLog N p
+    have ⟨hu, hU⟩ := mem_logPrimeBox.mp hx 0
+    have ⟨hv, hV⟩ := mem_logPrimeBox.mp hx 1
+    change a ≤ x 0 at hu
+    change x 0 < 1 / 10 at hU
+    change h ≤ x 1 at hv
+    change x 1 < 1 / 5 at hV
+    apply (mem_manuscriptPrimePairs_iff hN).mpr
+    refine ⟨hprime, mem_currentChenUpsilon6LogRectangle.mpr ⟨hu,
+      hU.trans (by norm_num), hv, hV.trans (by norm_num)⟩, ?_⟩
+    change 2 ≤ residual x / a
+    apply (le_div_iff₀ (by norm_num [a] : 0 < a)).mpr
+    unfold residual
+    rw [physicalLevel_eq_v_of_sixth hu hv, VariableEnvelope.v_eq_min]
+    have hwall : 2 * a + x 0 + x 1 ≤ min (VariableEnvelope.A (x 1)) (VariableEnvelope.C (x 1)) := by
+      apply le_min <;> norm_num [a, VariableEnvelope.A, VariableEnvelope.C] <;> linarith only [hU, hV]
+    linarith only [hwall]
+  · intro p hp _
+    exact actualPrimeBoxWeight_nonneg (Finset.mem_filter.mp hp).1
 
 private theorem eventually_prefix_relative (e : ℝ) (he : 0 < e) :
     ∀ᶠ N : ℕ in atTop,

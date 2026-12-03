@@ -200,11 +200,19 @@ S1 三项正成本现在用同一紧致上筛策略、同一 beta 附着和自�
 删除掩码成立。平方余量和墙带质量的三个出口通过严格编译及独立内核回放，
 公理检查仅含 `propext`、`Classical.choice`、`Quot.sound`。
 
+`exists_manuscriptWSeedD5_trim_mean` 已将第一片的墙带损失接入原同层级主项。
+对实际五素数模数 `m`，权重保留 `C(mN)/(φ(m) log(Q/m))`。原严格平方界给出
+`log(Q/m) ≥ (a/5) log N`，五个互异奇素数的局部因子给出 `C(mN) ≤ 32 C(N)`。
+原 unpaired 行集包含 `[a,1/10) × [h,1/5)` 的实际素数子矩形，其倒欧拉函数
+质量最终具有固定正下界。因此可以先选统一的 `2e`，把删去边界的损失直接
+计入 `eta * manuscriptMass N * C(N)/log N`，即 H248 消费者的误差单位。
+该结论适用于任意原行删除掩码。两个变更模块通过严格编译和独立内核回放，
+两个新出口与 `eventually_manuscript_Upsilon6_ge_S1` 的公理检查仅含
+`propext`、`Classical.choice`、`Quot.sound`。
+
 仍需原二步右端中普通项的实际分布与正切换项的乘积估计，再完成四轮反馈及
-H248 的行增量。上述边界质量还须计入同一实际策略的原加权密度预算。长端
-的分布输入保留为同一 `pairPolicy` 的 `manuscriptLongPrimeSum` 有符号下界。
-F084 与 S1
-`hLower` 仍为 OPEN。
+H248 的行增量。长端的分布输入保留为同一 `pairPolicy` 的
+`manuscriptLongPrimeSum` 有符号下界。F084 与 S1 `hLower` 仍为 OPEN。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 

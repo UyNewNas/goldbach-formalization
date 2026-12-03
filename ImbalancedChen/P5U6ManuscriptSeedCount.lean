@@ -1,7 +1,9 @@
 import ImbalancedChen.P5U6ManuscriptBuchstabDensity
+import ImbalancedChen.CurrentChenInitialSource
 import ImbalancedChen.P2EnhancedCollisionThetaPayment
 import ImbalancedChen.P2EnhancedSeedSameQFeedbackGeometry
 import MathlibNt.Wu2008DoubleSieve.PhiBuchstab
+import MathlibNt.Wu2008DoubleSieve.ReboxingNormalization
 
 /-! The revised sixth-row seed uses the original finite marked counts.
 The frozen Buchstab window leads to the same-Q twenty-one-term inequality
@@ -388,6 +390,158 @@ theorem exists_manuscriptWSeed_first_pair_wall_mass_lt (eta : ℝ) (heta : 0 < e
         exact Finset.mem_filter.mpr ⟨(hmem b hb).1, (hmem b hb).2.2⟩
       · intro p hp _
         exact actualPrimeBoxWeight_nonneg (Finset.mem_filter.mp hp).1
+
+/-- The first pair piece of the original W2 row, on which the short upper
+seed has support. The two appended primes are still the physical ones. -/
+def manuscriptWSeedD5Pairs (N : ℕ) (t : ℕ × ℕ) (q : ℕ) :
+    Finset (Fin (N + 1) × Fin (N + 1)) :=
+  (pairChildren 0 0 N (manuscriptPrimeLevel N t) [t.2, t.1, q] (physicalPrime N q)).filter
+    (fun r => P5OriginalFeedbackDomains.pairProfile parameters 0
+      (pairPoint (manuscriptPrimeLevel N t) [t.2, t.1, q] r.1.val r.2.val) ≤ 11 / 5)
+
+private theorem manuscriptWSeedD5Kernel_le {N : ℕ} (hN : 1 < N) (he : Even N)
+    {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
+    {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    {r : Fin (N + 1) × Fin (N + 1)} (hr : r ∈ manuscriptWSeedD5Pairs N t q) :
+    let m := t.2 * t.1 * q * r.2.val * r.1.val
+    wuSingularSeries (m * N) / ((Nat.totient m : ℝ) * Real.log (manuscriptPrimeLevel N t / m)) ≤
+      (32 / (a / 5)) * (singularSeries N / Real.log (N : ℝ)) * (1 / (Nat.totient m : ℝ)) := by
+  let m := t.2 * t.1 * q * r.2.val * r.1.val
+  let Q := manuscriptPrimeLevel N t
+  let p : Fin 5 → ℕ := ![t.2, t.1, q, r.2.val, r.1.val]
+  obtain ⟨hchild, hshort⟩ := Finset.mem_filter.mp hr
+  have hbox := (manuscriptWSeed_first_pair_box hN ht hq hchild hshort).1
+  have hmem := (mem_actualPrimeBoxTuples_log_iff hN _ _ p).mp hbox
+  have hsmall : a / 5 ≤ physicalPrime N r.1.val := (mem_logPrimeBox.mp hmem.2 (Fin.last 4)).1
+  have hlogN := Real.log_pos (by exact_mod_cast hN : (1 : ℝ) < N)
+  have hN0 : 0 < N := by omega
+  have hpos : 0 < m := by
+    exact Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (hmem.1 0).1.pos
+      (hmem.1 1).1.pos) (hmem.1 2).1.pos) (hmem.1 3).1.pos) (hmem.1 4).1.pos
+  have ht0 : (0 : ℝ) < (Nat.totient m : ℝ) := by exact_mod_cast Nat.totient_pos.mpr hpos
+  have hR := manuscriptWSeed_pair_sameQ hN ht hq 0 hchild hshort
+  have hlogQ : (a / 5) * Real.log (N : ℝ) ≤ Real.log (Q / m) := by
+    have hres : a / 5 ≤ P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q
+        (pairWord [t.2, t.1, q] r.1.val r.2.val) := by
+      linarith only [hR.1, hR.2.2.2.2.2.2.1, hsmall]
+    have h := (le_div_iff₀ hlogN).mp hres
+    simpa only [m, P2EnhancedLowerPrimeChildGeometry.physicalLevel, residualLevel, pairWord,
+      parentProduct, List.cons_append, List.nil_append, List.prod_cons, List.prod_nil,
+      mul_one, mul_assoc] using h
+  have hseries : wuSingularSeries (m * N) ≤ 32 * singularSeries N := by
+    have hdouble {n b : ℕ} (hn : 0 < n) (hp : b.Prime) (hb : 2 < b) :
+        wuSingularSeries (b * n) ≤ 2 * wuSingularSeries n := by
+      have hs := (wuSingularSeries_pos _ hn).le
+      by_cases hdiv : b ∣ n
+      · rw [wuSingularSeries_mul_prime_of_dvd hn hp hdiv]
+        linarith only [hs]
+      · rw [wuSingularSeries_mul_prime_of_not_dvd hn hp hb hdiv]
+        rw [mul_comm (2 : ℝ)]
+        apply mul_le_mul_of_nonneg_left _ hs
+        have hb3 : (3 : ℝ) ≤ b := by exact_mod_cast (show 3 ≤ b by omega)
+        apply (div_le_iff₀ (by linarith only [hb3] : 0 < (b : ℝ) - 2)).mpr
+        linarith only [hb3]
+    have hlist (l : List ℕ) (hl : ∀ b ∈ l, b.Prime ∧ 2 < b) :
+        0 < l.prod ∧ wuSingularSeries (l.prod * N) ≤ (2 : ℝ) ^ l.length * wuSingularSeries N := by
+      induction l with
+      | nil => simp
+      | cons b l ih =>
+        have hb := hl b (List.mem_cons_self)
+        obtain ⟨hlpos, hle⟩ := ih (fun b hb => hl b (List.mem_cons_of_mem _ hb))
+        refine ⟨Nat.mul_pos hb.1.pos hlpos, ?_⟩
+        rw [List.prod_cons, mul_assoc, List.length_cons, pow_succ]
+        exact (hdouble (Nat.mul_pos hlpos hN0) hb.1 hb.2).trans (by
+          rw [mul_right_comm, mul_comm _ (2 : ℝ)]
+          exact mul_le_mul_of_nonneg_left hle (by norm_num))
+    have hall (b : ℕ) (hb : b ∈ List.ofFn p) : b.Prime ∧ 2 < b := by
+      obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hb
+      obtain ⟨hp, hdiv⟩ := hmem.1 i
+      refine ⟨hp, lt_of_le_of_ne hp.two_le ?_⟩
+      intro h
+      exact hdiv (h ▸ even_iff_two_dvd.mp he)
+    have h := (hlist (List.ofFn p) hall).2
+    rw [wuSingularSeries_eq_liu N hN0, ← currentChen_singularSeries_eq_liuSingularSeries] at h
+    simpa only [m, List.prod_ofFn, List.length_ofFn, p, Fin.prod_univ_succ, Fin.prod_univ_zero,
+      Matrix.cons_val_zero, Matrix.cons_val_succ, mul_one, mul_assoc, show (2 : ℝ)^5 = 32 by norm_num]
+      using h
+  have hmin : 0 < (a / 5) * Real.log (N : ℝ) := mul_pos (by norm_num [a]) hlogN
+  change wuSingularSeries (m * N) / ((Nat.totient m : ℝ) * Real.log (Q / m)) ≤ _
+  calc
+    _ ≤ (32 * singularSeries N) / ((Nat.totient m : ℝ) * Real.log (Q / m)) :=
+      div_le_div_of_nonneg_right hseries (mul_pos ht0 (hmin.trans_le hlogQ)).le
+    _ ≤ (32 * singularSeries N) / ((Nat.totient m : ℝ) * ((a / 5) * Real.log (N : ℝ))) :=
+      div_le_div_of_nonneg_left (mul_nonneg (by norm_num) (singularSeries_pos N).le)
+        (mul_pos ht0 hmin) (mul_le_mul_of_nonneg_left hlogQ ht0.le)
+    _ = _ := by
+      simp only [div_eq_mul_inv, mul_inv_rev, one_mul]
+      ring
+
+/-- The first actual W2 pair term may be restricted to the buffered
+square with arbitrarily small loss in the original same-Q mean kernel.
+The kernel includes the full singular series and the physical modulus. -/
+theorem exists_manuscriptWSeedD5_trim_mean (eta : ℝ) (heta : 0 < eta) :
+    ∃ e : ℝ, 0 < e ∧ 2 * e ≤ a / 50 ∧ ∀ᶠ N : ℕ in atTop, Even N → ∀ E : ℕ × ℕ → Prop,
+      let keep (t : ℕ × ℕ) (q : ℕ) (r : Fin (N + 1) × Fin (N + 1)) :=
+        let x := currentChenUpsilon6LogCoordinates N t
+        x 1 + x 0 + physicalPrime N q + physicalPrime N r.2.val + 2 * physicalPrime N r.1.val ≤
+          physicalLevel (x 0) (x 1) - 2 * e
+      let weight (t : ℕ × ℕ) (q : ℕ) (r : Fin (N + 1) × Fin (N + 1)) :=
+        let m := t.2 * t.1 * q * r.2.val * r.1.val
+        wuSingularSeries (m * N) / ((Nat.totient m : ℝ) * Real.log (manuscriptPrimeLevel N t / m))
+      (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+        ∑ r ∈ manuscriptWSeedD5Pairs N t q, weight t q r) -
+          eta * manuscriptMass N * (singularSeries N / Real.log (N : ℝ)) ≤
+        ∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+          ∑ r ∈ (manuscriptWSeedD5Pairs N t q).filter (keep t q), weight t q r := by
+  let C := (32 : ℝ) / (a / 5)
+  have hC : 0 < C := by norm_num [C, a]
+  obtain ⟨m₀, hm₀, hfloor⟩ := exists_eventually_manuscriptMass_pos_floor
+  obtain ⟨e, he, heSmall, hmass⟩ := exists_manuscriptWSeed_first_pair_wall_mass_lt
+    (eta * m₀ / C) (div_pos (mul_pos heta hm₀) hC)
+  refine ⟨e, he, heSmall, ?_⟩
+  filter_upwards [eventually_gt_atTop (1 : ℕ), hmass, hfloor] with N hN hmassN hfloorN
+  intro hEven E
+  let keep (t : ℕ × ℕ) (q : ℕ) (r : Fin (N + 1) × Fin (N + 1)) :=
+    let x := currentChenUpsilon6LogCoordinates N t
+    x 1 + x 0 + physicalPrime N q + physicalPrime N r.2.val + 2 * physicalPrime N r.1.val ≤
+      physicalLevel (x 0) (x 1) - 2 * e
+  let weight (t : ℕ × ℕ) (q : ℕ) (r : Fin (N + 1) × Fin (N + 1)) :=
+    let m := t.2 * t.1 * q * r.2.val * r.1.val
+    wuSingularSeries (m * N) / ((Nat.totient m : ℝ) * Real.log (manuscriptPrimeLevel N t / m))
+  let base (t : ℕ × ℕ) (q : ℕ) (r : Fin (N + 1) × Fin (N + 1)) :=
+    1 / (Nat.totient (t.2 * t.1 * q * r.2.val * r.1.val) : ℝ)
+  let bad (t : ℕ × ℕ) (q : ℕ) := (manuscriptWSeedD5Pairs N t q).filter (fun r => ¬ keep t q r)
+  let V := singularSeries N / Real.log (N : ℝ)
+  have hV : 0 ≤ V := div_nonneg (singularSeries_pos N).le
+    (Real.log_pos (by exact_mod_cast hN : (1 : ℝ) < N)).le
+  have hmassBad : (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+      ∑ r ∈ bad t q, base t q r) < eta * m₀ / C := by
+    simpa only [bad, manuscriptWSeedD5Pairs, keep, Finset.filter_filter, not_le, and_comm, base]
+      using hmassN E
+  have hbad : (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+      ∑ r ∈ bad t q, weight t q r) ≤ eta * manuscriptMass N * V := by
+    calc
+      _ ≤ ∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+            ∑ r ∈ bad t q, (C * V) * base t q r := by
+        exact Finset.sum_le_sum fun t ht => Finset.sum_le_sum fun q hq =>
+          Finset.sum_le_sum fun r hr => manuscriptWSeedD5Kernel_le hN hEven ht hq (Finset.mem_filter.mp hr).1
+      _ = (C * V) * (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+            ∑ r ∈ bad t q, base t q r) := by simp only [Finset.mul_sum]
+      _ ≤ (C * V) * (eta * m₀ / C) := mul_le_mul_of_nonneg_left hmassBad.le (mul_nonneg hC.le hV)
+      _ = eta * m₀ * V := by field_simp [hC.ne']
+      _ ≤ _ := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hfloorN heta.le) hV
+  have hsplit : (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+      ∑ r ∈ (manuscriptWSeedD5Pairs N t q).filter (keep t q), weight t q r) +
+      (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+        ∑ r ∈ bad t q, weight t q r) =
+      (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+        ∑ r ∈ manuscriptWSeedD5Pairs N t q, weight t q r) := by
+    simp only [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun t _ => Finset.sum_congr rfl fun q _ =>
+      Finset.sum_filter_add_sum_filter_not (manuscriptWSeedD5Pairs N t q) (keep t q) (weight t q)
+  change (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+    ∑ r ∈ manuscriptWSeedD5Pairs N t q, weight t q r) - eta * manuscriptMass N * V ≤ _
+  linarith only [hsplit, hbad]
 
 private theorem nested_buchstab_physical_exponents {N : ℕ}
     {Q chi bound : ℝ} {old : List ℕ} {rule : P2EnhancedLowerPrimeChildCarriers.SingleRule}
