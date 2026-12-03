@@ -195,22 +195,22 @@ private theorem band_control {f : ℕ → ℂ} {N i q : ℕ}
     ‖band f i q‖ ≤ 1 ∧ (band f i q ≠ 0 → q.Coprime N) :=
   ⟨by unfold band; split_ifs <;> simp_all, fun h => hc q (band_nonzero h).1⟩
 
-private theorem bands_product_support {N : ℕ} {ω E₁ E₂ E₃ : ℝ}
-    {f₁ f₂ f₃ : ℕ → ℂ} {i j k a b c : ℕ}
+private theorem tensor_product_support {N : ℕ} {ω E₁ E₂ E₃ : ℝ}
+    {f₁ f₂ f₃ : ℕ → ℂ} {a b c : ℕ}
     (hcap : E₁ * E₂ * E₃ < N)
     (h₁ : ∀ q, f₁ q ≠ 0 → RoughPrimeSupportedAt ((N : ℝ)^ω) q ∧ (q : ℝ) ≤ E₁)
     (h₂ : ∀ q, f₂ q ≠ 0 → RoughPrimeSupportedAt ((N : ℝ)^ω) q ∧ (q : ℝ) ≤ E₂)
     (h₃ : ∀ q, f₃ q ≠ 0 → 0 < q ∧ (q : ℝ) ≤ E₃ ∧ ∃ t d : ℕ,
       q = t*d ∧ Squarefree t ∧ RoughPrimeSupportedAt ((N : ℝ)^ω) d)
-    (hh : band f₁ i a * band f₂ j b * band f₃ k c ≠ 0) :
+    (hh : f₁ a * f₂ b * f₃ c ≠ 0) :
     a*b*c ∈ Icc 1 N ∧ ∃ t d : ℕ, a*b*c = t*d ∧ Squarefree t ∧
       ∀ p : ℕ, p.Prime → p ∣ d → (N : ℝ)^ω ≤ (p : ℝ) := by
   obtain ⟨⟨ha,hb⟩,hc⟩ := mul_ne_zero_iff.mp hh |>.imp_left mul_ne_zero_iff.mp
-  obtain ⟨hra,haE⟩ := h₁ a (band_nonzero ha).1
-  obtain ⟨hrb,hbE⟩ := h₂ b (band_nonzero hb).1
-  obtain ⟨hc₀,hcE,t,d,hcEq,ht,hrd⟩ := h₃ c (band_nonzero hc).1
-  have ha₀ := (band_nonzero ha).2.1
-  have hb₀ := (band_nonzero hb).2.1
+  obtain ⟨hra,haE⟩ := h₁ a ha
+  obtain ⟨hrb,hbE⟩ := h₂ b hb
+  obtain ⟨hc₀,hcE,t,d,hcEq,ht,hrd⟩ := h₃ c hc
+  have ha₀ := Nat.pos_of_ne_zero hra.1
+  have hb₀ := Nat.pos_of_ne_zero hrb.1
   have hpos := Nat.mul_pos (Nat.mul_pos ha₀ hb₀) hc₀
   have hle : (a : ℝ) * b * c ≤ E₁ * E₂ * E₃ :=
     mul_le_mul (mul_le_mul haE hbE (Nat.cast_nonneg _) ((Nat.cast_nonneg a).trans haE))
@@ -229,7 +229,10 @@ private def factorTest (S₁ S₂ S₃ : Finset ℕ) (f₁ f₂ f₃ : ℕ → �
     (if Squarefree (a*b*c) then d.discrepancy (a*b*c) else 0)
 
 set_option maxHeartbeats 1500000 in
-private theorem eventually_word_box_factor_saving
+/-- The existing F041 return of a legal tensor on an actual F040 owner.
+Dyadic subdivision and the squarefree comparison preserve the original
+slot weights and complete discrepancy. -/
+theorem eventually_actual_squarefree_tensor_saving
     (K : ℕ) (hK : 2 ≤ K) {b trim width ζ κ ω : ℝ}
     (hwidth : 0 < width) (hζ : 0 < ζ) (hζmax : ζ ≤ 1/1000)
     (hκ : 0 < κ) (hκmax : κ ≤ (ζ / 2000) / 200)
@@ -253,12 +256,12 @@ private theorem eventually_word_box_factor_saving
       1 ≤ E₁ → 1 ≤ E₂ → 1 ≤ E₃ → E₁*E₂*E₃ < N →
       NumericGates N s.atom.scale s.atom.U E₁ E₂ E₃ (ζ/2000) →
       (∀ q, ‖f₁ q‖ ≤ 1 ∧ ‖f₂ q‖ ≤ 1 ∧ ‖f₃ q‖ ≤ 1) →
-      (∀ q, f₁ q ≠ 0 → q ∈ S₁ ∧ RoughPrimeSupportedAt ((N : ℝ)^ω) q ∧
-        q.Coprime N ∧ (q : ℝ) ≤ E₁) →
-      (∀ q, f₂ q ≠ 0 → q ∈ S₂ ∧ RoughPrimeSupportedAt ((N : ℝ)^ω) q ∧
-        q.Coprime N ∧ (q : ℝ) ≤ E₂) →
-      (∀ q, f₃ q ≠ 0 → q ∈ S₃ ∧ 0 < q ∧ q.Coprime N ∧ (q : ℝ) ≤ E₃ ∧
-        ∃ a d : ℕ, q = a*d ∧ Squarefree a ∧ RoughPrimeSupportedAt ((N : ℝ)^ω) d) →
+      (∀ q, f₁ q ≠ 0 → q ∈ S₁ ∧ 0 < q ∧ q.Coprime N ∧ (q : ℝ) ≤ E₁) →
+      (∀ q, f₂ q ≠ 0 → q ∈ S₂ ∧ 0 < q ∧ q.Coprime N ∧ (q : ℝ) ≤ E₂) →
+      (∀ q, f₃ q ≠ 0 → q ∈ S₃ ∧ 0 < q ∧ q.Coprime N ∧ (q : ℝ) ≤ E₃) →
+      (∀ a b c, f₁ a * f₂ b * f₃ c ≠ 0 →
+        a*b*c ∈ Icc 1 N ∧ ∃ t d : ℕ, a*b*c = t*d ∧ Squarefree t ∧
+          ∀ p : ℕ, p.Prime → p ∣ d → (N : ℝ)^ω ≤ (p : ℝ)) →
       ‖factorTest S₁ S₂ S₃ f₁ f₂ f₃ s.atom‖ ≤ D * N / Real.log N ^ A := by
   obtain ⟨Nw,hSW,hAdm⟩ := banded_family K hK (b := b) hwidth hζ hκ hgap
   obtain ⟨B,hB,x0,hx0,hbound⟩ := (f041RestrictedMedium_of_classical_spectral_inputs _ 11 1 J hJ
@@ -278,7 +281,7 @@ private theorem eventually_word_box_factor_saving
       eventually_ge_atTop ⌈x0 ^ (1 + κ)⌉₊, eventually_ge_atTop ⌈Real.exp 1⌉₊,
       eventually_squarefree_sub_medium_log_saving (A+3) 11 hω hC₀]
     with N hN hwN hxN hlogN hcollision
-  intro s hNs hs S₁ S₂ S₃ f₁ f₂ f₃ E₁ E₂ E₃ hE₁ hE₂ hE₃ hcap hg hf h₁ h₂ h₃
+  intro s hNs hs S₁ S₂ S₃ f₁ f₂ f₃ E₁ E₂ E₃ hE₁ hE₂ hE₃ hcap hg hf h₁ h₂ h₃ hmod
   have hN' : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
   have hlog : 1 ≤ Real.log N := by
     have hexp := (Nat.le_ceil (Real.exp 1)).trans (Nat.cast_le.mpr hlogN)
@@ -348,10 +351,11 @@ private theorem eventually_word_box_factor_saving
       nlinarith only [hc, hN']
     have hSq := hcollision d Y hres hY hα hβ
       (fun q hq => (hγ₁ q hq).1) (fun q hq => (hγ₂ q hq).1) (fun q hq => (hγ₃ q hq).1)
-      hs (fun a _ b _ c _ habc => bands_product_support hcap
-        (fun q hq => ⟨(h₁ q hq).2.1, (h₁ q hq).2.2.2⟩)
-        (fun q hq => ⟨(h₂ q hq).2.1, (h₂ q hq).2.2.2⟩)
-        (fun q hq => ⟨(h₃ q hq).2.1, (h₃ q hq).2.2.2⟩) habc)
+      hs (fun a _ b _ c _ habc => by
+        change band f₁ i a * band f₂ j b * band f₃ k c ≠ 0 at habc
+        obtain ⟨⟨ha,hb⟩,hc⟩ := mul_ne_zero_iff.mp habc |>.imp_left mul_ne_zero_iff.mp
+        exact hmod a b c (mul_ne_zero (mul_ne_zero (band_nonzero ha).1 (band_nonzero hb).1)
+          (band_nonzero hc).1))
     calc
       _ ≤ ‖d.signedError‖ + ‖d.signedError - squarefreeSignedError d‖ := by
         simpa only [sub_sub_cancel] using norm_sub_le d.signedError (d.signedError - squarefreeSignedError d)
@@ -375,9 +379,9 @@ private theorem eventually_word_box_factor_saving
     unfold factorTest
     rw [dyadic_tensor_sum S₁ S₂ S₃ (indices E₁) (indices E₂) (indices E₃) f₁ f₂ f₃
       (fun q hq => (h₁ q hq).1) (fun q hq => (h₂ q hq).1) (fun q hq => (h₃ q hq).1)
-      (band_reconstruct f₁ E₁ (fun q hq => ⟨Nat.pos_of_ne_zero (h₁ q hq).2.1.1, (h₁ q hq).2.2.2⟩))
-      (band_reconstruct f₂ E₂ (fun q hq => ⟨Nat.pos_of_ne_zero (h₂ q hq).2.1.1, (h₂ q hq).2.2.2⟩))
-      (band_reconstruct f₃ E₃ (fun q hq => ⟨(h₃ q hq).2.1, (h₃ q hq).2.2.2.1⟩))
+      (band_reconstruct f₁ E₁ (fun q hq => ⟨(h₁ q hq).2.1, (h₁ q hq).2.2.2⟩))
+      (band_reconstruct f₂ E₂ (fun q hq => ⟨(h₂ q hq).2.1, (h₂ q hq).2.2.2⟩))
+      (band_reconstruct f₃ E₃ (fun q hq => ⟨(h₃ q hq).2.1, (h₃ q hq).2.2.2⟩))
       (fun q => if Squarefree q then s.atom.discrepancy q else 0)]
     refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => sum_congr rfl fun k _ => ?_
     refine sum_congr rfl fun a _ => sum_congr rfl fun b _ => sum_congr rfl fun c _ => ?_
@@ -468,7 +472,7 @@ theorem eventually_signed_compact_word_box_owner_saving
   have hC : 0 < C := by dsimp [C]; positivity
   obtain ⟨Ns,_,hsrc⟩ := exists_actual_medium_family_nonmodulus_licences K hK
     (b := b) hwidth hκ hζ hgap
-  obtain ⟨D,hD,hsave⟩ := eventually_word_box_factor_saving K hK (b := b)
+  obtain ⟨D,hD,hsave⟩ := eventually_actual_squarefree_tensor_saving K hK (b := b)
     hwidth hζ (by linarith) hκ hκmax hgap (sq_pos_of_pos hε₀)
     J hJ t khol RM RH lambda RE inputs (A+(2*k+1))
   obtain ⟨Cmode,hCmode,S,hbox⟩ := eventually_signed_compact_word_box_tensor k hk (h := h)
@@ -518,9 +522,19 @@ theorem eventually_signed_compact_word_box_owner_saving
     have hFibre r : ‖factorTest P₁ P₂ P₃ (γ₁ r) (γ₂ r) (γ₃ r) v.atom‖ ≤ Err :=
       hs v hNv hsrcProd P₁ P₂ P₃ (γ₁ r) (γ₂ r) (γ₃ r) _ _ _
         hE₁ hE₂ hE₃ hcap hnum (hnorm r)
-        (fun q hq => ⟨coefficient_active hq,h₁ q (coefficient_active hq)⟩)
-        (fun q hq => ⟨coefficient_active hq,h₂ q (coefficient_active hq)⟩)
-        (h₃ r)
+        (fun q hq => by
+          obtain ⟨hr,hc,he⟩ := h₁ q (coefficient_active hq)
+          exact ⟨coefficient_active hq,Nat.pos_of_ne_zero hr.1,hc,he⟩)
+        (fun q hq => by
+          obtain ⟨hr,hc,he⟩ := h₂ q (coefficient_active hq)
+          exact ⟨coefficient_active hq,Nat.pos_of_ne_zero hr.1,hc,he⟩)
+        (fun q hq => by
+          obtain ⟨hm,hp,hc,he,_⟩ := h₃ r q hq
+          exact ⟨hm,hp,hc,he⟩)
+        (fun a b d habd => tensor_product_support hcap
+          (fun q hq => ⟨(h₁ q (coefficient_active hq)).1, (h₁ q (coefficient_active hq)).2.2⟩)
+          (fun q hq => ⟨(h₂ q (coefficient_active hq)).1, (h₂ q (coefficient_active hq)).2.2⟩)
+          (fun q hq => ⟨(h₃ r q hq).2.1, (h₃ r q hq).2.2.2⟩) habd)
     have hlen := hparts.length_eq
     simp only [List.length_finRange, List.length_append] at hlen
     have hFact (J : List (Fin k)) (hJ : J.length ≤ k) :
