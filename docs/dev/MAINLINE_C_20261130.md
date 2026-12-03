@@ -1,5 +1,24 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## F089-S1 起点密度与第一阶段最终转接（2026-12-03）
+
+`eventually_grouped_starts_lower_with_tailPP` 把 `3 D_a + D_h` 的物理密度下界
+接到实际 `3 U1 + U2`。素数前缀渐近、中心费用、经典短模数与模数素数均值
+修正均已支付。长端仍是同两份舍入系数上的 singleton PP，保留 `3:1` 和有符号
+和。输入的支撑界可由实际起点的 `q < N^(299/500)` 提供。起点数值密度接入及
+对应的带符号长端供应仍待完成。
+[起点实际计数](../../ImbalancedChen/P5OriginalStartsClassicalTail.lean)
+
+`eventually_S1_count_and_representation` 消费八组估计给出的 `D12 ≥ 1.946 H_N`
+和 `b=3/4` 下按 `K₁ = 6.761766` 的实际坏接收者上界。它保留一半已认证的
+严格余量，得到实际 `RealDb` 的正下界和 `N = p + r*q` 的素性、大小见证。
+已核对八组计数出口可在 Lean 中直接接入此处。完整冻结 F089 和实际 `hLower`
+仍待供应。
+[第一阶段最终转接](../../ImbalancedChen/P5OriginalS1SixthBudget.lean)
+
+两个改动模块和现有八组计数模块均通过严格编译及独立内核回放。四个受审查
+出口仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
 ## F086 原 U10 与 U11 的共同谐和极限（2026-12-03）
 
 `tendsto_nativeJoint_unmasked` 将原 U10 的完整低第四素数带和原 U11 的完整高带接到

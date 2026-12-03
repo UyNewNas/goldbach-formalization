@@ -1,6 +1,8 @@
 import ImbalancedChen.P5OriginalSourceBankRestoredCount
 import ImbalancedChen.P5OriginalU5ClassicalBV
 import ImbalancedChen.P5PrimeDivisorMeanCorrection
+import ImbalancedChen.UniformPrimeTail
+import AnalyticNumberTheory.PrimeDistribution.PrimeNumberTheorem
 
 /-!
 The original restored starts with their actual rounded physical rho.
@@ -17,7 +19,7 @@ The proof evidence is recorded separately from the declarations below.
 namespace ImbalancedChen.P5OriginalStartsClassicalTail
 
 noncomputable section
-open Filter
+open Filter P5OriginalStartsOneSidedCentre
 open scoped Classical BigOperators List
 open MathlibNt.SieveTheory.LiuWeight (panModulusCutoff)
 open P2LowerCapPlanIntegerRetention
@@ -223,6 +225,80 @@ theorem eventually_sourceBank_restored_starts_sharpError_sub_tailPP_normalized
   constructor
   · linarith only [(abs_le.mp hA).1, (abs_le.mp hH).1]
   · linarith only [(abs_le.mp hA).2, (abs_le.mp hH).2]
+
+/-- A lower bound on the two rounded physical densities enters the original
+grouped count. After paying the centre, prime-prefix asymptotic and classical
+range, the signed remainder uses exactly the same two rounded policies. -/
+theorem eventually_grouped_starts_lower_with_tailPP
+    (c eta : ℝ) (hc : 0 ≤ c) (heta : 0 < eta) :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ᶠ N : ℕ in atTop,
+      ∀ (epsilon tau : ℝ) (ra rh : List ℕ → Bool),
+        Even N → 0 < epsilon → epsilon < 1 / 10000 →
+        (∀ q : ℕ, P2LowerFiniteCellBetaCompiler.rho ra N (commonCap N)
+          (commonPresieve epsilon N) (cutoffA N) tau (commonBetaLevel epsilon N) q ≠ 0 → q ≤ N) →
+        (∀ q : ℕ, P2LowerFiniteCellBetaCompiler.rho rh N (commonCap N)
+          (commonPresieve epsilon N) (cutoffH N) tau (commonBetaLevel epsilon N) q ≠ 0 → q ≤ N) →
+        c * (singularSeries N / Real.log (N : ℝ)) ≤
+          3 * compiledDensity N (commonCap N) (commonPresieve epsilon N) (cutoffA N)
+            tau (commonBetaLevel epsilon N) ra +
+          compiledDensity N (commonCap N) (commonPresieve epsilon N) (cutoffH N)
+            tau (commonBetaLevel epsilon N) rh →
+        (c - eta) * singularNormalization N +
+          (3 * compiledTailPP B epsilon N (cutoffA N) tau ra +
+            compiledTailPP B epsilon N (cutoffH N) tau rh) ≤
+          3 * currentChenUpsilon1 N + currentChenUpsilon2 N := by
+  let e := eta / (3 * (c + 1))
+  have he : 0 < e := div_pos heta (by positivity)
+  have hec : e * c ≤ eta / 3 := by
+    have h := div_mul_cancel₀ eta (show 3 * (c + 1) ≠ 0 by positivity)
+    change e * (3 * (c + 1)) = eta at h
+    nlinarith only [h, he.le]
+  obtain ⟨X, _, hX⟩ := exists_primeCounting_real_relative_error_threshold_of_real_pnt
+    AnalyticNumberTheory.PrimeDistribution.primeCounting_asymptotic_real e he
+  obtain ⟨B, hB, htail⟩ :=
+    eventually_compiled_sharpError_sub_tailPP_normalized (eta / 12) (by positivity)
+  refine ⟨B, hB, ?_⟩
+  filter_upwards [htail, eventually_actual_grouped_starts_total_pi_lower_paid (eta / 3)
+    (by positivity), eventually_ge_atTop (Nat.ceil X), eventually_ge_atTop (2 : ℕ),
+    eventually_singularNormalization_pos] with N htailN hcount hNX hN hnorm
+  intro epsilon tau ra rh hEven hε hεSmall hscopeA hscopeH hdensity
+  obtain ⟨hlog, hpi⟩ := hX (N : ℝ) ((Nat.le_ceil X).trans (by exact_mod_cast hNX))
+  have hpref : chenPrimePrefix N = Nat.primesLE N := by
+    ext p
+    rw [mem_chenPrimePrefix, Nat.mem_primesLE]
+  have hpiLower : (1 - e) * ((N : ℝ) / Real.log (N : ℝ)) ≤ ((chenPrimePrefix N).card : ℝ) := by
+    rw [hpref, Nat.primesLE_card_eq_primeCounting]
+    simp only [Nat.floor_natCast] at hpi
+    linarith only [(abs_le.mp hpi).1]
+  have hD : 0 ≤ c * (singularSeries N / Real.log (N : ℝ)) :=
+    mul_nonneg hc (div_nonneg (singularSeries_pos N).le hlog.le)
+  have hscale : ((N : ℝ) / Real.log (N : ℝ)) * (singularSeries N / Real.log (N : ℝ)) =
+      singularNormalization N := by
+    simp only [singularNormalization, div_eq_mul_inv]
+    ring
+  have hpnt : (c - eta / 3) * singularNormalization N ≤
+      ((chenPrimePrefix N).card : ℝ) * (c * (singularSeries N / Real.log (N : ℝ))) := by
+    calc
+      _ ≤ ((1 - e) * c) * singularNormalization N :=
+        mul_le_mul_of_nonneg_right (by linarith only [hec]) hnorm.le
+      _ = ((1 - e) * ((N : ℝ) / Real.log (N : ℝ))) *
+          (c * (singularSeries N / Real.log (N : ℝ))) := by rw [← hscale]; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hpiLower hD
+  have hmain := hpnt.trans (mul_le_mul_of_nonneg_left hdensity (Nat.cast_nonneg _))
+  obtain ⟨hL, hwL, hwA, hwH, haCap, hhCap⟩ :=
+    original_common_gates hε (hεSmall.trans (by norm_num)) hN
+  have hcountN := hcount (commonCap N) (commonPresieve epsilon N) tau
+    (commonBetaLevel epsilon N) ra rh hEven hL hwL hwA hwH haCap hhCap
+  have hA := (abs_le.mp (htailN epsilon (cutoffA N) tau ra hscopeA)).1
+  have hH := (abs_le.mp (htailN epsilon (cutoffH N) tau rh hscopeH)).1
+  change ((chenPrimePrefix N).card : ℝ) *
+      (3 * compiledDensity N (commonCap N) (commonPresieve epsilon N) (cutoffA N)
+        tau (commonBetaLevel epsilon N) ra +
+      compiledDensity N (commonCap N) (commonPresieve epsilon N) (cutoffH N)
+        tau (commonBetaLevel epsilon N) rh) +
+    3 * sharpError epsilon N (cutoffA N) tau ra +
+    sharpError epsilon N (cutoffH N) tau rh - _ ≤ _ at hcountN
+  linarith only [hmain, hcountN, hA, hH]
 
 end
 
