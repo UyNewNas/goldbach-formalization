@@ -94,6 +94,62 @@ theorem manuscriptRows_strict_walls {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → P
     linarith only [hr.2.1, hr.2.2.2]
   · linarith only [hwall]
 
+/-- The original wall-strip deletion leaves room for the two root buffers.
+The root seed uses the physical level of this very marked pair. -/
+theorem manuscriptRows_buffered_root {N : ℕ} (hN : 1 < N) {width e : ℝ}
+    (he : 0 < e) (heSmall : e ≤ 1 / 1000) (hwidth : 2 * e ≤ width)
+    {t : Pair} (ht : t ∈ manuscriptRows N (fun u =>
+      currentChenUpsilon6LogCoordinates N u ∈
+        primeAffineWallStrip manuscriptRowForms manuscriptRowCaps width)) :
+    let x := currentChenUpsilon6LogCoordinates N t
+    let seed := physicalLevel (x 0) (x 1) - 2 * e
+    1 / 2 ≤ seed ∧ seed ≤ 153 / 256 ∧
+      2 * x 1 < seed ∧ x 1 + 2 * x 0 < seed ∧ x 1 + x 0 + 2 * a ≤ seed := by
+  let x := currentChenUpsilon6LogCoordinates N t
+  let seed := physicalLevel (x 0) (x 1) - 2 * e
+  have hdom := manuscriptRows_mem_domain hN ht
+  have hc := mem_currentChenUpsilon6LogRectangle.mp hdom.1
+  have hwall := manuscriptAdoptedDomain_le_rowCaps hdom 4
+  have haway := (Finset.mem_filter.mp ht).2.1
+  have hgap : width < |manuscriptRowForms 4 x - manuscriptRowCaps 4| :=
+    lt_of_not_ge fun hle => haway ⟨4, hle⟩
+  rw [abs_of_nonpos (sub_nonpos.mpr hwall)] at hgap
+  change width < -(x 0 + (5 / 2) * x 1 - (57 / 64 - 2 * a)) at hgap
+  have hfirstPlane : 2 * a + 2 * e ≤ 1 / 2 - x 1 / 2 - x 0 := by
+    have hu := hc.2.1.le
+    have ht' := hc.2.2.2.le
+    norm_num [a, h, d] at hu ht' ⊢
+    linarith only [hu, ht', heSmall]
+  have hres : 2 * a + 2 * e ≤ residual x := by
+    rw [residual_eq_min_of_sixth hc.1 hc.2.2.1, le_min_iff]
+    exact ⟨hfirstPlane, by linarith only [hgap, hwidth]⟩
+  have hhead : x 1 + x 0 + 2 * a ≤ seed := by
+    unfold seed
+    unfold residual at hres
+    linarith only [hres]
+  have hlow : 1 / 2 ≤ seed := by
+    unfold seed
+    rw [physicalLevel_eq_v_of_sixth hc.1 hc.2.2.1, VariableEnvelope.v_eq_min]
+    have hA : 1 / 2 + 2 * e ≤ VariableEnvelope.A (x 1) := by
+      have ht' := hc.2.2.1
+      norm_num [VariableEnvelope.A, h] at ht' ⊢
+      linarith only [ht', heSmall]
+    have hC : 1 / 2 + 2 * e ≤ VariableEnvelope.C (x 1) := by
+      have ht' := hc.2.2.2.le
+      norm_num [VariableEnvelope.C, d] at ht' ⊢
+      linarith only [ht', heSmall]
+    linarith only [le_min hA hC]
+  refine ⟨hlow, ?_, ?_, ?_, hhead⟩
+  · exact (sub_le_self _ (by positivity)).trans
+      (P5CausalPrimeCorrectionPayment.original_U6_level_le_cap x)
+  · have ht' := hc.2.2.2
+    norm_num [d] at ht'
+    linarith only [ht', hlow]
+  · have hu := hc.2.1
+    norm_num [h] at hu
+    norm_num [a] at hhead
+    linarith only [hu, hhead]
+
 /-- The sixth occurrence has the larger specified prime selected.
 Smaller primes are appended in the existing physical graph. -/
 def manuscriptLowerNode (x : Point) : TypedNode :=
