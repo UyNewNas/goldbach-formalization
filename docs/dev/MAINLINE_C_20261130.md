@@ -520,9 +520,31 @@ signed PP 供应。原种子证书使用 `Kseed = 6.81`，再与普通 `Γ7,Γ8`
 新模块通过严格编译，连同复用的有限阶乘界模块通过两次独立内核回放。
 四项接口核对通过，三个定理的传递公理只有 `propext`、`Classical.choice`、`Quot.sound`。
 
-十三个盒的非单位上界及两个高单位面均已取得。剩余的装配需与已支付的
-`Γ9`–`Γ19` 单位余因子预算、同一物理上筛系数及父行求和衔接。
-F084 整体、H248 四轮反馈和 `hLower` 仍为 OPEN。
+## F084-S1 正切换尾项进入冻稿种子费用（2026-12-03）
+
+`eventually_manuscriptWSeed_switched_mass_le_frozen` 将实际秩权的无筛质量
+精确拆成十三个非单位部分和两组单位部分。父行求和使用
+`(sum switchedMass / 4 + epsilon) * sum Theta_Q`，两个高单位面已在最后
+两个 `switchedMass` 中各计一次。原低单位计数的次幂界在乘
+`C(N)/log N` 后仍由 `epsilon * singularNormalization N` 支付。
+[低单位支付](../../ImbalancedChen/P5U6ManuscriptSwitchedMass.lean)
+
+`eventually_manuscriptWSeed_switched_tail_count_le_frozen` 将该总质量代入
+原 `Γ9`–`Γ21` 的实际正计数。A 线输入为同一物理上筛系数的 `K0` 密度界，
+B 线输入为原编号和秩上同系数的一个 signed PP 和。冻结尾项的系数为
+`switchCost = (6.81/4) * sum switchedMass`。原小素数和互素中心费用、
+低单位费用及 signed PP 界的耗损共同支付进 `epsilon * singularNormalization N`。
+
+`exists_manuscriptWSeed_corner_and_switched_le_frozen` 将角区和切换尾项接进
+实际 `manuscriptWSeedCornerAndSwitched`，共用 A 线系数，保留角区光滑宽度
+及各自的 signed PP 输入。两项几何费用分别为
+`K0*omegaCap*(227/50)/4*badMassLog` 和 `switchCost`。
+原 `Γ7,Γ8` 及其移动截点以字面计数留在普通双子费用。F084 整体、H248 四轮
+反馈和 `hLower` 仍为 OPEN。
+[原父行总质量与实际正种子接口](../../ImbalancedChen/P5U6ManuscriptSwitchedBudget.lean)
+
+七个相关模块通过严格编译，五个模块通过独立内核回放。五项公开接口类型核对通过，
+传递公理只有 `propext`、`Classical.choice`、`Quot.sound`。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 

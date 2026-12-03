@@ -195,22 +195,18 @@ theorem eventually_manuscriptWSeed_switch_nonunit_mass_le (tau : ℝ) (htau : 0 
   have hcard := (Nat.cast_le (α := ℝ)).mpr (Finset.card_le_card hsub)
   exact hcard.trans (hrough X z hX hz')
 
-/-- Pay the entire unit-cofactor mass of Gamma9--19 uniformly in the row
-mask, including both the original selected labels and their multiplicity. -/
-theorem eventually_manuscriptWSeed_early_switch_unit_mass_le
-    (epsilon : ℝ) (heps : 0 < epsilon) :
-    ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
+private theorem eventually_manuscriptWSeed_early_switch_unit_mass_le_power :
+    ∃ C : ℝ, ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
       (∑ i ∈ Finset.Icc 9 19, ∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
         ∑ l ∈ manuscriptWSeedSwitchTuples N t q i,
           if 1 ∈ manuscriptWSeedSwitchCofactors N t q l then (1 : ℝ) else 0) ≤
-        epsilon * singularNormalization N := by
+        C * (N : ℝ) ^ (1 - 2 * a / 11) := by
   let I := Finset.Icc 9 19
   let R := Finset.range (⌊(a / (227 / 50))⁻¹⌋₊ + 1)
   let theta : ℝ := 1 - 2 * a / 11
   let C : ℝ := ∑ k ∈ R, (k ^ k : ℕ)
-  have hpower := eventually_powerLog_le_singularNormalization ((I.card : ℝ) * C)
-    theta 0 (by norm_num [theta, a]) epsilon heps
-  filter_upwards [hpower, eventually_ge_atTop (2 : ℕ)] with N hpowerN hN
+  refine ⟨(I.card : ℝ) * C, ?_⟩
+  filter_upwards [eventually_ge_atTop (2 : ℕ)] with N hN
   intro E
   have hN1 : 1 < N := by omega
   let M := Finset.Icc 1 ⌊(N : ℝ) ^ theta⌋₊
@@ -281,7 +277,59 @@ theorem eventually_manuscriptWSeed_early_switch_unit_mass_le
     _ ≤ ∑ _i ∈ I, C * (N : ℝ) ^ theta := Finset.sum_le_sum hper
     _ = ((I.card : ℝ) * C) * (N : ℝ) ^ theta := by
       rw [Finset.sum_const, nsmul_eq_mul, mul_assoc]
-    _ ≤ _ := by simpa only [pow_zero, mul_one] using hpowerN
+/-- Pay the entire unit-cofactor mass of Gamma9--19 uniformly in the row
+mask, including both the original selected labels and their multiplicity. -/
+theorem eventually_manuscriptWSeed_early_switch_unit_mass_le
+    (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
+      (∑ i ∈ Finset.Icc 9 19, ∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+        ∑ l ∈ manuscriptWSeedSwitchTuples N t q i,
+          if 1 ∈ manuscriptWSeedSwitchCofactors N t q l then (1 : ℝ) else 0) ≤
+        epsilon * singularNormalization N := by
+  obtain ⟨C, hcount⟩ := eventually_manuscriptWSeed_early_switch_unit_mass_le_power
+  have hpower := eventually_powerLog_le_singularNormalization C
+    (1 - 2 * a / 11) 0 (by norm_num [a]) epsilon heps
+  filter_upwards [hcount, hpower] with N hcount hpower
+  intro E
+  exact (hcount E).trans (by simpa only [pow_zero, mul_one] using hpower)
+
+/-- The same low unit mass remains negligible after multiplying by the
+singular-series coefficient used for the positive product main term. -/
+theorem eventually_manuscriptWSeed_early_switch_unit_normalized_le
+    (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
+      (singularSeries N / Real.log N) *
+        (∑ i ∈ Finset.Icc 9 19, ∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+          ∑ l ∈ manuscriptWSeedSwitchTuples N t q i,
+            if 1 ∈ manuscriptWSeedSwitchCofactors N t q l then (1 : ℝ) else 0) ≤
+        epsilon * singularNormalization N := by
+  obtain ⟨C, hcount⟩ := eventually_manuscriptWSeed_early_switch_unit_mass_le_power
+  let d := 2 * a / 11
+  let A := |C| + 1
+  have hd : 0 < d := by norm_num [d, a]
+  have hA : 0 < A := by dsimp only [A]; positivity
+  have hlog := ((isLittleO_log_rpow_atTop hd).comp_tendsto
+    tendsto_natCast_atTop_atTop).bound (div_pos heps hA)
+  filter_upwards [hcount, hlog, eventually_ge_atTop (2 : ℕ)] with N hcount hlog hN
+  intro E
+  have hNr : (1 : ℝ) < N := by exact_mod_cast (show 1 < N by omega)
+  have hN0 := zero_lt_one.trans hNr
+  have hlogN := Real.log_pos hNr
+  have hnp : 0 < (N : ℝ) ^ d := Real.rpow_pos_of_pos hN0 _
+  change ‖Real.log (N : ℝ)‖ ≤ epsilon / A * ‖(N : ℝ) ^ d‖ at hlog
+  simp only [Real.norm_eq_abs, abs_of_pos hlogN, abs_of_pos hnp] at hlog
+  have hpower : C * (N : ℝ) ^ (1 - d) * Real.log N ≤ epsilon * N := by
+    calc
+      _ ≤ A * (N : ℝ) ^ (1 - d) * Real.log N := by
+        gcongr
+        exact (le_abs_self C).trans (le_add_of_nonneg_right zero_le_one)
+      _ ≤ A * (N : ℝ) ^ (1 - d) * (epsilon / A * (N : ℝ) ^ d) := by gcongr
+      _ = epsilon * ((N : ℝ) ^ (1 - d) * (N : ℝ) ^ d) := by field_simp [hA.ne']
+      _ = epsilon * N := by rw [← Real.rpow_add hN0, sub_add_cancel, Real.rpow_one]
+  have hbound := (hcount E).trans ((le_div_iff₀ hlogN).mpr hpower)
+  refine (mul_le_mul_of_nonneg_left hbound (div_nonneg (singularSeries_pos N).le hlogN.le)).trans_eq ?_
+  unfold singularNormalization
+  ring
 
 /-- The exact overall mass used by the compact upper coefficient splits
 into its actual Buchstab bulk and the two retained high unit masses.
