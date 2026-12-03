@@ -390,7 +390,8 @@ theorem manuscriptPrimeHarmonic_eq_rows {N : ℕ} (hN : 1 < N) :
   intro p _
   simp only [manuscriptRowCoefficient, coords_eq_tuple]
 
-private def manuscriptMass (N : ℕ) : ℝ :=
+/-- Total positive reciprocal-totient weight of the original unpaired rows. -/
+def manuscriptMass (N : ℕ) : ℝ :=
   ∑ t ∈ manuscriptRows N (fun _ => False), 1 / (Nat.totient (t.1 * t.2) : ℝ)
 
 private theorem eventually_manuscriptMass_le :
@@ -487,11 +488,12 @@ private theorem manuscript_main_signed_eq (N : ℕ) (precision : ℝ) (E : ℕ �
   simp only [pairMainAndSigned, manuscriptPhysicalDensity,
     manuscriptSignedPrimeSum, Finset.sum_add_distrib]
 
-private theorem manuscript_main_ge {N : ℕ} (hN : 1 < N) (precision eta : ℝ)
+private theorem manuscript_main_ge {N : ℕ} (precision eta : ℝ)
     (policy : (ℕ × ℕ) → List ℕ → Bool)
-    (hraw : ∀ t ∈ manuscriptRows N (fun _ => False),
-      (manuscriptRowCoefficient N t - eta) * (singularSeries N / Real.log (N : ℝ)) ≤
-        manuscriptRawDensity N (policy t))
+    (hraw : (manuscriptPrimeHarmonic N - eta * manuscriptMass N) *
+        (singularSeries N / Real.log (N : ℝ)) ≤
+      ∑ t ∈ manuscriptRows N (fun _ => False),
+        manuscriptRawDensity N (policy t) / (Nat.totient (t.1 * t.2) : ℝ))
     (hprojection : ∀ t ∈ manuscriptRows N (fun _ => False),
       manuscriptRawDensity N (policy t) - eta * singularSeries N / Real.log (N : ℝ) ≤
         manuscriptPhysicalDensity N precision (policy t) t) :
@@ -500,33 +502,50 @@ private theorem manuscript_main_ge {N : ℕ} (hN : 1 < N) (precision eta : ℝ)
       ∑ t ∈ manuscriptRows N (fun _ => False), ((chenPrimePrefix N).card : ℝ) /
         (Nat.totient (t.1 * t.2) : ℝ) *
         manuscriptPhysicalDensity N precision (policy t) t := by
-  rw [manuscriptPrimeHarmonic_eq_rows hN, manuscriptMass, Finset.mul_sum,
-    ← Finset.sum_sub_distrib, Finset.mul_sum]
-  apply Finset.sum_le_sum
-  intro t ht
-  have hr : (manuscriptRowCoefficient N t - 2 * eta) *
-      (singularSeries N / Real.log (N : ℝ)) ≤ manuscriptPhysicalDensity N precision (policy t) t := by
+  let s := singularSeries N / Real.log (N : ℝ)
+  let P := ((chenPrimePrefix N).card : ℝ)
+  have hprojected :
+      (∑ t ∈ manuscriptRows N (fun _ => False),
+        manuscriptRawDensity N (policy t) / (Nat.totient (t.1 * t.2) : ℝ)) -
+          eta * s * manuscriptMass N ≤
+        ∑ t ∈ manuscriptRows N (fun _ => False), manuscriptPhysicalDensity N precision (policy t) t /
+          (Nat.totient (t.1 * t.2) : ℝ) := by
+    rw [manuscriptMass, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    apply Finset.sum_le_sum
+    intro t ht
     have hp := hprojection t ht
     rw [mul_div_assoc] at hp
-    linarith only [hraw t ht, hp]
-  have hscaled := mul_le_mul_of_nonneg_left hr
-    (div_nonneg (Nat.cast_nonneg (chenPrimePrefix N).card)
-      (Nat.cast_nonneg (Nat.totient (t.1 * t.2))))
-  convert hscaled using 1
-  simp only [div_eq_mul_inv]
-  ring
+    simpa only [sub_div, mul_one_div] using
+      div_le_div_of_nonneg_right hp (Nat.cast_nonneg (Nat.totient (t.1 * t.2)))
+  have hweighted : s * (manuscriptPrimeHarmonic N - (2 * eta) * manuscriptMass N) ≤
+      ∑ t ∈ manuscriptRows N (fun _ => False), manuscriptPhysicalDensity N precision (policy t) t /
+        (Nat.totient (t.1 * t.2) : ℝ) := by
+    change (manuscriptPrimeHarmonic N - eta * manuscriptMass N) * s ≤ _ at hraw
+    linarith only [hraw, hprojected]
+  calc
+    _ = P * (s * (manuscriptPrimeHarmonic N - (2 * eta) * manuscriptMass N)) := mul_assoc _ _ _
+    _ ≤ P * (∑ t ∈ manuscriptRows N (fun _ => False), manuscriptPhysicalDensity N precision (policy t) t /
+        (Nat.totient (t.1 * t.2) : ℝ)) := mul_le_mul_of_nonneg_left hweighted (Nat.cast_nonneg _)
+    _ = _ := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro t _
+      simp only [div_eq_mul_inv]
+      ring
 
-/-- The original row policy supplies the adopted raw lower density, the
-marked rough support at the original common cap, and the signed error for
-the same attached coefficient. The small factor uses the total carrier reserve. -/
+/-- The original policy supplies the finite-defect lower estimate averaged
+with the positive reciprocal-totient weights of the unpaired rows. The
+marked support and signed error use the same attached policy. -/
 def ManuscriptU6Suppliers : Prop :=
   ∀ eta : ℝ, 0 < eta → ∀ ppError : ℝ, 0 < ppError →
     ∃ precisionMax : ℝ, 0 < precisionMax ∧
       ∀ precision : ℝ, 0 < precision → precision < 1 / 8 → precision < precisionMax →
       ∀ᶠ N : ℕ in atTop, Even N → ∃ policy : (ℕ × ℕ) → List ℕ → Bool,
+        ((manuscriptPrimeHarmonic N - eta * manuscriptMass N) *
+          (singularSeries N / Real.log (N : ℝ)) ≤
+          ∑ t ∈ manuscriptRows N (fun _ => False),
+            manuscriptRawDensity N (policy t) / (Nat.totient (t.1 * t.2) : ℝ)) ∧
         (∀ t ∈ manuscriptRows N (fun _ => False),
-          (manuscriptRowCoefficient N t - eta) * (singularSeries N / Real.log (N : ℝ)) ≤
-            manuscriptRawDensity N (policy t) ∧
           ∀ q ∈ fixedEvenRoughSupport (policy t) N (Nat.ceil (cutoff N))
               (attachedSmallCutoff N precision t) (cutoff N),
             fixedEvenRoughCoefficient (policy t) N (Nat.ceil (cutoff N))
@@ -535,8 +554,8 @@ def ManuscriptU6Suppliers : Prop :=
         -ppError * singularNormalization N ≤ manuscriptSignedPrimeSum N precision
           (fun _ => False) policy
 
-/-- The exact unpaired Y6 lower estimate follows from a licensed raw lower
-density and rough support at each original row, and a signed estimate for
+/-- The exact unpaired Y6 lower estimate follows from the averaged raw lower
+density, rough support of the original rows, and a signed estimate for
 the same attached coefficients. Both finite losses and the prime-prefix
 normalization are paid within the prescribed tolerance. -/
 theorem eventually_manuscript_Upsilon6_ge_of_suppliers
@@ -565,7 +584,7 @@ theorem eventually_manuscript_Upsilon6_ge_of_suppliers
     eventually_uniform_pairCorrectionCost (599 / 1000) (by norm_num) (epsilon / 4) heps4]
     with N hh hM hpi hN hpol hcorrection
   intro hEven
-  obtain ⟨policy, hraw, hpp⟩ := hpol hEven
+  obtain ⟨policy, hraw, hrough, hpp⟩ := hpol hEven
   have hN1 : 1 < N := by omega
   have hNr : (1 : ℝ) < N := by exact_mod_cast hN1
   have hlog := Real.log_pos hNr
@@ -607,13 +626,13 @@ theorem eventually_manuscript_Upsilon6_ge_of_suppliers
         mul_le_mul hhi (mul_le_mul_of_nonneg_left hM (by positivity))
           (mul_nonneg (by positivity) hM0) (by positivity)
       _ = _ := by dsimp only [eta]; field_simp; ring
-  have hphysical := manuscript_main_ge hN1 precision eta policy (fun t ht => (hraw t ht).1)
+  have hphysical := manuscript_main_ge precision eta policy hraw
     (fun t ht => hprojection N hN hEven _ t ht (policy t))
   have hcost := hcorrection (manuscriptRows N (fun _ => False)) policy
     (attachedSmallCutoff N precision) (attachedSmallLevel N precision)
     (manuscriptRows_subset_integer N (fun _ => False))
     (fun t ht k hk => (manuscriptRows_active_lt_total_carrier_of_marked_rough hN1 ht (policy t)
-      hp (hpmax.trans_le (min_le_right _ _)) (hraw t ht).2 hk).le)
+      hp (hpmax.trans_le (min_le_right _ _)) (hrough t ht) hk).le)
   have hfinite := manuscriptRows_lower_with_active_cost hN1 hp hp8 (fun _ => False) policy
   have hcount' := (sub_le_sub_left hcost _).trans hfinite
   rw [manuscript_main_signed_eq] at hcount'
