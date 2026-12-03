@@ -32,7 +32,7 @@ private theorem manuscriptWSeed_feedback_level {N : ℕ} (hN : 1 < N)
     let L := P2EnhancedLowerPrimeChildGeometry.physicalLevel N (manuscriptPrimeLevel N t)
       [t.2, t.1, q]
     physicalLevel (x 0) (x 1) = T + L ∧
-      0 < L ∧ L / (11 / 5) < chi ∧ 2 ≤ (1 - T) / L := by
+      a < L ∧ L / (11 / 5) < chi ∧ 2 ≤ (1 - T) / L := by
   obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hq
   obtain ⟨hs, hseed⟩ := Finset.mem_filter.mp hj
   let x := currentChenUpsilon6LogCoordinates N t
@@ -53,7 +53,10 @@ private theorem manuscriptWSeed_feedback_level {N : ℕ} (hN : 1 < N)
   have hLsub : L = residual x - chi := by
     rw [← hroot]
     exact (single_actual_residual hs).2.2
-  have hpos : 0 < L := div_pos (Real.log_pos (single_actual_residual hs).1) hlogN
+  have hchiA : chi < a := (manuscriptSeedChild_of_actual_prime hN ht hs hseed).2.2.2
+  have hrootBound : 2 * a ≤ residual x := (manuscriptRows_residual_bounds hN ht).1
+  have hlarge : a < L := by linarith only [hLsub, hchiA, hrootBound]
+  have hpos : 0 < L := (by norm_num [a] : 0 < a).trans hlarge
   have hv : v = (residual x - chi) / chi := by
     unfold v buchstabArgument Q chi physicalPrime
     rw [manuscriptPrimeResidualLevel hN ht, Real.log_rpow (zero_lt_one.trans hNr)]
@@ -69,7 +72,7 @@ private theorem manuscriptWSeed_feedback_level {N : ℕ} (hN : 1 < N)
     rw [hLsub]
     unfold residual
     ring
-  refine ⟨hlevel, hpos, ?_, ?_⟩
+  refine ⟨hlevel, hlarge, ?_, ?_⟩
   · change L / (11 / 5) < chi
     apply (div_lt_iff₀ (by norm_num : (0 : ℝ) < 11 / 5)).mpr
     rw [hLv, mul_comm chi]
@@ -108,7 +111,8 @@ theorem manuscriptWSeed_pair_sameQ {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Pr
   let old := [t.2, t.1, q]
   let L := P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q old
   let z := pairPoint Q old r.1.val r.2.val
-  obtain ⟨hlevel, hL, hchi, halpha⟩ := manuscriptWSeed_feedback_level hN ht hq
+  obtain ⟨hlevel, hlarge, hchi, halpha⟩ := manuscriptWSeed_feedback_level hN ht hq
+  have hL : 0 < L := (by norm_num [a] : 0 < a).trans hlarge
   change nu = T + L at hlevel
   have hbank : P5OriginalActionMassBound.originalW2At 0 = parameters := rfl
   have hm := mem_pairChildren.mp hr
@@ -135,6 +139,300 @@ theorem manuscriptWSeed_pair_sameQ {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Pr
     by linarith only [hsq], by linarith only [hsq'], ?_⟩
   apply (le_div_iff₀ hR).mpr
   linarith only [hT, hlevel, hbefore, hpos, huv]
+
+open P5OriginalActionMassBound (a1 a2 a3) in
+/-- The two new W2 pair slots have a common square reserve. In the first
+piece the two original level planes give the affine wall in the actual
+five prime exponents. -/
+theorem manuscriptWSeed_pair_buffered_squares {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    {e : ℝ} (heSmall : 2 * e ≤ a / 50) (piece : Fin 4)
+    {r : Fin (N + 1) × Fin (N + 1)}
+    (hr : r ∈ pairChildren 0 piece N (manuscriptPrimeLevel N t) [t.2, t.1, q] (physicalPrime N q))
+    (hshort : P5OriginalFeedbackDomains.pairProfile parameters piece
+      (pairPoint (manuscriptPrimeLevel N t) [t.2, t.1, q] r.1.val r.2.val) ≤ 11 / 5)
+    (hwall : piece = 0 →
+      let x := currentChenUpsilon6LogCoordinates N t
+      let tail := physicalPrime N q + physicalPrime N r.2.val + 2 * physicalPrime N r.1.val
+      x 0 + x 1 / 2 + tail ≤ 1 / 2 - 2 * e ∧
+        x 0 + (5 / 2) * x 1 + tail ≤ 57 / 64 - 2 * e) :
+    let x := currentChenUpsilon6LogCoordinates N t
+    let nu := physicalLevel (x 0) (x 1)
+    let T := x 1 + x 0 + physicalPrime N q
+    let u := physicalPrime N r.1.val
+    let v := physicalPrime N r.2.val
+    T + 2 * v ≤ nu - 2 * e ∧ T + v + 2 * u ≤ nu - 2 * e ∧
+      (T - x 1) + 2 * v ≤ nu - x 1 - 2 * e ∧
+      (T - x 1) + v + 2 * u ≤ nu - x 1 - 2 * e := by
+  let x := currentChenUpsilon6LogCoordinates N t
+  let nu := physicalLevel (x 0) (x 1)
+  let T := x 1 + x 0 + physicalPrime N q
+  let Q := manuscriptPrimeLevel N t
+  let old := [t.2, t.1, q]
+  let L := P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q old
+  let z := pairPoint Q old r.1.val r.2.val
+  obtain ⟨hlevel, hlarge, hchi, halpha⟩ := manuscriptWSeed_feedback_level hN ht hq
+  change a < L at hlarge
+  change nu = T + L at hlevel
+  have ha : 0 < a := by norm_num [a]
+  have hL : 0 < L := ha.trans hlarge
+  have hbank : P5OriginalActionMassBound.originalW2At 0 = parameters := rfl
+  have hm := mem_pairChildren.mp hr
+  have hdomain := hm.2.2.2.1
+  rw [hbank] at hdomain
+  have hz : z ∈ P2EnhancedSeedActualFeedbackAssembly.supportedPair piece := ⟨hdomain, hshort⟩
+  obtain ⟨_, _, _, _, hvS, _, _, _, _, _⟩ :=
+    all_four_pair_sameQ hlevel hL hchi halpha piece hz
+  change L * z 1 < L / (11 / 5 : ℝ) at hvS
+  have hfirst : T + 2 * (L * z 1) ≤ nu - 2 * e := by
+    linarith only [hlevel, hlarge, hL.le, heSmall, hvS]
+  have hsmall : L * z 0 = physicalPrime N r.1.val := relativePrime_physical hm.2.1
+  have hlargePrime : L * z 1 = physicalPrime N r.2.val := relativePrime_physical hm.2.1
+  have hsecond : T + L * z 1 + 2 * (L * z 0) ≤ nu - 2 * e := by
+    by_cases hp : piece = 0
+    · obtain ⟨hA, hC⟩ := hwall hp
+      have hx := mem_currentChenUpsilon6LogRectangle.mp (manuscriptRows_mem_domain hN ht).1
+      unfold nu T
+      apply (le_sub_iff_add_le).2
+      rw [physicalLevel_eq_v_of_sixth hx.1 hx.2.2.1, VariableEnvelope.v_eq_min,
+        hsmall, hlargePrime]
+      apply le_min
+      · unfold VariableEnvelope.A
+        linarith only [hA]
+      · unfold VariableEnvelope.C
+        linarith only [hC]
+    · have hbound : z 1 + 2 * z 0 ≤ (49 / 50 : ℝ) := by
+        fin_cases piece
+        · exact (hp rfl).elim
+        · have hu : z 0 < a1 parameters := hdomain.2.1
+          have hv : z 1 < a3 parameters := hdomain.2.2.2
+          norm_num [a1, a3, parameters] at hu hv
+          linarith only [hu, hv]
+        · have hu : z 0 < z 1 := hdomain.2.1
+          have hv : z 1 < a1 parameters := hdomain.2.2
+          norm_num [a1, parameters] at hv
+          linarith only [hu, hv]
+        · have hu : z 0 < a1 parameters := hdomain.2.1
+          have hv : z 1 < a2 parameters := hdomain.2.2.2
+          norm_num [a1, a2, parameters] at hu hv
+          linarith only [hu, hv]
+      have hscale := mul_le_mul_of_nonneg_left hbound hL.le
+      linarith only [hlevel, hscale, hlarge, heSmall]
+  change T + 2 * physicalPrime N r.2.val ≤ nu - 2 * e ∧ _
+  rw [← hsmall, ← hlargePrime]
+  exact ⟨hfirst, hsecond, by linarith only [hfirst], by linarith only [hsecond]⟩
+
+private theorem manuscriptWSeed_first_pair_box {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    {r : Fin (N + 1) × Fin (N + 1)}
+    (hr : r ∈ pairChildren 0 0 N (manuscriptPrimeLevel N t) [t.2, t.1, q] (physicalPrime N q))
+    (hshort : P5OriginalFeedbackDomains.pairProfile parameters 0
+      (pairPoint (manuscriptPrimeLevel N t) [t.2, t.1, q] r.1.val r.2.val) ≤ 11 / 5) :
+    let p : Fin 5 → ℕ := ![t.2, t.1, q, r.2.val, r.1.val]
+    p ∈ actualPrimeBoxTuples N (fun _ => a / 5) (fun _ => d) ∧ StrictAnti p := by
+  let p : Fin 5 → ℕ := ![t.2, t.1, q, r.2.val, r.1.val]
+  let x := currentChenUpsilon6LogCoordinates N t
+  let Q := manuscriptPrimeLevel N t
+  let old := [t.2, t.1, q]
+  let L := P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q old
+  let z := pairPoint Q old r.1.val r.2.val
+  have hx := mem_currentChenUpsilon6LogRectangle.mp (manuscriptRows_mem_domain hN ht).1
+  have ⟨_, hL, _, _⟩ := manuscriptWSeed_feedback_level hN ht hq
+  change a < L at hL
+  have ha : 0 < a := by norm_num [a]
+  have hm := mem_pairChildren.mp hr
+  have hratio : (1 / 5 : ℝ) < z 0 := by
+    have hd := hm.2.2.2.1
+    change P5OriginalActionMassBound.a0 parameters < z 0 ∧ _ at hd
+    norm_num [P5OriginalActionMassBound.a0, parameters] at hd
+    exact (by norm_num : (1 / 5 : ℝ) < 50 / 227).trans hd.1
+  have hmul := mul_le_mul_of_nonneg_left hratio.le (ha.trans hL).le
+  have hscale : L * z 0 = physicalPrime N r.1.val := relativePrime_physical hm.2.1
+  have hlo : a / 5 ≤ physicalPrime N r.1.val := by
+    linarith only [hL, hmul, hscale]
+  obtain ⟨_, _, _, hsmall, hlarge, _⟩ := manuscriptWSeed_pair_sameQ hN ht hq 0 hr hshort
+  have hq' := hq
+  obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hq'
+  have hs := mem_singleChildren.mp (Finset.mem_filter.mp hj).1
+  have hrow : (t.1, t.2) ∈ manuscriptRows N (fun _ => False) := by
+    simp only [manuscriptRows, Finset.mem_filter] at ht ⊢
+    exact ⟨ht.1, not_false, ht.2.2⟩
+  have hx' := ((mem_manuscriptPrimePairs_iff hN).mp
+    ((manuscriptPrimePairs_iff_rows hN ![t.1, t.2]).mpr hrow)).1
+  have primeAndNotDvd {m k : ℕ} (hm : m.Prime ∧ m.Coprime (N * k)) : m.Prime ∧ ¬m ∣ N :=
+    ⟨hm.1, hm.1.coprime_iff_not_dvd.mp (Nat.coprime_mul_iff_right.mp hm.2).1⟩
+  have hp : ∀ i : Fin 5, (p i).Prime ∧ ¬p i ∣ N := by
+    intro i
+    fin_cases i
+    · exact hx' 1
+    · exact hx' 0
+    · exact primeAndNotDvd hs.1
+    · exact primeAndNotDvd hm.1.2
+    · exact primeAndNotDvd hm.1.1
+  have horder : StrictAnti (actualPrimeTupleLog N p) := by
+    apply Fin.strictAnti_iff_succ_lt.mpr
+    intro i
+    fin_cases i
+    · exact hx.2.1.trans_le hx.2.2.1
+    · exact hs.2.2.2.1
+    · exact hlarge
+    · exact hsmall
+  have hlo' : a / 5 ≤ actualPrimeTupleLog N p (Fin.last 4) := hlo
+  have hhi' : actualPrimeTupleLog N p 0 < d := hx.2.2.2
+  exact ⟨(mem_actualPrimeBoxTuples_log_iff hN _ _ p).mpr ⟨hp, mem_logPrimeBox.mpr fun i =>
+      ⟨hlo'.trans (horder.antitone (Fin.le_last i)), (horder.antitone (Fin.zero_le i)).trans_lt hhi'⟩⟩,
+    (actualPrimeTupleLog_strictAnti_iff hN p (fun i => (hp i).1.pos)).mp horder⟩
+
+/-- The supported actual D5 pairs excluded by the two original level
+planes have arbitrarily small reciprocal-totient mass. The positive
+square reserve is fixed before the target threshold and works under any
+deletion mask on the original root rows. -/
+theorem exists_manuscriptWSeed_first_pair_wall_mass_lt (eta : ℝ) (heta : 0 < eta) :
+    ∃ e : ℝ, 0 < e ∧ 2 * e ≤ a / 50 ∧ ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
+      (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t,
+        ∑ r ∈ (pairChildren 0 0 N (manuscriptPrimeLevel N t) [t.2, t.1, q]
+          (physicalPrime N q)).filter (fun r =>
+            P5OriginalFeedbackDomains.pairProfile parameters 0
+              (pairPoint (manuscriptPrimeLevel N t) [t.2, t.1, q] r.1.val r.2.val) ≤ 11 / 5 ∧
+              let x := currentChenUpsilon6LogCoordinates N t
+              physicalLevel (x 0) (x 1) - 2 * e <
+                x 1 + x 0 + physicalPrime N q + physicalPrime N r.2.val + 2 * physicalPrime N r.1.val),
+          1 / (Nat.totient (t.2 * t.1 * q * r.2.val * r.1.val) : ℝ)) < eta := by
+  let proj (i : Fin 5) : (Fin 5 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj i
+  let forms (j : Fin 2) := ![(1 / 2 : ℝ), 5 / 2] j • proj 0 + proj 1 + proj 2 + proj 3 + (2 : ℝ) • proj 4
+  let caps : Fin 2 → ℝ := ![1 / 2, 57 / 64]
+  have hforms (j : Fin 2) : forms j ≠ 0 := by
+    intro hz
+    have h := congrArg (fun f : (Fin 5 → ℝ) →L[ℝ] ℝ => f ![0, 1, 0, 0, 0]) hz
+    change (![(1 / 2 : ℝ), 5 / 2] j * 0 + 1 + 0 + 0 + 2 * 0 : ℝ) = 0 at h
+    norm_num at h
+  obtain ⟨width, hwidth, N₀, hN₀, hmass⟩ := exists_actualPrimeAffineWallStrip_mass_lt
+    (a := a / 5) (b := d) (by norm_num [a]) (by norm_num [a, d]) forms caps hforms eta heta
+  let e := min (width / 2) (a / 100)
+  have hbound : 2 * e ≤ width := by linarith only [min_le_left (width / 2) (a / 100)]
+  refine ⟨e, lt_min (by positivity) (by norm_num [a]), ?_, ?_⟩
+  · linarith only [min_le_right (width / 2) (a / 100)]
+  filter_upwards [eventually_ge_atTop N₀] with N hN
+  intro E
+  have hN1 : 1 < N := by omega
+  let pairs (t : ℕ × ℕ) (q : ℕ) :=
+    (pairChildren 0 0 N (manuscriptPrimeLevel N t) [t.2, t.1, q] (physicalPrime N q)).filter (fun r =>
+      P5OriginalFeedbackDomains.pairProfile parameters 0
+        (pairPoint (manuscriptPrimeLevel N t) [t.2, t.1, q] r.1.val r.2.val) ≤ 11 / 5 ∧
+        let x := currentChenUpsilon6LogCoordinates N t
+        physicalLevel (x 0) (x 1) - 2 * e <
+          x 1 + x 0 + physicalPrime N q + physicalPrime N r.2.val + 2 * physicalPrime N r.1.val)
+  let rows := (manuscriptRows N E).sigma (fun t => (manuscriptWSeedPrimes N t).sigma (pairs t))
+  let tuple (b : Σ _ : ℕ × ℕ, Σ _ : ℕ, Fin (N + 1) × Fin (N + 1)) : Fin 5 → ℕ :=
+    ![b.1.2, b.1.1, b.2.1, b.2.2.2.val, b.2.2.1.val]
+  have hinj : Function.Injective tuple := by
+    rintro ⟨⟨a₁, a₂⟩, q, r, s⟩ ⟨⟨b₁, b₂⟩, p, u, v⟩ hb
+    have h0 : a₂ = b₂ := congrFun hb 0
+    have h1 : a₁ = b₁ := congrFun hb 1
+    have h2 : q = p := congrFun hb 2
+    have h3 : s = v := Fin.ext (congrFun hb 3)
+    have h4 : r = u := Fin.ext (congrFun hb 4)
+    subst b₂ b₁ p v u
+    rfl
+  have hmem (b : Σ _ : ℕ × ℕ, Σ _ : ℕ, Fin (N + 1) × Fin (N + 1)) (hb : b ∈ rows) :
+      tuple b ∈ actualPrimeBoxTuples N (fun _ => a / 5) (fun _ => d) ∧ StrictAnti (tuple b) ∧
+      actualPrimeTupleLog N (tuple b) ∈ primeAffineWallStrip forms caps width := by
+    obtain ⟨t, q, r⟩ := b
+    obtain ⟨ht, hrest⟩ := Finset.mem_sigma.mp hb
+    obtain ⟨hq, hp⟩ := Finset.mem_sigma.mp hrest
+    obtain ⟨hr, hshort, hnear⟩ := Finset.mem_filter.mp hp
+    have ⟨hbox, hanti⟩ := manuscriptWSeed_first_pair_box hN1 ht hq hr hshort
+    refine ⟨hbox, hanti, ?_⟩
+    let x := currentChenUpsilon6LogCoordinates N t
+    have hx := mem_currentChenUpsilon6LogRectangle.mp (manuscriptRows_mem_domain hN1 ht).1
+    have hcap : physicalLevel (x 0) (x 1) = min (VariableEnvelope.A (x 1)) (VariableEnvelope.C (x 1)) := by
+      rw [physicalLevel_eq_v_of_sixth hx.1 hx.2.2.1, VariableEnvelope.v_eq_min]
+    have hlt := (manuscriptWSeed_pair_sameQ hN1 ht hq 0 hr hshort).2.2.2.2.2.2.1
+    change x 1 + x 0 + physicalPrime N q + physicalPrime N r.2.val +
+      2 * physicalPrime N r.1.val < physicalLevel (x 0) (x 1) at hlt
+    change physicalLevel (x 0) (x 1) - 2 * e < x 1 + x 0 + physicalPrime N q +
+      physicalPrime N r.2.val + 2 * physicalPrime N r.1.val at hnear
+    by_cases hAC : VariableEnvelope.A (x 1) ≤ VariableEnvelope.C (x 1)
+    · rw [hcap, min_eq_left hAC] at hlt hnear
+      refine ⟨0, ?_⟩
+      change |(1 / 2 : ℝ) * x 1 + x 0 + physicalPrime N q + physicalPrime N r.2.val +
+        2 * physicalPrime N r.1.val - 1 / 2| ≤ width
+      unfold VariableEnvelope.A at hlt hnear
+      exact abs_le.mpr ⟨by linarith only [hlt, hnear, hbound], by linarith only [hlt, hwidth]⟩
+    · rw [hcap, min_eq_right (le_of_not_ge hAC)] at hlt hnear
+      refine ⟨1, ?_⟩
+      change |(5 / 2 : ℝ) * x 1 + x 0 + physicalPrime N q + physicalPrime N r.2.val +
+        2 * physicalPrime N r.1.val - 57 / 64| ≤ width
+      unfold VariableEnvelope.C at hlt hnear
+      exact abs_le.mpr ⟨by linarith only [hlt, hnear, hbound], by linarith only [hlt, hwidth]⟩
+  apply lt_of_le_of_lt _ (hmass N hN)
+  change (∑ t ∈ manuscriptRows N E, ∑ q ∈ manuscriptWSeedPrimes N t, ∑ r ∈ pairs t q,
+    1 / (Nat.totient (t.2 * t.1 * q * r.2.val * r.1.val) : ℝ)) ≤ _
+  calc
+    _ = ∑ b ∈ rows, 1 / (Nat.totient (b.1.2 * b.1.1 * b.2.1 * b.2.2.2.val * b.2.2.1.val) : ℝ) := by
+      simp only [rows, Finset.sum_sigma]
+    _ = ∑ b ∈ rows, ∏ i, 1 / ((tuple b i : ℝ) - 1) := by
+      apply Finset.sum_congr rfl
+      intro b hb
+      have h := actualPrimeBoxTuple_reciprocalTotient (hmem b hb).1 (hmem b hb).2.1.injective
+      simpa only [tuple, Fin.prod_univ_succ, Fin.prod_univ_zero, Matrix.cons_val_zero,
+        Matrix.cons_val_succ, mul_one, mul_assoc] using h
+    _ = ∑ p ∈ rows.map ⟨tuple, hinj⟩, ∏ i, 1 / ((p i : ℝ) - 1) := by
+      rw [Finset.sum_map]
+      rfl
+    _ ≤ _ := by
+      unfold actualPrimeAffineWallStripMass
+      apply Finset.sum_le_sum_of_subset_of_nonneg
+      · intro p hp
+        obtain ⟨b, hb, rfl⟩ := Finset.mem_map.mp hp
+        exact Finset.mem_filter.mpr ⟨(hmem b hb).1, (hmem b hb).2.2⟩
+      · intro p hp _
+        exact actualPrimeBoxWeight_nonneg (Finset.mem_filter.mp hp).1
+
+private theorem nested_buchstab_physical_exponents {N : ℕ}
+    {Q chi bound : ℝ} {old : List ℕ} {rule : P2EnhancedLowerPrimeChildCarriers.SingleRule}
+    {r s : Fin (N + 1)}
+    (hr : r ∈ singleChildren rule N Q old chi)
+    (hs : s ∈ singleChildren (.buchstab false bound) N Q (singleWord old r.val)
+      (physicalPrime N r.val))
+    (hw : 1 ≤ buchstabArgument Q (singleWord old r.val) s.val) :
+    let L := P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q old
+    let z := relativePrime Q old r.val
+    let parent := singleWord old r.val
+    let w := buchstabArgument Q parent s.val
+    L * z = physicalPrime N r.val ∧
+      L * (1 - z) / (w + 1) = physicalPrime N s.val ∧
+      P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q (singleWord parent s.val) =
+        L * (1 - z) * w / (w + 1) := by
+  let L := P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q old
+  let z := relativePrime Q old r.val
+  let parent := singleWord old r.val
+  let w := buchstabArgument Q parent s.val
+  have hu : L * z = physicalPrime N r.val :=
+    relativePrime_physical (mem_singleChildren.mp hr).2.1
+  have hparent : P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q parent = L * (1 - z) := by
+    rw [(single_actual_residual hr).2.2, ← hu]
+    ring
+  have hlog : 0 < Real.log (s.val : ℝ) := Real.log_pos
+    (by exact_mod_cast (mem_singleChildren.mp hs).1.1.one_lt)
+  have hwLog : w * Real.log (s.val : ℝ) =
+      Real.log (residualLevel Q parent) - Real.log (s.val : ℝ) :=
+    div_mul_cancel₀ _ hlog.ne'
+  change 1 ≤ w at hw
+  have hwp : w + 1 ≠ 0 := by linarith only [hw]
+  have hv : L * (1 - z) / (w + 1) = physicalPrime N s.val := by
+    rw [← hparent]
+    apply (div_eq_iff hwp).mpr
+    unfold P2EnhancedLowerPrimeChildGeometry.physicalLevel physicalPrime
+    rw [div_mul_eq_mul_div]
+    congr 1
+    nlinarith only [hwLog]
+  refine ⟨hu, hv, ?_⟩
+  change P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q (singleWord parent s.val) =
+    L * (1 - z) * w / (w + 1)
+  rw [(single_actual_residual hs).2.2, hparent, ← hv]
+  field_simp [hwp]
+  ring
 
 /-- The three original W2 singleton pieces and their nested Buchstab
 children keep the literal prime word and its total level. The two
@@ -169,7 +467,8 @@ theorem manuscriptWSeed_singleton_nested_sameQ {N : ℕ} (hN : 1 < N) {E : ℕ �
   let L := P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q old
   let z := relativePrime Q old r.val
   let w := buchstabArgument Q parent s.val
-  obtain ⟨hlevel, hL, hchi, halpha⟩ := manuscriptWSeed_feedback_level hN ht hq
+  obtain ⟨hlevel, hlarge, hchi, halpha⟩ := manuscriptWSeed_feedback_level hN ht hq
+  have hL : 0 < L := (by norm_num [a] : 0 < a).trans hlarge
   change nu = T + L at hlevel
   have hbank : P5OriginalActionMassBound.originalW2At 0 = parameters := rfl
   have hm := mem_singleChildren.mp hr
@@ -186,27 +485,13 @@ theorem manuscriptWSeed_singleton_nested_sameQ {N : ℕ} (hN : 1 < N) {E : ℕ �
   have hwgt : 1 < w := by linarith only [hw.1, hprofile]
   obtain ⟨hT, hw1, hR, hcut, hlower, horder, hhi, hceiling, hsq, _, _, _⟩ :=
     all_three_singleton_nested_sameQ hlevel hL hchi halpha piece hdomain hw
-  have hu : L * z = physicalPrime N r.val := relativePrime_physical hm.2.1
-  have hparent : P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q parent = L * (1 - z) := by
-    rw [(single_actual_residual hr).2.2, ← hu]
-    ring
+  obtain ⟨hu, hv, hremain⟩ := nested_buchstab_physical_exponents hr hs hw1
   have hlog : 0 < Real.log (s.val : ℝ) := Real.log_pos
     (by exact_mod_cast (mem_singleChildren.mp hs).1.1.one_lt)
-  have hwLog : w * Real.log (s.val : ℝ) =
-      Real.log (residualLevel Q parent) - Real.log (s.val : ℝ) :=
-    div_mul_cancel₀ _ hlog.ne'
-  have hv : (L * (1 - z)) / (w + 1) = physicalPrime N s.val := by
-    rw [← hparent]
-    apply (div_eq_iff (by linarith only [hw1] : w + 1 ≠ 0)).mpr
-    unfold P2EnhancedLowerPrimeChildGeometry.physicalLevel physicalPrime
-    rw [div_mul_eq_mul_div]
-    congr 1
-    nlinarith only [hwLog]
-  have hremain : P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q (singleWord parent s.val) =
-      (L * (1 - z)) * w / (w + 1) := by
-    rw [(single_actual_residual hs).2.2, hparent, ← hv]
-    field_simp [show w + 1 ≠ 0 by linarith only [hw1]]
-    ring
+  change L * z = physicalPrime N r.val at hu
+  change L * (1 - z) / (w + 1) = physicalPrime N s.val at hv
+  change P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q (singleWord parent s.val) =
+    L * (1 - z) * w / (w + 1) at hremain
   have hrpos : 0 < physicalPrime N r.val :=
     div_pos (Real.log_pos (by exact_mod_cast hm.1.1.one_lt))
       (Real.log_pos (by exact_mod_cast hN))
@@ -227,6 +512,87 @@ theorem manuscriptWSeed_singleton_nested_sameQ {N : ℕ} (hN : 1 < N) {E : ℕ �
     by linarith only [hsq], by linarith only [hsq'], ?_⟩
   apply (le_div_iff₀ hR).mpr
   linarith only [hT, hlevel, hbefore, hrpos, hspos]
+
+/-- The original singleton and its nested Buchstab child have a common
+reserve in both full-prefix and selected-prefix squares. -/
+theorem manuscriptWSeed_singleton_nested_buffered_squares {N : ℕ} (hN : 1 < N)
+    {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
+    {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t) {e : ℝ} (heSmall : 2 * e ≤ a / 50)
+    (piece : Fin 3) {r s : Fin (N + 1)}
+    (hr : r ∈ singleChildren (.w2 0 piece) N (manuscriptPrimeLevel N t) [t.2, t.1, q]
+      (physicalPrime N q))
+    (hs : s ∈ singleChildren (.buchstab false (P2EnhancedSeedSingletonPrimitive.profile
+      (relativePrime (manuscriptPrimeLevel N t) [t.2, t.1, q] r.val)))
+      N (manuscriptPrimeLevel N t) (singleWord [t.2, t.1, q] r.val) (physicalPrime N r.val))
+    (hshort : buchstabArgument (manuscriptPrimeLevel N t) (singleWord [t.2, t.1, q] r.val)
+      s.val ≤ 11 / 5) :
+    let x := currentChenUpsilon6LogCoordinates N t
+    let nu := physicalLevel (x 0) (x 1)
+    let T := x 1 + x 0 + physicalPrime N q
+    let u := physicalPrime N r.val
+    let v := physicalPrime N s.val
+    T + 2 * u ≤ nu - 2 * e ∧ T + u + 2 * v ≤ nu - 2 * e ∧
+      (T - x 1) + 2 * u ≤ nu - x 1 - 2 * e ∧
+      (T - x 1) + u + 2 * v ≤ nu - x 1 - 2 * e := by
+  let x := currentChenUpsilon6LogCoordinates N t
+  let nu := physicalLevel (x 0) (x 1)
+  let T := x 1 + x 0 + physicalPrime N q
+  let Q := manuscriptPrimeLevel N t
+  let old := [t.2, t.1, q]
+  let parent := singleWord old r.val
+  let L := P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q old
+  let z := relativePrime Q old r.val
+  let w := buchstabArgument Q parent s.val
+  obtain ⟨hlevel, hlarge, _, _⟩ := manuscriptWSeed_feedback_level hN ht hq
+  change nu = T + L at hlevel
+  change a < L at hlarge
+  have hL : 0 < L := (by norm_num [a] : 0 < a).trans hlarge
+  have hdom : z ∈ P5OriginalActionMassBound.W2SingletonDomain parameters piece :=
+    (mem_singleChildren.mp hr).2.2.1
+  rw [P2EnhancedSeedSingletonPrimitive.original_singleton_domain] at hdom
+  have hz : z ≤ (5 / 11 : ℝ) :=
+    hdom.2.le.trans (P2EnhancedSeedSingletonPrimitive.literal_bounds piece).2.2.2.1
+  have hlo : P2EnhancedSeedSingletonPrimitive.profile z - 1 ≤ w :=
+    (mem_singleChildren.mp hs).2.2.1.2.1
+  have hw : (7 / 5 : ℝ) ≤ w := by
+    unfold P2EnhancedSeedSingletonPrimitive.profile P2EnhancedSeedSingletonPrimitive.s0 at hlo
+    linarith only [hlo, hz]
+  have hwp : 0 < w + 1 := by linarith only [hw]
+  obtain ⟨hu, hv, hR⟩ := nested_buchstab_physical_exponents hr hs
+    (show 1 ≤ w by linarith only [hw])
+  change L * z = physicalPrime N r.val at hu
+  change L * (1 - z) / (w + 1) = physicalPrime N s.val at hv
+  change P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q (singleWord parent s.val) =
+    L * (1 - z) * w / (w + 1) at hR
+  have hvLo : L / 6 ≤ L * (1 - z) / (w + 1) := by
+    apply (le_div_iff₀ hwp).mpr
+    have htop := mul_le_mul_of_nonneg_left (show w + 1 ≤ 16 / 5 by
+      change w ≤ 11 / 5 at hshort
+      linarith only [hshort]) (div_nonneg hL.le (by norm_num : (0 : ℝ) ≤ 6))
+    have hbot := mul_le_mul_of_nonneg_left (show (6 / 11 : ℝ) ≤ 1 - z by
+      linarith only [hz]) hL.le
+    linarith only [htop, hbot, hL.le]
+  have hfirst : T + 2 * physicalPrime N r.val ≤ nu - 2 * e := by
+    rw [← hu]
+    have hscaled := mul_le_mul_of_nonneg_left hz hL.le
+    linarith only [hlevel, hlarge, hL.le, heSmall, hscaled]
+  have hpay : 2 * e ≤ L * (1 - z) / (w + 1) * (w - 1) := calc
+    _ ≤ (L / 6) * (2 / 5) := by linarith only [heSmall, hlarge, hL.le]
+    _ ≤ (L * (1 - z) / (w + 1)) * (2 / 5) :=
+      mul_le_mul_of_nonneg_right hvLo (by norm_num)
+    _ ≤ _ := mul_le_mul_of_nonneg_left (by linarith only [hw])
+      ((div_nonneg hL.le (by norm_num : (0 : ℝ) ≤ 6)).trans hvLo)
+  have hremain : physicalPrime N s.val + 2 * e ≤
+      P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q (singleWord parent s.val) := by
+    rw [← hv, hR, show L * (1 - z) * w / (w + 1) = (L * (1 - z) / (w + 1)) * w by ring]
+    nlinarith only [hpay]
+  have htotal : nu = T + physicalPrime N r.val + physicalPrime N s.val +
+      P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q (singleWord parent s.val) :=
+    (manuscriptWSeed_singleton_nested_sameQ hN ht hq piece hr hs hshort).1
+  have hsecond : T + physicalPrime N r.val + 2 * physicalPrime N s.val ≤ nu - 2 * e := by
+    linarith only [htotal, hremain]
+  change T + 2 * physicalPrime N r.val ≤ nu - 2 * e ∧ _
+  exact ⟨hfirst, hsecond, by linarith only [hfirst], by linarith only [hsecond]⟩
 
 def manuscriptSeedParentCutoff (N : ℕ) (t : ℕ × ℕ) : ℝ :=
   min (cutoff N) ((residualLevel (manuscriptPrimeLevel N t) [t.2, t.1]) ^ (5 / 16 : ℝ))
