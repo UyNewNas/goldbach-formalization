@@ -105,7 +105,7 @@ theorem all_fallback_defaults (n : ℕ)
     (hf : ∀j:Grid n,U1011OriginalSixteenStaticCellWinner.chosenTag (gridBox n j)=0) :
     selectedCells n=∅ ∧ kappaMax n=1/8 ∧ ellMax n=1/8 := by
   have he : selectedCells n=∅ := by
-    apply Finset.eq_empty_iff_forall_not_mem.mpr
+    apply Finset.eq_empty_iff_forall_notMem.mpr
     intro j hj
     exact (mem_selectedCells j).mp hj (hf j)
   exact ⟨he,empty_selected_defaults n he⟩
@@ -113,6 +113,7 @@ theorem all_fallback_defaults (n : ℕ)
 theorem owner_mem_selected {n N : ℕ} {t : Four} (htag : tupleTag n N t≠0) :
     owner n (coordinates N t)∈selectedCells n := (mem_selectedCells _).mpr htag
 
+set_option linter.unusedVariables false in
 /-- The scope of these parameter inequalities is ANY actual selected
 tuple, including low JOINT tuples. It is independent of source membership. -/
 theorem actual_selected_common_bounds {n N : ℕ} {t : Four} (htag : tupleTag n N t≠0)
@@ -125,7 +126,9 @@ theorem actual_selected_common_bounds {n N : ℕ} {t : Four} (htag : tupleTag n 
     exact_mod_cast kappaMax_le_cell _ hj
   have hβ : (ellMax n:ℝ)≤(cellDelta n (owner n (coordinates N t)):ℝ)/2 := by
     exact_mod_cast ellMax_le_cell _ hj
-  have heighth : (kappaMax n:ℝ)≤(1/8:ℝ) := by exact_mod_cast kappaMax_le_eighth n
+  have heighth : (kappaMax n : ℝ) ≤ (1 / 8 : ℝ) := by
+    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
+      (Rat.cast_le.mpr (kappaMax_le_eighth n) : (kappaMax n : ℝ) ≤ ((1 / 8 : ℚ) : ℝ))
   exact ⟨hk.trans heighth,hk.trans hκ,hβ⟩
 
 theorem selected_W_delta {n : ℕ} (j : Grid n) (hW : boxPolicy (gridBox n j)=wPolicy) :

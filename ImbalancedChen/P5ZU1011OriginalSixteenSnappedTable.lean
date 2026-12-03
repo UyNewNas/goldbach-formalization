@@ -11,7 +11,6 @@ fails. Its range and off-strip agreement are proved for EVERY snap map,
 so the arithmetic reserve threshold precedes all moving snap maps and all
 moving tuple keep masks. Fine original-cube meshes pass the tests and
 therefore use the literal lower-corner lookup throughout each cell.
-SOURCE_ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
 -/
 
 namespace ImbalancedChen.P5Z.U1011OriginalSixteenSnappedTable
@@ -37,7 +36,7 @@ private theorem tableKnot_surjective (j : Fin 201) (hj : 50≤j.val) :
   dsimp [tableKnot,i]
   omega
 
-private theorem same_strict_signs (x y : ℝ) (h : |x-y|<|x|) :
+private theorem same_strict_signs (x y : ℝ) (h : |x-y| < |x|) :
     (x<0 ↔ y<0) ∧ (0<x ↔ 0<y) := by
   have hx0 : x≠0 := by
     intro hx
@@ -102,7 +101,7 @@ theorem H248_lookup_stable (p : Policy) (v w : LogFour) (delta : ℝ)
     | some a =>
       cases a with
       | inl i =>
-        have hi : 50≤i.val := by
+        have hi : 50 ≤ i.val := by
           by_contra hn
           have hindex : i.val+1≤50 := by omega
           have hindexR : (i.val:ℝ)+1≤50 := by exact_mod_cast hindex
@@ -116,8 +115,8 @@ theorem H248_lookup_stable (p : Policy) (v w : LogFour) (delta : ℝ)
         let ju : Fin 201 := ⟨i.val+1,by omega⟩
         have hgl : 0<gap p jl v := by dsimp [gap,jl]; linarith
         have hgu : gap p ju v<0 := by dsimp [gap,ju]; linarith
-        have hglw := (gap_signs_stable p jl (by dsimp [jl];omega) v w delta hd hoff hclose).2.mp hgl
-        have hguw := (gap_signs_stable p ju (by dsimp [ju];omega) v w delta hd hoff hclose).1.mp hgu
+        have hglw := (gap_signs_stable p jl hi v w delta hd hoff hclose).2.mp hgl
+        have hguw := (gap_signs_stable p ju (Nat.le_succ_of_le hi) v w delta hd hoff hclose).1.mp hgu
         apply (mem_scalarCell_open_iff i hi _ _ hw).mpr
         dsimp [gap,jl,ju] at hglw hguw
         exact ⟨by linarith,by linarith⟩
@@ -156,7 +155,7 @@ def snappedProfile (delta : ℝ) (snap : LogFour→LogFour) (p : Policy) (v : Lo
   else H248 (max 2 (typedResidual p v/v 3))
 
 theorem snappedProfile_bounds (delta : ℝ) (snap : LogFour→LogFour) (p : Policy) (v : LogFour) :
-    0≤snappedProfile delta snap p v ∧ snappedProfile delta snap p v≤1 := by
+    0 ≤ snappedProfile delta snap p v ∧ snappedProfile delta snap p v≤1 := by
   unfold snappedProfile
   split_ifs <;> exact H248_bounds _
 

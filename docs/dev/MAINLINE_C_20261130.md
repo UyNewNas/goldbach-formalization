@@ -81,6 +81,27 @@
 [实际三因子分配](../../ImbalancedChen/P5ZU1011OriginalW16NativeCompletion.lean) ·
 [原乘积上界](../../ImbalancedChen/P5ZU1011OriginalW16FactorMonomials.lean)
 
+### F086 原 U10 与 U11 的实际十六策略计数
+
+固定网格及近 cap 精度后，原 U10 的低带保留全部行，U11 的高带保留原
+删行掩码。十六策略在原闭盒上取得许可，实际普通行把筛截点降到不超过
+`p₁` 后使用原商序列。原 W16 分支把实际小 beta 因子放入第三因子，
+在共同参数范围内逐项支付三条乘积预算。
+
+`original_count_upper_same_sigma` 将全体普通行推到同一个物理模数系数
+`sigma`。这个系数同时承载倒 totient 主项、带符号 AP 项和中心删除项，
+具有平方自由、与 `N` 互素、绝对值不超过一及严格的
+`q < N^(153/256)` 支撑。零标签分支仍保留实际计数。
+[实际联合行](../../ImbalancedChen/P5ZU1011OriginalSixteenJointNearCapCompiler.lean) ·
+[原物理系数](../../ImbalancedChen/P5ZU1011OriginalSixteenJointNearCapModulusConvolution.lean)
+
+41 个源码修正模块全部通过本地编译和独立内核回放。另核对了计数归约与
+系数支撑的精确类型，11 个出口只使用 `propext`、`Classical.choice`、
+`Quot.sound`。本地验收覆盖此依赖链。
+
+F086 的后续交接需要实际零标签分支的上界、同系数主项到原联合核及
+`K₀` 数值端点的比较，以及对应的带符号分布供应。
+
 ## F085-S1 原 U7、U8、U9 共用实际 A 线上筛系数（2026-12-03）
 
 S1 三项正成本现在用同一紧致上筛策略、同一 beta 附着和自然数枚举上限

@@ -1,7 +1,6 @@
 import ImbalancedChen.P5ZU1011BufferedUniformLookup
 
 /-!
-SOURCE ONLY / UNCOMPILED / NOT ROOT ACCEPTED.
 ONE explicit physical-buffer scale before ALL compact (R,w) and buffers.
 The good region retains the ENTIRE clamp R<=2w. Only its above-two part
 uses separation from the 151 proper high walls, INCLUDING knot50.
@@ -72,7 +71,7 @@ theorem query_error_lt {R w c a δ ε τ ξ ρ : ℝ}
       queryConstant a * eta c a δ ε := by
     calc
       ρ + (2 * R / w ^ 2) * ξ + (2 / w) * τ ≤ ρ + (2 / a ^ 2) * ξ + (2 / a) * τ :=
-        add_le_add (add_le_add_left hXi1 _) hTau1
+        add_le_add (add_le_add_right hXi1 _) hTau1
       _ < eta c a δ ε + (2 / a ^ 2) * eta c a δ ε + (2 / a) * eta c a δ ε :=
         add_lt_add_of_lt_of_le (add_lt_add_of_lt_of_le hρsmall hXi2) hTau2
       _ = queryConstant a * eta c a δ ε := by dsimp only [queryConstant]; ring
@@ -80,7 +79,6 @@ theorem query_error_lt {R w c a δ ε τ ξ ρ : ℝ}
   have hAdelta := mul_le_mul_of_nonneg_left hb.2.2.2.2 hA.le
   have hEq : queryConstant a * (δ / (2 * queryConstant a)) = δ / 2 := by
     field_simp [hA.ne']
-    <;> ring
   rw [hEq] at hAdelta
   have hh : |physicalQuery R w τ ξ ρ - max 2 (R / w)| < δ / 2 :=
     (hError.trans_lt hRate).trans_le hAdelta
@@ -105,8 +103,7 @@ theorem physical_cost_upper_uniform {c a δ ε : ℝ}
     have hτE := hτsmall.trans_le hb.2.2.2.1
     have hh := mul_lt_mul_of_pos_left hτE (by positivity : (0 : ℝ) < 4 / (c / 2) ^ 2)
     have hEq : (4 / (c / 2) ^ 2) * (ε * c ^ 2 / 32) = ε / 2 := by
-      field_simp [hc.ne']
-      <;> ring
+      field_simp [hc.ne']; ring
     rw [hEq] at hh
     exact hh.le.trans (by linarith only [he])
   have hUpper : physicalCost R w τ ξ ρ ≤ originalCost R w + (4 / (c / 2) ^ 2) * τ := by
@@ -126,7 +123,7 @@ theorem physical_cost_upper_uniform {c a δ ε : ℝ}
       have hCost := reciprocal_cost_upper (by positivity : 0 < c / 2) hRc hτ
         (H248_bounds (max 2 (R / w)))
       simpa only [physicalCost, originalCost, hEq] using hCost
-  exact hUpper.trans (add_le_add_left hErr _)
+  exact hUpper.trans (add_le_add_right hErr _)
 
 /-- Explicit existential form, with eta depending ONLY on four scalar
 compact/error parameters and selected before every physical tuple. -/

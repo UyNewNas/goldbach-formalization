@@ -47,7 +47,8 @@ def payment (N : ℕ) (keep : Tuple → Prop) (δ e : ℝ) : ℝ :=
   e * actualPrimeBoxMass N (fun _ : Fin 4 => (417 / 5000 : ℝ)) (fun _ => (59 / 250 : ℝ)) +
     badCostBound * maskedStripMass N keep δ
 
-private theorem finite_weight_payment (N : ℕ) (keep active : Tuple → Prop) (f : Tuple → ℝ)
+private theorem finite_weight_payment (N : ℕ) (keep active : Tuple → Prop) [DecidablePred active]
+    (f : Tuple → ℝ)
     {δ e : ℝ} (he : 0 ≤ e) (hkeep : ∀ t, active t → keep t)
     (hpaid : ∀ t ∈ tuples N, active t → f t ≤ pointError δ e (actualPrimeTupleLog N t)) :
     (∑ t ∈ tuples N, if active t then weight t * f t else 0) ≤ payment N keep δ e := by
@@ -67,20 +68,23 @@ private theorem finite_weight_payment (N : ℕ) (keep active : Tuple → Prop) (
       change weight t * f t ≤ e * weight t + badCostBound * weight t
       nlinarith only [hh, heWeight]
     · simp only [pointError, if_neg hbad] at hh
-      simp only [hbad, and_false, if_false, mul_zero, add_zero]
+      simp only [hbad, and_false, if_false, add_zero]
       simpa only [mul_comm, weight] using hh
   · simp only [if_neg hact]
     by_cases hb : keep t ∧ actualPrimeTupleLog N t ∈ knotStrip δ
     · rw [if_pos hb]
       exact add_nonneg heWeight (mul_nonneg badCostBound_pos.le hweight)
-    · rw [if_neg hb, mul_zero, add_zero]
+    · rw [if_neg hb, add_zero]
       exact heWeight
 
 theorem policyError_le_payment (N : ℕ) (mask : Set (ℝ × ℝ)) (keep : Tuple → Prop)
     {δ e : ℝ} (hd : 0 < δ) (he : 0 < e) (τ ξ ρ : BufferMap)
     (hsmall : SmallOn N δ e τ ξ ρ) (p : Policy) :
     policyError N mask keep τ ξ ρ p ≤ payment N keep δ e := by
-  apply finite_weight_payment N keep _ _ he.le (fun t ht => ht.1)
+  unfold policyError
+  refine finite_weight_payment N keep
+    (fun t => keep t ∧ actualPrimeTupleLog N t ∈ originalDomain mask ∧
+      TypedEligible p (actualPrimeTupleLog N t)) _ he.le (fun _ ht => ht.1) ?_
   intro t ht hact
   have hUpper := ordinary_upper mask p hact.2.1 hact.2.2 hd he (hsmall t ht)
   apply max_le (pointError_nonneg he.le _)
@@ -90,7 +94,10 @@ theorem envelopeError_le_payment (N : ℕ) (mask : Set (ℝ × ℝ)) (keep : Tup
     {δ e : ℝ} (hd : 0 < δ) (he : 0 < e) (τ ξ ρ : BufferMap)
     (hsmall : SmallOn N δ e τ ξ ρ) :
     envelopeError N mask keep τ ξ ρ ≤ payment N keep δ e := by
-  apply finite_weight_payment N keep _ _ he.le (fun t ht => ht.1)
+  unfold envelopeError
+  refine finite_weight_payment N keep
+    (fun t => keep t ∧ actualPrimeTupleLog N t ∈ originalDomain mask)
+    _ he.le (fun _ ht => ht.1) ?_
   intro t ht hact
   have hUpper := envelope_upper mask hact.2 hd he (hsmall t ht)
   apply max_le (pointError_nonneg he.le _)
@@ -106,7 +113,8 @@ theorem totalError_le_payment (N : ℕ) (mask : Set (ℝ × ℝ)) (keep : Tuple 
   have hp : (∑ p : Policy, policyError N mask keep τ ξ ρ p) ≤ 16 * payment N keep δ e := by
     have hh := Finset.sum_le_sum (s := (Finset.univ : Finset Policy))
       (fun p _ => policyError_le_payment N mask keep hd he τ ξ ρ hsmall p)
-    simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] using hh
+    simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      Nat.cast_ofNat] using hh
   have he' := envelopeError_le_payment N mask keep hd he τ ξ ρ hsmall
   dsimp only [totalError]
   linarith only [hp, he']

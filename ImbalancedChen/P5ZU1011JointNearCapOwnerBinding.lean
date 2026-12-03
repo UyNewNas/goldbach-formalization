@@ -101,7 +101,8 @@ theorem joint_slots_mem_box {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop} {t 
   · intro i
     have hc := (mem_chenAdditivePrimeCarrier.mp (slots_carrier ht i)).2
     exact ⟨hc.1, hc.1.coprime_iff_not_dvd.mp hc.2⟩
-  · simpa only [coordinates, cube, lower, upper] using joint_coordinates_cube hN ht
+  · simpa only [coordinates, cube, lower, upper, Rat.cast_div, Rat.cast_ofNat] using
+      joint_coordinates_cube hN ht
 
 /-- Exact full natural totient, not a selected-subproduct surrogate. -/
 theorem joint_reciprocal_totient {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop} {t : Four}

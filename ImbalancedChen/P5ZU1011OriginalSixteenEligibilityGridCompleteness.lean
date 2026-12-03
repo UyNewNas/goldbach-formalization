@@ -77,7 +77,7 @@ private theorem affine_lower_endpoint_error (a : Affine) (B : Box) (v : LogFour)
       intro i hi
       rw [abs_mul]
       exact mul_le_mul (hcoeff i) (hdist i) (abs_nonneg _) (by norm_num)
-    _ = 24 * delta := by norm_num <;> ring
+    _ = 24 * delta := by norm_num; ring
 
 private theorem affine_upper_endpoint_error (a : Affine) (B : Box) (v : LogFour)
     (delta : ℝ) (hv : v ∈ B.region) (hwidth : WidthLe B delta)
@@ -113,12 +113,12 @@ theorem uncertain_box_in_actual_proper_strip (p : Policy) (B : Box) (delta : ℝ
   have hnT : ¬CorrelatedEligible p B := of_decide_eq_false htrue
   have hnF : ¬CorrelatedIneligible p B := of_decide_eq_false hfalse
   rw [correlatedEligible_iff_margins] at hnT
-  push_neg at hnT
+  push Not at hnT
   obtain ⟨g, hg, left, hL⟩ := hnT
   have hU : 0 < (margin p left g).upper B.lo B.hi := by
     by_contra hn
     apply hnF
-    apply correlatedIneligible_iff_margin.mpr
+    apply (correlatedIneligible_iff_margin p B).mpr
     exact ⟨g, hg, left, le_of_not_gt hn⟩
   refine ⟨g, hg, left, actual_wall_ne_zero p left g hg, ?_⟩
   intro v hv
@@ -184,7 +184,7 @@ theorem exists_local_complete_radius (p : Policy) (v : LogFour)
   have hE : TypedEligible p v → correlatedEligibleTest p B = true := by
     intro he
     apply decide_eq_true
-    apply correlatedEligible_iff_margins.mpr
+    apply (correlatedEligible_iff_margins p B).mpr
     intro g hg left
     have hpos := (typedEligible_iff_positive_margins p v).mp he g hg left
     have hgap' := hgap g hg left
@@ -197,7 +197,7 @@ theorem exists_local_complete_radius (p : Policy) (v : LogFour)
   have hI : ¬TypedEligible p v → correlatedIneligibleTest p B = true := by
     intro he
     rw [typedEligible_iff_positive_margins] at he
-    push_neg at he
+    push Not at he
     obtain ⟨g, hg, left, hnonpos⟩ := he
     have hneg : (margin p left g).eval v < 0 := by
       rcases lt_or_eq_of_le hnonpos with hlt | heq
@@ -211,7 +211,7 @@ theorem exists_local_complete_radius (p : Policy) (v : LogFour)
       linarith only [hgap', hupp, heta]
     have hUQ : (margin p left g).upper B.lo B.hi ≤ 0 := by exact_mod_cast hUnonpos
     apply decide_eq_true
-    apply correlatedIneligible_iff_margin.mpr
+    apply (correlatedIneligible_iff_margin p B).mpr
     exact ⟨g, hg, left, hUQ⟩
   exact ⟨⟨fun ht => correlatedEligibleTest_sound p B ht v hv, hE⟩,
     ⟨fun ht => correlatedIneligibleTest_sound p B ht v hv, hI⟩⟩

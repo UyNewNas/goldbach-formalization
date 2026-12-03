@@ -31,8 +31,13 @@ theorem halfPiece_eval (v : LogFour) : halfPiece.eval v = (1 / 2 : ℝ) := by
   simp [halfPiece, Affine.eval]
 
 theorem wXSlack_eval (v : LogFour) : wXSlack.eval v = (25 / 128 : ℝ) - v 0 := by
-  simp [wXSlack, Affine.eval, ite_mul]
-  <;> ring
+  unfold wXSlack Affine.eval
+  rw [Finset.sum_eq_single (0 : Fin 4)]
+  · norm_num
+    ring
+  · intro i _ hi
+    simp [hi]
+  · simp
 
 theorem cap_le_piece (p : Policy) (left : Bool) (v : LogFour) :
     cap p v ≤ (capPiece p left).eval v := by

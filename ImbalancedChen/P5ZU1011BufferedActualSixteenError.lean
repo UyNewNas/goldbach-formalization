@@ -23,7 +23,7 @@ def cubeFloor : ℝ := 417 / 5000
 def badCostBound : ℝ := 8 / cubeFloor
 
 theorem cubeFloor_pos : 0 < cubeFloor := by norm_num [cubeFloor]
-theorem badCostBound_pos : 0 < badCostBound := by unfold badCostBound; positivity
+theorem badCostBound_pos : 0 < badCostBound := div_pos (by norm_num) cubeFloor_pos
 
 def scale (δ e : ℝ) : ℝ := eta cubeFloor cubeFloor δ e / 2
 
@@ -73,9 +73,11 @@ theorem eligible_scalar_parameters (mask : Set (ℝ × ℝ)) (p : Policy) {v : L
   exact ⟨(hb.1 3).trans hresL.le, hresU, hb.1 3, (hb.2 3).trans (by norm_num)⟩
 
 theorem target_cost_eq (p : Policy) (v : LogFour) :
-    originalCost (typedResidual p v) (v 3) = ordinaryKernel H248 residual p.val v := by
-  simp only [originalCost, ordinaryKernel, residual, dif_pos p.isLt]
+    originalCost (typedResidual p v) (v 3) =
+      ordinaryKernel H248 U1011OriginalSixteenPolicyBank.residual p.val v := by
+  simp only [originalCost, ordinaryKernel, U1011OriginalSixteenPolicyBank.residual, dif_pos p.isLt]
 
+set_option linter.unusedVariables false in
 theorem physicalCost_bounds {R w τ ξ ρ : ℝ}
     (hR : cubeFloor ≤ R) (hτ : 0 ≤ τ) (hτsmall : τ ≤ cubeFloor / 2) :
     0 ≤ physicalCost R w τ ξ ρ ∧ physicalCost R w τ ξ ρ ≤ badCostBound := by
@@ -107,7 +109,7 @@ theorem ordinary_upper (mask : Set (ℝ × ℝ)) (p : Policy) {v : LogFour}
   have hb := small_strict hd he hsmall p
   by_cases hbad : v ∈ knotStrip δ
   · have hτc : τ p ≤ cubeFloor / 2 := hb.2.1.le.trans (eta_bounds cubeFloor cubeFloor δ e).2.2.1
-    have hCost := (physicalCost_bounds hp.1 hb.1 hτc).2
+    have hCost := (physicalCost_bounds (w := v 3) (ξ := ξ p) (ρ := ρ p) hp.1 hb.1 hτc).2
     have hOrig0 : 0 ≤ originalCost (typedResidual p v) (v 3) := by
       have hH := H248_bounds (max 2 (typedResidual p v / v 3))
       exact div_nonneg (mul_nonneg (by norm_num) (sub_nonneg.mpr hH.2))
@@ -145,8 +147,8 @@ theorem envelope_upper (mask : Set (ℝ × ℝ)) {v : LogFour}
   apply envelope_le_add
   intro tag htag
   rcases Finset.mem_insert.mp htag with rfl | htag
-  · simp only [guarded, if_pos rfl]
-    linarith only [pointError_nonneg he.le v]
+  · simp only [guarded, eq_self, if_true]
+    linarith only [pointError_nonneg (δ := δ) he.le v]
   · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp htag
     have hj16 : j < 16 := Finset.mem_range.mp hj
     by_cases hel : eligible j v
@@ -156,7 +158,7 @@ theorem envelope_upper (mask : Set (ℝ × ℝ)) {v : LogFour}
       simpa only [guarded, Nat.succ_ne_zero, if_false, Nat.pred_succ, if_pos hel,
         bufferedOrdinary, dif_pos hj16] using hh
     · simp only [guarded, Nat.succ_ne_zero, if_false, Nat.pred_succ, if_neg hel]
-      linarith only [pointError_nonneg he.le v]
+      linarith only [pointError_nonneg (δ := δ) he.le v]
 
 end
 

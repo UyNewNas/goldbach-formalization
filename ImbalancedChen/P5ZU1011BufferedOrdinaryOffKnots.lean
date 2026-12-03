@@ -2,7 +2,6 @@ import ImbalancedChen.P5ZU1011BufferedOrdinaryClamp
 import ImbalancedChen.P5ZU1011H248CommonPartition
 
 /-!
-SOURCE ONLY / UNCOMPILED / NOT ROOT ACCEPTED.
 True upper-table physical-buffer comparison above the clamp, away from
 the 150 HIGH knots j51,...,200. The clamp knot50 is handled on its entire
 half-space by BufferedOrdinaryClamp. No table soundness/mean premise.
@@ -50,7 +49,7 @@ theorem exists_lookup_margin {s : ℝ} (hs : 2 < s) (hn : HighOffKnots s) :
           change max 2 s ∈ Icc (1 : ℝ) 5 ∩
             Ioo (floorGrid i.val) (floorGrid (i.val + 1)) at hstate
           have hOpen : floorGrid i.val < s ∧ s < floorGrid (i.val + 1) := by
-            simpa only [max_eq_right hs.le] using hstate.2
+            simpa only [max_eq_right hs.le, mem_Ioo] using hstate.2
           let δ : ℝ := min (s - floorGrid i.val) (floorGrid (i.val + 1) - s) / 2
           have hd : 0 < δ := by
             exact div_pos (lt_min (sub_pos.mpr hOpen.1) (sub_pos.mpr hOpen.2)) (by norm_num)
@@ -93,16 +92,16 @@ theorem physical_query_error (R w τ ξ ρ : ℝ) (hw : 0 < w) (hR : 0 ≤ R)
     nlinarith only [hh]
   have hNum0 : 0 ≤ R * ξ + τ * w := add_nonneg (mul_nonneg hR hξ) (mul_nonneg hτ hw.le)
   have hAbs : |R * ξ - τ * w| ≤ R * ξ + τ * w := by
-    simpa only [abs_of_nonneg (mul_nonneg hR hξ), abs_of_nonneg (mul_nonneg hτ hw.le)] using
-      (abs_sub_le (R * ξ) (τ * w))
+    simpa only [sub_eq_add_neg, abs_neg, abs_of_nonneg (mul_nonneg hR hξ),
+      abs_of_nonneg (mul_nonneg hτ hw.le)] using abs_add_le (R * ξ) (-(τ * w))
   have hEq : (R - τ) / (w - ξ) - R / w = (R * ξ - τ * w) / (w * (w - ξ)) := by
     field_simp [hw.ne', hd.ne']
-    <;> ring
+    ring
   have hRaw : |(R - τ) / (w - ξ) - R / w| ≤ (2 * R / w ^ 2) * ξ + (2 / w) * τ := by
     rw [hEq, abs_div, abs_of_pos hProd0]
     have hh := (div_le_div_of_nonneg_right hAbs hProd0.le).trans
       (div_le_div_of_nonneg_left hNum0 (by positivity : 0 < w ^ 2 / 2) hProd)
-    convert hh using 1 <;> field_simp [hw.ne'] <;> ring
+    exact hh.trans_eq (by field_simp [hw.ne'])
   have hMax := abs_max_sub_max_le_max (2 + ρ) ((R - τ) / (w - ξ)) 2 (R / w)
   have hRho : |(2 + ρ) - 2| = ρ := by
     have hh : (2 + ρ) - 2 = ρ := by ring

@@ -1,7 +1,6 @@
 import ImbalancedChen.P5ZU1011BufferedOrdinaryOffKnots
 
 /-!
-SOURCE ONLY / UNCOMPILED / NOT ROOT ACCEPTED.
 Quantitative literal H248 lookup stability off ALL 151 above-clamp walls,
 including knot50. The ENTIRE clamp itself is handled separately, so no
 claim of absolute lookup stability on that positive-measure cell occurs.
@@ -51,7 +50,7 @@ theorem lookup_eq_of_separated {s q δ : ℝ} (hs : 2 < s) (hd : 0 < δ)
           change max 2 s ∈ Icc (1 : ℝ) 5 ∩
             Ioo (floorGrid i.val) (floorGrid (i.val + 1)) at hstate
           have hOpen : floorGrid i.val < s ∧ s < floorGrid (i.val + 1) := by
-            simpa only [max_eq_right hs.le] using hstate.2
+            simpa only [max_eq_right hs.le, mem_Ioo] using hstate.2
           have hI : 50 ≤ i.val := by
             have hiReal : (50 : ℝ) < ((i.val + 1 : ℕ) : ℝ) := by
               have hh := hs.trans hOpen.2
@@ -97,7 +96,6 @@ theorem separated_of_affine_walls {R w δ : ℝ} (hw : 0 < w) (hw1 : w ≤ 1)
   intro j
   have heq : R - floorGrid (50 + j.val) * w = w * (R / w - floorGrid (50 + j.val)) := by
     field_simp [hw.ne']
-    <;> ring
   have hh := hwall j
   rw [heq, abs_mul, abs_of_pos hw] at hh
   have hprod := mul_le_mul_of_nonneg_right hw1 (abs_nonneg (R / w - floorGrid (50 + j.val)))

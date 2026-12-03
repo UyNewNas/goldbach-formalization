@@ -85,6 +85,7 @@ theorem empty_selected_defaults (n : ℕ) (eta : ℚ) (hempty : selectedCells n=
     kappaMax n eta=1/8 ∧ ellMax n eta=1/8 := by
   simp [kappaMax,ellMax,kappaValues,betaValues,hempty]
 
+set_option linter.unusedVariables false in
 /-- Exact binding to the selected physical-profile delta used by the
 actual all16 JOINT eta-native compiler. No second eta family is defined. -/
 theorem actual_selected_common_bounds {n N : ℕ} (eta : ℚ) {t : Four} (htag : tupleTag n N t≠0)
@@ -97,7 +98,10 @@ theorem actual_selected_common_bounds {n N : ℕ} (eta : ℚ) {t : Four} (htag :
     exact_mod_cast kappaMax_le_cell eta _ hj
   have hβ : (ellMax n eta:ℝ)≤(cellDelta n eta (owner n (coordinates N t)):ℝ)/2 := by
     exact_mod_cast ellMax_le_cell eta _ hj
-  have heighth : (kappaMax n eta:ℝ)≤(1/8:ℝ) := by exact_mod_cast kappaMax_le_eighth n eta
+  have heighth : (kappaMax n eta:ℝ)≤(1/8:ℝ) := by
+    have hcast : (kappaMax n eta : ℝ) ≤ ((1/8 : ℚ) : ℝ) :=
+      Rat.cast_le.mpr (kappaMax_le_eighth n eta)
+    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using hcast
   exact ⟨hk.trans heighth,hk.trans hκ,hβ⟩
 
 theorem selected_W_delta {n : ℕ} (eta : ℚ) (j : Grid n) (hW : boxPolicy (gridBox n j)=wPolicy) :

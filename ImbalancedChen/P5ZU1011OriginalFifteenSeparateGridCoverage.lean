@@ -81,7 +81,7 @@ private theorem lower_endpoint_error (a : Affine) (B : Box) (v : LogFour) (eps :
       intro i hi
       rw [abs_mul]
       exact mul_le_mul (hc i) (hdist i) (abs_nonneg _) (by norm_num)
-    _ = 24 * eps := by norm_num <;> ring
+    _ = 24 * eps := by norm_num; ring
 
 private theorem upper_endpoint_error (a : Affine) (B : Box) (v : LogFour) (eps : ℝ)
     (hv : v ∈ B.region) (hw : WidthLe B eps)
@@ -101,9 +101,10 @@ private theorem upper_endpoint_error (a : Affine) (B : Box) (v : LogFour) (eps :
 branches present; no correlated difference is substituted for this. -/
 theorem capLower_eq_piece_min (p : Policy) (hp : p.val < 15) (B : Box) :
     capLower p B = min ((capPiece p true).lower B.lo B.hi) ((capPiece p false).lower B.lo B.hi) := by
+  have hlast : Fin.succ (2 : Fin 3) = (3 : Fin 4) := rfl
   by_cases h0 : Selected p 0 <;> by_cases h1 : Selected p 1 <;>
     by_cases h2 : Selected p 2 <;> by_cases h3 : Selected p 3 <;>
-    simp [capLower,capPiece,Affine.lower,selectedMassQ,hp,Fin.sum_univ_succ,h0,h1,h2,h3] <;>
+    norm_num [capLower,capPiece,Affine.lower,selectedMassQ,hp,Fin.sum_univ_succ,hlast,h0,h1,h2,h3] <;>
     congr 1 <;> ring
 
 private theorem separate_margin_positive (p : Policy) (hp : p.val < 15) (B : Box)
@@ -156,7 +157,7 @@ theorem eligible_failed_box_in_proper_strip (p : Policy) (hp : p.val < 15)
     have ht := wholeBoxTest_of_large_actual_margins p hp B eps hv hw hm
     rw [hfail] at ht
     cases ht
-  push_neg at hnot
+  push Not at hnot
   obtain ⟨g,hg,left,hle⟩ := hnot
   have hpos := (typedEligible_iff_positive_margins p v).mp he g hg left
   have habs : |(margin p left g).eval v| ≤ 48 * eps := by rw [abs_of_pos hpos]; exact hle

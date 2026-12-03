@@ -54,7 +54,7 @@ def cutoffExponent (p : Policy) (B : Box) (eta : ℚ) : ℚ :=
 
 /-- `diameterQ` is the sum of the four coordinate widths. Thus a box
 with each coordinate width<=h has diameter<=4h. -/
-def diameterQ (B : Box) : ℚ := ∑ i : Fin 4,B.hi i-B.lo i
+def diameterQ (B : Box) : ℚ := ∑ i : Fin 4, (B.hi i - B.lo i)
 
 def diameter (B : Box) : ℝ := (diameterQ B:ℝ)
 
@@ -110,11 +110,11 @@ theorem lastUpper_eq_Tplus (B : Box) : (fullSquarePiece 3).upper B.lo B.hi=Tplus
 
 theorem Tplus_eq_sum (B : Box) : Tplus B=∑ i : Fin 4,B.hi i := by
   simp [Tplus,U1011OriginalFifteenFixedCellNative.Tplus,Fin.sum_univ_succ]
-  <;> ring
+  ring
 
 private theorem selected_width_bounds (p : Policy) (B : Box) (hvalid : B.Valid) :
-    0≤selectedMassQ p B.hi-selectedMassQ p B.lo ∧
-      selectedMassQ p B.hi-selectedMassQ p B.lo≤diameterQ B := by
+    0 ≤ selectedMassQ p B.hi - selectedMassQ p B.lo ∧
+      selectedMassQ p B.hi - selectedMassQ p B.lo ≤ diameterQ B := by
   unfold selectedMassQ
   rw [←Finset.sum_sub_distrib]
   constructor
@@ -141,12 +141,14 @@ theorem capWidth_le (p : Policy) (B : Box) (hvalid : B.Valid) :
   · have hA : |(1+selectedMassQ p B.hi)/2-(1+selectedMassQ p B.lo)/2|≤(3/2:ℚ)*diameterQ B := by
       rw [show (1+selectedMassQ p B.hi)/2-(1+selectedMassQ p B.lo)/2=
         (1/2:ℚ)*(selectedMassQ p B.hi-selectedMassQ p B.lo) by ring,abs_mul,abs_of_nonneg hm.1]
-      norm_num <;> nlinarith
+      norm_num
+      nlinarith
     have hC : |(57/64-(3/2:ℚ)*selectedMassQ p B.lo)-(57/64-(3/2:ℚ)*selectedMassQ p B.hi)|≤
         (3/2:ℚ)*diameterQ B := by
       rw [show (57/64-(3/2:ℚ)*selectedMassQ p B.lo)-(57/64-(3/2:ℚ)*selectedMassQ p B.hi)=
         (3/2:ℚ)*(selectedMassQ p B.hi-selectedMassQ p B.lo) by ring,abs_mul,abs_of_nonneg hm.1]
-      norm_num <;> nlinarith
+      norm_num
+      nlinarith
     simp only [capUpper,capLower,if_pos hp]
     exact (le_abs_self _).trans ((abs_min_sub_min_le_max _ _ _ _).trans (max_le hA hC))
   · have hw:=coordinateWidth_le_diameterQ B hvalid 2
@@ -199,7 +201,13 @@ theorem whole_box_nearcap_margins (p : Policy) (B : Box) (eta : ℚ)
   have hcQ : nu p B eta+64*delta p B eta≤capLower p B:=NearCapRationalParameters.cap_buffer _ _ _
   have hg : (G p B:ℝ)+64*(delta p B eta:ℝ)≤(nu p B eta:ℝ):=by exact_mod_cast hgQ
   have hc : (nu p B eta:ℝ)+64*(delta p B eta:ℝ)≤(capLower p B:ℝ):=by exact_mod_cast hcQ
-  refine ⟨by exact_mod_cast hhQ,by exact_mod_cast hdQ,hc.trans (cap_bounds p B hv).1,?_,?_⟩
+  have hh : (1 / 2 : ℝ) < (nu p B eta : ℝ) := by
+    simpa only [Rat.cast_div, Rat.cast_one, Rat.cast_ofNat] using
+      (Rat.cast_lt.mpr hhQ : ((1 / 2 : ℚ) : ℝ) < (nu p B eta : ℝ))
+  have hd : (delta p B eta : ℝ) ≤ 3 / 4096 := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using
+      (Rat.cast_le.mpr hdQ : (delta p B eta : ℝ) ≤ ((3 / 4096 : ℚ) : ℝ))
+  refine ⟨hh, hd, hc.trans (cap_bounds p B hv).1, ?_, ?_⟩
   · intro j
     have hs:=(fullSquarePiece j).eval_le_upper B.lo B.hi v hv.1 hv.2
     rw [fullSquarePiece_eval] at hs
@@ -223,7 +231,9 @@ theorem whole_box_nearcap_margins (p : Policy) (B : Box) (eta : ℚ)
       have hExtras : wExtraPiece.upper B.lo B.hi<capLower p B ∧ B.hi 0<(25/128:ℚ):=by
         simpa only [if_neg hp] using ht.2.2
       have hXQ : B.hi 0<(25/128:ℚ):=hExtras.2
-      have hX : (B.hi 0:ℝ)<(25/128:ℝ):=by exact_mod_cast hXQ
+      have hX : (B.hi 0 : ℝ) < (25 / 128 : ℝ) := by
+        simpa only [Rat.cast_div, Rat.cast_ofNat] using
+          (Rat.cast_lt.mpr hXQ : (B.hi 0 : ℝ) < ((25 / 128 : ℚ) : ℝ))
       exact ⟨by linarith,(hv.2 0).trans_lt hX⟩
 
 theorem prefix_error (B : Box) (v : LogFour) (hv : v∈B.region) :
@@ -251,7 +261,9 @@ theorem tau_bounds (p : Policy) (B : Box) (eta : ℚ) (hvalid : B.Valid)
   have hwidthQ:=capWidth_le p B hvalid
   have hwidth : (capUpper p B:ℝ)-(capLower p B:ℝ)≤(3/2:ℝ)*diameter B := by
     change (capUpper p B:ℝ)-(capLower p B:ℝ)≤(3/2:ℝ)*(diameterQ B:ℝ)
-    exact_mod_cast hwidthQ
+    have hcast : (Rat.cast (capUpper p B - capLower p B) : ℝ) ≤
+        Rat.cast ((3 / 2 : ℚ) * diameterQ B) := Rat.cast_le.mpr hwidthQ
+    simpa only [Rat.cast_sub, Rat.cast_mul, Rat.cast_div, Rat.cast_ofNat] using hcast
   have hpref:=prefix_error B v hv
   have hlossQ : 0<capLower p B-nu p B eta ∧ capLower p B-nu p B eta≤eta :=
     NearCapRationalParameters.level_error hGU heta
@@ -338,7 +350,6 @@ theorem physical_profile_dictionary (p : Policy) (B : Box) (eta : ℚ)
       simpa only [mul_comm] using hmul
     rw [max_eq_left hmax]
     field_simp [hR.ne',hC.ne']
-    <;> ring
 
 def nativeCost (p : Policy) (B : Box) (eta : ℚ) : ℝ :=
   4*(1-Part5UpperTables.H248 ((physicalResidual p B eta:ℝ)/(cutoffExponent p B eta:ℝ)))/
@@ -356,8 +367,9 @@ theorem nativeCost_eq_physicalCost (p : Policy) (B : Box) (eta : ℚ)
 
 theorem originalCost_eq_actualOrdinary (p : Policy) (v : LogFour) :
     BufferedOrdinaryClamp.originalCost (typedResidual p v) (v 3)=
-      ordinaryKernel Part5UpperTables.H248 residual p.val v := by
-  simp only [BufferedOrdinaryClamp.originalCost,ordinaryKernel,residual,dif_pos p.isLt]
+      ordinaryKernel Part5UpperTables.H248 U1011OriginalSixteenPolicyBank.residual p.val v := by
+  simp only [BufferedOrdinaryClamp.originalCost, ordinaryKernel,
+    U1011OriginalSixteenPolicyBank.residual, dif_pos p.isLt]
 
 /-- A common before-all-points buffer estimate for the actual all16
 physical family. This directly supplies geometric-buffer convergence. -/
@@ -393,7 +405,7 @@ theorem uniform_buffer_bound_of_coordinate_side (p : Policy) (B : Box) (eta : �
       diameter B = ∑ i : Fin 4,((B.hi i:ℝ)-(B.lo i:ℝ)) := by
         simp [diameter,diameterQ,Rat.cast_sum,Rat.cast_sub]
       _ ≤ ∑ _i : Fin 4,h := Finset.sum_le_sum (fun i _=>hside i)
-      _ = 4*h := by simp;ring
+      _ = 4*h := by simp
   exact ⟨hb.1,hb.2.1,hb.2.2.1,by linarith [hb.2.2.2]⟩
 
 end

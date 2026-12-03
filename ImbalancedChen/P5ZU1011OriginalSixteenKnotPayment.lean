@@ -13,7 +13,6 @@ The nonlinear finite minimum uses one boundary error, independently of
 the number of policies. No per-policy mean is exchanged with a minimum.
 Replacement inputs are literal scalar range and off-strip lookup
 agreement; no arithmetic wall-mass or final mean supplier is requested.
-SOURCE_ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
 -/
 
 namespace ImbalancedChen.P5Z.U1011OriginalSixteenKnotPayment
@@ -47,13 +46,13 @@ theorem exists_actual_branch (p : Policy) (v : LogFour) :
     by_cases h : affineCap p true v≤affineCap p false v
     · refine ⟨.inl (q,true),?_,?_⟩
       · exact Fin.ext rfl
-      · simpa only [cap_eq_affine_circuit,hp,if_true,min_eq_left h,branchSide]
+      · simp only [cap_eq_affine_circuit,hp,if_true,min_eq_left h,branchSide]
     · refine ⟨.inl (q,false),?_,?_⟩
       · exact Fin.ext rfl
-      · simpa only [cap_eq_affine_circuit,hp,if_true,min_eq_right (le_of_not_ge h),branchSide]
+      · simp only [cap_eq_affine_circuit,hp,if_true,min_eq_right (le_of_not_ge h),branchSide]
   · have hpW : p=wPolicy := by apply Fin.ext; dsimp [wPolicy]; omega
     refine ⟨.inr (),hpW.symm,?_⟩
-    simpa only [cap_eq_affine_circuit,hp,if_false,branchSide]
+    simp only [cap_eq_affine_circuit,hp,if_false,branchSide]
 
 def tableKnot (i : Fin 151) : Fin 201 := ⟨i.val+50,by omega⟩
 abbrev Wall := Branch×Fin 151
@@ -117,8 +116,8 @@ theorem actual_gap_mem_knotStrip (p : Policy) (v : LogFour) (i : Fin 151)
   refine ⟨(Fintype.equivFin Wall) z,?_⟩
   have heq : wallForm z v-wallBound z=
       typedResidual p v-floorGrid (tableKnot i).val*v 3 := by
-    simp only [wallForm,wallBound,z,hp,queryGate,ContinuousLinearMap.sub_apply,
-      ContinuousLinearMap.smul_apply,ContinuousLinearMap.proj_apply,smul_eq_mul,sumLinear_apply]
+    simp only [wallForm,wallBound,z,hp,queryGate,sub_apply,
+      smul_apply,ContinuousLinearMap.proj_apply,smul_eq_mul,sumLinear_apply]
     simp only [typedResidual,hbranch,affineCap]
     ring
   simpa only [wallForms,wallBounds,Equiv.symm_apply_apply,heq] using hnear
@@ -151,7 +150,7 @@ theorem policyGap_abs_sub_le (p : Policy) (i : Fin 151) (v w : LogFour) :
     _ ≤ _ := by rw [abs_neg,abs_mul,abs_of_nonneg hg0]; linarith
 
 theorem actual_gap_separated_of_not_strip (p : Policy) (v : LogFour) (i : Fin 151)
-    (delta : ℝ) (hoff : v∉knotStrip delta) : delta<|policyGap p i v| := by
+    (delta : ℝ) (hoff : v∉knotStrip delta) : delta < |policyGap p i v| := by
   apply lt_of_not_ge
   intro hnear
   exact hoff (actual_gap_mem_knotStrip p v i delta hnear)
@@ -179,7 +178,8 @@ theorem profileOrdinary_bounds (F : Policy→LogFour→ℝ)
   have he' : TypedEligible ⟨j,hj⟩ v := by simpa only [eligible,dif_pos hj] using he
   have hres := typedEligible_residual_gt_smallest ⟨j,hj⟩ v he'
   have hw := (originalDomain_denominators_pos mask v hv).1
-  have hr : v 3<residual j v := by simpa only [residual,dif_pos hj] using hres
+  have hr : v 3<residual j v := by
+    simpa only [U1011OriginalSixteenPolicyBank.residual,dif_pos hj] using hres
   have hp : 0<residual j v := hw.trans hr
   have ha : (417/5000:ℝ)≤v 3 := hv.1
   have hval := hF ⟨j,hj⟩ v
@@ -216,7 +216,7 @@ theorem envelope_strip_error (F : Policy→LogFour→ℝ)
       constructor <;> dsimp [ordinaryBound] at * <;> linarith
     · rw [indicator_of_notMem hs]
       have hr : residual j v=typedResidual ⟨j,hj16⟩ v := by
-        simp only [residual,dif_pos hj16]
+        simp only [U1011OriginalSixteenPolicyBank.residual,dif_pos hj16]
       simp only [ordinaryKernel,profileOrdinary,dif_pos hj16,hr,
         hagree ⟨j,hj16⟩ v hs,sub_self,abs_zero,le_refl]
 
@@ -245,7 +245,7 @@ theorem masked_envelope_strip_error (N : ℕ) (F : Policy→LogFour→ℝ)
         mul_le_mul_of_nonneg_left herror hw
     · simpa only [if_neg hs,indicator_of_notMem hs,mul_zero,mul_comm ordinaryBound] using
         mul_le_mul_of_nonneg_left herror hw
-  · simp only [hk,if_false,false_and,sub_self,abs_zero,mul_zero,le_refl]
+  · simp only [hk,if_false,false_and,sub_self,abs_zero,le_refl]
 
 /-- ONE width/threshold is fixed before every moving keep mask and every
 range-bounded snapped/step table profile agreeing off its narrower strip. -/
@@ -267,7 +267,7 @@ theorem exists_uniform_masked_replacement_reserve (epsilon : ℝ) (he : 0<epsilo
   refine ⟨delta,hd,N0,hN0,?_⟩
   intro N hN d hd0 hsmall F switched mask keep hF hagree hkeep
   have hmass := hpay N hN keep d hd0 hsmall
-  have hmass0 : 0≤maskedStripMass N keep d := by
+  have hmass0 : 0 ≤ maskedStripMass N keep d := by
     apply Finset.sum_nonneg
     intro p hp
     exact actualPrimeBoxWeight_nonneg (Finset.mem_filter.mp hp).1

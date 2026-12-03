@@ -71,8 +71,8 @@ theorem fixed_complete_factors {N : ℕ} (hN : 1<N) {E : ℕ×ℕ → Prop} {t :
       · simpa [firstThree] using slots_pos hj 2)
   have hlate := (native_W_critical hN hj B eta heta hvalid hpositive htest hbox).2.2.2
   have hZ := (native_legality hN ht B eta heta hvalid hpositive htest hbox).2.2.1
-  have h32 : (slots t 3:ℝ)≤slots t 2 := by
-    exact_mod_cast ((slots_strictAnti hj) (by norm_num : (2:Fin 4)<3)).le
+  have h32 : (slots t 3 : ℝ) ≤ slots t 2 := by
+    exact_mod_cast ((slots_strictAnti hj) (by decide : (2 : Fin 4) < 3)).le
   have hslots : ∀q∈input,(0:ℝ)<q ∧ (q:ℝ)≤U := by
     intro q hq
     rcases List.mem_cons.mp hq with rfl|hq
@@ -80,7 +80,7 @@ theorem fixed_complete_factors {N : ℕ} (hN : 1<N) {E : ℕ×ℕ → Prop} {t :
     · rcases List.mem_cons.mp hq with rfl|hq
       · exact ⟨by exact_mod_cast slots_pos hj 3,h32.trans hlate⟩
       · obtain ⟨hqprime,hqsmall⟩ := hrough q hq
-        have hZ' : Z B eta N≤(slots t 3:ℝ) := by simpa [slots] using hZ
+        have hZ' : Z B eta N≤(slots t 3:ℝ) := hZ
         exact ⟨by exact_mod_cast hqprime.pos,hqsmall.le.trans (hZ'.trans (h32.trans hlate))⟩
   have hs : total (fun n:ℕ => (n:ℝ)) initial=wp (fun n:ℕ => (n:ℝ)) [slots t 0,slots t 1] := by
     simpa [wp,initial] using hseed
@@ -95,12 +95,14 @@ theorem fixed_complete_factors {N : ℕ} (hN : 1<N) {E : ℕ×ℕ → Prop} {t :
       (completedBins B eta N t A tail).right.prod=fullPrefix t*tail.prod := by
     have hh : (((completedBins B eta N t A tail).left.prod*(completedBins B eta N t A tail).middle.prod*
         (completedBins B eta N t A tail).right.prod:ℕ):ℝ)=((fullPrefix t*tail.prod:ℕ):ℝ) := by
-      simpa [completedBins,total,wp,actualNatList_cast_prod,input,initial,fullPrefix,
-        Fin.prod_univ_succ,List.prod_append,Nat.cast_mul,mul_assoc] using hprod
+      have hinput : [slots t 0, slots t 1] ++ input = specified t ++ tail := rfl
+      rw [hinput] at hprod
+      simpa only [completedBins, total, wp, initial, input, actualNatList_cast_prod,
+        List.prod_append, U1011OriginalW16AttachedWellSupport.specified_product, Nat.cast_mul] using hprod
     exact_mod_cast hh
   have hnatpos : 0<(completedBins B eta N t A tail).left.prod ∧
       0<(completedBins B eta N t A tail).middle.prod ∧ 0<(completedBins B eta N t A tail).right.prod := by
-    simpa only [Positive,wp,actualNatList_cast_prod,Nat.cast_pos] using hpos
+    simpa only [completedBins, initial, input, Positive, wp, actualNatList_cast_prod, Nat.cast_pos] using hpos
   refine ⟨htrace,hnat,hnatpos,?_⟩
   rcases hcases with hbounded|⟨hlo,hhi,hleft,hright⟩
   · exact Or.inl hbounded
