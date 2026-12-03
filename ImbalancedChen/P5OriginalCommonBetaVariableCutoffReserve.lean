@@ -1,7 +1,6 @@
 import ImbalancedChen.ActualNormalizedRhoError
 
 /-!
-SOURCE_ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
 
 One beta pair must serve all later selected-row cutoffs. The existing
 power-cutoff reserve fixes z=D^r. Here z varies throughout [w,D^r], while
@@ -88,7 +87,7 @@ theorem exists_variable_cutoff_normalized_reserve (r eta epsilonMax : ℝ)
     positivity
   have herror := hsupply D hDs N cap hEven retainOdd z
   have hscalar := (hDscalar D hDt).1
-  have hnorm : 0≤singularSeries N/Real.log D :=
+  have hnorm : 0 ≤ singularSeries N / Real.log D :=
     div_nonneg (singularSeries_pos N).le hlogD.le
   dsimp only at herror ⊢
   refine ⟨herror.1,herror.2.trans ?_⟩

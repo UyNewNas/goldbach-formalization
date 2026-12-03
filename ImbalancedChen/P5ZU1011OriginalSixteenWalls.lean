@@ -9,7 +9,6 @@ The W cap is treated separately; its two branch flags are IDENTICAL.
 
 High table knots 51..200 have proper affine equality walls. This file
 makes no null-set assertion about the full max-two clamp cell L<=2w.
-SOURCE_ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
 -/
 
 namespace ImbalancedChen.P5Z.U1011OriginalSixteenWalls
@@ -27,13 +26,10 @@ def basis (i : Fin 4) : LogFour := fun j => if j=i then 1 else 0
 
 /-- This is a fact about every actual selected source ID 1..15. -/
 theorem exists_selected (p : Policy) (hp : p.val<15) : ∃ i : Fin 4, Selected p i := by
-  fin_cases p <;>
-    first
-    | exact ⟨0, by norm_num [Selected,sourceId]⟩
-    | exact ⟨1, by norm_num [Selected,sourceId]⟩
-    | exact ⟨2, by norm_num [Selected,sourceId]⟩
-    | exact ⟨3, by norm_num [Selected,sourceId]⟩
-    | omega
+  have h : ∀ a : Fin 16, a.val < 15 → ∃ i : Fin 4, (a.val + 1).testBit i.val = true := by
+    decide
+  obtain ⟨i, hi⟩ := h p hp
+  exact ⟨i, hp, hi⟩
 
 theorem selectedMass_basis (p : Policy) (i : Fin 4) :
     selectedMass p (basis i) = if Selected p i then 1 else 0 := by
@@ -52,8 +48,16 @@ theorem selectedLinear_basis (p : Policy) (i : Fin 4) :
   rw [selectedLinear_apply,selectedMass_basis]
 
 theorem fullSquareLinear_basis (j : Fin 4) : fullSquareLinear j (basis j)=2 := by
-  rw [fullSquareLinear_apply]
-  fin_cases j <;> norm_num [fullSquare,basis,Fin.sum_univ_succ]
+  rw [fullSquareLinear_apply, fullSquare]
+  have hsum : (∑ i : Fin 4, if i.val < j.val then basis j i else 0) = 0 := by
+    apply Finset.sum_eq_zero
+    intro i _
+    by_cases hij : i = j
+    · subst i
+      simp
+    · simp [basis, hij]
+  rw [hsum]
+  simp [basis]
 
 theorem selectedSquareLinear_basis (p : Policy) (j : Fin 4) :
     selectedSquareLinear p j (basis j)=(if Selected p j then 1 else 0)+2 := by
@@ -72,14 +76,16 @@ theorem selectedSquareLinear_basis (p : Policy) (j : Fin 4) :
 
 theorem sumLinear_basis (i : Fin 4) : sumLinear (basis i)=1 := by
   rw [sumLinear_apply]
-  fin_cases i <;> norm_num [U11SelectedLargest.prefixSum,basis]
+  fin_cases i <;> norm_num [U11SelectedLargest.prefixSum, basis, Fin.ext_iff]
 
 theorem capLinear_basis (p : Policy) (left : Bool) (i : Fin 4) :
     capLinear p left (basis i)=
       if p.val<15 then (if left then (1/2:ℝ) else -(3/2:ℝ))*
         (if Selected p i then 1 else 0)
       else -(3/8:ℝ)*(if (2 : Fin 4)=i then 1 else 0) := by
-  simp [capLinear,selectedLinear_basis,basis,smul_eq_mul]
+  by_cases hp : p.val < 15
+  · simp only [capLinear, if_pos hp, smul_apply, selectedLinear_basis, smul_eq_mul]
+  · simp [capLinear, hp, basis, smul_eq_mul]
 
 /-- The cap-half gate has a proper wall for each of the sixteen policies. -/
 theorem capLinear_ne_zero (p : Policy) (left : Bool) : capLinear p left ≠ 0 := by
@@ -88,7 +94,7 @@ theorem capLinear_ne_zero (p : Policy) (left : Bool) : capLinear p left ≠ 0 :=
   · obtain ⟨i,hi⟩ := exists_selected p hp
     have he := congrArg (fun F : LogFour →L[ℝ] ℝ => F (basis i)) hz
     rw [capLinear_basis] at he
-    simp only [hp,if_true,hi,ContinuousLinearMap.zero_apply] at he
+    simp only [hp,if_true,hi,zero_apply] at he
     cases left <;> norm_num at he
   · have he := congrArg (fun F : LogFour →L[ℝ] ℝ => F (basis 2)) hz
     rw [capLinear_basis] at he
@@ -119,7 +125,7 @@ theorem fullGate_ne_zero (p : Policy) (left : Bool) (j : Fin 4) :
     fullGate p left j ≠ 0 := by
   intro hz
   have he := congrArg (fun F : LogFour →L[ℝ] ℝ => F (basis j)) hz
-  simp only [fullGate,ContinuousLinearMap.sub_apply,ContinuousLinearMap.zero_apply,
+  simp only [fullGate,sub_apply,zero_apply,
     fullSquareLinear_basis,capLinear_basis] at he
   split_ifs at he <;> norm_num at he
 
@@ -129,7 +135,7 @@ theorem selectedGate_ne_zero (p : Policy) (left : Bool) (j : Fin 4) :
     selectedGate p left j ≠ 0 := by
   intro hz
   have he := congrArg (fun F : LogFour →L[ℝ] ℝ => F (basis j)) hz
-  simp only [selectedGate,ContinuousLinearMap.sub_apply,ContinuousLinearMap.zero_apply,
+  simp only [selectedGate,sub_apply,zero_apply,
     selectedSquareLinear_basis,capLinear_basis] at he
   split_ifs at he <;> norm_num at he
 
@@ -137,7 +143,7 @@ theorem branchGate_ne_zero (p : Policy) (hp : p.val<15) : branchGate p ≠ 0 := 
   obtain ⟨i,hi⟩ := exists_selected p hp
   intro hz
   have he := congrArg (fun F : LogFour →L[ℝ] ℝ => F (basis i)) hz
-  simp only [branchGate,ContinuousLinearMap.sub_apply,ContinuousLinearMap.zero_apply,
+  simp only [branchGate,sub_apply,zero_apply,
     capLinear_basis] at he
   norm_num [hp,hi] at he
 
@@ -152,16 +158,16 @@ theorem highKnotGate_ne_zero (p : Policy) (left : Bool) (j : Fin 201)
     (_hj : 50<j.val) : highKnotGate p left j ≠ 0 := by
   intro hz
   have he := congrArg (fun F : LogFour →L[ℝ] ℝ => F (basis 0)) hz
-  simp only [highKnotGate,ContinuousLinearMap.sub_apply,ContinuousLinearMap.smul_apply,
-    ContinuousLinearMap.proj_apply,ContinuousLinearMap.zero_apply,smul_eq_mul,
+  simp only [highKnotGate,sub_apply,smul_apply,
+    ContinuousLinearMap.proj_apply,zero_apply,smul_eq_mul,
     sumLinear_basis,capLinear_basis] at he
-  norm_num [basis] at he
+  norm_num [basis, Fin.ext_iff] at he
   split_ifs at he <;> norm_num at he
 
 theorem wExtraGate_ne_zero (left : Bool) : wExtraGate left ≠ 0 := by
   intro hz
   have he := congrArg (fun F : LogFour →L[ℝ] ℝ => F (basis 0)) hz
-  norm_num [wExtraGate,capLinear,wPolicy,basis,smul_eq_mul] at he
+  norm_num [wExtraGate, capLinear, wPolicy, basis, smul_eq_mul, Fin.ext_iff] at he
 
 theorem coordinateGate_ne_zero (i : Fin 4) :
     (ContinuousLinearMap.proj i : LogFour →L[ℝ] ℝ) ≠ 0 := by
@@ -173,39 +179,39 @@ theorem coordinateGate_ne_zero (i : Fin 4) :
 theorem halfGate_dictionary (p : Policy) (left : Bool) (v : LogFour) :
     (1/2:ℝ)<affineCap p left v ↔
       halfGate p left v<capOffset p left-1/2 := by
-  simp only [affineCap,halfGate,ContinuousLinearMap.neg_apply]
-  linarith
+  simp only [affineCap,halfGate,neg_apply]
+  constructor <;> intro h <;> linarith only [h]
 
 theorem fullGate_dictionary (p : Policy) (left : Bool) (j : Fin 4) (v : LogFour) :
     fullSquare j v<affineCap p left v ↔ fullGate p left j v<capOffset p left := by
-  simp only [affineCap,fullGate,ContinuousLinearMap.sub_apply,fullSquareLinear_apply]
-  linarith
+  simp only [affineCap,fullGate,sub_apply,fullSquareLinear_apply]
+  constructor <;> intro h <;> linarith only [h]
 
 theorem selectedGate_dictionary (p : Policy) (left : Bool) (j : Fin 4) (v : LogFour) :
     selectedSquare p j v<affineCap p left v ↔ selectedGate p left j v<capOffset p left := by
-  simp only [affineCap,selectedGate,ContinuousLinearMap.sub_apply,selectedSquareLinear_apply]
-  linarith
+  simp only [affineCap,selectedGate,sub_apply,selectedSquareLinear_apply]
+  constructor <;> intro h <;> linarith only [h]
 
 theorem branchGate_dictionary (p : Policy) (v : LogFour) :
     affineCap p true v≤affineCap p false v ↔
       branchGate p v≤capOffset p false-capOffset p true := by
-  simp only [affineCap,branchGate,ContinuousLinearMap.sub_apply]
-  linarith
+  simp only [affineCap,branchGate,sub_apply]
+  constructor <;> intro h <;> linarith only [h]
 
 theorem wExtraGate_dictionary (left : Bool) (v : LogFour) :
     (1+v 0)/2<affineCap wPolicy left v ↔
       wExtraGate left v<capOffset wPolicy left-1/2 := by
-  simp only [affineCap,wExtraGate,ContinuousLinearMap.sub_apply,
-    ContinuousLinearMap.smul_apply,ContinuousLinearMap.proj_apply,smul_eq_mul]
-  linarith
+  simp only [affineCap,wExtraGate,sub_apply,
+    smul_apply,ContinuousLinearMap.proj_apply,smul_eq_mul]
+  constructor <;> intro h <;> linarith only [h]
 
 theorem highKnotGate_dictionary (p : Policy) (left : Bool) (j : Fin 201) (v : LogFour)
     (hbranch : cap p v=affineCap p left v) :
     typedResidual p v=floorGrid j.val*v 3 ↔
       highKnotGate p left j v= -capOffset p left := by
-  simp only [typedResidual,hbranch,affineCap,highKnotGate,ContinuousLinearMap.sub_apply,
-    ContinuousLinearMap.smul_apply,ContinuousLinearMap.proj_apply,smul_eq_mul,sumLinear_apply]
-  linarith
+  simp only [typedResidual,hbranch,affineCap,highKnotGate,sub_apply,
+    smul_apply,ContinuousLinearMap.proj_apply,smul_eq_mul,sumLinear_apply]
+  constructor <;> intro h <;> linarith only [h]
 
 /-- Original high-knot query, with no supplied form-properness premise.
 The separate max-two clamp is never identified with this equality wall. -/

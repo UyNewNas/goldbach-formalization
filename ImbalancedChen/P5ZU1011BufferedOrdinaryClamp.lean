@@ -1,7 +1,6 @@
 import ImbalancedChen.P5ZU1011H248ClampPrimeBox
 
 /-!
-SOURCE ONLY / UNCOMPILED / NOT ROOT ACCEPTED.
 Literal upper-table H248 physical-buffer comparison on the ENTIRE clamp
 R<=2*w. At knot50 the adjacent minimum is <=the right-open value; no
 absolute H convergence or null-clamp assertion is made. All errors below
@@ -69,14 +68,15 @@ theorem reciprocal_cost_upper {R τ c h : ℝ} (hc : 0 < c)
     simpa only [pow_two] using mul_le_mul hcR hRc hc.le hR.le
   have hEq : 4 * (1 - h) / (R - τ) =
       4 * (1 - h) / R + (4 * (1 - h)) * τ / (R * (R - τ)) := by
-    field_simp [hd.ne', hR.ne']
-    <;> ring
+    field_simp [hd.ne', hR.ne']; ring
   have hErr := (div_le_div_of_nonneg_left (mul_nonneg hNum0 hτ) (pow_pos hc 2) hProd).trans
     (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hNum4 hτ) (pow_nonneg hc.le 2))
   rw [hEq]
   have hErr' : (4 * (1 - h)) * τ / (R * (R - τ)) ≤ (4 / c ^ 2) * τ := by
-    convert hErr using 1 <;> ring
-  exact add_le_add_left hErr' _
+    calc
+      _ ≤ (4 * τ) / c ^ 2 := hErr
+      _ = _ := by ring
+  exact add_le_add_right hErr' _
 
 /-- Entire-clamp safe upper approximation for the PHYSICAL buffered cost.
 The literal H lookup moves in the safe direction even when its right
