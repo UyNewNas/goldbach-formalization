@@ -26,7 +26,7 @@ def atomTheta (N d : ℕ) (R : ℝ) : ℝ :=
   4 * logarithmicIntegral N * wuSingularSeries (d * N) /
     ((Nat.totient d : ℝ) * Real.log R)
 
-private theorem coprime_native_iff {M cap n : ℕ} {z : ℝ} (hcap : z ≤ (cap : ℝ)) :
+theorem coprime_native_iff {M cap n : ℕ} {z : ℝ} (hcap : z ≤ (cap : ℝ)) :
     (actualSmallPrimeProduct M cap z).Coprime n ↔ Sifted M n z := by
   unfold actualSmallPrimeProduct Sifted
   rw [Nat.coprime_prod_left_iff]
@@ -39,13 +39,13 @@ private theorem coprime_native_iff {M cap n : ℕ} {z : ℝ} (hcap : z ≤ (cap 
     obtain ⟨hq, hqM, hqz⟩ := (mem_actualSmallPrimeFinset_iff_of_cutoff_le_cap hcap).mp hq
     exact hq.coprime_iff_not_dvd.mpr (h q hq (hq.coprime_iff_not_dvd.mpr hqM) hqz)
 
-/-- A lower physical coefficient on the same quotient sequence has its
-exact reciprocal-totient density and signed error on complete moduli. -/
-theorem physical_density_add_remainder_le_sieveCount (N d : ℕ) (z : ℝ)
-    (S : Finset ℕ) (beta : ℕ → ℝ) (hcop : ∀ k ∈ S, d.Coprime k)
-    (hweight : ∀ n : ℕ, physicalDivisorSum S beta n ≤ (if Sifted (d * N) n z then 1 else 0)) :
-    logarithmicIntegral N / (Nat.totient d : ℝ) * physicalDensitySum S beta +
-      (∑ k ∈ S, beta k * primeAPError N (d * k) N) ≤ (sieveCount N d (d * N) z : ℝ) := by
+/-- The physical divisor sum over the original prime labels has exactly the
+reciprocal-totient main term and the signed error on complete moduli. -/
+theorem physicalPrimeSum_eq_density_add_remainder (N d : ℕ)
+    (S : Finset ℕ) (beta : ℕ → ℝ) (hcop : ∀ k ∈ S, d.Coprime k) :
+    (∑ p ∈ goldbachDivisible N d, physicalDivisorSum S beta ((N - p) / d)) =
+      logarithmicIntegral N / (Nat.totient d : ℝ) * physicalDensitySum S beta +
+        ∑ k ∈ S, beta k * primeAPError N (d * k) N := by
   have hsum :
       (∑ p ∈ goldbachDivisible N d, physicalDivisorSum S beta ((N - p) / d)) =
         ∑ k ∈ S, beta k *
@@ -78,17 +78,27 @@ theorem physical_density_add_remainder_le_sieveCount (N d : ℕ) (z : ℝ)
     unfold primeAPError
     rw [Nat.totient_mul (hcop k hk), Nat.cast_mul]
     ring
+  exact hsum.trans hdecomp
+
+theorem sieveCount_eq_prime_indicator_sum (N d : ℕ) (z : ℝ) :
+    (sieveCount N d (d * N) z : ℝ) =
+      ∑ p ∈ goldbachDivisible N d, if Sifted (d * N) ((N - p) / d) z then (1 : ℝ) else 0 := by
   have hcar : (goldbachDivisible N d).filter (fun p => Sifted (d*N) ((N-p)/d) z) =
       sieveCarrier N d (d*N) z := by
     ext p
     simp only [goldbachDivisible, sieveCarrier, mem_filter, and_assoc]
-  rw [← hdecomp, ← hsum]
-  calc
-    _ ≤ ∑ p ∈ goldbachDivisible N d, if Sifted (d * N) ((N - p) / d) z then (1 : ℝ) else 0 := by
-      exact sum_le_sum fun p _ => hweight ((N - p) / d)
-    _ = _ := by
-      rw [← sum_filter, hcar]
-      simp [sieveCount]
+  rw [← sum_filter, hcar]
+  simp [sieveCount]
+
+/-- A lower physical coefficient on the same quotient sequence has its
+exact reciprocal-totient density and signed error on complete moduli. -/
+theorem physical_density_add_remainder_le_sieveCount (N d : ℕ) (z : ℝ)
+    (S : Finset ℕ) (beta : ℕ → ℝ) (hcop : ∀ k ∈ S, d.Coprime k)
+    (hweight : ∀ n : ℕ, physicalDivisorSum S beta n ≤ (if Sifted (d * N) n z then 1 else 0)) :
+    logarithmicIntegral N / (Nat.totient d : ℝ) * physicalDensitySum S beta +
+      (∑ k ∈ S, beta k * primeAPError N (d * k) N) ≤ (sieveCount N d (d * N) z : ℝ) := by
+  rw [← physicalPrimeSum_eq_density_add_remainder N d S beta hcop, sieveCount_eq_prime_indicator_sum]
+  exact sum_le_sum fun p _ => hweight ((N - p) / d)
 
 /-- The exact finite lower sieve, including its genuine signed AP error. -/
 theorem native_density_add_remainder_le_sieveCount (N d cap : ℕ) (z R : ℝ)

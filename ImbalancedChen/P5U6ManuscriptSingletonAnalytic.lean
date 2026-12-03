@@ -126,16 +126,7 @@ theorem exists_manuscriptWSeed_negative_singletons_with_long_remainder
     rfl
   have htuple (j : Σ _ : ℕ × ℕ, ℕ) (hj : j ∈ S) : ∀ i : Fin 3, (slot j i).Prime ∧ (slot j i).Coprime N := by
     obtain ⟨ht, hq⟩ := Finset.mem_sigma.mp hj
-    obtain ⟨hmem, _⟩ := Finset.mem_filter.mp (Finset.mem_filter.mp ht).1
-    obtain ⟨h₁, h₂⟩ := Finset.mem_product.mp hmem
-    have h₁' := (mem_chenAdditivePrimeCarrier.mp h₁).2
-    have h₂' := (mem_chenAdditivePrimeCarrier.mp h₂).2
-    have hq' := mem_primeWindow.mp ((manuscriptWSeedPrimes_eq_primeWindow hN1 ht) ▸ hq)
-    intro i
-    fin_cases i
-    · exact h₁'
-    · exact h₂'
-    · exact ⟨hq'.1, hq'.2.1.of_dvd_right (dvd_mul_left _ _)⟩
+    exact manuscriptWSeed_prefix_prime_coprime hN1 ht hq
   have hprod (j : Σ _ : ℕ × ℕ, ℕ) : ∏ i, slot j i = labelB j := by
     simp only [slot, labelB, B, Fin.prod_univ_succ, Fin.prod_univ_zero,
       Matrix.cons_val_zero, Matrix.cons_val_succ, mul_one, mul_assoc]

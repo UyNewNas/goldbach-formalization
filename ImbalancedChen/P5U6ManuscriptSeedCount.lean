@@ -876,6 +876,16 @@ private theorem seed_child_cutoff_le {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → 
   rw [Real.log_rpow (zero_lt_one.trans hR), Real.log_div hDpos.ne' hpos.ne']
   linarith only [h]
 
+/-- A short seed's comparison cutoff stays below the actual third prime
+for every larger argument in the original comparison. -/
+theorem manuscriptWSeed_comparison_cutoff_le {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    {s : ℝ} (hs : 11 / 5 ≤ s) :
+    P2EnhancedTwentyOneSameQWeighted.cutoff (manuscriptPrimeLevel N t) (t.1 * t.2 * q) s ≤ (q : ℝ) := by
+  obtain ⟨hR, hstop⟩ := seed_child_cutoff_le hN ht hq
+  exact (Real.rpow_le_rpow_of_exponent_le hR.le
+    (one_div_le_one_div_of_le (by norm_num) hs)).trans hstop
+
 private theorem manuscriptRows_lower_of_seed_bound {N : ℕ} (hN : 4 ≤ N) (he : Even N)
     (E : ℕ × ℕ → Prop) (cost : (ℕ × ℕ) → ℕ → ℝ)
     (hcost : ∀ t ∈ manuscriptRows N E, ∀ q ∈ manuscriptWSeedPrimes N t,
@@ -940,6 +950,20 @@ theorem manuscriptRows_lower_of_finite_seed {N : ℕ} (hN : 4 ≤ N) (he : Even 
   exact (mul_le_mul_of_nonneg_left (Int.cast_le.mpr hm) (by norm_num)).trans
     (P2EnhancedTwentyOneSameQWeighted.local_sameQ_finite N Q (b * q) hR.le)
 
+/-- The three literal seed labels are target-coprime primes. -/
+theorem manuscriptWSeed_prefix_prime_coprime {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    (i : Fin 3) :
+    let p := (![t.1, t.2, q] : Fin 3 → ℕ) i
+    p.Prime ∧ p.Coprime N := by
+  obtain ⟨hmem, _⟩ := Finset.mem_filter.mp (Finset.mem_filter.mp ht).1
+  obtain ⟨h₁, h₂⟩ := Finset.mem_product.mp hmem
+  have hq' := mem_primeWindow.mp ((manuscriptWSeedPrimes_eq_primeWindow hN ht) ▸ hq)
+  fin_cases i
+  · exact (mem_chenAdditivePrimeCarrier.mp h₁).2
+  · exact (mem_chenAdditivePrimeCarrier.mp h₂).2
+  · exact ⟨hq'.1, hq'.2.1.of_dvd_right (dvd_mul_left _ _)⟩
+
 private theorem seed_mark_prime_ge_next {N : ℕ} (hN : 1 < N)
     {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
     {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t) :
@@ -996,9 +1020,7 @@ theorem manuscriptWSeed_comparison_admitted {N : ℕ} (hN : 1 < N) {E : ℕ × �
     have hh := Real.rpow_le_rpow (Real.rpow_nonneg hNp.le _) hRa
       (by norm_num : 0 ≤ 1 / (227 / 50 : ℝ))
     rwa [← Real.rpow_mul hNp.le, mul_one_div] at hh
-  have hzq : P2EnhancedTwentyOneSameQWeighted.cutoff Q d₁ (227 / 50) ≤ (q : ℝ) := by
-    refine (Real.rpow_le_rpow_of_exponent_le hR.le ?_).trans hS
-    norm_num
+  have hzq := manuscriptWSeed_comparison_cutoff_le hN ht hq (by norm_num : (11 / 5 : ℝ) ≤ 227 / 50)
   have hqmin := hmin.trans hzq
   exact ⟨hd, hR, (manuscriptSeedParentWindow hN ht).2.2.2.1,
     fun p hp => hqmin.trans (by exact_mod_cast hf p hp), hmin, hzq.trans hq'.2.2.2.le⟩

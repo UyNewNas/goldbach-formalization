@@ -243,8 +243,23 @@ Buchstab 子项以正号进入。内层素数窗口在归一化后严格高于�
 
 三个负窗口的分布缺口明确保留为 `manuscriptWSeedSingletonLong` 的有符号下界，
 使用同一 beta 附着系数和物理模数 `m > panModulusCutoff N D`。这个余项与
-实际下筛策略的 `manuscriptLongPrimeSum` 分别保留各自的系数。正项的实际
-估计、切换乘积及同一保留策略的四轮反馈仍待接入 H248 行增量。
+实际下筛策略的 `manuscriptLongPrimeSum` 分别保留各自的系数。
+
+原 `Γ1` 两个正基底的实际上界采用原 `Q` 上的原生 Rosser 上筛。
+`exists_manuscriptWSeedBase_upper_with_long_remainder` 保留
+`(4 * F(227/50) + F(353/100) + epsilon) * Theta_Q`。主项和 AP 余项共用
+同一套原生上筛系数和完整物理模数 `m = p₁p₂qk`。固定短模数时，按三个大素数槽及
+两个截点标签控制重数，对全部行作一次经典 BV 支付，将总 `O(N/log³ N)` 误差吸收入
+原 `singularNormalization`。剩余分布输入是实际 `manuscriptWSeedBaseLong` 的
+有符号上界。`exists_manuscriptRows_lower_of_ordinary_seed_means` 将其与三个负窗口
+接入同一个实际第六计数，保留原 `1/5` 因子及两个余项的相反符号。
+[原 `Γ1` 上界与实际第六计数](../../ImbalancedChen/P5U6ManuscriptPositiveBase.lean)
+
+四个改动模块通过严格编译与独立内核回放。两条新出口已核对声明类型，六项传递
+公理检查仅含 `propext`、`Classical.choice`、`Quot.sound`。
+
+正双子项 `Γ5`–`Γ6`、切换项 `Γ7`–`Γ21` 的解析支付及同一保留策略的四轮
+反馈仍待接入 H248 行增量。
 F084 与 S1 `hLower` 仍为 OPEN。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
