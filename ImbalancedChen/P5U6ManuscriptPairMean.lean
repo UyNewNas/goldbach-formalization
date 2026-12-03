@@ -195,9 +195,9 @@ private theorem pairIntegral_eq_cube (i : Fin 2) :
   simp only [pairKernel, pairTest, Fin.prod_univ_two, div_eq_mul_inv, one_mul, mul_inv_rev]
   ring
 
-private def dyadicFloor (U : ℝ) : ℕ := 2 ^ Nat.log 2 ⌊U⌋₊
+def dyadicFloor (U : ℝ) : ℕ := 2 ^ Nat.log 2 ⌊U⌋₊
 
-private theorem dyadicFloor_bounds {U : ℝ} (hU : 1 < U) :
+theorem dyadicFloor_bounds {U : ℝ} (hU : 1 < U) :
     (dyadicFloor U : ℝ) ≤ U ∧ U < 2 * (dyadicFloor U : ℝ) := by
   have hf : 1 ≤ ⌊U⌋₊ := Nat.le_floor (by exact_mod_cast hU.le)
   have hle : (dyadicFloor U : ℝ) ≤ (⌊U⌋₊ : ℕ) := by

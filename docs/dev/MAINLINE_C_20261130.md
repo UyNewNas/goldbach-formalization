@@ -475,6 +475,26 @@ signed PP 供应。原种子证书使用 `Kseed = 6.81`，再与普通 `Γ7,Γ8`
 四个工程模块通过严格编译，五个模块通过独立内核回放，八项公开接口类型已
 核对。传递公理限定为 `propext`、`Classical.choice`、`Quot.sound`。
 
+## F084-S1 原三素数切换项的父行几何上界（2026-12-03）
+
+对 `Γ9`–`Γ15` 的每个实际有序素数三元组，
+`manuscriptWSeed_switch_triple_rough_geometry` 核对冻稿闭盒、原中间素数截点
+及参数 `(alpha-u-v-w)/v`。原七项角点下界直接给出闭门 `z ≤ X`，同一个实际
+非单位 Buchstab 计数可以使用 `omegaCap`。这个界保留 `1/v` 和完整指定乘积。
+[实际三素数盒和 Buchstab 参数](../../ImbalancedChen/P5U6ManuscriptSwitchedTriples.lean)
+
+`exists_affine_switch_harmonic_upper` 使用原二进尺度和已证明的仿射墙零测度，
+处理实数残余尺度上的所选槽倒数。`eventually_manuscriptWSeed_switch_triple_bulk_le_theta`
+对七个盒同时给出原父行 `Theta_Q` 单位下的上界
+`(omegaCap*G_j/4 + epsilon)*Theta_Q`。`G_j` 是闭原盒上
+`1/(u*v^2*w)` 的实际积分。仍需将七个积分识别为冻稿闭式并继续接入其他切换项。
+整个 F084、H248 四轮反馈和 `hLower` 仍为 OPEN。
+[父行三素数几何上界](../../ImbalancedChen/P5U6ManuscriptSwitchedTripleMean.lean)
+
+五个变更模块通过严格编译，连同上一轮切换质量模块共六个模块通过独立内核
+回放。八项接口类型核对通过，传递公理仅有 `propext`、`Classical.choice`、
+`Quot.sound`。
+
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 
 `manuscriptRawDensity_eq_buchstab_upper` 在原无预筛载体上，将实际行密度展开为

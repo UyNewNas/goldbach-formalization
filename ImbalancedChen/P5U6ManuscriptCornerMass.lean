@@ -606,6 +606,57 @@ theorem eventually_manuscriptWSeedCornerMass_le_original_log (epsilon : ℝ) (he
     _ ≤ _ := mul_le_mul_of_nonneg_right hcap hnorm
 
 open P2EnhancedTwentyOneSameQWeighted (Theta) in
+open AnalyticNumberTheory.LargeSieve.Bombieri1965Richert418 (logarithmicIntegral) in
+/-- The common positive product scale in the exact original seed parent
+normalization, preserving the true logarithmic integral. -/
+theorem eventually_manuscriptWSeed_parent_scale_le_theta (r : ℝ) (hr : 0 < r) :
+    ∀ᶠ N : ℕ in atTop, ∀ (E : ℕ × ℕ → Prop), ∀ t ∈ manuscriptRows N E,
+      ∀ q ∈ manuscriptWSeedPrimes N t,
+      let b := t.1 * t.2 * q
+      let U := manuscriptPrimeLevel N t / (b : ℝ)
+      (wuSingularSeries N / Real.log N) * ((N : ℝ) / b / Real.log U) ≤
+        ((1 + r) / 4) * Theta N (manuscriptPrimeLevel N t) {b} (fun _ => 1) := by
+  obtain ⟨T, hT⟩ := exists_nat_ge (2 * (1 + r) / r)
+  filter_upwards [eventually_ge_atTop T, eventually_ge_atTop (4 : ℕ)] with N hTN hN
+  intro E t ht q hq
+  let b := t.1 * t.2 * q
+  let Q := manuscriptPrimeLevel N t
+  let U := Q / (b : ℝ)
+  obtain ⟨hb, hU, _, _, _, _⟩ := manuscriptWSeed_comparison_admitted (by omega) ht hq
+  have hN0 : 0 < N := by omega
+  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast (show 2 ≤ N by omega)
+  have hlogN : 0 < Real.log (N : ℝ) := Real.log_pos (by linarith)
+  have hlogU : 0 < Real.log U := Real.log_pos hU
+  have hLi2 : 0 ≤ logarithmicIntegral 2 :=
+    MathlibNt.SieveTheory.LiuWeight.liuLogarithmicIntegral_nonneg 0 le_rfl (by norm_num)
+  have hsub := box_trueLi_sub_lower (le_refl (2 : ℝ)) hN2
+  have hLi : ((N : ℝ) - 2) / Real.log N ≤ logarithmicIntegral N := by linarith
+  have hLiNear : (N : ℝ) / Real.log N ≤ (1 + r) * logarithmicIntegral N := by
+    have hpay := (div_le_iff₀ hr).mp (hT.trans (Nat.cast_le.mpr hTN))
+    calc
+      _ ≤ (1 + r) * (((N : ℝ) - 2) / Real.log N) := by
+        rw [← mul_div_assoc]
+        apply div_le_div_of_nonneg_right _ hlogN.le
+        nlinarith only [hpay]
+      _ ≤ _ := mul_le_mul_of_nonneg_left hLi (by positivity)
+  have hCN := (wuSingularSeries_pos N hN0).le
+  have hCB : wuSingularSeries N ≤ wuSingularSeries (b * N) := wuSingularSeries_le_mul hN0 hb
+  have hbphi : (Nat.totient b : ℝ) ≤ b := by exact_mod_cast Nat.totient_le b
+  have hphi0 : (0 : ℝ) < Nat.totient b := by exact_mod_cast Nat.totient_pos.mpr hb
+  have hCB0 := hCN.trans hCB
+  have hratio : wuSingularSeries N / ((b : ℝ) * Real.log U) ≤
+      wuSingularSeries (b * N) / ((Nat.totient b : ℝ) * Real.log U) := by gcongr
+  have hratio0 : 0 ≤ wuSingularSeries N / ((b : ℝ) * Real.log U) :=
+    div_nonneg hCN (mul_nonneg (Nat.cast_nonneg _) hlogU.le)
+  change (wuSingularSeries N / Real.log N) * ((N : ℝ) / b / Real.log U) ≤ _
+  calc
+    _ = ((N : ℝ) / Real.log N) * (wuSingularSeries N / ((b : ℝ) * Real.log U)) := by ring
+    _ ≤ ((1 + r) * logarithmicIntegral N) *
+        (wuSingularSeries (b * N) / ((Nat.totient b : ℝ) * Real.log U)) :=
+      mul_le_mul hLiNear hratio hratio0 ((div_nonneg (Nat.cast_nonneg _) hlogN.le).trans hLiNear)
+    _ = _ := by simp only [Theta, Finset.sum_singleton, one_mul, U]; ring
+
+open P2EnhancedTwentyOneSameQWeighted (Theta) in
 open P2SeedOmegaLiteralFunctional (badMassLog) in
 open AnalyticNumberTheory.LargeSieve.Bombieri1965Richert418 (logarithmicIntegral) in
 /-- The D5- mass in the parent's exact Theta units, before the positive
@@ -639,9 +690,9 @@ theorem eventually_manuscriptWSeedCornerMass_le_theta (epsilon : ℝ) (heps : 0 
       dsimp only [A]; ring]
     dsimp only [C] at hrC
     nlinarith only [hrSq, hrC, hr.le]
-  obtain ⟨T, hT⟩ := exists_nat_ge (2 * (1 + r) / r)
   filter_upwards [eventually_manuscriptWSeedCornerMass_le_original_log r hr,
-    eventually_ge_atTop T, eventually_ge_atTop (4 : ℕ)] with N hmass hTN hN
+    eventually_manuscriptWSeed_parent_scale_le_theta r hr, eventually_ge_atTop (4 : ℕ)]
+    with N hmass hnormN hN
   intro E t ht q hq
   let b := t.1 * t.2 * q
   let Q := manuscriptPrimeLevel N t
@@ -649,49 +700,24 @@ theorem eventually_manuscriptWSeedCornerMass_le_theta (epsilon : ℝ) (heps : 0 
   let z := seedCutoff Q b (227 / 50)
   let theta := Theta N Q {b} (fun _ => 1)
   obtain ⟨hb, hU, _, _, _, _⟩ := manuscriptWSeed_comparison_admitted (by omega) ht hq
-  have hN0 : 0 < N := by omega
-  have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast (show 2 ≤ N by omega)
-  have hlogN : 0 < Real.log (N : ℝ) := Real.log_pos (by linarith)
-  have hlogU : 0 < Real.log U := Real.log_pos hU
+  have hCN := (wuSingularSeries_pos N (by omega)).le
+  have hlogN := Real.log_pos (by exact_mod_cast (show 1 < N by omega) : (1 : ℝ) < N)
   have hlogz : Real.log z = (1 / (227 / 50 : ℝ)) * Real.log U :=
     Real.log_rpow (zero_lt_one.trans hU) _
-  have hLi2 : 0 ≤ logarithmicIntegral 2 :=
-    MathlibNt.SieveTheory.LiuWeight.liuLogarithmicIntegral_nonneg 0 le_rfl (by norm_num)
-  have hsub := box_trueLi_sub_lower (le_refl (2 : ℝ)) hN2
-  have hLi : ((N : ℝ) - 2) / Real.log N ≤ logarithmicIntegral N := by linarith
-  have hLi0 : 0 ≤ logarithmicIntegral N := (div_nonneg (by linarith) hlogN.le).trans hLi
-  have hLiNear : (N : ℝ) / Real.log N ≤ (1 + r) * logarithmicIntegral N := by
-    have hpay := (div_le_iff₀ hr).mp (hT.trans (Nat.cast_le.mpr hTN))
-    calc
-      _ ≤ (1 + r) * (((N : ℝ) - 2) / Real.log N) := by
-        rw [← mul_div_assoc]
-        apply div_le_div_of_nonneg_right _ hlogN.le
-        nlinarith only [hpay]
-      _ ≤ _ := mul_le_mul_of_nonneg_left hLi (by positivity)
-  have hCN := (wuSingularSeries_pos N hN0).le
-  have hCB : wuSingularSeries N ≤ wuSingularSeries (b * N) := wuSingularSeries_le_mul hN0 hb
-  have hCB0 := hCN.trans hCB
-  have hbphi : (Nat.totient b : ℝ) ≤ b := by exact_mod_cast Nat.totient_le b
-  have hphi0 : (0 : ℝ) < Nat.totient b := by exact_mod_cast Nat.totient_pos.mpr hb
-  have hratio : wuSingularSeries N / ((b : ℝ) * Real.log U) ≤
-      wuSingularSeries (b * N) / ((Nat.totient b : ℝ) * Real.log U) := by gcongr
-  have hratio0 : 0 ≤ wuSingularSeries N / ((b : ℝ) * Real.log U) :=
-    div_nonneg hCN (mul_nonneg (Nat.cast_nonneg _) hlogU.le)
-  have htheta : 0 ≤ theta := by
-    simp only [theta, Theta, Finset.sum_singleton, one_mul]
-    exact mul_nonneg (mul_nonneg (by norm_num) hLi0)
-      (div_nonneg hCB0 (mul_nonneg hphi0.le hlogU.le))
+  have htheta : 0 ≤ theta :=
+    (P2EnhancedTwentyOneSameQWeighted.Theta_pos hN Q {b} (fun _ => 1)
+      (fun d hd => (Finset.mem_singleton.mp hd).symm ▸ hb) (fun _ _ => zero_le_one)
+      (fun d hd => (Finset.mem_singleton.mp hd).symm ▸ hU)
+      ⟨b, Finset.mem_singleton_self _, zero_lt_one⟩).le
   have hnorm : wuSingularSeries N / Real.log N * ((N : ℝ) / b / Real.log z) ≤
       ((1 + r) * (227 / 50) / 4) * theta := by
     calc
-      _ = (227 / 50) * (((N : ℝ) / Real.log N) *
-          (wuSingularSeries N / ((b : ℝ) * Real.log U))) := by
+      _ = (227 / 50) * (wuSingularSeries N / Real.log N * ((N : ℝ) / b / Real.log U)) := by
         rw [hlogz]
         ring
-      _ ≤ (227 / 50) * (((1 + r) * logarithmicIntegral N) *
-          (wuSingularSeries (b * N) / ((Nat.totient b : ℝ) * Real.log U))) := by
-        gcongr
-      _ = _ := by simp only [theta, Theta, Finset.sum_singleton, one_mul, U]; ring
+      _ ≤ (227 / 50) * (((1 + r) / 4) * theta) :=
+        mul_le_mul_of_nonneg_left (hnormN E t ht q hq) (by norm_num)
+      _ = _ := by ring
   calc
     _ ≤ (wuSingularSeries N / Real.log N) * ((A + r) * ((N : ℝ) / b / Real.log z)) :=
       mul_le_mul_of_nonneg_left (hmass E t ht q hq) (div_nonneg hCN hlogN.le)
