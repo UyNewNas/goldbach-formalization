@@ -1,7 +1,6 @@
 import ImbalancedChen.P5ZU1011OriginalPairedRowPrimeTests
 
 /-!
-SOURCE_ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
 The ORIGINAL fixed adopted paired-v2 outer mask, including its half-open
 walls, has the actual full16 nonlinear harmonic mean. No arbitrary moving
 or merely measurable mask is given a PNT limit. A static finite subfamily
@@ -33,10 +32,10 @@ def rowDomain (r : Row) : Set LogFour := domain ∩ rowRegion r
 def rowPiece (r : Row) (s : State) : Set LogFour := originalCell ∅ s ∩ rowRegion r
 
 theorem measurableSet_rowDomain (r : Row) : MeasurableSet (rowDomain r) :=
-  (measurableSet_originalDomain ∅ measurableSet_empty).inter (measurableSet_rowRegion r)
+  (measurableSet_originalDomain ∅ MeasurableSet.empty).inter (measurableSet_rowRegion r)
 
 theorem measurableSet_rowPiece (r : Row) (s : State) : MeasurableSet (rowPiece r s) :=
-  (measurableSet_originalCell ∅ measurableSet_empty s).inter (measurableSet_rowRegion r)
+  (measurableSet_originalCell ∅ MeasurableSet.empty s).inter (measurableSet_rowRegion r)
 
 theorem integrableOn_weighted : IntegrableOn weighted domain :=
   U1011OriginalSixteenFullHarmonic.integrableOn_actual_weighted
@@ -48,13 +47,11 @@ theorem sum_rowPiece_indicator (r : Row) (f : LogFour → ℝ) (v : LogFour) :
     have hs₀ : v ∈ commonCell s₀ := chosenState_mem v
       ((originalDomain_denominators_pos ∅ v hd).1)
     by_cases hr : v ∈ rowRegion r
-    · rw [Finset.sum_eq_single s₀]
-      · exact (indicator_of_mem ⟨⟨hd, hs₀⟩, hr⟩ _).trans
-          (indicator_of_mem ⟨hd, hr⟩ _).symm
+    · rw [Finset.sum_eq_single_of_mem s₀ (Finset.mem_univ s₀)]
+      · rw [indicator_of_mem (show v ∈ rowPiece r s₀ from ⟨⟨hd, hs₀⟩, hr⟩),
+          indicator_of_mem (show v ∈ rowDomain r from ⟨hd, hr⟩)]
       · intro s _ hne
         exact indicator_of_notMem (fun hs => hne (commonCell_unique hs.1.2 hs₀)) _
-      · intro h
-        exact (h (Finset.mem_univ s₀)).elim
     · rw [indicator_of_notMem (fun h => hr h.2)]
       apply Finset.sum_eq_zero
       intro s _
@@ -131,13 +128,13 @@ def keptDomain (S : Finset Row) : Set LogFour := domain \ removedRegion S
 theorem measurableSet_removedRegion (S : Finset Row) : MeasurableSet (removedRegion S) :=
   Finset.measurableSet_biUnion S (fun r _ => measurableSet_rowRegion r)
 theorem measurableSet_keptDomain (S : Finset Row) : MeasurableSet (keptDomain S) :=
-  (measurableSet_originalDomain ∅ measurableSet_empty).diff (measurableSet_removedRegion S)
+  (measurableSet_originalDomain ∅ MeasurableSet.empty).diff (measurableSet_removedRegion S)
 
 theorem originalDomain_outerUnion (S : Finset Row) : originalDomain (outerUnion S) = keptDomain S := by
   ext v
   rw [originalDomain_mask_iff]
   simp only [outerUnion, removedRegion, keptDomain, rowRegion, mem_preimage,
-    mem_iUnion, mem_diff, domain]
+    mem_iUnion, Set.mem_sdiff, domain]
 
 /-- The finite actual row mask has a unique owner. Consequently its
 complement is obtained by exact subtraction, with every endpoint retained. -/
@@ -157,13 +154,13 @@ theorem kept_indicator_split (S : Finset Row) (f : LogFour → ℝ) (v : LogFour
             exact indicator_of_notMem (fun ht => htr (rowRegions_unique_owner ht.2 hrv)) _
           · intro hn
             exact (hn hrS).elim
-        _ = f v := indicator_of_mem ⟨hd, hrv⟩ _
+        _ = f v := indicator_of_mem (show v ∈ rowDomain r from ⟨hd, hrv⟩) _
     · have hnot : v ∉ removedRegion S := by
         intro hremoved
         obtain ⟨r, hr⟩ := mem_iUnion.mp hremoved
         obtain ⟨hrS, hrv⟩ := mem_iUnion.mp hr
         exact hex ⟨r, hrS, hrv⟩
-      rw [indicator_of_mem hd, indicator_of_mem ⟨hd, hnot⟩]
+      rw [indicator_of_mem hd, indicator_of_mem (show v ∈ keptDomain S from ⟨hd, hnot⟩)]
       have hzero : (∑ r ∈ S, (rowDomain r).indicator f v) = 0 := by
         apply Finset.sum_eq_zero
         intro r hr
@@ -190,15 +187,12 @@ theorem keptMean_eq_difference (S : Finset Row) (N : ℕ) :
     apply Finset.sum_congr rfl
     intro p _
     rw [← Finset.mul_sum, ← mul_add, ← kept_indicator_split]
+    rfl
   linarith only [hsplit]
 
 theorem keptIntegral_eq_difference (S : Finset Row) :
     keptIntegral S = (∫ v in domain, weighted v) - ∑ r ∈ S, rowIntegral r := by
-  have hiD : IntegrableOn (domain.indicator weighted) box := by
-    apply (integrable_indicator_iff (measurableSet_originalDomain ∅ measurableSet_empty)).2
-    have hh := integrableOn_weighted.mono_set (show box ∩ domain ⊆ domain from inter_subset_right)
-    simpa only [IntegrableOn, Measure.restrict_restrict
-      (measurableSet_originalDomain ∅ measurableSet_empty), inter_comm] using hh
+  have hD : MeasurableSet domain := measurableSet_originalDomain ∅ MeasurableSet.empty
   have hiK : IntegrableOn ((keptDomain S).indicator weighted) box := by
     apply (integrable_indicator_iff (measurableSet_keptDomain S)).2
     have hh := integrableOn_weighted.mono_set
@@ -218,7 +212,7 @@ theorem keptIntegral_eq_difference (S : Finset Row) :
       (fun v hv => U1011OriginalSixteenFullHarmonic.domain_subset_box hv.1)
     calc
       _ = ∫ v in box, domain.indicator weighted v := by
-        rw [setIntegral_indicator (measurableSet_originalDomain ∅ measurableSet_empty), hboxD]
+        rw [setIntegral_indicator hD, hboxD]
       _ = ∫ v in box, (keptDomain S).indicator weighted v +
           ∑ r ∈ S, (rowDomain r).indicator weighted v := by
         apply integral_congr_ae
@@ -291,14 +285,18 @@ theorem tendsto_native_actual_e0_mask :
     Tendsto (fun N : ℕ => nativeHarmonicSum N
       (FullMask.P1E0E1.e0DeletionMask (N : ℝ)) actualMinimum) atTop
       (𝓝 (∫ v in originalDomain FullMask.P1E0E1.e0PairRegion, weighted v)) := by
-  simpa only [outerUnion_e0, nativeMask, FullMask.P1E0E1.e0DeletionMask] using
+  change Tendsto (fun N : ℕ => nativeHarmonicSum N
+    (nativeMask FullMask.P1E0E1.e0PairRegion N) actualMinimum) _ _
+  simpa only [outerUnion_e0] using
     tendsto_native_staticRows e0Rows
 
 theorem tendsto_native_actual_e1_mask :
     Tendsto (fun N : ℕ => nativeHarmonicSum N
       (FullMask.P1E0E1.e1DeletionMask (N : ℝ)) actualMinimum) atTop
       (𝓝 (∫ v in originalDomain FullMask.P1E0E1.e1PairRegion, weighted v)) := by
-  simpa only [outerUnion_e1, nativeMask, FullMask.P1E0E1.e1DeletionMask] using
+  change Tendsto (fun N : ℕ => nativeHarmonicSum N
+    (nativeMask FullMask.P1E0E1.e1PairRegion N) actualMinimum) _ _
+  simpa only [outerUnion_e1] using
     tendsto_native_staticRows e1Rows
 
 end

@@ -2,8 +2,6 @@ import ImbalancedChen.Certificates.PairedV2FullMaskGeometry
 import ImbalancedChen.CurrentChenPairedDeletion
 
 /-!
-SOURCE ONLY, 2026-10-24. This module has not been compiled or kernel replayed.
-
 The original adopted witness is
 verification/part2/data/corpus-renewal-paired-certificate-v2-20261010.json,
 SHA256 f6d31386f93cf77888ea4771ffa549a1cf61dca700bac618ff7646566a02f9b7.
@@ -191,6 +189,8 @@ theorem deletion_indicator_split (N : ℝ) (p : ℕ × ℕ) (f : (ℕ × ℕ) �
     · have h : ¬ deletionMask N p := fun h => Or.elim ((deletionMask_iff N p).1 h) h0 h1
       simp [h, h0, h1]
 
+open scoped Classical in
+set_option maxRecDepth 4096 in
 /-- Exact pointwise row assembly on arithmetic supports. No almost-everywhere
 boundary replacement, integral estimate, or geometric coverage assumption is used. -/
 theorem deletion_indicator_eq_sum_rows (N : ℝ) (p : ℕ × ℕ) (f : (ℕ × ℕ) → ℝ) :
@@ -199,19 +199,17 @@ theorem deletion_indicator_eq_sum_rows (N : ℝ) (p : ℕ × ℕ) (f : (ℕ × �
   classical
   by_cases h : deletionMask N p
   · obtain ⟨r, hr, huniq⟩ := (deletionMask_unique_owner N p).1 h
-    rw [Set.indicator_of_mem h]
+    rw [Set.indicator_of_mem (show p ∈ {q | deletionMask N q} from h)]
     symm
     calc
       (∑ s : Row, if primePairCoordinates N p ∈ pairCell s then f p else 0) =
           (if primePairCoordinates N p ∈ pairCell r then f p else 0) := by
-        apply Finset.sum_eq_single r
-        · intro s _ hsr
-          have hs : primePairCoordinates N p ∉ pairCell s := fun hs => hsr (huniq s hs)
-          exact if_neg hs
-        · intro hrnot
-          exact False.elim (hrnot (Finset.mem_univ r))
+        refine Finset.sum_eq_single_of_mem r (Finset.mem_univ r) ?_
+        intro s _ hsr
+        have hs : primePairCoordinates N p ∉ pairCell s := fun hs => hsr (huniq s hs)
+        exact if_neg hs
       _ = f p := if_pos hr
-  · rw [Set.indicator_of_notMem h]
+  · rw [Set.indicator_of_notMem (show p ∉ {q | deletionMask N q} from h)]
     symm
     apply Finset.sum_eq_zero
     intro r _

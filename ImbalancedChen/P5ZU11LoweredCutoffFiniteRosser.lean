@@ -16,7 +16,7 @@ The source cutoff is N^min(lower_w-xi,(nu-Tplus-20delta)/(2+rho)), as in
 four-prefix-safe-minimum.tex:101--105. The physical row level is
 N^(nu-Tplus-20delta). Both finite Rosser legality conditions are proved.
 No H248 averaged semantics, distribution bound, endpoint limit or original
-mean is supplied. Status: source_written / uncompiled; older files frozen.
+mean is supplied.
 -/
 
 namespace ImbalancedChen.P5Z.U11LoweredRosser
@@ -34,6 +34,8 @@ def multiplier (t : Four) : ℕ := t.1.1 * t.1.2 * t.2.1 * t.2.2
 with units and squareful receivers retained. -/
 theorem siftedSource_subset_lowered (N b : ℕ) (low high : ℝ) (h : low ≤ high) :
     chenSiftedQuotientPrimeSource N b high ⊆ chenSiftedQuotientPrimeSource N b low := by
+  classical
+  unfold chenSiftedQuotientPrimeSource
   intro q hq
   obtain ⟨hqc, hr⟩ := Finset.mem_filter.mp hq
   exact Finset.mem_filter.mpr ⟨hqc, fun p hp hpd => h.trans (hr p hp hpd)⟩

@@ -3,8 +3,7 @@ import ImbalancedChen.P5ZU1011OriginalSixteenNativeHarmonic
 import ImbalancedChen.P1AdoptedE0E1ActualSupport
 
 /-!
-SOURCE_ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
-The actual adopted paired-v2 mask already has17572 half-open outer rows
+The actual adopted paired-v2 mask already has 17572 half-open outer rows
 with unique owners. No replacement mask or boundary deletion is introduced.
 This module attaches each literal row to the ORIGINAL full16 common-state
 prime test and proves the exact native last-pair logarithmic pullback.
@@ -42,7 +41,7 @@ def rowGates (r : Row) : Fin 4 → MixedGate :=
 theorem rowRegion_eq_mixed (r : Row) : rowRegion r = mixedRegion (rowGates r) := by
   ext v
   simp [rowRegion, outerPair, FullMask.P1E0E1.pairCell, mixedRegion,
-    rowGates, MixedGate.Holds, Fin.forall_fin_succ, neg_le_neg_iff, and_assoc]
+    rowGates, MixedGate.Holds, Fin.forall_fin_succ, neg_le_neg_iff]
 
 theorem measurableSet_rowRegion (r : Row) : MeasurableSet (rowRegion r) := by
   rw [rowRegion_eq_mixed]
@@ -114,7 +113,7 @@ theorem tendsto_actual_commonCell_cut {ι : Type*} [Fintype ι]
         actualMinimum v * ∏ i, 1 / v i := by
     apply setIntegral_congr_fun ((measurableSet_logPrimeBox _ _).inter hmeas)
     intro v hv
-    rw [hpoint v hv.2]
+    exact congrArg (fun z => z * ∏ i, 1 / v i) (hpoint v hv.2).symm
   rw [hind, ← hint]
   exact hlim
 
@@ -141,7 +140,7 @@ theorem nativeMask_log_dictionary (M : Set (ℝ × ℝ)) (N : ℕ) (p : Fin 4 �
 
 theorem originalDomain_mask_iff (M : Set (ℝ × ℝ)) (v : LogFour) :
     v ∈ originalDomain M ↔ v ∈ originalDomain ∅ ∧ outerPair v ∉ M := by
-  simp only [originalDomain, outerPair, mem_setOf_eq, mem_empty_iff_false,
+  simp only [originalDomain, outerPair, mem_ofPred_eq, mem_empty_iff_false,
     not_false_eq_true, and_true]
   tauto
 

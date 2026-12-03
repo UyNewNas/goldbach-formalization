@@ -2,7 +2,6 @@ import ImbalancedChen.P5ZU1011OriginalSixteenU10FullHarmonic
 import ImbalancedChen.P5ZU1011OriginalPairedFixedMaskHarmonic
 
 /-!
-SOURCE_ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
 The actual joint U10+retained-U11 source has one ORIGINAL sixteen-policy
 nonlinear harmonic mean. U10's entire low-fourth band is unmasked; U11's
 full high-fourth band retains the SAME literal E complement. Exact native
@@ -64,6 +63,8 @@ theorem integrableOn_weighted_D10 : IntegrableOn weighted U1011OriginalSixteenU1
       U1011OriginalSixteenU10Geometry.domain10.indicator weighted := by
     funext v
     exact U1011OriginalSixteenU10FullHarmonic.sum_piece_weighted_indicator v
+  change Integrable (fun v => ∑ s : U1011OriginalSixteenU10FullHarmonic.State,
+    (U1011OriginalSixteenU10FullHarmonic.piece s).indicator weighted v) at hi
   rw [heq] at hi
   exact (integrable_indicator_iff U1011OriginalSixteenU10Geometry.measurableSet_domain10).1 hi
 
@@ -125,15 +126,17 @@ theorem tendsto_nativeJoint_actual_adopted_mask :
 theorem tendsto_nativeJoint_actual_e0_mask :
     Tendsto (fun N : ℕ => nativeJoint N (FullMask.P1E0E1.e0DeletionMask (N : ℝ)) actualMinimum)
       atTop (𝓝 (jointIntegral U1011OriginalPairedFixedMaskHarmonic.e0Rows)) := by
-  simpa only [U1011OriginalPairedFixedMaskHarmonic.outerUnion_e0,
-    U1011OriginalPairedRowPrimeTests.nativeMask,FullMask.P1E0E1.e0DeletionMask] using
+  change Tendsto (fun N : ℕ => nativeJoint N
+    (U1011OriginalPairedRowPrimeTests.nativeMask FullMask.P1E0E1.e0PairRegion N) actualMinimum) _ _
+  simpa only [U1011OriginalPairedFixedMaskHarmonic.outerUnion_e0] using
     tendsto_nativeJoint_staticRows U1011OriginalPairedFixedMaskHarmonic.e0Rows
 
 theorem tendsto_nativeJoint_actual_e1_mask :
     Tendsto (fun N : ℕ => nativeJoint N (FullMask.P1E0E1.e1DeletionMask (N : ℝ)) actualMinimum)
       atTop (𝓝 (jointIntegral U1011OriginalPairedFixedMaskHarmonic.e1Rows)) := by
-  simpa only [U1011OriginalPairedFixedMaskHarmonic.outerUnion_e1,
-    U1011OriginalPairedRowPrimeTests.nativeMask,FullMask.P1E0E1.e1DeletionMask] using
+  change Tendsto (fun N : ℕ => nativeJoint N
+    (U1011OriginalPairedRowPrimeTests.nativeMask FullMask.P1E0E1.e1PairRegion N) actualMinimum) _ _
+  simpa only [U1011OriginalPairedFixedMaskHarmonic.outerUnion_e1] using
     tendsto_nativeJoint_staticRows U1011OriginalPairedFixedMaskHarmonic.e1Rows
 
 end
