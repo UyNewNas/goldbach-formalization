@@ -1,4 +1,5 @@
 import ImbalancedChen.P5OriginalCoefficientArithmetic
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-! The unpaired S1 baseline in Chen-quarter units, with the sixth root
 credit exposed and both original baseline reserves paid. -/
@@ -29,6 +30,18 @@ theorem s1BaselineWithSixth_gt_of_floor {sixth : ℝ} (hsixth : 30193 / 10000 �
     dsimp only [s1BaselineWithSixth, root]
     linarith only [hsixth]
   exact hstrict.trans_le hmono
+
+/-- The calibrated S1 lower and upper coefficients leave the stated positive
+margin at the first-stage exponent `3 / 4`. -/
+theorem s1_transfer_gap_three_quarters :
+    (789811390349 : ℝ) / 1037664180000000 ≤
+      973 / 500 - (3380883 / 500000) * Real.log (1 / (3 / 4)) := by
+  have hseries := Real.log_div_le_sum_range_add
+    (show (0 : ℝ) ≤ 1 / 7 by norm_num) (show (1 : ℝ) / 7 < 1 by norm_num) 6
+  have hlog : Real.log (1 / (3 / 4 : ℝ)) ≤ 1791104291 / 6225985080 := by
+    norm_num [Finset.sum_range_succ] at hseries ⊢
+    linarith only [hseries]
+  linarith only [hlog]
 
 end
 
