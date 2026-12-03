@@ -210,6 +210,18 @@ S1 三项正成本现在用同一紧致上筛策略、同一 beta 附着和自�
 两个新出口与 `eventually_manuscript_Upsilon6_ge_S1` 的公理检查仅含
 `propext`、`Classical.choice`、`Quot.sound`。
 
+`eventually_manuscriptRows_lower_of_clean_seed` 把原开放端点和实际余因子测试的
+二十一项直接接入第六行有限下界。每个短种子沿用原前缀 `p₁p₂q`、同一 `Q`
+和 `11/5` 比较。二十一项原比较与从实际筛计数转到余因子的有限误差各支付
+一半 `epsilon * Theta_Q`。除以五仍只发生一次，父项的目标素数费用仍由
+`delta * singularNormalization N` 支付。
+
+`manuscriptWSeed_gamma56_split` 将实际 D5、D6 模数分别嵌回正项 `Γ5`、`Γ6`。
+任意选出的子族均按原截点和余因子计数，原正项恰好等于所选子族与补集的
+成本之和。这使缓冲后的 D5 子族可以单独用于反馈，同时保留补集的原成本。
+两个出口通过严格编译、类型检查和独立内核回放，公理仅含
+`propext`、`Classical.choice`、`Quot.sound`。
+
 仍需原二步右端中普通项的实际分布与正切换项的乘积估计，再完成四轮反馈及
 H248 的行增量。长端的分布输入保留为同一 `pairPolicy` 的
 `manuscriptLongPrimeSum` 有符号下界。F084 与 S1 `hLower` 仍为 OPEN。

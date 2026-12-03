@@ -2,6 +2,7 @@ import ImbalancedChen.P5U6ManuscriptBuchstabDensity
 import ImbalancedChen.CurrentChenInitialSource
 import ImbalancedChen.P2EnhancedCollisionThetaPayment
 import ImbalancedChen.P2EnhancedSeedSameQFeedbackGeometry
+import ImbalancedChen.P2EnhancedTwentyOneManuscript
 import MathlibNt.Wu2008DoubleSieve.PhiBuchstab
 import MathlibNt.Wu2008DoubleSieve.ReboxingNormalization
 
@@ -875,6 +876,46 @@ private theorem seed_child_cutoff_le {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → 
   rw [Real.log_rpow (zero_lt_one.trans hR), Real.log_div hDpos.ne' hpos.ne']
   linarith only [h]
 
+private theorem manuscriptRows_lower_of_seed_bound {N : ℕ} (hN : 4 ≤ N) (he : Even N)
+    (E : ℕ × ℕ → Prop) (cost : (ℕ × ℕ) → ℕ → ℝ)
+    (hcost : ∀ t ∈ manuscriptRows N E, ∀ q ∈ manuscriptWSeedPrimes N t,
+      5 * (sourceSieveCount N (t.1 * t.2 * q) (t.1 * t.2 * q * N) (q : ℝ) : ℝ) ≤ cost t q) :
+    (∑ t ∈ manuscriptRows N E,
+      let b := t.1 * t.2
+      (sourceSieveCount N b (b * N) (manuscriptSeedParentCutoff N t) : ℝ) -
+        (∑ q ∈ manuscriptWSeedPrimes N t, cost t q) / 5 -
+        (N.primeFactors.card : ℝ)) ≤ currentChenUpsilon6 N E := by
+  have hN1 : 1 < N := by omega
+  have hsub : manuscriptRows N E ⊆ (sixthSupport N).filter (fun t => ¬ E t) := by
+    intro t ht
+    obtain ⟨hs, hm, _⟩ := Finset.mem_filter.mp ht
+    exact Finset.mem_filter.mpr ⟨hs, hm⟩
+  calc
+    _ ≤ ∑ t ∈ manuscriptRows N E, sixthWeight N t := by
+      apply Finset.sum_le_sum
+      intro t ht
+      let b := t.1 * t.2
+      have hcut : manuscriptSeedParentCutoff N t ≤ cutoff N := min_le_left _ _
+      have hcount := source_buchstab_selected_modulus N b hcut
+      rw [← manuscriptWSeedPrimes_eq_primeWindow hN1 ht] at hcount
+      have hs (q : ℕ) (hq : q ∈ manuscriptWSeedPrimes N t) :
+          (sourceSieveCount N (b * q) ((b * q) * N) (q : ℝ) : ℝ) ≤ cost t q / 5 := by
+        apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 5)).mpr
+        simpa only [mul_comm _ (5 : ℝ)] using hcost t ht q hq
+      have hseed := Finset.sum_le_sum hs
+      rw [← Finset.sum_div] at hseed
+      have hrough := P5CausalRhoQuotientBridge.row_multiplier_rough (Finset.mem_filter.mp ht).1
+      have hparent := source_count_le_quotient_add_centre hN he hrough
+      change _ ≤ ((chenSiftedQuotientPrimeSource N b (cutoff N)).card : ℝ)
+      change (sourceSieveCount N b (b * N) (manuscriptSeedParentCutoff N t) : ℝ) -
+        (∑ q ∈ manuscriptWSeedPrimes N t, cost t q) / 5 - (N.primeFactors.card : ℝ) ≤ _
+      change (sourceSieveCount N b (b * N) (cutoff N) : ℝ) ≤
+        ((chenSiftedQuotientPrimeSource N b (cutoff N)).card : ℝ) + (N.primeFactors.card : ℝ) at hparent
+      linarith only [hcount, hseed, hparent]
+    _ ≤ currentChenUpsilon6 N E := by
+      rw [currentChenUpsilon6_eq_siftedQuotientPrimeSource]
+      exact Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.cast_nonneg _)
+
 /-- Finite seed insertion in the actual sixth lower term. The first count
 uses the parent comparison cutoff. In the subtracted seed cost each
 marked branch keeps its original common total level, with the genuine
@@ -890,45 +931,14 @@ theorem manuscriptRows_lower_of_finite_seed {N : ℕ} (hN : 4 ≤ N) (he : Even 
             P2EnhancedTwentyOneSameQWeighted.localCollisions N Q (b * q) +
             P2EnhancedTwentyOneSameQWeighted.localBadPrimes N Q (b * q))) / 5 -
         (N.primeFactors.card : ℝ)) ≤ currentChenUpsilon6 N E := by
-  have hN1 : 1 < N := by omega
-  have hsub : manuscriptRows N E ⊆ (sixthSupport N).filter (fun t => ¬ E t) := by
-    intro t ht
-    obtain ⟨hs, hm, _⟩ := Finset.mem_filter.mp ht
-    exact Finset.mem_filter.mpr ⟨hs, hm⟩
-  calc
-    _ ≤ ∑ t ∈ manuscriptRows N E, sixthWeight N t := by
-      apply Finset.sum_le_sum
-      intro t ht
-      let b := t.1 * t.2
-      let Q := manuscriptPrimeLevel N t
-      let gain := fun q =>
-        P2EnhancedTwentyOneSameQWeighted.localQuotient N Q (b * q) +
-        P2EnhancedTwentyOneSameQWeighted.localCollisions N Q (b * q) +
-        P2EnhancedTwentyOneSameQWeighted.localBadPrimes N Q (b * q)
-      have hcut : manuscriptSeedParentCutoff N t ≤ cutoff N := min_le_left _ _
-      have hcount := source_buchstab_selected_modulus N b hcut
-      rw [← manuscriptWSeedPrimes_eq_primeWindow hN1 ht] at hcount
-      have hs (q : ℕ) (hq : q ∈ manuscriptWSeedPrimes N t) :
-          (sourceSieveCount N (b * q) ((b * q) * N) (q : ℝ) : ℝ) ≤ gain q / 5 := by
-        obtain ⟨hR, hz⟩ := seed_child_cutoff_le hN1 ht hq
-        have hm := sourceSieveCount_antitone N (b * q) ((b * q) * N) hz
-        have hstep := P2EnhancedTwentyOneSameQWeighted.local_sameQ_finite N Q (b * q) hR.le
-        apply le_trans (Int.cast_le.mpr hm)
-        apply (le_div_iff₀ (by norm_num : (0 : ℝ) < 5)).mpr
-        simpa only [mul_comm _ (5 : ℝ), gain] using hstep
-      have hseed := Finset.sum_le_sum hs
-      rw [← Finset.sum_div] at hseed
-      have hrough := P5CausalRhoQuotientBridge.row_multiplier_rough (Finset.mem_filter.mp ht).1
-      have hparent := source_count_le_quotient_add_centre hN he hrough
-      change _ ≤ ((chenSiftedQuotientPrimeSource N b (cutoff N)).card : ℝ)
-      change (sourceSieveCount N b (b * N) (manuscriptSeedParentCutoff N t) : ℝ) -
-        (∑ q ∈ manuscriptWSeedPrimes N t, gain q) / 5 - (N.primeFactors.card : ℝ) ≤ _
-      change (sourceSieveCount N b (b * N) (cutoff N) : ℝ) ≤
-        ((chenSiftedQuotientPrimeSource N b (cutoff N)).card : ℝ) + (N.primeFactors.card : ℝ) at hparent
-      linarith only [hcount, hseed, hparent]
-    _ ≤ currentChenUpsilon6 N E := by
-      rw [currentChenUpsilon6_eq_siftedQuotientPrimeSource]
-      exact Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.cast_nonneg _)
+  apply manuscriptRows_lower_of_seed_bound hN he E
+  intro t ht q hq
+  let b := t.1 * t.2
+  let Q := manuscriptPrimeLevel N t
+  obtain ⟨hR, hz⟩ := seed_child_cutoff_le (by omega : 1 < N) ht hq
+  have hm := sourceSieveCount_antitone N (b * q) ((b * q) * N) hz
+  exact (mul_le_mul_of_nonneg_left (Int.cast_le.mpr hm) (by norm_num)).trans
+    (P2EnhancedTwentyOneSameQWeighted.local_sameQ_finite N Q (b * q) hR.le)
 
 private theorem seed_mark_prime_ge_next {N : ℕ} (hN : 1 < N)
     {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
@@ -950,6 +960,44 @@ private theorem seed_mark_prime_ge_next {N : ℕ} (hN : 1 < N)
     · rwa [((Nat.dvd_prime h1).mp hp1).resolve_left hpp.ne_one]
     · simpa only [((Nat.dvd_prime h2).mp hp2).resolve_left hpp.ne_one] using hq1.trans h12
   · rw [((Nat.dvd_prime hq'.1).mp hdp).resolve_left hpp.ne_one]
+
+private theorem seed_comparison_admitted {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t) :
+    let eta : ℝ := a / (227 / 50)
+    let d₁ := t.1 * t.2 * q
+    let Q := manuscriptPrimeLevel N t
+    0 < d₁ ∧ 1 < Q / d₁ ∧ Q ≤ (N : ℝ) ∧
+      (∀ p ∈ d₁.primeFactors, (N : ℝ) ^ eta ≤ (p : ℝ)) ∧
+      (N : ℝ) ^ eta ≤ P2EnhancedTwentyOneSameQWeighted.cutoff Q d₁ (227 / 50) := by
+  let eta : ℝ := a / (227 / 50)
+  let d₁ := t.1 * t.2 * q
+  let Q := manuscriptPrimeLevel N t
+  let R := Q / (d₁ : ℝ)
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hNp := zero_lt_one.trans hNr
+  obtain ⟨hR, hS⟩ := seed_child_cutoff_le hN ht hq
+  obtain ⟨hd, hf⟩ := seed_mark_prime_ge_next hN ht hq
+  have hq' := mem_primeWindow.mp ((manuscriptWSeedPrimes_eq_primeWindow hN ht) ▸ hq)
+  have hqpos : 0 < (q : ℝ) := by exact_mod_cast hq'.1.pos
+  have hRa : (N : ℝ) ^ a ≤ R := by
+    change _ ≤ manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)
+    rw [seed_child_residualLevel, manuscriptPrimeResidualLevel hN ht]
+    apply (le_div_iff₀ hqpos).mpr
+    calc
+      _ ≤ (N : ℝ) ^ a * (N : ℝ) ^ a :=
+        mul_le_mul_of_nonneg_left hq'.2.2.2.le (Real.rpow_nonneg hNp.le _)
+      _ = (N : ℝ) ^ (2 * a) := by rw [← Real.rpow_add hNp, two_mul]
+      _ ≤ _ := Real.rpow_le_rpow_of_exponent_le hNr.le (manuscriptRows_residual_bounds hN ht).1
+  have hmin : (N : ℝ) ^ eta ≤ P2EnhancedTwentyOneSameQWeighted.cutoff Q d₁ (227 / 50) := by
+    change _ ≤ R ^ (1 / (227 / 50 : ℝ))
+    have hh := Real.rpow_le_rpow (Real.rpow_nonneg hNp.le _) hRa
+      (by norm_num : 0 ≤ 1 / (227 / 50 : ℝ))
+    rwa [← Real.rpow_mul hNp.le, mul_one_div] at hh
+  have hqmin : (N : ℝ) ^ eta ≤ (q : ℝ) := by
+    refine hmin.trans ((Real.rpow_le_rpow_of_exponent_le hR.le ?_).trans hS)
+    norm_num
+  exact ⟨hd, hR, (manuscriptSeedParentWindow hN ht).2.2.2.1,
+    fun p hp => hqmin.trans (by exact_mod_cast hf p hp), hmin⟩
 
 private theorem seed_child_bad_primes_zero {N : ℕ} (hN : 1 < N)
     {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
@@ -998,43 +1046,197 @@ theorem eventually_manuscriptSeedCount_errors_paid (epsilon : ℝ) (heps : 0 < e
   intro he E t ht q hq
   dsimp only
   have hN1 : 1 < N := by omega
-  have hNr : (1 : ℝ) < N := by exact_mod_cast hN1
-  have hNp := zero_lt_one.trans hNr
   let d₁ := t.1 * t.2 * q
   let Q := manuscriptPrimeLevel N t
-  let R := Q / (d₁ : ℝ)
-  obtain ⟨hR, hS⟩ := seed_child_cutoff_le hN1 ht hq
-  obtain ⟨hd, hf⟩ := seed_mark_prime_ge_next hN1 ht hq
-  have hq' := mem_primeWindow.mp ((manuscriptWSeedPrimes_eq_primeWindow hN1 ht) ▸ hq)
-  have hqpos : 0 < (q : ℝ) := by exact_mod_cast hq'.1.pos
-  have hRa : (N : ℝ) ^ a ≤ R := by
-    change _ ≤ manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)
-    rw [seed_child_residualLevel, manuscriptPrimeResidualLevel hN1 ht]
-    apply (le_div_iff₀ hqpos).mpr
-    calc
-      _ ≤ (N : ℝ) ^ a * (N : ℝ) ^ a :=
-        mul_le_mul_of_nonneg_left hq'.2.2.2.le (Real.rpow_nonneg hNp.le _)
-      _ = (N : ℝ) ^ (2 * a) := by rw [← Real.rpow_add hNp, two_mul]
-      _ ≤ _ := Real.rpow_le_rpow_of_exponent_le hNr.le (manuscriptRows_residual_bounds hN1 ht).1
-  have hmin : (N : ℝ) ^ eta ≤ P2EnhancedTwentyOneSameQWeighted.cutoff Q d₁ (227 / 50) := by
-    change _ ≤ R ^ (1 / (227 / 50 : ℝ))
-    have hh := Real.rpow_le_rpow (Real.rpow_nonneg hNp.le _) hRa
-      (by norm_num : 0 ≤ 1 / (227 / 50 : ℝ))
-    rwa [← Real.rpow_mul hNp.le, mul_one_div] at hh
-  have hqmin : (N : ℝ) ^ eta ≤ (q : ℝ) := by
-    refine hmin.trans ((Real.rpow_le_rpow_of_exponent_le hR.le ?_).trans hS)
-    norm_num
-  have hprime p (hp : p ∈ d₁.primeFactors) : (N : ℝ) ^ eta ≤ (p : ℝ) :=
-    hqmin.trans (by exact_mod_cast hf p hp)
-  have hQN : Q ≤ (N : ℝ) := (manuscriptSeedParentWindow hN1 ht).2.2.2.1
+  obtain ⟨hd, hR, hQN, hprime, hmin⟩ := seed_comparison_admitted hN1 ht hq
   have hh := hpay N hN he Q {d₁} (fun _ => 1) hQN
     (fun e h => Finset.mem_singleton.mp h ▸ hd)
     (fun _ _ => zero_le_one)
     (fun e h => Finset.mem_singleton.mp h ▸ hR)
-    (fun e h p hp => hprime p (Finset.mem_singleton.mp h ▸ hp))
+    (fun e h p hp => by
+      obtain rfl := Finset.mem_singleton.mp h
+      exact hprime p hp)
     (fun e h => Finset.mem_singleton.mp h ▸ hmin)
   rw [seed_child_bad_primes_zero hN1 ht hq, add_zero]
   simpa only [P2EnhancedTwentyOneSameQWeighted.weightedCollisions, Finset.sum_singleton, one_mul] using hh
+
+/-- The original twenty-one occurrences on the actual short seed,
+with the manuscript's literal cofactor tests and endpoint conventions. -/
+def manuscriptWSeedTwentyOne (N : ℕ) (t : ℕ × ℕ) (q : ℕ) : ℝ :=
+  let b := t.1 * t.2 * q
+  let z := P2EnhancedTwentyOneSameQWeighted.cutoff (manuscriptPrimeLevel N t) b
+  P2EnhancedTwentyOneManuscript.manuscriptLocal N b
+    (z (227 / 50)) (z (353 / 100)) (z (29 / 10)) (z (61 / 25)) (z (11 / 5))
+
+open P2EnhancedTwentyOneManuscript (manuscriptPair) in
+open P2EnhancedTwentyOneTrimError (cleanCount) in
+/-- The chosen actual D5 or D6 pairs are a subfamily of the corresponding
+positive Gamma5 or Gamma6 occurrence. The complement retains its original
+cost, cutoff, cofactor and open endpoints. The choice may include a buffer. -/
+theorem manuscriptWSeed_gamma56_split {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    (piece : Fin 2) (F : Finset (Fin (N + 1) × Fin (N + 1)))
+    (hF : F ⊆ pairChildren 0 (piece.castLE (by decide : 2 ≤ 4)) N
+      (manuscriptPrimeLevel N t) [t.2, t.1, q] (physicalPrime N q)) :
+    let b := t.1 * t.2 * q
+    let cut := P2EnhancedTwentyOneSameQWeighted.cutoff (manuscriptPrimeLevel N t) b
+    let z := cut (227 / 50)
+    let u := cut ((![29 / 10, 353 / 100] : Fin 2 → ℝ) piece)
+    let v := cut ((![227 / 50, 29 / 10] : Fin 2 → ℝ) piece)
+    let w := cut ((![29 / 10, 61 / 25] : Fin 2 → ℝ) piece)
+    let A := (primeWindow 1 v w ×ˢ primeWindow 1 z u).filter (fun p : ℕ × ℕ =>
+      p.2 < p.1 ∧ z < (p.2 : ℝ) ∧ v < (p.1 : ℝ))
+    manuscriptPair N b z u v w = (∑ r ∈ F, cleanCount N b (b * r.1.val * r.2.val) z) +
+      ∑ p ∈ A \ F.image (fun r => (r.2.val, r.1.val)), cleanCount N b (b * p.2 * p.1) z := by
+  let b := t.1 * t.2 * q
+  let Q := manuscriptPrimeLevel N t
+  let cut := P2EnhancedTwentyOneSameQWeighted.cutoff Q b
+  let z := cut (227 / 50)
+  let u := cut ((![29 / 10, 353 / 100] : Fin 2 → ℝ) piece)
+  let v := cut ((![227 / 50, 29 / 10] : Fin 2 → ℝ) piece)
+  let w := cut ((![29 / 10, 61 / 25] : Fin 2 → ℝ) piece)
+  let A := (primeWindow 1 v w ×ˢ primeWindow 1 z u).filter (fun p : ℕ × ℕ =>
+    p.2 < p.1 ∧ z < (p.2 : ℝ) ∧ v < (p.1 : ℝ))
+  let toPair : (Fin (N + 1) × Fin (N + 1)) ↪ (ℕ × ℕ) :=
+    ⟨fun r => (r.2.val, r.1.val), fun _ _ h => Prod.ext (Fin.ext (congrArg Prod.snd h))
+      (Fin.ext (congrArg Prod.fst h))⟩
+  have hmap : F.map toPair = F.image (fun r => (r.2.val, r.1.val)) := by
+    rw [Finset.map_eq_image]
+    rfl
+  have hsub : F.map toPair ⊆ A := by
+    intro p hp
+    obtain ⟨r, hr, rfl⟩ := Finset.mem_map.mp hp
+    have hm := mem_pairChildren.mp (hF hr)
+    have hp₁ : (0 : ℝ) < r.1.val := Nat.cast_pos.mpr hm.1.1.1.pos
+    have hp₂ : (0 : ℝ) < r.2.val := Nat.cast_pos.mpr hm.1.2.1.pos
+    have hR := (seed_child_cutoff_le hN ht hq).1
+    have hR0 : 0 < Q / (b : ℝ) := zero_lt_one.trans hR
+    have hlevel : residualLevel Q [t.2, t.1, q] = Q / (b : ℝ) := by
+      simp only [b, residualLevel, parentProduct, List.prod_cons, List.prod_nil, mul_one,
+        mul_assoc, mul_left_comm]
+    have hlo {p : ℕ} {s : ℝ} (hp : (0 : ℝ) < p)
+        (h : 1 / s < relativePrime Q [t.2, t.1, q] p) : cut s < (p : ℝ) := by
+      unfold relativePrime at h
+      rw [hlevel] at h
+      have hlog := (lt_div_iff₀ (Real.log_pos hR)).mp h
+      apply (Real.log_lt_log_iff (Real.rpow_pos_of_pos hR0 _) hp).mp
+      rw [Real.log_rpow hR0]
+      exact hlog
+    have hhi {p : ℕ} {s : ℝ} (hp : (0 : ℝ) < p)
+        (h : relativePrime Q [t.2, t.1, q] p < 1 / s) : (p : ℝ) < cut s := by
+      unfold relativePrime at h
+      rw [hlevel] at h
+      have hlog := (div_lt_iff₀ (Real.log_pos hR)).mp h
+      apply (Real.log_lt_log_iff hp (Real.rpow_pos_of_pos hR0 _)).mp
+      rw [Real.log_rpow hR0]
+      exact hlog
+    have ⟨hsmallLo, hsmallHi, hlargeLo, hlargeHi⟩ :
+        z < (r.1.val : ℝ) ∧ (r.1.val : ℝ) < u ∧ v < (r.2.val : ℝ) ∧ (r.2.val : ℝ) < w := by
+      have hd := hm.2.2.2.1
+      fin_cases piece
+      · exact ⟨hlo hp₁ hd.1, hhi hp₁ (hd.2.1.trans hd.2.2.1),
+          hlo hp₂ (hd.1.trans hd.2.1), hhi hp₂ hd.2.2.1⟩
+      · exact ⟨hlo hp₁ hd.1, hhi hp₁ hd.2.1, hlo hp₂ hd.2.2.1, hhi hp₂ hd.2.2.2⟩
+    have hleft := mem_primeWindow.mpr ⟨hm.1.1.1, Nat.coprime_one_right _, hsmallLo.le, hsmallHi⟩
+    have hright := mem_primeWindow.mpr ⟨hm.1.2.1, Nat.coprime_one_right _, hlargeLo.le, hlargeHi⟩
+    exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hright, hleft⟩,
+      hm.2.2.1, hsmallLo, hlargeLo⟩
+  let f (p : ℕ × ℕ) := cleanCount N b (b * p.2 * p.1) z
+  change manuscriptPair N b z u v w = (∑ r ∈ F, cleanCount N b (b * r.1.val * r.2.val) z) +
+    ∑ p ∈ A \ F.image (fun r => (r.2.val, r.1.val)), f p
+  calc
+    _ = ∑ p ∈ A, f p := by simp only [manuscriptPair, A, f, Finset.sum_filter, Finset.sum_product]
+    _ = (∑ p ∈ A \ F.map toPair, f p) + ∑ p ∈ F.map toPair, f p := (Finset.sum_sdiff hsub).symm
+    _ = _ := by
+      rw [Finset.sum_map, hmap, add_comm]
+      rfl
+
+open P2EnhancedTwentyOneSameQWeighted (Theta) in
+open P2EnhancedLiteralSieveError (exceptionalOutputs exceptionalOutputs_card_le literalCount) in
+open MathlibNt.SieveTheory.SingularSeries (liuUniversalProduct liuUniversalProduct_pos) in
+private theorem eventually_manuscriptWSeedTwentyOne_upper (epsilon : ℝ) (hepsilon : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, Even N → ∀ (E : ℕ × ℕ → Prop) (t : ℕ × ℕ),
+      t ∈ manuscriptRows N E → ∀ q ∈ manuscriptWSeedPrimes N t,
+      let b := t.1 * t.2 * q
+      5 * (sourceSieveCount N b (b * N) (q : ℝ) : ℝ) ≤
+        manuscriptWSeedTwentyOne N t q +
+          epsilon * Theta N (manuscriptPrimeLevel N t) {b} (fun _ => 1) := by
+  let eta : ℝ := a / (227 / 50)
+  let C := 5 * (1 / eta + 1 / Real.log 2)
+  have heta : 0 < eta := by norm_num [eta, a]
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  obtain ⟨T₁, hT₁, hman⟩ := P2EnhancedTwentyOneManuscript.twentyOne_manuscript_comparison_on_labels
+    (ι := Unit) heta (half_pos hepsilon)
+  obtain ⟨T₂, hT₂, hpay⟩ := P2EnhancedCollisionThetaPayment.power_log_error_budget 1
+    (C := C) (α := eta) (ε := epsilon * liuUniversalProduct)
+    (by dsimp [C]; positivity) heta (mul_pos hepsilon liuUniversalProduct_pos)
+  have hlogTop : Tendsto (fun N : ℕ => Real.log (N : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  filter_upwards [eventually_ge_atTop T₁, eventually_ge_atTop T₂,
+    hlogTop.eventually (eventually_ge_atTop (1 : ℝ))] with N hN₁ hN₂ hlog
+  intro hEven E t ht q hq
+  have hN4 : 4 ≤ N := hT₁.trans hN₁
+  have hN1 : 1 < N := by omega
+  let b := t.1 * t.2 * q
+  let Q := manuscriptPrimeLevel N t
+  let z := P2EnhancedTwentyOneSameQWeighted.cutoff Q b
+  obtain ⟨hb, hR, hQN, hprime, hcut⟩ := seed_comparison_admitted hN1 ht hq
+  have hbr : 0 < (b : ℝ) := Nat.cast_pos.mpr hb
+  have hbN : b ≤ N := by
+    have h := (lt_div_iff₀ hbr).mp hR
+    exact_mod_cast ((by simpa only [one_mul] using h.le : (b : ℝ) ≤ Q).trans hQN)
+  have hzR : z (227 / 50) ≤ Q / b := by
+    exact Real.rpow_le_self_of_one_le hR.le (by norm_num : (1 / (227 / 50 : ℝ)) ≤ 1)
+  have hsize : (b : ℝ) * (N : ℝ) ^ eta ≤ N := by
+    rw [mul_comm]
+    exact ((le_div_iff₀ hbr).mp (hcut.trans hzR)).trans hQN
+  let theta := Theta N Q {b} (fun _ => 1)
+  have h21 : 5 * literalCount N b (z (11 / 5)) ≤
+      manuscriptWSeedTwentyOne N t q + (epsilon / 2) * theta := by
+    have h := hman N hN₁ hEven Q {()} (fun _ => b) (fun _ => 1)
+      (11 / 5) (227 / 50) (353 / 100) (29 / 10) (61 / 25) hQN
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (fun _ _ => hb) (fun _ _ => zero_le_one) (fun _ _ => hR)
+      (fun _ _ => hprime) (fun _ _ => hcut)
+    simpa only [Finset.sum_singleton, one_mul, manuscriptWSeedTwentyOne, theta, Theta] using h
+  have hmask := (abs_le.mp (P2EnhancedLiteralTwentyOneTerms.literal_base_difference
+    (eta := eta) (z := z (11 / 5)) hN4 hEven hb heta)).2
+  have hdiff : (sourceSieveCount N b (b * N) (q : ℝ) : ℝ) - literalCount N b (z (11 / 5)) ≤
+      (exceptionalOutputs N b).card := by
+    have hz := (seed_child_cutoff_le hN1 ht hq).2
+    exact (sub_le_sub_right (Int.cast_le.mpr (sourceSieveCount_antitone N b (b * N) hz)) _).trans hmask
+  have hlinear : 1 / eta + Real.log N / Real.log 2 ≤ (1 / eta + 1 / Real.log 2) * Real.log N := by
+    have h := le_mul_of_one_le_right (div_nonneg zero_le_one heta.le) hlog
+    calc
+      _ ≤ (1 / eta) * Real.log N + Real.log N / Real.log 2 := by linarith only [h]
+      _ = _ := by ring
+  have hcount : 5 * ((exceptionalOutputs N b).card : ℝ) ≤
+      C * N * Real.log N / (N : ℝ) ^ eta * (1 / (b : ℝ)) := by
+    calc
+      _ ≤ 5 * ((1 / eta + Real.log N / Real.log 2) * (N : ℝ) / ((b : ℝ) * (N : ℝ) ^ eta)) :=
+        mul_le_mul_of_nonneg_left (exceptionalOutputs_card_le hN1 hb hbN heta hprime hsize) (by norm_num)
+      _ ≤ 5 * (((1 / eta + 1 / Real.log 2) * Real.log N) * (N : ℝ) /
+          ((b : ℝ) * (N : ℝ) ^ eta)) := by
+        exact mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right
+          (mul_le_mul_of_nonneg_right hlinear (Nat.cast_nonneg N)) (by positivity)) (by norm_num)
+      _ = _ := by simp only [C, div_eq_mul_inv, mul_inv_rev, one_mul]; ring
+  have htheta := P2EnhancedThetaReciprocalMass.Theta_lower hN4 Q {b} (fun _ => 1)
+    (fun j hj => (Finset.mem_singleton.mp hj).symm ▸ hb)
+    (fun _ _ => zero_le_one)
+    (fun j hj => (Finset.mem_singleton.mp hj).symm ▸
+      ⟨hR, P2EnhancedCollisionThetaPayment.residual_level_le_N hb hQN⟩)
+  change _ ≤ theta at htheta
+  simp only [Finset.sum_singleton] at htheta
+  have hpayN := mul_le_mul_of_nonneg_right (hpay N hN₂)
+    (div_nonneg zero_le_one hbr.le)
+  rw [pow_one] at hpayN
+  have hpaid : 5 * ((exceptionalOutputs N b).card : ℝ) ≤ (epsilon / 2) * theta := by
+    refine (hcount.trans hpayN).trans ?_
+    convert mul_le_mul_of_nonneg_left htheta (half_pos hepsilon).le using 1
+    ring
+  change 5 * (sourceSieveCount N b (b * N) (q : ℝ) : ℝ) ≤
+    manuscriptWSeedTwentyOne N t q + epsilon * theta
+  linarith only [hdiff, h21, hpaid]
 
 private theorem eventually_seed_centre_paid (delta : ℝ) (hdelta : 0 < delta) :
     ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
@@ -1125,6 +1327,28 @@ theorem eventually_manuscriptRows_lower_of_seed_terms (epsilon delta : ℝ)
     rw [add_assoc]
     exact add_le_add_right (hseed he E t ht q hq) _
   linarith only [hcost, hfinite, hcentre E]
+
+/-- The finite sixth-row seed estimate uses the literal twenty-one
+manuscript occurrences, on the same physical prefixes and row levels.
+Only the original relative Theta allowance and the centre reserve remain. -/
+theorem eventually_manuscriptRows_lower_of_clean_seed (epsilon delta : ℝ)
+    (heps : 0 < epsilon) (hdelta : 0 < delta) :
+    ∀ᶠ N : ℕ in atTop, Even N → ∀ E : ℕ × ℕ → Prop,
+      (∑ t ∈ manuscriptRows N E,
+        let b := t.1 * t.2
+        (sourceSieveCount N b (b * N) (manuscriptSeedParentCutoff N t) : ℝ) -
+          (∑ q ∈ manuscriptWSeedPrimes N t,
+            (manuscriptWSeedTwentyOne N t q + epsilon * P2EnhancedTwentyOneSameQWeighted.Theta
+              N (manuscriptPrimeLevel N t) {b * q} (fun _ => 1))) / 5) -
+        delta * singularNormalization N ≤ currentChenUpsilon6 N E := by
+  filter_upwards [eventually_ge_atTop (4 : ℕ), eventually_seed_centre_paid delta hdelta,
+    eventually_manuscriptWSeedTwentyOne_upper epsilon heps] with N hN hcentre hseed
+  intro hEven E
+  have hmain := manuscriptRows_lower_of_seed_bound hN hEven E
+    (fun t q => manuscriptWSeedTwentyOne N t q + epsilon * P2EnhancedTwentyOneSameQWeighted.Theta
+      N (manuscriptPrimeLevel N t) {t.1 * t.2 * q} (fun _ => 1)) (hseed hEven E)
+  simp only [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul] at hmain ⊢
+  linarith only [hmain, hcentre E]
 
 end
 
