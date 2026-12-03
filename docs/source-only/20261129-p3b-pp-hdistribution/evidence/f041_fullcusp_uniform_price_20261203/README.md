@@ -1,0 +1,12 @@
+# F041 actual level charts and uniform packet price
+
+The frozen Medium assertion is still open. This batch addresses the two arithmetic premises of the existing full-cusp return on the original rectangular W4 carrier.
+
+- `f041SignedDyadicBetaCarrier_actual_level_charts` proves an exact disjoint union on the original beta image using `Z=S^2` and `Z=2*S^2`. Both satisfy `1 ≤ Z`. The shared boundary is assigned to the upper chart. The original sign, coefficient interval, and level coprimality conditions are preserved. The general real-`Z` definition is unchanged.
+- `f041ActualFullCusp_price_uniform` compares the exact output bound of `f041ActualFullCusp_packet_estimate_of_classical_inputs` at precision `ε/8` with the packet premise of `f041ActualBeta_signedPoissonBlock_return_physical`. Both sides keep the same `P₀`, `ordinary24 + improve`, and actual coefficient square mass. For the consumer's `(Bν ν)^2`, use `Real.sq_sqrt` on this nonnegative finite sum. No logarithm estimate is needed when the mass is zero.
+
+The regular price spends `ε/8` in the existing power loss and reserves `ε/8` for the product of the classical sieve constants. The exceptional price spends `ε/16` on each squared logarithm and reserves `ε/8` for its own product of classical constants. The proof uses `f041ActualRegularFiniteLoss_rectangular` for the first logarithm and the occupied Poisson block scale for the period. The resulting constant is independent of the atom, packet, and Fourier index once the four uniform constants for the test and sieve inputs are fixed. The exact Fourier dependence is paid by `testWeight J₀ ell₀`.
+
+The remaining spectral input is an actual common regular measure/coefficient family and finite actual exceptional family that satisfy the termwise signed trace equality and its integrability, both test-transform envelopes, and the cited ABL, regular large sieve, and Pascadi A/J inequalities. Their constants must supply the displayed test and product allowances simultaneously. The existing continuous-spectrum normalization and B15 compact negative-packet pairing do not provide that complete input. No new spectral input was postulated or proved here.
+
+Toolchain: Lean 4.33.0-rc1. Mathlib: e4c91783ca8e6a7c693ae624ade32fd22d4e43c1. The two modules are separately compiled with warnings as errors and replayed by `leanchecker`. The audits record statement and proof-value edges and check the three standard axioms. New Phase I terminal formulas: 0. New frozen formulas: 0.
