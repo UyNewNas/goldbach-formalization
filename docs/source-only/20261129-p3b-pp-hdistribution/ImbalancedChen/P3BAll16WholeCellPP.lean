@@ -144,35 +144,31 @@ private theorem whole_cell_modulus_injective {n N m r : ℕ} (hN : 1 < N) {η : 
   have hsy' := (hsy.imp (fun hab => hab.le)).sortedGE
   exact Prod.ext he (Prod.ext hp (List.ofFn_injective (hperm.eq_of_sortedGE hsx' hsy')))
 
-/-- Exact signed PP for one original certified ALL16 marked cell. The
-same physical moduli appear in the count and its primitive mean. The only
-choice of three groups is a permutation of the original occurrence word. -/
-theorem whole_cell_signed_PP_tensor {n N m r k P : ℕ} (hN : 1 < N)
+/-- The physical marked modulus sum tested against a real function. The
+three groups permute the original occurrence word. -/
+theorem whole_cell_signed_modulus_tensor {n N m r : ℕ} (hN : 1 < N)
     {η : ℚ} (hη : 0 < η) {ν ε : ℝ} (hν : 0 < ν) (hε : 0 < ε)
     (hbudget : ε < epsilonBudget n η ν)
     {M : Set (ℝ × ℝ)} {c : CoarseGrid n} {a : Grid 4 m} {j : Grid r m}
     (h : WholeCell η (ν * ε ^ 2) M c a j)
     (hω : ν * ε ^ 2 ≤ cellZeta n η c)
     (s₁ s₂ s₃ : List (Fin (m + 1))) (hperm : (fullWord a j).Perm (s₁ ++ s₂ ++ s₃))
-    (W : (Fin k → Fin (P + 1)) → ℝ) :
+    (H : ℕ → ℝ) :
     let w := (N : ℝ) ^ (ν * ε ^ 2)
     let L := (N : ℝ) ^ (ν * ε)
     let cap := cellCap n N η c
     let B := commonAlphabet N m
     let Q := wholeCellModuli N η (ν * ε ^ 2) c a j
     let ρ := jointPresievedSigma n N η w L (nativeMask M N)
-    let H (q : ℕ) := ∑ t ∈ labelledPrimeTuples k P, W t *
-      ((if Nat.ModEq q (labelledProduct t) N then (1 : ℝ) else 0) -
-        (if Nat.Coprime (labelledProduct t) q then (1 : ℝ) else 0) / (Nat.totient q : ℝ))
     Q ⊆ jointSupport n N η w (nativeMask M N) ∧
-      primeProductSignedError k P N Q ρ W =
+      (∑ q ∈ Q, ρ q * H q) =
         ∑ x ∈ support B s₁, ∑ y ∈ support B s₂,
           ∑ d ∈ attachedSupport B s₃ N cap w,
             (((-1 : ℝ) ^ r / (meshMultiplicity j : ℝ)) * (multiplicity s₁ : ℝ) *
               (multiplicity s₂ : ℝ) * (multiplicity s₃ : ℝ)) *
             gamma B s₁ x * gamma B s₂ y * attachedGamma B s₃ N cap r w L d *
               H (x * y * d) := by
-  intro w L cap B Q ρ H
+  intro w L cap B Q ρ
   let ω := ν * ε ^ 2
   let S := tuplesInCell N η ω c a j
   have hw (t : Four) (ht : t ∈ U1011OriginalSixteenJointNearCapCompiler.ordinaryTuples n N
@@ -201,7 +197,7 @@ theorem whole_cell_signed_PP_tensor {n N m r k P : ℕ} (hN : 1 < N)
   let E₀ := actualSmallRosserSupport N cap w
   let G (e b : ℕ) := beta N cap w L r e * H (e * b)
   calc
-    primeProductSignedError k P N Q ρ W =
+    (∑ q ∈ Q, ρ q * H q) =
         ∑ x ∈ S, ρ (modulus (cellMark x)) * H (modulus (cellMark x)) := by
       change (∑ q ∈ S.image (modulus ∘ (cellMark : Tuple r → Mark)), ρ q * H q) = _
       exact sum_image hinj
@@ -275,6 +271,37 @@ theorem whole_cell_signed_PP_tensor {n N m r k P : ℕ} (hN : 1 < N)
         (fun d => H (x * y * d))
       simpa only [scalar, c₀, E₀, G, mul_sum, mul_assoc, mul_left_comm, mul_comm] using
         congrArg (fun t : ℝ => scalar * gamma B s₁ x * gamma B s₂ y * t) hf.symm
+
+/-- Exact signed PP for one original certified ALL16 marked cell. The
+same physical moduli appear in the count and its primitive mean. The only
+choice of three groups is a permutation of the original occurrence word. -/
+theorem whole_cell_signed_PP_tensor {n N m r k P : ℕ} (hN : 1 < N)
+    {η : ℚ} (hη : 0 < η) {ν ε : ℝ} (hν : 0 < ν) (hε : 0 < ε)
+    (hbudget : ε < epsilonBudget n η ν)
+    {M : Set (ℝ × ℝ)} {c : CoarseGrid n} {a : Grid 4 m} {j : Grid r m}
+    (h : WholeCell η (ν * ε ^ 2) M c a j)
+    (hω : ν * ε ^ 2 ≤ cellZeta n η c)
+    (s₁ s₂ s₃ : List (Fin (m + 1))) (hperm : (fullWord a j).Perm (s₁ ++ s₂ ++ s₃))
+    (W : (Fin k → Fin (P + 1)) → ℝ) :
+    let w := (N : ℝ) ^ (ν * ε ^ 2)
+    let L := (N : ℝ) ^ (ν * ε)
+    let cap := cellCap n N η c
+    let B := commonAlphabet N m
+    let Q := wholeCellModuli N η (ν * ε ^ 2) c a j
+    let ρ := jointPresievedSigma n N η w L (nativeMask M N)
+    let H (q : ℕ) := ∑ t ∈ labelledPrimeTuples k P, W t *
+      ((if Nat.ModEq q (labelledProduct t) N then (1 : ℝ) else 0) -
+        (if Nat.Coprime (labelledProduct t) q then (1 : ℝ) else 0) / (Nat.totient q : ℝ))
+    Q ⊆ jointSupport n N η w (nativeMask M N) ∧
+      primeProductSignedError k P N Q ρ W =
+        ∑ x ∈ support B s₁, ∑ y ∈ support B s₂,
+          ∑ d ∈ attachedSupport B s₃ N cap w,
+            (((-1 : ℝ) ^ r / (meshMultiplicity j : ℝ)) * (multiplicity s₁ : ℝ) *
+              (multiplicity s₂ : ℝ) * (multiplicity s₃ : ℝ)) *
+            gamma B s₁ x * gamma B s₂ y * attachedGamma B s₃ N cap r w L d *
+              H (x * y * d) := by
+  intro w L cap B Q ρ H
+  exact whole_cell_signed_modulus_tensor hN hη hν hε hbudget h hω s₁ s₂ s₃ hperm H
 
 end
 end ImbalancedChen.P5Z.All16MarkedCommonFineSource
