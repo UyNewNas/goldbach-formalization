@@ -499,12 +499,30 @@ signed PP 供应。原种子证书使用 `Kseed = 6.81`，再与普通 `Γ7,Γ8`
 逐项计算七个一维积分，证明 `omegaCap*G_j` 精确等于冻稿对应的 `switchedMass`。
 `eventually_manuscriptWSeed_switch_triple_bulk_le_frozen` 由此把冻稿系数直接用于
 `Γ9`–`Γ15` 的实际非单位计数，保留原父行 `Theta_Q`、`1/4` 和任意正误差预算。
-后续仍需完成 `Γ16`–`Γ21` 的非单位界及 `Γ20`、`Γ21` 的单位面界。F084 整体、
-H248 四轮反馈和 `hLower` 仍为 OPEN。
 [冻稿闭式及实际计数接口](../../ImbalancedChen/P5U6ManuscriptSwitchedTripleIntegral.lean)
 
 本轮两个变更模块通过严格编译，连同原三素数盒模块共三个模块通过独立内核回放。
 四项接口类型核对通过，传递公理仅有 `propext`、`Classical.choice`、`Quot.sound`。
+
+## F084-S1 后六个切换盒的非单位项与单位面（2026-12-03）
+
+`eventually_manuscriptWSeed_switch_late_bulk_le_frozen` 在每个实际父行中证明
+`Γ16`–`Γ21` 的非单位余因子计数上界。原倒数素数闭区间和同带严格次序给出
+各自的阶乘分母。实际倒数对数取原倒数第二槽，使用 `Γ16,Γ17` 的 `phi2`
+及 `Γ18`–`Γ21` 的 `phi3`，在原 `Theta_Q` 归一化中保留 `1/4`。
+
+`eventually_manuscriptWSeed_switch_high_unit_le_frozen` 保留实际余因子一的筛选，
+按剩余素数分组。对 `Γ20` 的首素数，使用 `phi2*l3b^4/24`。对 `Γ21` 的末素数，
+使用 `phi3*l3b^5/120`。有补全素数的每组都达到统一素数定理所需的原正幂下限。
+`switchedMass_eq_late_bulk_add_unit` 核对六个冻稿费用，最后两项精确包含各自单位系数。
+[后六个原盒的 Lean 证明](../../ImbalancedChen/P5U6ManuscriptSwitchedLateMass.lean)
+
+新模块通过严格编译，连同复用的有限阶乘界模块通过两次独立内核回放。
+四项接口核对通过，三个定理的传递公理只有 `propext`、`Classical.choice`、`Quot.sound`。
+
+十三个盒的非单位上界及两个高单位面均已取得。剩余的装配需与已支付的
+`Γ9`–`Γ19` 单位余因子预算、同一物理上筛系数及父行求和衔接。
+F084 整体、H248 四轮反馈和 `hLower` 仍为 OPEN。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 
