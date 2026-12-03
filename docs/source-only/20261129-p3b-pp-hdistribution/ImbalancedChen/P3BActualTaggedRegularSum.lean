@@ -13,7 +13,7 @@ open P5Z.ActualComputedWLocalScale (modeScalar_norm_le_log_sq)
 open P5Z.U1011OriginalFifteenMediumNumericGates
 open Part3.ActualWThreeCapacityRun
 open Part3.M001.F041Drappeau20261203 MeasureTheory
-open private mapped_word_box rough_box indexed_box recover_word primeLabel_nonneg
+open private mapped_word_box rough_box indexed_box physical_indexed_box recover_word primeLabel_nonneg
   from ImbalancedChen.P3BActualTaggedGroupTensor
 open private box_eq_pi from ImbalancedChen.P3BActualCompactWeightedSlots
 
@@ -35,6 +35,22 @@ def eligibleCells (N cap : ℕ) (w z tau L ζ : ℝ) (d : MediumAtom)
     (keep : List ℕ → Bool) (tag : ℕ → List Bool) : Finset Key :=
   (highCells keep tag N cap w z tau).filter fun key =>
     regularBox N cap w z tau tag key ∧ Nonempty (LegalPartition N tau L ζ d key)
+
+/-- Actual eligible cells after putting the physical prime carrier directly
+in each bin. Only the history test and the fixed length tests remain. -/
+def physicalEligibleCells (N cap : ℕ) (w z tau L ζ : ℝ) (d : MediumAtom)
+    (keep : List ℕ → Bool) (tag : ℕ → List Bool) : Finset Key :=
+  (highCells keep tag N cap w z tau).filter fun key =>
+    physicalRegularBox N cap w z tau tag key ∧ Nonempty (LegalPartition N tau L ζ d key)
+
+private theorem physical_filter_regular (N cap : ℕ) (w z tau L ζ : ℝ) (d : MediumAtom)
+    (keep : List ℕ → Bool) (tag : ℕ → List Bool) :
+    (physicalEligibleCells N cap w z tau L ζ d keep tag).filter
+      (regularBox N cap w z tau tag) = eligibleCells N cap w z tau L ζ d keep tag := by
+  ext key
+  simp only [physicalEligibleCells, eligibleCells, mem_filter]
+  exact ⟨fun h => ⟨h.1.1, h.2, h.1.2.2⟩,
+    fun h => ⟨⟨h.1, regularBox_physical h.2.1, h.2.2⟩, h.2.1⟩⟩
 
 private def rankBound (ω : ℝ) : ℕ := ⌈1 / ω⌉₊
 
@@ -87,20 +103,23 @@ private theorem retained_box {N cap e : ℕ} (hN : 1 < N)
 
 private theorem word_injective {N cap : ℕ} (hN : 2 ≤ N) {w z tau L ζ : ℝ}
     (ht : 0 < tau) (d : MediumAtom) (keep : List ℕ → Bool) (tag : ℕ → List Bool) :
-    Set.InjOn word (eligibleCells N cap w z tau L ζ d keep tag : Set Key) := by
+    Set.InjOn word (physicalEligibleCells N cap w z tau L ζ d keep tag : Set Key) := by
   intro k₁ hk₁ k₂ hk₂ heq
   obtain ⟨ha₁, _, _⟩ := mem_filter.mp hk₁
   obtain ⟨ha₂, hreg₂, _⟩ := mem_filter.mp hk₂
   obtain ⟨e₁, hr₁, he₁, _⟩ := high_cell_upper_endpoint hN ht ha₁
   obtain ⟨e₂, _, he₂, _⟩ := high_cell_upper_endpoint hN ht ha₂
-  obtain ⟨ps, hs, hprod, _, _⟩ := retained_box (by omega : 1 < N) ht hr₁ he₁
-  have hs₂ : ps ∈ actualPrimeSlotBox (indexedBins N tau w k₂) (List.finRange (word k₂).length) := by
-    rw [box_eq_unindexed, ← heq, ← box_eq_unindexed]
-    exact hs
-  have htag := (hreg₂ ps hs₂ (by
+  obtain ⟨ps, hs, hprod, _, hcarrier⟩ := retained_box (by omega : 1 < N) ht hr₁ he₁
+  have hs₂ : ps ∈ actualPrimeSlotBox (physicalIndexedBins N cap w z tau k₂)
+      (List.finRange (word k₂).length) := by
+    apply (physical_indexed_box N cap w z tau k₂ ps).mpr
+    rw [box_eq_unindexed] at hs
+    rw [← heq]
+    exact ⟨((rough_box N tau w (word k₁) ps).mp hs).1, hcarrier⟩
+  have htag := hreg₂ ps hs₂ (by
     rw [hprod]
     exact P2LowerFiniteCellRounding.universe_squarefree _ _ _ _
-      (rawSupport_subset_universe keep N cap w z hr₁))).2
+      (rawSupport_subset_universe keep N cap w z hr₁))
   rw [hprod] at htag
   have hrec₁ : (word k₁).map Int.ofNat = k₁.2 := by
     rw [← he₁]
@@ -182,7 +201,7 @@ private theorem retained_rank_and_labels {N cap : ℕ} (hN : 2 ≤ N)
 private theorem eligible_card {N cap : ℕ} (hN : 2 ≤ N) {ω tau L ζ : ℝ}
     (hω : 0 < ω) (ht : 0 < tau) (hL : 1 ≤ L) (d : MediumAtom)
     (keep : List ℕ → Bool) (tag : ℕ → List Bool) :
-    (eligibleCells N cap ((N:ℝ)^ω) ((N:ℝ)^(19/96:ℝ)) tau L ζ d keep tag).card ≤
+    (physicalEligibleCells N cap ((N:ℝ)^ω) ((N:ℝ)^(19/96:ℝ)) tau L ζ d keep tag).card ≤
       (wordBank (rankBound ω) (labelBound tau)).card := by
   apply card_le_card_of_injOn word
   · intro key hk
@@ -218,14 +237,14 @@ private theorem partition_scalar_le {N : ℕ} {tau L ζ : ℝ} {d : MediumAtom} 
 /-- Uniform signed saving on the entire eligible part of the actual
 occupied F040 modes. No bound for the number of tags, word rank or
 group scalar is supplied by the caller. -/
-theorem eventually_eligible_cells_occupied_medium_modes
+private theorem eventually_selected_physical_cells_occupied_medium_modes
     (K : ℕ) (hK : 2 ≤ K) {b trim width ζ κ ω ell : ℝ}
     (hwidth : 0 < width) (hζ : 0 < ζ) (hζmax : ζ ≤ 1/1000)
     (hκ : 0 < κ) (hκmax : κ ≤ (ζ/2000)/200)
     (hgap : 1/(1+κ) < 1-trim-width) (hω : 0 < ω) (hell : 0 ≤ ell)
     (cap : ℕ → ℕ) {tau : ℝ} (ht : 0 < tau)
     (keep : ℕ → List ℕ → Bool) (tag : ℕ → ℕ → List Bool)
-    (J : ℕ) (hJ : 2 ≤ J)
+    (select : ℕ → Key → Prop) (J : ℕ) (hJ : 2 ≤ J)
     {M H E : ℕ+ → Type} [∀ z, Countable (M z)] [∀ z, Countable (H z)]
     [∀ z, MeasurableSpace (M z)] [∀ z, MeasurableSingletonClass (M z)]
     [∀ z, MeasurableSpace (H z)] [∀ z, MeasurableSingletonClass (H z)]
@@ -241,14 +260,15 @@ theorem eventually_eligible_cells_occupied_medium_modes
       let L := (N : ℝ)^ell
       ∀ s : Row K b trim width ζ, s.N = N →
         ‖s.modeScalar * ∑ owner ∈ s.ownerBank,
-          ∑ key ∈ eligibleCells N (cap N) w z tau L ζ (s.ownerAtom owner) (keep N) (tag N),
+          ∑ key ∈ (physicalEligibleCells N (cap N) w z tau L ζ
+            (s.ownerAtom owner) (keep N) (tag N)).filter (select N),
             regularCellError N (cap N) w z tau L ζ (tag N) key (s.ownerAtom owner)‖ ≤
           D * N / Real.log N ^ A := by
   let Cbank : ℝ := ((wordBank (rankBound ω) (labelBound tau)).card : ℝ) + 1
   let Cfac : ℝ := ((rankBound ω).factorial:ℝ)^3
   have hCbank : 0 < Cbank := by dsimp [Cbank]; positivity
   have hCfac : 0 < Cfac := by dsimp [Cfac]; positivity
-  obtain ⟨D, hD, hSave⟩ := eventually_tagged_regular_cell_owner_saving K hK (b := b)
+  obtain ⟨D, hD, hSave⟩ := eventually_tagged_physical_cell_owner_saving K hK (b := b)
     hwidth hζ hζmax hκ hκmax hgap hω cap ht (fun N => (N:ℝ)^ell) keep tag
     J hJ t khol RM RH lambda RE inputs (A+2)
   refine ⟨36*13*(Cbank*(D*Cfac)), by positivity, ?_⟩
@@ -258,18 +278,19 @@ theorem eventually_eligible_cells_occupied_medium_modes
   have hN1 : (1:ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
   have hL : 1 ≤ L := Real.one_le_rpow hN1 hell
   let S (a : P5Z.HBRightClosedDyadicRoles.Block) :=
-    eligibleCells N (cap N) w z tau L ζ (s.ownerAtom a) (keep N) (tag N)
+    (physicalEligibleCells N (cap N) w z tau L ζ (s.ownerAtom a) (keep N) (tag N)).filter (select N)
   let err (a : P5Z.HBRightClosedDyadicRoles.Block) :=
     ∑ key ∈ S a, regularCellError N (cap N) w z tau L ζ (tag N) key (s.ownerAtom a)
   have howner (a) (ha : a ∈ s.ownerBank) :
       ‖err a‖ ≤ Cbank*((D*Cfac)*N / Real.log N ^ (A+2)) := by
     have hcard : ((S a).card : ℝ) ≤ Cbank := by
       have h := eligible_card (cap := cap N) hN (ζ := ζ) hω ht hL (s.ownerAtom a) (keep N) (tag N)
-      exact (Nat.cast_le.mpr h).trans (le_add_of_nonneg_right zero_le_one)
+      have h' : (S a).card ≤ _ := (card_le_card (filter_subset _ _)).trans h
+      exact (Nat.cast_le.mpr h').trans (le_add_of_nonneg_right zero_le_one)
     have hcell (key) (hkey : key ∈ S a) :
         ‖regularCellError N (cap N) w z tau L ζ (tag N) key (s.ownerAtom a)‖ ≤
           (D*Cfac)*N / Real.log N ^ (A+2) := by
-      obtain ⟨hk, hr, ⟨p⟩⟩ := mem_filter.mp hkey
+      obtain ⟨hk, hr, ⟨p⟩⟩ := mem_filter.mp (mem_filter.mp hkey).1
       obtain ⟨h₁, h₂, h₃, hcap, hnum⟩ := p.sizes
       have hrank := (retained_rank_and_labels hN hω ht hL (s.ownerAtom a) (keep N) (tag N) hk p).1
       have hfactor := partition_scalar_le (rankBound ω) hrank p
@@ -297,6 +318,74 @@ theorem eventually_eligible_cells_occupied_medium_modes
       mul_le_mul hsc hsum (norm_nonneg _) (by positivity)
     _ = _ := by rw [pow_add]; field_simp
 
+
+/-- Sum the actual signed F040 contribution over all physically eligible
+cells, with the original coefficient, tag, owners and mode scalar. -/
+theorem eventually_physical_eligible_cells_occupied_medium_modes
+    (K : ℕ) (hK : 2 ≤ K) {b trim width ζ κ ω ell : ℝ}
+    (hwidth : 0 < width) (hζ : 0 < ζ) (hζmax : ζ ≤ 1/1000)
+    (hκ : 0 < κ) (hκmax : κ ≤ (ζ/2000)/200)
+    (hgap : 1/(1+κ) < 1-trim-width) (hω : 0 < ω) (hell : 0 ≤ ell)
+    (cap : ℕ → ℕ) {tau : ℝ} (ht : 0 < tau)
+    (keep : ℕ → List ℕ → Bool) (tag : ℕ → ℕ → List Bool)
+    (J : ℕ) (hJ : 2 ≤ J)
+    {M H E : ℕ+ → Type} [∀ z, Countable (M z)] [∀ z, Countable (H z)]
+    [∀ z, MeasurableSpace (M z)] [∀ z, MeasurableSingletonClass (M z)]
+    [∀ z, MeasurableSpace (H z)] [∀ z, MeasurableSingletonClass (H z)]
+    [∀ z, Fintype (E z)]
+    (t : ∀ z, M z → ℝ) (khol : ∀ z, H z → ℕ)
+    (RM : ∀ z, Bool → M z → ℤ → ℂ) (RH : ∀ z, Bool → H z → ℕ → ℂ)
+    (lambda : ∀ z, E z → ℝ) (RE : ∀ z, Bool → E z → ℤ → ℂ)
+    (inputs : ClassicalInputs M H E t khol RM RH lambda RE J
+      (min (1/4 : ℝ) ((((ζ/2000)/280)/8)/(44*(κ+120))))) (A : ℕ) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop,
+      let w := (N : ℝ)^ω
+      let z := (N : ℝ)^(19/96:ℝ)
+      let L := (N : ℝ)^ell
+      ∀ s : Row K b trim width ζ, s.N = N →
+        ‖s.modeScalar * ∑ owner ∈ s.ownerBank,
+          ∑ key ∈ physicalEligibleCells N (cap N) w z tau L ζ (s.ownerAtom owner) (keep N) (tag N),
+            regularCellError N (cap N) w z tau L ζ (tag N) key (s.ownerAtom owner)‖ ≤
+          D * N / Real.log N ^ A := by
+  simpa only [Finset.filter_true] using
+    eventually_selected_physical_cells_occupied_medium_modes K hK (b := b) (ell := ell)
+      hwidth hζ hζmax hκ hκmax hgap hω hell cap ht keep tag (fun _ _ => True)
+      J hJ t khol RM RH lambda RE inputs A
+
+/-- Uniform signed saving on the entire eligible part of the actual
+occupied F040 modes. No bound for the number of tags, word rank or
+group scalar is supplied by the caller. -/
+theorem eventually_eligible_cells_occupied_medium_modes
+    (K : ℕ) (hK : 2 ≤ K) {b trim width ζ κ ω ell : ℝ}
+    (hwidth : 0 < width) (hζ : 0 < ζ) (hζmax : ζ ≤ 1/1000)
+    (hκ : 0 < κ) (hκmax : κ ≤ (ζ/2000)/200)
+    (hgap : 1/(1+κ) < 1-trim-width) (hω : 0 < ω) (hell : 0 ≤ ell)
+    (cap : ℕ → ℕ) {tau : ℝ} (ht : 0 < tau)
+    (keep : ℕ → List ℕ → Bool) (tag : ℕ → ℕ → List Bool)
+    (J : ℕ) (hJ : 2 ≤ J)
+    {M H E : ℕ+ → Type} [∀ z, Countable (M z)] [∀ z, Countable (H z)]
+    [∀ z, MeasurableSpace (M z)] [∀ z, MeasurableSingletonClass (M z)]
+    [∀ z, MeasurableSpace (H z)] [∀ z, MeasurableSingletonClass (H z)]
+    [∀ z, Fintype (E z)]
+    (t : ∀ z, M z → ℝ) (khol : ∀ z, H z → ℕ)
+    (RM : ∀ z, Bool → M z → ℤ → ℂ) (RH : ∀ z, Bool → H z → ℕ → ℂ)
+    (lambda : ∀ z, E z → ℝ) (RE : ∀ z, Bool → E z → ℤ → ℂ)
+    (inputs : ClassicalInputs M H E t khol RM RH lambda RE J
+      (min (1/4 : ℝ) ((((ζ/2000)/280)/8)/(44*(κ+120))))) (A : ℕ) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop,
+      let w := (N : ℝ)^ω
+      let z := (N : ℝ)^(19/96:ℝ)
+      let L := (N : ℝ)^ell
+      ∀ s : Row K b trim width ζ, s.N = N →
+        ‖s.modeScalar * ∑ owner ∈ s.ownerBank,
+          ∑ key ∈ eligibleCells N (cap N) w z tau L ζ (s.ownerAtom owner) (keep N) (tag N),
+            regularCellError N (cap N) w z tau L ζ (tag N) key (s.ownerAtom owner)‖ ≤
+          D * N / Real.log N ^ A := by
+  simpa only [physical_filter_regular] using
+    eventually_selected_physical_cells_occupied_medium_modes K hK (b := b) (ell := ell)
+      hwidth hζ hζmax hκ hκmax hgap hω hell cap ht keep tag
+      (fun N => regularBox N (cap N) ((N:ℝ)^ω) ((N:ℝ)^(19/96:ℝ)) tau (tag N))
+      J hJ t khol RM RH lambda RE inputs A
 
 end
 end ImbalancedChen.P3BActualTaggedRegularSum

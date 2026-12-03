@@ -237,9 +237,10 @@ def indexedBins (N : ℕ) (tau w : ℝ) (key : Key) :
     Fin (word key).length → Finset ℕ :=
   fun i => roughBin N tau w ((word key).get i)
 
-private theorem rough_box (N : ℕ) (tau w : ℝ) (J : List ℕ) (ps : List ℕ) :
-    ps ∈ actualPrimeSlotBox (roughBin N tau w) J ↔
-      ps ∈ actualPrimeSlotBox (actualPrimeFineLabelFinset N tau) J ∧ ∀ p ∈ ps, w ≤ (p : ℝ) := by
+private theorem filtered_box (N : ℕ) (tau : ℝ) (P : ℕ → Prop) [DecidablePred P]
+    (J : List ℕ) (ps : List ℕ) :
+    ps ∈ actualPrimeSlotBox (fun j => (actualPrimeFineLabelFinset N tau j).filter P) J ↔
+      ps ∈ actualPrimeSlotBox (actualPrimeFineLabelFinset N tau) J ∧ ∀ p ∈ ps, P p := by
   induction J generalizing ps with
   | nil => cases ps <;> simp [actualPrimeSlotBox]
   | cons j J ih =>
@@ -260,23 +261,48 @@ private theorem rough_box (N : ℕ) (tau w : ℝ) (J : List ℕ) (ps : List ℕ)
         ⟨mem_filter.mpr ⟨hp, hw p (by simp)⟩,
           (ih qs).mpr ⟨hqs, fun q hq => hw q (List.mem_cons_of_mem p hq)⟩⟩, rfl⟩
 
+private theorem rough_box (N : ℕ) (tau w : ℝ) (J : List ℕ) (ps : List ℕ) :
+    ps ∈ actualPrimeSlotBox (roughBin N tau w) J ↔
+      ps ∈ actualPrimeSlotBox (actualPrimeFineLabelFinset N tau) J ∧ ∀ p ∈ ps, w ≤ (p : ℝ) :=
+  filtered_box N tau (fun p => w ≤ (p : ℝ)) J ps
+
 private theorem box_map {ι κ : Type*} (B : κ → Finset ℕ) (f : ι → κ) (J : List ι) :
     actualPrimeSlotBox B (J.map f) = actualPrimeSlotBox (fun i => B (f i)) J := by
   induction J with
   | nil => rfl
   | cons i J ih => simp only [List.map_cons, actualPrimeSlotBox, ih]
 
-private theorem indexed_box (N : ℕ) (tau w : ℝ) (key : Key) :
-    actualPrimeSlotBox (roughBin N tau w) (word key) =
-      (Fintype.piFinset (indexedBins N tau w key)).image List.ofFn := by
+private theorem indexed_box_map (B : ℕ → Finset ℕ) (key : Key) :
+    actualPrimeSlotBox B (word key) =
+      (Fintype.piFinset (fun i : Fin (word key).length => B ((word key).get i))).image List.ofFn := by
   have h : (List.finRange (word key).length).map (word key).get = word key := by
     rw [← List.ofFn_eq_map, List.ofFn_get]
   rw [← box_eq_pi]
-  change _ = actualPrimeSlotBox (fun i => roughBin N tau w ((word key).get i)) _
   calc
-    _ = actualPrimeSlotBox (roughBin N tau w)
-        ((List.finRange (word key).length).map (word key).get) := by rw [h]
-    _ = _ := box_map (roughBin N tau w) (word key).get _
+    _ = actualPrimeSlotBox B ((List.finRange (word key).length).map (word key).get) := by rw [h]
+    _ = _ := box_map B (word key).get _
+
+private theorem indexed_box (N : ℕ) (tau w : ℝ) (key : Key) :
+    actualPrimeSlotBox (roughBin N tau w) (word key) =
+      (Fintype.piFinset (indexedBins N tau w key)).image List.ofFn :=
+  indexed_box_map (roughBin N tau w) key
+
+/-- Original rough-prime carrier imposed on each slot of the same fine word. -/
+def physicalIndexedBins (N cap : ℕ) (w z tau : ℝ) (key : Key) :
+    Fin (word key).length → Finset ℕ :=
+  fun i => (actualPrimeFineLabelFinset N tau ((word key).get i)).filter
+    fun p => p ∈ roughPrimeUniverse N cap w z
+
+private theorem physical_indexed_box (N cap : ℕ) (w z tau : ℝ) (key : Key) (ps : List ℕ) :
+    ps ∈ actualPrimeSlotBox (physicalIndexedBins N cap w z tau key)
+        (List.finRange (word key).length) ↔
+      ps ∈ actualPrimeSlotBox (actualPrimeFineLabelFinset N tau) (word key) ∧
+        ∀ p ∈ ps, p ∈ roughPrimeUniverse N cap w z := by
+  rw [box_eq_pi (physicalIndexedBins N cap w z tau key)]
+  unfold physicalIndexedBins
+  rw [← indexed_box_map (fun j => (actualPrimeFineLabelFinset N tau j).filter
+    fun p => p ∈ roughPrimeUniverse N cap w z) key]
+  exact filtered_box N tau (fun p => p ∈ roughPrimeUniverse N cap w z) _ ps
 
 /-- The original tag lies on the unique rough part of the physical
 modulus. The same carrier and small/rough factorization are used. -/
@@ -306,14 +332,17 @@ open private groupSupport_rough from ImbalancedChen.P3BMarkedWholeBoxTensor
 /-- A fixed partition of the labelled slots gives the exact three-group
 expression for the actual tagged cell. The coefficient of the third
 group includes the original signed small-prime factor. -/
-theorem tagged_cell_three_groups {N cap : ℕ} (hN : 1 < N)
+private theorem tagged_cell_three_groups_filtered {N cap : ℕ} (hN : 1 < N)
     {w z tau L : ℝ} (ht : 0 < tau)
     {keep : List ℕ → Bool} {tag : ℕ → List Bool} {key : Key}
     (hk : key ∈ highCells keep tag N cap w z tau)
     (J₁ J₂ J₃ : List (Fin (word key).length))
-    (hp : (List.finRange (word key).length).Perm (J₁ ++ J₂ ++ J₃)) (F : ℕ → ℂ) :
+    (hp : (List.finRange (word key).length).Perm (J₁ ++ J₂ ++ J₃)) (F : ℕ → ℂ)
+    (P : ℕ → Prop) [DecidablePred P]
+    (hP : ∀ {p d : ℕ}, d ∈ «universe» N cap w z → p ∈ d.primeFactors → P p)
+    (hRough : ∀ {p : ℕ}, P p → w ≤ (p : ℝ)) :
     let U := «universe» N cap w z
-    let B := indexedBins N tau w key
+    let B := fun i : Fin (word key).length => (actualPrimeFineLabelFinset N tau ((word key).get i)).filter P
     let g : Fin (word key).length → ℕ → ℂ := fun _ _ => 1
     (∑ a ∈ actualSmallRosserSupport N cap w, ∑ d ∈ U with label tag N tau d = key,
       signedSmall N cap w L (word key).length a * F (a*d)) =
@@ -327,22 +356,22 @@ theorem tagged_cell_three_groups {N cap : ℕ} (hN : 1 < N)
   intro U B g
   let K (q : ℕ) := if tagAtPhysical N cap w z tag key.1 q then F q else 0
   let X := actualPrimeSlotBox (actualPrimeFineLabelFinset N tau) (word key)
-  let Y := actualPrimeSlotBox (roughBin N tau w) (word key)
+  let Y := actualPrimeSlotBox (fun j => (actualPrimeFineLabelFinset N tau j).filter P) (word key)
   let M := (actualPrimeFineWordMultiplicity (word key) : ℂ)⁻¹
   let S := actualSmallRosserSupport N cap w
-  have hsub : Y ⊆ X := fun _ h => ((rough_box ..).mp h).1
+  have hsub : Y ⊆ X := fun _ h => ((filtered_box N tau P _ _).mp h).1
   have hX (ps : List ℕ) (hx : ps ∈ X) (hu : ps.prod ∈ U) : ps ∈ Y := by
-    apply (rough_box ..).mpr
+    apply (filtered_box N tau P _ _).mpr
     refine ⟨hx, ?_⟩
-    have hP := actualPrimeSlotBox_prime _ (word key)
+    have hPrime := actualPrimeSlotBox_prime _ (word key)
       (fun _ _ _ h => (mem_actualPrimeFineLabelFinset.mp h).1) ps hx
     have hd := P2LowerFiniteCellRounding.universe_rough N cap w z hu
     intro p hp
-    exact hd.2 p ((hP p hp).mem_primeFactors (List.dvd_prod hp) hd.1)
+    exact hP hu ((hPrime p hp).mem_primeFactors (List.dvd_prod hp) hd.1)
   have hY (ps : List ℕ) (hy : ps ∈ Y) : RoughPrimeSupportedAt w ps.prod :=
-    groupSupport_rough (roughBin N tau w) (word key) (fun _ _ _ h => by
+    groupSupport_rough (fun j => (actualPrimeFineLabelFinset N tau j).filter P) (word key) (fun _ _ _ h => by
       obtain ⟨h, hw⟩ := mem_filter.mp h
-      exact ⟨(mem_actualPrimeFineLabelFinset.mp h).1, hw⟩) (mem_image_of_mem List.prod hy)
+      exact ⟨(mem_actualPrimeFineLabelFinset.mp h).1, hRough hw⟩) (mem_image_of_mem List.prod hy)
   have hsum (a : ℕ) (ha : a ∈ S) :
       (∑ ps ∈ X, if ps.prod ∈ U ∧ tag ps.prod = key.1 then
         signedSmall N cap w L (word key).length a * F (a*ps.prod) else 0) =
@@ -372,12 +401,67 @@ theorem tagged_cell_three_groups {N cap : ℕ} (hN : 1 < N)
       congr 1
       apply sum_congr rfl
       intro a _
-      rw [show Y = (Fintype.piFinset B).image List.ofFn from indexed_box N tau w key,
+      rw [show Y = (Fintype.piFinset B).image List.ofFn from indexed_box_map (fun j => (actualPrimeFineLabelFinset N tau j).filter P) key,
         sum_image (fun _ _ _ _ h => List.ofFn_injective h)]
       simp [g, List.prod_ofFn]
     _ = _ := by
       rw [three_group_mode_attached B g J₁ J₂ J₃ hp N cap w L K]
       simp only [M, K, mul_assoc]
+
+theorem tagged_cell_three_groups {N cap : ℕ} (hN : 1 < N)
+    {w z tau L : ℝ} (ht : 0 < tau)
+    {keep : List ℕ → Bool} {tag : ℕ → List Bool} {key : Key}
+    (hk : key ∈ highCells keep tag N cap w z tau)
+    (J₁ J₂ J₃ : List (Fin (word key).length))
+    (hp : (List.finRange (word key).length).Perm (J₁ ++ J₂ ++ J₃)) (F : ℕ → ℂ) :
+    let U := «universe» N cap w z
+    let B := indexedBins N tau w key
+    let g : Fin (word key).length → ℕ → ℂ := fun _ _ => 1
+    (∑ a ∈ actualSmallRosserSupport N cap w, ∑ d ∈ U with label tag N tau d = key,
+      signedSmall N cap w L (word key).length a * F (a*d)) =
+      (((actualPrimeFineWordMultiplicity (word key) : ℂ)⁻¹ *
+        (J₁.length.factorial : ℂ)) * J₂.length.factorial * J₃.length.factorial) *
+        ∑ q₁ ∈ groupSupport B J₁, ∑ q₂ ∈ groupSupport B J₂,
+          ∑ q₃ ∈ attachedGroupSupport B J₃ N cap w,
+            coefficient B g J₁ q₁ * coefficient B g J₂ q₂ *
+              attachedCoefficient B g J₃ N cap w L (word key).length q₃ *
+                (if tagAtPhysical N cap w z tag key.1 (q₁*q₂*q₃) then F (q₁*q₂*q₃) else 0) := by
+  exact tagged_cell_three_groups_filtered hN ht hk J₁ J₂ J₃ hp F
+    (fun p => w ≤ (p : ℝ))
+    (fun hd hp => (P2LowerFiniteCellRounding.universe_rough N cap w z hd).2 _ hp) id
+
+/-- The same signed coefficient tensor with the exact per-prime rough carrier. -/
+theorem tagged_cell_physical_groups {N cap : ℕ} (hN : 1 < N)
+    {w z tau L : ℝ} (ht : 0 < tau)
+    {keep : List ℕ → Bool} {tag : ℕ → List Bool} {key : Key}
+    (hk : key ∈ highCells keep tag N cap w z tau)
+    (J₁ J₂ J₃ : List (Fin (word key).length))
+    (hp : (List.finRange (word key).length).Perm (J₁ ++ J₂ ++ J₃)) (F : ℕ → ℂ) :
+    let U := «universe» N cap w z
+    let B := physicalIndexedBins N cap w z tau key
+    let g : Fin (word key).length → ℕ → ℂ := fun _ _ => 1
+    (∑ a ∈ actualSmallRosserSupport N cap w, ∑ d ∈ U with label tag N tau d = key,
+      signedSmall N cap w L (word key).length a * F (a*d)) =
+      (((actualPrimeFineWordMultiplicity (word key) : ℂ)⁻¹ *
+        (J₁.length.factorial : ℂ)) * J₂.length.factorial * J₃.length.factorial) *
+        ∑ q₁ ∈ groupSupport B J₁, ∑ q₂ ∈ groupSupport B J₂,
+          ∑ q₃ ∈ attachedGroupSupport B J₃ N cap w,
+            coefficient B g J₁ q₁ * coefficient B g J₂ q₂ *
+              attachedCoefficient B g J₃ N cap w L (word key).length q₃ *
+                (if tagAtPhysical N cap w z tag key.1 (q₁*q₂*q₃) then F (q₁*q₂*q₃) else 0) := by
+  refine tagged_cell_three_groups_filtered hN ht hk J₁ J₂ J₃ hp F
+    (fun p => p ∈ roughPrimeUniverse N cap w z) ?_ (fun hp => mem_roughPrimeUniverse_lower hp)
+  intro p d hd hp
+  let U := roughPrimeUniverse N cap w z
+  have hprod : (∏ p ∈ U.toFinset, p) = P2LowerFiniteCellRounding.roughProduct N cap w z := by
+    simpa only [U, P2LowerFiniteCellRounding.roughProduct, List.map_id_fun', id_eq] using
+      List.prod_toFinset (fun p : ℕ => p) (roughPrimeUniverse_nodup N cap w z)
+  have hpf := Nat.primeFactors_mono (Nat.mem_divisors.mp hd).1
+    (P2LowerFiniteCellRounding.roughProduct_squarefree N cap w z).ne_zero hp
+  have hU : (∏ p ∈ U.toFinset, p).primeFactors = U.toFinset :=
+    Nat.primeFactors_prod (fun p hp => mem_roughPrimeUniverse_prime (List.mem_toFinset.mp hp))
+  rw [← hprod, hU] at hpf
+  exact List.mem_toFinset.mp hpf
 
 set_option maxHeartbeats 1000000 in
 /-- The original high-rank physical remainder, including its exact

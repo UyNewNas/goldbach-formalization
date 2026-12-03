@@ -27,6 +27,46 @@ def regularBox (N cap : ℕ) (w z tau : ℝ) (tag : ℕ → List Bool) (key : Ke
   ∀ ps ∈ actualPrimeSlotBox (indexedBins N tau w key) (List.finRange (word key).length),
     Squarefree ps.prod → ps.prod ∈ «universe» N cap w z ∧ tag ps.prod = key.1
 
+open private physical_indexed_box rough_box indexed_box
+  from ImbalancedChen.P3BActualTaggedGroupTensor
+open private box_eq_pi from ImbalancedChen.P3BActualCompactWeightedSlots
+
+/-- The history is fixed on the squarefree words of the exact physical bin. -/
+def physicalRegularBox (N cap : ℕ) (w z tau : ℝ) (tag : ℕ → List Bool) (key : Key) : Prop :=
+  ∀ ps ∈ actualPrimeSlotBox (physicalIndexedBins N cap w z tau key)
+      (List.finRange (word key).length),
+    Squarefree ps.prod → tag ps.prod = key.1
+
+theorem regularBox_physical {N cap : ℕ} {w z tau : ℝ} {tag : ℕ → List Bool} {key : Key}
+    (h : regularBox N cap w z tau tag key) : physicalRegularBox N cap w z tau tag key := by
+  intro ps hs hf
+  obtain ⟨hbin, hcarrier⟩ := (physical_indexed_box N cap w z tau key ps).mp hs
+  apply (h ps ?_ hf).2
+  rw [box_eq_pi, ← indexed_box]
+  exact (rough_box N tau w (word key) ps).mpr
+    ⟨hbin, fun p hp => mem_roughPrimeUniverse_lower (hcarrier p hp)⟩
+
+private theorem physical_squarefree_mem_universe {N cap : ℕ} {w z tau : ℝ} {key : Key}
+    {ps : List ℕ}
+    (hs : ps ∈ actualPrimeSlotBox (physicalIndexedBins N cap w z tau key)
+      (List.finRange (word key).length)) (hf : Squarefree ps.prod) :
+    ps.prod ∈ «universe» N cap w z := by
+  let U := roughPrimeUniverse N cap w z
+  have hcarrier := ((physical_indexed_box N cap w z tau key ps).mp hs).2
+  have hprime (p : ℕ) (hp : p ∈ ps) : p.Prime := mem_roughPrimeUniverse_prime (hcarrier p hp)
+  have hperm : ps.Perm ps.prod.primeFactorsList :=
+    Nat.primeFactorsList_unique rfl hprime
+  have hsub : ps.prod.primeFactors ⊆ U.toFinset := by
+    intro p hp
+    have hm : p ∈ ps.prod.primeFactorsList := by simpa using hp
+    exact List.mem_toFinset.mpr (hcarrier p (hperm.mem_iff.mpr hm))
+  refine Nat.mem_divisors.mpr ⟨?_, (P2LowerFiniteCellRounding.roughProduct_squarefree N cap w z).ne_zero⟩
+  have hU : (∏ p ∈ U.toFinset, p) = P2LowerFiniteCellRounding.roughProduct N cap w z := by
+    simpa only [U, P2LowerFiniteCellRounding.roughProduct, List.map_id_fun', id_eq] using
+      List.prod_toFinset (fun p : ℕ => p) (roughPrimeUniverse_nodup N cap w z)
+  rw [← hU, ← Nat.prod_primeFactors_of_squarefree hf]
+  exact Finset.prod_dvd_prod_of_subset _ _ id hsub
+
 def slotEndpoint (N : ℕ) (tau : ℝ) (key : Key) (I : List (Fin (word key).length)) : ℝ :=
   wp (fun i => (actualPrimeFineLabelIntegerUpper N tau ((word key).get i) : ℝ)) I
 
@@ -53,13 +93,13 @@ private theorem product_mem_original_box {ι : Type*} (B : ι → Finset ℕ)
 
 private theorem history_iff_squarefree {N cap : ℕ} {w z tau L : ℝ}
     {tag : ℕ → List Bool} {key : Key}
-    (hreg : regularBox N cap w z tau tag key)
+    (hreg : physicalRegularBox N cap w z tau tag key)
     {J₁ J₂ J₃ : List (Fin (word key).length)}
     (hp : (List.finRange (word key).length).Perm (J₁ ++ J₂ ++ J₃))
     {a b c : ℕ}
-    (ha : a ∈ groupSupport (indexedBins N tau w key) J₁)
-    (hb : b ∈ groupSupport (indexedBins N tau w key) J₂)
-    (hc : attachedCoefficient (indexedBins N tau w key) (fun _ _ => 1) J₃
+    (ha : a ∈ groupSupport (physicalIndexedBins N cap w z tau key) J₁)
+    (hb : b ∈ groupSupport (physicalIndexedBins N cap w z tau key) J₂)
+    (hc : attachedCoefficient (physicalIndexedBins N cap w z tau key) (fun _ _ => 1) J₃
       N cap w L (word key).length c ≠ 0) :
     tagAtPhysical N cap w z tag key.1 (a*b*c) ↔ Squarefree (a*b*c) := by
   constructor
@@ -73,9 +113,11 @@ private theorem history_iff_squarefree {N cap : ℕ} {w z tau L : ℝ}
     have hsq' : Squarefree (a*b*d) :=
       hsq.squarefree_of_dvd ⟨v, by rw [hprod, mul_comm v]⟩
     obtain ⟨ps, hps, he⟩ := mem_image.mp (product_mem_original_box _ hp ha hb hd)
-    have h := hreg ps hps (he.symm ▸ hsq')
-    rw [he] at h
-    exact ⟨v, hv, a*b*d, h.1, hprod, h.2⟩
+    have hs : Squarefree ps.prod := he.symm ▸ hsq'
+    have hu := physical_squarefree_mem_universe hps hs
+    have htag := hreg ps hps hs
+    rw [he] at hu htag
+    exact ⟨v, hv, a*b*d, hu, hprod, htag⟩
 
 /-- The contribution of one original active word to the still unpaid
 F040 sum, preserving the exact coprime-mean discrepancy. -/
@@ -87,13 +129,13 @@ def regularCellError (N cap : ℕ) (w z tau L ζ : ℝ) (tag : ℕ → List Bool
         (if (N : ℝ)^(21/100:ℝ) < (↑(a*q):ℝ) ∧ ∀ j, ¬unitSlotLegal N ζ d j (a*q)
           then d.discrepancy (a*q) else 0)
 
-private theorem group_facts {N : ℕ} {w tau : ℝ} {key : Key}
+private theorem group_facts {N cap : ℕ} {w z tau : ℝ} {key : Key}
     (I : List (Fin (word key).length)) {q : ℕ}
-    (hq : q ∈ groupSupport (indexedBins N tau w key) I) :
+    (hq : q ∈ groupSupport (physicalIndexedBins N cap w z tau key) I) :
     RoughPrimeSupportedAt w q ∧ q.Coprime N ∧ (q : ℝ) ≤ slotEndpoint N tau key I := by
-  let B := indexedBins N tau w key
+  let B := physicalIndexedBins N cap w z tau key
   have hb (i) (p) (hp : p ∈ B i) : p.Prime ∧ w ≤ (p : ℝ) :=
-    ⟨(mem_actualPrimeFineLabelFinset.mp (mem_filter.mp hp).1).1, (mem_filter.mp hp).2⟩
+    ⟨(mem_actualPrimeFineLabelFinset.mp (mem_filter.mp hp).1).1, mem_roughPrimeUniverse_lower (mem_filter.mp hp).2⟩
   refine ⟨groupSupport_rough B I (fun i _ p hp => hb i p hp) hq, ?_, ?_⟩
   · obtain ⟨ps, hs, rfl⟩ := mem_image.mp hq
     exact Nat.coprime_list_prod_left_iff.mpr
@@ -104,11 +146,11 @@ private theorem group_facts {N : ℕ} {w tau : ℝ} {key : Key}
   · exact group_ceiling B _ I
       (fun _ _ hp => actualPrimeFineLabelFinset_le_integerUpper (mem_filter.mp hp).1) hq
 
-private theorem attached_facts {N cap : ℕ} {w tau L : ℝ} {key : Key}
+private theorem attached_facts {N cap : ℕ} {w z tau L : ℝ} {key : Key}
     (I : List (Fin (word key).length)) {q : ℕ}
-    (hq : attachedCoefficient (indexedBins N tau w key) (fun _ _ => 1) I N cap w L
+    (hq : attachedCoefficient (physicalIndexedBins N cap w z tau key) (fun _ _ => 1) I N cap w L
       (word key).length q ≠ 0) :
-    q ∈ attachedGroupSupport (indexedBins N tau w key) I N cap w ∧
+    q ∈ attachedGroupSupport (physicalIndexedBins N cap w z tau key) I N cap w ∧
       0 < q ∧ q.Coprime N ∧ (q : ℝ) ≤ L * slotEndpoint N tau key I ∧
       ∃ a d, q = a*d ∧ Squarefree a ∧ RoughPrimeSupportedAt w d := by
   obtain ⟨a, d, ha, hLa, hd, rfl⟩ := attached_coefficient_active hq
@@ -126,7 +168,7 @@ set_option maxHeartbeats 1800000 in
 /-- On an actual tagged box that passes the finite history test and
 the four whole-box size gates, the F043 residue has the signed saving.
 The test and partition only read the box and the actual F040 owner. -/
-theorem eventually_tagged_regular_cell_owner_saving
+theorem eventually_tagged_physical_cell_owner_saving
     (K : ℕ) (hK : 2 ≤ K) {b trim width ζ κ ω : ℝ}
     (hwidth : 0 < width) (hζ : 0 < ζ) (hζmax : ζ ≤ 1/1000)
     (hκ : 0 < κ) (hκmax : κ ≤ (ζ/2000)/200)
@@ -148,7 +190,7 @@ theorem eventually_tagged_regular_cell_owner_saving
       let z := (N : ℝ)^(19/96:ℝ)
       ∀ s : Row K b trim width ζ, s.N = N → ∀ owner ∈ s.ownerBank,
       ∀ key ∈ highCells (keep N) (tag N) N (cap N) w z tau,
-      regularBox N (cap N) w z tau (tag N) key →
+      physicalRegularBox N (cap N) w z tau (tag N) key →
       ∀ J₁ J₂ J₃ : List (Fin (word key).length),
       (List.finRange (word key).length).Perm (J₁ ++ J₂ ++ J₃) →
       let E₁ := slotEndpoint N tau key J₁
@@ -182,7 +224,7 @@ theorem eventually_tagged_regular_cell_owner_saving
     rw [hv] at hn hm hne
     rw [← hs]
     exact Row.atom_product_mem_widened s (hs.symm ▸ hN) hwidth owner n m hn hm hne
-  let B := indexedBins N tau w key
+  let B := physicalIndexedBins N (cap N) w z tau key
   let g₀ : Fin (word key).length → ℕ → ℂ := fun _ _ => 1
   let S₁ := groupSupport B J₁
   let S₂ := groupSupport B J₂
@@ -212,7 +254,7 @@ theorem eventually_tagged_regular_cell_owner_saving
   have hE₃N : E₃ ≤ N := (hEnd E₃ E₁ E₂ hE₃ hE₁ hE₂).trans
     (by simpa only [show E₃*E₁*E₂ = E₁*E₂*E₃ by ac_rfl] using hcap.le)
   have hb (i) (q) (hq : q ∈ B i) : q.Prime ∧ w ≤ (q : ℝ) :=
-    ⟨(mem_actualPrimeFineLabelFinset.mp (mem_filter.mp hq).1).1, (mem_filter.mp hq).2⟩
+    ⟨(mem_actualPrimeFineLabelFinset.mp (mem_filter.mp hq).1).1, mem_roughPrimeUniverse_lower (mem_filter.mp hq).2⟩
   have hg₀ (i) (q) : ‖g₀ i q‖ = 1 := norm_one
   obtain ⟨c, hc, g, hg, hMode⟩ := grouped_residual_cut_modes N hN ζ d hU
   let f₁ r q := γ₁ q * g r 0 q
@@ -246,7 +288,7 @@ theorem eventually_tagged_regular_cell_owner_saving
   have heq : regularCellError N (cap N) w z tau (L N) ζ (tag N) key d =
       C * ∑ r, c r * factorTest S₁ S₂ S₃ (f₁ r) (f₂ r) (f₃ r) d := by
     unfold regularCellError
-    rw [tagged_cell_three_groups (L := L N) (by omega : 1 < N) ht hk J₁ J₂ J₃ hp
+    rw [tagged_cell_physical_groups (L := L N) (by omega : 1 < N) ht hk J₁ J₂ J₃ hp
       (fun q => if (N : ℝ)^(21/100:ℝ) < (q:ℝ) ∧ ∀ j, ¬unitSlotLegal N ζ d j q
         then d.discrepancy q else 0)]
     congr 1
@@ -294,6 +336,50 @@ theorem eventually_tagged_regular_cell_owner_saving
     _ ≤ ‖C‖ * ((Clog*Real.log N)*(D*N / Real.log N ^ (A+1))) :=
       mul_le_mul_of_nonneg_left hSum (norm_nonneg _)
     _ = _ := by rw [pow_succ]; field_simp
+
+
+/-- The original regular-box conclusion follows with its original statement. -/
+theorem eventually_tagged_regular_cell_owner_saving
+    (K : ℕ) (hK : 2 ≤ K) {b trim width ζ κ ω : ℝ}
+    (hwidth : 0 < width) (hζ : 0 < ζ) (hζmax : ζ ≤ 1/1000)
+    (hκ : 0 < κ) (hκmax : κ ≤ (ζ/2000)/200)
+    (hgap : 1/(1+κ) < 1-trim-width) (hω : 0 < ω)
+    (cap : ℕ → ℕ) {tau : ℝ} (ht : 0 < tau) (L : ℕ → ℝ)
+    (keep : ℕ → List ℕ → Bool) (tag : ℕ → ℕ → List Bool)
+    (J : ℕ) (hJ : 2 ≤ J)
+    {M H E : ℕ+ → Type} [∀ z, Countable (M z)] [∀ z, Countable (H z)]
+    [∀ z, MeasurableSpace (M z)] [∀ z, MeasurableSingletonClass (M z)]
+    [∀ z, MeasurableSpace (H z)] [∀ z, MeasurableSingletonClass (H z)]
+    [∀ z, Fintype (E z)]
+    (t : ∀ z, M z → ℝ) (khol : ∀ z, H z → ℕ)
+    (RM : ∀ z, Bool → M z → ℤ → ℂ) (RH : ∀ z, Bool → H z → ℕ → ℂ)
+    (lambda : ∀ z, E z → ℝ) (RE : ∀ z, Bool → E z → ℤ → ℂ)
+    (inputs : ClassicalInputs M H E t khol RM RH lambda RE J
+      (min (1/4 : ℝ) ((((ζ/2000)/280)/8)/(44*(κ+120))))) (A : ℕ) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop,
+      let w := (N : ℝ)^ω
+      let z := (N : ℝ)^(19/96:ℝ)
+      ∀ s : Row K b trim width ζ, s.N = N → ∀ owner ∈ s.ownerBank,
+      ∀ key ∈ highCells (keep N) (tag N) N (cap N) w z tau,
+      regularBox N (cap N) w z tau (tag N) key →
+      ∀ J₁ J₂ J₃ : List (Fin (word key).length),
+      (List.finRange (word key).length).Perm (J₁ ++ J₂ ++ J₃) →
+      let E₁ := slotEndpoint N tau key J₁
+      let E₂ := slotEndpoint N tau key J₂
+      let E₃ := L N * slotEndpoint N tau key J₃
+      let d := s.ownerAtom owner
+      let C : ℂ := (actualPrimeFineWordMultiplicity (word key) : ℂ)⁻¹ *
+        J₁.length.factorial * J₂.length.factorial * J₃.length.factorial
+      1 ≤ E₁ → 1 ≤ E₂ → 1 ≤ E₃ → E₁*E₂*E₃ < N →
+      NumericGates N d.scale d.U E₁ E₂ E₃ (ζ/2000) →
+      ‖regularCellError N (cap N) w z tau (L N) ζ (tag N) key d‖ ≤
+        D * ‖C‖ * N / Real.log N ^ A := by
+  obtain ⟨D, hD, hSave⟩ := eventually_tagged_physical_cell_owner_saving K hK (b := b)
+    hwidth hζ hζmax hκ hκmax hgap hω cap ht L keep tag J hJ t khol RM RH lambda RE inputs A
+  refine ⟨D, hD, ?_⟩
+  filter_upwards [hSave] with N hSave
+  intro w z s hs owner howner key hk hreg
+  exact hSave s hs owner howner key hk (regularBox_physical hreg)
 
 
 end
