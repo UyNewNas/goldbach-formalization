@@ -702,6 +702,32 @@ H248 的第六行消费者还须将后继的实际子计数及其有限修正代
 及必要的 A 线同系数密度继续保留为供应边。F084 与 `hLower` 仍开放。
 本轮新增冻稿公式闭合数与新增数值格均为零。
 
+## F084-S1 七个实际子计数代回原二十一项（2026-12-03）
+
+`manuscriptWSeed_twentyOne_feedback_split` 把原短种子的二十一项精确拆成
+实际七个正子计数及显式的带符号补集。负 `Γ2`–`Γ4` 先对原选中单子
+按实际截点作 Buchstab 展开，再从每个内层素数窗口分出五素数子族。
+内层剩余计数仍为正号，原固定截点下的外层补集仍为负号。正
+`Γ5`–`Γ8` 的补集仍使用各自原固定或移动截点，`Γ1` 和
+`Γ9`–`Γ21` 保留原计数。
+
+`eventually_manuscriptWSeed_feedback_substitute` 对七族实际子计数使用
+原总层级 `Q` 上的后继二十一项上界。子修正按实际五素数模数 `D`
+计入 `epsilon * Theta_Q(D)`，与子费用共同除以五。
+`eventually_manuscriptRows_lower_of_feedback_children` 将这一替换直接
+代入实际 `currentChenUpsilon6` 下界，父项仍在原 `Theta_Q(B)` 与
+中心预算中计费。
+[原计数精确拆分和第六行出口](../../ImbalancedChen/P5U6ManuscriptFeedbackCounts.lean)
+
+新增模块通过严格编译，新增模块和复用的子计数比较模块均通过独立内核回放。
+三个出口通过类型断言。连同两条原子计数比较，五项传递公理均只含
+`propext`、`Classical.choice`、`Quot.sound`。
+
+这完成了原短种子的一次有限替换。仍需给出带符号补集与后继费用的
+四轮估计，把已通过的 `13/100` 权重下界变成同一实际历史的计数增益。
+F041/F043 的真实 signed PP 与必要的 A 线同系数密度仍保留。
+F084 和 `hLower` 开放，本轮新增闭合冻稿公式与数值格均为零。
+
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 
 `manuscriptRawDensity_eq_buchstab_upper` 在原无预筛载体上，将实际行密度展开为
