@@ -143,8 +143,23 @@ U10 无删行低带及 U11 固定删行高带。在 `S = ∅` 时，已用 Lean 
 在各自的原域上与同一批零标签格相交。出口通过严格编译和独立内核回放，
 只依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
-F086 的实际零标签计数还需要相应的正切换上界。同系数主项到原联合核
-及 `K₀` 数值端点的比较、对应的带符号分布供应仍待完成。
+`eventually_count_le_compact_upper` 将实际零标签计数按完整物理乘积分组。
+每个标签保留四个原素数位置和实际粗余因子的有序分解。小输出和互素修正
+由同一误差预算支付，主项与正切换 signed PP 使用同一实际紧致上筛系数。
+`eventually_unmasked_mass_le_harmonicIntegral` 复用 Buchstab 一致上界和原
+调和极限。两带的 Buchstab 自变量均至少为 2，估计直接覆盖含单位元的粗余
+因子计数。归一化后得到原零标签格的 `K₀ ω((1−S₄)/z)/z` 积分。
+[实际零标签计数](../../ImbalancedChen/P5ZU1011OriginalFallbackPositive.lean) ·
+[正切换积分上界](../../ImbalancedChen/P5ZU1011OriginalFallbackMass.lean)
+
+`exists_S1_joint_count_le_saved` 将原普通分支的 `Li(N) * nativeMean` 与
+正切换积分装配成 S1 联合计数。它先选普通分支的 beta 预筛精度，再接入该
+实际系数的 `jointAP`。剩余输入为两份实际系数各自的 signed PP、A 线紧致
+上筛系数在 `K₀ = 6.7619` 的密度上界，以及同一固定格和精度下普通积分与
+正切换积分之和不超过 `savedU1011` 的数值端点。数值端点可独立于 F041/F043
+核验。五个改动模块通过严格编译与内核回放，七个出口的传递公理均为
+`propext`、`Classical.choice`、`Quot.sound`。
+[S1 联合计数出口](../../ImbalancedChen/P5ZU1011OriginalCountIntegral.lean)
 
 ## F085-S1 原 U7、U8、U9 共用实际 A 线上筛系数（2026-12-03）
 

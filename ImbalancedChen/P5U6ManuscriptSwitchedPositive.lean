@@ -13,26 +13,28 @@ open scoped Classical BigOperators
 open P2EnhancedTwentyOneManuscriptWords (manuscriptGamma)
 open P2EnhancedTwentyOneSameQWeighted (cutoff)
 
-private theorem eventually_manuscriptSwitch_auxiliary_costs (E : ℕ × ℕ → Prop) {i : ℕ}
-    (hi : i ∈ secondFunctionalMotherPrefixIndices) (k : ℕ) (epsilon : ℝ) (heps : 0 < epsilon) :
+/-- The elementary prime-output and coprimality costs for the actual
+positive marked weights used with the compact upper sieve. -/
+theorem eventually_marked_switch_auxiliary_costs (k : ℕ)
+    (W : (N : ℕ) → (Fin k → Fin (N + 1)) → ℝ) (eta epsilon : ℝ)
+    (heta : 0 < eta) (heps : 0 < epsilon)
+    (hW : ∀ N u, 0 ≤ W N u ∧ W N u ≤ 1)
+    (hSupport : ∀ N : ℕ, 1 < N → ∀ u : Fin k → Fin (N + 1), W N u ≠ 0 →
+      Part3.labelledProduct u < N ∧ ∀ j, (u j).val.Prime ∧ (N : ℝ) ^ eta ≤ ((u j).val : ℝ)) :
     ∀ᶠ N : ℕ in atTop, ∀ Q : Finset ℕ, ∀ rho : ℕ → ℝ,
       Q ⊆ Finset.Icc 1 N → (∀ q ∈ Q, |rho q| ≤ 1) →
       let T := Part3.labelledPrimeTuples k N
-      let W := manuscriptWSeedSwitchRankWeight N E i k
-      |p5z_labelledCoprimeCorrection T Part3.labelledProduct W Q rho| +
-        p5z_labelledSmallPrimeMass T Part3.labelledProduct W N ⌈(N : ℝ) ^ thirdPrefixRho⌉₊ ≤
+      |p5z_labelledCoprimeCorrection T Part3.labelledProduct (W N) Q rho| +
+        p5z_labelledSmallPrimeMass T Part3.labelledProduct (W N) N ⌈(N : ℝ) ^ thirdPrefixRho⌉₊ ≤
         epsilon * singularNormalization N := by
   let T := Part3.labelledPrimeTuples k
-  let W (N : ℕ) := manuscriptWSeedSwitchRankWeight N E i k
   let S (N : ℕ) := (T N).filter (fun w => W N w ≠ 0)
   let A (N : ℕ) := (T N).filter (fun w => Part3.labelledProduct w ≤ N)
-  let eta := a / (227 / 50)
-  have heta : 0 < eta := by norm_num [eta, a]
   have hsupp (N : ℕ) (hN : 1 < N) (w : Fin k → Fin (N + 1)) (hw : w ∈ S N) :=
-    manuscriptWSeed_switch_rank_support hN hi (Finset.mem_filter.mp hw).2
+    hSupport N hN w (Finset.mem_filter.mp hw).2
   have hsmall := p5z_eventually_marked_smallPrimeMass_le_ceil A W
     (fun _ => Finset.filter_subset _ _) 1 zero_le_one
-    (fun N w _ => by unfold W manuscriptWSeedSwitchRankWeight; split_ifs <;> norm_num)
+    (fun N w _ => (hW N w).2)
     (fun N w hw => (Finset.mem_filter.mp hw).2) thirdPrefixRho
     (by norm_num [thirdPrefixRho]) (epsilon / 2) (half_pos heps)
   let C : ℝ := 16 * (k : ℝ) * (k ^ k : ℕ)
@@ -47,21 +49,21 @@ private theorem eventually_manuscriptSwitch_auxiliary_costs (E : ℕ × ℕ → 
   have hNr : (1 : ℝ) < N := by exact_mod_cast hN1
   have hNpos := zero_lt_one.trans hNr
   have hrough (w) (hw : w ∈ S N) (j : Fin k) :=
-    ((hsupp N hN1 w hw).2.2.1 j).2
+    ((hsupp N hN1 w hw).2 j).2
   have hcard : (S N).card ≤ N * k ^ k := by
     have hmaps (w) (hw : w ∈ S N) : Part3.labelledProduct w ∈ Finset.Icc 1 N :=
-      Finset.mem_Icc.mpr ⟨Finset.prod_pos (fun j _ => ((hsupp N hN1 w hw).2.2.1 j).1.pos),
-        (hsupp N hN1 w hw).2.1.le⟩
+      Finset.mem_Icc.mpr ⟨Finset.prod_pos (fun j _ => ((hsupp N hN1 w hw).2 j).1.pos),
+        (hsupp N hN1 w hw).1.le⟩
     simpa using manuscriptCorner_labelled_card_le_of_product_mem (S N)
       (Finset.filter_subset _ _) _ hmaps
   have hmass : p5z_labelledMass (S N) (W N) ≤ (N : ℝ) * (k ^ k : ℕ) := by
     unfold p5z_labelledMass
     calc
-      _ ≤ ∑ _w ∈ S N, (1 : ℝ) := Finset.sum_le_sum (fun w hw => ((hsupp N hN1 w hw).1).le)
+      _ ≤ ∑ _w ∈ S N, (1 : ℝ) := Finset.sum_le_sum (fun w _ => (hW N w).2)
       _ = ((S N).card : ℝ) := by simp
       _ ≤ _ := by exact_mod_cast hcard
   have hcop := p5z_marked_abs_correction_le_mass (S N) (Finset.filter_subset _ _) (W N)
-    (fun w hw => zero_le_one.trans_eq (hsupp N hN1 w hw).1.symm)
+    (fun w _ => (hW N w).1)
     ((N : ℝ) ^ eta) (Real.rpow_pos_of_pos hNpos _) hrough Q N hQ rho 1 zero_le_one hrho
   rw [one_mul, max_eq_right hNr.le] at hcop
   have hcost : |p5z_labelledCoprimeCorrection (S N) Part3.labelledProduct (W N) Q rho| ≤
@@ -106,6 +108,25 @@ private theorem eventually_manuscriptSwitch_auxiliary_costs (E : ℕ × ℕ → 
   rw [hsmallEq] at hsmallN
   change |p5z_labelledCoprimeCorrection (T N) Part3.labelledProduct (W N) Q rho| ≤ _ at hcost
   linarith only [hcost, hsmallN]
+
+private theorem eventually_manuscriptSwitch_auxiliary_costs (E : ℕ × ℕ → Prop) {i : ℕ}
+    (hi : i ∈ secondFunctionalMotherPrefixIndices) (k : ℕ) (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, ∀ Q : Finset ℕ, ∀ rho : ℕ → ℝ,
+      Q ⊆ Finset.Icc 1 N → (∀ q ∈ Q, |rho q| ≤ 1) →
+      let T := Part3.labelledPrimeTuples k N
+      let W := manuscriptWSeedSwitchRankWeight N E i k
+      |p5z_labelledCoprimeCorrection T Part3.labelledProduct W Q rho| +
+        p5z_labelledSmallPrimeMass T Part3.labelledProduct W N ⌈(N : ℝ) ^ thirdPrefixRho⌉₊ ≤
+        epsilon * singularNormalization N := by
+  refine eventually_marked_switch_auxiliary_costs k
+    (fun N => manuscriptWSeedSwitchRankWeight N E i k) (a / (227 / 50)) epsilon
+    (by norm_num [a]) heps ?_ ?_
+  · intro N u
+    unfold manuscriptWSeedSwitchRankWeight
+    split_ifs <;> norm_num
+  · intro N hN u hu
+    have h := manuscriptWSeed_switch_rank_support hN hi hu
+    exact ⟨h.2.1, h.2.2.1⟩
 
 /-- The thirteen positive switched costs receive the same compact upper
 coefficient. The two elementary costs are paid in one singular budget.

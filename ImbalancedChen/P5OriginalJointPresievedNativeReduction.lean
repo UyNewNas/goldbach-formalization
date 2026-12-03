@@ -63,11 +63,11 @@ theorem nativeMean_eq_physicalDensity {n N : ℕ} {eta : ℚ}
           Finset.mem_filter, ordinaryKeep]
       rw [hfilter, jointMass, Finset.sum_filter]
 
-private theorem prefixMass_le_originalCube {n N:ℕ} (hN:1<N) (E:ℕ×ℕ→Prop)
+theorem prefixMass_le_originalCube {N:ℕ} (hN:1<N) (E:ℕ×ℕ→Prop)
+    {S : Finset Four} (hsub : S ⊆ jointSelector N E)
     (hbox:actualPrimeBoxMass N (fun _:Fin 4=>(417/5000:ℝ)) (fun _=>(59/250:ℝ))≤
-      originalCubeMassBound) : prefixMass n N E≤originalCubeMassBound := by
-  have hsub : U1011OriginalSixteenJointNearCapCompiler.ordinaryTuples n N E⊆jointSelector N E :=
-    Finset.filter_subset _ _
+      originalCubeMassBound) :
+    (∑ t ∈ S, 1 / (Nat.totient (fullPrefix t) : ℝ)) ≤ originalCubeMassBound := by
   have hboxMass : jointMass N E (fun _=>True) (fun _=>1)≤
       actualPrimeBoxMass N (fun _:Fin 4=>(417/5000:ℝ)) (fun _=>(59/250:ℝ)) := by
     rw [jointMass_eq_box hN E (fun _=>True) (fun _=>1)]
@@ -81,7 +81,7 @@ private theorem prefixMass_le_originalCube {n N:ℕ} (hN:1<N) (E:ℕ×ℕ→Prop
     · simp only [if_neg hk]
       exact actualPrimeBoxWeight_nonneg hq
   calc
-    prefixMass n N E≤∑t∈jointSelector N E,1/(Nat.totient (fullPrefix t):ℝ) :=
+    _≤∑t∈jointSelector N E,1/(Nat.totient (fullPrefix t):ℝ) :=
       Finset.sum_le_sum_of_subset_of_nonneg hsub
         (fun _ _ _=>one_div_nonneg.mpr (Nat.cast_nonneg _))
     _ = jointMass N E (fun _=>True) (fun _=>1) := by simp only [jointMass,if_true]
@@ -133,7 +133,8 @@ theorem exists_original_joint_presieved_reduction (n:ℕ) (eta:ℚ) (heta:0<eta)
       (by exact_mod_cast (show 2≤N by omega))
   have hLiUpper:trueLogarithmicIntegral N≤2*(N:ℝ)/Real.log (N:ℝ) := by
     simpa only [show (1:ℝ)+1=2 by norm_num] using hNli N hNl
-  have hmass:prefixMass n N E≤C := prefixMass_le_originalCube hN1 E (hNmass N hNp)
+  have hmass:prefixMass n N E≤C :=
+    prefixMass_le_originalCube hN1 E (Finset.filter_subset _ _) (hNmass N hNp)
   have hnorm : 0 ≤ singularNormalization N :=
     div_nonneg (mul_nonneg (singularSeries_pos N).le (Nat.cast_nonneg _)) (sq_nonneg _)
   have hrnorm:0≤reserve*singularSeries N/Real.log (N:ℝ) :=
