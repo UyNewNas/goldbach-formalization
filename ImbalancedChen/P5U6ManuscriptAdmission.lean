@@ -390,6 +390,70 @@ theorem manuscriptSeedChild_of_actual_prime {N : ℕ} (hN : 1 < N) {E : Pair →
   · rw [← hs]
     exact hgeo.2.2.2.2.2.2.2.2.2.1
 
+/-- The original short-seed endpoint cannot occur for a target-coprime
+marked prime word. This makes its inherited cutoff comparison strict. -/
+theorem manuscriptSeedChild_argument_lt {N : ℕ} (hN : 1 < N) {E : Pair → Prop}
+    {p : Pair} (hp : p ∈ manuscriptRows N E) {q : Fin (N + 1)}
+    (hchild : q ∈ singleChildren
+      (.buchstab false (argument (currentChenUpsilon6LogCoordinates N p)))
+      N (manuscriptPrimeLevel N p) [p.2, p.1] (currentChenUpsilon6LogCoordinates N p 0))
+    (hseed : P2EnhancedLowerPrimeChildCarriers.buchstabArgument
+      (manuscriptPrimeLevel N p) [p.2, p.1] q.val ≤ 11 / 5) :
+    P2EnhancedLowerPrimeChildCarriers.buchstabArgument
+      (manuscriptPrimeLevel N p) [p.2, p.1] q.val < 11 / 5 := by
+  let x := currentChenUpsilon6LogCoordinates N p
+  let chi := physicalPrime N q.val
+  have hx := mem_currentChenUpsilon6LogRectangle.mp (manuscriptRows_mem_domain hN hp).1
+  obtain ⟨hcar, _⟩ := Finset.mem_filter.mp (Finset.mem_filter.mp hp).1
+  obtain ⟨hp1, hp2⟩ := Finset.mem_product.mp hcar
+  obtain ⟨_, hprime1, hcop1⟩ := mem_chenAdditivePrimeCarrier.mp hp1
+  obtain ⟨_, hprime2, hcop2⟩ := mem_chenAdditivePrimeCarrier.mp hp2
+  obtain ⟨⟨hprimeq, hcopq⟩, _⟩ := mem_singleChildren.mp hchild
+  have hNreal : (1 : ℝ) < N := by exact_mod_cast hN
+  have hNpos := zero_lt_one.trans hNreal
+  have hlogN := Real.log_pos hNreal
+  have hlogq : 0 < Real.log (q.val : ℝ) := Real.log_pos (by exact_mod_cast hprimeq.one_lt)
+  refine lt_of_le_of_ne hseed ?_
+  intro hEq
+  unfold P2EnhancedLowerPrimeChildCarriers.buchstabArgument at hEq
+  rw [manuscriptPrimeResidualLevel hN hp, Real.log_rpow hNpos] at hEq
+  have hmul := (div_eq_iff hlogq.ne').mp hEq
+  have hres : residual x = (16 / 5) * chi := by
+    unfold chi physicalPrime
+    rw [← mul_div_assoc]
+    apply (eq_div_iff hlogN.ne').mpr
+    linarith only [hmul]
+  have hpos (i : Fin 2) : 0 < (![p.1, p.2] : Fin 2 → ℕ) i := by
+    fin_cases i
+    · exact hprime1.pos
+    · exact hprime2.pos
+  have hpow1 : (N : ℝ) ^ x 0 = p.1 := actualPrimeTupleLog_rpow hN ![p.1,p.2] hpos 0
+  have hpow2 : (N : ℝ) ^ x 1 = p.2 := actualPrimeTupleLog_rpow hN ![p.1,p.2] hpos 1
+  have hpowq : (N : ℝ) ^ chi = q.val :=
+    actualPrimeTupleLog_rpow hN (fun _ : Fin 1 => q.val) (fun _ => hprimeq.pos) 0
+  have hcopqN := (Nat.coprime_mul_iff_right.mp hcopq).1
+  have hnoninteger (k1 k2 k3 m : ℕ) (hk : 0 < k1)
+      (hE : (k1 : ℝ) * x 0 + (k2 : ℝ) * x 1 + (k3 : ℝ) * chi = m) : False := by
+    have hprod : 1 < p.1 ^ k1 * p.2 ^ k2 * q.val ^ k3 := calc
+      1 < p.1 ^ k1 := one_lt_pow' hprime1.one_lt hk.ne'
+      _ ≤ p.1 ^ k1 * p.2 ^ k2 := Nat.le_mul_of_pos_right _ (pow_pos hprime2.pos _)
+      _ ≤ p.1 ^ k1 * p.2 ^ k2 * q.val ^ k3 := Nat.le_mul_of_pos_right _ (pow_pos hprimeq.pos _)
+    have hcop := ((hcop1.pow_left k1).mul_left (hcop2.pow_left k2)).mul_left (hcopqN.pow_left k3)
+    have hpow : (N : ℝ) ^ ((k1 : ℝ) * x 0 + (k2 : ℝ) * x 1 + (k3 : ℝ) * chi) =
+        (p.1 ^ k1 * p.2 ^ k2 * q.val ^ k3 : ℕ) := by
+      rw [Real.rpow_add hNpos, Real.rpow_add hNpos, mul_comm (k1 : ℝ) (x 0),
+        mul_comm (k2 : ℝ) (x 1), mul_comm (k3 : ℝ) chi]
+      simp only [Real.rpow_mul hNpos.le, hpow1, hpow2, hpowq, Real.rpow_natCast,
+        Nat.cast_mul, Nat.cast_pow]
+    exact scaled_exponent_ne_nat_of_coprime (k := 1) (m := m) hprod hcop
+      (by decide) hpow (by simpa only [Nat.cast_one, mul_one] using hE)
+  rw [residual_eq_min_of_sixth hx.1 hx.2.2.1] at hres
+  rcases le_total (1 / 2 - x 1 / 2 - x 0) (57 / 64 - 5 / 2 * x 1 - x 0) with hAC | hCA
+  · rw [min_eq_left hAC] at hres
+    exact hnoninteger 10 5 32 5 (by decide) (by norm_num; linarith only [hres])
+  · rw [min_eq_right hCA] at hres
+    exact hnoninteger 320 800 1024 285 (by decide) (by norm_num; linarith only [hres])
+
 open P5OriginalActionMassBound (W1Target W1Anchor W1Domain originalW2At originalW2At_mem
   originalRepairedW2Bank_geometry W2SingletonDomain W2PairDomain a0 a1)
 open P2EnhancedLowerPrimeChildCarriers (relativePrime pairChildren mem_pairChildren)

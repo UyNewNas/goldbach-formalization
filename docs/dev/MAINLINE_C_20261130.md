@@ -182,6 +182,16 @@ S1 三项正成本现在用同一紧致上筛策略、同一 beta 附着和自�
 新增模块通过严格编译与独立内核回放，六个受审查的定理仅依赖
 `propext`、`Classical.choice`、`Quot.sound`。
 
+原短种子的真实标记素数与目标互素。`manuscriptSeedChild_argument_lt`
+在原两段层级公式下分别排除短种子参数等于 `11/5`，因此 W2 沿用第三
+素数截点时有严格余量。对原 W2 表首行，四个支持内双子项和三个单子项
+的嵌套 Buchstab 子项均接回实际整数词。新槽的全平方和去掉原选中素数
+后的平方界在同一总层级内成立，实际子余量保持正，子参数 `alpha ≥ 2`。
+[实际 W2 子项](../../ImbalancedChen/P5U6ManuscriptSeedCount.lean)
+
+两个变更模块通过严格编译和独立内核回放。三个新出口与既有实际计数出口
+只依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
 仍需原二步右端中普通项的实际分布与正切换项的乘积估计，再完成四轮反馈及
 H248 的行增量。单个纯保留树的加权密度界仍需实际策略供应。F084 与 S1
 `hLower` 仍为 OPEN。
