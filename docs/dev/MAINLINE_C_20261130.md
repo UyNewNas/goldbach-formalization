@@ -304,7 +304,27 @@ Buchstab 子项以正号进入。内层素数窗口在归一化后严格高于�
 传递公理仅含 `propext`、`Classical.choice`、`Quot.sound`。
 
 三个实际长端分别保留其有符号需求，普通正基底及正双子项需要上界，负窗口需要下界。
-原角区与切换项的正乘积成本及同一保留策略的四轮反馈仍待接入 H248 行增量。
+
+`D5-` 的正乘积已绑定实际载体。`manuscriptWSeed_corner_count_eq_prime_complements`
+把每个原清理计数与 `N-Bp₁p₂r` 的素数判定双向对应。粗糙余因子 `r` 保留原截点、
+无平方条件、原前缀互素条件以及 `r = 1` 的可能性。`manuscriptWSeedCornerRankWeight`
+保留前五个素数槽、余因子的实际素因子顺序和重复性。固定秩的重排适用于任意完整乘积
+测试，因此可以用于 `primeProductSignedError` 内的同余与互素中心两项。
+`manuscriptWSeed_corner_positive_count_eq` 和 `manuscriptWSeed_corner_positive_mass_eq`
+分别核对原素数补数计数与无筛质量。所有非零秩权重等于一，完整乘积严格小于 `N`，
+素因子都有统一正幂下界，秩有统一上限。
+
+`eventually_manuscriptWSeedCornerMass_le` 对实际 (x=N/(Bp₁p₂))、
+`z = (Q/B)^(50/227)` 应用已有均匀 Buchstab 渐近和原全局常数 `70893/125000`。
+所得无筛质量上界为 `(70893/125000 + epsilon) * (N/B/log z)` 乘以原角区的
+`∑ 1/(p₁p₂)`。闭墙条件 `v + 2u ≥ 1` 已在原 `Q/B` 坐标核对。
+[实际角区正乘积与无筛质量](../../ImbalancedChen/P5U6ManuscriptCornerMass.lean)
+
+角区模块通过本地严格编译。该模块及两个本轮新编译的依赖均通过独立内核回放，
+八项声明类型和传递公理已核对，公理限于 `propext`、`Classical.choice`、`Quot.sound`。
+
+角区的倒素数乘积平均、正乘积族的分布许可及同一上筛系数估计仍需供应。切换项的
+正乘积成本及同一保留策略的四轮反馈仍待接入 H248 行增量。
 F084 与 S1 `hLower` 仍为 OPEN。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
