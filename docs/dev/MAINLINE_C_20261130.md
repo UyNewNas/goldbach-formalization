@@ -232,9 +232,20 @@ Buchstab 子项以正号进入。内层素数窗口在归一化后严格高于�
 本轮四个新出口通过严格编译和独立内核回放，连同两个既有接口的公理核对
 均仅含 `propext`、`Classical.choice`、`Quot.sound`。
 
-仍需原二步右端中普通项的实际分布与正切换项的乘积估计，再完成四轮反馈及
-H248 的行增量。长端的分布输入保留为同一 `pairPolicy` 的
-`manuscriptLongPrimeSum` 有符号下界。F084 与 S1 `hLower` 仍为 OPEN。
+三个负窗口的普通下界已通过 `exists_manuscriptRows_lower_of_negative_singleton_means`
+接入实际第六行。每个 `(p₁,p₂,q)` 采用自己的原 `Q`，共同选取 beta。
+同一物理模数上的有限重数界允许对全部行作一次经典 BV 支付，因此总短端
+误差为 `O(N/log³ N)`，并吸收到原 `singularNormalization` 预算。有限项的
+`epsilon/2` 和负窗口主项的 `epsilon/2` 在 `Theta_Q` 档内合并。短端预算
+经过原 `1/5` 因子后，与父项费用各支付总预算的一半。
+三个目标模块均通过严格编译和独立内核回放，五个出口的公理核对仅含
+`propext`、`Classical.choice`、`Quot.sound`。
+
+三个负窗口的分布缺口明确保留为 `manuscriptWSeedSingletonLong` 的有符号下界，
+使用同一 beta 附着系数和物理模数 `m > panModulusCutoff N D`。这个余项与
+实际下筛策略的 `manuscriptLongPrimeSum` 分别保留各自的系数。正项的实际
+估计、切换乘积及同一保留策略的四轮反馈仍待接入 H248 行增量。
+F084 与 S1 `hLower` 仍为 OPEN。
 
 ## F084-S1 实际行密度的第一步 Buchstab 与普通主项（2026-12-03）
 

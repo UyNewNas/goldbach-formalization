@@ -961,14 +961,17 @@ private theorem seed_mark_prime_ge_next {N : ℕ} (hN : 1 < N)
     · simpa only [((Nat.dvd_prime h2).mp hp2).resolve_left hpp.ne_one] using hq1.trans h12
   · rw [((Nat.dvd_prime hq'.1).mp hdp).resolve_left hpp.ne_one]
 
-private theorem seed_comparison_admitted {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+/-- The actual short seed supplies the uniform lower cutoff and all
+same-level bounds for its native three-window comparison. -/
+theorem manuscriptWSeed_comparison_admitted {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
     {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t) :
     let eta : ℝ := a / (227 / 50)
     let d₁ := t.1 * t.2 * q
     let Q := manuscriptPrimeLevel N t
     0 < d₁ ∧ 1 < Q / d₁ ∧ Q ≤ (N : ℝ) ∧
       (∀ p ∈ d₁.primeFactors, (N : ℝ) ^ eta ≤ (p : ℝ)) ∧
-      (N : ℝ) ^ eta ≤ P2EnhancedTwentyOneSameQWeighted.cutoff Q d₁ (227 / 50) := by
+      (N : ℝ) ^ eta ≤ P2EnhancedTwentyOneSameQWeighted.cutoff Q d₁ (227 / 50) ∧
+      P2EnhancedTwentyOneSameQWeighted.cutoff Q d₁ (227 / 50) ≤ cutoff N := by
   let eta : ℝ := a / (227 / 50)
   let d₁ := t.1 * t.2 * q
   let Q := manuscriptPrimeLevel N t
@@ -993,11 +996,12 @@ private theorem seed_comparison_admitted {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ 
     have hh := Real.rpow_le_rpow (Real.rpow_nonneg hNp.le _) hRa
       (by norm_num : 0 ≤ 1 / (227 / 50 : ℝ))
     rwa [← Real.rpow_mul hNp.le, mul_one_div] at hh
-  have hqmin : (N : ℝ) ^ eta ≤ (q : ℝ) := by
-    refine hmin.trans ((Real.rpow_le_rpow_of_exponent_le hR.le ?_).trans hS)
+  have hzq : P2EnhancedTwentyOneSameQWeighted.cutoff Q d₁ (227 / 50) ≤ (q : ℝ) := by
+    refine (Real.rpow_le_rpow_of_exponent_le hR.le ?_).trans hS
     norm_num
+  have hqmin := hmin.trans hzq
   exact ⟨hd, hR, (manuscriptSeedParentWindow hN ht).2.2.2.1,
-    fun p hp => hqmin.trans (by exact_mod_cast hf p hp), hmin⟩
+    fun p hp => hqmin.trans (by exact_mod_cast hf p hp), hmin, hzq.trans hq'.2.2.2.le⟩
 
 private theorem seed_child_bad_primes_zero {N : ℕ} (hN : 1 < N)
     {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
@@ -1048,7 +1052,7 @@ theorem eventually_manuscriptSeedCount_errors_paid (epsilon : ℝ) (heps : 0 < e
   have hN1 : 1 < N := by omega
   let d₁ := t.1 * t.2 * q
   let Q := manuscriptPrimeLevel N t
-  obtain ⟨hd, hR, hQN, hprime, hmin⟩ := seed_comparison_admitted hN1 ht hq
+  obtain ⟨hd, hR, hQN, hprime, hmin, _⟩ := manuscriptWSeed_comparison_admitted hN1 ht hq
   have hh := hpay N hN he Q {d₁} (fun _ => 1) hQN
     (fun e h => Finset.mem_singleton.mp h ▸ hd)
     (fun _ _ => zero_le_one)
@@ -1463,7 +1467,7 @@ private theorem eventually_manuscriptWSeedTwentyOne_upper (epsilon : ℝ) (hepsi
   let b := t.1 * t.2 * q
   let Q := manuscriptPrimeLevel N t
   let z := P2EnhancedTwentyOneSameQWeighted.cutoff Q b
-  obtain ⟨hb, hR, hQN, hprime, hcut⟩ := seed_comparison_admitted hN1 ht hq
+  obtain ⟨hb, hR, hQN, hprime, hcut, _⟩ := manuscriptWSeed_comparison_admitted hN1 ht hq
   have hbr : 0 < (b : ℝ) := Nat.cast_pos.mpr hb
   have hbN : b ≤ N := by
     have h := (lt_div_iff₀ hbr).mp hR

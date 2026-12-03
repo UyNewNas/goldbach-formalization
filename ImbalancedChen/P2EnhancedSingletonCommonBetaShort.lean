@@ -20,17 +20,18 @@ open scoped Classical Topology
 
 /-- The actual common-beta coefficient has bounded absolute fibre mass
 at every classical short modulus; the classical AP estimate therefore
-pays the exact short part of the three-window remainder. -/
-theorem common_beta_short_marked_singleton_log_saving {ι : Type*} {rank : ℕ}
+pays the exact short part even when the physical level varies with the
+marked label. -/
+theorem common_beta_short_marked_singleton_log_saving_varying_level {ι : Type*} {rank : ℕ}
     {eta beta W U : ℝ} (heta : 0 < eta) (hW : 0 ≤ W) (hU : 0 < U) :
     ∃ D : ℝ, 0 < D ∧ ∃ C : ℝ, 0 < C ∧
-      ∀ᶠ N : ℕ in atTop, ∀ (cap : ℕ) (Q s0 : ℝ) (t : Fin 3 → ℝ)
+      ∀ᶠ N : ℕ in atTop, ∀ (cap : ℕ) (Q : ι → ℝ) (s0 : ℝ) (t : Fin 3 → ℝ)
         (E : Finset ι) (B : ι → ℕ) (weight : ι → ℝ) (slot : ι → Fin rank → ℕ),
         let X := panModulusCutoff N D
         let w := (N : ℝ) ^ (beta ^ 2)
         let L := (N : ℝ) ^ beta
-        let z := fun j => cutoff Q (B j) s0
-        let R := fun j p => Q / ((B j * p : ℕ) : ℝ)
+        let z := fun j => cutoff (Q j) (B j) s0
+        let R := fun j p => Q j / ((B j * p : ℕ) : ℝ)
         let S0 := fun j p => actualLowerSmallRoughModuli (singletonRetainEven (R j p))
           ((B j * p) * N) cap w (z j)
         let rho := fun j p => actualLowerSmallRoughRho (singletonRetainEven (R j p))
@@ -43,7 +44,7 @@ theorem common_beta_short_marked_singleton_log_saving {ι : Type*} {rank : ℕ}
         (∀ j ∈ E, (N : ℝ) ^ eta ≤ z j) →
         (∀ j ∈ E, |weight j| ≤ W) →
         |∑ j ∈ E, weight j * ∑ i : Fin 3,
-          ∑ p ∈ primeWindow (B j * N) (z j) (cutoff Q (B j) (t i)),
+          ∑ p ∈ primeWindow (B j * N) (z j) (cutoff (Q j) (B j) (t i)),
             ∑ e ∈ S0 j p, if (B j * p) * e ≤ X then
               rho j p e * primeAPError N ((B j * p) * e) N else 0| ≤
           C * (N : ℝ) / Real.log (N : ℝ) ^ U := by
@@ -74,7 +75,7 @@ theorem common_beta_short_marked_singleton_log_saving {ι : Type*} {rank : ℕ}
     exact_mod_cast hh
   let A : Finset (SingletonAtom ι) := E.sigma fun j =>
     (univ : Finset (Fin 3)).sigma fun i =>
-      (primeWindow (B j * N) (z j) (cutoff Q (B j) (t i))).sigma (S0 j)
+      (primeWindow (B j * N) (z j) (cutoff (Q j) (B j) (t i))).sigma (S0 j)
   let S := A.filter fun a => fullModulus B a ≤ X
   let T := S.image (fullModulus B)
   let f := fun a : SingletonAtom ι =>
@@ -100,7 +101,7 @@ theorem common_beta_short_marked_singleton_log_saving {ι : Type*} {rank : ℕ}
     mem_Icc.mpr ⟨(hmod m hm).1, (hmod m hm).2.1⟩
   have hmaps (a : SingletonAtom ι) (ha : a ∈ S) : fullModulus B a ∈ T := mem_image_of_mem _ ha
   have hsum : (∑ a ∈ S, f a) = ∑ j ∈ E, weight j * ∑ i : Fin 3,
-      ∑ p ∈ primeWindow (B j * N) (z j) (cutoff Q (B j) (t i)),
+      ∑ p ∈ primeWindow (B j * N) (z j) (cutoff (Q j) (B j) (t i)),
         ∑ e ∈ S0 j p, if (B j * p) * e ≤ X then
           rho j p e * primeAPError N ((B j * p) * e) N else 0 := by
     simp only [S, sum_filter, A, sum_sigma, f, fullModulus, mul_sum, mul_ite, mul_zero, mul_assoc]
@@ -117,7 +118,7 @@ theorem common_beta_short_marked_singleton_log_saving {ι : Type*} {rank : ℕ}
       have hA (a : F) : a.val ∈ A := (mem_filter.mp (mem_filter.mp a.property).1).1
       have hlabel (a : F) : a.val.1 ∈ E := (mem_sigma.mp (hA a)).1
       have hwindow (a : F) : a.val.2.2.1 ∈ primeWindow (B a.val.1 * N)
-          (z a.val.1) (cutoff Q (B a.val.1) (t a.val.2.1)) := by
+          (z a.val.1) (cutoff (Q a.val.1) (B a.val.1) (t a.val.2.1)) := by
         exact (mem_sigma.mp (mem_sigma.mp (mem_sigma.mp (hA a)).2).2).1
       have hfull (a : F) : (B a.val.1 * a.val.2.2.1) * a.val.2.2.2 = m :=
         (mem_filter.mp a.property).2
@@ -185,6 +186,40 @@ theorem common_beta_short_marked_singleton_log_saving {ι : Type*} {rank : ℕ}
     _ ≤ M * (K * (N : ℝ) / Real.log (N : ℝ) ^ U) :=
       mul_le_mul_of_nonneg_left (hBVN hN) hM.le
     _ = _ := by ring
+
+/-- The common-level estimate is the constant-level instance. -/
+theorem common_beta_short_marked_singleton_log_saving {ι : Type*} {rank : ℕ}
+    {eta beta W U : ℝ} (heta : 0 < eta) (hW : 0 ≤ W) (hU : 0 < U) :
+    ∃ D : ℝ, 0 < D ∧ ∃ C : ℝ, 0 < C ∧
+      ∀ᶠ N : ℕ in atTop, ∀ (cap : ℕ) (Q s0 : ℝ) (t : Fin 3 → ℝ)
+        (E : Finset ι) (B : ι → ℕ) (weight : ι → ℝ) (slot : ι → Fin rank → ℕ),
+        let X := panModulusCutoff N D
+        let w := (N : ℝ) ^ (beta ^ 2)
+        let L := (N : ℝ) ^ beta
+        let z := fun j => cutoff Q (B j) s0
+        let R := fun j p => Q / ((B j * p : ℕ) : ℝ)
+        let S0 := fun j p => actualLowerSmallRoughModuli (singletonRetainEven (R j p))
+          ((B j * p) * N) cap w (z j)
+        let rho := fun j p => actualLowerSmallRoughRho (singletonRetainEven (R j p))
+          ((B j * p) * N) cap w (z j) L
+        Set.InjOn slot (E : Set ι) →
+        (∀ j ∈ E, (∏ i, slot j i) = B j) →
+        (∀ j ∈ E, ∀ i, (slot j i).Prime) →
+        (∀ j ∈ E, (B j).Coprime N) →
+        (∀ j ∈ E, ∀ i, (N : ℝ) ^ eta ≤ slot j i) →
+        (∀ j ∈ E, (N : ℝ) ^ eta ≤ z j) →
+        (∀ j ∈ E, |weight j| ≤ W) →
+        |∑ j ∈ E, weight j * ∑ i : Fin 3,
+          ∑ p ∈ primeWindow (B j * N) (z j) (cutoff Q (B j) (t i)),
+            ∑ e ∈ S0 j p, if (B j * p) * e ≤ X then
+              rho j p e * primeAPError N ((B j * p) * e) N else 0| ≤
+          C * (N : ℝ) / Real.log (N : ℝ) ^ U := by
+  obtain ⟨D, hD, C, hC, h⟩ := common_beta_short_marked_singleton_log_saving_varying_level
+    (ι := ι) (rank := rank) (beta := beta) heta hW hU
+  refine ⟨D, hD, C, hC, ?_⟩
+  filter_upwards [h] with N hN
+  intro cap Q s0 t E B weight slot
+  exact hN cap (fun _ => Q) s0 t E B weight slot
 
 /-- Pay the short terms of the original three-window lower estimate and
 carry the remaining signed terms with the same common-beta coefficients. -/
