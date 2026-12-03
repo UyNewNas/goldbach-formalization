@@ -1,5 +1,25 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## F084-S1 小 Rosser 因子附着后的四条尺寸界（2026-12-03）
+
+`manuscriptRows_pairPolicy_attached_atom` 从原第六行的实际活跃系数提取
+小因子及保留粗词。整盒共用小因子支撑上界 `N^(ε/2)`，实际小因子仅附着于
+第三组。原所选槽分支和全词回退分别复用 `selectedPair_monomials` 与
+`twoFactorRepair_monomials`。槽位分配依原盒端点和 `A` 计算。
+
+`cover` 是底数 `N` 的覆盖指数，`D = x^(q₀ cover)` 使用完整局部尺度 `x`。
+在原行 cap、端点宽度及 `q₀ ε/2 ≤ ζ/2` 的余量下，恢复 `U = A x^ζ`、
+取中程参数 `ζ/2000` 后，原四条严格尺寸界同时成立。谱因子保留为 `N^(7/32)`。
+[Lean 源码](../../ImbalancedChen/P5U6ManuscriptSelectedAtom.lean#L163)
+
+五个相关模块通过严格编译和独立内核回放。新出口、两条复用定理及八组计数
+出口的传递公理均只有 `propext`、`Classical.choice`、`Quot.sound`。
+
+长模数项仍须接入整盒带符号系数恒等式。统一的小因子尺寸界已给出，整盒的共同
+beta 权重许可和实际 W 反馈产生的加权 H248 密度仍待供应。F041/F043 的估计
+继续以同系数的 `manuscriptLongPrimeSum` 为输入目标。F084、S1 的 `hLower`
+及完整冻结公式均未在本轮闭合。
+
 ## F084-S1 实际第六项的附着支撑与粗素数槽（2026-12-03）
 
 对原第六行的大、小标记素数和实际 `pairPolicy`，保留粗词的乘积在给定
