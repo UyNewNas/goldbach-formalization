@@ -545,7 +545,7 @@ theorem exists_manuscriptWSeedD5_trim_mean (eta : ℝ) (heta : 0 < eta) :
     ∑ r ∈ manuscriptWSeedD5Pairs N t q, weight t q r) - eta * manuscriptMass N * V ≤ _
   linarith only [hsplit, hbad]
 
-private theorem nested_buchstab_physical_exponents {N : ℕ}
+theorem nested_buchstab_physical_exponents {N : ℕ}
     {Q chi bound : ℝ} {old : List ℕ} {rule : P2EnhancedLowerPrimeChildCarriers.SingleRule}
     {r s : Fin (N + 1)}
     (hr : r ∈ singleChildren rule N Q old chi)
