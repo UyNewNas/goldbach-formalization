@@ -1,0 +1,7 @@
+# F041 opposite-sign exceptional test input
+
+The original opposite-sign trace in `Part3OriginalOppositeMarkedKuznetsov` uses the multiplier `8*kTransform (basisOrder ...) Φ` with the counting sum over the exceptional basis. On the exceptional branch its real order is `sqrt (1/4 - lambda)`, which is `tau lambda / 2` in the current convention. The new theorem `f041ActualOppositeExceptional_test_bound` specializes the verified literal K estimate to that order and the unchanged `spectralTest ell Y₀`. It keeps the factor 8, translates `logBudget (Y₀/16)` to a fixed constant times `1+|log Y₀|`, and supplies one nonnegative `CE` uniformly in the level, eigenvalue, scale, and Fourier mode. The same constant satisfies the `testWeight` cap with `Cexc=CE`.
+
+This is the pointwise `hFE` input of `f041ActualFullCusp_packet_estimate_of_classical_inputs` when the opposite-sign trace uses this coefficient on its actual exceptional basis. The original Kim–Sarnak eigenvalue lower bound remains an input. The actual complete signed trace, regular test bounds, same-sign exceptional test bound, and large-sieve inputs remain open. Newly closed Phase I terminal formulas and frozen formulas are both zero.
+
+Verification uses the pinned Lean 4.33.0-rc1 and Mathlib e4c91783ca8e6a7c693ae624ade32fd22d4e43c1, warnings as errors, transitive axiom auditing with separate type and proof-value dependencies, and `leanchecker` replay.
