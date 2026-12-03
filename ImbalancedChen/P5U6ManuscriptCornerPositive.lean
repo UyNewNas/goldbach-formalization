@@ -148,7 +148,7 @@ theorem exists_manuscriptWSeedCorner_count_le_of_compact_upper
     let R := Finset.range (⌊(a / (227 / 50))⁻¹⌋₊ + 1 - 5)
     (∀ᶠ N : ℕ in atTop, Even N → physicalDensitySum (Q N) (rho N) ≤
       K0 * (singularSeries N / Real.log (N : ℝ))) →
-    ∃ width : ℝ, 0 < width ∧
+    ∃ width : ℝ, 0 < width ∧ width ≤ (a / (227 / 50)) / 2 ∧
       ((∃ C : ℝ, 0 < C ∧ ∀ᶠ N : ℕ in atTop, Even N →
           |∑ r ∈ R, Part3.primeProductSignedError (5 + r) N N (Q N) (rho N)
             (manuscriptWSeedCornerSmoothWeight kappa width r N)| ≤ C * N / Real.log (N : ℝ) ^ 3) →
@@ -171,7 +171,7 @@ theorem exists_manuscriptWSeedCorner_count_le_of_compact_upper
   have hwidth : 0 < width := lt_min hwidthMax (by norm_num [a])
   have hwa : width ≤ widthMax := min_le_left _ _
   have hwb : width ≤ (a / (227 / 50)) / 2 := min_le_right _ _
-  refine ⟨width, hwidth, ?_⟩
+  refine ⟨width, hwidth, hwb, ?_⟩
   intro hPP
   obtain ⟨C, _, hPP⟩ := hPP
   have hR : R.Nonempty := ⟨0, Finset.mem_range.mpr (by norm_num [R, a])⟩

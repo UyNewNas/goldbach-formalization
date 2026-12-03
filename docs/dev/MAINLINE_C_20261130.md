@@ -417,7 +417,19 @@ F085 的同一实际 compact upper 策略、完整物理模数集和系数。有
 正计数消费者。五项接口类型断言通过，传递公理只有 `propext`、
 `Classical.choice`、`Quot.sound`。
 
-角区仍需定量混合 Euler 导数界、上述 A 线密度界和 B 线 signed PP 输入。
+`exists_manuscriptWSeedCornerSmoothChart_euler_bound` 对同一个角区光滑权重及
+原逐槽二进窗口证明任意阶全混合 Euler 导数界 `C_n*(log N)^(2*n)`。常数在
+`N`、下端截点、各窗编号及正坐标之前选定。下端截断、归一化对数墙及二进窗
+贡献固定阶常数，只有 `N/(log N)^2` 的上端过渡带消耗对数幂。正正交域内超出
+`[1,N]` 的坐标使图窗权重局部为零。正计数定理现显式给出同一光滑宽度的
+原预留上界，以便对这条 signed PP 输入直接使用混合导数界。
+[实际角区混合 Euler 导数](../../ImbalancedChen/P5U6ManuscriptCornerEuler.lean)
+
+四个相关模块通过严格编译和独立内核回放。六项接口类型及图窗在零点与实际
+signed PP 权重相同的等式均通过核对。传递公理只有 `propext`、
+`Classical.choice`、`Quot.sound`。
+
+角区正计数仍需上述 A 线密度界和 B 线 signed PP 输入。
 切换项的正乘积成本及同一保留策略的四轮反馈仍待接入 H248 行增量。
 F084 与 S1 `hLower` 仍为 OPEN。
 
