@@ -39,17 +39,18 @@ abbrev Row := FullMask.Row
 /-- The ORIGINAL six high-band support tests, independent of any policy
 state or table. Weak lower walls and strict upper walls are literal. -/
 def highGates : Fin 6 → MixedGate :=
-  ![⟨-ContinuousLinearMap.proj 3, -(417 / 5000 : ℝ), false⟩,
-    ⟨ContinuousLinearMap.proj 3 - ContinuousLinearMap.proj 2, 0, true⟩,
-    ⟨ContinuousLinearMap.proj 2 - ContinuousLinearMap.proj 1, 0, true⟩,
-    ⟨ContinuousLinearMap.proj 1, 19 / 125, true⟩,
-    ⟨-ContinuousLinearMap.proj 0, -(19 / 125 : ℝ), false⟩,
-    ⟨ContinuousLinearMap.proj 0, 59 / 250, true⟩]
+  let proj (i : Fin 4) : LogFour →L[ℝ] ℝ := ContinuousLinearMap.proj i
+  ![⟨-proj 3, -(417 / 5000 : ℝ), false⟩,
+    ⟨proj 3 - proj 2, 0, true⟩,
+    ⟨proj 2 - proj 1, 0, true⟩,
+    ⟨proj 1, 19 / 125, true⟩,
+    ⟨-proj 0, -(19 / 125 : ℝ), false⟩,
+    ⟨proj 0, 59 / 250, true⟩]
 
 theorem original_high_eq_mixed : originalDomain ∅ = mixedRegion highGates := by
   ext v
   simp [originalDomain, mixedRegion, highGates, MixedGate.Holds,
-    Fin.forall_fin_succ, neg_le_neg_iff, sub_lt_zero] <;> tauto
+    Fin.forall_fin_succ, neg_le_neg_iff]
 
 def joinedGates {ι κ : Type*} (g : ι → MixedGate) (h : κ → MixedGate) : ι ⊕ κ → MixedGate
   | .inl i => g i
@@ -103,7 +104,7 @@ theorem keptIntegral_eq_difference (S : Finset Row) (n : ℕ) (eta : ℚ) :
       ∑ r ∈ S, regionalIntegral (removedGates r) n eta := by
   let w : LogFour → ℝ := fun v => ordinaryStep n eta v * logWeight v
   have hi := integrableOn_weighted_step n eta
-  have hD : MeasurableSet (originalDomain ∅) := measurableSet_originalDomain ∅ measurableSet_empty
+  have hD : MeasurableSet (originalDomain ∅) := measurableSet_originalDomain ∅ MeasurableSet.empty
   have hK := U1011OriginalPairedFixedMaskHarmonic.measurableSet_keptDomain S
   have hR (r : Row) := U1011OriginalPairedFixedMaskHarmonic.measurableSet_rowDomain r
   have hsplit : regionalIntegral highGates n eta = keptIntegral S n eta +
@@ -200,7 +201,8 @@ theorem tendsto_actual_same_sigma_density_integral (S : Finset Row) (n : ℕ) (e
       (atTop ⊓ Filter.principal {N : ℕ | 0 < N ∧ Even N}) (𝓝 (fixedJointIntegral S n eta)) := by
   have herr := tendsto_normalizedPhysicalDensity_sub_ordinaryNativeMass n eta heta
     (fun N => nativeMask (outerUnion S) N)
-  have hmass := (tendsto_ordinaryNativeMass_actual_fixedRows S n eta).mono_left inf_le_left
+  have hmass := (tendsto_ordinaryNativeMass_actual_fixedRows S n eta).mono_left
+    (show atTop ⊓ Filter.principal {N : ℕ | 0 < N ∧ Even N} ≤ atTop from inf_le_left)
   simpa only [sub_add_cancel, zero_add] using herr.add hmass
 
 /-- Concrete original all-row mask, retaining its literal N-dependent

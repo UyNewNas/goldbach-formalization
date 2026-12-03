@@ -115,6 +115,14 @@
 共同 beta 归约和比较主项恒等式通过精确类型检查，九个受审查出口只使用
 `propext`、`Classical.choice`、`Quot.sound`。
 
+`tendsto_actual_same_sigma_density_integral` 将上述固定格极限装配到原
+U10 无删行低带及 U11 固定删行高带。在 `S = ∅` 时，已用 Lean 核对 S1
+计数归约中的实际 `nativeMean` 经 `log(N)/𝔖(N)` 归一化后直接收敛到同一
+无删行联合积分。实际 E0/E1 合并掩码也有对应出口。该模块通过严格编译和
+独立内核回放，两项极限出口只依赖 `propext`、`Classical.choice`、
+`Quot.sound`。
+[实际联合积分极限](../../ImbalancedChen/P5ZU1011SameRhoActualMaskDensityIntegral.lean)
+
 F086 的后续交接需要实际零标签分支的上界、同系数主项到原联合核及
 `K₀` 数值端点的比较，以及对应的带符号分布供应。
 
