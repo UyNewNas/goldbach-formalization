@@ -49,7 +49,14 @@ theorem clamp_state_value : stateValue (atomOf clampState)=
 theorem atomOf_injective : Function.Injective atomOf := by
   intro s t h
   rcases s with a | i | j | a <;> rcases t with b | k | l | b <;>
-    simp [atomOf,openIndex,knotIndex,clampKnot,Fin.ext_iff] at h ⊢ <;> omega
+    simp [atomOf,openIndex,knotIndex,clampKnot] at h ⊢
+  all_goals first | rfl | (apply Fin.ext; omega) | skip
+  · have hval := congrArg Fin.val h
+    change 50 = l.val + 51 at hval
+    omega
+  · have hval := congrArg Fin.val h
+    change j.val + 51 = 50 at hval
+    omega
 
 /-- Direct scalar coverage of reachable max-two states. Queries below two
 all belong to clamp50; below-two table atoms never create extra owners. -/
@@ -66,7 +73,7 @@ theorem exists_queryState (x : ℝ) : ∃ q : QueryState, x ∈ scalarCell (atom
         (show x ∈ Icc (1 : ℝ) 5 from ⟨by linarith,le_of_not_gt hfive⟩)
       cases b with
       | inl i =>
-          have hi : 50≤i.val := by
+          have hi : 50 ≤ i.val := by
             by_contra hn
             have hval : (i.val : ℝ)+1≤50 := by
               exact_mod_cast (show i.val+1≤50 by omega)
@@ -74,7 +81,7 @@ theorem exists_queryState (x : ℝ) : ∃ q : QueryState, x ∈ scalarCell (atom
             simp only [floorGrid,Nat.cast_add,Nat.cast_one] at hh
             linarith
           let k : Fin 150 := ⟨i.val-50,by omega⟩
-          have hk : openIndex k=i := by apply Fin.ext; dsimp [openIndex,k]; omega
+          have hk : openIndex k=i := Fin.ext (Nat.sub_add_cancel hi)
           refine ⟨openState k,?_⟩
           change max 2 x ∈ upperAtomSet (.inl (openIndex k))
           rw [hk,max_eq_right htwo'.le]
@@ -87,7 +94,7 @@ theorem exists_queryState (x : ℝ) : ∃ q : QueryState, x ∈ scalarCell (atom
             dsimp only [floorGrid] at hh
             linarith
           let k : Fin 150 := ⟨j.val-51,by omega⟩
-          have hk : knotIndex k=j := by apply Fin.ext; dsimp [knotIndex,k]; omega
+          have hk : knotIndex k=j := Fin.ext (Nat.sub_add_cancel hj)
           refine ⟨knotState k,?_⟩
           change max 2 x ∈ upperAtomSet (.inr (knotIndex k))
           rw [hk,max_eq_right htwo'.le]
@@ -112,12 +119,12 @@ def affineResidual (p : Policy) (b : Bool) (v : LogFour) : ℝ :=
 
 theorem affineResidual_apply (p : Policy) (b : Bool) (v : LogFour) :
     affineResidual p b v=residualLinear p b v+capOffset p b := by
-  simp only [affineResidual,affineCap,residualLinear,ContinuousLinearMap.sub_apply,sumLinear_apply]
+  simp only [affineResidual,affineCap,residualLinear,sub_apply,sumLinear_apply]
   ring
 
 theorem residualForm_apply (p : Policy) (b : Bool) (q : ℝ) (v : LogFour) :
     residualForm p b q v=affineResidual p b v-capOffset p b-q*v 3 := by
-  simp only [residualForm,ContinuousLinearMap.sub_apply,ContinuousLinearMap.smul_apply,
+  simp only [residualForm,sub_apply,smul_apply,
     ContinuousLinearMap.proj_apply,smul_eq_mul,affineResidual_apply]
   ring
 
@@ -130,23 +137,23 @@ def lowerGate (p : Policy) (b : Bool) (q : ℝ) (strict : Bool) : MixedGate :=
 theorem upperGate_strict_iff (p : Policy) (b : Bool) (q : ℝ) (v : LogFour) :
     (upperGate p b q true).Holds v ↔ affineResidual p b v<q*v 3 := by
   simp only [upperGate,MixedGate.Holds,if_true,residualForm_apply]
-  linarith
+  constructor <;> intro h <;> linarith only [h]
 
 theorem upperGate_weak_iff (p : Policy) (b : Bool) (q : ℝ) (v : LogFour) :
     (upperGate p b q false).Holds v ↔ affineResidual p b v≤q*v 3 := by
   simp only [upperGate,MixedGate.Holds,Bool.false_eq_true,if_false,residualForm_apply]
-  linarith
+  constructor <;> intro h <;> linarith only [h]
 
 theorem lowerGate_strict_iff (p : Policy) (b : Bool) (q : ℝ) (v : LogFour) :
     (lowerGate p b q true).Holds v ↔ q*v 3<affineResidual p b v := by
-  simp only [lowerGate,MixedGate.Holds,if_true,ContinuousLinearMap.neg_apply,residualForm_apply]
-  linarith
+  simp only [lowerGate,MixedGate.Holds,if_true,neg_apply,residualForm_apply]
+  constructor <;> intro h <;> linarith only [h]
 
 theorem lowerGate_weak_iff (p : Policy) (b : Bool) (q : ℝ) (v : LogFour) :
     (lowerGate p b q false).Holds v ↔ q*v 3≤affineResidual p b v := by
   simp only [lowerGate,MixedGate.Holds,Bool.false_eq_true,if_false,
-    ContinuousLinearMap.neg_apply,residualForm_apply]
-  linarith
+    neg_apply,residualForm_apply]
+  constructor <;> intro h <;> linarith only [h]
 
 /-- A table query gives at most two actual affine gates. Knot equality is
 two weak rows; clamp50 is one FULL weak half-space, not an equality. -/
@@ -165,8 +172,8 @@ theorem queryCell_iff_affine_gates (p : Policy) (b : Bool) (q : QueryState)
     (v : LogFour) (hw : 0<v 3) :
     v ∈ queryCell p b q ↔ ∀ i : Fin 2, (queryGates p b q i).Holds v := by
   rcases q with u | i | j | u
-  · simpa [queryCell,atomOf,queryGates,Fin.forall_fin_succ,upperGate_weak_iff,
-      MixedGate.Holds,trueGate] using
+  · have htrue : trueGate.Holds v := by simp [trueGate,MixedGate.Holds]
+    simpa [queryCell,atomOf,queryGates,Fin.forall_fin_succ,upperGate_weak_iff,htrue] using
       mem_scalarCell_clamp_iff (affineResidual p b v) (v 3) hw
   · simpa [queryCell,atomOf,queryGates,Fin.forall_fin_succ,lowerGate_strict_iff,
       upperGate_strict_iff] using
@@ -178,8 +185,8 @@ theorem queryCell_iff_affine_gates (p : Policy) (b : Bool) (q : QueryState)
       lowerGate_weak_iff,le_antisymm_iff] using hh
   · have hh : affineResidual p b v/v 3 ∈ scalarCell none ↔ 5*v 3<affineResidual p b v :=
       (mem_scalarCell_none_iff _).trans (lt_div_iff₀ hw)
-    simpa [queryCell,atomOf,queryGates,Fin.forall_fin_succ,lowerGate_strict_iff,
-      MixedGate.Holds,trueGate] using hh
+    have htrue : trueGate.Holds v := by simp [trueGate,MixedGate.Holds]
+    simpa [queryCell,atomOf,queryGates,Fin.forall_fin_succ,lowerGate_strict_iff,htrue] using hh
 
 theorem queryCell_clamp_iff (p : Policy) (b : Bool) (v : LogFour) (hw : 0<v 3) :
     v ∈ queryCell p b clampState ↔ affineResidual p b v≤2*v 3 :=
@@ -265,9 +272,7 @@ theorem commonGateSlot_card : Fintype.card CommonGateSlot=241 := by
 def positiveGate : MixedGate := ⟨-ContinuousLinearMap.proj 3,0,true⟩
 
 theorem positiveGate_iff (v : LogFour) : positiveGate.Holds v ↔ 0<v 3 := by
-  simp only [positiveGate,MixedGate.Holds,if_true,ContinuousLinearMap.neg_apply,
-    ContinuousLinearMap.proj_apply]
-  linarith
+  simp [positiveGate,MixedGate.Holds]
 
 def commonGates (s : State) : CommonGateSlot → MixedGate
   | .inl _ => positiveGate
@@ -323,12 +328,12 @@ theorem commonCell_eq_affineCell (s : State) : commonCell s=commonAffineCell s :
         simp [commonGates,he,hq,MixedGate.Holds,falseGate] at hh
 
 theorem measurableSet_commonCell (s : State) : MeasurableSet (commonCell s) := by
-  rw [commonCell_eq_affineCell]
+  rw [commonCell_eq_affineCell, commonAffineCell, Set.ofPred_forall]
   exact MeasurableSet.iInter (fun k => MixedGate.measurableSet_holds (commonGates s k))
 
 theorem commonCells_disjoint {s t : State} (hne : s≠t) :
     Disjoint (commonCell s) (commonCell t) :=
-  Set.disjoint_left.mpr (fun v hs ht => hne (commonCell_unique hs ht))
+  Set.disjoint_left.mpr (fun _ hs ht => hne (commonCell_unique hs ht))
 
 /-- Exact map into the independently frozen actual16 nonlinear kernel
 state. The active flag is computed from all actual eligibility tests. -/
@@ -354,7 +359,7 @@ theorem commonCell_subset_kernelState (s : State) :
       simpa [kernelState] using hactive
     have hq : v ∈ queryCell p (s.policies p).1 (s.query p) := by
       simpa only [he,if_true] using (hv.2 p).2
-    simpa only [queryCell,typedResidual,hcap,affineResidual,kernelState] using hq
+    simpa only [queryCell,Set.mem_ofPred_eq,typedResidual,hcap,affineResidual,kernelState] using hq
 
 def originalCell (mask : Set (ℝ×ℝ)) (s : State) : Set LogFour :=
   originalDomain mask ∩ commonCell s
@@ -393,7 +398,7 @@ theorem H248_eq_queryState {s : State} {v : LogFour} (hv : v ∈ commonCell s)
     simpa only [hs,if_true] using (hv.2 p).2
   have hcap := cap_eq_owned_affine hpol.1
   apply H248_eq_stateValue
-  simpa only [queryCell,typedResidual,hcap,affineResidual] using hq
+  simpa only [queryCell,Set.mem_ofPred_eq,typedResidual,hcap,affineResidual] using hq
 
 /-- The eligible clamp state keeps the entire positive-width band
 w<L<=2w and the adjacent-min table value. It is never replaced by L=2w. -/

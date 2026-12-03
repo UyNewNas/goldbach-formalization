@@ -25,8 +25,9 @@ def mixedRegion {ι : Type*} (g : ι → MixedGate) : Set LogFour :=
   {v | ∀ i, (g i).Holds v}
 
 theorem measurableSet_mixedRegion {ι : Type*} [Fintype ι] (g : ι → MixedGate) :
-    MeasurableSet (mixedRegion g) :=
-  MeasurableSet.iInter (fun i => MixedGate.measurableSet_holds (g i))
+    MeasurableSet (mixedRegion g) := by
+  rw [mixedRegion, Set.ofPred_forall]
+  exact MeasurableSet.iInter (fun i => MixedGate.measurableSet_holds (g i))
 
 abbrev ProperIndex {ι : Type*} (g : ι → MixedGate) :=
   {i : ι // (g i).linear ≠ 0}
@@ -47,7 +48,7 @@ theorem reducedForms_ne_zero {ι : Type*} [Fintype ι] (g : ι → MixedGate)
 /-- A constant affine row has the same truth value at every point. -/
 theorem zero_row_independent (g : MixedGate) (hg : g.linear = 0) (v w : LogFour) :
     g.Holds v ↔ g.Holds w := by
-  simp only [MixedGate.Holds, hg, ContinuousLinearMap.zero_apply]
+  simp only [MixedGate.Holds, hg, zero_apply]
 
 /-- If the literal cell is nonempty, every zero row is a true constant;
 strict success of the retained rows therefore implies the entire cell. -/
