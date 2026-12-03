@@ -1,4 +1,5 @@
 import ImbalancedChen.P5ZU1011OriginalCountIntegral
+import ImbalancedChen.P5ZU1011OriginalSameQSeed
 import ImbalancedChen.Part5OriginalU34H430ClampKnot
 import MathlibNt.SieveTheory.LinearSieve.JurkatRichert.JurkatRichert1965Section13HatSource
 
@@ -181,3 +182,37 @@ theorem f086_actual_cell_requires_positive_defect :
 
 #print axioms f086_actual_cell_requires_positive_defect
 #print axioms U1011OriginalSixteenJointNearCapCompiler.compiled_short_seed_cutoff
+
+/-- The same consumed U10 cell satisfies the common-Q short-seed guard. -/
+theorem f086_actual_cell_sameQ_guard :
+    let p := boxPolicy auditBox
+    (nu p auditBox eta : ℝ) - 20 * (delta p auditBox eta : ℝ) -
+      (∑ i : Fin 4, (auditBox.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p auditBox eta : ℝ) := by
+  intro p
+  have hc := (boxPolicy_certificate auditBox ordinary_chosen).2
+  have hp := rational_parameters p auditBox eta (gridBox_valid _ _) (gridBox_lower_positive _ _ 3) hc (by decide +kernel)
+  have hG : Tplus auditBox + auditBox.lo 3 ≤ G p auditBox := by
+    have hg := fullUpper_le_G p auditBox 3
+    rw [lastUpper_eq_Tplus] at hg
+    have hlo : auditBox.lo 3 ≤ auditBox.hi 3 := gridBox_valid 1023 j 3
+    exact (add_le_add_right hlo _).trans hg
+  have hR := NearCapRationalParameters.residual_lower (G p auditBox) (capLower p auditBox) eta
+    (Tplus auditBox) (auditBox.lo 3) hG
+  change auditBox.lo 3 + 44 * delta p auditBox eta ≤ physicalResidual p auditBox eta at hR
+  have hfloor : (9 / 100 : ℚ) ≤ auditBox.lo 3 := by decide +kernel
+  have hq := (div_lt_iff₀ hp.2.2.2.2.2.2).mp (ratio_check p hc).2
+  have hZR : (physicalResidual p auditBox eta : ℝ) < 101 / 50 * (cutoffExponent p auditBox eta : ℝ) := by
+    simpa only [Rat.cast_div, Rat.cast_ofNat, Rat.cast_mul] using (Rat.cast_lt (K := ℝ)).mpr hq
+  have hZ : (1 / 25 : ℝ) ≤ (cutoffExponent p auditBox eta : ℝ) := by
+    have h : (9 / 100 : ℚ) ≤ physicalResidual p auditBox eta := by linarith only [hfloor, hR, hp.2.2.1]
+    have h' : (9 / 100 : ℝ) ≤ (physicalResidual p auditBox eta : ℝ) := by
+      simpa only [Rat.cast_div, Rat.cast_ofNat] using (Rat.cast_le (K := ℝ)).mpr h
+    linarith only [h', hZR]
+  have hwidth : (Tplus auditBox : ℝ) - ∑ i : Fin 4, (auditBox.lo i : ℝ) ≤ 1 / 1000 := by
+    have hh : Tplus auditBox - ∑ i : Fin 4, auditBox.lo i ≤ (1 / 1000 : ℚ) := by decide +kernel
+    simpa only [Rat.cast_sub, Rat.cast_sum, Rat.cast_div, Rat.cast_ofNat, Rat.cast_one] using (Rat.cast_le (K := ℝ)).mpr hh
+  simp only [physicalResidual, Rat.cast_sub, Rat.cast_mul, Rat.cast_ofNat] at hZR
+  linarith only [hwidth, hZ, hZR]
+
+#print axioms f086_actual_cell_sameQ_guard
+#print axioms U1011OriginalSameQSeed.eventually_cell_short_seed
