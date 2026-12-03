@@ -69,7 +69,7 @@ theorem eventually_logPower_atoms_le_singularNormalization
         (C / (Real.log (N : ℝ)) ^ (A - (k + 2))) *
           ((N : ℝ) / (Real.log (N : ℝ)) ^ 2) := by
       rw [hpower]
-      field_simp [hlog] <;> ring
+      field_simp [hlog]
     _ ≤ (eta * twinPrimeConstant) *
         ((N : ℝ) / (Real.log (N : ℝ)) ^ 2) :=
       mul_le_mul_of_nonneg_right hsmallN.le hbase
