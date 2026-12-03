@@ -1,5 +1,4 @@
-import ImbalancedChen.P5ZU11ActualH248Ordinary
-import ImbalancedChen.ActualPrimeIcoCellTestFunctions
+import ImbalancedChen.P5ZU1011H248ClampPrimeBox
 
 /-!
 One fixed four-prime box and one open H248 cell. The scalar floor query is
@@ -26,20 +25,8 @@ noncomputable section
 
 private theorem H248_eq_value_of_open_atom (i : Fin 200) {s : ℝ}
     (hs : s ∈ upperAtomSet (.inl i)) :
-    H248 s = floorValue H248Numerators i := by
-  unfold H248 upperFloor
-  calc
-    _ = (upperAtomSet (.inl i)).indicator
-        (fun _ => floorAtomValue H248Numerators (.inl i)) s := by
-      apply Finset.sum_eq_single (.inl i)
-      · intro b _ hb
-        exact indicator_of_notMem
-          (fun h => hb (upperAtom_unique h hs)) _
-      · intro h
-        exact (h (Finset.mem_univ _)).elim
-    _ = floorValue H248Numerators i := by
-      rw [indicator_of_mem hs]
-      rfl
+    H248 s = floorValue H248Numerators i :=
+  U1011H248Clamp.H248_eq_atom hs
 
 /-- The fixed open grid cell is an affine pullback when the smallest
 logarithmic coordinate `w` is positive. The clamp is inactive here. -/
@@ -138,7 +125,7 @@ theorem continuousOn_fixedMinimum (i : Fin 200) (L : LogFour → ℝ)
   have ho : ContinuousOn (ordinaryCell i L)
       (Set.univ.pi (fun _ : Fin 4 => Icc (417 / 5000 : ℝ) (59 / 250 : ℝ))) := by
     exact continuousOn_const.div hL (fun v hv => (hpos v hv).ne')
-  exact hs.min ho
+  exact hs.inf ho
 
 /-- A single fixed four-dimensional affine-sandwich region on which the
 H248 query lies in one open grid cell has the actual prime harmonic limit
@@ -199,7 +186,7 @@ theorem tendsto_actualPrimeBox_fixed_H248_minimum {r : ℕ}
             (ordinaryKernel H248 (fun _ => L) 0 v) * ∏ j, 1 / v j := by
     apply setIntegral_congr_fun ((measurableSet_logPrimeBox _ _).inter hR)
     intro v hv
-    rw [heq v hv.2]
+    exact congrArg (fun z : ℝ => z * ∏ j, 1 / v j) (heq v hv.2).symm
   rw [hf, ← hint]
   exact hlim
 

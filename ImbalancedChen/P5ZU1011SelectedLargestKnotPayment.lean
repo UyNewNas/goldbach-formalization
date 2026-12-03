@@ -31,7 +31,7 @@ open Part5UpperTables Part5OriginalUpsilon5CausalDictionary
 open scoped BigOperators
 
 def prefixLinear : LogFour →L[ℝ] ℝ :=
-  ContinuousLinearMap.proj 0 + ContinuousLinearMap.proj 1 +
+  (ContinuousLinearMap.proj (0 : Fin 4) : LogFour →L[ℝ] ℝ) + ContinuousLinearMap.proj 1 +
     ContinuousLinearMap.proj 2 + ContinuousLinearMap.proj 3
 
 def capLinear (left : Bool) : LogFour →L[ℝ] ℝ :=
@@ -47,17 +47,17 @@ def branchResidual (left : Bool) (v : LogFour) : ℝ :=
 theorem branchResidual_true (v : LogFour) :
     branchResidual true v = (1+v 0)/2-U11SelectedLargest.prefixSum v := by
   simp only [branchResidual, branchLinear, capLinear, capConstant, if_true,
-    ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
+    sub_apply, smul_apply,
     ContinuousLinearMap.proj_apply, smul_eq_mul, prefixLinear,
-    ContinuousLinearMap.add_apply, U11SelectedLargest.prefixSum]
+    add_apply, U11SelectedLargest.prefixSum]
   ring
 
 theorem branchResidual_false (v : LogFour) :
     branchResidual false v = 57/64-(3/2:ℝ)*v 0-U11SelectedLargest.prefixSum v := by
   simp only [branchResidual, branchLinear, capLinear, capConstant, Bool.false_eq_true,
-    if_false, ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
+    if_false, sub_apply, smul_apply,
     ContinuousLinearMap.proj_apply, smul_eq_mul, prefixLinear,
-    ContinuousLinearMap.add_apply, U11SelectedLargest.prefixSum]
+    add_apply, U11SelectedLargest.prefixSum]
   ring
 
 /-- The actual piecewise-affine original cap supplies one of these two
@@ -83,8 +83,10 @@ table knot. No caller-supplied nondegeneracy premise is required. -/
 theorem knotForm_ne_zero (left : Bool) (j : Fin 201) : knotForm left j ≠ 0 := by
   intro h
   have hv := congrArg (fun F : LogFour →L[ℝ] ℝ => F ![0,1,0,0]) h
+  have h₂ : (![0,1,0,0] : LogFour) 2 = 0 := rfl
+  have h₃ : (![0,1,0,0] : LogFour) 3 = 0 := rfl
   cases left <;>
-    norm_num [knotForm, branchLinear, capLinear, prefixLinear] at hv
+    norm_num [knotForm, branchLinear, capLinear, prefixLinear, h₂, h₃] at hv
 
 def wallForms : Fin (150+150) → LogFour →L[ℝ] ℝ :=
   Fin.append (fun i => knotForm true (highKnot i))
@@ -119,7 +121,7 @@ theorem highKnots_subset_strip {delta : ℝ} (hd : 0 ≤ delta) :
   have hi : highKnot i = j := by apply Fin.ext; dsimp [highKnot, i]; omega
   obtain ⟨left, hbranch⟩ := residual_eq_branch v
   have hwall : knotForm left j v = -capConstant left := by
-    simp only [knotForm, ContinuousLinearMap.sub_apply, ContinuousLinearMap.smul_apply,
+    simp only [knotForm, sub_apply, smul_apply,
       ContinuousLinearMap.proj_apply, smul_eq_mul]
     dsimp only [branchResidual] at hbranch
     linarith
@@ -283,7 +285,7 @@ theorem masked_envelope_knot_error (N : ℕ) (mask : Set (ℝ × ℝ))
         mul_le_mul_of_nonneg_left he hw
   · simp only [if_neg hk, sub_self, abs_zero]
     by_cases hs : actualPrimeTupleLog N p ∈ highKnots <;>
-      simp only [hs, if_true, if_false, mul_zero, le_refl]
+      simp only [hs, if_true, if_false, le_refl]
     exact mul_nonneg (by norm_num [bound]) hw
 
 /-- A common target threshold is chosen BEFORE bank, alternate policies
