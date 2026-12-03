@@ -232,8 +232,39 @@ theorem manuscriptRows_active_le_physicalLevel {N : ℕ} (hN : 1 < N)
       unfold rowResidual residual
       ring
 
-/-- The original rough cap leaves room below the manuscript's total carrier
-cap for a sufficiently small common attachment precision. -/
+/-- The marked rough support uses the original finite-policy cap. The
+absolute attachment exponent fits in the remaining total carrier margin. -/
+theorem manuscriptRows_active_lt_total_carrier_of_marked_rough {N : ℕ} (hN : 1 < N)
+    {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
+    (policy : List ℕ → Bool) {precision : ℝ}
+    (he : 0 < precision) (heSmall : precision < 1 / 1000)
+    (hrough : ∀ q ∈ fixedEvenRoughSupport policy N (Nat.ceil (cutoff N))
+        (attachedSmallCutoff N precision t) (cutoff N),
+        fixedEvenRoughCoefficient policy N (Nat.ceil (cutoff N))
+          (attachedSmallCutoff N precision t) (cutoff N) q ≠ 0 →
+        (((t.1 * t.2) * q : ℕ) : ℝ) ≤ (N : ℝ) ^ (153 / 256 : ℝ))
+    {k : ℕ} (hk : k ∈ Active policy N (Nat.ceil (cutoff N))
+      (attachedSmallCutoff N precision t) (cutoff N) (attachedSmallLevel N precision t)) :
+    (((t.1 * t.2) * k : ℕ) : ℝ) < (N : ℝ) ^ (599 / 1000 : ℝ) := by
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hNp := zero_lt_one.trans hNr
+  obtain ⟨j, _, q, hq, rfl, hj, hqn⟩ :=
+    P5CausalRhoQuotientBridge.active_small_factor _ _ _ _ _ _ hk
+  let R := residual (currentChenUpsilon6LogCoordinates N t)
+  have hR : R ≤ 1 / 2 := (rowResidual_bounds hN ht).2
+  have hsmall : R * precision ≤ (1 / 2 : ℝ) * (1 / 1000) :=
+    (mul_le_mul_of_nonneg_right hR he.le).trans (by linarith only [heSmall])
+  have hexp : 153 / 256 + R * precision < (599 / 1000 : ℝ) := by
+    linarith only [hsmall]
+  calc
+    _ = (((t.1 * t.2) * q : ℕ) : ℝ) * (j : ℝ) := by
+      push_cast
+      ring
+    _ ≤ (N : ℝ) ^ (153 / 256 : ℝ) * (N : ℝ) ^ (R * precision) :=
+      mul_le_mul (hrough q hq hqn) hj.le (Nat.cast_nonneg _) (Real.rpow_nonneg hNp.le _)
+    _ = (N : ℝ) ^ (153 / 256 + R * precision) := (Real.rpow_add hNp _ _).symm
+    _ < _ := Real.rpow_lt_rpow_of_exponent_lt hNr hexp
+
 theorem manuscriptRows_active_lt_total_carrier {N : ℕ} (hN : 1 < N)
     {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
     (policy : List ℕ → Bool) {precision : ℝ}
@@ -246,33 +277,19 @@ theorem manuscriptRows_active_lt_total_carrier {N : ℕ} (hN : 1 < N)
     {k : ℕ} (hk : k ∈ Active policy N (Nat.ceil (cutoff N))
       (attachedSmallCutoff N precision t) (cutoff N) (attachedSmallLevel N precision t)) :
     (((t.1 * t.2) * k : ℕ) : ℝ) < (N : ℝ) ^ (599 / 1000 : ℝ) := by
-  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
-  have hNp := zero_lt_one.trans hNr
-  obtain ⟨j, _, q, hq, rfl, hj, hqn⟩ :=
-    P5CausalRhoQuotientBridge.active_small_factor _ _ _ _ _ _ hk
+  refine manuscriptRows_active_lt_total_carrier_of_marked_rough hN ht policy he heSmall
+    (fun q hq hqn => ?_) hk
   let x := currentChenUpsilon6LogCoordinates N t
-  let R := residual x
-  have hj' : (j : ℝ) ≤ (N : ℝ) ^ (R * precision) := hj.le
-  have hq' : (q : ℝ) ≤ (N : ℝ) ^ R := hrough q hq hqn
-  have hk' : ((j * q : ℕ) : ℝ) ≤ (N : ℝ) ^ (R + R * precision) := by
-    rw [Nat.cast_mul, add_comm R, Real.rpow_add hNp]
-    exact mul_le_mul hj' hq' (Nat.cast_nonneg _) (Real.rpow_nonneg hNp.le _)
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
   have hb := pair_product_power hNr (Finset.mem_filter.mp ht).1
-  have hR : R ≤ 1 / 2 := (rowResidual_bounds hN ht).2
-  have hsmall : R * precision ≤ (1 / 2 : ℝ) * (1 / 1000) :=
-    (mul_le_mul_of_nonneg_right hR he.le).trans (by linarith only [heSmall])
-  have hexp : x 0 + x 1 + (R + R * precision) < (599 / 1000 : ℝ) := by
-    have hbase : x 0 + x 1 + R = physicalLevel (x 0) (x 1) := by
-      dsimp only [R, residual]
-      ring
-    rw [← add_assoc, hbase]
-    linarith only [original_U6_level_le_cap x, hsmall]
-  calc
-    _ ≤ (N : ℝ) ^ (x 0 + x 1) * (N : ℝ) ^ (R + R * precision) := by
-      rw [show (N : ℝ) ^ (x 0 + x 1) = ((t.1 * t.2 : ℕ) : ℝ) from hb, Nat.cast_mul]
-      exact mul_le_mul_of_nonneg_left hk' (Nat.cast_nonneg _)
-    _ = (N : ℝ) ^ (x 0 + x 1 + (R + R * precision)) := (Real.rpow_add hNp _ _).symm
-    _ < _ := Real.rpow_lt_rpow_of_exponent_lt hNr hexp
+  rw [Nat.cast_mul, ← hb]
+  refine (mul_le_mul_of_nonneg_left (hrough q hq hqn) (Real.rpow_nonneg (Nat.cast_nonneg _) _)).trans ?_
+  rw [← Real.rpow_add (zero_lt_one.trans hNr)]
+  apply Real.rpow_le_rpow_of_exponent_le hNr.le
+  have hcap := original_U6_level_le_cap x
+  change x 0 + x 1 + residual x ≤ 153 / 256
+  unfold residual
+  linarith only [hcap]
 
 /-- Count minorant on the exact manuscript carrier, with the same mask
 and signed coefficient. The positive correction uses only active moduli. -/
@@ -500,7 +517,7 @@ private theorem manuscript_main_ge {N : ℕ} (hN : 1 < N) (precision eta : ℝ)
   ring
 
 /-- The original row policy supplies the adopted raw lower density, the
-rough support at the original residual level, and the signed error for
+marked rough support at the original common cap, and the signed error for
 the same attached coefficient. The small factor uses the total carrier reserve. -/
 def ManuscriptU6Suppliers : Prop :=
   ∀ eta : ℝ, 0 < eta → ∀ ppError : ℝ, 0 < ppError →
@@ -514,7 +531,7 @@ def ManuscriptU6Suppliers : Prop :=
               (attachedSmallCutoff N precision t) (cutoff N),
             fixedEvenRoughCoefficient (policy t) N (Nat.ceil (cutoff N))
               (attachedSmallCutoff N precision t) (cutoff N) q ≠ 0 →
-            (q : ℝ) ≤ (N : ℝ) ^ residual (currentChenUpsilon6LogCoordinates N t)) ∧
+            (((t.1 * t.2) * q : ℕ) : ℝ) ≤ (N : ℝ) ^ (153 / 256 : ℝ)) ∧
         -ppError * singularNormalization N ≤ manuscriptSignedPrimeSum N precision
           (fun _ => False) policy
 
@@ -595,7 +612,7 @@ theorem eventually_manuscript_Upsilon6_ge_of_suppliers
   have hcost := hcorrection (manuscriptRows N (fun _ => False)) policy
     (attachedSmallCutoff N precision) (attachedSmallLevel N precision)
     (manuscriptRows_subset_integer N (fun _ => False))
-    (fun t ht k hk => (manuscriptRows_active_lt_total_carrier hN1 ht (policy t)
+    (fun t ht k hk => (manuscriptRows_active_lt_total_carrier_of_marked_rough hN1 ht (policy t)
       hp (hpmax.trans_le (min_le_right _ _)) (hraw t ht).2 hk).le)
   have hfinite := manuscriptRows_lower_with_active_cost hN1 hp hp8 (fun _ => False) policy
   have hcount' := (sub_le_sub_left hcost _).trans hfinite

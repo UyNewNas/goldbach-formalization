@@ -1,6 +1,7 @@
 import ImbalancedChen.P5U6ManuscriptPhysical
 import ImbalancedChen.P2EnhancedLowerFinitePhysicalGraph
 import ImbalancedChen.P2EnhancedLowerPrimeChildCarriers
+import ImbalancedChen.P2ActualPairPlanRunSupport
 
 /-! The original sixth pair supplies a typed lower node. Its first
 Buchstab child admits the upper short-seed comparison at the same total
@@ -329,6 +330,71 @@ theorem manuscriptSeedChild_of_actual_prime {N : ℕ} (hN : 1 < N) {E : Pair →
   · exact congrArg (fun y => (manuscriptLowerNode x).physical.slots ++ [unselected y]) hcoord
   · rw [← hs]
     exact hgeo.2.2.2.2.2.2.2.2.2.1
+
+open P2PhysicalIncomingPrefixCells (CapPlan)
+open P2LowerCapPlanIntegerRetention (coordinate coordinate_power physicalWord physicalWord_power run_word)
+open P2OriginalPairRootRoughProducer (pairPolicy pairRoot pair_policy_support_iff)
+open P2ActualPairPlanRawSupport (PlanCeiling accepted_run_sum_le)
+open P5CausalPrimeCorrectionPayment (cutoff original_U6_level_le_cap)
+
+/-- The concrete first-exit policy at the original marked pair supplies
+the marked rough support used by the sixth count. Fresh caps can vary up
+to the common policy cap. The first rough square comes from the original
+row, and the actual accepted run controls every later rough factor. -/
+theorem manuscriptRows_pairPolicy_marked_rough_le {depth mesh : ℕ}
+    (P : CapPlan depth mesh) (hP : PlanCeiling P (153 / 256))
+    (left right seed : ℝ) (hseed : seed ≤ 153 / 256) {N : ℕ} (hN : 1 < N)
+    {E : Pair → Prop} {t : Pair} (ht : t ∈ manuscriptRows N E) (w : ℝ)
+    {q : ℕ} (hq : q ∈ fixedEvenRoughSupport (pairPolicy P left right seed N t)
+      N (Nat.ceil (cutoff N)) w (cutoff N)) :
+    (((t.1 * t.2) * q : ℕ) : ℝ) ≤ (N : ℝ) ^ (153 / 256 : ℝ) := by
+  let x := currentChenUpsilon6LogCoordinates N t
+  let H := pairRoot N t seed
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  obtain ⟨primes, hsub, hacc, rfl⟩ :=
+    (pair_policy_support_iff P left right seed N _ t w (cutoff N) q).mp hq
+  have hp (p : ℕ) (hp : p ∈ primes) : p.Prime :=
+    mem_roughPrimeUniverse_prime (hsub.subset hp)
+  have hmono {p r : ℕ} (hp : 0 < p) (hr : 0 < r) (h : p ≤ r) :
+      coordinate N p ≤ coordinate N r := by
+    apply (Real.rpow_le_rpow_left_iff hNr).mp
+    rw [coordinate_power hNr hp, coordinate_power hNr hr]
+    exact_mod_cast h
+  have hsort : (primes.map (coordinate N)).Pairwise (· ≥ ·) := by
+    rw [List.pairwise_map]
+    exact ((roughPrimeUniverse_pairwise_gt N _ w (cutoff N)).sublist hsub).imp_of_mem
+      (fun hp' hr' h => hmono (hp _ hr').pos (hp _ hp').pos h.le)
+  have hnonneg : ∀ y ∈ primes.map (coordinate N), 0 ≤ y := by
+    intro y hy
+    obtain ⟨p, hp', rfl⟩ := List.mem_map.mp hy
+    exact div_nonneg (Real.log_nonneg (by exact_mod_cast (hp p hp').one_lt.le))
+      (Real.log_pos hNr).le
+  have hhead : ∀ y ∈ primes.map (coordinate N), y ≤ a := by
+    intro y hy
+    obtain ⟨p, hp', rfl⟩ := List.mem_map.mp hy
+    apply (Real.rpow_le_rpow_left_iff hNr).mp
+    rw [coordinate_power hNr (hp p hp').pos]
+    exact (mem_roughPrimeUniverse_upper (hsub.subset hp')).le
+  have hx := manuscriptRows_mem_domain hN ht
+  have hcarry : H.word.sum + 2 * a ≤ 153 / 256 := by
+    have hs := (root_squares_at_argument_ge_two hx.1 hx.2).2.2
+    have hsum : H.word.sum = x 0 + x 1 := by simp [H, pairRoot, coordinate, x,
+      currentChenUpsilon6LogCoordinates, add_comm]
+    rw [hsum]
+    exact hs.trans (original_U6_level_le_cap x)
+  have hsum := accepted_run_sum_le P (153 / 256) hP left right
+    (primes.map (coordinate N)) H a (by simp [H, pairRoot]) hseed
+    (by linarith [show 0 ≤ a by norm_num [a]]) (fun _ => hcarry) (fun _ => hhead)
+    hsort hnonneg hacc
+  rw [run_word, List.sum_append] at hsum
+  have hpow := physicalWord_power hNr primes.reverse
+    (fun p hp' => (hp p (List.mem_reverse.mp hp')).pos)
+  simp only [physicalWord, List.reverse_reverse, List.prod_reverse] at hpow
+  rw [Nat.cast_mul, ← pair_product_power hNr (Finset.mem_filter.mp ht).1, ← hpow,
+    ← Real.rpow_add (zero_lt_one.trans hNr)]
+  apply Real.rpow_le_rpow_of_exponent_le hNr.le
+  simpa [H, pairRoot, coordinate, currentChenUpsilon6LogCoordinates, add_comm]
+    using hsum
 
 end
 end ImbalancedChen.P5U6CausalLevelGeometry
