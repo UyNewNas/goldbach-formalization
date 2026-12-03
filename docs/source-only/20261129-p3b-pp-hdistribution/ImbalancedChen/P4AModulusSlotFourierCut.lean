@@ -1,6 +1,5 @@
 import ImbalancedChen.P4AExactModulusLogCut
-import ImbalancedChen.Part3IntervalFourierChordLower
-import ImbalancedChen.Part3IntervalHarmonicPairBound
+import ImbalancedChen.Part3CommonIntervalFourier
 import Mathlib.Analysis.Fourier.ZMod
 
 /-! The historical integer logarithm code and the interval coefficient
