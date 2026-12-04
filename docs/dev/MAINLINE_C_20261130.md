@@ -1,5 +1,14 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## F086-S1：原四前缀七窗反馈质量（2026-12-04）
+
+复用 F084 已验收的原三负单子嵌套积分与精确权重，保留原正配对窗口和两套旧声明的类型。实际 `seedFeedbackSingles_mem_windows` 证明原 Γ2–Γ4 的外层素数窗与移动内层窗（下端含、上端不含），`eventually_cell_singleton_feedback_mass_ge` 证明其三项真实质量下界。与原四正配对质量合用同一实际父积、Q、截点、系数，`eventually_cell_feedback_mass_ge` 由原严格 lambda 数值证书得到总子质量除以5至少为 13/100 倍父质量。保留七个 occurrence 标签，不假设各域互斥。本结论是原增强递推的必要质量供应，不是实际有符号计数替换、H248 许可或 F086 闭合。
+
+共享积分模块严格编译任务 `578102d1fc794cfe8a30d88e52c76367` exit 0（33.062 s）；实际七窗模块严格编译任务 `04e2289b204e40d581787b86607e6e8a` exit 0（9.539 s）。验收任务 `2a645a889aec40c4a6e66fab960f1afb` exit 0（67.583 s）完成两改动模块及原直接消费者 FeedbackStep 独立内核回放（FeedbackStep 同时严格重编译），六出口传递公理仅 propext、Classical.choice、Quot.sound。未做全项目 CI 或终端完整 DAG 验收。
+
+三个实际 .olean 对象、源码、锁、验收说明和恢复说明已归档至 P3 `/workspace/scratch/f086-seven-feedback-verified-20261204.tar.gz`，SHA-256 `7c073ad1e42f13f3973bcfcfd33ba793022ef9b6c11148e0794430cb02bdcc75`；增量包依赖此前验收包和同源基础缓存，Release 上传与独立恢复仍未验证。原缓存保留。新增完整闭合冻结公式 0、新数值格 0。F086 与 hLower OPEN；下一必要事项：七窗反馈对原二十一项实际有符号计数的替换（包括补集、原错误项和子截点许可），而后接入原增强递推，不另造积分、参数或数值预算。
+
+
 ## F086-S1：原四前缀正配对反馈质量（2026-12-04）
 
 复用 F084 的原积分与精确权重，保持旧声明的类型不变。 `eventually_pair_feedback_mass_ge_of_carrier` 使用同一真实父积、总层级与原支持；`seedFeedbackPairs_mem_window` 将四个正配对载体分别归入原 Γ5–Γ8 的普通/移动窗口；`eventually_cell_pair_feedback_mass_ge` 将原四个积分下界接到已选普通四前缀格的实际 `Theta`。原数值证书、策略及参数未改。这是原增强递推的必要供应，不是 H248 许可或 F086 终端闭合。

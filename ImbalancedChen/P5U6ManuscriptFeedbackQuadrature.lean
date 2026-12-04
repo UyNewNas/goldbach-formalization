@@ -785,17 +785,23 @@ private theorem singletonRegion_integral (j : Fin 3) :
     _ = ∫ u in Ioo uStar (cap j), singletonLogKernel u := integral_indicator measurableSet_Ioo
     _ = _ := setIntegral_congr_set Ioo_ae_eq_Icc
 
-/-- All three nested singleton coefficients are supported by their actual
-five-prime moduli at the original residual levels. -/
-theorem eventually_manuscriptWSeed_singleton_feedback_mass_ge
+set_option maxHeartbeats 1000000 in
+/-- The original three nested singleton masses on a common-Q parent carrier.
+The same physical integral and endpoint convention serve F084 and F086. -/
+theorem eventually_singleton_feedback_mass_ge_of_carrier
     {epsilon : ℝ} (hepsilon : 0 < epsilon) :
-    ∀ᶠ N : ℕ in atTop, Even N → ∀ (E : ℕ × ℕ → Prop) (t : ℕ × ℕ),
-      t ∈ manuscriptRows N E → ∀ q ∈ manuscriptWSeedPrimes N t, ∀ j : Fin 3,
-      let B := t.1 * t.2 * q
-      let Q := manuscriptPrimeLevel N t
+    ∀ᶠ N : ℕ in atTop, Even N → ∀ (B : ℕ) (Q : ℝ), 0 < B →
+      1 < Q / (B : ℝ) → Real.log (Q / B) / Real.log (N : ℝ) ∈ Icc a 1 →
+      (∀ p : ℕ, p.Prime → p ∣ B →
+        (Real.log (Q / B) / Real.log (N : ℝ)) / (11 / 5) ≤ physicalPrime N p) →
+      ∀ (j : Fin 3) (F : Finset (Fin (N + 1) × Fin (N + 1))),
+      (∀ r, r ∈ F ↔
+        (r.1.val.Prime ∧ r.1.val.Coprime (N * B)) ∧
+        (r.2.val.Prime ∧ r.2.val.Coprime (N * (B * r.1.val))) ∧
+        let x := pairPointAt (Q / B) (r.1.val, r.2.val)
+        x 0 ∈ Ioo a0 (cap j) ∧ (1 - x 0) / (16 / 5) ≤ x 1 ∧ x 1 < a0) →
       (singletonCoefficient j - epsilon) * Theta N Q {B} (fun _ => 1) ≤
-        ∑ r ∈ manuscriptWSeedFeedbackSingles N t q j,
-          Theta N Q {B * r.1.val * r.2.val} (fun _ => 1) := by
+        ∑ r ∈ F, Theta N Q {B * r.1.val * r.2.val} (fun _ => 1) := by
   have hquad : ∀ᶠ N : ℕ in atTop, ∀ j : Fin 3, ∀ l ∈ Icc a 1,
       singletonCoefficient j - epsilon ≤
         actualPrimeBoxTestSum N (fun _ : Fin 2 => a / 20) (fun _ => 1)
@@ -810,9 +816,12 @@ theorem eventually_manuscriptWSeed_singleton_feedback_mass_ge
           (fun x => (singletonRegion j).indicator feedbackTest (l⁻¹ • x)) at h
     rwa [singletonRegion_integral j] at h
   filter_upwards [eventually_ge_atTop (4 : ℕ), hquad] with N hN hquad
-  intro he E t ht q hq j
+  intro he B Q hB hU hl hfloor j F hmem
   have hN' : 1 < N := by omega
-  obtain ⟨hl, htheta⟩ := feedback_parent_bounds hN ht hq
+  have htheta : 0 ≤ Theta N Q {B} (fun _ => 1) :=
+    (Theta_pos hN Q {B} (fun _ => 1) (fun d hd => (mem_singleton.mp hd).symm ▸ hB)
+      (fun _ _ => zero_le_one) (fun d hd => (mem_singleton.mp hd).symm ▸ hU)
+      ⟨B, mem_singleton_self B, zero_lt_one⟩).le
   have hquad := hquad j _ hl
   have htop (x : Point) (hx : x ∈ singletonRegion j) (i : Fin 2) : x i < (5 / 11 : ℝ) := by
     obtain ⟨hu, hv⟩ := (singletonRegion_iff j x).mp hx
@@ -823,26 +832,54 @@ theorem eventually_manuscriptWSeed_singleton_feedback_mass_ge
     intro x hx
     obtain ⟨hu, hv⟩ := (singletonRegion_iff j x).mp hx
     exact ne_of_gt (hv.2.trans ((P2EnhancedSeedSingletonPrimitive.literal_bounds j).2.1.trans hu.1))
-  have hfinite := feedback_sum_ge_box hN' he ht hq (singletonRegion j) (singletonRegion_box j)
-    htop hdistinct (manuscriptWSeedFeedbackSingles N t q j)
+  have hfinite := feedback_sum_ge_box_of_floor hN' he hU hfloor
+    (singletonRegion j) (singletonRegion_box j) htop hdistinct F
     (fun r hp hr hcop hx => by
       obtain ⟨hu, hv⟩ := (singletonRegion_iff j _).mp hx
-      refine (mem_manuscriptWSeedFeedbackSingles hN' ht hq j r).mpr
+      refine (hmem r).mpr
         ⟨hp, ⟨hr.1, ?_⟩, ⟨(P2EnhancedSeedSingletonPrimitive.literal_bounds j).2.1.trans hu.1, hu.2⟩,
           hv.1.le, hv.2⟩
       rw [← mul_assoc]
       exact Nat.coprime_mul_iff_right.mpr ⟨hr.2, hcop⟩)
     (fun r hr => by
-      have h := (mem_manuscriptWSeedFeedbackSingles hN' ht hq j r).mp hr
+      have h := (hmem r).mp hr
       have hu := h.2.2.1.2.trans_le (P2EnhancedSeedSingletonPrimitive.literal_bounds j).2.2.2.1
       have hv := h.2.2.2.2
-      change pairPointAt (manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ))
-        (r.1.val, r.2.val) 1 < (50 / 227 : ℝ) at hv
+      change pairPointAt (Q / B) (r.1.val, r.2.val) 1 < (50 / 227 : ℝ) at hv
       exact feedback_weight_nonneg h.1.1 h.2.1.1 (by linarith only [hu, hv]))
-  change _ ≤ ∑ r ∈ manuscriptWSeedFeedbackSingles N t q j, _
-  rw [manuscriptWSeed_singleton_feedback_mass N he t q j, mul_comm (singletonCoefficient j - epsilon)]
+  have hmass :
+      (∑ r ∈ F, Theta N Q {B * r.1.val * r.2.val} (fun _ => 1)) =
+        Theta N Q {B} (fun _ => 1) *
+          ∑ r ∈ F, ordinaryPairWeight (Q / B) (r.1.val, r.2.val) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro r hr
+    have h := (hmem r).mp hr
+    exact feedbackTheta_eq_of_coprime
+      (N := N) (B := B) (Q := Q) (p := (r.1.val, r.2.val))
+      hN' he hB hU h.1.1 h.2.1.1 h.1.2 h.2.1.2
+  rw [hmass, mul_comm (singletonCoefficient j - epsilon)]
   exact mul_le_mul_of_nonneg_left (hquad.trans hfinite) htheta
 
+/-- All three nested singleton coefficients are supported by their actual
+five-prime moduli at the original residual levels. -/
+theorem eventually_manuscriptWSeed_singleton_feedback_mass_ge
+    {epsilon : ℝ} (hepsilon : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, Even N → ∀ (E : ℕ × ℕ → Prop) (t : ℕ × ℕ),
+      t ∈ manuscriptRows N E → ∀ q ∈ manuscriptWSeedPrimes N t, ∀ j : Fin 3,
+      let B := t.1 * t.2 * q
+      let Q := manuscriptPrimeLevel N t
+      (singletonCoefficient j - epsilon) * Theta N Q {B} (fun _ => 1) ≤
+        ∑ r ∈ manuscriptWSeedFeedbackSingles N t q j,
+          Theta N Q {B * r.1.val * r.2.val} (fun _ => 1) := by
+  filter_upwards [eventually_ge_atTop (4 : ℕ),
+    eventually_singleton_feedback_mass_ge_of_carrier hepsilon] with N hN hmass
+  intro he E t ht q hq j
+  have hN' : 1 < N := by omega
+  obtain ⟨hB, hU, _, _, _, _⟩ := manuscriptWSeed_comparison_admitted hN' ht hq
+  obtain ⟨hl, _⟩ := feedback_parent_bounds hN ht hq
+  exact hmass he _ _ hB hU hl (manuscript_feedback_prime_floor hN' ht hq)
+    j _ (fun r => mem_manuscriptWSeedFeedbackSingles hN' ht hq j r)
 
 /-- The original 13/100 feedback coefficient is paid on the seven actual
 integer carriers. Each occurrence is counted with its own tag and the
