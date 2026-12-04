@@ -27,24 +27,37 @@ private theorem manuscriptSwitchBox_length_ge_two {i : ℕ} (hi : i ∈ secondFu
   obtain ⟨hlo, hhi⟩ := hb
   interval_cases i <;> decide
 
+/-- The closed manuscript windows retain the ordered prime slots at any
+admitted total level. -/
+theorem manuscript_switch_tuple_mem {a₀ a₁ a₂ a₃ a₄ : ℝ} {i : ℕ} {l : List ℕ}
+    (hl : l ∈ manuscriptTuples a₀ a₁ a₂ a₃ a₄ i) :
+    l.length = (manuscriptBox i).length ∧
+      l.Pairwise (· < ·) ∧ ∀ p ∈ l, p.Prime ∧ a₀ ≤ (p : ℝ) := by
+  have hl' := (Finset.mem_filter.mp hl).1
+  obtain ⟨hlen, hsort, hp⟩ := (secondFunctionalMother_tuple_mem _ _ _).mp hl'
+  exact ⟨hlen, hsort, fun p hp' => ⟨(mem_primeWindow.mp (hp p hp')).1,
+    (mem_primeWindow.mp (hp p hp')).2.2.1⟩⟩
+
+theorem manuscript_switch_cutoff_mem {a₀ a₁ a₂ a₃ a₄ : ℝ} {i : ℕ} {l : List ℕ}
+    (hi : i ∈ secondFunctionalMotherPrefixIndices) (hl : l ∈ manuscriptTuples a₀ a₁ a₂ a₃ a₄ i) :
+    l.getD (l.length - 2) 0 ∈ l := by
+  have hlen := (manuscript_switch_tuple_mem hl).1
+  have hmin := manuscriptSwitchBox_length_ge_two hi
+  have hidx : l.length - 2 < l.length := by omega
+  exact (List.getD_eq_getElem l 0 hidx).symm ▸ List.getElem_mem hidx
+
 theorem manuscriptWSeed_switch_tuple_mem {N : ℕ} {t : ℕ × ℕ} {q i : ℕ} {l : List ℕ}
     (hl : l ∈ manuscriptWSeedSwitchTuples N t q i) :
     l.length = (manuscriptBox i).length ∧
       l.Pairwise (· < ·) ∧
       ∀ p ∈ l, p.Prime ∧
         cutoff (manuscriptPrimeLevel N t) (t.1 * t.2 * q) (227 / 50) ≤ (p : ℝ) := by
-  have hl' := (Finset.mem_filter.mp hl).1
-  obtain ⟨hlen, hsort, hp⟩ := (secondFunctionalMother_tuple_mem _ _ _).mp hl'
-  exact ⟨hlen, hsort, fun p hp' => ⟨(mem_primeWindow.mp (hp p hp')).1,
-    (mem_primeWindow.mp (hp p hp')).2.2.1⟩⟩
+  exact manuscript_switch_tuple_mem hl
 
 theorem manuscriptWSeed_switch_cutoff_mem {N : ℕ} {t : ℕ × ℕ} {q i : ℕ} {l : List ℕ}
     (hi : i ∈ secondFunctionalMotherPrefixIndices) (hl : l ∈ manuscriptWSeedSwitchTuples N t q i) :
     l.getD (l.length - 2) 0 ∈ l := by
-  have hlen := (manuscriptWSeed_switch_tuple_mem hl).1
-  have hmin := manuscriptSwitchBox_length_ge_two hi
-  have hidx : l.length - 2 < l.length := by omega
-  exact (List.getD_eq_getElem l 0 hidx).symm ▸ List.getElem_mem hidx
+  exact manuscript_switch_cutoff_mem hi hl
 
 /-- This condition retains the exact unit contribution at every switched
 box, including the two final boxes. -/

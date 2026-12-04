@@ -164,6 +164,32 @@ theorem eventually_seed_nonunit_rough_bound (tau : ℝ) (htau : 0 < tau) :
             (by nlinarith only [mul_nonneg htau.le (sub_nonneg.mpr hω)]) hx0.le) hlogz.le
   · rw [NonunitRoughUniform.nonunit_empty hz1.le (lt_of_not_ge hzx), Finset.card_empty, Nat.cast_zero]
 
+/-- The untrimmed nonunit cofactor mass at the original moving cutoff. -/
+def switchRoughNonunitCount (N b : ℕ) (l : List ℕ) : ℝ :=
+  (((roughNumbers ((N : ℝ) / ((b * l.prod : ℕ) : ℝ)) (l.getD (l.length - 2) 0)).erase 1).card : ℝ)
+
+/-- The existing rough-count bound applies directly to the original windows
+at any residual level satisfying the same logarithmic floor. -/
+theorem eventually_switchRoughNonunitCount_le (tau : ℝ) (htau : 0 < tau) :
+    ∀ᶠ N : ℕ in atTop, ∀ (Q : ℝ) (b i : ℕ), 0 < b →
+      (N : ℝ) ^ a ≤ Q / (b : ℝ) → i ∈ secondFunctionalMotherPrefixIndices →
+      let z := cutoff Q b
+      ∀ l ∈ manuscriptTuples (z (227 / 50)) (z (353 / 100)) (z (29 / 10)) (z (61 / 25)) (z (11 / 5)) i,
+        let X := (N : ℝ) / ((b * l.prod : ℕ) : ℝ)
+        let y := (l.getD (l.length - 2) 0 : ℝ)
+        switchRoughNonunitCount N b l ≤
+          if y ≤ X then (buchstab (Real.log X / Real.log y) + tau) * X / Real.log y else 0 := by
+  filter_upwards [eventually_seed_nonunit_rough_bound tau htau] with N h
+  intro Q b i hb hU hi z l hl X y
+  have hdata := (manuscript_switch_tuple_mem hl).2.2
+  have hfloor : (N : ℝ) ^ (a / (227 / 50)) ≤ z (227 / 50) := by
+    unfold z cutoff
+    rw [div_eq_mul_inv a, Real.rpow_mul (Nat.cast_nonneg _), one_div]
+    exact Real.rpow_le_rpow (by positivity) hU (by norm_num)
+  have hy := hfloor.trans (hdata _ (manuscript_switch_cutoff_mem hi hl)).2
+  have hm := Nat.mul_pos hb (List.prod_pos (fun p hp => (hdata p hp).1.pos))
+  exact h X y (div_le_self (Nat.cast_nonneg _) (by exact_mod_cast hm)) hy
+
 /-- The literal cofactor mass minus the unit is bounded using the genuine
 uniform Buchstab producer at the actual next-to-last cutoff, uniformly
 including the closed transition `X = z`. -/

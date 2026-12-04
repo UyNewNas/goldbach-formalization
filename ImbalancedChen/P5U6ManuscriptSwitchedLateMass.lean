@@ -12,7 +12,7 @@ noncomputable section
 open Finset Filter Wu2008DoubleSieve LiLiuPrereqBuchstab
 open scoped Classical BigOperators Topology
 open MathlibNt.SieveTheory.PrimeReciprocalLogScale
-open P2EnhancedTwentyOneManuscriptWords (manuscriptBox edge)
+open P2EnhancedTwentyOneManuscriptWords (manuscriptBox edge manuscriptTuples)
 open P2EnhancedTwentyOneSameQWeighted (cutoff Theta Theta_pos)
 open P2SeedOmegaLiteralFibre (a1 a2 a3 b phi2 phi3)
 open P2SeedOmegaLiteralFunctional (l12 l23 l3b)
@@ -145,17 +145,18 @@ private def lateLowEnd (j : Fin 6) : ℝ := if j.val = 3 then a2 else a3
 
 private def lateCutoffFloor (j : Fin 6) : ℝ := if j.val < 2 then a2 else a3
 
-private theorem late_slot_bounds {N q : ℕ} {t : ℕ × ℕ} (j : Fin 6)
-    {l : List ℕ} (hl : l ∈ manuscriptWSeedSwitchTuples N t q (16 + j.val)) :
-    let U := manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)
+private theorem switch_late_slot_bounds {Q : ℝ} {B : ℕ} (j : Fin 6)
+    (hU : 0 ≤ Q / (B : ℝ)) {l : List ℕ}
+    (hl : l ∈ manuscriptTuples (cutoff Q B (227 / 50)) (cutoff Q B (353 / 100))
+      (cutoff Q B (29 / 10)) (cutoff Q B (61 / 25)) (cutoff Q B (11 / 5)) (16 + j.val)) :
+    let U := Q / (B : ℝ)
     l.length = lateRank j ∧ l.Pairwise (· < ·) ∧
       (∀ p ∈ l.take (lateLowCount j), p ∈ primesIcc (U ^ lateLowStart j) (U ^ lateLowEnd j)) ∧
       (∀ p ∈ l.drop (lateLowCount j), p ∈ primesIcc (U ^ a3) (U ^ b)) ∧
       U ^ lateCutoffFloor j ≤ (l.getD (l.length - 2) 0 : ℝ) := by
   dsimp only
-  let U := manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)
-  have hU : 0 ≤ U := div_nonneg (by unfold manuscriptPrimeLevel; positivity) (Nat.cast_nonneg _)
-  obtain ⟨hlen, hsort, hprime⟩ := manuscriptWSeed_switch_tuple_mem hl
+  let U := Q / (B : ℝ)
+  obtain ⟨hlen, hsort, hprime⟩ := manuscript_switch_tuple_mem hl
   have hlen' : l.length = lateRank j := by
     rw [hlen]
     fin_cases j <;> decide
@@ -206,6 +207,16 @@ private theorem late_slot_bounds {N q : ℕ} {t : ℕ × ℕ} (j : Fin 6)
     rwa [he] at hh
 
 
+private theorem late_slot_bounds {N q : ℕ} {t : ℕ × ℕ} (j : Fin 6)
+    {l : List ℕ} (hl : l ∈ manuscriptWSeedSwitchTuples N t q (16 + j.val)) :
+    let U := manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)
+    l.length = lateRank j ∧ l.Pairwise (· < ·) ∧
+      (∀ p ∈ l.take (lateLowCount j), p ∈ primesIcc (U ^ lateLowStart j) (U ^ lateLowEnd j)) ∧
+      (∀ p ∈ l.drop (lateLowCount j), p ∈ primesIcc (U ^ a3) (U ^ b)) ∧
+      U ^ lateCutoffFloor j ≤ (l.getD (l.length - 2) 0 : ℝ) :=
+  switch_late_slot_bounds j (div_nonneg (by unfold manuscriptPrimeLevel; positivity) (Nat.cast_nonneg _)) hl
+
+
 /-- The six bulk coefficients in the frozen switched-mass budget.
 The last two coefficients here account for the nonunit cofactors. -/
 def manuscriptWSeedSwitchLateBulkMass (j : Fin 6) : ℝ :=
@@ -236,20 +247,23 @@ private theorem lateBulkMass_eq (j : Fin 6) :
       P2SeedOmegaLiteralFibre.phi1, P2SeedOmegaLiteralFibre.s,
       Matrix.cons_val_succ, Nat.factorial] <;> ring
 
-private theorem late_reciprocal_mass_le {N q : ℕ} {t : ℕ × ℕ} (j : Fin 6) (r : ℝ)
-    (h : let U := manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)
+private theorem late_reciprocal_mass_le {Q : ℝ} {B : ℕ} (j : Fin 6) (r : ℝ)
+    (hU : 0 ≤ Q / (B : ℝ)) (L : Finset (List ℕ))
+    (hL : L ⊆ manuscriptTuples (cutoff Q B (227 / 50)) (cutoff Q B (353 / 100))
+      (cutoff Q B (29 / 10)) (cutoff Q B (61 / 25)) (cutoff Q B (11 / 5)) (16 + j.val))
+    (h : let U := Q / (B : ℝ)
       (∑ p ∈ primesIcc (U ^ lateLowStart j) (U ^ lateLowEnd j), 1 / (p : ℝ)) ≤
         Real.log (lateLowEnd j / lateLowStart j) + r ∧
       (∑ p ∈ primesIcc (U ^ a3) (U ^ b), 1 / (p : ℝ)) ≤ Real.log (b / a3) + r) :
-    (∑ l ∈ manuscriptWSeedSwitchTuples N t q (16 + j.val), 1 / (l.prod : ℝ)) ≤ lateReciprocalMass j r := by
-  let U := manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)
+    (∑ l ∈ L, 1 / (l.prod : ℝ)) ≤ lateReciprocalMass j r := by
+  let U := Q / (B : ℝ)
   let S := primesIcc (U ^ lateLowStart j) (U ^ lateLowEnd j)
   let T := primesIcc (U ^ a3) (U ^ b)
   let m := lateLowCount j
   let n := lateRank j - m
   have hmn : m + n = lateRank j := by fin_cases j <;> decide
   refine (ordered_two_band_mass_le _ S T m n (fun l hl => ?_)).trans ?_
-  · obtain ⟨hlen, hs, hS, hT, _⟩ := late_slot_bounds j hl
+  · obtain ⟨hlen, hs, hS, hT, _⟩ := switch_late_slot_bounds j hU (hL hl)
     exact ⟨hlen.trans hmn.symm, hs, hS, hT⟩
   · let A := ∑ p ∈ S, 1 / (p : ℝ)
     let B := ∑ p ∈ T, 1 / (p : ℝ)
@@ -261,26 +275,26 @@ private theorem late_reciprocal_mass_le {N q : ℕ} {t : ℕ × ℕ} (j : Fin 6)
       (div_nonneg (pow_nonneg hB _) (by positivity))
       (div_nonneg (pow_nonneg hA' _) (by positivity))
 
-private theorem late_bulk_atom_le {N q : ℕ} {t : ℕ × ℕ} (j : Fin 6) {l : List ℕ}
-    (hl : l ∈ manuscriptWSeedSwitchTuples N t q (16 + j.val)) {r : ℝ} (hr : 0 < r)
-    (hU : 1 < manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ))
-    (hrough : let X := (N : ℝ) / ((t.1 * t.2 * q * l.prod : ℕ) : ℝ)
+private theorem late_bulk_atom_le {N B : ℕ} {Q : ℝ} (j : Fin 6) {l : List ℕ}
+    (hl : l ∈ manuscriptTuples (cutoff Q B (227 / 50)) (cutoff Q B (353 / 100))
+      (cutoff Q B (29 / 10)) (cutoff Q B (61 / 25)) (cutoff Q B (11 / 5)) (16 + j.val))
+    {r : ℝ} (hr : 0 < r) (mass : ℝ)
+    (hU : 1 < Q / (B : ℝ))
+    (hrough : let X := (N : ℝ) / ((B * l.prod : ℕ) : ℝ)
       let z := (l.getD (l.length - 2) 0 : ℝ)
-      (((manuscriptWSeedSwitchCofactors N t q l).erase 1).card : ℝ) ≤
+      mass ≤
         if z ≤ X then (buchstab (Real.log X / Real.log z) + r) * X / Real.log z else 0) :
-    let B := t.1 * t.2 * q
-    let U := manuscriptPrimeLevel N t / (B : ℝ)
-    (((manuscriptWSeedSwitchCofactors N t q l).erase 1).card : ℝ) ≤
+    let U := Q / (B : ℝ)
+    mass ≤
       (1 + r) * (lateCutoffFloor j)⁻¹ * ((N : ℝ) / B / Real.log U) * (1 / (l.prod : ℝ)) := by
-  let B := t.1 * t.2 * q
-  let U := manuscriptPrimeLevel N t / (B : ℝ)
+  let U := Q / (B : ℝ)
   let X := (N : ℝ) / ((B * l.prod : ℕ) : ℝ)
   let z := (l.getD (l.length - 2) 0 : ℝ)
   let c := lateCutoffFloor j
   have hc : 0 < c := by dsimp [c, lateCutoffFloor]; split_ifs <;> norm_num [a2, a3]
   have hU0 : 0 < U := zero_lt_one.trans hU
   have hlogU : 0 < Real.log U := Real.log_pos hU
-  have hz : U ^ c ≤ z := (late_slot_bounds j hl).2.2.2.2
+  have hz : U ^ c ≤ z := (switch_late_slot_bounds j hU0.le hl).2.2.2.2
   have hz1 : 1 < z := (Real.one_lt_rpow hU hc).trans_le hz
   have hlogz := Real.log_pos hz1
   have hcz := Real.log_le_log (Real.rpow_pos_of_pos hU0 c) hz
@@ -307,6 +321,87 @@ private theorem late_bulk_atom_le {N q : ℕ} {t : ℕ × ℕ} (j : Fin 6) {l : 
   · rw [if_neg hzx] at hrough
     exact hrough.trans (by positivity)
 
+/-- The six original late bulk bounds hold on the same windows of each
+parent with the residual floor used by the uniform rough-count estimate. -/
+theorem eventually_switch_late_bulk_le_frozen (j : Fin 6) (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, ∀ (Q : ℝ) (B : ℕ), 0 < B → 1 < Q / (B : ℝ) →
+      (N : ℝ) ^ a ≤ Q / (B : ℝ) →
+      let z := cutoff Q B
+      ∀ L : Finset (List ℕ), L ⊆ manuscriptTuples (z (227 / 50)) (z (353 / 100))
+        (z (29 / 10)) (z (61 / 25)) (z (11 / 5)) (16 + j.val) →
+        (wuSingularSeries N / Real.log N) * (∑ l ∈ L, switchRoughNonunitCount N B l) ≤
+          (manuscriptWSeedSwitchLateBulkMass j / 4 + epsilon) * Theta N Q {B} (fun _ => 1) := by
+  let F (r : ℝ) := ((1 + r) * (lateCutoffFloor j)⁻¹ * lateReciprocalMass j r) * ((1 + r) / 4)
+  have hF : ContinuousAt F 0 := by unfold F lateReciprocalMass; fun_prop
+  obtain ⟨d, hd, hnear⟩ := Metric.continuousAt_iff.mp hF epsilon heps
+  let r := d / 2
+  have hr : 0 < r := half_pos hd
+  have hvalue : F 0 = manuscriptWSeedSwitchLateBulkMass j / 4 := by
+    dsimp only [F]
+    rw [add_zero, one_mul, lateBulkMass_eq]
+    ring
+  have hbudget : F r ≤ manuscriptWSeedSwitchLateBulkMass j / 4 + epsilon := by
+    have hh := hnear (x := r) (by
+      rw [Real.dist_eq, sub_zero, abs_of_pos hr]
+      exact half_lt_self hd)
+    rw [Real.dist_eq, hvalue] at hh
+    linarith only [(abs_lt.mp hh).2]
+  have hlo : 0 < lateLowStart j := by unfold lateLowStart; split_ifs <;> norm_num [a1, a2]
+  have hhi : lateLowStart j < lateLowEnd j := by
+    unfold lateLowStart lateLowEnd
+    split_ifs <;> norm_num [a1, a2, a3]
+  have hc : 0 < lateCutoffFloor j := by unfold lateCutoffFloor; split_ifs <;> norm_num [a2, a3]
+  obtain ⟨T₁, _, hT₁⟩ := exists_closed_power_band_upper hlo hhi hr
+  obtain ⟨T₂, _, hT₂⟩ := exists_closed_power_band_upper
+    (by norm_num [a3] : 0 < a3) (by norm_num [a3, b] : a3 < b) hr
+  have hT : ∀ᶠ N : ℕ in atTop, max T₁ T₂ ≤ (N : ℝ) ^ a :=
+    ((tendsto_rpow_atTop (by norm_num [a] : 0 < a)).comp tendsto_natCast_atTop_atTop).eventually
+      (eventually_ge_atTop _)
+  filter_upwards [hT, eventually_switchRoughNonunitCount_le r hr,
+    eventually_corner_parent_scale_le_theta r hr, eventually_ge_atTop (4 : ℕ)]
+    with N hT hrough hnorm hN
+  intro Q B hB hU hUa z L hL
+  let U := Q / (B : ℝ)
+  let V := ∑ l ∈ L, 1 / (l.prod : ℝ)
+  let scale := (N : ℝ) / B / Real.log U
+  let C := wuSingularSeries N / Real.log N
+  let theta := Theta N Q {B} (fun _ => 1)
+  have hN1 : 1 < N := by omega
+  have hTU : max T₁ T₂ ≤ U := hT.trans hUa
+  have hj : 16 + j.val ∈ secondFunctionalMotherPrefixIndices := by
+    have hj := j.isLt
+    simp only [secondFunctionalMotherPrefixIndices, List.mem_cons, List.not_mem_nil, or_false]
+    omega
+  have hVr : V ≤ lateReciprocalMass j r := late_reciprocal_mass_le j r (zero_lt_one.trans hU).le L hL
+    ⟨hT₁ U ((le_max_left _ _).trans hTU), hT₂ U ((le_max_right _ _).trans hTU)⟩
+  have hV : 0 ≤ V := by dsimp only [V]; positivity
+  have hr1 : 0 ≤ 1 + r := by linarith only [hr]
+  have hscale : 0 ≤ scale := div_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+    (Real.log_pos hU).le
+  have hC : 0 ≤ C := div_nonneg (wuSingularSeries_pos N (by omega)).le
+    (Real.log_pos (by exact_mod_cast hN1 : (1 : ℝ) < N)).le
+  have htheta : 0 ≤ theta :=
+    (Theta_pos hN Q {B} (fun _ => 1)
+      (fun p hp => (Finset.mem_singleton.mp hp).symm ▸ hB) (fun _ _ => zero_le_one)
+      (fun p hp => (Finset.mem_singleton.mp hp).symm ▸ hU)
+      ⟨B, Finset.mem_singleton_self _, zero_lt_one⟩).le
+  have hbulk : (∑ l ∈ L, switchRoughNonunitCount N B l) ≤
+      (1 + r) * (lateCutoffFloor j)⁻¹ * scale * V := by
+    rw [Finset.mul_sum]
+    exact Finset.sum_le_sum fun l hl => late_bulk_atom_le j (hL hl) hr _ hU (hrough Q B _ hB hUa hj l (hL hl))
+  change C * _ ≤ _ * theta
+  calc
+    _ ≤ C * ((1 + r) * (lateCutoffFloor j)⁻¹ * scale * V) :=
+      mul_le_mul_of_nonneg_left hbulk hC
+    _ ≤ C * ((1 + r) * (lateCutoffFloor j)⁻¹ * scale * lateReciprocalMass j r) :=
+      mul_le_mul_of_nonneg_left
+        (mul_le_mul_of_nonneg_left hVr (mul_nonneg (mul_nonneg hr1 (inv_nonneg.mpr hc.le)) hscale)) hC
+    _ = ((1 + r) * (lateCutoffFloor j)⁻¹ * lateReciprocalMass j r) * (C * scale) := by ring
+    _ ≤ _ * (((1 + r) / 4) * theta) :=
+      mul_le_mul_of_nonneg_left (hnorm B Q hB hU)
+        (mul_nonneg (mul_nonneg hr1 (inv_nonneg.mpr hc.le)) (hV.trans hVr))
+    _ = F r * theta := by dsimp only [F]; ring
+    _ ≤ _ := mul_le_mul_of_nonneg_right hbudget htheta
 /-- The original Gamma16--Gamma21 nonunit cofactors obey the frozen
 bulk coefficients uniformly in all retained parent rows. -/
 theorem eventually_manuscriptWSeed_switch_late_bulk_le_frozen
@@ -319,90 +414,20 @@ theorem eventually_manuscriptWSeed_switch_late_bulk_le_frozen
           (((manuscriptWSeedSwitchCofactors N t q l).erase 1).card : ℝ)) ≤
       (manuscriptWSeedSwitchLateBulkMass j / 4 + epsilon) *
         Theta N (manuscriptPrimeLevel N t) {B} (fun _ => 1) := by
-  have hper (j : Fin 6) :
-      ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop, ∀ t ∈ manuscriptRows N E,
-        ∀ q ∈ manuscriptWSeedPrimes N t,
-        let B := t.1 * t.2 * q
-        (wuSingularSeries N / Real.log N) *
-          (∑ l ∈ manuscriptWSeedSwitchTuples N t q (16 + j.val),
-            (((manuscriptWSeedSwitchCofactors N t q l).erase 1).card : ℝ)) ≤
-        (manuscriptWSeedSwitchLateBulkMass j / 4 + epsilon) *
-          Theta N (manuscriptPrimeLevel N t) {B} (fun _ => 1) := by
-    let F (r : ℝ) := ((1 + r) * (lateCutoffFloor j)⁻¹ * lateReciprocalMass j r) * ((1 + r) / 4)
-    have hF : ContinuousAt F 0 := by unfold F lateReciprocalMass; fun_prop
-    obtain ⟨d, hd, hnear⟩ := Metric.continuousAt_iff.mp hF epsilon heps
-    let r := d / 2
-    have hr : 0 < r := half_pos hd
-    have hvalue : F 0 = manuscriptWSeedSwitchLateBulkMass j / 4 := by
-      dsimp only [F]
-      rw [add_zero, one_mul, lateBulkMass_eq]
-      ring
-    have hbudget : F r ≤ manuscriptWSeedSwitchLateBulkMass j / 4 + epsilon := by
-      have hh := hnear (x := r) (by
-        rw [Real.dist_eq, sub_zero, abs_of_pos hr]
-        exact half_lt_self hd)
-      rw [Real.dist_eq, hvalue] at hh
-      linarith only [(abs_lt.mp hh).2]
-    have hlo : 0 < lateLowStart j := by unfold lateLowStart; split_ifs <;> norm_num [a1, a2]
-    have hhi : lateLowStart j < lateLowEnd j := by
-      unfold lateLowStart lateLowEnd
-      split_ifs <;> norm_num [a1, a2, a3]
-    have hc : 0 < lateCutoffFloor j := by unfold lateCutoffFloor; split_ifs <;> norm_num [a2, a3]
-    obtain ⟨T₁, _, hT₁⟩ := exists_closed_power_band_upper hlo hhi hr
-    obtain ⟨T₂, _, hT₂⟩ := exists_closed_power_band_upper
-      (by norm_num [a3] : 0 < a3) (by norm_num [a3, b] : a3 < b) hr
-    have hT : ∀ᶠ N : ℕ in atTop, max T₁ T₂ ≤ (N : ℝ) ^ a :=
-      ((tendsto_rpow_atTop (by norm_num [a] : 0 < a)).comp tendsto_natCast_atTop_atTop).eventually
-        (eventually_ge_atTop _)
-    filter_upwards [hT, eventually_manuscriptWSeed_switch_nonunit_mass_le r hr,
-      eventually_manuscriptWSeed_parent_scale_le_theta r hr, eventually_ge_atTop (4 : ℕ)]
-      with N hT hrough hnorm hN
-    intro E t ht q hq
-    let B := t.1 * t.2 * q
-    let Q := manuscriptPrimeLevel N t
-    let U := Q / (B : ℝ)
-    let L := manuscriptWSeedSwitchTuples N t q (16 + j.val)
-    let V := ∑ l ∈ L, 1 / (l.prod : ℝ)
-    let scale := (N : ℝ) / B / Real.log U
-    let C := wuSingularSeries N / Real.log N
-    let theta := Theta N Q {B} (fun _ => 1)
-    have hN1 : 1 < N := by omega
-    obtain ⟨hB, hU, _, _, _, _⟩ := manuscriptWSeed_comparison_admitted hN1 ht hq
-    have hTU : max T₁ T₂ ≤ U := hT.trans (manuscriptWSeed_parent_rough_geometry hN1 ht hq).1.le
-    have hj : 16 + j.val ∈ Finset.Icc 9 21 := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-    have hVr : V ≤ lateReciprocalMass j r := late_reciprocal_mass_le j r
-      ⟨hT₁ U ((le_max_left _ _).trans hTU), hT₂ U ((le_max_right _ _).trans hTU)⟩
-    have hV : 0 ≤ V := by dsimp only [V]; positivity
-    have hr1 : 0 ≤ 1 + r := by linarith only [hr]
-    have hscale : 0 ≤ scale := div_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
-      (Real.log_pos hU).le
-    have hC : 0 ≤ C := div_nonneg (wuSingularSeries_pos N (by omega)).le
+  have hAll := (eventually_all_finset (Finset.univ : Finset (Fin 6))).mpr (fun j _ =>
+    eventually_switch_late_bulk_le_frozen j epsilon heps)
+  filter_upwards [hAll, eventually_ge_atTop (4 : ℕ)] with N h hN
+  intro E t ht q hq j
+  have hN1 : 1 < N := by omega
+  obtain ⟨hB, hU, _, _, _, _⟩ := manuscriptWSeed_comparison_admitted hN1 ht hq
+  have hUa := (manuscriptWSeed_parent_rough_geometry hN1 ht hq).1.le
+  have hC : 0 ≤ wuSingularSeries N / Real.log N :=
+    div_nonneg (wuSingularSeries_pos N (by omega)).le
       (Real.log_pos (by exact_mod_cast hN1 : (1 : ℝ) < N)).le
-    have htheta : 0 ≤ theta :=
-      (Theta_pos hN Q {B} (fun _ => 1)
-        (fun p hp => (Finset.mem_singleton.mp hp).symm ▸ hB) (fun _ _ => zero_le_one)
-        (fun p hp => (Finset.mem_singleton.mp hp).symm ▸ hU)
-        ⟨B, Finset.mem_singleton_self _, zero_lt_one⟩).le
-    have hbulk : (∑ l ∈ L, (((manuscriptWSeedSwitchCofactors N t q l).erase 1).card : ℝ)) ≤
-        (1 + r) * (lateCutoffFloor j)⁻¹ * scale * V := by
-      rw [Finset.mul_sum]
-      exact Finset.sum_le_sum fun l hl => late_bulk_atom_le j hl hr hU (hrough E t ht q hq _ hj l hl)
-    change C * _ ≤ _ * theta
-    calc
-      _ ≤ C * ((1 + r) * (lateCutoffFloor j)⁻¹ * scale * V) :=
-        mul_le_mul_of_nonneg_left hbulk hC
-      _ ≤ C * ((1 + r) * (lateCutoffFloor j)⁻¹ * scale * lateReciprocalMass j r) :=
-        mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left hVr (mul_nonneg (mul_nonneg hr1 (inv_nonneg.mpr hc.le)) hscale)) hC
-      _ = ((1 + r) * (lateCutoffFloor j)⁻¹ * lateReciprocalMass j r) * (C * scale) := by ring
-      _ ≤ _ * (((1 + r) / 4) * theta) :=
-        mul_le_mul_of_nonneg_left (hnorm E t ht q hq)
-          (mul_nonneg (mul_nonneg hr1 (inv_nonneg.mpr hc.le)) (hV.trans hVr))
-      _ = F r * theta := by dsimp only [F]; ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right hbudget htheta
-  have hAll := (eventually_all_finset (Finset.univ : Finset (Fin 6))).mpr (fun j _ => hper j)
-  filter_upwards [hAll] with N h
-  exact fun E t ht q hq j => h j (Finset.mem_univ j) E t ht q hq
+  refine (mul_le_mul_of_nonneg_left (Finset.sum_le_sum (fun l _ => ?_)) hC).trans
+    (h j (Finset.mem_univ j) _ _ hB hU hUa _ Subset.rfl)
+  unfold switchRoughNonunitCount manuscriptWSeedSwitchCofactors manuscriptCleanPositiveCofactors
+  exact_mod_cast Finset.card_le_card (Finset.erase_subset_erase 1 (Finset.filter_subset _ _))
 
 
 private theorem unit_completion_mass_le (L : Finset (List ℕ))

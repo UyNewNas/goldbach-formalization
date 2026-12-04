@@ -9,7 +9,7 @@ noncomputable section
 
 open Finset Filter Wu2008DoubleSieve LiLiuPrereqBuchstab
 open scoped Classical BigOperators
-open P2EnhancedTwentyOneManuscriptWords (manuscriptBox edge)
+open P2EnhancedTwentyOneManuscriptWords (manuscriptBox edge manuscriptTuples)
 open P2EnhancedTwentyOneSameQWeighted (cutoff)
 open P2SeedOmegaLiteralFibre (a0 a1 a2 a3 omegaCap)
 open P2SeedOmegaSwitchedGlobalCap
@@ -18,9 +18,9 @@ open P2SeedOmegaSwitchedGlobalCap
 def manuscriptWSeedSwitchTriplePoint (U : ℝ) (l : List ℕ) (k : Fin 3) : ℝ :=
   Real.log (l.getD k.val 0 : ℝ) / Real.log U
 
-private theorem switch_triple_length {N q : ℕ} (j : Fin 7) {t : ℕ × ℕ} {l : List ℕ}
-    (hl : l ∈ manuscriptWSeedSwitchTuples N t q (9 + j.val)) : l.length = 3 := by
-  rw [(manuscriptWSeed_switch_tuple_mem hl).1]
+private theorem switch_triple_length {a₀ a₁ a₂ a₃ a₄ : ℝ} (j : Fin 7) {l : List ℕ}
+    (hl : l ∈ manuscriptTuples a₀ a₁ a₂ a₃ a₄ (9 + j.val)) : l.length = 3 := by
+  rw [(manuscript_switch_tuple_mem hl).1]
   fin_cases j <;> decide
 
 private theorem switch_edge_rpow (Q : ℝ) (b : ℕ) (i : ℕ) :
@@ -30,16 +30,15 @@ private theorem switch_edge_rpow (Q : ℝ) (b : ℕ) (i : ℕ) :
   unfold edge
   split_ifs <;> norm_num [cutoff, a0, a1, a2, a3, P2SeedOmegaLiteralFibre.b]
 
-private theorem switch_triple_log_bands {N q : ℕ} (j : Fin 7) {t : ℕ × ℕ} {l : List ℕ}
-    (hl : l ∈ manuscriptWSeedSwitchTuples N t q (9 + j.val))
-    (hU : 1 < manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)) (k : Fin 3) :
-    let U := manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)
+private theorem switch_triple_log_bands {Q : ℝ} {b : ℕ} (j : Fin 7) {l : List ℕ}
+    (hl : l ∈ manuscriptTuples (cutoff Q b (227 / 50)) (cutoff Q b (353 / 100))
+      (cutoff Q b (29 / 10)) (cutoff Q b (61 / 25)) (cutoff Q b (11 / 5)) (9 + j.val))
+    (hU : 1 < Q / (b : ℝ)) (k : Fin 3) :
+    let U := Q / (b : ℝ)
     let x := manuscriptWSeedSwitchTriplePoint U l
     let lo : Fin 3 → ℝ := ![lowerU j, lowerV j, lowerW j]
     let hi : Fin 3 → ℝ := ![upperU j, upperV j, upperW j]
     lo k ≤ x k ∧ x k ≤ hi k := by
-  let Q := manuscriptPrimeLevel N t
-  let b := t.1 * t.2 * q
   let U := Q / (b : ℝ)
   let z := cutoff Q b
   let x := manuscriptWSeedSwitchTriplePoint U l
@@ -65,7 +64,7 @@ private theorem switch_triple_log_bands {N q : ℕ} (j : Fin 7) {t : ℕ × ℕ}
   dsimp only [z] at hband
   rw [switch_edge_rpow, switch_edge_rpow, heLo, heHi] at hband
   have hp : (0 : ℝ) < p := by
-    exact_mod_cast ((manuscriptWSeed_switch_tuple_mem hl).2.2 p (List.get_mem _ _)).1.pos
+    exact_mod_cast ((manuscript_switch_tuple_mem hl).2.2 p (List.get_mem _ _)).1.pos
   have hU0 := zero_lt_one.trans hU
   have hlogU := Real.log_pos hU
   have hlog₁ := Real.log_le_log (Real.rpow_pos_of_pos hU0 _) hband.1
@@ -78,13 +77,13 @@ private theorem switch_triple_log_bands {N q : ℕ} (j : Fin 7) {t : ℕ × ℕ}
 
 /-- The actual selected triples occupy exactly the required closed bands
 for use of the original seven-term scalar envelope. -/
-theorem manuscriptWSeed_switch_triple_mem_original {N q : ℕ} (j : Fin 7) {t : ℕ × ℕ}
-    {l : List ℕ} (hl : l ∈ manuscriptWSeedSwitchTuples N t q (9 + j.val))
-    (hU : 1 < manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)) :
-    let U := manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)
-    let x := manuscriptWSeedSwitchTriplePoint U l
+theorem switch_triple_mem_original {Q : ℝ} {b : ℕ} (j : Fin 7) {l : List ℕ}
+    (hl : l ∈ manuscriptTuples (cutoff Q b (227 / 50)) (cutoff Q b (353 / 100))
+      (cutoff Q b (29 / 10)) (cutoff Q b (61 / 25)) (cutoff Q b (11 / 5)) (9 + j.val))
+    (hU : 1 < Q / (b : ℝ)) :
+    let x := manuscriptWSeedSwitchTriplePoint (Q / (b : ℝ)) l
     OriginalTriple j (x 0) (x 1) (x 2) := by
-  let U := manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)
+  let U := Q / (b : ℝ)
   let x := manuscriptWSeedSwitchTriplePoint U l
   have hlen := switch_triple_length j hl
   have hbounds := switch_triple_log_bands j hl hU
@@ -92,44 +91,48 @@ theorem manuscriptWSeed_switch_triple_mem_original {N q : ℕ} (j : Fin 7) {t : 
     let i₁ : Fin l.length := Fin.cast hlen.symm k
     let i₂ : Fin l.length := Fin.cast hlen.symm m
     have h12 : i₁ < i₂ := hkm
-    have hs := (manuscriptWSeed_switch_tuple_mem hl).2.1.rel_get_of_lt h12
+    have hs := (manuscript_switch_tuple_mem hl).2.1.rel_get_of_lt h12
     have hp : (0 : ℝ) < l.get i₁ := by
-      exact_mod_cast ((manuscriptWSeed_switch_tuple_mem hl).2.2 _ (List.get_mem _ _)).1.pos
+      exact_mod_cast ((manuscript_switch_tuple_mem hl).2.2 _ (List.get_mem _ _)).1.pos
     change Real.log (l.getD k.val 0 : ℝ) / Real.log U ≤ Real.log (l.getD m.val 0 : ℝ) / Real.log U
     rw [show l.getD k.val 0 = l.get i₁ from List.getD_eq_get l 0 i₁,
       show l.getD m.val 0 = l.get i₂ from List.getD_eq_get l 0 i₂]
     exact div_le_div_of_nonneg_right (Real.log_le_log hp (by exact_mod_cast hs.le)) (Real.log_pos hU).le
   exact ⟨hbounds 0, hbounds 1, hbounds 2, horder 0 1 (by decide), horder 1 2 (by decide)⟩
 
+theorem manuscriptWSeed_switch_triple_mem_original {N q : ℕ} (j : Fin 7) {t : ℕ × ℕ}
+    {l : List ℕ} (hl : l ∈ manuscriptWSeedSwitchTuples N t q (9 + j.val))
+    (hU : 1 < manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)) :
+    let x := manuscriptWSeedSwitchTriplePoint (manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)) l
+    OriginalTriple j (x 0) (x 1) (x 2) :=
+  switch_triple_mem_original j hl hU
+
 /-- The physical cofactor argument and its prefactor are the same
 ones used by the frozen triple kernel. The closed rough gate is
 automatic in these seven boxes by their original corner minima. -/
-theorem manuscriptWSeed_switch_triple_rough_geometry {N q : ℕ} (hN : 1 < N)
-    (j : Fin 7) {E : ℕ × ℕ → Prop} {t : ℕ × ℕ}
-    (ht : t ∈ manuscriptRows N E) (hq : q ∈ manuscriptWSeedPrimes N t)
-    {l : List ℕ} (hl : l ∈ manuscriptWSeedSwitchTuples N t q (9 + j.val)) :
-    let b := t.1 * t.2 * q
-    let U := manuscriptPrimeLevel N t / (b : ℝ)
+theorem switch_triple_rough_geometry {N b : ℕ} {Q : ℝ} (hN : 1 < N) (hb : 0 < b)
+    (hU : 1 < Q / (b : ℝ)) (j : Fin 7) {l : List ℕ}
+    (hl : l ∈ manuscriptTuples (cutoff Q b (227 / 50)) (cutoff Q b (353 / 100))
+      (cutoff Q b (29 / 10)) (cutoff Q b (61 / 25)) (cutoff Q b (11 / 5)) (9 + j.val))
+    (ha : 2 ≤ Real.log ((N : ℝ) / (b : ℝ)) / Real.log (Q / b)) :
+    let U := Q / (b : ℝ)
     let x := manuscriptWSeedSwitchTriplePoint U l
     let alpha := Real.log ((N : ℝ) / (b : ℝ)) / Real.log U
     let X := (N : ℝ) / ((b * l.prod : ℕ) : ℝ)
     let z := (l.getD (l.length - 2) 0 : ℝ)
     z ≤ X ∧ Real.log X / Real.log z = actualArgument alpha (x 0) (x 1) (x 2) ∧
       X / Real.log z = ((N : ℝ) / (b : ℝ) / Real.log U) * (1 / ((l.prod : ℝ) * x 1)) := by
-  let b := t.1 * t.2 * q
-  let U := manuscriptPrimeLevel N t / (b : ℝ)
+  let U := Q / (b : ℝ)
   let x := manuscriptWSeedSwitchTriplePoint U l
   let alpha := Real.log ((N : ℝ) / (b : ℝ)) / Real.log U
   let X := (N : ℝ) / ((b * l.prod : ℕ) : ℝ)
   let z := (l.getD (l.length - 2) 0 : ℝ)
-  obtain ⟨hb, hU, _, _, _, _⟩ := manuscriptWSeed_comparison_admitted hN ht hq
   have hb0 : (0 : ℝ) < b := by exact_mod_cast hb
   have hn0 : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
   have hlogU : 0 < Real.log U := Real.log_pos hU
-  have hx := manuscriptWSeed_switch_triple_mem_original j hl hU
-  have ha : 2 ≤ alpha := (manuscriptWSeed_parent_rough_geometry hN ht hq).2
+  have hx := switch_triple_mem_original j hl hU
   have hlen := switch_triple_length j hl
-  have hslots := (manuscriptWSeed_switch_tuple_mem hl).2.2
+  have hslots := (manuscript_switch_tuple_mem hl).2.2
   have hl0 : (0 : ℝ) < l.prod := by exact_mod_cast List.prod_pos (fun p hp => (hslots p hp).1.pos)
   have hzlog : Real.log z = x 1 * Real.log U := by
     change Real.log (l.getD (l.length - 2) 0 : ℝ) =
@@ -175,6 +178,53 @@ theorem manuscriptWSeed_switch_triple_rough_geometry {N q : ℕ} (hN : 1 < N)
   simp only [X, Nat.cast_mul]
   ring
 
+theorem manuscriptWSeed_switch_triple_rough_geometry {N q : ℕ} (hN : 1 < N)
+    (j : Fin 7) {E : ℕ × ℕ → Prop} {t : ℕ × ℕ}
+    (ht : t ∈ manuscriptRows N E) (hq : q ∈ manuscriptWSeedPrimes N t)
+    {l : List ℕ} (hl : l ∈ manuscriptWSeedSwitchTuples N t q (9 + j.val)) :
+    let U := manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)
+    let x := manuscriptWSeedSwitchTriplePoint U l
+    let alpha := Real.log ((N : ℝ) / ((t.1 * t.2 * q : ℕ) : ℝ)) / Real.log U
+    let X := (N : ℝ) / ((t.1 * t.2 * q * l.prod : ℕ) : ℝ)
+    let z := (l.getD (l.length - 2) 0 : ℝ)
+    z ≤ X ∧ Real.log X / Real.log z = actualArgument alpha (x 0) (x 1) (x 2) ∧
+      X / Real.log z = ((N : ℝ) / ((t.1 * t.2 * q : ℕ) : ℝ) / Real.log U) *
+        (1 / ((l.prod : ℝ) * x 1)) := by
+  obtain ⟨hb, hU, _, _, _, _⟩ := manuscriptWSeed_comparison_admitted hN ht hq
+  exact switch_triple_rough_geometry hN hb hU j hl (manuscriptWSeed_parent_rough_geometry hN ht hq).2
+
+theorem switch_triple_bulk_atom_le {N b : ℕ} {Q : ℝ} (hN : 1 < N) (hb : 0 < b)
+    (hU : 1 < Q / (b : ℝ)) (j : Fin 7) {l : List ℕ}
+    (hl : l ∈ manuscriptTuples (cutoff Q b (227 / 50)) (cutoff Q b (353 / 100))
+      (cutoff Q b (29 / 10)) (cutoff Q b (61 / 25)) (cutoff Q b (11 / 5)) (9 + j.val))
+    (ha : 2 ≤ Real.log ((N : ℝ) / (b : ℝ)) / Real.log (Q / b)) (r mass : ℝ) :
+    let U := Q / (b : ℝ)
+    let X := (N : ℝ) / ((b * l.prod : ℕ) : ℝ)
+    let z := (l.getD (l.length - 2) 0 : ℝ)
+    mass ≤ (if z ≤ X then (buchstab (Real.log X / Real.log z) + r) * X / Real.log z else 0) →
+      mass ≤ (omegaCap + r) * ((N : ℝ) / b / Real.log U) *
+        (1 / ((l.prod : ℝ) * manuscriptWSeedSwitchTriplePoint U l 1)) := by
+  intro U X z hbulk'
+  let x := manuscriptWSeedSwitchTriplePoint U l
+  let alpha := Real.log ((N : ℝ) / (b : ℝ)) / Real.log U
+  obtain ⟨hg, harg, hprefactor⟩ := switch_triple_rough_geometry hN hb hU j hl ha
+  have hx := switch_triple_mem_original j hl hU
+  have hcap := actual_omega_cap_on_original_triples j ha hx
+  rw [if_pos hg, harg] at hbulk'
+  have hx₁ : 0 < x 1 := (original_minima_properties j).2.2.trans_le hx.2.1.1
+  calc
+    _ ≤ (buchstab (actualArgument alpha (x 0) (x 1) (x 2)) + r) * X / Real.log z := hbulk'
+    _ = (buchstab (actualArgument alpha (x 0) (x 1) (x 2)) + r) * (X / Real.log z) := by ring
+    _ ≤ (omegaCap + r) * (X / Real.log z) := by
+      apply mul_le_mul_of_nonneg_right (add_le_add hcap le_rfl)
+      rw [hprefactor]
+      exact mul_nonneg (div_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+        (Real.log_pos hU).le) (one_div_nonneg.mpr (mul_nonneg (Nat.cast_nonneg _) hx₁.le))
+    _ = _ := by
+      change (omegaCap + r) * (X / Real.log z) =
+        ((omegaCap + r) * ((N : ℝ) / b / Real.log U)) * (1 / ((l.prod : ℝ) * x 1))
+      rw [hprefactor, mul_assoc]
+
 /-- All seven true nonunit counts use the original scalar cap, with the
 middle slot retained in the finite reciprocal-prime sum. -/
 theorem eventually_manuscriptWSeed_switch_triple_bulk_le (tau : ℝ) (htau : 0 < tau) :
@@ -196,38 +246,15 @@ theorem eventually_manuscriptWSeed_switch_triple_bulk_le (tau : ℝ) (htau : 0 <
     exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
   let b := t.1 * t.2 * q
   let U := manuscriptPrimeLevel N t / (b : ℝ)
-  let alpha := Real.log ((N : ℝ) / (b : ℝ)) / Real.log U
   let L := manuscriptWSeedSwitchTuples N t q (9 + j.val)
   change _ ≤ ((omegaCap + tau) * ((N : ℝ) / b / Real.log U)) *
     ∑ l ∈ L, 1 / ((l.prod : ℝ) * manuscriptWSeedSwitchTriplePoint U l 1)
   rw [Finset.mul_sum]
   apply Finset.sum_le_sum
   intro l hl
-  let x := manuscriptWSeedSwitchTriplePoint U l
-  let X := (N : ℝ) / ((b * l.prod : ℕ) : ℝ)
-  let z := (l.getD (l.length - 2) 0 : ℝ)
-  obtain ⟨hg, harg, hprefactor⟩ := manuscriptWSeed_switch_triple_rough_geometry hN1 j ht hq hl
-  change X / Real.log z = ((N : ℝ) / (b : ℝ) / Real.log U) * (1 / ((l.prod : ℝ) * x 1)) at hprefactor
-  have hU : 1 < U := (manuscriptWSeed_comparison_admitted hN1 ht hq).2.1
-  have ha : 2 ≤ alpha := (manuscriptWSeed_parent_rough_geometry hN1 ht hq).2
-  have hx := manuscriptWSeed_switch_triple_mem_original j hl hU
-  have hcap := actual_omega_cap_on_original_triples j ha hx
-  have hbulk' := hbulk E t ht q hq _ hi l hl
-  change _ ≤ if z ≤ X then (buchstab (Real.log X / Real.log z) + tau) * X / Real.log z else 0 at hbulk'
-  rw [if_pos hg, harg] at hbulk'
-  have hx₁ : 0 < x 1 := (original_minima_properties j).2.2.trans_le hx.2.1.1
-  calc
-    _ ≤ (buchstab (actualArgument alpha (x 0) (x 1) (x 2)) + tau) * X / Real.log z := hbulk'
-    _ = (buchstab (actualArgument alpha (x 0) (x 1) (x 2)) + tau) * (X / Real.log z) := by ring
-    _ ≤ (omegaCap + tau) * (X / Real.log z) := by
-      apply mul_le_mul_of_nonneg_right (add_le_add hcap le_rfl)
-      rw [hprefactor]
-      exact mul_nonneg (div_nonneg (div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
-        (Real.log_pos hU).le) (one_div_nonneg.mpr (mul_nonneg (Nat.cast_nonneg _) hx₁.le))
-    _ = _ := by
-      change (omegaCap + tau) * (X / Real.log z) =
-        ((omegaCap + tau) * ((N : ℝ) / b / Real.log U)) * (1 / ((l.prod : ℝ) * x 1))
-      rw [hprefactor, mul_assoc]
+  obtain ⟨hb, hU, _, _, _, _⟩ := manuscriptWSeed_comparison_admitted hN1 ht hq
+  exact switch_triple_bulk_atom_le hN1 hb hU j hl (manuscriptWSeed_parent_rough_geometry hN1 ht hq).2
+    tau _ (hbulk E t ht q hq _ hi l hl)
 
 end
 

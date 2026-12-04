@@ -16,7 +16,7 @@ open P2SeedOmegaLiteralFibre (phi2 phi3 K)
 open P2SeedOmegaLiteralFunctional (l3b switchedMass switchCost)
 open P5OriginalCoefficientArithmetic (K0)
 
-private theorem sum_switch_Icc (start n : ℕ) (hn : 0 < n) (f : ℕ → ℝ) :
+theorem sum_switch_Icc (start n : ℕ) (hn : 0 < n) (f : ℕ → ℝ) :
     (∑ i ∈ Finset.Icc start (start + n - 1), f i) = ∑ j : Fin n, f (start + j.val) := by
   symm
   refine Finset.sum_nbij (fun j : Fin n => start + j.val) ?_ ?_ ?_ (fun _ _ => rfl)
@@ -54,6 +54,38 @@ private theorem switchedMass_sum_split :
   rw [hlate, add_assoc]
   congr 1
   norm_num [Fin.sum_univ_succ, switchHighUnitCoefficient]
+
+/-- The original nonunit coefficients, with the two unit faces paid separately. -/
+def frozenSwitchNonunitMass : ℝ :=
+  (∑ j : Fin 7, switchedMass (Fin.castLE (by decide : 7 ≤ 13) j)) / 4 +
+    (∑ j : Fin 6, manuscriptWSeedSwitchLateBulkMass j) / 4
+
+theorem frozenSwitchNonunitMass_cost_le : K0 * frozenSwitchNonunitMass ≤ switchCost := by
+  have h12 : 0 ≤ P2SeedOmegaLiteralFunctional.l12 := Real.log_nonneg (by norm_num [P2SeedOmegaLiteralFunctional.l12, P2SeedOmegaLiteralFibre.phi1, phi2])
+  have h23 : 0 ≤ P2SeedOmegaLiteralFunctional.l23 := Real.log_nonneg (by norm_num [P2SeedOmegaLiteralFunctional.l23, phi2, phi3])
+  have h3b : 0 ≤ l3b := Real.log_nonneg (by norm_num [P2SeedOmegaLiteralFunctional.l3b, phi3, P2SeedOmegaLiteralFibre.s])
+  have hunit : 0 ≤ ∑ j : Fin 2, switchHighUnitCoefficient j := by
+    apply Finset.sum_nonneg
+    intro j _
+    unfold switchHighUnitCoefficient
+    split_ifs <;> norm_num [phi2, phi3] <;> positivity
+  have hbulk : 0 ≤ frozenSwitchNonunitMass := by
+    unfold frozenSwitchNonunitMass
+    apply add_nonneg <;> apply div_nonneg _ (by norm_num)
+    · exact Finset.sum_nonneg (fun j _ => by
+        rw [← manuscriptWSeedSwitchTripleIntegral_eq_frozen]
+        exact mul_nonneg P2SeedOmegaGlobalEnvelope.omegaCap_positive.le
+          (manuscriptWSeedSwitchTripleIntegral_nonneg j))
+    · apply Finset.sum_nonneg
+      intro j _
+      fin_cases j <;> norm_num [manuscriptWSeedSwitchLateBulkMass, Matrix.cons_val_succ, phi2, phi3] <;> positivity
+  have hK : K0 ≤ K := by norm_num [K0, K]
+  calc
+    _ ≤ K * frozenSwitchNonunitMass := mul_le_mul_of_nonneg_right hK hbulk
+    _ = switchCost - K / 4 * (∑ j : Fin 2, switchHighUnitCoefficient j) := by
+      rw [switchCost, switchedMass_sum_split, frozenSwitchNonunitMass]
+      ring
+    _ ≤ switchCost := sub_le_self _ (mul_nonneg (by norm_num [K]) hunit)
 
 private theorem eventually_switch_parent_mass_le (epsilon : ℝ) (heps : 0 < epsilon) :
     ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop, ∀ t ∈ manuscriptRows N E,
