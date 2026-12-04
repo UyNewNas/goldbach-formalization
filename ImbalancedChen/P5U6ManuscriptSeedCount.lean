@@ -1409,6 +1409,14 @@ private theorem cleanCount_buchstab (N b D : ℕ) {z w : ℝ} (hzw : z ≤ w) :
   exact_mod_cast hsum
 
 open P2EnhancedTwentyOneTrimError (cleanCount) in
+/-- Shared exact Buchstab identity for the original cleaned count, with the
+cleaning divisor unchanged. The four-prefix feedback uses the same identity. -/
+theorem cleanCount_buchstab_of_le (N b D : ℕ) {z w : ℝ} (hzw : z ≤ w) :
+    cleanCount N b D z = cleanCount N b D w +
+      ∑ p ∈ primeWindow 1 z w, cleanCount N b (D * p) (p : ℝ) :=
+  cleanCount_buchstab N b D hzw
+
+open P2EnhancedTwentyOneTrimError (cleanCount) in
 open P2EnhancedSeedSingletonPrimitive (profile s0) in
 /-- The supported singleton has the original fixed W2 cutoff. Its
 Buchstab correction starts at argument 11/5 and ends at the actual

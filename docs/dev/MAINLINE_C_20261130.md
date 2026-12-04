@@ -1,5 +1,16 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## F086-S1：七窗进入实际二十一项计数（2026-12-04）
+
+复用原私有 `cleanCount_buchstab` 的证明，通过 `cleanCount_buchstab_of_le` 暴露同一恒等式，不改旧证明体或计数类型。新模块 `P5ZU1011OriginalSameQSeedFeedbackCounts` 在已经验收的七窗载体上证明 `seed_twentyOne_feedback_split`：冻结稿清理后的二十一项计数等于实际带符号补集与七项正子计数之和。保留三负单子的原 Buchstab 展开、四正配对的实际固定或移动截点、严格开边界、完整补集、两起点和 Γ9–Γ21 原尾项。没有改变清理除数，也没有重复核算积分。
+
+`eventually_cell_short_seed_feedback_split` 直接使用真实 F086 `ordinaryTuples`、`fullPrefix`、`U11Adaptive.weight`、同一 Q、原短种子格条件。利用实际字面粗糙商计数包含关系与原 `twentyOne_manuscript_comparison_on_labels`，得到 5 倍真实原计数不超过上述精确拆分之和加 epsilon*Theta_Q；不把旧掩码计数和清理计数误认作相等。旧四前缀七窗质量证书保持原样。尚未给出下一轮实际子计数的统一短种子比较、带符号补集的解析预算或 H248 许可。
+
+SeedCount 严格编译 `eb764c5a8b9d49f7ad4f1bac5a5b99eb` exit 0 (37.252 s)。原两个直接消费者 FeedbackComparison、SingletonAnalytic 在 `02e30e1731034a4b98a9a718272cb142` 中严格编译通过，后续新模块失败的部分不计。精确拆分 `f5289a173e0341ebbb9d274f93e8d0ac` exit 0 (9.809 s)；实际格终端最终编译 `55c22aafa79e41c68bb67142b88844d9` exit 0 (11.587 s)。四模块独立内核回放、五声明传递公理审计 `3097d62e228e42f0aa12b67220186988` exit 0 (66.675 s)；只依赖 propext、Classical.choice、Quot.sound。无新增禁止项；未执行全项目 CI 或全根依赖闭包验收。
+
+四个实际 .olean 对象、源码、工具链锁、验收与恢复说明已保存 P3 `/workspace/scratch/f086-count-split-verified-20261204.tar.gz`（增量包，依赖前两个 F086 验收包和同源基础缓存），SHA-256 `d5c9997d5157e35d6bec8eba9b8b1c0d78c18d7fb8aa30f02d0b4d91cdea7178`。Release 上传认证仍不可用，独立恢复未验证，保留旧缓存。新增闭合完整冻结公式 0、新数值格 0；F086、hLower OPEN。下一必要工作仅是把实际七窗子计数代入既有短种子比较，并接通原有符号补集估计与原增强递推；不扩大证明范围。
+
+
 ## F086-S1：原四前缀七窗反馈质量（2026-12-04）
 
 复用 F084 已验收的原三负单子嵌套积分与精确权重，保留原正配对窗口和两套旧声明的类型。实际 `seedFeedbackSingles_mem_windows` 证明原 Γ2–Γ4 的外层素数窗与移动内层窗（下端含、上端不含），`eventually_cell_singleton_feedback_mass_ge` 证明其三项真实质量下界。与原四正配对质量合用同一实际父积、Q、截点、系数，`eventually_cell_feedback_mass_ge` 由原严格 lambda 数值证书得到总子质量除以5至少为 13/100 倍父质量。保留七个 occurrence 标签，不假设各域互斥。本结论是原增强递推的必要质量供应，不是实际有符号计数替换、H248 许可或 F086 闭合。
