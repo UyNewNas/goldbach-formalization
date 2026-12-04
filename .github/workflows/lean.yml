@@ -12,7 +12,7 @@ jobs:
   lean:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'codex/chen-parts-integration' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 225
+    timeout-minutes: 235
     env:
       LEAN_NUM_THREADS: 2
     defaults:
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - name: Check out the existing pinned lean-action scripts
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -81,6 +81,9 @@ jobs:
             printf 'toolchain='; cat lean-toolchain
             printf 'run=%s attempt=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
           } | tee "$RUNNER_TEMP/lean-verification-logs/provenance.log"
+      - name: Check supervisor timeout and cleanup regressions
+        timeout-minutes: 2
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s verification/parts/p0 -p 'test_run_stage.py' -v
       - name: Install Elan and the pinned project toolchain
         run: |
           "$RUNNER_TEMP/lean-ci/run-stage" install-elan "$LEAN_ACTION_DIR/scripts/install_elan.sh"
@@ -158,6 +161,46 @@ jobs:
             ImbalancedChen.Certificates.PairedV2Batch4To64Data \
             ImbalancedChen.Certificates.PairedV2Batch4To64 \
             ImbalancedChen.Certificates.PairedV2Prefix64
+      - name: Verify exact C F086 source, three modules, and transitive axioms
+        id: c-f086-exact
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 40
+        env:
+          AXIOM_AUDIT_ALLOW: propext,Classical.choice,Quot.sound
+        run: |
+          set -euo pipefail
+          source_commit=93dfb17e5f46470dc9d08f77b75e4458793eed2e
+          pin=$(git rev-parse HEAD~2)
+          test "$pin" = "$source_commit"
+          test "$(git diff --name-only "$source_commit" HEAD -- | LC_ALL=C sort)" = "$(printf '%s\n' .github/workflows/lean.yml .github/workflows/variable-envelope.yml verification/parts/p0/ci_runtime_guard.py verification/parts/p0/run_stage.py verification/parts/p0/test_run_stage.py)"
+          test "$(git hash-object ImbalancedChen/P5U6ManuscriptFeedbackQuadrature.lean)" = d946d389f7482856e14a366ce4bce25ad6e6f5d8
+          test "$(git hash-object ImbalancedChen/P5ZU1011OriginalSameQSeedFeedbackCounts.lean)" = 1ca0e2949b3d277eaeab329bf58e473a0760c764
+          test "$(git hash-object ImbalancedChen/P5ZU1011OriginalSameQSeedFeedbackPairs.lean)" = f919ffe38bda7d65061c94d8a848cbc76199f799
+          checker="$(elan which leanchecker)"
+          test -x "$checker"
+          supervisor=verification/parts/p0/run_stage.py
+          modules=(
+            ImbalancedChen.P5U6ManuscriptFeedbackQuadrature
+            ImbalancedChen.P5ZU1011OriginalSameQSeedFeedbackCounts
+            ImbalancedChen.P5ZU1011OriginalSameQSeedFeedbackPairs
+          )
+          python3 "$supervisor" --timeout 360 c-f086-build lake build "${modules[@]}"
+          for module in "${modules[@]}"; do
+            label="${module##*.}"
+            python3 "$supervisor" --timeout 420 "c-f086-kernel-$label" lake env "$checker" --verbose "$module"
+            AXIOM_AUDIT_ROOT="$module" python3 "$supervisor" --timeout 180 "c-f086-axiom-$label" "$LEAN_ACTION_DIR/scripts/run_axiom_audit.sh"
+          done
+      - name: Retain exact C F086 evidence before full root replay
+        if: ${{ !cancelled() && (steps.c-f086-exact.outcome == 'success' || steps.c-f086-exact.outcome == 'failure') }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c-f086-early-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/lean-verification-logs/c-f086-*
+            ${{ runner.temp }}/lean-verification-logs/runner-memory-build.json
+            ${{ runner.temp }}/lean-verification-logs/provenance.log
+          if-no-files-found: error
+          retention-days: 14
       - name: Recheck ImbalancedChen with bundled Lean 4.33.0-rc1 leanchecker
         id: leanchecker
         timeout-minutes: 60
@@ -166,7 +209,7 @@ jobs:
           LEAN4CHECKER_INPUT: 'false'
           LEANCHECKER_ARGS: --verbose ImbalancedChen
         run: |
-          "$RUNNER_TEMP/lean-ci/run-stage" leanchecker bash -euo pipefail -c '
+          python3 verification/parts/p0/run_stage.py --timeout 3540 leanchecker bash -euo pipefail -c '
             test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.0-rc1
             checker="$(elan which leanchecker)"
             test -x "$checker"
@@ -203,34 +246,6 @@ jobs:
         timeout-minutes: 25
         run: |
           "$RUNNER_TEMP/lean-ci/run-stage" round6-types python3 verification/parts/p0/check_round6_types.py --timeout-seconds 1440
-      - name: Verify exact C F086 source, three modules, and transitive axioms
-        id: c-f086-exact
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.leanchecker.outcome == 'success' }}
-        timeout-minutes: 40
-        env:
-          AXIOM_AUDIT_ALLOW: propext,Classical.choice,Quot.sound
-        run: |
-          set -euo pipefail
-          source_commit=93dfb17e5f46470dc9d08f77b75e4458793eed2e
-          pin=$(git rev-parse HEAD^)
-          test "$pin" = "$source_commit"
-          test "$(git diff --name-only "$source_commit" HEAD -- | LC_ALL=C sort)" = "$(printf '%s\n' .github/workflows/lean.yml .github/workflows/variable-envelope.yml verification/parts/p0/ci_runtime_guard.py)"
-          test "$(git hash-object ImbalancedChen/P5U6ManuscriptFeedbackQuadrature.lean)" = d946d389f7482856e14a366ce4bce25ad6e6f5d8
-          test "$(git hash-object ImbalancedChen/P5ZU1011OriginalSameQSeedFeedbackCounts.lean)" = 1ca0e2949b3d277eaeab329bf58e473a0760c764
-          test "$(git hash-object ImbalancedChen/P5ZU1011OriginalSameQSeedFeedbackPairs.lean)" = f919ffe38bda7d65061c94d8a848cbc76199f799
-          checker="$(elan which leanchecker)"
-          test -x "$checker"
-          stage="$RUNNER_TEMP/lean-ci/run-stage"
-          modules=(
-            ImbalancedChen.P5U6ManuscriptFeedbackQuadrature
-            ImbalancedChen.P5ZU1011OriginalSameQSeedFeedbackCounts
-            ImbalancedChen.P5ZU1011OriginalSameQSeedFeedbackPairs
-          )
-          "$stage" c-f086-build lake build "${modules[@]}"
-          for module in "${modules[@]}"; do
-            "$stage" "kernel-$module" lake env "$checker" --verbose "$module"
-            AXIOM_AUDIT_ROOT="$module" "$stage" "axiom-$module" "$LEAN_ACTION_DIR/scripts/run_axiom_audit.sh"
-          done
       - name: Audit actual compiler commands and unchanged runtime
         id: runtime-audit
         if: ${{ always() }}
