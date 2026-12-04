@@ -1,5 +1,6 @@
 import ImbalancedChen.P3BActualTaggedRegularSum
 import ImbalancedChen.P3BAll16ActualPairedSmoothPP
+import ImbalancedChen.P3BActualBrunEligibleRetainedModes
 
 /-! The remaining contribution to the frozen signed PP after paying all
 available parts of the same tagged coefficient. -/
@@ -11,6 +12,7 @@ open scoped BigOperators Topology
 open P3BActualMediumFamily P3BActualMediumSlot P3BActualSmoothBlockOrders
 open P3BActualSmoothFourierInsertion P3BActualSmoothCarrierWidening
 open P3BActualSmoothNoMediumGeometry P3BActualNoMediumRetainedModes
+open P3BActualBrunEligibleRetainedModes
 open P3BActualFourierEnvelopeAsymptotic P3BActualSmoothProjectedBudget
 open P3BActualSmoothProjectedCharts P3BActualSmoothChartPartition
 open P3BActualSmoothReciprocalLogJets
@@ -105,6 +107,7 @@ private theorem eventually_tagged_modes_le_remainder
       (∀ q ∈ Q, ρ q ≠ 0 → (q:ℝ) ≤ (N:ℝ)^(3/5:ℝ)) →
       ∀ R : ℝ, 0 ≤ R →
       (∀ s : Row K b trim width ζ, s.N = N →
+        ¬ brunEligible N s.order s.pair →
         ‖modeRemainder s (cap N) w z tau L (keep N) (tag N)‖ ≤ R) →
       ∀ (j : Fin 2 → ℕ) (order : Fin 2 → Fin 3) (pair : List Block × List Block),
         pair ∈ blockPairBank N order →
@@ -126,14 +129,39 @@ private theorem eventually_tagged_modes_le_remainder
   filter_upwards [eventually_ge_atTop (2 : ℕ), eventually_one_le_nat_log,
     eventually_occupied_medium_mode_error_eq_atom_sum K hb hwidth hζ hshort hgapExponent hgap,
     eventually_occupied_noMedium_retainedMode_logAccuracy_of_modulus_support
-      K P hb hwidth hζ hshort hgapExponent hgap hpower, hPaid,hUnit,hCells]
-    with N hN hLog hRows hLong hPaid hUnit hCells
+      K P hb hwidth hζ hshort hgapExponent hgap hpower,
+    eventually_occupied_brunEligible_retainedMode_logAccuracy_of_modulus_support
+      K P hb hwidth hζ hshort hgapExponent hgap, hPaid,hUnit,hCells]
+    with N hN hLog hRows hLong hBrun hPaid hUnit hCells
   intro w z L Q ρ hCap R hR hRest j order pair hBank hOcc xi hXi
   let err (S : Finset ℕ) :=
     finiteProductSignedError (widenedCarrier width N) S N (fun q => (ρ q:ℂ))
       (modeBlockMass K N j order pair xi)
   have hScale : 0 ≤ (N:ℝ) / Real.log N^P := by positivity
   change ‖err Q‖ ≤ _
+  by_cases hEligible : brunEligible N order pair
+  · let S := Q.filter fun q => ρ q ≠ 0
+    have hS : S ⊆ Ioc 0 ⌊(N:ℝ)^(3/5:ℝ)⌋₊ := by
+      intro q hq
+      obtain ⟨hq,hn⟩ := mem_filter.mp hq
+      exact mem_Ioc.mpr ⟨Nat.pos_of_ne_zero
+        (P4AUpperTaggedBetaAttachment.support_squarefree _ _ _ _ hq).ne_zero,
+        Nat.le_floor (hCap q hq hn)⟩
+    have hBound := hBrun S (fun q => (ρ q:ℂ)) hS
+      (fun q hq => (P4AUpperTaggedBetaAttachment.support_coprime_target _ _ _ _
+        (mem_filter.mp hq).1).symm)
+      (fun q _ => by
+        simpa only [Complex.norm_real, Real.norm_eq_abs] using
+          P4AUpperTaggedBetaAttachment.rho_abs_le_one (keep N) (tag N) N (cap N) w z tau L q)
+      j order pair hBank hOcc hEligible xi hXi
+    rw [show err Q = err S by
+      dsimp only [err,S]
+      exact (signedError_filter_active _ _ _ _ _).symm]
+    exact hBound.trans (by
+      change (N:ℝ)/Real.log N^P ≤ _
+      rw [mul_div_assoc]
+      nlinarith only [hR, mul_nonneg hD₁.le hScale, mul_nonneg hD₂.le hScale,
+        mul_nonneg hD₃.le hScale])
   cases hb' : firstMedium (originalLower (completeChartScale j) ζ)
       (originalUpper (completeChartScale j) ζ) (pair.1 ++ pair.2) with
   | none =>
@@ -163,7 +191,7 @@ private theorem eventually_tagged_modes_le_remainder
     obtain ⟨p,hp⟩ := hOcc
     let seed : MediumAtom :=
       ⟨1,1,1,1,1,N,0,0,fun _ => 0,fun _ => 0,fun _ => 0,fun _ => 0,fun _ => 0⟩
-    obtain ⟨s,hs,_,_,_,_,_,_,_,heq⟩ := hRows j order pair p hBank hp pos hb' xi hXi seed
+    obtain ⟨s,hs,_,hOrder,hPair,_,_,_,_,heq⟩ := hRows j order pair p hBank hp pos hb' xi hXi seed
     let T := paidModuli N (cap N) w z
     have hT : T ⊆ Q := by
       intro q hq
@@ -200,7 +228,8 @@ private theorem eventually_tagged_modes_le_remainder
     have hCells' : ‖s.modeScalar * ∑ owner ∈ s.ownerBank, B owner‖ ≤ D₃*N/Real.log N^P :=
       hCells s hs
     have hRest' : ‖s.modeScalar * ∑ owner ∈ s.ownerBank, C owner‖ ≤ R := by
-      have h := hRest s hs
+      have hne : ¬ brunEligible N s.order s.pair := by rwa [hOrder,hPair]
+      have h := hRest s hs hne
       simpa only [modeRemainder,hs,C] using h
     rw [hSplit,hUnpaid]
     calc
@@ -219,7 +248,7 @@ set_option maxHeartbeats 2600000 in
 /-- The original smooth signed discrepancy is bounded by the accepted
 logarithmic savings plus the uniform size of the actual F040 remainder,
 with the twelve block-pair and two chart logarithms made explicit. -/
-theorem eventually_tagged_smooth_error_le_remainder
+theorem eventually_tagged_smooth_error_le_brun_remainder
     (P K : ℕ) (hK : 2 ≤ K) {b trim width ζ κ alpha a ω ell : ℝ}
     (hb : 0 < b) (hwidth : 0 < width) (hζ : 0 < ζ) (hζmax : ζ ≤ 1/1000)
     (hκ : 0 < κ) (hκmax : κ ≤ (ζ/2000)/200)
@@ -254,6 +283,7 @@ theorem eventually_tagged_smooth_error_le_remainder
       (∀ q ∈ Q, ρ q ≠ 0 → (q:ℝ) ≤ (N:ℝ)^(3/5:ℝ)) →
       ∀ R : ℝ, 0 ≤ R →
       (∀ s : Row K b trim width ζ, s.N = N →
+        ¬ brunEligible N s.order s.pair →
         ‖modeRemainder s (cap N) w z tau L (keep N) (tag N)‖ ≤ R) →
       |primeProductSignedError 2 N N Q ρ
         (smoothPhysicalPairOuterRamp b N (manuscriptHalfProductCutoff trim N) width)| ≤
@@ -407,6 +437,56 @@ theorem eventually_tagged_smooth_error_le_remainder
       rw [pow_add V P 2, pow_add V P 14]
       field_simp [hNpos.ne',hV.ne']
       ring
+
+
+/-- Compatibility with the original consumer: the new Brun cut is
+a genuine weakening of the required remainder estimate. -/
+theorem eventually_tagged_smooth_error_le_remainder
+    (P K : ℕ) (hK : 2 ≤ K) {b trim width ζ κ alpha a ω ell : ℝ}
+    (hb : 0 < b) (hwidth : 0 < width) (hζ : 0 < ζ) (hζmax : ζ ≤ 1/1000)
+    (hκ : 0 < κ) (hκmax : κ ≤ (ζ/2000)/200)
+    (hreserve : trim + width < κ / (4*(1+κ)))
+    (hshort : 18*ζ < a) (hgapExponent : a < alpha)
+    (hgap : 2*width ≤ P4BOuterRampRoughness.baseline b trim - alpha)
+    (hω : 0 < ω) (hEll : 0 ≤ ell) (hell : ell ≤ 1/1000)
+    (cap : ℕ → ℕ) {tau : ℝ} (ht : 0 < tau)
+    (keep : ℕ → List ℕ → Bool) (tag : ℕ → ℕ → List Bool)
+    (htag : ∀ N : ℕ, 2 ≤ N →
+      preservesFirst N (cap N) ((N:ℝ)^ω) ((N:ℝ)^thirdPrefixRho) (keep N) (tag N))
+    {e : ℝ} {m : ℕ} (he : 0 ≤ e)
+    (hfirst : ∀ N : ℕ, 2 ≤ N →
+      ∀ p ∈ roughPrimeUniverse N (cap N) ((N:ℝ)^ω) ((N:ℝ)^thirdPrefixRho),
+      keep N [p] = true ↔ historicalFirstTests e m N p)
+    (J : ℕ) (hJ : 2 ≤ J)
+    {M H E : ℕ+ → Type} [∀ z, Countable (M z)] [∀ z, Countable (H z)]
+    [∀ z, MeasurableSpace (M z)] [∀ z, MeasurableSingletonClass (M z)]
+    [∀ z, MeasurableSpace (H z)] [∀ z, MeasurableSingletonClass (H z)]
+    [∀ z, Fintype (E z)]
+    (t : ∀ z, M z → ℝ) (khol : ∀ z, H z → ℕ)
+    (RM : ∀ z, Bool → M z → ℤ → ℂ) (RH : ∀ z, Bool → H z → ℕ → ℂ)
+    (lambda : ∀ z, E z → ℝ) (RE : ∀ z, Bool → E z → ℤ → ℂ)
+    (inputs : ClassicalInputs M H E t khol RM RH lambda RE J
+      (min (1/4 : ℝ) ((((ζ/2000)/280)/8)/(44*(κ+120))))) :
+    ∃ D C : ℝ, 0 < D ∧ 0 ≤ C ∧ ∀ᶠ N : ℕ in atTop,
+      let w := (N:ℝ)^ω
+      let z := (N:ℝ)^(19/96:ℝ)
+      let L := (N:ℝ)^ell
+      let Q := P4AUpperTaggedBetaAttachment.support N (cap N) w z
+      let ρ := P4AUpperTaggedBetaAttachment.rho (keep N) (tag N) N (cap N) w z tau L
+      (∀ q ∈ Q, ρ q ≠ 0 → (q:ℝ) ≤ (N:ℝ)^(3/5:ℝ)) →
+      ∀ R : ℝ, 0 ≤ R →
+      (∀ s : Row K b trim width ζ, s.N = N →
+        ‖modeRemainder s (cap N) w z tau L (keep N) (tag N)‖ ≤ R) →
+      |primeProductSignedError 2 N N Q ρ
+        (smoothPhysicalPairOuterRamp b N (manuscriptHalfProductCutoff trim N) width)| ≤
+          D * (N:ℝ) / Real.log N^P + C * Real.log N^14 * R := by
+  obtain ⟨D,C,hD,hC,h⟩ := eventually_tagged_smooth_error_le_brun_remainder
+    P K hK hb hwidth hζ hζmax hκ hκmax hreserve hshort hgapExponent hgap
+    hω hEll hell cap ht keep tag htag he hfirst J hJ t khol RM RH lambda RE inputs
+  refine ⟨D,C,hD,hC,?_⟩
+  filter_upwards [h] with N hN
+  intro w z L Q ρ hCap R hR hRest
+  exact hN hCap R hR (fun s hs _ => hRest s hs)
 
 end
 end ImbalancedChen.P3BActualTaggedSmoothRemainder
