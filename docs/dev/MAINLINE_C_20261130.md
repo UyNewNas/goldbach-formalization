@@ -1,5 +1,14 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## 2026-12-04 F086：真实四前缀递归几何许可
+
+- 在原 `P5ZU1011OriginalSameQSeedFeedbackCounts` 模块内，既有三个私有子层比较证明的残余下界改为当前父层下界 aPrev，保留原调用和同 Q；没有重做旧积分/计数证明。`seed_feedback_child_admission` 使用真实七窗成员及原整数 `append_unselected_same_cap`，保持选中旧标签，按降序追加两枚未选中素数，得到同一有理总层级的 full/selected 两套平方条件、真实子积和互素性、aPrev/5 剩余指数下界及子 cutoff(Q/d,11/5) 严格低于新最小素数。严格端点由目标互素性和 Q=N^有理数 排除相等，而非附加人为截点。
+- `cell_short_seed_root_admission` 在真实 ordinaryTuples 与原格、策略标签上给出上述递归的初始几何前提：原四素数积、原选择积、两套整数平方、实际 a 下界、严格初始稳定顶限，复用 whole_box_nearcap_margins 和 cell_row_bounds。没有扩大负域或更改参数。下一必要消费者是实际有限递归子族上的平均短种子缺陷及其真实有符号分布供应，而非重复几何。
+- 子层严格编译 db084026494b48729fa0192ef9e3c39c exit 0 (34.642 s)；真实根严格编译 7e36dcd719c041c3b875291309895cc3 exit 0 (39.813 s)；最终清理尾随空格后的确切源码严格编译、四声明公理审计、独立内核回放 8178004a50154f8cb8cda1174f002ff8 exit 0 (57.044 s)。仅 propext、Classical.choice、Quot.sound。源码 SHA256 f19607c4a6b9b5ead155561ba78676eca6dfed6f76d1b294842088f7a1aacac5，olean SHA256 5f84bbb46d5cb962196401a1dc5dde31acd01c169671d8f0997bdb8ca1c767c4。
+- 实际增量编译资产 `/workspace/scratch/f086-descendant-admission-verified-20261204.tar.gz`，SHA256 `29b893936f2c63a368d783cfc068e3fd1e6d67faab143b940d6d446b97a8ee74`。源码、实际 olean、工具链锁、验收和恢复说明逐项校验；依赖前序已验收 overlay 与基础缓存，Release 认证仍不可用，独立恢复未验证，保留旧对象。
+- F086、hLower 仍 OPEN。递归稳定顶限与 full/selected 平方的逐步许可已验收；尚未闭合真实子族的平均缺陷、其真实长模分布以及其他增强族解析许可、四轮实际计数递推与 H248。没有运行全仓 CI 或终端 DAG 验收。新增完整冻结公式 0，S1 终端 0，数值格 0。
+
+
 ## 2026-12-04 F086：真实四前缀一步标量反馈递推
 
 - `seedFeedbackSeedCount` 保留原七窗 occurrence 标签、真实子积与同一总 Q，使用原短种子 cutoff(Q/D,11/5) 的字面粗糙商计数。`cell_feedback_count_le_seed_count` 复用原实际子截点许可及 cleanCount_le_literalCount_of_cutoff_le；`cell_feedback_extracted_mass_ge` 对真实四前缀汇总七窗质量并与联合补集的三组提取质量精确对应。

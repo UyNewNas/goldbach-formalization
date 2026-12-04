@@ -1,6 +1,7 @@
 import ImbalancedChen.P5ZU1011OriginalSameQSeedFeedbackPairs
 import ImbalancedChen.P5U6ManuscriptFeedbackCounts
 import ImbalancedChen.P5ZU1011OriginalSameQSeedSwitchedBulk
+import ImbalancedChen.P2OriginalSelectedNativeSmallExtension
 
 /-! Exact substitution of the seven already admitted F086 feedback windows
 in the original cleaned twenty-one-term count. All complements are retained. -/
@@ -439,9 +440,9 @@ open P2EnhancedSeedSingletonPrimitive (a0)
 /-- The existing child comparison is applied at the actual residual scale.
 The residual fraction and the two prime bounds are exactly the original
 supported windows' inequalities. -/
-private theorem child_scope {N b : ℕ} {Q : ℝ} {r : Fin (N + 1) × Fin (N + 1)}
+private theorem child_scope {N b : ℕ} {Q aPrev : ℝ} {r : Fin (N + 1) × Fin (N + 1)}
     (hN : 1 < N) (hb : 0 < b) (hU : 1 < Q / (b : ℝ))
-    (hL : (417 / 5000 : ℝ) ≤ Real.log (Q / b) / Real.log (N : ℝ))
+    (hL : aPrev ≤ Real.log (Q / b) / Real.log (N : ℝ))
     (hp : r.1.val.Prime) (hq : r.2.val.Prime)
     (hrem : (1 / 5 : ℝ) ≤ 1 - pairPointAt (Q / b) (r.1.val, r.2.val) 0 -
       pairPointAt (Q / b) (r.1.val, r.2.val) 1)
@@ -453,7 +454,7 @@ private theorem child_scope {N b : ℕ} {Q : ℝ} {r : Fin (N + 1) × Fin (N + 1
       pairPointAt (Q / b) (r.1.val, r.2.val) 1) :
     let D := b * r.1.val * r.2.val
     1 < Q / (D : ℝ) ∧
-      (N : ℝ) ^ (417 / 5000 / (5 * (227 / 50)) : ℝ) ≤ cutoff Q D (227 / 50) ∧
+      (N : ℝ) ^ (aPrev / (5 * (227 / 50))) ≤ cutoff Q D (227 / 50) ∧
       cutoff Q D (11 / 5) ≤ (r.1.val : ℝ) ∧ cutoff Q D (11 / 5) ≤ (r.2.val : ℝ) := by
   intro D
   let U := Q / (b : ℝ)
@@ -470,16 +471,18 @@ private theorem child_scope {N b : ℕ} {Q : ℝ} {r : Fin (N + 1) × Fin (N + 1
     pairResidualLog (b := b) (Q := Q) (p := (r.1.val, r.2.val)) hU hp hq
   have hR : 1 < Q / (D : ℝ) :=
     (Real.log_pos_iff hR0.le).mp (hlog ▸ mul_pos hlogU (lt_of_lt_of_le (by norm_num) hrem))
-  have hscaled : (417 / 5000 / 5 : ℝ) * Real.log (N : ℝ) ≤ Real.log (Q / (D : ℝ)) := by
+  have hscaled : (aPrev / 5) * Real.log (N : ℝ) ≤ Real.log (Q / (D : ℝ)) := by
     rw [hlog]
     have hh := (le_div_iff₀ hlogN).mp hL
     have hcc : (1 / 5 : ℝ) ≤ c := hrem
     nlinarith only [mul_le_mul_of_nonneg_left hcc hlogU.le, hh]
-  have hpow : (N : ℝ) ^ (417 / 5000 / (5 * (227 / 50)) : ℝ) ≤ cutoff Q D (227 / 50) := by
+  have hpow : (N : ℝ) ^ (aPrev / (5 * (227 / 50))) ≤ cutoff Q D (227 / 50) := by
     apply (Real.log_le_log_iff (Real.rpow_pos_of_pos (zero_lt_one.trans hNr) _)
       (Real.rpow_pos_of_pos hR0 _)).mp
     rw [Real.log_rpow (zero_lt_one.trans hNr), Real.log_rpow hR0]
-    linarith only [hscaled]
+    calc
+      _ = (1 / (227 / 50 : ℝ)) * (aPrev / 5 * Real.log (N : ℝ)) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hscaled (by norm_num)
   have hfirst : cutoff Q D (11 / 5) ≤ (r.1.val : ℝ) := by
     apply (Real.log_le_log_iff (Real.rpow_pos_of_pos hR0 _) (Nat.cast_pos.mpr hp.pos)).mp
     rw [Real.log_rpow hR0, hlog]
@@ -498,13 +501,13 @@ private theorem child_scope {N b : ℕ} {Q : ℝ} {r : Fin (N + 1) × Fin (N + 1
 
 /-- The nested negative-singleton windows have precisely the original
 child cutoff and residual lower bound, with the included inner endpoint. -/
-private theorem singleton_child_scope {N b : ℕ} {Q : ℝ} (hN : 1 < N)
+private theorem singleton_child_scope {N b : ℕ} {Q aPrev : ℝ} (hN : 1 < N)
     (hb : 0 < b) (hU : 1 < Q / (b : ℝ))
-    (hL : (417 / 5000 : ℝ) ≤ Real.log (Q / b) / Real.log (N : ℝ))
+    (hL : aPrev ≤ Real.log (Q / b) / Real.log (N : ℝ))
     (j : Fin 3) {r : Fin (N + 1) × Fin (N + 1)} (hr : r ∈ seedFeedbackSingles N Q b j) :
     let D := b * r.1.val * r.2.val
     1 < Q / (D : ℝ) ∧
-      (N : ℝ) ^ (417 / 5000 / (5 * (227 / 50)) : ℝ) ≤ cutoff Q D (227 / 50) ∧
+      (N : ℝ) ^ (aPrev / (5 * (227 / 50))) ≤ cutoff Q D (227 / 50) ∧
       cutoff Q D (11 / 5) ≤ (r.1.val : ℝ) ∧ cutoff Q D (11 / 5) ≤ (r.2.val : ℝ) := by
   have hm := (Finset.mem_filter.mp hr).2
   let x := pairPointAt (Q / b) (r.1.val, r.2.val)
@@ -522,13 +525,13 @@ private theorem singleton_child_scope {N b : ℕ} {Q : ℝ} (hN : 1 < N)
 
 /-- The four supported pair windows use their original fixed or moving
 cutoff, in addition to the two actual child-prime bounds. -/
-private theorem pair_child_scope {N b : ℕ} {Q : ℝ} (hN : 1 < N)
+private theorem pair_child_scope {N b : ℕ} {Q aPrev : ℝ} (hN : 1 < N)
     (hb : 0 < b) (hU : 1 < Q / (b : ℝ))
-    (hL : (417 / 5000 : ℝ) ≤ Real.log (Q / b) / Real.log (N : ℝ))
+    (hL : aPrev ≤ Real.log (Q / b) / Real.log (N : ℝ))
     (j : Fin 4) {r : Fin (N + 1) × Fin (N + 1)} (hr : r ∈ seedFeedbackPairs N Q b j) :
     let D := b * r.1.val * r.2.val
     1 < Q / (D : ℝ) ∧
-      (N : ℝ) ^ (417 / 5000 / (5 * (227 / 50)) : ℝ) ≤ cutoff Q D (227 / 50) ∧
+      (N : ℝ) ^ (aPrev / (5 * (227 / 50))) ≤ cutoff Q D (227 / 50) ∧
       cutoff Q D (11 / 5) ≤ (r.1.val : ℝ) ∧ cutoff Q D (11 / 5) ≤ (r.2.val : ℝ) ∧
       cutoff Q D (11 / 5) ≤ (if j.val < 2 then cutoff Q b (227 / 50) else (r.1.val : ℝ)) := by
   intro D
@@ -2891,6 +2894,321 @@ theorem exists_cell_short_seed_feedback_step {n : ℕ} (E : ℕ × ℕ → Prop)
   simp only [Finset.sum_add_distrib] at hsplit'
   dsimp only [Q,S,D,level,B,p,M,rho,policy] at hc hsplit' hrem' hm hchild' ⊢
   linarith only [hc,hsplit',hrem',hm,hchild']
+
+
+open P2OriginalSelectedIntegerPrefixSquares (IntegerSquareGates selectedPrimes remainingPrimes)
+open P2OriginalSelectedNativeSmallExtension (appendUnselected append_unselected_same_cap)
+open P2EnhancedLowerPrimeChildCarriers (physicalPrime)
+open U1011OriginalSixteenArithmeticEligibility (fullSquare_rpow selectedSquare_rpow)
+
+/-- A target-coprime actual marked prime cannot equal a short cutoff at
+a rational total level. This is the same rational-power exclusion as
+the original strict prime wall, applied to the complete marked product. -/
+private theorem short_cutoff_ne_mark {N d q : ℕ} {ell : ℚ}
+    (hN : 1 < N) (hd : 0 < d) (hq : q.Prime) (hc : q.Coprime N)
+    (hR : 1 < (N : ℝ) ^ (ell : ℝ) / (d : ℝ)) :
+    cutoff ((N : ℝ) ^ (ell : ℝ)) d (11 / 5) ≠ (q : ℝ) := by
+  intro hEq
+  let Q := (N : ℝ) ^ (ell : ℝ)
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hNp := zero_lt_one.trans hNr
+  have hdR : (0 : ℝ) < d := Nat.cast_pos.mpr hd
+  have hQ : 1 < Q := by
+    have hh := (lt_div_iff₀ hdR).mp hR
+    have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast hd
+    exact hd1.trans_lt (by simpa only [one_mul] using hh)
+  have hellR : 0 ≤ (ell : ℝ) := by
+    by_contra! hn
+    have hh := Real.rpow_le_rpow_of_exponent_le hNr.le hn.le
+    rw [Real.rpow_zero] at hh
+    exact (not_le_of_gt hQ) hh
+  have hell : 0 ≤ ell := by exact_mod_cast hellR
+  have hnum : 0 ≤ ell.num := Rat.num_nonneg.mpr hell
+  have hden : (ell.den : ℝ) ≠ 0 := by exact_mod_cast ell.den_ne_zero
+  have hcast : (ell : ℝ) = (ell.num.toNat : ℝ) / ell.den := by
+    have hn : (ell.num.toNat : ℝ) = (ell.num : ℝ) := by
+      exact_mod_cast Int.toNat_of_nonneg hnum
+    rw [Rat.cast_def,hn]
+  change (Q / (d : ℝ)) ^ (1 / (11 / 5 : ℝ)) = (q : ℝ) at hEq
+  have hpow : (q : ℝ)^11 = (Q / (d : ℝ))^5 := by
+    calc
+      _ = ((Q / (d : ℝ)) ^ (1 / (11 / 5 : ℝ))) ^ (11 : ℕ) := by rw [hEq]
+      _ = (Q / (d : ℝ)) ^ ((1/(11/5:ℝ)) * ((11:ℕ):ℝ)) :=
+        (Real.rpow_mul_natCast (zero_lt_one.trans hR).le _ _).symm
+      _ = (Q / (d : ℝ)) ^ ((5 : ℕ) : ℝ) := by congr 1; norm_num
+      _ = _ := Real.rpow_natCast _ _
+  have hprod : (((d^5 * q^11 : ℕ) : ℝ)) = Q^5 := by
+    push_cast
+    rw [hpow, div_pow]
+    field_simp [hdR.ne']
+  have hnat : (d^5 * q^11)^ell.den = N^(5 * ell.num.toNat) := by
+    have hExp : (ell : ℝ) * ((5 * ell.den : ℕ) : ℝ) = ((5 * ell.num.toNat : ℕ) : ℝ) := by
+      rw [hcast]
+      push_cast
+      field_simp [hden]
+    have hh : (((d^5 * q^11 : ℕ) : ℝ))^ell.den = (N : ℝ)^(5 * ell.num.toNat) := by
+      calc
+        _ = Q^(5*ell.den) := by rw [hprod,pow_mul]
+        _ = (N : ℝ)^((ell : ℝ)*((5*ell.den:ℕ):ℝ)) :=
+          (Real.rpow_mul_natCast hNp.le _ _).symm
+        _ = _ := by rw [hExp,Real.rpow_natCast]
+    exact_mod_cast hh
+  have hqd : q ∣ (d^5 * q^11)^ell.den :=
+    ((dvd_pow_self q (by decide : (11 : ℕ) ≠ 0)).trans
+      (dvd_mul_left (q^11) (d^5))).trans (dvd_pow_self _ ell.den_ne_zero)
+  rw [hnat] at hqd
+  exact (hq.coprime_iff_not_dvd.mp hc) (hq.dvd_of_dvd_pow hqd)
+
+/-- Convert the two genuine residual square inequalities to the integer
+tail used by the existing full/selected-support compiler. -/
+private theorem seed_two_prime_dwell {U : ℝ} {x y : ℕ}
+    (hU : 1 < U) (hx : x.Prime) (hy : y.Prime)
+    (hbig : 2 * (Real.log (y : ℝ) / Real.log U) ≤ 1)
+    (hsmall : Real.log (y : ℝ) / Real.log U + 2 * (Real.log (x : ℝ) / Real.log U) ≤ 1) :
+    actualDwellSupport U [y,x] := by
+  have hlog := Real.log_pos hU
+  have hxpos : 0 < (x : ℝ) := Nat.cast_pos.mpr hx.pos
+  have hypos : 0 < (y : ℝ) := Nat.cast_pos.mpr hy.pos
+  have hb : (y : ℝ)^2 ≤ U := by
+    apply (Real.log_le_log_iff (pow_pos hypos 2) (zero_lt_one.trans hU)).mp
+    rw [Real.log_pow]
+    have hh := mul_le_mul_of_nonneg_right hbig hlog.le
+    rw [one_mul, mul_assoc, div_mul_cancel₀ _ hlog.ne'] at hh
+    exact_mod_cast hh
+  have hs : (y : ℝ) * (x : ℝ)^2 ≤ U := by
+    apply (Real.log_le_log_iff (mul_pos hypos (pow_pos hxpos 2)) (zero_lt_one.trans hU)).mp
+    rw [Real.log_mul hypos.ne' (pow_ne_zero _ hxpos.ne'),Real.log_pow]
+    have hh := mul_le_mul_of_nonneg_right hsmall hlog.le
+    rw [one_mul,add_mul,div_mul_cancel₀ _ hlog.ne',mul_assoc,div_mul_cancel₀ _ hlog.ne'] at hh
+    exact_mod_cast hh
+  intro i hi
+  have hi2 : i < 2 := by simpa using hi
+  interval_cases i
+  · simpa using hb
+  · simpa using hs
+
+/-- Actual recursive seed child admission. The old marks keep their
+selected tags, and the two newly appended primes are unselected. All
+seven occurrence labels are preserved by using the literal window
+membership, not a freely chosen surrogate pair. This lemma can be
+reapplied to the next actual word at the SAME rational total level. -/
+theorem seed_feedback_child_admission {N : ℕ} (hN : 1 < N)
+    (ell : ℚ) (old : List (ℕ × Bool)) (ceiling aPrev : ℝ)
+    (hb : 0 < (old.map Prod.fst).prod)
+    (hcop : (old.map Prod.fst).prod.Coprime N)
+    (hfull : IntegerSquareGates N (ell : ℝ) 1 (old.map Prod.fst))
+    (hselected : IntegerSquareGates N (ell : ℝ)
+      (selectedPrimes old).prod (remainingPrimes old))
+    (hU : 1 < (N : ℝ) ^ (ell : ℝ) / ((old.map Prod.fst).prod : ℝ))
+    (hL : aPrev ≤ Real.log ((N : ℝ) ^ (ell : ℝ) / ((old.map Prod.fst).prod : ℝ)) / Real.log (N : ℝ))
+    (hceiling : cutoff ((N : ℝ) ^ (ell : ℝ)) (old.map Prod.fst).prod (11 / 5) ≤ ceiling)
+    (kind : Fin 3 ⊕ Fin 4) (r : Fin (N+1) × Fin (N+1))
+    (hr : match kind with
+      | .inl j => r ∈ seedFeedbackSingles N ((N : ℝ) ^ (ell : ℝ)) (old.map Prod.fst).prod j
+      | .inr j => r ∈ seedFeedbackPairs N ((N : ℝ) ^ (ell : ℝ)) (old.map Prod.fst).prod j) :
+    let Q := (N : ℝ) ^ (ell : ℝ)
+    let b := (old.map Prod.fst).prod
+    let d := b*r.1.val*r.2.val
+    let small := match kind with | .inl _ => r.2.val | .inr _ => r.1.val
+    let large := match kind with | .inl _ => r.1.val | .inr _ => r.2.val
+    let next := appendUnselected old [large,small]
+    small.Prime ∧ large.Prime ∧ small < large ∧ (large : ℝ) < ceiling ∧
+      0 < d ∧ d.Coprime N ∧
+      (next.map Prod.fst).prod = d ∧ selectedPrimes next = selectedPrimes old ∧
+      IntegerSquareGates N (ell : ℝ) 1 (next.map Prod.fst) ∧
+      IntegerSquareGates N (ell : ℝ) (selectedPrimes next).prod (remainingPrimes next) ∧
+      1 < Q / (d : ℝ) ∧
+      aPrev / 5 ≤ Real.log (Q / d) / Real.log (N : ℝ) ∧
+      cutoff Q d (11 / 5) < (small : ℝ) := by
+  intro Q b d small large next
+  let U := Q / (b : ℝ)
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hlog := Real.log_pos hU
+  have hU0 := zero_lt_one.trans hU
+  have hdata :
+      small.Prime ∧ large.Prime ∧ small.Coprime N ∧ large.Coprime N ∧
+      Real.log (small : ℝ) / Real.log U < Real.log (large : ℝ) / Real.log U ∧
+      Real.log (large : ℝ) / Real.log U < 1 / (11 / 5 : ℝ) ∧
+      2 * (Real.log (large : ℝ) / Real.log U) ≤ 1 ∧
+      Real.log (large : ℝ) / Real.log U + 2 * (Real.log (small : ℝ) / Real.log U) ≤ 1 ∧
+      1 < Q / (d : ℝ) ∧ (N : ℝ) ^ (aPrev / (5 * (227 / 50))) ≤ cutoff Q d (227 / 50) ∧
+      cutoff Q d (11 / 5) ≤ (small : ℝ) := by
+    cases kind with
+    | inl j =>
+      have hm := (Finset.mem_filter.mp hr).2
+      let x := pairPointAt U (r.1.val,r.2.val)
+      have hu : x 0 ∈ Set.Ioo a0 (P2EnhancedSeedSingletonPrimitive.cap j) := hm.2.2.1
+      have hv : x 1 < a0 := hm.2.2.2.2
+      have huhi := hu.2.trans_le (P2EnhancedSeedSingletonPrimitive.literal_bounds j).2.2.2.1
+      obtain ⟨hR,hpow,_,hcut⟩ := singleton_child_scope hN hb hU hL j hr
+      change r.2.val.Prime ∧ r.1.val.Prime ∧ r.2.val.Coprime N ∧ r.1.val.Coprime N ∧
+        x 1 < x 0 ∧ x 0 < 1/(11/5:ℝ) ∧ 2*x 0 ≤ 1 ∧ x 0+2*x 1 ≤ 1 ∧ _
+      refine ⟨hm.2.1.1,hm.1.1,(Nat.coprime_mul_iff_right.mp hm.2.1.2).1,
+        (Nat.coprime_mul_iff_right.mp hm.1.2).1,hv.trans hu.1,?_,?_,?_,hR,hpow,hcut⟩
+      · norm_num; exact huhi
+      · linarith only [huhi]
+      · norm_num [a0] at hv
+        linarith only [huhi,hv]
+    | inr j =>
+      have hm := (Finset.mem_filter.mp hr).2
+      let x := pairPointAt U (r.1.val,r.2.val)
+      have hx : x ∈ supportedPair j := hm.2.2
+      obtain ⟨_,hord,hbig,hsmall⟩ := P5OriginalFeedbackDomains.W2PairDomain_gates parameters_geometry j hx.1
+      have hgeom := P2EnhancedSeedSameQFeedbackGeometry.all_four_pair_sameQ
+        (nu := 1) (T := 0) (L := 1) (chi := 1) (alpha := 2)
+        (by norm_num) (by norm_num) (by norm_num [P2EnhancedSeedSingletonPrimitive.S]) le_rfl j hx
+      have hmax : x 1 < 1/(11/5:ℝ) := by
+        simpa only [one_mul,P2EnhancedSeedSingletonPrimitive.S] using hgeom.2.2.2.2.1
+      obtain ⟨hR,hpow,hcut,_,_⟩ := pair_child_scope hN hb hU hL j hr
+      exact ⟨hm.1.1,hm.2.1.1,(Nat.coprime_mul_iff_right.mp hm.1.2).1,
+        (Nat.coprime_mul_iff_right.mp hm.2.1.2).1,hord,hmax,hbig.le,hsmall.le,hR,hpow,hcut⟩
+  obtain ⟨hx,hy,hxc,hyc,hord,hmax,hbig,hsmall,hR,hpow,hcut⟩ := hdata
+  have hxp : (0 : ℝ) < small := Nat.cast_pos.mpr hx.pos
+  have hyp : (0 : ℝ) < large := Nat.cast_pos.mpr hy.pos
+  have horder : small < large := by
+    exact_mod_cast (Real.log_lt_log_iff hxp hyp).mp ((div_lt_div_iff_of_pos_right hlog).mp hord)
+  have hlarge : (large : ℝ) < ceiling := by
+    apply lt_of_lt_of_le _ hceiling
+    change (large : ℝ) < U ^ (1/(11/5:ℝ))
+    apply (Real.log_lt_log_iff hyp (Real.rpow_pos_of_pos hU0 _)).mp
+    rw [Real.log_rpow hU0]
+    exact (div_lt_iff₀ hlog).mp hmax
+  have hd : d = b*large*small := by cases kind <;> simp [d,large,small,Nat.mul_comm,Nat.mul_left_comm]
+  have hdpos : 0 < d := hd.symm ▸ Nat.mul_pos (Nat.mul_pos hb hy.pos) hx.pos
+  have hdc : d.Coprime N := hd.symm ▸ (hcop.mul_left hyc).mul_left hxc
+  have hres := seed_two_prime_dwell hU hx hy hbig hsmall
+  have hbudget : (b : ℝ) * U ≤ Q := by
+    dsimp only [U]
+    have hb0 : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hb.ne'
+    rw [mul_comm (b : ℝ),div_mul_cancel₀ _ hb0]
+  obtain ⟨hf,hs,hsel,hprod⟩ := append_unselected_same_cap (N := N) (cap := (ell : ℝ))
+    old [large,small] hfull hselected hres hbudget
+  have hprod' : (next.map Prod.fst).prod = d := by
+    rw [hprod,hd]
+    simp only [List.prod_cons,List.prod_nil,mul_one,Nat.mul_assoc]
+    rfl
+  have hfloor : aPrev / 5 ≤ Real.log (Q / d) / Real.log (N : ℝ) := by
+    have hlog := Real.log_le_log (Real.rpow_pos_of_pos (zero_lt_one.trans hNr) _) hpow
+    change Real.log ((N:ℝ) ^ (aPrev/(5*(227/50)))) ≤
+      Real.log ((Q/(d:ℝ)) ^ (1/(227/50:ℝ))) at hlog
+    rw [Real.log_rpow (zero_lt_one.trans hNr),Real.log_rpow (zero_lt_one.trans hR)] at hlog
+    apply (le_div_iff₀ (Real.log_pos hNr)).mpr
+    calc
+      _ = (227 / 50 : ℝ) * ((aPrev / (5 * (227 / 50))) * Real.log (N : ℝ)) := by ring
+      _ ≤ (227 / 50 : ℝ) * ((1 / (227 / 50)) * Real.log (Q / (d : ℝ))) :=
+        mul_le_mul_of_nonneg_left hlog (by norm_num)
+      _ = _ := by ring
+  exact ⟨hx,hy,horder,hlarge,hdpos,hdc,hprod' ,hsel,hf,hs,hR,hfloor,
+    lt_of_le_of_ne hcut (short_cutoff_ne_mark hN hdpos hx hxc hR)⟩
+
+
+open U1011OriginalSixteenStaticNativeCompiler (boxPolicy_certificate)
+
+/-- The literal root tags of the original F086 policy. In the W branch
+Selected is false by its original definition; no new mask is chosen. -/
+def seedRootMarkedSlots (p : Policy) (t : Four) : List (ℕ × Bool) :=
+  [(slots t 0, decide (Selected p 0)), (slots t 1, decide (Selected p 1)),
+   (slots t 2, decide (Selected p 2)), (slots t 3, decide (Selected p 3))]
+
+/-- The real ordinary four-prefix cell supplies the initial state of the
+same-cap recursive seed admission, including its exact selected product,
+the original two square lists and the strict comparison ceiling. -/
+theorem cell_short_seed_root_admission {n N : ℕ} (hN : 1 < N)
+    (E : ℕ × ℕ → Prop) {eta : ℚ} (heta : 0 < eta) (j : Grid n)
+    (hordinary : chosenTag (gridBox n j) ≠ 0) {t : Four}
+    (ht : t ∈ (ordinaryTuples n N E).filter (fun u => coordinates N u ∈ cell n j)) :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let ell : ℚ := nu p B eta - 20 * delta p B eta
+    let Q := (N : ℝ) ^ (ell : ℝ)
+    let old := seedRootMarkedSlots p t
+    let b := (old.map Prod.fst).prod
+    (ell : ℝ) - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    b = fullPrefix t ∧ (selectedPrimes old).prod = selectedProduct p t ∧
+      0 < b ∧ b.Coprime N ∧
+      IntegerSquareGates N (ell : ℝ) 1 (old.map Prod.fst) ∧
+      IntegerSquareGates N (ell : ℝ) (selectedPrimes old).prod (remainingPrimes old) ∧
+      1 < Q / (b : ℝ) ∧ (417 / 5000 : ℝ) ≤ Real.log (Q / b) / Real.log (N : ℝ) ∧
+      cutoff Q b (11 / 5) < (slots t 3 : ℝ) := by
+  intro B p ell Q old b hshort
+  have hell : (ell : ℝ) = (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ) := by
+    unfold ell
+    push_cast
+    rfl
+  have hshort' : (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ) -
+      (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) := hell ▸ hshort
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hs := (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1
+  have hbox := cell_subset_closed_box n j (Finset.mem_filter.mp ht).2
+  have hvalid : B.Valid := gridBox_valid n j
+  have hpositive : 0 < B.lo 3 := gridBox_lower_positive n j 3
+  have htest := (boxPolicy_certificate B hordinary).2
+  have hδ : 0 < (delta p B eta : ℝ) :=
+    Rat.cast_pos.mpr (rational_parameters p B eta hvalid hpositive htest heta).2.2.1
+  have hm := whole_box_nearcap_margins p B eta hvalid hpositive htest heta (coordinates N t) hbox
+  have hprod : b = fullPrefix t := by
+    simp [b,old,seedRootMarkedSlots,fullPrefix,Fin.prod_univ_four,Nat.mul_assoc]
+  have hb : 0 < b := hprod.symm ▸ Finset.prod_pos (fun i _ => (slots_prime hs i).pos)
+  have hcop : b.Coprime N := hprod.symm ▸ subproduct_coprime_target hs Finset.univ
+  have hfg (i : Fin 4) :
+      (prefixProduct i t : ℝ) * (slots t i : ℝ)^2 ≤ Q := by
+    rw [← fullSquare_rpow hN hs i]
+    apply Real.rpow_le_rpow_of_exponent_le hNr.le
+    rw [hell]
+    linarith only [hm.2.2.2.1 i,hδ]
+  have hsg (i : Fin 4) (hi : ¬Selected p i) :
+      (selectedProduct p t : ℝ) * (earlierRemainderProduct p i t : ℝ) * (slots t i : ℝ)^2 ≤ Q := by
+    rw [← selectedSquare_rpow hN hs p i]
+    apply Real.rpow_le_rpow_of_exponent_le hNr.le
+    rw [hell]
+    by_cases h15 : p.val < 15
+    · have hh : ∀ j : Fin 4, ¬ Selected p j →
+          selectedSquare p j (coordinates N t) + 64 * (delta p B eta : ℝ) ≤ (nu p B eta : ℝ) := by
+        simpa only [if_pos h15] using hm.2.2.2.2
+      linarith only [hh i hi,hδ]
+    · have heq : selectedSquare p i (coordinates N t) = fullSquare i (coordinates N t) := by
+        simp [selectedSquare, selectedMass, fullSquare, Selected, h15]
+      rw [heq]
+      linarith only [hm.2.2.2.1 i,hδ]
+  have hfull : IntegerSquareGates N (ell : ℝ) 1 (old.map Prod.fst) := by
+    have h0 := hfg 0
+    have h1 := hfg 1
+    have h2 := hfg 2
+    have h3 := hfg 3
+    simp [prefixProduct,prefixIndices,Finset.prod_filter,Fin.prod_univ_four,Nat.cast_mul,mul_assoc] at h0 h1 h2 h3
+    simpa [old,seedRootMarkedSlots,IntegerSquareGates,Nat.cast_mul,mul_assoc] using
+      And.intro h0 (And.intro h1 (And.intro h2 h3))
+  have hsel : (selectedPrimes old).prod = selectedProduct p t ∧
+      IntegerSquareGates N (ell : ℝ) (selectedPrimes old).prod (remainingPrimes old) := by
+    have h0 := hsg 0
+    have h1 := hsg 1
+    have h2 := hsg 2
+    have h3 := hsg 3
+    by_cases hs0 : Selected p 0 <;> by_cases hs1 : Selected p 1 <;>
+      by_cases hs2 : Selected p 2 <;> by_cases hs3 : Selected p 3
+    all_goals
+      simp [old,seedRootMarkedSlots,selectedPrimes,remainingPrimes,IntegerSquareGates,
+        selectedProduct,selectedIndices,earlierRemainderProduct,earlierRemainderIndices,
+        Finset.prod_filter,Fin.prod_univ_four,hs0,hs1,hs2,hs3,Nat.cast_mul,mul_assoc,Q] at h0 h1 h2 h3 ⊢
+    all_goals tauto
+  have hrow := cell_row_bounds hN E heta j ht (cell_level_bounds heta j hordinary).1 hshort'
+  have hf : (N : ℝ) ^ (417 / 5000 : ℝ) ≤ Q / (b : ℝ) := by
+    rw [hprod]
+    simpa only [Q,hell] using hrow.1
+  have hU : 1 < Q / (b : ℝ) :=
+    (Real.one_lt_rpow hNr (by norm_num)).trans_le hf
+  have hL : (417 / 5000 : ℝ) ≤ Real.log (Q / b) / Real.log (N : ℝ) := by
+    apply (le_div_iff₀ (Real.log_pos hNr)).mpr
+    have hh := Real.log_le_log (Real.rpow_pos_of_pos (zero_lt_one.trans hNr) _) hf
+    rw [Real.log_rpow (zero_lt_one.trans hNr)] at hh
+    exact hh
+  have hcut : cutoff Q b (11 / 5) ≤ (slots t 3 : ℝ) := by
+    rw [hprod]
+    exact (show cutoff Q (fullPrefix t) (11/5) ≤ U1011OriginalSixteenJointNearCapCompiler.rowZ p B eta N from by
+      simpa only [Q,hell] using hrow.2.2).trans hrow.2.1
+  have hpc : (slots t 3).Coprime N := (mem_chenAdditivePrimeCarrier.mp (slots_carrier hs 3)).2.2
+  exact ⟨hprod,hsel.1,hb,hcop,hfull,hsel.2,hU,hL,
+    lt_of_le_of_ne hcut (short_cutoff_ne_mark hN hb (slots_prime hs 3) hpc hU)⟩
 
 
 end
