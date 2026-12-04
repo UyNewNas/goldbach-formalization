@@ -506,11 +506,23 @@ private theorem movingPairDomain_eq_gates (j : Fin 2) :
       P2EnhancedSeedPairD8Geometry.uLo, P2EnhancedSeedPairD8Geometry.uHi,
       P2EnhancedSeedPairD8Geometry.vLo, P2EnhancedSeedPairD8Geometry.vHi]
 
-/-- The same two-coordinate harmonic estimate as the other ordinary
-pairs, on the strict original Gamma7 and Gamma8 domains. -/
-theorem exists_manuscriptWSeedMovingPairHarmonic_upper (j : Fin 2) (epsilon : ℝ) (heps : 0 < epsilon) :
+/-- Closed gates for the finite moving-cutoff windows. The integral uses
+the original open D7 and D8 domains. -/
+def movingPairClosed (j : Fin 2) (x : Fin 2 → ℝ) : Prop :=
+  ∀ k, movingPairForms j k x ≤ movingPairBounds j k
+
+theorem movingPairClosed_iff (j : Fin 2) (x : Fin 2 → ℝ) :
+    movingPairClosed j x ↔
+      if j = 0 then 50 / 227 ≤ x 0 ∧ x 0 ≤ x 1 ∧ x 1 ≤ 100 / 353
+      else 50 / 227 ≤ x 0 ∧ x 0 ≤ 100 / 353 ∧ 100 / 353 ≤ x 1 ∧ x 1 ≤ 10 / 29 := by
+  fin_cases j <;> norm_num [movingPairClosed, movingPairForms, movingPairBounds, firstCoord,
+    secondCoord, Fin.forall_fin_succ]
+  intro h₀ h₁ _
+  exact h₀.trans h₁
+
+theorem exists_movingPairHarmonic_upper (j : Fin 2) (epsilon : ℝ) (heps : 0 < epsilon) :
     ∃ T : ℝ, 1 < T ∧ ∀ U : ℝ, T ≤ U → ∀ P : Finset (ℕ × ℕ),
-      (∀ p ∈ P, p.1.Prime ∧ p.2.Prime ∧ pairPointAt U p ∈ manuscriptWSeedMovingPairDomain j) →
+      (∀ p ∈ P, p.1.Prime ∧ p.2.Prime ∧ movingPairClosed j (pairPointAt U p)) →
       ∑ p ∈ P, ordinaryPairWeight U p ≤ manuscriptWSeedMovingPairIntegral j + epsilon := by
   have hL (k : Fin 4) : movingPairForms j k ≠ 0 := by
     intro h
@@ -545,11 +557,29 @@ theorem exists_manuscriptWSeedMovingPairHarmonic_upper (j : Fin 2) (epsilon : �
   rw [hk] at h
   refine ⟨T, hT, fun U hU P hp => h U hU P ?_⟩
   intro p hmem
+  obtain ⟨hp₁, hp₂, hgate⟩ := hp p hmem
+  have hdata := (movingPairClosed_iff j (pairPointAt U p)).mp hgate
+  refine ⟨hp₁, hp₂, ?_, hgate⟩
+  fin_cases j
+  · obtain ⟨h₀, hord, h₁⟩ := hdata
+    exact Fin.forall_fin_two.mpr ⟨⟨h₀, (hord.trans h₁).trans_lt (by norm_num)⟩,
+      ⟨h₀.trans hord, h₁.trans_lt (by norm_num)⟩⟩
+  · obtain ⟨h₀, hu, hv, h₁⟩ := hdata
+    exact Fin.forall_fin_two.mpr ⟨⟨h₀, hu.trans_lt (by norm_num)⟩,
+      ⟨(by norm_num : (50 / 227 : ℝ) ≤ 100 / 353).trans hv, h₁.trans_lt (by norm_num)⟩⟩
+
+/-- The same two-coordinate harmonic estimate as the other ordinary
+pairs, on the strict original Gamma7 and Gamma8 domains. -/
+theorem exists_manuscriptWSeedMovingPairHarmonic_upper (j : Fin 2) (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∃ T : ℝ, 1 < T ∧ ∀ U : ℝ, T ≤ U → ∀ P : Finset (ℕ × ℕ),
+      (∀ p ∈ P, p.1.Prime ∧ p.2.Prime ∧ pairPointAt U p ∈ manuscriptWSeedMovingPairDomain j) →
+      ∑ p ∈ P, ordinaryPairWeight U p ≤ manuscriptWSeedMovingPairIntegral j + epsilon := by
+  obtain ⟨T, hT, h⟩ := exists_movingPairHarmonic_upper j epsilon heps
+  refine ⟨T, hT, fun U hU P hp => h U hU P ?_⟩
+  intro p hmem
   obtain ⟨h₁, h₂, hx⟩ := hp p hmem
-  obtain ⟨hl₁, hl₂, hu₁, hu₂⟩ := manuscriptWSeedMovingPairDomain_bounds hx
   rw [movingPairDomain_eq_gates] at hx
-  exact ⟨h₁, h₂, Fin.forall_fin_two.mpr
-    ⟨⟨hl₁.le, hu₁.trans_lt (by norm_num)⟩, ⟨hl₂.le, hu₂.trans_lt (by norm_num)⟩⟩, fun k => (hx k).le⟩
+  exact ⟨h₁, h₂, fun k => (hx k).le⟩
 
 private def cornerForms : Fin 4 → PairForm :=
   ![-firstCoord, firstCoord - secondCoord, secondCoord, -(secondCoord + (2 : ℝ) • firstCoord)]

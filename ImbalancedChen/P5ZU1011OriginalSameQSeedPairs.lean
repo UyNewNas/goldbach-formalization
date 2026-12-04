@@ -99,16 +99,34 @@ theorem gammaFiveTwentyOne_split (N : ℕ) (Q : ℝ) (D : Finset ℕ) :
 private def pairChildCutoff (Q : ℝ) (b : ℕ) (p : ℕ × ℕ) : ℝ :=
   min (cutoff Q b (227 / 50)) ((Q / ((b * p.1 * p.2 : ℕ) : ℝ)) ^ (1 / 2 : ℝ))
 
+def seedPairTheta (P : ℕ → ℝ → ℕ → Fin 2 → Finset (ℕ × ℕ))
+    (N : ℕ) (Q : ℝ) (D : Finset ℕ) : ℝ :=
+  ∑ b ∈ D, ∑ i : Fin 2, ∑ p ∈ P N Q b i, Theta N Q {b * p.1 * p.2} (fun _ => 1)
+
 /-- The actual child main terms at the common total level. -/
 def gammaFiveSixTheta (N : ℕ) (Q : ℝ) (D : Finset ℕ) : ℝ :=
-  ∑ b ∈ D, ∑ i : Fin 2, ∑ p ∈ seedOrdinaryPairPrimes N Q b i,
-    Theta N Q {b * p.1 * p.2} (fun _ => 1)
+  seedPairTheta seedOrdinaryPairPrimes N Q D
+
+def seedPairAPPart (P : ℕ → ℝ → ℕ → Fin 2 → Finset (ℕ × ℕ))
+    (cap : ℕ → ℝ → ℕ → ℕ) (cut : ℝ → ℕ → ℕ × ℕ → ℝ)
+    (N : ℕ) (Q : ℝ) (D : Finset ℕ) (keep : ℕ → Prop) [DecidablePred keep] : ℝ :=
+  ∑ b ∈ D, ∑ i : Fin 2, ∑ p ∈ P N Q b i,
+    manuscriptNativePairAPPart N (b * p.1 * p.2) (cap N Q b)
+      (cut Q b p) (Q / ((b * p.1 * p.2 : ℕ) : ℝ)) keep
 
 private def gammaFiveSixAPPart (N : ℕ) (Q : ℝ) (D : Finset ℕ)
     (keep : ℕ → Prop) [DecidablePred keep] : ℝ :=
-  ∑ b ∈ D, ∑ i : Fin 2, ∑ p ∈ seedOrdinaryPairPrimes N Q b i,
-    manuscriptNativePairAPPart N (b * p.1 * p.2) ⌈cutoff Q b (227 / 50)⌉₊
-      (pairChildCutoff Q b p) (Q / ((b * p.1 * p.2 : ℕ) : ℝ)) keep
+  seedPairAPPart seedOrdinaryPairPrimes (fun _ Q b => ⌈cutoff Q b (227 / 50)⌉₊) pairChildCutoff N Q D keep
+
+theorem seedPairAPPart_split (P : ℕ → ℝ → ℕ → Fin 2 → Finset (ℕ × ℕ))
+    (cap : ℕ → ℝ → ℕ → ℕ) (cut : ℝ → ℕ → ℕ × ℕ → ℝ)
+    (N : ℕ) (Q : ℝ) (D : Finset ℕ) (X : ℕ) :
+    seedPairAPPart P cap cut N Q D (fun _ => True) =
+      seedPairAPPart P cap cut N Q D (fun m => m ≤ X) +
+        seedPairAPPart P cap cut N Q D (fun m => X < m) := by
+  simp only [seedPairAPPart, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl (fun b _ => Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl
+    (fun q _ => manuscriptNativePairAPPart_split N _ _ _ _ _)))
 
 /-- The signed native upper remainder on the complete long child moduli of Γ5 and Γ6. -/
 def gammaFiveSixLongAP (N : ℕ) (Q : ℝ) (D : Finset ℕ) (X : ℝ) : ℝ :=
@@ -134,6 +152,41 @@ theorem pairCutoff_floor {N b : ℕ} {Q : ℝ} (hN : 1 < N)
   rw [cutoff, heq, Real.rpow_mul (zero_lt_one.trans hNr).le]
   exact Real.rpow_le_rpow (by positivity) hU (by norm_num)
 
+/-- The native upper at an admitted pair child level, in the parent's
+physical Theta units and with the same signed remainder. -/
+theorem eventually_seedPair_native_upper (epsilon : ℝ) (hepsilon : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, Even N → ∀ (Q : ℝ) (m cap : ℕ) (y : ℝ),
+      let R := Q / (m : ℝ)
+      0 < m → m ≤ N → 1 < R → R ≤ N → (N : ℝ) ^ (a / 20) ≤ y →
+      y ≤ (cap : ℝ) → y ≤ R → 2 ≤ Real.log R / Real.log y → Real.log R / Real.log y ≤ 3 →
+      (sieveCount N m (m * N) y : ℝ) ≤
+        (1 + epsilon) * Theta N Q {m} (fun _ => 1) + nativeUpperRemainder N m cap y R := by
+  obtain ⟨T, _, hden⟩ := nativeUpperDensity_bound (eta := a / 20) (by norm_num [a]) hepsilon
+  filter_upwards [eventually_ge_atTop (max 4 T)] with N hNT
+  intro hEven Q m cap y R hm hmN hR hRN hyfloor hycap hyR hslo hshi
+  have hn4 := (le_max_left 4 T).trans hNT
+  let s := Real.log R / Real.log y
+  have hone : wuUpperCoefficient s = 1 := by
+    have hs : 0 < s := zero_lt_two.trans_le hslo
+    rw [wuUpperCoefficient, jr1965F_eq_of_le_three (show s ≤ 3 from hshi)]
+    field_simp [hs.ne', (Real.exp_pos _).ne']
+  have hupper := hden N m cap ((le_max_right 4 T).trans hNT) hEven hm hmN y R s
+    hyfloor hycap hR hRN rfl hslo (hshi.trans (by norm_num))
+  rw [hone] at hupper
+  have hli : 0 ≤ logarithmicIntegral N :=
+    (show 0 ≤ (N : ℝ) / (2 * Real.log (N : ℝ)) from by positivity).trans (box_trueLi_lower hn4)
+  calc
+    _ ≤ logarithmicIntegral N / (Nat.totient m : ℝ) *
+        actualSmallRosserPlusDensity (m * N) cap y R + nativeUpperRemainder N m cap y R :=
+      sieveCount_le_nativeUpper N m cap hycap hR hyR
+    _ ≤ logarithmicIntegral N / (Nat.totient m : ℝ) *
+        ((1 + epsilon) * (4 * wuSingularSeries (m * N) / Real.log R)) +
+          nativeUpperRemainder N m cap y R :=
+      add_le_add (mul_le_mul_of_nonneg_left hupper (div_nonneg hli (Nat.cast_nonneg _))) le_rfl
+    _ = _ := by
+      simp only [Theta, Finset.sum_singleton, one_mul, R, div_eq_mul_inv, mul_inv_rev]
+      ring
+
 private theorem eventually_seedPair_upper (epsilon : ℝ) (hepsilon : 0 < epsilon) :
     ∀ᶠ N : ℕ in atTop, Even N → ∀ (Q : ℝ) (b : ℕ), 0 < b → Q ≤ N →
       (N : ℝ) ^ (417 / 5000 : ℝ) ≤ Q / b → ∀ (i : Fin 2) (p : ℕ × ℕ),
@@ -142,10 +195,8 @@ private theorem eventually_seedPair_upper (epsilon : ℝ) (hepsilon : 0 < epsilo
         (1 + epsilon) * Theta N Q {b * p.1 * p.2} (fun _ => 1) +
           nativeUpperRemainder N (b * p.1 * p.2) ⌈cutoff Q b (227 / 50)⌉₊
             (pairChildCutoff Q b p) (Q / ((b * p.1 * p.2 : ℕ) : ℝ)) := by
-  obtain ⟨T, _, hden⟩ := nativeUpperDensity_bound (eta := a / 20) (by norm_num [a]) hepsilon
-  filter_upwards [eventually_ge_atTop (max 4 T)] with N hNT
+  filter_upwards [eventually_ge_atTop 2, eventually_seedPair_native_upper epsilon hepsilon] with N hN2 hu
   intro hEven Q b hb hQN hUfloor i p hp
-  have hN4 := (le_max_left 4 T).trans hNT
   have hN1 : 1 < N := by omega
   have hNr : (1 : ℝ) < N := by exact_mod_cast hN1
   let U := Q / (b : ℝ)
@@ -154,7 +205,6 @@ private theorem eventually_seedPair_upper (epsilon : ℝ) (hepsilon : 0 < epsilo
   let z := cutoff Q b (227 / 50)
   let y := pairChildCutoff Q b p
   let cap := ⌈z⌉₊
-  let s := Real.log R / Real.log y
   have hU : 1 < U := (Real.one_lt_rpow hNr (by norm_num)).trans_le hUfloor
   have hzfloor : (N : ℝ) ^ (a / (227 / 50)) ≤ z := pairCutoff_floor hN1 hUfloor
   have hp' := Finset.mem_filter.mp (Finset.mem_filter.mp hp).1
@@ -171,30 +221,9 @@ private theorem eventually_seedPair_upper (epsilon : ℝ) (hepsilon : 0 < epsilo
   obtain ⟨hm, hmN, hR, hRN, hyfloor, hyz, hyR, hslo, hshi⟩ :=
     seed_pair_geometry (p := p) hN1 hb hU hQN hzfloor hp₁.1 hp₂.1 hp₁.2.2.1 horder hp₂top
   have hycap : y ≤ (cap : ℝ) := hyz.trans (Nat.le_ceil _)
-  have hone : wuUpperCoefficient s = 1 := by
-    have hs : 0 < s := zero_lt_two.trans_le hslo
-    rw [wuUpperCoefficient, jr1965F_eq_of_le_three (show s ≤ 3 from hshi)]
-    field_simp [hs.ne', (Real.exp_pos _).ne']
-  have hupper := hden N m cap ((le_max_right 4 T).trans hNT) hEven hm hmN y R s
-    hyfloor hycap hR hRN rfl hslo (hshi.trans (by norm_num))
-  rw [hone] at hupper
-  have hli : 0 ≤ logarithmicIntegral N :=
-    (show 0 ≤ (N : ℝ) / (2 * Real.log (N : ℝ)) from by positivity).trans (box_trueLi_lower hN4)
-  change (sourceSieveCount N m (b * N) z : ℝ) ≤
-    (1 + epsilon) * Theta N Q {m} (fun _ => 1) + nativeUpperRemainder N m cap y R
-  calc
-    _ ≤ (sieveCount N m (m * N) y : ℝ) :=
-      seedPairCount_le_sieve N b m ((dvd_mul_right b p.1).trans (dvd_mul_right (b * p.1) p.2)) hyz
-    _ ≤ logarithmicIntegral N / (Nat.totient m : ℝ) *
-        actualSmallRosserPlusDensity (m * N) cap y R + nativeUpperRemainder N m cap y R :=
-      sieveCount_le_nativeUpper N m cap hycap hR hyR
-    _ ≤ logarithmicIntegral N / (Nat.totient m : ℝ) *
-        ((1 + epsilon) * (4 * wuSingularSeries (m * N) / Real.log R)) +
-          nativeUpperRemainder N m cap y R :=
-      add_le_add (mul_le_mul_of_nonneg_left hupper (div_nonneg hli (Nat.cast_nonneg _))) le_rfl
-    _ = _ := by
-      simp only [Theta, Finset.sum_singleton, one_mul, R, div_eq_mul_inv, mul_inv_rev]
-      ring
+  exact (seedPairCount_le_sieve N b m
+    ((dvd_mul_right b p.1).trans (dvd_mul_right (b * p.1) p.2)) hyz).trans
+    (hu hEven Q m cap y hm hmN hR hRN hyfloor hycap hyR hslo hshi)
 
 /-- In the original four-prefix cell, the two ordinary positive pairs have their
 actual child main terms and the signed AP remainder at the same total Q. -/
@@ -223,7 +252,7 @@ private theorem eventually_cell_gammaFiveSix_upper {n : ℕ} (E : ℕ × ℕ →
   rw [gammaFiveTwentyOne_split]
   apply add_le_add_left
   apply add_le_add_left
-  simp only [gammaFiveSixTheta, gammaFiveSixAPPart, Finset.mul_sum, ← Finset.sum_add_distrib]
+  simp only [gammaFiveSixTheta, seedPairTheta, gammaFiveSixAPPart, seedPairAPPart, Finset.mul_sum, ← Finset.sum_add_distrib]
   apply Finset.sum_le_sum
   intro b hb
   obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hb
@@ -247,29 +276,28 @@ private theorem eventually_cell_gammaFiveSix_upper {n : ℕ} (E : ℕ × ℕ →
 
 /-- Each active positive-pair coefficient has the original strict cap on
 the full modulus, with six distinct marked primes in its prefix. -/
-theorem cell_gammaFiveSix_native_scope {n N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+theorem cell_seedPair_native_scope {n N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
     {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
     {t : Four} (ht : t ∈ (ordinaryTuples n N E).filter (fun u => coordinates N u ∈ cell n j))
-    (i : Fin 2) {q : ℕ × ℕ} {k : ℕ} :
+    (i : Fin 2) {q : ℕ × ℕ} {k cap : ℕ} {y : ℝ} :
     let B := gridBox n j
     let p := boxPolicy B
     let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
     let Q := (N : ℝ) ^ level
     let b := fullPrefix t
     let m := b * q.1 * q.2
-    let z := cutoff Q b (227 / 50)
-    let rho := actualSmallRosserPlus (m * N) ⌈z⌉₊ (pairChildCutoff Q b q) (Q / m)
+    let rho := actualSmallRosserPlus (m * N) cap y (Q / m)
     level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
-    q ∈ seedOrdinaryPairPrimes N Q b i → rho k ≠ 0 →
+    q ∈ seedPairPrimes N Q b i → rho k ≠ 0 →
     Squarefree (m * k) ∧ (m * k).Coprime N ∧
       ((m * k : ℕ) : ℝ) < (N : ℝ) ^ (153 / 256 : ℝ) ∧ |rho k| ≤ 1 := by
-  intro B p level Q b m z rho hshort hq hk
+  intro B p level Q b m rho hshort hq hk
   obtain ⟨hprofile, hlevel⟩ := cell_level_bounds heta j hordinary
   obtain ⟨hUfloor, hrow, hwall⟩ := cell_row_bounds hN E heta j ht hprofile hshort
   have hNr : (1 : ℝ) < N := by exact_mod_cast hN
   have hU : 1 < Q / (b : ℝ) := (Real.one_lt_rpow hNr (by norm_num)).trans_le hUfloor
   have hs := (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1
-  have hq' := Finset.mem_filter.mp (Finset.mem_filter.mp hq).1
+  have hq' := Finset.mem_filter.mp hq
   have h₁ := mem_primeWindow.mp (Finset.mem_product.mp hq'.1).1
   have h₂ := mem_primeWindow.mp (Finset.mem_product.mp hq'.1).2
   have hlarge : (q.2 : ℝ) < cutoff Q b (11 / 5) := by
@@ -310,6 +338,25 @@ theorem cell_gammaFiveSix_native_scope {n N : ℕ} (hN : 1 < N) {E : ℕ × ℕ 
   rw [Nat.cast_mul]
   exact ((mul_comm (m : ℝ) (k : ℝ)).trans_lt ((lt_div_iff₀ (Nat.cast_pos.mpr hm)).mp ha.2.1)).trans
     (Real.rpow_lt_rpow_of_exponent_lt hNr hlevel)
+
+theorem cell_gammaFiveSix_native_scope {n N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
+    {t : Four} (ht : t ∈ (ordinaryTuples n N E).filter (fun u => coordinates N u ∈ cell n j))
+    (i : Fin 2) {q : ℕ × ℕ} {k : ℕ} :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    let Q := (N : ℝ) ^ level
+    let b := fullPrefix t
+    let m := b * q.1 * q.2
+    let z := cutoff Q b (227 / 50)
+    let rho := actualSmallRosserPlus (m * N) ⌈z⌉₊ (pairChildCutoff Q b q) (Q / m)
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    q ∈ seedOrdinaryPairPrimes N Q b i → rho k ≠ 0 →
+    Squarefree (m * k) ∧ (m * k).Coprime N ∧
+      ((m * k : ℕ) : ℝ) < (N : ℝ) ^ (153 / 256 : ℝ) ∧ |rho k| ≤ 1 := by
+  intro B p level Q b m z rho hshort hq hk
+  exact cell_seedPair_native_scope hN heta j hordinary ht i hshort (Finset.mem_filter.mp hq).1 hk
 
 abbrev PairLabel := Σ _ : Four, Σ _ : Fin 2, ℕ × ℕ
 
@@ -359,6 +406,53 @@ theorem pairSlot_prime_floor {N : ℕ} {Q : ℝ} {E : ℕ × ℕ → Prop} {u : 
   · exact ⟨hs'.1, hz.trans hs'.2.2.1⟩
   · exact ⟨hl'.1, (hz.trans hs'.2.2.1).trans (by exact_mod_cast hp'.2.le)⟩
 
+/-- Classical distribution on the actual six marks, valid for subwindows
+of the same physical pair cells and their own upper coefficients. -/
+theorem exists_cell_seedPair_short_paid {n : ℕ} (E : ℕ × ℕ → Prop)
+    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
+    (P : ℕ → ℝ → ℕ → Fin 2 → Finset (ℕ × ℕ))
+    (cap : ℕ → ℝ → ℕ → ℕ) (cut : ℝ → ℕ → ℕ × ℕ → ℝ) (tag : Fin 2 → Fin 2)
+    (hsub : ∀ (N : ℕ) (Q : ℝ) (b : ℕ), 1 < Q / (b : ℝ) → ∀ i, P N Q b i ⊆ seedPairPrimes N Q b (tag i))
+    (reserve : ℝ) (hreserve : 0 < reserve) :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    ∃ X : ℝ, 0 < X ∧ ∀ᶠ N : ℕ in atTop,
+      let Q := (N : ℝ) ^ level
+      let S := (ordinaryTuples n N E).filter (fun t => coordinates N t ∈ cell n j)
+      let D := S.image fullPrefix
+      |seedPairAPPart P cap cut N Q D (fun m => m ≤ panModulusCutoff N X)| ≤
+        reserve * singularNormalization N := by
+  intro B p level hshort
+  have hprofile := (cell_level_bounds heta j hordinary).1
+  let Q (N : ℕ) := (N : ℝ) ^ level
+  let S (N : ℕ) (F : ℕ × ℕ → Prop) := (ordinaryTuples n N F).filter (fun t => coordinates N t ∈ cell n j)
+  let labels (N : ℕ) (F : ℕ × ℕ → Prop) : Finset PairLabel :=
+    (S N F).sigma fun t => (Finset.univ : Finset (Fin 2)).sigma fun i => P N (Q N) (fullPrefix t) i
+  have hselector (N : ℕ) (F : ℕ × ℕ → Prop) : S N F ⊆ P5U1011JointOverlap.jointSelector N F :=
+    (Finset.filter_subset _ _).trans (Finset.filter_subset _ _)
+  have hfloor (N : ℕ) (F : ℕ × ℕ → Prop) (hN : 1 < N) (u : PairLabel)
+      (hu : u ∈ labels N F) (i : Fin 6) :
+      (pairSlot u i).Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ (pairSlot u i : ℝ) := by
+    obtain ⟨ht, hu⟩ := Finset.mem_sigma.mp hu
+    have hUfloor := (cell_row_bounds hN F heta j ht hprofile hshort).1
+    have hU : 1 < Q N / (fullPrefix u.1 : ℝ) :=
+      (Real.one_lt_rpow (by exact_mod_cast hN) (by norm_num)).trans_le hUfloor
+    exact pairSlot_prime_floor hN (hselector N F ht) hUfloor
+      (hsub N (Q N) (fullPrefix u.1) hU u.2.1 (Finset.mem_sigma.mp hu).2) i
+  obtain ⟨X, hX, hpaid⟩ := exists_native_pair_short_paid labels pairModulus
+    (fun u => u.2.1) pairSlot (fun N u => cap N (Q N) (fullPrefix u.1))
+    (fun N u => cut (Q N) (fullPrefix u.1) u.2.2)
+    (fun N u => Q N / (pairModulus u : ℝ)) pairModulus_eq_prod
+    (fun _ _ _ _ _ _ => pairLabel_eq_of_tag_slot) hfloor reserve hreserve
+  refine ⟨X, hX, ?_⟩
+  filter_upwards [hpaid] with N h
+  have hprefix : Set.InjOn fullPrefix (S N E : Set Four) :=
+    prefix_injOn_joint.mono (hselector N E)
+  change |seedPairAPPart P cap cut N (Q N) ((S N E).image fullPrefix) _| ≤ _
+  simpa only [seedPairAPPart, Finset.sum_image hprefix, labels, Finset.sum_sigma, pairModulus] using h E
+
 /-- Classical distribution pays the short portion of the actual positive pair remainders. -/
 theorem exists_cell_gammaFiveSix_long {n : ℕ} (E : ℕ × ℕ → Prop)
     {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
@@ -375,54 +469,30 @@ theorem exists_cell_gammaFiveSix_long {n : ℕ} (E : ℕ × ℕ → Prop)
         (1 + epsilon) * gammaFiveSixTheta N Q D + gammaFiveSixLongAP N Q D X +
           gammaFiveCorner N Q D + gammaSevenTwentyOne N Q D + reserve * singularNormalization N := by
   intro B p level hshort
-  have hprofile := (cell_level_bounds heta j hordinary).1
-  let Q (N : ℕ) := (N : ℝ) ^ level
-  let S (N : ℕ) (E : ℕ × ℕ → Prop) :=
-    (ordinaryTuples n N E).filter (fun t => coordinates N t ∈ cell n j)
-  let labels (N : ℕ) (E : ℕ × ℕ → Prop) : Finset PairLabel :=
-    (S N E).sigma fun t => (Finset.univ : Finset (Fin 2)).sigma fun i =>
-      seedOrdinaryPairPrimes N (Q N) (fullPrefix t) i
-  have hselector (N : ℕ) (E : ℕ × ℕ → Prop) {t : Four} (ht : t ∈ S N E) :
-      t ∈ P5U1011JointOverlap.jointSelector N E :=
-    (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1
-  have hfloor (N : ℕ) (E : ℕ × ℕ → Prop) (hN : 1 < N) (u : PairLabel)
-      (hu : u ∈ labels N E) (i : Fin 6) :
-      (pairSlot u i).Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ pairSlot u i := by
-    obtain ⟨ht, hu⟩ := Finset.mem_sigma.mp hu
-    have hp := (Finset.mem_filter.mp (Finset.mem_sigma.mp hu).2).1
-    exact pairSlot_prime_floor hN (hselector N E ht) (cell_row_bounds hN E heta j ht hprofile hshort).1 hp i
-  obtain ⟨X, hX, hpaid⟩ := exists_native_pair_short_paid labels pairModulus
-    (fun u => u.2.1) pairSlot (fun N u => ⌈cutoff (Q N) (fullPrefix u.1) (227 / 50)⌉₊)
-    (fun N u => pairChildCutoff (Q N) (fullPrefix u.1) u.2.2)
-    (fun N u => Q N / (pairModulus u : ℝ)) pairModulus_eq_prod
-    (fun _ _ _ _ _ _ => pairLabel_eq_of_tag_slot) hfloor reserve hreserve
+  obtain ⟨X, hX, hpaid⟩ := exists_cell_seedPair_short_paid E heta j hordinary
+    seedOrdinaryPairPrimes (fun _ Q b => ⌈cutoff Q b (227 / 50)⌉₊) pairChildCutoff id
+    (fun _ _ _ _ _ => Finset.filter_subset _ _) reserve hreserve hshort
   refine ⟨X, hX, ?_⟩
   filter_upwards [eventually_cell_gammaFiveSix_upper E heta j hordinary epsilon hepsilon hshort,
     hpaid] with N hupper hpay
   intro hEven
-  dsimp only
-  let D := (S N E).image fullPrefix
-  have hprefix : Set.InjOn fullPrefix (S N E : Set Four) :=
-    prefix_injOn_joint.mono (fun _ ht => hselector N E ht)
-  have hs : |gammaFiveSixAPPart N (Q N) D (fun m => m ≤ panModulusCutoff N X)| ≤
-      reserve * singularNormalization N := by
-    simpa only [labels, D, gammaFiveSixAPPart, Finset.sum_image hprefix, Finset.sum_sigma, pairModulus]
-      using hpay E
-  have hsplit : gammaFiveSixAPPart N (Q N) D (fun _ => True) =
-      gammaFiveSixAPPart N (Q N) D (fun m => m ≤ panModulusCutoff N X) +
-        gammaFiveSixLongAP N (Q N) D X := by
-    simp only [gammaFiveSixLongAP, gammaFiveSixAPPart, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl (fun b _ => Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl
-      (fun q _ => manuscriptNativePairAPPart_split N _ _ _ _ _)))
+  dsimp only at hpay ⊢
+  let Q := (N : ℝ) ^ level
+  let S := (ordinaryTuples n N E).filter (fun t => coordinates N t ∈ cell n j)
+  let D := S.image fullPrefix
+  have hsplit : gammaFiveSixAPPart N Q D (fun _ => True) =
+      gammaFiveSixAPPart N Q D (fun m => m ≤ panModulusCutoff N X) +
+        gammaFiveSixLongAP N Q D X := seedPairAPPart_split _ _ _ _ _ _ _
   have hu := hupper hEven
-  change gammaFiveTwentyOne N (Q N) D ≤ (1 + epsilon) * gammaFiveSixTheta N (Q N) D +
-    gammaFiveSixAPPart N (Q N) D (fun _ => True) +
-    gammaFiveCorner N (Q N) D + gammaSevenTwentyOne N (Q N) D at hu
+  change gammaFiveTwentyOne N Q D ≤ (1 + epsilon) * gammaFiveSixTheta N Q D +
+    gammaFiveSixAPPart N Q D (fun _ => True) +
+    gammaFiveCorner N Q D + gammaSevenTwentyOne N Q D at hu
   rw [hsplit] at hu
-  change gammaFiveTwentyOne N (Q N) D ≤
-    (1 + epsilon) * gammaFiveSixTheta N (Q N) D + gammaFiveSixLongAP N (Q N) D X +
-    gammaFiveCorner N (Q N) D + gammaSevenTwentyOne N (Q N) D + reserve * singularNormalization N
-  exact (le_trans hu (by linarith only [(abs_le.mp hs).2]))
+  change gammaFiveTwentyOne N Q D ≤
+    (1 + epsilon) * gammaFiveSixTheta N Q D + gammaFiveSixLongAP N Q D X +
+    gammaFiveCorner N Q D + gammaSevenTwentyOne N Q D + reserve * singularNormalization N
+  change |gammaFiveSixAPPart N Q D (fun m => m ≤ panModulusCutoff N X)| ≤ _ at hpay
+  exact (le_trans hu (by linarith only [(abs_le.mp hpay).2]))
 
 private theorem seedOrdinaryPairPrimes_coordinates {N b : ℕ} {Q : ℝ} (hU : 1 < Q / (b : ℝ))
     {i : Fin 2} {p : ℕ × ℕ} (hp : p ∈ seedOrdinaryPairPrimes N Q b i) :
@@ -484,11 +554,13 @@ private theorem seedOrdinaryPairPrimes_coordinates {N b : ℕ} {Q : ℝ} (hU : 1
       · exact (habove ht.1 ht.2.2.2).trans_le (by norm_num)
     exact Fin.forall_fin_two.mpr ⟨horder.trans htop₂, htop₂⟩
 
-/-- The ordinary Γ5 and Γ6 child main terms are bounded by their original
-open-domain integrals against the actual common-level parent main term. -/
-theorem eventually_cell_gammaFiveSixTheta_upper {n : ℕ} (E : ℕ × ℕ → Prop)
+theorem eventually_cell_seedPairTheta_upper {n : ℕ} (E : ℕ × ℕ → Prop)
     {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
-    (epsilon : ℝ) (hepsilon : 0 < epsilon) :
+    (P : ℕ → ℝ → ℕ → Fin 2 → Finset (ℕ × ℕ)) (tag : Fin 2 → Fin 2) (I : Fin 2 → ℝ)
+    (hsub : ∀ (N : ℕ) (Q : ℝ) (b : ℕ), 1 < Q / (b : ℝ) → ∀ i, P N Q b i ⊆ seedPairPrimes N Q b (tag i))
+    (epsilon : ℝ)
+    (hharm : ∀ i : Fin 2, ∃ T : ℝ, 1 < T ∧ ∀ (N : ℕ) (Q : ℝ) (b : ℕ), T ≤ Q / (b : ℝ) →
+      ∑ q ∈ P N Q b i, ordinaryPairWeight (Q / b) q ≤ I i + epsilon / 2) :
     let B := gridBox n j
     let p := boxPolicy B
     let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
@@ -497,12 +569,11 @@ theorem eventually_cell_gammaFiveSixTheta_upper {n : ℕ} (E : ℕ × ℕ → Pr
       let Q := (N : ℝ) ^ level
       let S := (ordinaryTuples n N E).filter (fun t => coordinates N t ∈ cell n j)
       let D := S.image fullPrefix
-      gammaFiveSixTheta N Q D ≤
-        ((∑ i : Fin 2, manuscriptWSeedOrdinaryPairIntegral i) + epsilon) * Theta N Q D (fun _ => 1) := by
+      seedPairTheta P N Q D ≤
+        ((∑ i : Fin 2, I i) + epsilon) * Theta N Q D (fun _ => 1) := by
   intro B p level hshort
   have hprofile := (cell_level_bounds heta j hordinary).1
-  have hT (i : Fin 2) := exists_ordinaryPairHarmonic_upper i (epsilon / 2) (half_pos hepsilon)
-  choose T hT harm using hT
+  choose T hT harm using hharm
   have hUa : Tendsto (fun N : ℕ => (N : ℝ) ^ (417 / 5000 : ℝ)) atTop atTop :=
     (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
   have hEta : Tendsto (fun N : ℕ => (N : ℝ) ^ (a / (227 / 50))) atTop atTop :=
@@ -517,7 +588,7 @@ theorem eventually_cell_gammaFiveSixTheta_upper {n : ℕ} (E : ℕ × ℕ → Pr
   have hsum : Theta N Q D (fun _ => 1) = ∑ b ∈ D, Theta N Q {b} (fun _ => 1) := by
     simp only [Theta, Finset.sum_singleton, one_mul, Finset.mul_sum]
   rw [hsum, Finset.mul_sum]
-  unfold gammaFiveSixTheta
+  unfold seedPairTheta
   apply Finset.sum_le_sum
   intro b hb
   obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hb
@@ -534,30 +605,24 @@ theorem eventually_cell_gammaFiveSixTheta_upper {n : ℕ} (E : ℕ × ℕ → Pr
     simp only [theta, Theta, Finset.sum_singleton, one_mul]
     exact mul_nonneg (by positivity) (div_nonneg hC (mul_nonneg (Nat.cast_nonneg _) hlog))
   have hz := pairCutoff_floor hN1 hUfloor
-  change (∑ i : Fin 2, ∑ q ∈ seedOrdinaryPairPrimes N Q b i, Theta N Q {b * q.1 * q.2} (fun _ => 1)) ≤
-    ((∑ i : Fin 2, manuscriptWSeedOrdinaryPairIntegral i) + epsilon) * theta
+  change (∑ i : Fin 2, ∑ q ∈ P N Q b i, Theta N Q {b * q.1 * q.2} (fun _ => 1)) ≤
+    ((∑ i : Fin 2, I i) + epsilon) * theta
   calc
-    _ ≤ ∑ i : Fin 2, theta * (manuscriptWSeedOrdinaryPairIntegral i + epsilon / 2) := by
+    _ ≤ ∑ i : Fin 2, theta * (I i + epsilon / 2) := by
       apply Finset.sum_le_sum
       intro i _
-      let P := seedOrdinaryPairPrimes N Q b i
+      let W := P N Q b i
       have hTU : T i ≤ U := by
         fin_cases i
         · exact ((le_max_left _ _).trans hNa).trans hUfloor
         · exact ((le_max_right _ _).trans hNa).trans hUfloor
-      have hdata (q : ℕ × ℕ) (hq : q ∈ P) :
-          q.1.Prime ∧ q.2.Prime ∧ ordinaryPairClosed i (pairPointAt U q) ∧
-            ∀ k, pairPointAt U q k < 25 / 61 := by
-        have hq' := Finset.mem_product.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hq).1).1
-        exact ⟨(mem_primeWindow.mp hq'.1).1, (mem_primeWindow.mp hq'.2).1,
-          seedOrdinaryPairPrimes_coordinates hU hq⟩
-      refine (show (∑ q ∈ P, Theta N Q {b * q.1 * q.2} (fun _ => 1)) ≤
-        theta * ∑ q ∈ P, ordinaryPairWeight U q from ?_).trans
-        (mul_le_mul_of_nonneg_left (harm i U hTU P hdata) htheta)
+      refine (show (∑ q ∈ W, Theta N Q {b * q.1 * q.2} (fun _ => 1)) ≤
+        theta * ∑ q ∈ W, ordinaryPairWeight U q from ?_).trans
+        (mul_le_mul_of_nonneg_left (harm i N Q b hTU) htheta)
       rw [Finset.mul_sum]
       apply Finset.sum_le_sum
       intro q hq
-      have hq' := Finset.mem_filter.mp (Finset.mem_filter.mp hq).1
+      have hq' := Finset.mem_filter.mp (hsub N Q b hU i hq)
       obtain ⟨hq₁, hq₂⟩ := Finset.mem_product.mp hq'.1
       have hs := mem_primeWindow.mp hq₁
       have ht := mem_primeWindow.mp hq₂
@@ -565,10 +630,53 @@ theorem eventually_cell_gammaFiveSixTheta_upper {n : ℕ} (E : ℕ × ℕ → Pr
         ((subproduct_coprime_target hsel Finset.univ).mul_left hs.2.1).mul_left ht.2.1
       have hp₁ : (2 : ℝ) < q.1 := (by norm_num : (2 : ℝ) < 3).trans_le (hNeta.trans (hz.trans hs.2.2.1))
       have hp₂ : (2 : ℝ) < q.2 := hp₁.trans (by exact_mod_cast hq'.2)
-      have htop := (hdata q hq).2.2.2
+      have hlarge : (q.2 : ℝ) ≤ U ^ (25 / 61 : ℝ) := by
+        have hh := ht.2.2.2.le
+        have hj : tag i = 0 ∨ tag i = 1 := by omega
+        rcases hj with hj | hj
+        · rw [hj] at hh
+          exact hh.trans (Real.rpow_le_rpow_of_exponent_le hU.le
+            (show (1 / (29 / 10 : ℝ)) ≤ 25 / 61 by norm_num))
+        · rw [hj] at hh
+          change (q.2 : ℝ) ≤ U ^ (1 / (61 / 25 : ℝ)) at hh
+          simpa only [show (1 / (61 / 25 : ℝ)) = 25 / 61 by norm_num] using hh
+      have hlog := Real.log_pos hU
+      have htop : pairPointAt U q 1 ≤ 25 / 61 := by
+        have hh := Real.log_le_log (Nat.cast_pos.mpr ht.1.pos) hlarge
+        rw [Real.log_rpow (zero_lt_one.trans hU)] at hh
+        exact (div_le_iff₀ hlog).mpr hh
+      have hord : pairPointAt U q 0 ≤ pairPointAt U q 1 :=
+        div_le_div_of_nonneg_right
+          (Real.log_le_log (Nat.cast_pos.mpr hs.1.pos) (by exact_mod_cast hq'.2.le)) hlog.le
       exact ordinaryPairTheta_le hN hbpos hU hs.1 ht.1 (by exact_mod_cast hp₁) (by exact_mod_cast hp₂) hc
-        (by linarith only [htop 0, htop 1])
+        (by linarith only [htop, hord])
     _ = _ := by simp only [Fin.sum_univ_two]; ring
+
+/-- The ordinary Γ5 and Γ6 child main terms are bounded by their original
+open-domain integrals against the actual common-level parent main term. -/
+theorem eventually_cell_gammaFiveSixTheta_upper {n : ℕ} (E : ℕ × ℕ → Prop)
+    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
+    (epsilon : ℝ) (hepsilon : 0 < epsilon) :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    ∀ᶠ N : ℕ in atTop,
+      let Q := (N : ℝ) ^ level
+      let S := (ordinaryTuples n N E).filter (fun t => coordinates N t ∈ cell n j)
+      let D := S.image fullPrefix
+      gammaFiveSixTheta N Q D ≤
+        ((∑ i : Fin 2, manuscriptWSeedOrdinaryPairIntegral i) + epsilon) * Theta N Q D (fun _ => 1) := by
+  apply eventually_cell_seedPairTheta_upper E heta j hordinary
+    seedOrdinaryPairPrimes id manuscriptWSeedOrdinaryPairIntegral
+    (fun _ _ _ _ _ => Finset.filter_subset _ _) epsilon
+  intro i
+  obtain ⟨T, hT, h⟩ := exists_ordinaryPairHarmonic_upper i (epsilon / 2) (half_pos hepsilon)
+  refine ⟨T, hT, fun N Q b hU => h (Q / b) hU _ ?_⟩
+  intro q hq
+  have hp := Finset.mem_product.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hq).1).1
+  exact ⟨(mem_primeWindow.mp hp.1).1, (mem_primeWindow.mp hp.2).1,
+    seedOrdinaryPairPrimes_coordinates (hT.trans_le hU) hq⟩
 
 /-- The actual four-prefix short-seed count after paying the short moduli
 of the first four terms and the two ordinary positive pair windows. -/
