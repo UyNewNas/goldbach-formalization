@@ -1,5 +1,6 @@
 import ImbalancedChen.P5ZU1011OriginalSameQSeedFeedbackPairs
 import ImbalancedChen.P5U6ManuscriptFeedbackCounts
+import ImbalancedChen.P5ZU1011OriginalSameQSeedSwitchedBulk
 
 /-! Exact substitution of the seven already admitted F086 feedback windows
 in the original cleaned twenty-one-term count. All complements are retained. -/
@@ -2056,6 +2057,688 @@ theorem exists_cell_negative_feedback_remainders_upper {n : ℕ} (E : ℕ × ℕ
     ring
   rw [hrem]
   linarith only [houter,hmass,hAP,(abs_le.mp hshortBound).1,hinner]
+
+
+open P2EnhancedTwentyOneTrimError (trimExceptions trim_of_notMem trimExceptions_card_le)
+open P2EnhancedLiteralSieveError (exceptionalOutputs)
+open P2EnhancedPrefixMaskDefect (quotientCarrier)
+open P5U6CausalLevelGeometry (manuscript_switch_tuple_mem manuscript_switch_cutoff_mem)
+open P2EnhancedThetaReciprocalMass (Theta_lower)
+open P2EnhancedCollisionThetaPayment (power_log_error_budget residual_level_le_N)
+open MathlibNt.SieveTheory.SingularSeries (liuUniversalProduct liuUniversalProduct_pos)
+
+/-- The cleaned original anchors are contained in the already estimated
+native source carriers. -/
+private theorem clean_anchor_le_source (N b : ℕ) (z : ℝ) :
+    cleanCount N b b z ≤ (sourceSieveCount N b (b * N) z : ℝ) := by
+  have hsub : cleanCarrier N b b z ⊆ sieveCarrier N b (b * N) z := by
+    intro r hr
+    obtain ⟨hr, _⟩ := Finset.mem_filter.mp hr
+    change r ∈ sieveCarrier N b 1 z at hr
+    obtain ⟨hR,hp,hd,hs⟩ := Finset.mem_filter.mp hr
+    exact Finset.mem_filter.mpr ⟨hR,hp,hd,fun q hq _ => hs q hq (Nat.coprime_one_right _)⟩
+  unfold cleanCount sourceSieveCount
+  rw [sourceSieveCarrier_of_dvd_modulus N (dvd_mul_right b N)]
+  exact_mod_cast Finset.card_le_card hsub
+
+/-- Both clean anchors use exactly the existing Gamma1 estimate. -/
+theorem exists_cell_clean_anchors_upper {n : ℕ} (E : ℕ × ℕ → Prop)
+    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
+    (epsilon reserve : ℝ) (hepsilon : 0 < epsilon) (hreserve : 0 < reserve) :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    ∃ X : ℝ, 0 < X ∧ ∀ᶠ N : ℕ in atTop, Even N →
+      let Q := (N : ℝ) ^ level
+      let S := (ordinaryTuples n N E).filter (fun t => coordinates N t ∈ cell n j)
+      let D := S.image fullPrefix
+      (∑ t ∈ S, (4 * cleanCount N (fullPrefix t) (fullPrefix t) (cutoff Q (fullPrefix t) (227 / 50)) +
+        cleanCount N (fullPrefix t) (fullPrefix t) (cutoff Q (fullPrefix t) (353 / 100)))) ≤
+      (4 * wuUpperCoefficient (227 / 50) + wuUpperCoefficient (353 / 100) + epsilon) *
+        Theta N Q D (fun _ => 1) + gammaOneLongAP N Q D X + reserve * singularNormalization N := by
+  intro B p level hshort
+  obtain ⟨X,hX,hbound⟩ := exists_cell_gammaOne_long E heta j hordinary epsilon reserve hepsilon hreserve hshort
+  refine ⟨X,hX,?_⟩
+  filter_upwards [hbound] with N hbound
+  intro he Q S D
+  have hS : S ⊆ P5U1011JointOverlap.jointSelector N E :=
+    fun _ ht => (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1
+  have huniq : Set.InjOn fullPrefix (S : Set Four) := prefix_injOn_joint.mono hS
+  refine le_trans ?_ (hbound he)
+  unfold gammaOne
+  rw [Finset.sum_image huniq]
+  exact Finset.sum_le_sum (fun t _ => add_le_add
+    (mul_le_mul_of_nonneg_left (clean_anchor_le_source N (fullPrefix t) _) (by norm_num))
+    (clean_anchor_le_source N (fullPrefix t) _))
+
+/-- The original closed word dictionary is exhaustive for the increasing
+colour words in the thirteen retained boxes. -/
+private theorem closed_word_back {i : ℕ} (hi : i ∈ Finset.Icc 9 21) (w : List ℕ)
+    (hs : w.Pairwise (· ≤ ·))
+    (hf : List.Forall₂ (fun k (I : ℕ × ℕ) => I.1 ≤ k ∧ k ≤ I.2) w (manuscriptBox i)) :
+    w ∈ secondFunctionalMotherGammaWords i := by
+  obtain ⟨h9,h21⟩ := Finset.mem_Icc.mp hi
+  interval_cases i
+  all_goals
+    simp only [manuscriptBox] at hf
+    repeat' (rw [List.forall₂_cons_right_iff] at hf; obtain ⟨q,u,hq,hf,rfl⟩ := hf)
+    simp_all [secondFunctionalMotherGammaWords]
+    omega
+
+/-- A colour is in its closed box's band range unless the selected prime
+lies on the upper boundary. -/
+private theorem colour_fits_closed {x y z w v : ℝ} {q k l : ℕ}
+    (_hxy : x ≤ y) (hyz : y ≤ z) (hzw : z ≤ w) (_hwv : w ≤ v)
+    (hk : k ≤ 3) (hl : l ≤ 3)
+    (hlo : edge x y z w v k ≤ (q : ℝ))
+    (hhi : (q : ℝ) < edge x y z w v (l+1)) :
+    k ≤ secondFunctionalMotherColour y z w q ∧ secondFunctionalMotherColour y z w q ≤ l := by
+  interval_cases k
+  all_goals interval_cases l
+  all_goals
+    norm_num [edge] at hlo hhi
+    unfold secondFunctionalMotherColour
+    split_ifs <;> norm_num <;> linarith
+
+private def seedEdges (Q : ℝ) (b : ℕ) : Finset ℝ :=
+  {cutoff Q b (227 / 50), cutoff Q b (353 / 100), cutoff Q b (29 / 10),
+    cutoff Q b (61 / 25), cutoff Q b (11 / 5)}
+
+/-- The only difference between the manuscript closed words and the
+already estimated native colour words is the endpoint or target-divisor
+exception. No unit cofactor is removed. -/
+private theorem closed_tail_mem_native {N b i : ℕ} {Q : ℝ} {l : List ℕ}
+    (hU : 1 ≤ Q / (b : ℝ)) (hi : i ∈ Finset.Icc 9 21)
+    (hl : l ∈ manuscriptTuples (cutoff Q b (227 / 50)) (cutoff Q b (353 / 100))
+      (cutoff Q b (29 / 10)) (cutoff Q b (61 / 25)) (cutoff Q b (11 / 5)) i)
+    (hclean : ∀ q ∈ l, q.Coprime N ∧ (q : ℝ) ∉ seedEdges Q b) :
+    l ∈ seedSwitchTuples N Q b i := by
+  let x := cutoff Q b (227 / 50)
+  let y := cutoff Q b (353 / 100)
+  let z := cutoff Q b (29 / 10)
+  let w := cutoff Q b (61 / 25)
+  let v := cutoff Q b (11 / 5)
+  let col := secondFunctionalMotherColour y z w
+  obtain ⟨hxy,hyz,hzw,hwv⟩ := P2EnhancedTwentyOneSameQWeighted.cutoff_order Q b hU
+  obtain ⟨hraw,hbox⟩ := Finset.mem_filter.mp hl
+  obtain ⟨hlen,hord,hpr⟩ := (secondFunctionalMother_tuple_mem _ _ _).mp hraw
+  have hi8 : ¬ i ≤ 8 := by have := (Finset.mem_Icc.mp hi).1; omega
+  change List.Forall₂ (fun (q : ℕ) (I : ℕ × ℕ) =>
+    if i ≤ 8 then edge x y z w v I.1 < (q : ℝ) ∧ (q : ℝ) < edge x y z w v (I.2+1)
+    else edge x y z w v I.1 ≤ (q : ℝ) ∧ (q : ℝ) ≤ edge x y z w v (I.2+1)) l (manuscriptBox i) at hbox
+  simp only [if_neg hi8] at hbox
+  have hI (I : ℕ × ℕ) (hI : I ∈ manuscriptBox i) : I.1 ≤ 3 ∧ I.2 ≤ 3 := by
+    obtain ⟨h9,h21⟩ := Finset.mem_Icc.mp hi
+    interval_cases i <;> simp [manuscriptBox] at hI <;> aesop
+  have hed (j : ℕ) : edge x y z w v j ∈ seedEdges Q b := by
+    unfold edge seedEdges
+    dsimp only [x,y,z,w,v]
+    split_ifs <;> simp
+  have hupper (j : ℕ) : edge x y z w v j ≤ v := by
+    unfold edge
+    split_ifs <;> linarith only [hxy,hyz,hzw,hwv]
+  have hfits : List.Forall₂ (fun q I => I.1 ≤ col q ∧ col q ≤ I.2) l (manuscriptBox i) := by
+    rw [List.forall₂_iff_get] at hbox ⊢
+    refine ⟨hbox.1,?_⟩
+    intro k hk hk'
+    let q := l.get ⟨k,hk⟩
+    let I := (manuscriptBox i).get ⟨k,hk'⟩
+    have h := hbox.2 k hk hk'
+    have hI' := hI I (List.get_mem _ _)
+    have hneq : (q : ℝ) ≠ edge x y z w v (I.2+1) :=
+      fun he => (hclean q (List.get_mem _ _)).2 (he ▸ hed _)
+    exact colour_fits_closed hxy hyz hzw hwv hI'.1 hI'.2 h.1 (h.2.lt_of_ne hneq)
+  have htop (q : ℕ) (hq : q ∈ l) : (q : ℝ) < v := by
+    obtain ⟨k,hk,rfl⟩ := List.mem_iff_getElem.mp hq
+    have hbox' := (List.forall₂_iff_get.mp hbox)
+    have hk' : k < (manuscriptBox i).length := hbox'.1 ▸ hk
+    have hh := hbox'.2 k hk hk'
+    have hle := hh.2.trans (hupper _)
+    exact hle.lt_of_ne (fun he => (hclean _ (List.getElem_mem hk)).2 (he ▸ by
+      unfold seedEdges; simp [v]))
+  refine Finset.mem_filter.mpr ⟨(secondFunctionalMother_tuple_mem _ _ _).mpr
+    ⟨hlen,hord,fun q hq => ?_⟩,?_⟩
+  · obtain ⟨hqP,_,hqlo,_⟩ := mem_primeWindow.mp (hpr q hq)
+    exact mem_primeWindow.mpr ⟨hqP,(hclean q hq).1,hqlo,htop q hq⟩
+  · change l.map col ∈ secondFunctionalMotherGammaWords i
+    apply closed_word_back hi _
+    · rw [List.pairwise_map]
+      exact hord.imp (fun h => secondFunctionalMother_colour_monotone y z w h.le)
+    · exact List.forall₂_map_left_iff.mpr hfits
+
+
+/-- The existing output exception set pays precisely the omitted labels
+of the two positive switched families. This is a finite count comparison,
+not a further distribution estimate. -/
+private theorem clean_switch_label_transfer {L : Type*} {N b r : ℕ} {e : ℝ}
+    (hN : 4 ≤ N) (he : Even N) (hb : 0 < b) (he' : 0 < e)
+    (H : Finset ℝ) (X Y : Finset L) (sl : L → Fin r → ℕ)
+    (D : L → ℕ) (y : L → ℝ)
+    (hinj : Set.InjOn sl X)
+    (hy : ∀ l ∈ X, (N : ℝ) ^ e ≤ y l)
+    (hD : ∀ l ∈ X, Sifted 1 (D l) ((N : ℝ) ^ e))
+    (hslots : ∀ l ∈ X, ∀ j, (sl l j).Prime ∧ sl l j ∣ D l ∧ (N : ℝ) ^ e ≤ (sl l j : ℝ))
+    (hY : ∀ l ∈ X, (∀ j, (sl l j).Coprime N ∧ (sl l j : ℝ) ∉ H) → l ∈ Y) :
+    (∑ l ∈ X, cleanCount N b (b * D l) (y l)) ≤
+      (∑ l ∈ Y, cleanCount N b (b * D l) (y l)) +
+        (1 / e) ^ r * (trimExceptions N b H ((N : ℝ) ^ e)).card := by
+  let T := trimExceptions N b H ((N : ℝ) ^ e)
+  let A := X.sigma (fun l => cleanCarrier N b (b * D l) (y l))
+  let B := Y.sigma (fun l => cleanCarrier N b (b * D l) (y l))
+  let C := A.filter (fun l => l.2 ∈ T)
+  have hA (l : Sigma (fun _ : L => ℕ)) (hl : l ∈ A) :=
+    (mem_literalCarrier_iff hN he).mp (Finset.mem_filter.mp (Finset.mem_sigma.mp hl).2).1
+  have hC : (C.card : ℝ) ≤ (1 / e) ^ r * T.card :=
+    omega3_labels_card_le_allowed_outputs A (fun l => l.2) (fun l => sl l.1) T
+      (by
+        intro l hl k hk h
+        exact Sigma.ext (hinj (Finset.mem_sigma.mp hl).1 (Finset.mem_sigma.mp hk).1
+          (congrArg Prod.snd h)) (heq_of_eq (congrArg Prod.fst h)))
+      (by omega) he' (fun l hl => (hA l hl).1)
+      (by
+        intro l hl j
+        obtain ⟨hp,hd,hfloor⟩ := hslots l.1 (Finset.mem_sigma.mp hl).1 j
+        exact ⟨hp,(hd.trans (dvd_mul_left _ _)).trans (hA l hl).2.2.1,hfloor⟩)
+  have hAB : A ⊆ B ∪ C := by
+    intro l hl
+    by_cases hT : l.2 ∈ T
+    · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hl,hT⟩)
+    · apply Finset.mem_union_left
+      obtain ⟨hlX,hlC⟩ := Finset.mem_sigma.mp hl
+      obtain ⟨hpN,hp,hdiv,hr⟩ := hA l hl
+      have hbdiv : b ∣ N-l.2 := (dvd_mul_right b (D l.1)).trans hdiv
+      have hDdiv : D l.1 ∣ (N-l.2)/b := (Nat.dvd_div_iff_mul_dvd hbdiv).mpr hdiv
+      have hrough : Sifted 1 ((N-l.2)/b) ((N : ℝ)^e) := by
+        have hmul : D l.1 * ((N-l.2)/(b*D l.1)) = (N-l.2)/b := by
+          rw [← Nat.div_div_eq_div_mul, Nat.mul_div_cancel' hDdiv]
+        rw [← hmul, sifted_mul_iff]
+        exact ⟨hD l.1 hlX, fun q hq _ hz => hr q hq (hz.trans_le (hy l.1 hlX))⟩
+      obtain ⟨_,hend⟩ := trim_of_notMem hb hp hpN hbdiv hrough hT
+      have hpNcop : l.2 ∉ N.primeFactors := by
+        intro hmem
+        exact hT (Finset.mem_union_left _ (Finset.mem_union_right _ hmem))
+      refine Finset.mem_sigma.mpr ⟨hY l.1 hlX ?_,hlC⟩
+      intro j
+      obtain ⟨hq,hqD,_⟩ := hslots l.1 hlX j
+      refine ⟨hq.coprime_iff_not_dvd.mpr ?_, hend _ hq (hqD.trans hDdiv)⟩
+      intro hqN
+      have hqo := Nat.dvd_sub hqN ((hqD.trans (dvd_mul_left _ _)).trans hdiv)
+      rw [show N-(N-l.2)=l.2 by omega] at hqo
+      have hqe := (Nat.prime_dvd_prime_iff_eq hq hp).mp hqo
+      exact hpNcop (Nat.mem_primeFactors.mpr ⟨hp,hqe ▸ hqN,by omega⟩)
+  have hsum : (A.card : ℝ) ≤ (B.card : ℝ) + C.card := by
+    exact_mod_cast (Finset.card_le_card hAB).trans (Finset.card_union_le _ _)
+  have hsum' := hsum.trans (add_le_add le_rfl hC)
+  simpa only [A,B,Finset.card_sigma,Nat.cast_sum,cleanCount,T] using hsum'
+
+private theorem clean_corner_count_le_native {N b : ℕ} {Q e : ℝ}
+    (hN : 4 ≤ N) (he : Even N) (hb : 0 < b) (he' : 0 < e)
+    (hz : (N : ℝ)^e ≤ cutoff Q b (227/50)) :
+    seedCleanCornerCount N Q b ≤ gammaFiveCorner N Q {b} +
+      (1 / e)^2 * (trimExceptions N b (seedEdges Q b) ((N : ℝ)^e)).card := by
+  let X := seedCornerPairPrimes 1 Q b
+  let Y := seedCornerPairPrimes N Q b
+  let z := cutoff Q b (227/50)
+  have hw (p : ℕ × ℕ) (hp : p ∈ X) :
+      p.1.Prime ∧ p.2.Prime ∧ z ≤ (p.1 : ℝ) ∧ z ≤ (p.2 : ℝ) := by
+    have h := Finset.mem_product.mp (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).1
+    exact ⟨(mem_primeWindow.mp h.1).1,(mem_primeWindow.mp h.2).1,
+      (mem_primeWindow.mp h.1).2.2.1,(mem_primeWindow.mp h.2).2.2.1⟩
+  have htr := clean_switch_label_transfer hN he hb he' (seedEdges Q b) X Y
+    (fun p => (![p.1,p.2] : Fin 2 → ℕ)) (fun p => p.1*p.2) (fun _ => z)
+    (by intro x _ y _ h; exact Prod.ext (congrFun h 0) (congrFun h 1))
+    (fun _ _ => hz)
+    (fun p hp => (sifted_mul_iff _ _ _ _).mpr
+      ⟨sifted_prime_of_le (hw p hp).1 (hz.trans (hw p hp).2.2.1),
+       sifted_prime_of_le (hw p hp).2.1 (hz.trans (hw p hp).2.2.2)⟩)
+    (by
+      intro p hp j
+      have h := hw p hp
+      fin_cases j
+      · exact ⟨h.1,dvd_mul_right _ _,hz.trans h.2.2.1⟩
+      · exact ⟨h.2.1,dvd_mul_left _ _,hz.trans h.2.2.2⟩)
+    (by
+      intro p hp h
+      obtain ⟨hp',hwall⟩ := Finset.mem_filter.mp hp
+      obtain ⟨hp'',horder⟩ := Finset.mem_filter.mp hp'
+      obtain ⟨hp₁,hp₂⟩ := Finset.mem_product.mp hp''
+      obtain ⟨h₁,_,hl₁,hh₁⟩ := mem_primeWindow.mp hp₁
+      obtain ⟨h₂,_,hl₂,hh₂⟩ := mem_primeWindow.mp hp₂
+      exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
+        ⟨mem_primeWindow.mpr ⟨h₁,(h 0).1,hl₁,hh₁⟩,
+         mem_primeWindow.mpr ⟨h₂,(h 1).1,hl₂,hh₂⟩⟩,horder⟩,hwall⟩)
+  have hnative : (∑ p ∈ Y, cleanCount N b (b*p.1*p.2) z) ≤ gammaFiveCorner N Q {b} := by
+    unfold gammaFiveCorner
+    rw [Finset.sum_singleton]
+    apply Finset.sum_le_sum
+    intro p hp
+    have h := hw p (by
+      obtain ⟨hp',hwall⟩ := Finset.mem_filter.mp hp
+      obtain ⟨hp'',horder⟩ := Finset.mem_filter.mp hp'
+      obtain ⟨hp₁,hp₂⟩ := Finset.mem_product.mp hp''
+      obtain ⟨h₁,_,hl₁,hh₁⟩ := mem_primeWindow.mp hp₁
+      obtain ⟨h₂,_,hl₂,hh₂⟩ := mem_primeWindow.mp hp₂
+      exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
+        ⟨mem_primeWindow.mpr ⟨h₁,Nat.coprime_one_right _,hl₁,hh₁⟩,
+         mem_primeWindow.mpr ⟨h₂,Nat.coprime_one_right _,hl₂,hh₂⟩⟩,horder⟩,hwall⟩)
+    have hsub : cleanCarrier N b (b*p.1*p.2) z ⊆ sourceSieveCarrier N (b*p.1*p.2) (b*N) z := by
+      intro r hr
+      obtain ⟨hr,_⟩ := Finset.mem_filter.mp hr
+      change r ∈ sieveCarrier N (b*p.1*p.2) 1 z at hr
+      obtain ⟨hR,hp',hd,hs⟩ := Finset.mem_filter.mp hr
+      refine Finset.mem_filter.mpr ⟨hR,hp',hd,?_⟩
+      rw [← Nat.mul_div_cancel' hd, sifted_mul_iff]
+      refine ⟨?_,fun q hq _ => hs q hq (Nat.coprime_one_right _)⟩
+      rw [sifted_mul_iff, sifted_mul_iff]
+      exact ⟨⟨fun q hq hcop _ hqd => (hq.coprime_iff_not_dvd.mp hcop)
+        (dvd_mul_of_dvd_left hqd N),sifted_prime_of_le h.1 h.2.2.1⟩,
+        sifted_prime_of_le h.2.1 h.2.2.2⟩
+    change cleanCount N b (b*p.1*p.2) z ≤ (sourceSieveCount N (b*p.1*p.2) (b*N) z : ℝ)
+    unfold cleanCount sourceSieveCount
+    exact_mod_cast Finset.card_le_card hsub
+  change seedCleanCornerCount N Q b ≤ _
+  unfold seedCleanCornerCount at *
+  exact (by
+    have hh : (∑ p ∈ X, cleanCount N b (b*p.1*p.2) z) ≤
+      (∑ p ∈ Y, cleanCount N b (b*p.1*p.2) z) +
+        (1/e)^2 * (trimExceptions N b (seedEdges Q b) ((N:ℝ)^e)).card := by
+      simpa only [Nat.mul_assoc] using htr
+    exact hh.trans (add_le_add hnative le_rfl))
+
+private theorem clean_tail_word_le_native {N b i : ℕ} {Q e : ℝ}
+    (hN : 4 ≤ N) (he : Even N) (hb : 0 < b) (he' : 0 < e)
+    (hU : 1 ≤ Q / (b : ℝ)) (hi : i ∈ Finset.Icc 9 21)
+    (hz : (N : ℝ)^e ≤ cutoff Q b (227/50)) :
+    let z := cutoff Q b
+    manuscriptGamma N b (z (227/50)) (z (353/100)) (z (29/10)) (z (61/25)) (z (11/5)) i ≤
+      (∑ l ∈ seedSwitchTuples N Q b i, ((quotientCarrier N b l).card : ℝ)) +
+        (1 / e)^(manuscriptBox i).length * (trimExceptions N b (seedEdges Q b) ((N : ℝ)^e)).card := by
+  intro z
+  let X := manuscriptTuples (z (227/50)) (z (353/100)) (z (29/10)) (z (61/25)) (z (11/5)) i
+  let Y := seedSwitchTuples N Q b i
+  let r := (manuscriptBox i).length
+  let sl := P2EnhancedOrderedReciprocalBudget.coordinates r
+  have hi' : i ∈ secondFunctionalMotherPrefixIndices := by
+    obtain ⟨h9,h21⟩ := Finset.mem_Icc.mp hi
+    interval_cases i <;> decide
+  have hlen (l : List ℕ) (hl : l ∈ X) : l.length = r := (manuscript_switch_tuple_mem hl).1
+  have hsl (l : List ℕ) (hl : l ∈ X) (j : Fin r) : sl l j ∈ l := by
+    have h : j.val < l.length := by rw [hlen l hl]; exact j.isLt
+    change l.getD j.val 0 ∈ l
+    rw [List.getD_eq_getElem _ _ h]
+    exact List.getElem_mem h
+  have hdata (l : List ℕ) (hl : l ∈ X) (q : ℕ) (hq : q ∈ l) :
+      q.Prime ∧ (N : ℝ)^e ≤ (q : ℝ) := by
+    have h := (manuscript_switch_tuple_mem hl).2.2 q hq
+    exact ⟨h.1,hz.trans h.2⟩
+  have hprod (l : List ℕ) (h : ∀ q ∈ l, q.Prime ∧ (N : ℝ)^e ≤ (q : ℝ)) :
+      Sifted 1 l.prod ((N : ℝ)^e) := by
+    induction l with
+    | nil => exact fun q hq _ _ hd => hq.ne_one (Nat.dvd_one.mp hd)
+    | cons q l ih =>
+      rw [List.prod_cons,sifted_mul_iff]
+      exact ⟨sifted_prime_of_le (h q List.mem_cons_self).1 (h q List.mem_cons_self).2,
+        ih (fun p hp => h p (List.mem_cons_of_mem _ hp))⟩
+  have htr := clean_switch_label_transfer hN he hb he' (seedEdges Q b) X Y sl List.prod
+    (fun l => (l.getD (l.length-2) 0 : ℝ))
+    (by
+      intro l hl k hk h
+      apply List.ext_getElem ((hlen l hl).trans (hlen k hk).symm)
+      intro j hj hj'
+      have h' := congrFun h ⟨j,by rwa [← hlen l hl]⟩
+      change l.getD j 0 = k.getD j 0 at h'
+      simpa only [List.getD_eq_getElem _ _ hj,List.getD_eq_getElem _ _ hj'] using h')
+    (fun l hl => (hdata l hl _ (manuscript_switch_cutoff_mem hi' hl)).2)
+    (fun l hl => hprod l (hdata l hl))
+    (fun l hl j => ⟨(hdata l hl _ (hsl l hl j)).1,List.dvd_prod (hsl l hl j),
+      (hdata l hl _ (hsl l hl j)).2⟩)
+    (by
+      intro l hl h
+      apply closed_tail_mem_native hU hi hl
+      intro q hq
+      obtain ⟨j,hj,rfl⟩ := List.mem_iff_getElem.mp hq
+      have h' := h ⟨j,by rwa [← hlen l hl]⟩
+      change (l.getD j 0).Coprime N ∧ (l.getD j 0 : ℝ) ∉ seedEdges Q b at h'
+      simpa only [List.getD_eq_getElem _ _ hj] using h')
+  refine htr.trans (add_le_add ?_ le_rfl)
+  apply Finset.sum_le_sum
+  intro l _
+  have hs : cleanCarrier N b (b*l.prod) (l.getD (l.length-2) 0) ⊆ quotientCarrier N b l := by
+    intro p hp
+    obtain ⟨hp,_⟩ := Finset.mem_filter.mp hp
+    change p ∈ sieveCarrier N (b*l.prod) 1 _ at hp
+    obtain ⟨hR,hp,hd,hs⟩ := Finset.mem_filter.mp hp
+    exact Finset.mem_filter.mpr ⟨hR,hp,hd,fun q hq _ => hs q hq (Nat.coprime_one_right _)⟩
+  unfold cleanCount
+  exact_mod_cast Finset.card_le_card hs
+
+
+/-- The complete untouched positive corner and tail enter the original
+native counts, paying the original boundary exception set once per
+occurrence. The error is in the parent Theta budget. -/
+theorem eventually_cell_clean_corner_tail_le_native {n : ℕ} (E : ℕ × ℕ → Prop)
+    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
+    (epsilon : ℝ) (hepsilon : 0 < epsilon) :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    ∀ᶠ N : ℕ in atTop, Even N →
+      let Q := (N : ℝ) ^ level
+      let S := (ordinaryTuples n N E).filter (fun t => coordinates N t ∈ cell n j)
+      let D := S.image fullPrefix
+      (∑ t ∈ S, (seedCleanCornerCount N Q (fullPrefix t) +
+        manuscriptWSeedFeedbackTail N (fullPrefix t) (cutoff Q (fullPrefix t)))) ≤
+      gammaFiveCorner N Q D + gammaNineTwentyOne N Q D +
+        epsilon * Theta N Q D (fun _ => 1) := by
+  intro B p level hshort
+  let e : ℝ := a / (227 / 50)
+  let C : ℝ := 14 * (1 / e)^6 * (1/e + 7 + 1/Real.log 2)
+  have he : 0 < e := by norm_num [e,a]
+  have hC : 0 < C := by dsimp only [C]; positivity
+  obtain ⟨T,hT,hpay⟩ := power_log_error_budget 1 (C := C) (α := e)
+    (ε := 2 * liuUniversalProduct * epsilon) hC he (mul_pos (mul_pos (by norm_num) liuUniversalProduct_pos) hepsilon)
+  have hlogTop : Tendsto (fun N : ℕ => Real.log (N : ℝ)) atTop atTop :=
+    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hpowTop : Tendsto (fun N : ℕ => (N : ℝ)^e) atTop atTop :=
+    (tendsto_rpow_atTop he).comp tendsto_natCast_atTop_atTop
+  obtain ⟨hprofile,hlevel⟩ := cell_level_bounds heta j hordinary
+  filter_upwards [eventually_ge_atTop T, hlogTop.eventually (eventually_ge_atTop (1 : ℝ)),
+    hpowTop.eventually (eventually_ge_atTop (2 : ℝ))] with N hNT hlog hpow
+  intro hEven Q S D
+  have hN4 : 4 ≤ N := by omega
+  have hN : 1 < N := by omega
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hQN : Q ≤ N :=
+    (Real.rpow_le_rpow_of_exponent_le hNr.le (hlevel.le.trans (by norm_num))).trans_eq (Real.rpow_one _)
+  have hS : S ⊆ P5U1011JointOverlap.jointSelector N E :=
+    fun _ ht => (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1
+  have huniq : Set.InjOn fullPrefix (S : Set Four) := prefix_injOn_joint.mono hS
+  have hrow (t : Four) (ht : t ∈ S) :
+      seedCleanCornerCount N Q (fullPrefix t) +
+        manuscriptWSeedFeedbackTail N (fullPrefix t) (cutoff Q (fullPrefix t)) ≤
+      gammaFiveCorner N Q {fullPrefix t} + gammaNineTwentyOne N Q {fullPrefix t} +
+        epsilon * Theta N Q {fullPrefix t} (fun _ => 1) := by
+    let b := fullPrefix t
+    let z := cutoff Q b (227 / 50)
+    let H := seedEdges Q b
+    let V := (N : ℝ) / ((b : ℝ) * (N : ℝ)^e)
+    let A := (trimExceptions N b H ((N : ℝ)^e)).card
+    have hb : 0 < b := Finset.prod_pos (fun i _ => (slots_prime (hS ht) i).pos)
+    have hf := (cell_row_bounds hN E heta j ht hprofile hshort).1
+    have hU : 1 < Q / (b : ℝ) := (Real.one_lt_rpow hNr (by norm_num)).trans_le hf
+    have hz : (N : ℝ)^e ≤ z := pairCutoff_floor hN hf
+    have hbN : b ≤ N := by
+      exact_mod_cast ((one_lt_div (Nat.cast_pos.mpr hb)).mp hU).le.trans hQN
+    have hsize : (b : ℝ) * (N : ℝ)^e ≤ N := by
+      rw [mul_comm]
+      exact ((le_div_iff₀ (Nat.cast_pos.mpr hb)).mp
+        (hz.trans (Real.rpow_le_self_of_one_le hU.le (by norm_num)))).trans hQN
+    have hold (q : ℕ) (hq : q ∈ b.primeFactors) : (N : ℝ)^e ≤ (q : ℝ) := by
+      obtain ⟨hqP,hqd,_⟩ := Nat.mem_primeFactors.mp hq
+      change q ∣ ∏ k : Fin 4, slots t k at hqd
+      obtain ⟨k,_,hqk⟩ := ((Nat.prime_iff.mp hqP).dvd_finsetProd_iff (slots t)).mp hqd
+      rw [(Nat.prime_dvd_prime_iff_eq hqP (slots_prime (hS ht) k)).mp hqk]
+      exact (Real.rpow_le_rpow_of_exponent_le hNr.le (by norm_num [e,a])).trans
+        (joint_slot_floor hN (hS ht) k)
+    have hH : (H.card : ℝ) ≤ 5 := by
+      have hh : H.card ≤ 5 := by
+        unfold H seedEdges
+        exact (Finset.card_insert_le _ _).trans (Nat.succ_le_succ
+          ((Finset.card_insert_le _ _).trans (Nat.succ_le_succ
+            ((Finset.card_insert_le _ _).trans (Nat.succ_le_succ
+              ((Finset.card_insert_le _ _).trans (by simp)))))))
+      exact_mod_cast hh
+    have hA := trimExceptions_card_le H hN hb hbN he hold hsize hpow
+    rw [mul_div_assoc] at hA
+    change (A : ℝ) ≤ (1/e + Real.log N / Real.log 2 + 2 + (H.card : ℝ)) * V at hA
+    have hcoef : 1/e + Real.log N / Real.log 2 + 2 + (H.card : ℝ) ≤
+        (1/e + 7 + 1/Real.log 2) * Real.log N := by
+      have hh := le_mul_of_one_le_right (show 0 ≤ 1/e + 7 by positivity) hlog
+      calc
+        _ ≤ (1/e + 7) + Real.log N / Real.log 2 := by linarith only [hH]
+        _ ≤ (1/e + 7) * Real.log N + Real.log N / Real.log 2 := add_le_add hh le_rfl
+        _ = _ := by ring
+    have hV : 0 ≤ V := by dsimp only [V]; positivity
+    have hA' := hA.trans (mul_le_mul_of_nonneg_right hcoef hV)
+    have hpowBound (r : ℕ) (hr : r ≤ 6) : (1/e)^r ≤ (1/e)^6 :=
+      pow_le_pow_right₀ (by norm_num [e,a]) hr
+    have hcorner := clean_corner_count_le_native hN4 hEven hb he hz
+    have htail : manuscriptWSeedFeedbackTail N b (cutoff Q b) ≤ gammaNineTwentyOne N Q {b} +
+        13 * (1/e)^6 * (A : ℝ) := by
+      have hlist : (secondFunctionalMotherPrefixIndices.drop 2).Nodup := by decide
+      have heq : (secondFunctionalMotherPrefixIndices.drop 2).toFinset = Finset.Icc 9 21 := by decide
+      unfold manuscriptWSeedFeedbackTail
+      rw [← List.sum_toFinset _ hlist,heq,gammaNineTwentyOne_eq_quotient_sum,Finset.sum_singleton]
+      have hh (i : ℕ) (hi : i ∈ Finset.Icc 9 21) :
+          manuscriptGamma N b (cutoff Q b (227/50)) (cutoff Q b (353/100)) (cutoff Q b (29/10))
+            (cutoff Q b (61/25)) (cutoff Q b (11/5)) i ≤
+          (∑ l ∈ seedSwitchTuples N Q b i, ((quotientCarrier N b l).card : ℝ)) +
+            (1/e)^6 * (A : ℝ) := by
+        have hr : (manuscriptBox i).length ≤ 6 := by
+          obtain ⟨h9,h21⟩ := Finset.mem_Icc.mp hi
+          interval_cases i <;> decide
+        exact (clean_tail_word_le_native hN4 hEven hb he hU.le hi hz).trans
+          (add_le_add le_rfl (mul_le_mul_of_nonneg_right (hpowBound _ hr) (Nat.cast_nonneg _)))
+      have hh' := Finset.sum_le_sum hh
+      have hcard : (Finset.Icc 9 21 : Finset ℕ).card = 13 := by decide
+      rw [Finset.sum_add_distrib,Finset.sum_const,nsmul_eq_mul,hcard,Nat.cast_ofNat] at hh'
+      exact hh'.trans_eq (by ring)
+    have herror : 14 * (1/e)^6 * (A : ℝ) ≤ epsilon * Theta N Q {b} (fun _ => 1) := by
+      have hscale := mul_le_mul_of_nonneg_left hA' (show 0 ≤ 14 * (1/e)^6 by positivity)
+      have hpay' := mul_le_mul_of_nonneg_right (hpay N hNT) (show 0 ≤ 1/(b : ℝ) by positivity)
+      have hth := Theta_lower hN4 Q {b} (fun _ => (1 : ℝ))
+        (fun d hd => (Finset.mem_singleton.mp hd).symm ▸ hb)
+        (fun _ _ => zero_le_one)
+        (fun d hd => (Finset.mem_singleton.mp hd).symm ▸ ⟨hU,residual_level_le_N hb hQN⟩)
+      simp only [Finset.sum_singleton] at hth
+      rw [pow_one] at hpay'
+      calc
+        _ ≤ 14 * (1/e)^6 * ((1/e + 7 + 1/Real.log 2) * Real.log N * V) := hscale
+        _ = (C * (N : ℝ) * Real.log N / (N : ℝ)^e) * (1/(b : ℝ)) := by
+          dsimp only [C,V]; ring
+        _ ≤ (2 * liuUniversalProduct * epsilon * (N : ℝ) / Real.log N ^ 2) * (1/(b : ℝ)) := hpay'
+        _ ≤ _ := by
+          have hh := mul_le_mul_of_nonneg_left hth hepsilon.le
+          calc
+            _ = epsilon * ((2 * liuUniversalProduct * (N : ℝ) / Real.log N ^ 2) * (1/(b : ℝ))) := by ring
+            _ ≤ _ := hh
+    change seedCleanCornerCount N Q b ≤ gammaFiveCorner N Q {b} + (1/e)^2 * (A : ℝ) at hcorner
+    have hc := hcorner.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right
+      (hpowBound 2 (by decide)) (Nat.cast_nonneg A)))
+    change _ ≤ gammaFiveCorner N Q {b} + gammaNineTwentyOne N Q {b} + epsilon * Theta N Q {b} (fun _ => 1)
+    linarith only [hc,htail,herror]
+  have hh := Finset.sum_le_sum hrow
+  have hcorner : (∑ t ∈ S, gammaFiveCorner N Q {fullPrefix t}) = gammaFiveCorner N Q D := by
+    simp only [gammaFiveCorner, D, Finset.sum_singleton]
+    rw [Finset.sum_image huniq]
+  have htail : (∑ t ∈ S, gammaNineTwentyOne N Q {fullPrefix t}) = gammaNineTwentyOne N Q D := by
+    simp only [gammaNineTwentyOne_eq_quotient_sum,D,Finset.sum_singleton]
+    rw [Finset.sum_image huniq]
+  have htheta : (∑ t ∈ S, Theta N Q {fullPrefix t} (fun _ => 1)) = Theta N Q D (fun _ => 1) := by
+    simp only [Theta,D,Finset.sum_singleton,one_mul,Finset.mul_sum]
+    rw [Finset.sum_image huniq]
+  simpa only [Finset.sum_add_distrib,← Finset.mul_sum,hcorner,htail,htheta] using hh
+
+
+open P5U6CausalLevelGeometry (frozenSwitchNonunitMass frozenSwitchNonunitMass_cost_le
+  manuscriptWSeedOrdinaryCost manuscriptWSeedOrdinaryCost_le_certified
+  manuscriptWSeedMovingPairIntegral_eq_frozen)
+open P5OriginalCoefficientArithmetic (K0)
+open P2SeedOmegaLiteralFibre (omegaCap ordinaryTriangle ordinaryRectangle a1 a2)
+open P2SeedOmegaLiteralFunctional (badMassLog switchCost)
+
+set_option maxHeartbeats 1000000 in
+/-- The complete signed remainder of the original seven-window feedback
+substitution on a real F086 cell. All long AP terms and the actual A-line
+density input remain visible. -/
+theorem exists_cell_feedback_remainder_upper {n : ℕ} (E : ℕ × ℕ → Prop)
+    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
+    {e h precision : ℝ} {m : ℕ} (he : e ≤ 1 / 384) (hp : 0 < precision) (hreserve : precision ≤ 2 * e)
+    (epsilon reserve : ℝ) (hepsilon : 0 < epsilon) (hreserve' : 0 < reserve) :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    let policy := fun N => actualExtendedThirdCompactUpperPolicy e h m N false
+    let M := attachedUpperModuli 1 thirdPrefixRho precision policy id
+    let rho := attachedUpperCoefficient 1 thirdPrefixRho precision policy id
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    (∀ᶠ N : ℕ in atTop, Even N →
+      physicalDensitySum (M N) (rho N) ≤ K0 * (singularSeries N / Real.log N)) →
+    ∃ beta : ℝ, 0 < beta ∧ beta < 1 / 8 ∧ level + beta < 153 / 256 ∧
+      beta ^ 2 ≤ a / (2 * (227 / 50)) ∧
+      ∃ X₁ X₂ X₃ X₄ : ℝ, 0 < X₁ ∧ 0 < X₂ ∧ 0 < X₃ ∧ 0 < X₄ ∧
+        ∀ᶠ N : ℕ in atTop, Even N →
+        let Q := (N : ℝ) ^ level
+        let S := (ordinaryTuples n N E).filter (fun t => coordinates N t ∈ cell n j)
+        let D := S.image fullPrefix
+        (∑ t ∈ S, seedFeedbackRemainder N Q (fullPrefix t)) ≤
+          (5 * (1 - 20249 / 1000000) + epsilon) * Theta N Q D (fun _ => 1) -
+          (seedExtractedSingletonMass N Q D + seedExtractedPairMass false N Q D +
+            seedExtractedPairMass true N Q D) +
+          (gammaOneLongAP N Q D X₁ - seedSingletonFeedbackLong N Q D beta X₂ +
+            seedRetainedPairLong false N Q D X₃ + gammaFiveCornerSignedAP N Q S (M N) (rho N) +
+            seedRetainedPairLong true N Q D X₄ + gammaNineTwentyOneSignedAP N Q S (M N) (rho N)) +
+          reserve * singularNormalization N := by
+  intro B p level policy M rho hshort hA
+  let pairs := (∑ i : Fin 2, manuscriptWSeedOrdinaryPairIntegral i) +
+    ordinaryTriangle a1 + ordinaryRectangle a1 a2
+  let base := 4 * wuUpperCoefficient (227 / 50) + wuUpperCoefficient (353 / 100) -
+    ∑ i : Fin 3, singletonBase (227 / 50) (singletonArgs i)
+  let corner := K0 * omegaCap * (227 / 50) / 4 * badMassLog
+  let denom := 10 + |pairs| + K0
+  have hK : 0 < K0 := by norm_num [K0]
+  have hdenom : 0 < denom := by unfold denom; positivity
+  let d := min 1 (epsilon / denom)
+  have hd : 0 < d := lt_min zero_lt_one (div_pos hepsilon hdenom)
+  have hd₁ : d ≤ 1 := min_le_left _ _
+  have hdε : d * denom ≤ epsilon := (le_div_iff₀ hdenom).mp (min_le_right _ _)
+  have hdp := mul_le_mul_of_nonneg_left (le_abs_self pairs) hd.le
+  have hdd : d * d ≤ d := (mul_le_mul_of_nonneg_left hd₁ hd.le).trans_eq (mul_one _)
+  have hbudget : base + 4 * d + (1 + d) * (pairs + 2 * d) + corner +
+      K0 * (frozenSwitchNonunitMass + d) ≤ 5 * (1 - 20249 / 1000000) + epsilon := by
+    have hcost : base + pairs + corner + switchCost ≤ 5 * (1 - 20249 / 1000000) :=
+      by simpa only [manuscriptWSeedOrdinaryCost, base, pairs, corner, singletonArgs, add_assoc]
+        using manuscriptWSeedOrdinaryCost_le_certified
+    have hslack : 4 * d + (1 + d) * (pairs + 2 * d) - pairs + K0 * d ≤ epsilon := by
+      dsimp only [denom] at hdε
+      nlinarith only [hdε, hdp, hdd, hd.le]
+    nlinarith only [hcost, frozenSwitchNonunitMass_cost_le, hslack]
+  let r := reserve / 7
+  have hr : 0 < r := by positivity
+  obtain ⟨X₁,hX₁,hanchor⟩ := exists_cell_clean_anchors_upper E heta j hordinary d r hd hr hshort
+  obtain ⟨beta,hβ,hβ8,hβlevel,hβfloor,X₂,hX₂,hneg⟩ :=
+    exists_cell_negative_feedback_remainders_upper E heta j hordinary d r hd hr hshort
+  obtain ⟨X₃,hX₃,hpair⟩ := exists_cell_positive_feedback_remainders_upper E heta j hordinary
+    false d d r hd hd hr hshort
+  obtain ⟨X₄,hX₄,hmove⟩ := exists_cell_positive_feedback_remainders_upper E heta j hordinary
+    true d d r hd hd hr hshort
+  have htransfer := eventually_cell_clean_corner_tail_le_native E heta j hordinary d hd hshort
+  have hcorner := eventually_cell_gammaFiveCorner_le_compact_upper E heta j hordinary
+    (h := h) (m := m) he hp hreserve r hr hshort
+  have hcornerMass := eventually_cell_gammaFiveCornerMass_le_theta E heta j hordinary
+    (d / K0) (div_pos hd hK) hshort
+  have htail := eventually_cell_gammaNineTwentyOne_le_compact_upper E heta j hordinary
+    (h := h) (m := m) he hp hreserve r hr hshort
+  have hunit := eventually_cell_gammaNineTwentyOneMass_le_nonunit E heta j hordinary (r / K0)
+    (div_pos hr hK) hshort
+  have hbulk := eventually_cell_gammaNineTwentyOne_nonunit_le_frozen E heta j hordinary d hd hshort
+  have hI : (∑ i : Fin 2, manuscriptWSeedMovingPairIntegral i) =
+      ordinaryTriangle a1 + ordinaryRectangle a1 a2 := by
+    rw [Fin.sum_univ_two, manuscriptWSeedMovingPairIntegral_eq_frozen, manuscriptWSeedMovingPairIntegral_eq_frozen]
+    rfl
+  refine ⟨beta,hβ,hβ8,hβlevel,hβfloor,X₁,X₂,X₃,X₄,hX₁,hX₂,hX₃,hX₄,?_⟩
+  filter_upwards [hanchor,hneg,hpair,hmove,htransfer,hcorner,hcornerMass,htail,hunit,hbulk,hA,
+    eventually_ge_atTop (4 : ℕ)]
+    with N hanchor hneg hpair hmove htransfer hcorner hcornerMass htail hunit hbulk hA hN4
+  intro hEven Q S D
+  have hN : 1 < N := by omega
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hprofile := (cell_level_bounds heta j hordinary).1
+  have hS : S ⊆ P5U1011JointOverlap.jointSelector N E :=
+    fun _ ht => (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1
+  have hgeom (b : ℕ) (hb : b ∈ D) :
+      0 < b ∧ 1 < Q / (b : ℝ) ∧ (417 / 5000 : ℝ) ≤ Real.log (Q / b) / Real.log (N : ℝ) := by
+    obtain ⟨t,ht,rfl⟩ := Finset.mem_image.mp hb
+    have hf := (cell_row_bounds hN E heta j ht hprofile hshort).1
+    refine ⟨Finset.prod_pos (fun i _ => (slots_prime (hS ht) i).pos),
+      (Real.one_lt_rpow hNr (by norm_num)).trans_le hf, ?_⟩
+    apply (le_div_iff₀ (Real.log_pos hNr)).mpr
+    have hh := Real.log_le_log (Real.rpow_pos_of_pos (zero_lt_one.trans hNr) _) hf
+    rw [Real.log_rpow (zero_lt_one.trans hNr)] at hh
+    exact hh
+  have hTheta : 0 ≤ Theta N Q D (fun _ => 1) := by
+    rcases D.eq_empty_or_nonempty with hD | hD
+    · rw [hD]; simp [Theta]
+    obtain ⟨b,hb⟩ := hD
+    exact (P2EnhancedTwentyOneSameQWeighted.Theta_pos hN4 Q D (fun _ => 1)
+      (fun b hb => (hgeom b hb).1) (fun _ _ => zero_le_one)
+      (fun b hb => (hgeom b hb).2.1) ⟨b,hb,zero_lt_one⟩).le
+  have hpairMass (moving : Bool) : 0 ≤ seedExtractedPairMass moving N Q D := by
+    unfold seedExtractedPairMass
+    apply Finset.sum_nonneg
+    intro b hb
+    apply Finset.sum_nonneg
+    intro i _
+    apply Finset.sum_nonneg
+    intro x hx
+    obtain ⟨hbpos,hU,hL⟩ := hgeom b hb
+    have hmem := (Finset.mem_filter.mp hx).2
+    have hprime₁ := hmem.1.1
+    have hprime₂ := hmem.2.1.1
+    have hh := pair_child_scope hN hbpos hU hL _ hx
+    have hR : 1 < Q / ((b*x.1.val*x.2.val : ℕ) : ℝ) := hh.1
+    have hpos := Nat.mul_pos (Nat.mul_pos hbpos hprime₁.pos) hprime₂.pos
+    exact (P2EnhancedTwentyOneSameQWeighted.Theta_pos hN4 Q {b*x.1.val*x.2.val} (fun _ => 1)
+      (fun k hk => (Finset.mem_singleton.mp hk).symm ▸ hpos) (fun _ _ => zero_le_one)
+      (fun k hk => (Finset.mem_singleton.mp hk).symm ▸ hR)
+      ⟨_,Finset.mem_singleton_self _,zero_lt_one⟩).le
+  have hcornerPos : 0 ≤ gammaFiveCornerMass N Q S :=
+    Finset.sum_nonneg (fun _ _ => Finset.sum_nonneg (fun _ _ => Nat.cast_nonneg _))
+  have htailPos : 0 ≤ gammaNineTwentyOneMass N Q S :=
+    Finset.sum_nonneg (fun _ _ => Finset.sum_nonneg (fun _ _ =>
+      Finset.sum_nonneg (fun _ _ => Nat.cast_nonneg _)))
+  have hcM := hcornerMass
+  rw [wuSingularSeries_eq_liu N (by omega), ← currentChen_singularSeries_eq_liuSingularSeries] at hcM
+  have hc : gammaFiveCornerMass N Q S * physicalDensitySum (M N) (rho N) ≤
+      (corner + d) * Theta N Q D (fun _ => 1) := by
+    calc
+      _ ≤ gammaFiveCornerMass N Q S * (K0 * (singularSeries N / Real.log N)) :=
+        mul_le_mul_of_nonneg_left (hA hEven) hcornerPos
+      _ = K0 * ((singularSeries N / Real.log N) * gammaFiveCornerMass N Q S) := by ring
+      _ ≤ _ := (mul_le_mul_of_nonneg_left hcM hK.le).trans_eq (by
+        unfold corner; field_simp [hK.ne']; ring)
+  have ht : gammaNineTwentyOneMass N Q S * physicalDensitySum (M N) (rho N) ≤
+      K0 * (frozenSwitchNonunitMass + d) * Theta N Q D (fun _ => 1) + r * singularNormalization N := by
+    have hh := mul_le_mul_of_nonneg_left hunit hK.le
+    have hbb := mul_le_mul_of_nonneg_left hbulk hK.le
+    calc
+      _ ≤ gammaNineTwentyOneMass N Q S * (K0 * (singularSeries N / Real.log N)) :=
+        mul_le_mul_of_nonneg_left (hA hEven) htailPos
+      _ = K0 * ((singularSeries N / Real.log N) * gammaNineTwentyOneMass N Q S) := by ring
+      _ ≤ _ := by
+        have hscale : K0 * (r / K0 * singularNormalization N) = r * singularNormalization N := by
+          field_simp [hK.ne']
+        rw [mul_add,hscale] at hh
+        linarith only [hh,hbb]
+  have hbudget' := mul_le_mul_of_nonneg_right hbudget hTheta
+  have hsub := mul_nonneg hd.le (add_nonneg (hpairMass false) (hpairMass true))
+  have ha := hanchor hEven
+  have hn := hneg hEven
+  have ho := hpair hEven
+  have hm := hmove hEven
+  have htr := htransfer hEven
+  have hc' := hcorner hEven
+  have ht' := htail hEven
+  simp only [Bool.false_eq_true,if_false] at ho
+  simp only [if_true,add_zero] at hm
+  rw [hI] at hm
+  unfold seedFeedbackRemainder
+  simp only [Finset.sum_add_distrib]
+  simp only [Finset.sum_add_distrib] at ha htr
+  dsimp only [base,pairs,corner,r,D,Q,S,M,rho,policy,level,p,B] at hbudget' hc ht ha hn ho hm htr hc' ht' hsub ⊢
+  nlinarith only [hbudget',hc,ht,ha,hn,ho,hm,htr,hc',ht',hsub]
 
 
 end

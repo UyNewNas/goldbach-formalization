@@ -1,5 +1,14 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## 2026-12-04 F086：原起点、转角、尾项及完整七窗带符号补集预算
+
+- 原 `exists_cell_gammaOne_long` 接入两个清理起点；原 Γ5 独立转角、Γ9–Γ21 十三组完整闭端点域计数经 `eventually_cell_clean_corner_tail_le_native` 接入已有原生计数。原半开颜色字典与闭盒差集、非互素标记例外由原 trimExceptions 和有序标签重数支付 epsilon*Theta_Q；保留单位余因子及原生切换系数。
+- `exists_cell_feedback_remainder_upper` 合并原起点、真实负单子与正配对补集、独立转角和完整尾项，在相同四前缀、Q、原 A 线 K0 密度条件下，得到 R_Q <= [5*(1-20249/1000000)+epsilon]*Theta_Q - 全七窗真实提取质量 + 六组带符号长模 AP + reserve*singularNormalization。复用原 manuscriptWSeedOrdinaryCost_le_certified 和 frozenSwitchNonunitMass_cost_le，以及原切换非单位、单位和 compact upper 供应者。未将 A 线密度或长模余项视为已证支付，未改原数值预算；下一必要消费者是 already compiled eventually_cell_short_seed_feedback_substitute 及真实增强递推/H248 许可。
+- 严格编译：清理起点及闭盒字典 ea8cdde5c33d44e5b1fdac9622c032b8 exit 0 (30.38 s)；有限比较 58ba6c8d2842473b936d566cae7a670d exit 0 (32.323 s)；转角尾项误差汇总 2d9e19b047584bf79a272e1964d871dc exit 0 (32.89 s)；完整联合出口 c50ef8f56b9f4acabab52544113801fb exit 0 (34.016 s)。独立内核回放及四出口公理审计 5fe86e403a7e4b1894ba8505567de414 exit 0 (22.423 s)，仅 propext、Classical.choice、Quot.sound。源码 SHA256 5fe58e69e84ffebe261732b887d2b6e8c26e9f1d3203cde397fdcecb66061926。未执行全项目 CI 或最终根 DAG 验收。
+- 实际 olean、源码、工具链锁、验收与恢复说明归档于 P3 `/workspace/scratch/f086-remainder-assembly-verified-20261204.tar.gz`，SHA256 `e61d299adaa0acb1fe8c88dc8d2c915fe53b430353ef362942b0faddfdcf98f9`。逐文件校验通过；增量包依赖前序已验收 overlay 与基础缓存。Release 上传认证不可用，独立恢复未验证。保留历史缓存。
+- F086 全部实际带符号补集联合预算完成局部验收；真实子计数的后续反馈递推、H248 实际许可、跨线真实分布与密度及最终 U10/U11 积分消费者仍 OPEN。S1 终端新增闭合 0，原冻结公式新增闭合 0，数值格新增 0。未扩大证明范围。
+
+
 ## 2026-12-04 F086：负单子补集解析预算接合
 
 - 在原实际四前缀上，`exists_cell_negative_feedback_remainders_upper` 给出三个 Γ2–Γ4 带负号补集上界：-(原三项 singletonBase 之和-epsilon)*Theta_Q - 实际提取单子内窗质量 - 原变截点 common-beta 长模 AP + reserve*singularNormalization。原提取域和实际计数定义保持不变。原固定截点及选中外素数的 16/5 截点具有 [2,4] 物理参数许可，内窗精确等于原互素 primeWindow，未遗漏有限端点。复用原 `primeCoefficient_source_log_uniform`、`exists_singleton_common_beta_log_child_lower`、`singleton_prime_multiplier`、`native_singleton_le_clean_at_cutoffs`、`exists_singleton_trim_theta_budget`、`common_beta_short_marked_singleton_log_saving_on_windows` 和 `prime_prefix_count_le`。短模与中心例外分别用 reserve/2，清理误差用 epsilon 预算。
