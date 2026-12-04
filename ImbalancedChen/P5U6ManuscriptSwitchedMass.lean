@@ -102,7 +102,7 @@ theorem manuscriptWSeed_early_switch_unit_product_le {N q i : ℕ} (hN : 1 < N)
 
 -- The fixed W2 slot floor keeps the logarithmic argument within the
 -- pinned uniform theorem's range. The transition uses the exact prime count.
-private theorem eventually_seed_nonunit_rough_bound (tau : ℝ) (htau : 0 < tau) :
+theorem eventually_seed_nonunit_rough_bound (tau : ℝ) (htau : 0 < tau) :
     ∀ᶠ N : ℕ in atTop, ∀ X z : ℝ, X ≤ (N : ℝ) →
       (N : ℝ) ^ (a / (227 / 50)) ≤ z →
       (((roughNumbers X z).erase 1).card : ℝ) ≤

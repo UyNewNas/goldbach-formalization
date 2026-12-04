@@ -137,7 +137,7 @@ private theorem raw_in_manuscript {i : ℕ} {a b c e f : ℝ} {l : List ℕ}
     (hi : i ∈ secondFunctionalMotherPrefixIndices)
     (hab : a ≤ b) (hbc : b ≤ c) (hce : c ≤ e) (hef : e ≤ f)
     (hl : l ∈ rawTuples a b c e f i)
-    (hend : ∀ q ∈ l, (q : ℝ) ∉ ({a,b,c,e,f} : Finset ℝ)) :
+    (hend : i ≤ 8 → ∀ q ∈ l, (q : ℝ) ∉ ({a,b,c,e,f} : Finset ℝ)) :
     l ∈ manuscriptTuples a b c e f i := by
   let r := (manuscriptBox i).length
   have hl' := mem_filter.mp hl
@@ -162,9 +162,24 @@ private theorem raw_in_manuscript {i : ℕ} {a b c e f : ℝ} {l : List ℕ}
       hcut.2.trans_le (hm (Nat.add_le_add_right hfit.2 1))
     by_cases h8 : i ≤ 8
     · rw [if_pos h8]
-      exact ⟨hlo.lt_of_ne (fun h => hend q hmem (h ▸ edge_mem a b c e f I.1)), hhi⟩
+      exact ⟨hlo.lt_of_ne (fun h => hend h8 q hmem (h ▸ edge_mem a b c e f I.1)), hhi⟩
     · rw [if_neg h8]
       exact ⟨hlo, hhi.le⟩
+
+/-- For the closed switched boxes the literal half-open colour
+windows fit the original manuscript regions, including lower endpoints. -/
+theorem closed_colour_words_mem_manuscript {M i : ℕ} {a b c e f : ℝ} {l : List ℕ}
+    (hi : i ∈ secondFunctionalMotherPrefixIndices) (hi9 : 9 ≤ i)
+    (hab : a ≤ b) (hbc : b ≤ c) (hce : c ≤ e) (hef : e ≤ f)
+    (hbox : l ∈ secondFunctionalMotherTuples (primeWindow M a f) (manuscriptBox i).length)
+    (hword : l.map (secondFunctionalMotherColour b c e) ∈ secondFunctionalMotherGammaWords i) :
+    l ∈ manuscriptTuples a b c e f i := by
+  apply raw_in_manuscript hi hab hbc hce hef _ (fun h => (by omega : False).elim)
+  obtain ⟨hlen, hord, hp⟩ := (secondFunctionalMother_tuple_mem _ _ _).mp hbox
+  refine mem_filter.mpr ⟨(secondFunctionalMother_tuple_mem _ _ _).mpr ⟨hlen, hord, ?_⟩, hword⟩
+  intro q hq
+  obtain ⟨hqP, _, hlo, hhi⟩ := mem_primeWindow.mp (hp q hq)
+  exact mem_primeWindow.mpr ⟨hqP, Nat.coprime_one_right _, hlo, hhi⟩
 
 private theorem sifted_prod {l : List ℕ} {z : ℝ}
     (hs : ∀ p ∈ l, p.Prime ∧ z ≤ (p : ℝ)) : Sifted 1 l.prod z := by
@@ -223,7 +238,7 @@ theorem word_sum_le_manuscriptGamma {N d i : ℕ} {eta a b c e f : ℝ}
     (by
       intro l hl h
       apply raw_in_manuscript hi hab hbc hce hef hl
-      intro q hq
+      intro _ q hq
       obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hq
       have h' := h ⟨j, by simpa only [hlen l hl] using hj⟩
       change (l.getD j 0 : ℝ) ∉ H at h'
