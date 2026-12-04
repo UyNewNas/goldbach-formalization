@@ -209,41 +209,31 @@ private theorem eventually_feedback_affine_lower {k : ℕ}
 /-- The original coprimality, cap and finite label tests hold on the
 lower quadrature tuples. The exclusion of primes dividing N is already
 part of the actual-target prime box. -/
-private theorem feedback_sum_ge_box {N : ℕ} (hN : 1 < N) (he : Even N)
-    {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
-    {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+private theorem feedback_sum_ge_box_of_floor {N B : ℕ} {Q : ℝ}
+    (hN : 1 < N) (he : Even N) (hU : 1 < Q / (B : ℝ))
+    (hfloor : ∀ p : ℕ, p.Prime → p ∣ B →
+      (Real.log (Q / (B : ℝ)) / Real.log (N : ℝ)) / (11 / 5) ≤ physicalPrime N p)
     (G : Set Point) (hbox : G ⊆ residualBox) (htop : ∀ x ∈ G, ∀ i, x i < 5 / 11)
     (hne : ∀ x ∈ G, x 0 ≠ x 1)
     (F : Finset (Fin (N + 1) × Fin (N + 1)))
     (hcarrier : ∀ r : Fin (N + 1) × Fin (N + 1),
-      (r.1.val.Prime ∧ r.1.val.Coprime (N * (t.1 * t.2 * q))) →
-      (r.2.val.Prime ∧ r.2.val.Coprime (N * (t.1 * t.2 * q))) →
+      (r.1.val.Prime ∧ r.1.val.Coprime (N * B)) →
+      (r.2.val.Prime ∧ r.2.val.Coprime (N * B)) →
       r.2.val.Coprime r.1.val →
-      pairPointAt (manuscriptPrimeLevel N t / (t.1 * t.2 * q : ℕ))
+      pairPointAt (Q / (B : ℝ))
         (r.1.val, r.2.val) ∈ G → r ∈ F)
     (hweight : ∀ r ∈ F, 0 ≤ ordinaryPairWeight
-      (manuscriptPrimeLevel N t / (t.1 * t.2 * q : ℕ)) (r.1.val, r.2.val)) :
-    let B := t.1 * t.2 * q
-    let U := manuscriptPrimeLevel N t / (B : ℝ)
+      (Q / (B : ℝ)) (r.1.val, r.2.val)) :
+    let U := Q / (B : ℝ)
     let l := Real.log U / Real.log (N : ℝ)
     actualPrimeBoxTestSum N (fun _ : Fin 2 => a / 20) (fun _ => 1)
         (fun x => G.indicator feedbackTest (l⁻¹ • x)) ≤
       ∑ r ∈ F, ordinaryPairWeight U (r.1.val, r.2.val) := by
-  intro B U l
-  let Q := manuscriptPrimeLevel N t
-  let old := [t.2, t.1, q]
-  have hprod : parentProduct old = B := by simp [old, B, parentProduct]; ac_rfl
-  have hU : 1 < U := (manuscriptWSeed_comparison_admitted hN ht hq).2.1
+  intro U l
   have hNr : (1 : ℝ) < N := by exact_mod_cast hN
   have hlN := Real.log_pos hNr
   have hlU := Real.log_pos hU
   have hl : 0 < l := div_pos hlU hlN
-  have hphys : P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q old = l := by
-    simp only [P2EnhancedLowerPrimeChildGeometry.physicalLevel, residualLevel, hprod, Q, l, U]
-  have hchi := (manuscriptWSeed_feedback_level hN ht hq).2.2.1
-  change P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q old / (11 / 5) <
-    physicalPrime N q at hchi
-  rw [hphys] at hchi
   let z (p : Fin 2 → ℕ) : Point := l⁻¹ • actualPrimeTupleLog N p
   have hz (p : Fin 2 → ℕ) : pairPointAt U (p 0, p 1) = z p := by
     have h (r : ℕ) : Real.log (r : ℝ) / Real.log U =
@@ -270,26 +260,18 @@ private theorem feedback_sum_ge_box {N : ℕ} (hN : 1 < N) (he : Even N)
       rw [Real.rpow_one] at hh
       exact Nat.lt_succ_of_lt (by exact_mod_cast hh)
     let r : Fin (N + 1) × Fin (N + 1) := (⟨p 0, hprime 0⟩, ⟨p 1, hprime 1⟩)
-    have hbelow (i : Fin 2) : physicalPrime N (p i) < physicalPrime N q := by
+    have hbelow (i : Fin 2) : physicalPrime N (p i) < l / (11 / 5) := by
       have h₀ : l * z p i = physicalPrime N (p i) := by
         change l * (l⁻¹ * physicalPrime N (p i)) = _
         rw [← mul_assoc, mul_inv_cancel₀ hl.ne', one_mul]
       have hhi := mul_lt_mul_of_pos_left (htop _ hpG i) hl
       rw [h₀] at hhi
-      exact (show physicalPrime N (p i) < l / (11 / 5) by linarith only [hhi]).trans hchi
+      linarith only [hhi]
     have hcop (i : Fin 2) : (p i).Coprime (N * B) := by
-      have hlt := hbelow i
-      have hqp := (manuscriptWSeed_prefix_prime_coprime hN ht hq 2).1
-      change q.Prime at hqp
-      have hh := (div_lt_div_iff_of_pos_right hlN).mp hlt
-      have hreal := (Real.log_lt_log_iff (Nat.cast_pos.mpr (hpdata i).1.pos)
-        (Nat.cast_pos.mpr hqp.pos)).mp hh
-      have hlt' : p i < q := by exact_mod_cast hreal
       refine Nat.coprime_mul_iff_right.mpr ⟨(hpdata i).1.coprime_iff_not_dvd.mpr (hpdata i).2.1, ?_⟩
       apply (hpdata i).1.coprime_iff_not_dvd.mpr
       intro hd
-      have hB := seed_mark_prime_ge_next hN ht hq
-      exact (not_le_of_gt hlt') (hB.2 _ (Nat.mem_primeFactors.mpr ⟨(hpdata i).1, hd, hB.1.ne'⟩))
+      exact (not_le_of_gt (hbelow i)) (hfloor _ (hpdata i).1 hd)
     have hcop₂ : (p 1).Coprime (p 0) := by
       apply (hpdata 1).1.coprime_iff_not_dvd.mpr
       intro hd
@@ -340,6 +322,55 @@ private theorem feedback_sum_ge_box {N : ℕ} (hN : 1 < N) (he : Even N)
     _ ≤ ∑ p ∈ F.map e, f p := Finset.sum_le_sum_of_subset_of_nonneg hsub
       (fun p hp _ => hf p hp)
     _ = _ := by rw [Finset.sum_map]; rfl
+
+private theorem manuscript_feedback_prime_floor {N : ℕ} (hN : 1 < N)
+    {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
+    {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t) :
+    ∀ p : ℕ, p.Prime → p ∣ t.1 * t.2 * q →
+      (Real.log (manuscriptPrimeLevel N t / ((t.1 * t.2 * q : ℕ) : ℝ)) /
+        Real.log (N : ℝ)) / (11 / 5) ≤ physicalPrime N p := by
+  intro p hp hd
+  let B := t.1 * t.2 * q
+  let Q := manuscriptPrimeLevel N t
+  let old := [t.2, t.1, q]
+  have hprod : parentProduct old = B := by simp [old, B, parentProduct]; ac_rfl
+  have hchi := (manuscriptWSeed_feedback_level hN ht hq).2.2.1
+  change P2EnhancedLowerPrimeChildGeometry.physicalLevel N Q old / (11 / 5) <
+    physicalPrime N q at hchi
+  rw [P2EnhancedLowerPrimeChildGeometry.physicalLevel, residualLevel, hprod] at hchi
+  have hB := seed_mark_prime_ge_next hN ht hq
+  have hqp := (manuscriptWSeed_prefix_prime_coprime hN ht hq 2).1
+  change q.Prime at hqp
+  have hpq := hB.2 p (Nat.mem_primeFactors.mpr ⟨hp, hd, hB.1.ne'⟩)
+  exact hchi.le.trans (div_le_div_of_nonneg_right
+    (Real.log_le_log (Nat.cast_pos.mpr hqp.pos) (by exact_mod_cast hpq))
+    (Real.log_pos (by exact_mod_cast hN : (1 : ℝ) < N)).le)
+
+private theorem feedback_sum_ge_box {N : ℕ} (hN : 1 < N) (he : Even N)
+    {E : ℕ × ℕ → Prop} {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E)
+    {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    (G : Set Point) (hbox : G ⊆ residualBox) (htop : ∀ x ∈ G, ∀ i, x i < 5 / 11)
+    (hne : ∀ x ∈ G, x 0 ≠ x 1)
+    (F : Finset (Fin (N + 1) × Fin (N + 1)))
+    (hcarrier : ∀ r : Fin (N + 1) × Fin (N + 1),
+      (r.1.val.Prime ∧ r.1.val.Coprime (N * (t.1 * t.2 * q))) →
+      (r.2.val.Prime ∧ r.2.val.Coprime (N * (t.1 * t.2 * q))) →
+      r.2.val.Coprime r.1.val →
+      pairPointAt (manuscriptPrimeLevel N t / (t.1 * t.2 * q : ℕ))
+        (r.1.val, r.2.val) ∈ G → r ∈ F)
+    (hweight : ∀ r ∈ F, 0 ≤ ordinaryPairWeight
+      (manuscriptPrimeLevel N t / (t.1 * t.2 * q : ℕ)) (r.1.val, r.2.val)) :
+    let B := t.1 * t.2 * q
+    let U := manuscriptPrimeLevel N t / (B : ℝ)
+    let l := Real.log U / Real.log (N : ℝ)
+    actualPrimeBoxTestSum N (fun _ : Fin 2 => a / 20) (fun _ => 1)
+        (fun x => G.indicator feedbackTest (l⁻¹ • x)) ≤
+      ∑ r ∈ F, ordinaryPairWeight U (r.1.val, r.2.val) := by
+  intro B U l
+  exact feedback_sum_ge_box_of_floor hN he
+    (manuscriptWSeed_comparison_admitted hN ht hq).2.1
+    (manuscript_feedback_prime_floor hN ht hq)
+    G hbox htop hne F hcarrier hweight
 
 private theorem feedback_weight_nonneg {U : ℝ} {p r : ℕ} (hp : p.Prime) (hr : r.Prime)
     (hrest : 0 ≤ 1 - pairPointAt U (p, r) 0 - pairPointAt U (p, r) 1) :
@@ -520,17 +551,23 @@ private theorem feedback_parent_bounds {N : ℕ} (hN : 4 ≤ N)
       ⟨B, mem_singleton_self B, zero_lt_one⟩).le
   exact ⟨hl, htheta⟩
 
-/-- All four original pair feedback coefficients are supported by the
-actual five-prime moduli at a common target threshold. -/
-theorem eventually_manuscriptWSeed_pair_feedback_mass_ge
+set_option maxHeartbeats 1000000 in
+/-- The original four pair integrals on an actual common-Q prefix.
+The same prime-box estimate applies to both the three- and four-prefix rows. -/
+theorem eventually_pair_feedback_mass_ge_of_carrier
     {epsilon : ℝ} (hepsilon : 0 < epsilon) :
-    ∀ᶠ N : ℕ in atTop, Even N → ∀ (E : ℕ × ℕ → Prop) (t : ℕ × ℕ),
-      t ∈ manuscriptRows N E → ∀ q ∈ manuscriptWSeedPrimes N t, ∀ j : Fin 4,
-      let B := t.1 * t.2 * q
-      let Q := manuscriptPrimeLevel N t
+    ∀ᶠ N : ℕ in atTop, Even N → ∀ (B : ℕ) (Q : ℝ), 0 < B →
+      1 < Q / (B : ℝ) → Real.log (Q / B) / Real.log (N : ℝ) ∈ Icc a 1 →
+      (∀ p : ℕ, p.Prime → p ∣ B →
+        (Real.log (Q / B) / Real.log (N : ℝ)) / (11 / 5) ≤ physicalPrime N p) →
+      ∀ (j : Fin 4) (F : Finset (Fin (N + 1) × Fin (N + 1))),
+      (∀ r, r ∈ F ↔
+        (r.1.val.Prime ∧ r.1.val.Coprime (N * B)) ∧
+        (r.2.val.Prime ∧ r.2.val.Coprime (N * B)) ∧
+        pairPointAt (Q / B) (r.1.val, r.2.val) ∈
+          P2EnhancedSeedActualFeedbackAssembly.supportedPair j) →
       (pairCoefficient j - epsilon) * Theta N Q {B} (fun _ => 1) ≤
-        ∑ r ∈ manuscriptWSeedFeedbackPairs N t q j,
-          Theta N Q {B * r.1.val * r.2.val} (fun _ => 1) := by
+        ∑ r ∈ F, Theta N Q {B * r.1.val * r.2.val} (fun _ => 1) := by
   let G (j : Fin 4) := primeAffineGateRegion (feedbackPairForms j) (feedbackPairBounds j)
   have hI (j : Fin 4) : (∫ x in G j, feedbackTest x * ∏ i, 1 / x i) = pairCoefficient j := by
     rw [pairCoefficient, ← setIntegral_congr_set (feedbackPairRegion_ae j)]
@@ -555,9 +592,12 @@ theorem eventually_manuscriptWSeed_pair_feedback_mass_ge
           (fun x => (G j).indicator feedbackTest (l⁻¹ • x)) at h
     rwa [hI j] at h
   filter_upwards [eventually_ge_atTop (4 : ℕ), hquad] with N hN hquad
-  intro he E t ht q hq j
+  intro he B Q hB hU hl hfloor j F hmem
   have hN' : 1 < N := by omega
-  obtain ⟨hl, htheta⟩ := feedback_parent_bounds hN ht hq
+  have htheta : 0 ≤ Theta N Q {B} (fun _ => 1) :=
+    (Theta_pos hN Q {B} (fun _ => 1) (fun d hd => (mem_singleton.mp hd).symm ▸ hB)
+      (fun _ _ => zero_le_one) (fun d hd => (mem_singleton.mp hd).symm ▸ hU)
+      ⟨B, mem_singleton_self B, zero_lt_one⟩).le
   have hquad := hquad j _ hl
   have hdistinct : ∀ x ∈ G j, x 0 ≠ x 1 := by
     intro x hx
@@ -570,19 +610,60 @@ theorem eventually_manuscriptWSeed_pair_feedback_mass_ge
     fin_cases i
     · exact h.2.1.trans (by norm_num)
     · exact h.2.2.2.trans (by norm_num)
-  have hfinite := feedback_sum_ge_box hN' he ht hq (G j) (feedbackPairRegion_box j)
-    htop hdistinct (manuscriptWSeedFeedbackPairs N t q j)
-    (fun r hp hr _ hx => (mem_manuscriptWSeedFeedbackPairs hN' ht hq j r).mpr
-      ⟨hp, hr, feedbackPairRegion_subset j hx⟩)
+  have hfinite := feedback_sum_ge_box_of_floor hN' he hU hfloor (G j)
+    (feedbackPairRegion_box j) htop hdistinct F
+    (fun r hp hr _ hx => (hmem r).mpr ⟨hp, hr, feedbackPairRegion_subset j hx⟩)
     (fun r hr => by
-      have h := (mem_manuscriptWSeedFeedbackPairs hN' ht hq j r).mp hr
+      have h := (hmem r).mp hr
       have hg := (P5OriginalFeedbackDomains.W2PairDomain_geometry
         P2EnhancedSeedSingletonPrimitive.parameters_geometry j h.2.2.1).2
       exact feedback_weight_nonneg h.1.1 h.2.1.1 (by linarith only [hg]))
-  change _ ≤ ∑ r ∈ manuscriptWSeedFeedbackPairs N t q j, _
-  rw [manuscriptWSeed_pair_feedback_mass N he t q j]
-  rw [mul_comm (pairCoefficient j - epsilon)]
+  have hmass :
+      (∑ r ∈ F, Theta N Q {B * r.1.val * r.2.val} (fun _ => 1)) =
+        Theta N Q {B} (fun _ => 1) *
+          ∑ r ∈ F, ordinaryPairWeight (Q / B) (r.1.val, r.2.val) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro r hr
+    have h := (hmem r).mp hr
+    have ho := (P5OriginalFeedbackDomains.W2PairDomain_gates
+      P2EnhancedSeedSingletonPrimitive.parameters_geometry j h.2.2.1).2.1
+    change Real.log (r.1.val : ℝ) / Real.log (Q / B) <
+      Real.log (r.2.val : ℝ) / Real.log (Q / B) at ho
+    have hord : r.1.val < r.2.val := by
+      exact_mod_cast (Real.log_lt_log_iff (Nat.cast_pos.mpr h.1.1.pos)
+        (Nat.cast_pos.mpr h.2.1.1.pos)).mp
+        ((div_lt_div_iff_of_pos_right (Real.log_pos hU)).mp ho)
+    have hc : r.2.val.Coprime r.1.val := h.2.1.1.coprime_iff_not_dvd.mpr
+      (fun hd => (not_le_of_gt hord) (Nat.le_of_dvd h.1.1.pos hd))
+    have hcr : r.2.val.Coprime (N * (B * r.1.val)) := by
+      rw [← mul_assoc]
+      exact Nat.coprime_mul_iff_right.mpr ⟨h.2.1.2, hc⟩
+    exact feedbackTheta_eq_of_coprime
+      (N := N) (B := B) (Q := Q) (p := (r.1.val, r.2.val))
+      hN' he hB hU h.1.1 h.2.1.1 h.1.2 hcr
+  rw [hmass, mul_comm (pairCoefficient j - epsilon)]
   exact mul_le_mul_of_nonneg_left (hquad.trans hfinite) htheta
+
+/-- All four original pair feedback coefficients are supported by the
+actual five-prime moduli at a common target threshold. -/
+theorem eventually_manuscriptWSeed_pair_feedback_mass_ge
+    {epsilon : ℝ} (hepsilon : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, Even N → ∀ (E : ℕ × ℕ → Prop) (t : ℕ × ℕ),
+      t ∈ manuscriptRows N E → ∀ q ∈ manuscriptWSeedPrimes N t, ∀ j : Fin 4,
+      let B := t.1 * t.2 * q
+      let Q := manuscriptPrimeLevel N t
+      (pairCoefficient j - epsilon) * Theta N Q {B} (fun _ => 1) ≤
+        ∑ r ∈ manuscriptWSeedFeedbackPairs N t q j,
+          Theta N Q {B * r.1.val * r.2.val} (fun _ => 1) := by
+  filter_upwards [eventually_ge_atTop (4 : ℕ), eventually_pair_feedback_mass_ge_of_carrier hepsilon]
+    with N hN hmass
+  intro he E t ht q hq j
+  have hN' : 1 < N := by omega
+  obtain ⟨hB, hU, _, _, _, _⟩ := manuscriptWSeed_comparison_admitted hN' ht hq
+  obtain ⟨hl, _⟩ := feedback_parent_bounds hN ht hq
+  exact hmass he _ _ hB hU hl (manuscript_feedback_prime_floor hN' ht hq)
+    j _ (fun r => mem_manuscriptWSeedFeedbackPairs hN' ht hq j r)
 
 
 open P2EnhancedSeedSingletonPrimitive (uStar cap profile s0 singletonLogKernel)

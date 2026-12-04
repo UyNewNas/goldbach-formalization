@@ -1,5 +1,14 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## F086-S1：原四前缀正配对反馈质量（2026-12-04）
+
+复用 F084 的原积分与精确权重，保持旧声明的类型不变。 `eventually_pair_feedback_mass_ge_of_carrier` 使用同一真实父积、总层级与原支持；`seedFeedbackPairs_mem_window` 将四个正配对载体分别归入原 Γ5–Γ8 的普通/移动窗口；`eventually_cell_pair_feedback_mass_ge` 将原四个积分下界接到已选普通四前缀格的实际 `Theta`。原数值证书、策略及参数未改。这是原增强递推的必要供应，不是 H248 许可或 F086 终端闭合。
+
+严格编译：上一轮共享模块 Mass/Quadrature 通过，本轮核对其源码与保留包逐字节相同；新目标任务 `f9fb2c487d3743178a5562bff9ba49b1` exit 0（31.368 s）。任务 `e742fbb997d04593a216b18d9b27039c` exit 0（34.486 s）完成三改动模块独立内核回放，五个出口公理仅 propext、Classical.choice、Quot.sound。原直接消费者 Counts、Step 严格编译及内核回放任务 `4725d2f8c0f94821b7f9cb25c38d35be` exit 0（39.709 s）。未执行全项目 CI 或全根声明闭包验收。
+
+五份实际 .olean、相应源码、工具链锁、校验清单与恢复说明已保存于 P3 `/workspace/scratch/f086-feedback-verified-20261204.tar.gz`（增量包，需同源基础缓存），SHA-256 `7acc4bf60cd12ba9752996c312fc5beaec11b965bf63302b15189aa486a15a63`。GitHub Release 上传及独立恢复尚未验证；保留旧缓存。新闭合完整冻结公式 0、新数值格 0；F086 与 hLower OPEN。下一必要事项：将原三个负单子嵌套反馈和这四个正配对窗口代回同一实际计数，再完成原增强递推；保持 F041/F043 的真实有符号余项与 A 线密度供应。
+
+
 ## F089-S1 起点密度与第一阶段最终转接（2026-12-03）
 
 `eventually_grouped_starts_lower_with_tailPP` 把 `3 D_a + D_h` 的物理密度下界

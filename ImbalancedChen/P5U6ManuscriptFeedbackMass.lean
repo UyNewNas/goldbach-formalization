@@ -38,6 +38,16 @@ private theorem feedbackTheta_eq {N B : ℕ} {Q : ℝ} {p : ℕ × ℕ}
   simp only [div_eq_mul_inv, mul_inv_rev]
   ring
 
+/-- The existing exact inserted-prime arithmetic identity, shared with
+the F086 four-prefix feedback carriers at the same physical Q. -/
+theorem feedbackTheta_eq_of_coprime {N B : ℕ} {Q : ℝ} {p : ℕ × ℕ}
+    (hN : 1 < N) (he : Even N) (hB : 0 < B) (hU : 1 < Q / (B : ℝ))
+    (hp : p.1.Prime) (hr : p.2.Prime)
+    (hcp : p.1.Coprime (N * B)) (hcr : p.2.Coprime (N * (B * p.1))) :
+    Theta N Q {B * p.1 * p.2} (fun _ => 1) =
+      Theta N Q {B} (fun _ => 1) * ordinaryPairWeight (Q / B) p :=
+  feedbackTheta_eq hN he hB hU hp hr hcp hcr
+
 private theorem manuscriptWSeed_pair_theta_eq {N B : ℕ} {Q chi : ℝ} {old : List ℕ}
     (he : Even N) (hprod : parentProduct old = B) (piece : Fin 4)
     {r : Fin (N + 1) × Fin (N + 1)} (hr : r ∈ pairChildren 0 piece N Q old chi) :
