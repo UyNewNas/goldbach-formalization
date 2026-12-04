@@ -1,14 +1,7 @@
-name: Lean core verification
+name: C F086 exact core verification (12 GiB)
 on:
   push:
-    # Integration pushes are scheduled by P0's explicit finite queue.
-    # Full verification remains available through workflow_dispatch.
-    branches-ignore:
-      - 'codex/chen-parts-integration'
-      - 'codex/yellow-closure-20261110'
-    paths-ignore:
-      - "automation/**"
-  pull_request:
+    branches: ['ci/c-f086-core-12288-20261205']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +12,7 @@ jobs:
   lean:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'codex/chen-parts-integration' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 225
     env:
       LEAN_NUM_THREADS: 2
     defaults:
@@ -29,6 +22,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 2
       - name: Check out the existing pinned lean-action scripts
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -119,6 +113,31 @@ jobs:
             printf 'Cache.IO leantar lookup diagnostic launcher failed; continuing to required cache command.\n' >&2
           fi
           "$RUNNER_TEMP/lean-ci/run-stage" mathlib-cache lake exe cache get
+      - name: Verify runner capacity before strict 12 GiB build
+        run: |
+          set -euo pipefail
+          ulimit -a | tee "$RUNNER_TEMP/lean-verification-logs/runner-ulimit.log"
+          python3 - <<'PY'
+          import json, os, pathlib
+          mem = {}
+          for row in pathlib.Path('/proc/meminfo').read_text().splitlines():
+              k, v = row.split(':', 1)
+              if k in {'MemTotal', 'MemAvailable', 'SwapTotal'}:
+                  mem[k] = int(v.split()[0]) * 1024
+          cgroup = {}
+          for name in ['/sys/fs/cgroup/memory.max', '/sys/fs/cgroup/memory.high',
+                       '/sys/fs/cgroup/memory/memory.limit_in_bytes']:
+              p = pathlib.Path(name)
+              if p.is_file():
+                  cgroup[name] = p.read_text().strip()
+          minimum = 13 * 1024**3
+          evidence = json.dumps(dict(memory_bytes=mem, cgroup_bytes=cgroup,
+                                     required_bytes=minimum, lean_memory_mib=12288), sort_keys=True)
+          print(evidence)
+          (pathlib.Path(os.path.join(os.environ['RUNNER_TEMP'], 'lean-verification-logs')) / 'runner-memory-build.json').write_text(evidence + '\n')
+          assert mem['MemAvailable'] >= minimum, "Runner free memory below 13 GiB"
+          assert all(v == 'max' or int(v) >= minimum for v in cgroup.values()), "Runner cgroup memory below 13 GiB"
+          PY
       - name: Build the full project
         id: build
         timeout-minutes: 90
@@ -141,7 +160,7 @@ jobs:
             ImbalancedChen.Certificates.PairedV2Prefix64
       - name: Recheck ImbalancedChen with bundled Lean 4.33.0-rc1 leanchecker
         id: leanchecker
-        timeout-minutes: 25
+        timeout-minutes: 60
         env:
           LEANCHECKER_INPUT: 'true'
           LEAN4CHECKER_INPUT: 'false'
@@ -184,6 +203,34 @@ jobs:
         timeout-minutes: 25
         run: |
           "$RUNNER_TEMP/lean-ci/run-stage" round6-types python3 verification/parts/p0/check_round6_types.py --timeout-seconds 1440
+      - name: Verify exact C F086 source, three modules, and transitive axioms
+        id: c-f086-exact
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.leanchecker.outcome == 'success' }}
+        timeout-minutes: 40
+        env:
+          AXIOM_AUDIT_ALLOW: propext,Classical.choice,Quot.sound
+        run: |
+          set -euo pipefail
+          source_commit=93dfb17e5f46470dc9d08f77b75e4458793eed2e
+          pin=$(git rev-parse HEAD^)
+          test "$pin" = "$source_commit"
+          test "$(git diff --name-only "$source_commit" HEAD -- | LC_ALL=C sort)" = "$(printf '%s\n' .github/workflows/lean.yml .github/workflows/variable-envelope.yml verification/parts/p0/ci_runtime_guard.py)"
+          test "$(git hash-object ImbalancedChen/P5U6ManuscriptFeedbackQuadrature.lean)" = d946d389f7482856e14a366ce4bce25ad6e6f5d8
+          test "$(git hash-object ImbalancedChen/P5ZU1011OriginalSameQSeedFeedbackCounts.lean)" = 1ca0e2949b3d277eaeab329bf58e473a0760c764
+          test "$(git hash-object ImbalancedChen/P5ZU1011OriginalSameQSeedFeedbackPairs.lean)" = f919ffe38bda7d65061c94d8a848cbc76199f799
+          checker="$(elan which leanchecker)"
+          test -x "$checker"
+          stage="$RUNNER_TEMP/lean-ci/run-stage"
+          modules=(
+            ImbalancedChen.P5U6ManuscriptFeedbackQuadrature
+            ImbalancedChen.P5ZU1011OriginalSameQSeedFeedbackCounts
+            ImbalancedChen.P5ZU1011OriginalSameQSeedFeedbackPairs
+          )
+          "$stage" c-f086-build lake build "${modules[@]}"
+          for module in "${modules[@]}"; do
+            "$stage" "kernel-$module" lake env "$checker" --verbose "$module"
+            AXIOM_AUDIT_ROOT="$module" "$stage" "axiom-$module" "$LEAN_ACTION_DIR/scripts/run_axiom_audit.sh"
+          done
       - name: Audit actual compiler commands and unchanged runtime
         id: runtime-audit
         if: ${{ always() }}
@@ -194,6 +241,7 @@ jobs:
         env:
           RUNTIME_OUTCOME: ${{ steps.runtime-audit.outcome }}
           BUILD_OUTCOME: ${{ steps.build.outcome }}
+          C_F086_OUTCOME: ${{ steps.c-f086-exact.outcome }}
           LEANCHECKER_OUTCOME: ${{ steps.leanchecker.outcome }}
           AXIOM_AUDIT_OUTCOME: ${{ steps.axiom-audit.outcome }}
           ROUND3_TYPES_OUTCOME: ${{ steps.round3-types.outcome }}
@@ -205,6 +253,7 @@ jobs:
           {
             printf 'runtime-audit=%s\n' "$RUNTIME_OUTCOME"
             printf 'build=%s\n' "$BUILD_OUTCOME"
+            printf 'c-f086-exact=%s\n' "$C_F086_OUTCOME"
             printf 'leanchecker=%s\n' "$LEANCHECKER_OUTCOME"
             printf 'axiom-audit=%s\n' "$AXIOM_AUDIT_OUTCOME"
             printf 'round3-types=%s\n' "$ROUND3_TYPES_OUTCOME"
@@ -227,6 +276,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           test "$RUNTIME_OUTCOME" = success
           test "$BUILD_OUTCOME" = success
+          test "$C_F086_OUTCOME" = success
           test "$LEANCHECKER_OUTCOME" = success
           test "$AXIOM_AUDIT_OUTCOME" = success
           test "$ROUND3_TYPES_OUTCOME" = success
