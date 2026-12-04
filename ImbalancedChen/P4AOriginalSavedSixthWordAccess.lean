@@ -88,8 +88,13 @@ theorem eight_eq (i : Row) (j : Fin 11) :
   · intro k hl hr
     have hk : k<8 := by simpa [eight] using hl
     have hu : offset i j+k<originalBytes.length := by omega
-    simp [eight,indexed,byteAt_eq,← P4AOriginalSavedSixthArchive.originalBytes,
-      List.getElem?_eq_getElem hu,List.getElem_take,List.getElem_drop]
+    change (List.ofFn (fun l : Fin 8 => byteAt indexed (offset i j+l.val)))[k]'(by
+      simpa only [List.length_ofFn] using hk) = _
+    rw [List.getElem_ofFn]
+    change byteAt (cached originalLiteral).2 (offset i j + k) = _
+    rw [byteAt_eq]
+    change originalBytes[offset i j + k]?.getD 0 = _
+    rw [List.getElem?_eq_getElem hu, Option.getD_some, List.getElem_take, List.getElem_drop]
 
 def word (i : Row) (j : Fin 11) : ℤ :=
   let u := unsignedLE (eight i j)
@@ -97,6 +102,11 @@ def word (i : Row) (j : Fin 11) : ℤ :=
 
 theorem word_eq (i : Row) (j : Fin 11) : word i j = P4AOriginalSavedSixthArchive.word i j := by
   simp only [word,eight_eq,P4AOriginalSavedSixthArchive.word,P4AOriginalSavedSixthArchive.unsignedWord,offset]
+  rfl
 
 end
 end ImbalancedChen.P4AOriginalSavedSixthWordAccess
+
+#print axioms ImbalancedChen.P4AOriginalSavedSixthWordAccess.byteAt_eq
+#print axioms ImbalancedChen.P4AOriginalSavedSixthWordAccess.eight_eq
+#print axioms ImbalancedChen.P4AOriginalSavedSixthWordAccess.word_eq
