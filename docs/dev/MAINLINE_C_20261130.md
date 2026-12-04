@@ -1,5 +1,14 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## 2026-12-04 F086：正配对补集解析估计接合
+
+- 在原四前缀实际七窗计数上，`exists_cell_retainedPair_remainder_upper` 复用六标记原生上筛、短模支付和原全窗质量界，给出保留普通/移动配对域的上界；通过精确的有限和分解扣除提取质量，而非从全窗计数上界直接扣减估计值。
+- `exists_cell_positive_feedback_remainders_upper` 将原严格 Γ5–Γ8 补集计数接到该估计。上界可使用包含原严格端点域的原生窗口，原提取计数完全相同；Γ5 转角项独立保留，目标素因子的中心例外和短模误差分别支付 reserve/2。长模 AP 余项为实际保留互素子集上的原有系数。
+- 严格编译 17.752 秒（f962751edb3f419d8e6ea97c96f1be1c）；独立 leanchecker 回放及两个新出口、上一轮短种子替换出口的传递公理审计通过，22.81 秒（294e8914812a4fff90f888b0b97f7696）；仅 propext、Classical.choice、Quot.sound。源码 SHA256 81a8257fe7ab4d449e9caf1f1b1a8b27aeb51739f905c2d5502d445cc5b0e261。
+- 增量编译资产 `/workspace/scratch/f086-positive-complement-verified-20261204.tar.gz`，SHA256 `2ae090b0a02d1c9e5e40e9fec088090dca579681ebe640bc41084ccbef27f1e8`；源码、实际 olean、恢复说明、验收证据、依赖锁均已逐项校验。依赖前序已验收 overlay；Release 上传认证不可用，独立恢复未做，保留原缓存。
+- 尚未完成 Γ2–Γ4 负单子补集解析预算、Γ5 清理转角项和 Γ9–Γ21 尾项的真实估计接合、全反馈递推及 F086 最终闭合。F041/F043 等真实分布供应不得由此视作完成。新增完整冻结公式 0，新增数值格 0；没有扩大证明范围，未执行全仓 CI。
+
+
 ## F086-S1：实际七窗子计数统一比较（2026-12-04）
 
 在原 `P5ZU1011OriginalSameQSeedFeedbackCounts` 模块内完成原七窗的实际子层短种子比较，不改旧供应者。由原 `pairResidualLog`、三负单子嵌套窗、四正配对支持域及其物理层级，证明真实六素数子积的剩余层级下界、子比较截点不超过原实际截点及父/子素因子下限。直接实例化已证明的 `twentyOne_manuscript_comparison_on_labels` 与 `cleanCount_le_literalCount_of_cutoff_le`；保留每个 occurrence、同一 Q、原因子与独立 trim 误差。`eventually_cell_feedback_child_comparison` 证明 5 倍真实七窗子计数不超过实际子二十一项与子 trim 预算。`eventually_cell_short_seed_feedback_substitute` 消费上一轮实际四前缀拆分，把此比较代回真实计数；父层 epsilon*Theta 与子层 childError*Theta 的预算保持分开。
