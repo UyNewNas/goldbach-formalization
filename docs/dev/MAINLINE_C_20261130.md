@@ -1,5 +1,13 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## 2026-12-04 F086：负单子补集解析预算接合
+
+- 在原实际四前缀上，`exists_cell_negative_feedback_remainders_upper` 给出三个 Γ2–Γ4 带负号补集上界：-(原三项 singletonBase 之和-epsilon)*Theta_Q - 实际提取单子内窗质量 - 原变截点 common-beta 长模 AP + reserve*singularNormalization。原提取域和实际计数定义保持不变。原固定截点及选中外素数的 16/5 截点具有 [2,4] 物理参数许可，内窗精确等于原互素 primeWindow，未遗漏有限端点。复用原 `primeCoefficient_source_log_uniform`、`exists_singleton_common_beta_log_child_lower`、`singleton_prime_multiplier`、`native_singleton_le_clean_at_cutoffs`、`exists_singleton_trim_theta_budget`、`common_beta_short_marked_singleton_log_saving_on_windows` 和 `prime_prefix_count_le`。短模与中心例外分别用 reserve/2，清理误差用 epsilon 预算。
+- 严格编译任务 `700f342bcf614c24851ca5d43d4ba9ad` exit 0 (18.944 s)，独立内核回放及三出口传递公理审计 `846bdc6e66b847b0a6d46116d8f9a92c` exit 0 (22.62 s)，仅 propext、Classical.choice、Quot.sound。源码 SHA256 7eeb967c2a76a1056f989b2b6069146c54d8d39d5d1b23ff7f5e1e78bcf9e75c。未执行全项目 CI；未发现该文件其他直接 import。
+- 增量编译资产 `/workspace/scratch/f086-negative-complement-verified-20261204.tar.gz`，SHA256 `1effd1401c0709642ab339eb50f2d92ab3418b5f09d9cd886b48044be12a6e4f`。实际 olean、源码、工具链锁、验收和恢复说明逐项校验，依赖原 F086/F084 overlay 与基础缓存；Release 上传认证不可用，独立恢复未验证，保留此前对象。
+- F086 的七窗实际正负补集、子比较均已局部验收。下一必要任务为两个清理起点、Γ5 清理转角和 Γ9–Γ21 原尾项实际计数估计接合，再合并原反馈递推。F086 与 hLower 仍 OPEN；新增完整冻结公式 0、S1 终端闭合 0、新数值格 0，F041/F043 和 A 线真实分布/密度供应仍保持原义务。未扩大证明范围。
+
+
 ## 2026-12-04 F086：正配对补集解析估计接合
 
 - 在原四前缀实际七窗计数上，`exists_cell_retainedPair_remainder_upper` 复用六标记原生上筛、短模支付和原全窗质量界，给出保留普通/移动配对域的上界；通过精确的有限和分解扣除提取质量，而非从全窗计数上界直接扣减估计值。
