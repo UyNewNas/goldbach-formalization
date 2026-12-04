@@ -382,37 +382,26 @@ theorem manuscriptWSeed_corner_positive_mass_eq {N : ℕ} (hN : 1 < N) (E : ℕ 
   simpa only [mul_one, Finset.sum_const, nsmul_eq_mul,
     manuscriptWSeedCornerMass] using h.symm
 
-private theorem eventually_manuscriptWSeedCorner_rough_le (epsilon : ℝ) (heps : 0 < epsilon) :
-    ∀ᶠ N : ℕ in atTop, ∀ (E : ℕ × ℕ → Prop), ∀ t ∈ manuscriptRows N E,
-      ∀ q ∈ manuscriptWSeedPrimes N t, ∀ p ∈ manuscriptWSeedCornerPairs N t q,
-      let b := t.1 * t.2 * q
-      let m := b * p.1 * p.2
-      let z := seedCutoff (manuscriptPrimeLevel N t) b (227 / 50)
-      (roughCount ((N : ℝ) / (m : ℝ)) z : ℝ) ≤ (omegaCap + epsilon) * ((N : ℝ) / m / Real.log z) := by
+/-- The Buchstab envelope in the actual residual quotient, with the common
+logarithmic floor for the original Γ5 corner sieve. -/
+theorem eventually_corner_roughCount_le (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, ∀ x z : ℝ, (N : ℝ) ^ (a / (227 / 50)) ≤ z →
+      0 < x → x ≤ N → 2 ≤ Real.log x / Real.log z →
+      (roughCount x z : ℝ) ≤ (omegaCap + epsilon) * (x / Real.log z) := by
   let eta := a / (227 / 50)
   have heta : 0 < eta := by norm_num [eta, a]
   obtain ⟨X, hX, hr⟩ := roughCount_uniform_buchstab (u₀ := 2) (by norm_num) (div_pos heps omegaCap_positive)
   have hg : Tendsto (fun N : ℕ => (N : ℝ) ^ eta) atTop atTop :=
     (tendsto_rpow_atTop heta).comp tendsto_natCast_atTop_atTop
   filter_upwards [eventually_ge_atTop (2 : ℕ), hg.eventually (eventually_ge_atTop X)] with N hN hgrow
-  intro E t ht q hq p hp
+  intro x z hzfloor hx0 hxN hu2
   have hN1 : 1 < N := by omega
   have hNr : (1 : ℝ) < N := by exact_mod_cast hN1
   have hNr0 := zero_lt_one.trans hNr
-  let b := t.1 * t.2 * q
-  let m := b * p.1 * p.2
-  let z := seedCutoff (manuscriptPrimeLevel N t) b (227 / 50)
-  let x := (N : ℝ) / (m : ℝ)
   let u := Real.log x / Real.log z
-  obtain ⟨hb, _, _, _, hzfloor, _⟩ := manuscriptWSeed_comparison_admitted hN1 ht hq
-  obtain ⟨hp₁, hp₂, _, _⟩ := corner_pair_slots hp
-  have hm : 0 < m := Nat.mul_pos (Nat.mul_pos hb hp₁.pos) hp₂.pos
-  have hx0 : 0 < x := div_pos hNr0 (Nat.cast_pos.mpr hm)
   have hz1 : 1 < z := hX.trans_le (hgrow.trans hzfloor)
   have hz0 := zero_lt_one.trans hz1
   have hlz := Real.log_pos hz1
-  have hu2 : 2 ≤ u := (by norm_num : (2 : ℝ) ≤ 4313 / 725).trans
-    (manuscriptWSeed_fifth_roughArgument_lower hN1 ht hq (Finset.mem_sdiff.mp hp).1)
   have hzx : z ≤ x := by
     apply (Real.log_le_log_iff hz0 hx0).mp
     have hh := (le_div_iff₀ hlz).mp hu2
@@ -420,8 +409,7 @@ private theorem eventually_manuscriptWSeedCorner_rough_le (epsilon : ℝ) (heps 
   have hlogzFloor : eta * Real.log (N : ℝ) ≤ Real.log z := by
     have hh := Real.log_le_log (Real.rpow_pos_of_pos hNr0 eta) hzfloor
     rwa [Real.log_rpow hNr0] at hh
-  have hlogx : Real.log x ≤ Real.log (N : ℝ) := Real.log_le_log hx0
-    (div_le_self hNr0.le (by exact_mod_cast hm : (1 : ℝ) ≤ m))
+  have hlogx : Real.log x ≤ Real.log (N : ℝ) := Real.log_le_log hx0 hxN
   have hu100 : u ≤ 100 := by
     apply (div_le_iff₀ hlz).mpr
     have hh := mul_le_mul_of_nonneg_left hlogzFloor (by norm_num : (0 : ℝ) ≤ 100)
@@ -451,6 +439,24 @@ private theorem eventually_manuscriptWSeedCorner_rough_le (epsilon : ℝ) (heps 
         (mul_le_mul_of_nonneg_left (actual_buchstab_global_cap hu2) hx0.le) hlz.le)
         (add_nonneg zero_le_one (div_nonneg heps.le omegaCap_positive.le))
     _ = _ := by field_simp [omegaCap_positive.ne', hlz.ne']
+
+private theorem eventually_manuscriptWSeedCorner_rough_le (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, ∀ (E : ℕ × ℕ → Prop), ∀ t ∈ manuscriptRows N E,
+      ∀ q ∈ manuscriptWSeedPrimes N t, ∀ p ∈ manuscriptWSeedCornerPairs N t q,
+      let b := t.1 * t.2 * q
+      let m := b * p.1 * p.2
+      let z := seedCutoff (manuscriptPrimeLevel N t) b (227 / 50)
+      (roughCount ((N : ℝ) / (m : ℝ)) z : ℝ) ≤ (omegaCap + epsilon) * ((N : ℝ) / m / Real.log z) := by
+  filter_upwards [eventually_corner_roughCount_le epsilon heps, eventually_ge_atTop (2 : ℕ)] with N h hN
+  intro E t ht q hq p hp
+  have hN1 : 1 < N := by omega
+  obtain ⟨hb, _, _, _, hzfloor, _⟩ := manuscriptWSeed_comparison_admitted hN1 ht hq
+  obtain ⟨hp₁, hp₂, _, _⟩ := corner_pair_slots hp
+  have hm := Nat.mul_pos (Nat.mul_pos hb hp₁.pos) hp₂.pos
+  exact h _ _ hzfloor (div_pos (by positivity) (Nat.cast_pos.mpr hm))
+    (div_le_self (Nat.cast_nonneg _) (by exact_mod_cast hm : (1 : ℝ) ≤ _))
+    ((by norm_num : (2 : ℝ) ≤ 4313 / 725).trans
+      (manuscriptWSeed_fifth_roughArgument_lower hN1 ht hq (Finset.mem_sdiff.mp hp).1))
 
 /-- The D5- unsifted mass uses the original Buchstab cap and the
 reciprocal product of the two distinct appended primes. -/
@@ -609,20 +615,14 @@ open P2EnhancedTwentyOneSameQWeighted (Theta) in
 open AnalyticNumberTheory.LargeSieve.Bombieri1965Richert418 (logarithmicIntegral) in
 /-- The common positive product scale in the exact original seed parent
 normalization, preserving the true logarithmic integral. -/
-theorem eventually_manuscriptWSeed_parent_scale_le_theta (r : ℝ) (hr : 0 < r) :
-    ∀ᶠ N : ℕ in atTop, ∀ (E : ℕ × ℕ → Prop), ∀ t ∈ manuscriptRows N E,
-      ∀ q ∈ manuscriptWSeedPrimes N t,
-      let b := t.1 * t.2 * q
-      let U := manuscriptPrimeLevel N t / (b : ℝ)
-      (wuSingularSeries N / Real.log N) * ((N : ℝ) / b / Real.log U) ≤
-        ((1 + r) / 4) * Theta N (manuscriptPrimeLevel N t) {b} (fun _ => 1) := by
+theorem eventually_corner_parent_scale_le_theta (r : ℝ) (hr : 0 < r) :
+    ∀ᶠ N : ℕ in atTop, ∀ (b : ℕ) (Q : ℝ), 0 < b → 1 < Q / (b : ℝ) →
+      (wuSingularSeries N / Real.log N) * ((N : ℝ) / b / Real.log (Q / b)) ≤
+        ((1 + r) / 4) * Theta N Q {b} (fun _ => 1) := by
   obtain ⟨T, hT⟩ := exists_nat_ge (2 * (1 + r) / r)
   filter_upwards [eventually_ge_atTop T, eventually_ge_atTop (4 : ℕ)] with N hTN hN
-  intro E t ht q hq
-  let b := t.1 * t.2 * q
-  let Q := manuscriptPrimeLevel N t
+  intro b Q hb hU
   let U := Q / (b : ℝ)
-  obtain ⟨hb, hU, _, _, _, _⟩ := manuscriptWSeed_comparison_admitted (by omega) ht hq
   have hN0 : 0 < N := by omega
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast (show 2 ≤ N by omega)
   have hlogN : 0 < Real.log (N : ℝ) := Real.log_pos (by linarith)
@@ -655,6 +655,19 @@ theorem eventually_manuscriptWSeed_parent_scale_le_theta (r : ℝ) (hr : 0 < r) 
         (wuSingularSeries (b * N) / ((Nat.totient b : ℝ) * Real.log U)) :=
       mul_le_mul hLiNear hratio hratio0 ((div_nonneg (Nat.cast_nonneg _) hlogN.le).trans hLiNear)
     _ = _ := by simp only [Theta, Finset.sum_singleton, one_mul, U]; ring
+
+open P2EnhancedTwentyOneSameQWeighted (Theta) in
+theorem eventually_manuscriptWSeed_parent_scale_le_theta (r : ℝ) (hr : 0 < r) :
+    ∀ᶠ N : ℕ in atTop, ∀ (E : ℕ × ℕ → Prop), ∀ t ∈ manuscriptRows N E,
+      ∀ q ∈ manuscriptWSeedPrimes N t,
+      let b := t.1 * t.2 * q
+      let U := manuscriptPrimeLevel N t / (b : ℝ)
+      (wuSingularSeries N / Real.log N) * ((N : ℝ) / b / Real.log U) ≤
+        ((1 + r) / 4) * Theta N (manuscriptPrimeLevel N t) {b} (fun _ => 1) := by
+  filter_upwards [eventually_corner_parent_scale_le_theta r hr, eventually_ge_atTop (2 : ℕ)] with N h hN
+  intro E t ht q hq
+  obtain ⟨hb, hU, _, _, _, _⟩ := manuscriptWSeed_comparison_admitted (by omega) ht hq
+  exact h _ _ hb hU
 
 open P2EnhancedTwentyOneSameQWeighted (Theta) in
 open P2SeedOmegaLiteralFunctional (badMassLog) in

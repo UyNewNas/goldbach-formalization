@@ -41,10 +41,13 @@ def seedOrdinaryPairPrimes (N : ℕ) (Q : ℝ) (b : ℕ) (i : Fin 2) : Finset (�
 private def seedPairCount (N : ℕ) (Q : ℝ) (b : ℕ) (p : ℕ × ℕ) : ℝ :=
   sourceSieveCount N (b * p.1 * p.2) (b * N) (cutoff Q b (227 / 50))
 
+/-- The original Γ5 pairs on and above the switching face. -/
+def seedCornerPairPrimes (N : ℕ) (Q : ℝ) (b : ℕ) : Finset (ℕ × ℕ) :=
+  (seedPairPrimes N Q b 0).filter (fun p => Q / b ≤ (p.1 : ℝ) ^ 2 * p.2)
+
 /-- The retained Γ5 count on and above the switching face. -/
 def gammaFiveCorner (N : ℕ) (Q : ℝ) (D : Finset ℕ) : ℝ :=
-  ∑ b ∈ D, ∑ p ∈ (seedPairPrimes N Q b 0).filter (fun p => Q / b ≤ (p.1 : ℝ) ^ 2 * p.2),
-    seedPairCount N Q b p
+  ∑ b ∈ D, ∑ p ∈ seedCornerPairPrimes N Q b, seedPairCount N Q b p
 
 /-- The original switched occurrences Γ7 through Γ21. -/
 def gammaSevenTwentyOne (N : ℕ) (Q : ℝ) (D : Finset ℕ) : ℝ :=
@@ -63,7 +66,7 @@ theorem gammaFiveTwentyOne_split (N : ℕ) (Q : ℝ) (D : Finset ℕ) :
     gammaFiveTwentyOne N Q D =
       (∑ b ∈ D, ∑ i : Fin 2, ∑ p ∈ seedOrdinaryPairPrimes N Q b i, seedPairCount N Q b p) +
         gammaFiveCorner N Q D + gammaSevenTwentyOne N Q D := by
-  unfold gammaFiveTwentyOne gammaFiveCorner gammaSevenTwentyOne
+  unfold gammaFiveTwentyOne gammaFiveCorner seedCornerPairPrimes gammaSevenTwentyOne
   simp only [← Finset.sum_add_distrib, Fin.sum_univ_two]
   apply Finset.sum_congr rfl
   intro b _
@@ -123,7 +126,7 @@ private theorem seedPairCount_le_sieve (N b d : ℕ) (hb : b ∣ d) {y z : ℝ} 
   unfold sourceSieveCount sieveCount
   exact_mod_cast Finset.card_le_card hsub
 
-private theorem pairCutoff_floor {N b : ℕ} {Q : ℝ} (hN : 1 < N)
+theorem pairCutoff_floor {N b : ℕ} {Q : ℝ} (hN : 1 < N)
     (hU : (N : ℝ) ^ (417 / 5000 : ℝ) ≤ Q / b) :
     (N : ℝ) ^ (a / (227 / 50)) ≤ cutoff Q b (227 / 50) := by
   have hNr : (1 : ℝ) < N := by exact_mod_cast hN
@@ -308,20 +311,20 @@ theorem cell_gammaFiveSix_native_scope {n N : ℕ} (hN : 1 < N) {E : ℕ × ℕ 
   exact ((mul_comm (m : ℝ) (k : ℝ)).trans_lt ((lt_div_iff₀ (Nat.cast_pos.mpr hm)).mp ha.2.1)).trans
     (Real.rpow_lt_rpow_of_exponent_lt hNr hlevel)
 
-private abbrev PairLabel := Σ _ : Four, Σ _ : Fin 2, ℕ × ℕ
+abbrev PairLabel := Σ _ : Four, Σ _ : Fin 2, ℕ × ℕ
 
-private def pairModulus (j : PairLabel) : ℕ := fullPrefix j.1 * j.2.2.1 * j.2.2.2
+def pairModulus (j : PairLabel) : ℕ := fullPrefix j.1 * j.2.2.1 * j.2.2.2
 
-private def pairSlot (j : PairLabel) : Fin 6 → ℕ :=
+def pairSlot (j : PairLabel) : Fin 6 → ℕ :=
   ![slots j.1 0, slots j.1 1, slots j.1 2, slots j.1 3, j.2.2.1, j.2.2.2]
 
-private theorem pairModulus_eq_prod (j : PairLabel) : (∏ i, pairSlot j i) = pairModulus j := by
+theorem pairModulus_eq_prod (j : PairLabel) : (∏ i, pairSlot j i) = pairModulus j := by
   simp only [pairSlot, pairModulus, fullPrefix, Fin.prod_univ_succ, Fin.prod_univ_zero,
     Matrix.cons_val_zero, Matrix.cons_val_succ]
   change _ = (slots j.1 0 * (slots j.1 1 * (slots j.1 2 * (slots j.1 3 * 1)))) * j.2.2.1 * j.2.2.2
   ring
 
-private theorem pairLabel_eq_of_tag_slot {j k : PairLabel}
+theorem pairLabel_eq_of_tag_slot {j k : PairLabel}
     (hi : j.2.1 = k.2.1) (h : pairSlot j = pairSlot k) : j = k := by
   have hs (i : Fin 6) := congrFun h i
   have ht : j.1 = k.1 := U1011OriginalSixteenNativeHarmonic.slots_injective (by
@@ -333,6 +336,28 @@ private theorem pairLabel_eq_of_tag_slot {j k : PairLabel}
     · exact hs 3)
   have hp : j.2.2 = k.2.2 := Prod.ext (hs 4) (hs 5)
   exact Sigma.ext ht (heq_of_eq (Sigma.ext hi (heq_of_eq hp)))
+
+theorem pairSlot_prime_floor {N : ℕ} {Q : ℝ} {E : ℕ × ℕ → Prop} {u : PairLabel}
+    (hN : 1 < N) (ht : u.1 ∈ P5U1011JointOverlap.jointSelector N E)
+    (hU : (N : ℝ) ^ (417 / 5000 : ℝ) ≤ Q / fullPrefix u.1) {tag : Fin 2}
+    (hp : u.2.2 ∈ seedPairPrimes N Q (fullPrefix u.1) tag) (i : Fin 6) :
+    (pairSlot u i).Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ (pairSlot u i : ℝ) := by
+  have hp' := Finset.mem_filter.mp hp
+  obtain ⟨hs, hl⟩ := Finset.mem_product.mp hp'.1
+  have hs' := mem_primeWindow.mp hs
+  have hl' := mem_primeWindow.mp hl
+  have hz := pairCutoff_floor hN hU
+  have hNr : (1 : ℝ) ≤ N := by exact_mod_cast hN.le
+  have hslots (k : Fin 4) : (slots u.1 k).Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ (slots u.1 k : ℝ) :=
+    ⟨slots_prime ht k, (Real.rpow_le_rpow_of_exponent_le hNr (by norm_num [a])).trans
+      (joint_slot_floor hN ht k)⟩
+  fin_cases i
+  · exact hslots 0
+  · exact hslots 1
+  · exact hslots 2
+  · exact hslots 3
+  · exact ⟨hs'.1, hz.trans hs'.2.2.1⟩
+  · exact ⟨hl'.1, (hz.trans hs'.2.2.1).trans (by exact_mod_cast hp'.2.le)⟩
 
 /-- Classical distribution pays the short portion of the actual positive pair remainders. -/
 theorem exists_cell_gammaFiveSix_long {n : ℕ} (E : ℕ × ℕ → Prop)
@@ -363,26 +388,9 @@ theorem exists_cell_gammaFiveSix_long {n : ℕ} (E : ℕ × ℕ → Prop)
   have hfloor (N : ℕ) (E : ℕ × ℕ → Prop) (hN : 1 < N) (u : PairLabel)
       (hu : u ∈ labels N E) (i : Fin 6) :
       (pairSlot u i).Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ pairSlot u i := by
-    have hNr : (1 : ℝ) < N := by exact_mod_cast hN
     obtain ⟨ht, hu⟩ := Finset.mem_sigma.mp hu
-    have hp := Finset.mem_product.mp (Finset.mem_filter.mp
-      (Finset.mem_filter.mp (Finset.mem_sigma.mp hu).2).1).1
-    have hsmall := mem_primeWindow.mp hp.1
-    have hlarge := mem_primeWindow.mp hp.2
-    have hU := (cell_row_bounds hN E heta j ht hprofile hshort).1
-    have hz := pairCutoff_floor hN hU
-    have hs (k : Fin 4) : (slots u.1 k).Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ slots u.1 k :=
-      ⟨slots_prime (hselector N E ht) k, (Real.rpow_le_rpow_of_exponent_le hNr.le (by norm_num [a])).trans
-        (joint_slot_floor hN (hselector N E ht) k)⟩
-    have hord : (u.2.2.1 : ℝ) ≤ u.2.2.2 := by
-      exact_mod_cast (Finset.mem_filter.mp (Finset.mem_filter.mp (Finset.mem_sigma.mp hu).2).1).2.le
-    fin_cases i
-    · exact hs 0
-    · exact hs 1
-    · exact hs 2
-    · exact hs 3
-    · exact ⟨hsmall.1, hz.trans hsmall.2.2.1⟩
-    · exact ⟨hlarge.1, (hz.trans hsmall.2.2.1).trans hord⟩
+    have hp := (Finset.mem_filter.mp (Finset.mem_sigma.mp hu).2).1
+    exact pairSlot_prime_floor hN (hselector N E ht) (cell_row_bounds hN E heta j ht hprofile hshort).1 hp i
   obtain ⟨X, hX, hpaid⟩ := exists_native_pair_short_paid labels pairModulus
     (fun u => u.2.1) pairSlot (fun N u => ⌈cutoff (Q N) (fullPrefix u.1) (227 / 50)⌉₊)
     (fun N u => pairChildCutoff (Q N) (fullPrefix u.1) u.2.2)

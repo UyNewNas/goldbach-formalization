@@ -566,12 +566,12 @@ theorem manuscriptWSeedCornerDomain_iff (x : Fin 2 → ℝ) :
 /-- The original D5- integral. Its switching wall has zero volume. -/
 def manuscriptWSeedCornerIntegral : ℝ := ∫ x in manuscriptWSeedCornerDomain, 1 / (x 0 * x 1)
 
-theorem exists_manuscriptWSeedCornerHarmonic_upper (epsilon : ℝ) (heps : 0 < epsilon) :
+theorem exists_cornerHarmonic_upper (epsilon : ℝ) (heps : 0 < epsilon) :
     ∃ T : ℝ, 1 < T ∧ ∀ U : ℝ, T ≤ U → ∀ P : Finset (ℕ × ℕ),
       (∀ p ∈ P, p.1.Prime ∧ p.2.Prime ∧
         let u := Real.log (p.1 : ℝ) / Real.log U
         let v := Real.log (p.2 : ℝ) / Real.log U
-        50 / 227 < u ∧ u < v ∧ v < 10 / 29 ∧ 1 ≤ v + 2 * u) →
+        50 / 227 ≤ u ∧ u < v ∧ v < 10 / 29 ∧ 1 ≤ v + 2 * u) →
       ∑ p ∈ P, 1 / ((p.1 : ℝ) * p.2) ≤ manuscriptWSeedCornerIntegral + epsilon := by
   have hL (j : Fin 4) : cornerForms j ≠ 0 := by
     intro h
@@ -601,15 +601,28 @@ theorem exists_manuscriptWSeedCornerHarmonic_upper (epsilon : ℝ) (heps : 0 < e
   intro U hU P hp
   have h' := h U hU P (fun p hm => by
     obtain ⟨hp₁, hp₂, hu, huv, hv, hwall⟩ := hp p hm
-    change 50 / 227 < pairPointAt U p 0 at hu
+    change 50 / 227 ≤ pairPointAt U p 0 at hu
     change pairPointAt U p 0 < pairPointAt U p 1 at huv
     change pairPointAt U p 1 < 10 / 29 at hv
     change 1 ≤ pairPointAt U p 1 + 2 * pairPointAt U p 0 at hwall
-    refine ⟨hp₁, hp₂, Fin.forall_fin_two.mpr ⟨⟨hu.le, huv.trans (hv.trans (by norm_num))⟩,
-      ⟨(hu.trans huv).le, hv.trans (by norm_num)⟩⟩, ?_⟩
+    refine ⟨hp₁, hp₂, Fin.forall_fin_two.mpr ⟨⟨hu, huv.trans (hv.trans (by norm_num))⟩,
+      ⟨hu.trans huv.le, hv.trans (by norm_num)⟩⟩, ?_⟩
     intro j
     fin_cases j <;> norm_num [cornerForms, cornerBounds, firstCoord, secondCoord] <;> linarith only [hu, huv, hv, hwall])
   simpa only [sub_zero, mul_one, one_div, mul_inv_rev, mul_comm] using h'
+
+theorem exists_manuscriptWSeedCornerHarmonic_upper (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∃ T : ℝ, 1 < T ∧ ∀ U : ℝ, T ≤ U → ∀ P : Finset (ℕ × ℕ),
+      (∀ p ∈ P, p.1.Prime ∧ p.2.Prime ∧
+        let u := Real.log (p.1 : ℝ) / Real.log U
+        let v := Real.log (p.2 : ℝ) / Real.log U
+        50 / 227 < u ∧ u < v ∧ v < 10 / 29 ∧ 1 ≤ v + 2 * u) →
+      ∑ p ∈ P, 1 / ((p.1 : ℝ) * p.2) ≤ manuscriptWSeedCornerIntegral + epsilon := by
+  obtain ⟨T, hT, h⟩ := exists_cornerHarmonic_upper epsilon heps
+  refine ⟨T, hT, fun U hU P hP => h U hU P ?_⟩
+  intro p hp
+  obtain ⟨hp₁, hp₂, hu, huv, hv, hwall⟩ := hP p hp
+  exact ⟨hp₁, hp₂, hu.le, huv, hv, hwall⟩
 
 /-- The original ordinary doubleton mean is uniform over the actual
 residual levels of all marked rows, before choosing the row subfamily. -/

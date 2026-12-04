@@ -76,7 +76,7 @@ private theorem pairPrefix_pos {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
 
 private def pairMultiplicity : ℕ := 2 * ⌊1 / (a / (227 / 50))⌋₊ ^ 5
 
-private theorem prime_prefix_count_le {ι : Type*} {rank : ℕ} {N m : ℕ} {eta : ℝ}
+theorem prime_prefix_count_le {ι : Type*} {rank : ℕ} {N m : ℕ} {eta : ℝ}
     (hN : 1 < N) (hm : 0 < m) (hmN : m ≤ N) (heta : 0 < eta)
     (S : Finset ι) (baseModulus : ι → ℕ) (tag : ι → Fin 2) (slot : ι → Fin rank → ℕ)
     (hprod : ∀ j, (∏ i, slot j i) = baseModulus j)
