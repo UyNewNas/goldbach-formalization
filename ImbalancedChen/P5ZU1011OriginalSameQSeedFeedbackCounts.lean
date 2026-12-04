@@ -431,5 +431,275 @@ theorem eventually_cell_short_seed_feedback_split {n : ℕ} (E : ℕ × ℕ → 
   rw [← htheta, hsplit] at hcmp
   exact (mul_le_mul_of_nonneg_left (Finset.sum_le_sum hpoint) (by norm_num)).trans hcmp
 
+
+open P5U6CausalLevelGeometry (pairResidualLog cleanCount_le_literalCount_of_cutoff_le)
+open P2EnhancedSeedSingletonPrimitive (a0)
+
+/-- The existing child comparison is applied at the actual residual scale.
+The residual fraction and the two prime bounds are exactly the original
+supported windows' inequalities. -/
+private theorem child_scope {N b : ℕ} {Q : ℝ} {r : Fin (N + 1) × Fin (N + 1)}
+    (hN : 1 < N) (hb : 0 < b) (hU : 1 < Q / (b : ℝ))
+    (hL : (417 / 5000 : ℝ) ≤ Real.log (Q / b) / Real.log (N : ℝ))
+    (hp : r.1.val.Prime) (hq : r.2.val.Prime)
+    (hrem : (1 / 5 : ℝ) ≤ 1 - pairPointAt (Q / b) (r.1.val, r.2.val) 0 -
+      pairPointAt (Q / b) (r.1.val, r.2.val) 1)
+    (hsmall : (1 - pairPointAt (Q / b) (r.1.val, r.2.val) 0 -
+      pairPointAt (Q / b) (r.1.val, r.2.val) 1) / (11 / 5) ≤
+      pairPointAt (Q / b) (r.1.val, r.2.val) 0)
+    (hlarge : (1 - pairPointAt (Q / b) (r.1.val, r.2.val) 0 -
+      pairPointAt (Q / b) (r.1.val, r.2.val) 1) / (11 / 5) ≤
+      pairPointAt (Q / b) (r.1.val, r.2.val) 1) :
+    let D := b * r.1.val * r.2.val
+    1 < Q / (D : ℝ) ∧
+      (N : ℝ) ^ (417 / 5000 / (5 * (227 / 50)) : ℝ) ≤ cutoff Q D (227 / 50) ∧
+      cutoff Q D (11 / 5) ≤ (r.1.val : ℝ) ∧ cutoff Q D (11 / 5) ≤ (r.2.val : ℝ) := by
+  intro D
+  let U := Q / (b : ℝ)
+  let x := pairPointAt U (r.1.val, r.2.val)
+  let c := 1 - x 0 - x 1
+  have hlogU := Real.log_pos hU
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hlogN := Real.log_pos hNr
+  have hQ : 0 < Q := (Nat.cast_pos.mpr hb).trans (by
+    have h := (lt_div_iff₀ (Nat.cast_pos.mpr hb)).mp hU
+    simpa only [one_mul] using h)
+  have hR0 : 0 < Q / (D : ℝ) := div_pos hQ (Nat.cast_pos.mpr (Nat.mul_pos (Nat.mul_pos hb hp.pos) hq.pos))
+  have hlog : Real.log (Q / (D : ℝ)) = Real.log U * c :=
+    pairResidualLog (b := b) (Q := Q) (p := (r.1.val, r.2.val)) hU hp hq
+  have hR : 1 < Q / (D : ℝ) :=
+    (Real.log_pos_iff hR0.le).mp (hlog ▸ mul_pos hlogU (lt_of_lt_of_le (by norm_num) hrem))
+  have hscaled : (417 / 5000 / 5 : ℝ) * Real.log (N : ℝ) ≤ Real.log (Q / (D : ℝ)) := by
+    rw [hlog]
+    have hh := (le_div_iff₀ hlogN).mp hL
+    have hcc : (1 / 5 : ℝ) ≤ c := hrem
+    nlinarith only [mul_le_mul_of_nonneg_left hcc hlogU.le, hh]
+  have hpow : (N : ℝ) ^ (417 / 5000 / (5 * (227 / 50)) : ℝ) ≤ cutoff Q D (227 / 50) := by
+    apply (Real.log_le_log_iff (Real.rpow_pos_of_pos (zero_lt_one.trans hNr) _)
+      (Real.rpow_pos_of_pos hR0 _)).mp
+    rw [Real.log_rpow (zero_lt_one.trans hNr), Real.log_rpow hR0]
+    linarith only [hscaled]
+  have hfirst : cutoff Q D (11 / 5) ≤ (r.1.val : ℝ) := by
+    apply (Real.log_le_log_iff (Real.rpow_pos_of_pos hR0 _) (Nat.cast_pos.mpr hp.pos)).mp
+    rw [Real.log_rpow hR0, hlog]
+    have hx : x 0 * Real.log U = Real.log (r.1.val : ℝ) := div_mul_cancel₀ _ hlogU.ne'
+    have hh := mul_le_mul_of_nonneg_right hsmall hlogU.le
+    change c / (11 / 5) * Real.log U ≤ x 0 * Real.log U at hh
+    nlinarith only [hh, hx]
+  have hsecond : cutoff Q D (11 / 5) ≤ (r.2.val : ℝ) := by
+    apply (Real.log_le_log_iff (Real.rpow_pos_of_pos hR0 _) (Nat.cast_pos.mpr hq.pos)).mp
+    rw [Real.log_rpow hR0, hlog]
+    have hx : x 1 * Real.log U = Real.log (r.2.val : ℝ) := div_mul_cancel₀ _ hlogU.ne'
+    have hh := mul_le_mul_of_nonneg_right hlarge hlogU.le
+    change c / (11 / 5) * Real.log U ≤ x 1 * Real.log U at hh
+    nlinarith only [hh, hx]
+  exact ⟨hR, hpow, hfirst, hsecond⟩
+
+/-- The nested negative-singleton windows have precisely the original
+child cutoff and residual lower bound, with the included inner endpoint. -/
+private theorem singleton_child_scope {N b : ℕ} {Q : ℝ} (hN : 1 < N)
+    (hb : 0 < b) (hU : 1 < Q / (b : ℝ))
+    (hL : (417 / 5000 : ℝ) ≤ Real.log (Q / b) / Real.log (N : ℝ))
+    (j : Fin 3) {r : Fin (N + 1) × Fin (N + 1)} (hr : r ∈ seedFeedbackSingles N Q b j) :
+    let D := b * r.1.val * r.2.val
+    1 < Q / (D : ℝ) ∧
+      (N : ℝ) ^ (417 / 5000 / (5 * (227 / 50)) : ℝ) ≤ cutoff Q D (227 / 50) ∧
+      cutoff Q D (11 / 5) ≤ (r.1.val : ℝ) ∧ cutoff Q D (11 / 5) ≤ (r.2.val : ℝ) := by
+  have hm := (Finset.mem_filter.mp hr).2
+  let x := pairPointAt (Q / b) (r.1.val, r.2.val)
+  have hu : x 0 ∈ Set.Ioo a0 (P2EnhancedSeedSingletonPrimitive.cap j) := hm.2.2.1
+  have hv : x 1 < a0 := hm.2.2.2.2
+  have hlow : (1 - x 0) / (16 / 5) ≤ x 1 := hm.2.2.2.1
+  have hcap := (P2EnhancedSeedSingletonPrimitive.literal_bounds j).2.2.2.1
+  have huHi := hu.2.trans_le hcap
+  have hrem : (1 / 5 : ℝ) ≤ 1 - x 0 - x 1 := by
+    norm_num [a0] at hv
+    linarith only [huHi, hv]
+  have hlast : (1 - x 0 - x 1) / (11 / 5) ≤ x 1 := by linarith only [hlow]
+  have hfirst := hlast.trans (hv.trans hu.1).le
+  exact child_scope hN hb hU hL hm.1.1 hm.2.1.1 hrem hfirst hlast
+
+/-- The four supported pair windows use their original fixed or moving
+cutoff, in addition to the two actual child-prime bounds. -/
+private theorem pair_child_scope {N b : ℕ} {Q : ℝ} (hN : 1 < N)
+    (hb : 0 < b) (hU : 1 < Q / (b : ℝ))
+    (hL : (417 / 5000 : ℝ) ≤ Real.log (Q / b) / Real.log (N : ℝ))
+    (j : Fin 4) {r : Fin (N + 1) × Fin (N + 1)} (hr : r ∈ seedFeedbackPairs N Q b j) :
+    let D := b * r.1.val * r.2.val
+    1 < Q / (D : ℝ) ∧
+      (N : ℝ) ^ (417 / 5000 / (5 * (227 / 50)) : ℝ) ≤ cutoff Q D (227 / 50) ∧
+      cutoff Q D (11 / 5) ≤ (r.1.val : ℝ) ∧ cutoff Q D (11 / 5) ≤ (r.2.val : ℝ) ∧
+      cutoff Q D (11 / 5) ≤ (if j.val < 2 then cutoff Q b (227 / 50) else (r.1.val : ℝ)) := by
+  intro D
+  have hm := (Finset.mem_filter.mp hr).2
+  let U := Q / (b : ℝ)
+  let x := pairPointAt U (r.1.val, r.2.val)
+  let c := 1 - x 0 - x 1
+  have hx : x ∈ supportedPair j := hm.2.2
+  have hrem : (1 / 5 : ℝ) ≤ c :=
+    (P5OriginalFeedbackDomains.W2PairDomain_geometry parameters_geometry j hx.1).2
+  have hg := P5OriginalFeedbackDomains.W2PairDomain_gates parameters_geometry j hx.1
+  have hu : (50 / 227 : ℝ) < x 0 := by
+    have hh := hg.1
+    norm_num [P5OriginalActionMassBound.a0, parameters] at hh
+    exact hh
+  have hord : x 0 < x 1 := hg.2.1
+  have hsupport : P5OriginalFeedbackDomains.pairProfile parameters j x ≤ (11 / 5 : ℝ) := hx.2
+  have hfirst : c / (11 / 5) ≤ x 0 := by
+    rw [P5OriginalFeedbackDomains.pairProfile] at hsupport
+    split_ifs at hsupport with hj
+    · change (227 / 50 : ℝ) * c ≤ 11 / 5 at hsupport
+      linarith only [hsupport, hu]
+    · change c / x 0 ≤ 11 / 5 at hsupport
+      have hu0 : 0 < x 0 := (by norm_num : (0 : ℝ) < 50 / 227).trans hu
+      have hh := (div_le_iff₀ hu0).mp hsupport
+      linarith only [hh]
+  have hsecond := hfirst.trans hord.le
+  obtain ⟨hR, hpow, hp, hq⟩ := child_scope hN hb hU hL hm.1.1 hm.2.1.1 hrem hfirst hsecond
+  refine ⟨hR, hpow, hp, hq, ?_⟩
+  split_ifs with hj
+  · rw [P5OriginalFeedbackDomains.pairProfile, if_pos hj] at hsupport
+    change (227 / 50 : ℝ) * c ≤ 11 / 5 at hsupport
+    have hlog : Real.log (Q / (D : ℝ)) = Real.log U * c :=
+      pairResidualLog (b := b) (Q := Q) (p := (r.1.val, r.2.val)) hU hm.1.1 hm.2.1.1
+    have hR0 := zero_lt_one.trans hR
+    have hU0 := zero_lt_one.trans hU
+    apply (Real.log_le_log_iff (Real.rpow_pos_of_pos hR0 _) (Real.rpow_pos_of_pos hU0 _)).mp
+    rw [Real.log_rpow hR0, Real.log_rpow hU0, hlog]
+    have hh := mul_le_mul_of_nonneg_right hsupport (Real.log_pos hU).le
+    nlinarith only [hh]
+  · exact hp
+
+/-- The original child RHS and trim allowance, with each of the seven
+occurrences retained as a separate label at its same total Q. -/
+def seedFeedbackChildBudget (epsilon : ℝ) (N : ℕ) (Q : ℝ) (b : ℕ) : ℝ :=
+  let C (r : Fin (N + 1) × Fin (N + 1)) :=
+    let D := b * r.1.val * r.2.val
+    manuscriptWSeedChildTwentyOne N D Q + epsilon * Theta N Q {D} (fun _ => 1)
+  (∑ j : Fin 3, ∑ r ∈ seedFeedbackSingles N Q b j, C r) +
+    ∑ j : Fin 4, ∑ r ∈ seedFeedbackPairs N Q b j, C r
+
+/-- Uniform actual child comparison on the seven admitted windows. This
+instantiates the existing manuscript comparison, not a new sieve bound. -/
+theorem eventually_cell_feedback_child_comparison {n : ℕ} (E : ℕ × ℕ → Prop)
+    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
+    (epsilon : ℝ) (hepsilon : 0 < epsilon) :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    ∀ᶠ N : ℕ in atTop, Even N →
+      ∀ t ∈ (ordinaryTuples n N E).filter (fun u => coordinates N u ∈ cell n j),
+      let Q := (N : ℝ) ^ level
+      let b := fullPrefix t
+      5 * seedFeedbackCount N Q b ≤ seedFeedbackChildBudget epsilon N Q b := by
+  intro B p level hshort
+  let e : ℝ := 417 / 5000 / (5 * (227 / 50))
+  obtain ⟨T, hT, hcmp⟩ := P2EnhancedTwentyOneManuscript.twentyOne_manuscript_comparison_on_labels
+    (ι := Unit) (eta := e) (by norm_num [e]) hepsilon
+  obtain ⟨hprofile, hlevel⟩ := cell_level_bounds heta j hordinary
+  filter_upwards [eventually_ge_atTop T] with N hNT
+  intro he t ht Q b
+  have hN4 := hT.trans hNT
+  have hN : 1 < N := by omega
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hNp := zero_lt_one.trans hNr
+  have hs := (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1
+  have hb : 0 < b := Finset.prod_pos (fun i _ => (slots_prime hs i).pos)
+  have hQN : Q ≤ N :=
+    (Real.rpow_le_rpow_of_exponent_le hNr.le (hlevel.le.trans (by norm_num))).trans_eq (Real.rpow_one _)
+  obtain ⟨hRa, _, _⟩ := cell_row_bounds hN E heta j ht hprofile hshort
+  have hU : 1 < Q / (b : ℝ) :=
+    (Real.one_lt_rpow hNr (by norm_num : (0 : ℝ) < 417/5000)).trans_le hRa
+  have hL : (417 / 5000 : ℝ) ≤ Real.log (Q / b) / Real.log (N : ℝ) := by
+    apply (le_div_iff₀ (Real.log_pos hNr)).mpr
+    have hh := Real.log_le_log (Real.rpow_pos_of_pos hNp _) hRa
+    rw [Real.log_rpow hNp] at hh
+    simpa only [mul_comm] using hh
+  have hold (q : ℕ) (hq : q ∈ b.primeFactors) : (N : ℝ) ^ e ≤ (q : ℝ) := by
+    obtain ⟨hqP, hqd, _⟩ := Nat.mem_primeFactors.mp hq
+    change q ∣ ∏ i : Fin 4, slots t i at hqd
+    obtain ⟨i, _, hqi⟩ := ((Nat.prime_iff.mp hqP).dvd_finsetProd_iff (slots t)).mp hqd
+    rw [(Nat.prime_dvd_prime_iff_eq hqP (slots_prime hs i)).mp hqi]
+    exact (Real.rpow_le_rpow_of_exponent_le hNr.le (by norm_num [e])).trans (joint_slot_floor hN hs i)
+  have hc (r : Fin (N + 1) × Fin (N + 1)) (z : ℝ)
+      (hp : r.1.val.Prime) (hq : r.2.val.Prime)
+      (hR : 1 < Q / ((b * r.1.val * r.2.val : ℕ) : ℝ))
+      (hpow : (N : ℝ) ^ e ≤ cutoff Q (b * r.1.val * r.2.val) (227 / 50))
+      (hz₁ : cutoff Q (b * r.1.val * r.2.val) (11 / 5) ≤ (r.1.val : ℝ))
+      (hz₂ : cutoff Q (b * r.1.val * r.2.val) (11 / 5) ≤ (r.2.val : ℝ))
+      (hz : cutoff Q (b * r.1.val * r.2.val) (11 / 5) ≤ z) :
+      let D := b * r.1.val * r.2.val
+      5 * cleanCount N b D z ≤
+        manuscriptWSeedChildTwentyOne N D Q + epsilon * Theta N Q {D} (fun _ => 1) := by
+    intro D
+    have hD : 0 < D := Nat.mul_pos (Nat.mul_pos hb hp.pos) hq.pos
+    have hlo := hpow.trans (Real.rpow_le_rpow_of_exponent_le hR.le
+      (by norm_num : (1 / (227 / 50 : ℝ)) ≤ 1 / (11 / 5)))
+    have hprimes (k : ℕ) (hk : k ∈ D.primeFactors) : (N : ℝ) ^ e ≤ (k : ℝ) := by
+      obtain ⟨hkp, hdiv, _⟩ := Nat.mem_primeFactors.mp hk
+      rcases hkp.dvd_mul.mp hdiv with hd | hds
+      · rcases hkp.dvd_mul.mp hd with hbb | hdr
+        · exact hold k (Nat.mem_primeFactors.mpr ⟨hkp, hbb, hb.ne'⟩)
+        · rw [((Nat.dvd_prime hp).mp hdr).resolve_left hkp.ne_one]
+          exact hlo.trans hz₁
+      · rw [((Nat.dvd_prime hq).mp hds).resolve_left hkp.ne_one]
+        exact hlo.trans hz₂
+    have hcount := cleanCount_le_literalCount_of_cutoff_le (B := b) (D := D) hN4 he hz
+    have hh := hcmp N hNT he Q {()} (fun _ => D) (fun _ => 1)
+      (11 / 5) (227 / 50) (353 / 100) (29 / 10) (61 / 25) hQN
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (fun _ _ => hD) (fun _ _ => zero_le_one) (fun _ _ => hR)
+      (fun _ _ => hprimes) (fun _ _ => hpow)
+    exact (mul_le_mul_of_nonneg_left hcount (by norm_num)).trans
+      (by simpa only [Finset.sum_singleton, one_mul, manuscriptWSeedChildTwentyOne, Theta] using hh)
+  unfold seedFeedbackCount seedFeedbackChildBudget
+  simp only [mul_add, Finset.mul_sum]
+  apply add_le_add
+  · apply Finset.sum_le_sum
+    intro k _
+    apply Finset.sum_le_sum
+    intro r hr
+    have hm := (Finset.mem_filter.mp hr).2
+    obtain ⟨hR, hpow, hz₁, hz₂⟩ := singleton_child_scope hN hb hU hL k hr
+    exact hc r _ hm.1.1 hm.2.1.1 hR hpow hz₁ hz₂ hz₂
+  · apply Finset.sum_le_sum
+    intro k _
+    apply Finset.sum_le_sum
+    intro r hr
+    have hm := (Finset.mem_filter.mp hr).2
+    obtain ⟨hR, hpow, hz₁, hz₂, hz⟩ := pair_child_scope hN hb hU hL k hr
+    exact hc r _ hm.1.1 hm.2.1.1 hR hpow hz₁ hz₂ hz
+
+/-- The actual F086 count after one original feedback substitution.
+The parent trim and the child trim remain separately visible. -/
+theorem eventually_cell_short_seed_feedback_substitute {n : ℕ} (E : ℕ × ℕ → Prop)
+    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
+    (epsilon childError : ℝ) (hepsilon : 0 < epsilon) (hdelta : 0 < childError) :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    ∀ᶠ N : ℕ in atTop, Even N →
+      let Q := (N : ℝ) ^ level
+      let S := (ordinaryTuples n N E).filter (fun t => coordinates N t ∈ cell n j)
+      let D := S.image fullPrefix
+      5 * (∑ t ∈ S, U11Adaptive.weight N t) ≤
+        (∑ t ∈ S, (seedFeedbackRemainder N Q (fullPrefix t) +
+          seedFeedbackChildBudget childError N Q (fullPrefix t) / 5)) +
+        epsilon * Theta N Q D (fun _ => 1) := by
+  intro B p level hshort
+  filter_upwards [eventually_cell_short_seed_feedback_split E heta j hordinary epsilon hepsilon hshort,
+    eventually_cell_feedback_child_comparison E heta j hordinary childError hdelta hshort] with N hsplit hcmp
+  intro he Q S D
+  have hstart : 5 * (∑ t ∈ S, U11Adaptive.weight N t) ≤
+      (∑ t ∈ S, (seedFeedbackRemainder N Q (fullPrefix t) +
+        seedFeedbackCount N Q (fullPrefix t))) + epsilon * Theta N Q D (fun _ => 1) := hsplit he
+  refine hstart.trans (add_le_add (Finset.sum_le_sum ?_) le_rfl)
+  intro t ht
+  have hh : 5 * seedFeedbackCount N Q (fullPrefix t) ≤
+      seedFeedbackChildBudget childError N Q (fullPrefix t) := hcmp he t ht
+  exact add_le_add le_rfl (by linarith only [hh])
+
 end
 end ImbalancedChen.P5Z.U1011OriginalSameQSeed

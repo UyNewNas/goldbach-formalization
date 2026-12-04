@@ -1,5 +1,14 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## F086-S1：实际七窗子计数统一比较（2026-12-04）
+
+在原 `P5ZU1011OriginalSameQSeedFeedbackCounts` 模块内完成原七窗的实际子层短种子比较，不改旧供应者。由原 `pairResidualLog`、三负单子嵌套窗、四正配对支持域及其物理层级，证明真实六素数子积的剩余层级下界、子比较截点不超过原实际截点及父/子素因子下限。直接实例化已证明的 `twentyOne_manuscript_comparison_on_labels` 与 `cleanCount_le_literalCount_of_cutoff_le`；保留每个 occurrence、同一 Q、原因子与独立 trim 误差。`eventually_cell_feedback_child_comparison` 证明 5 倍真实七窗子计数不超过实际子二十一项与子 trim 预算。`eventually_cell_short_seed_feedback_substitute` 消费上一轮实际四前缀拆分，把此比较代回真实计数；父层 epsilon*Theta 与子层 childError*Theta 的预算保持分开。
+
+严格目标编译任务 `fee0e6f7c17d41608ed29275b810ad60` exit 0 (15.642 s)；五出口传递公理审计及修改模块独立内核回放 `d9520bcc2b574325828313c38f9bf711` exit 0 (22.766 s)，只依赖 propext、Classical.choice、Quot.sound。精确直接 import 检索未发现其他模块消费该文件；尚未执行全项目 CI 或最终根 DAG 验收。未改七窗质量、冻结数值证书或其他主线。实际有符号补集解析预算、原增强递推与 H248 许可仍 OPEN；下一工作只接入原补集估计。新增完整冻结公式闭合 0，新增数值格 0。
+
+本轮实际 .olean 对象、源码、锁、验收与恢复说明保存于 P3 `/workspace/scratch/f086-child-substitution-verified-20261204.tar.gz`，SHA-256 `de7fcb35cc4cdf6dd7d603ebf867284ba31334c7d94e0124887595f24508652e`。增量包依赖此前已验收 F086 overlay 和同源基础缓存；Release 上传认证不可用，独立恢复未验证，保留旧缓存。
+
+
 ## F086-S1：七窗进入实际二十一项计数（2026-12-04）
 
 复用原私有 `cleanCount_buchstab` 的证明，通过 `cleanCount_buchstab_of_le` 暴露同一恒等式，不改旧证明体或计数类型。新模块 `P5ZU1011OriginalSameQSeedFeedbackCounts` 在已经验收的七窗载体上证明 `seed_twentyOne_feedback_split`：冻结稿清理后的二十一项计数等于实际带符号补集与七项正子计数之和。保留三负单子的原 Buchstab 展开、四正配对的实际固定或移动截点、严格开边界、完整补集、两起点和 Γ9–Γ21 原尾项。没有改变清理除数，也没有重复核算积分。
