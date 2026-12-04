@@ -17,8 +17,8 @@ open scoped Classical BigOperators Topology Pointwise
 private def residualBox : Set Point :=
   logPrimeBox (fun _ => (1 / 10 : ℝ)) (fun _ => (23 / 50 : ℝ))
 
-private def targetBox : Set Point :=
-  logPrimeBox (fun _ => a / 20) (fun _ => 1)
+private def targetBox (amin : ℝ) : Set Point :=
+  logPrimeBox (fun _ => amin / 20) (fun _ => 1)
 
 private def feedbackTest (x : Point) : ℝ := 1 / max (1 / 20) (1 - x 0 - x 1)
 
@@ -53,35 +53,37 @@ private theorem feedback_integral_dilation {l : ℝ} (hl : 0 < l)
   rw [integral_const_mul] at hs
   exact (mul_left_cancel₀ (inv_ne_zero (pow_ne_zero _ hl.ne')) hs).symm
 
-private theorem feedback_scaled_box {l : ℝ} (hl : l ∈ Icc a 1) :
-    l • residualBox ⊆ targetBox := by
-  have hl0 : 0 < l := (by norm_num [a] : (0 : ℝ) < a).trans_le hl.1
+private theorem feedback_scaled_box {amin l : ℝ} (ha : 0 < amin) (hl : l ∈ Icc amin 1) :
+    l • residualBox ⊆ targetBox amin := by
+  have hl0 : 0 < l := ha.trans_le hl.1
   rintro x ⟨y, hy, rfl⟩
   apply mem_logPrimeBox.mpr
   intro i
   obtain ⟨hlo, hhi⟩ := mem_logPrimeBox.mp hy i
-  change a / 20 ≤ l * y i ∧ l * y i < 1
+  change amin / 20 ≤ l * y i ∧ l * y i < 1
   constructor
   · have h := mul_le_mul hl.1 hlo (by norm_num) hl0.le
-    linarith only [h, show 0 ≤ a by norm_num [a]]
+    linarith only [h, ha.le]
   · exact (mul_lt_mul_of_pos_left hhi hl0).trans_le
       (by linarith only [mul_le_mul_of_nonneg_right hl.2 (by norm_num : (0 : ℝ) ≤ 23 / 50)])
 
-/-- Compactness gives a uniform lower estimate for a continuous family
+/-- Compactness gives amin uniform lower estimate for amin continuous family
 with the same residual integral, from the existing fixed-cube limit. -/
-private theorem eventually_feedback_continuous_lower (F : ℝ × Point → ℝ)
+private theorem eventually_feedback_continuous_lower {amin : ℝ} (ha : 0 < amin) (ha1 : amin ≤ 1) (F : ℝ × Point → ℝ)
     (hF : Continuous F) (J : ℝ)
-    (hJ : ∀ l ∈ Icc a 1, (∫ x in targetBox, F (l, x) * ∏ i, 1 / x i) = J)
+    (hJ : ∀ l ∈ Icc amin 1, (∫ x in targetBox amin, F (l, x) * ∏ i, 1 / x i) = J)
     {epsilon : ℝ} (he : 0 < epsilon) :
-    ∀ᶠ N : ℕ in atTop, ∀ l ∈ Icc a 1,
-      J - epsilon ≤ actualPrimeBoxTestSum N (fun _ : Fin 2 => a / 20)
+    ∀ᶠ N : ℕ in atTop, ∀ l ∈ Icc amin 1,
+      J - epsilon ≤ actualPrimeBoxTestSum N (fun _ : Fin 2 => amin / 20)
         (fun _ => 1) (fun x => F (l, x)) := by
-  let K := Icc a (1 : ℝ)
-  let C : Set Point := univ.pi (fun _ => Icc (a / 20) (1 : ℝ))
-  let M := (∏ _ : Fin 2, Real.log (1 / (a / 20))) + 1
+  let K := Icc amin (1 : ℝ)
+  let C : Set Point := univ.pi (fun _ => Icc (amin / 20) (1 : ℝ))
+  let M := (∏ _ : Fin 2, Real.log (1 / (amin / 20))) + 1
   have hM : 0 < M := by
-    have hprod : 0 ≤ ∏ _ : Fin 2, Real.log (1 / (a / 20)) :=
-      Finset.prod_nonneg (fun _ _ => Real.log_nonneg (by norm_num [a]))
+    have hprod : 0 ≤ ∏ _ : Fin 2, Real.log (1 / (amin / 20)) :=
+      Finset.prod_nonneg (fun _ _ => Real.log_nonneg (by
+        apply (one_le_div (show 0 < amin / 20 by positivity)).mpr
+        linarith only [ha1]))
     dsimp [M]
     linarith
   let eta := epsilon / (2 * M)
@@ -95,25 +97,25 @@ private theorem eventually_feedback_continuous_lower (F : ℝ × Point → ℝ)
       intro l hl
       exact mem_iUnion.mpr ⟨⟨l, hl⟩, Metric.mem_ball_self hd⟩)
   let S (N : ℕ) (l : ℝ) :=
-    actualPrimeBoxTestSum N (fun _ : Fin 2 => a / 20) (fun _ => 1) (fun x => F (l, x))
+    actualPrimeBoxTestSum N (fun _ : Fin 2 => amin / 20) (fun _ => 1) (fun x => F (l, x))
   have hS : ∀ᶠ N : ℕ in atTop, ∀ s ∈ net, J - epsilon / 2 < S N s.1 := by
     apply (Finset.eventually_all net).mpr
     intro s _
     have hs := tendsto_actualPrimeBoxTestSum_cube (k := 2)
-      (by norm_num [a] : 0 < a / 20) (by norm_num [a] : a / 20 < (1 : ℝ))
+      (by positivity : 0 < amin / 20) (by linarith only [ha1] : amin / 20 < (1 : ℝ))
       (fun x => F (s.1, x)) (hF.comp (continuous_const.prodMk continuous_id)).continuousOn
-    change Tendsto (fun N => S N s.1) atTop (𝓝 (∫ x in targetBox, F (s.1, x) * ∏ i, 1 / x i)) at hs
+    change Tendsto (fun N => S N s.1) atTop (𝓝 (∫ x in targetBox amin, F (s.1, x) * ∏ i, 1 / x i)) at hs
     rw [hJ _ s.2] at hs
     exact hs.eventually (lt_mem_nhds (by linarith : J - epsilon / 2 < J))
   have hmass : ∀ᶠ N : ℕ in atTop,
-      actualPrimeBoxMass N (fun _ : Fin 2 => a / 20) (fun _ => 1) < M :=
-    (tendsto_actualPrimeBoxMass (fun _ : Fin 2 => a / 20) (fun _ => 1)
-      (fun _ => by norm_num [a]) (fun _ => by norm_num [a])).eventually
+      actualPrimeBoxMass N (fun _ : Fin 2 => amin / 20) (fun _ => 1) < M :=
+    (tendsto_actualPrimeBoxMass (fun _ : Fin 2 => amin / 20) (fun _ => 1)
+      (fun _ => by positivity) (fun _ => by linarith only [ha1])).eventually
         (gt_mem_nhds (by dsimp [M]; linarith))
   filter_upwards [eventually_gt_atTop 1, hS, hmass] with N hN hS hmass
   intro l hl
   obtain ⟨s, hs, hsl⟩ := mem_iUnion₂.mp (hnet hl)
-  have hn : S N s.1 - S N l ≤ eta * actualPrimeBoxMass N (fun _ : Fin 2 => a / 20) (fun _ => 1) := by
+  have hn : S N s.1 - S N l ≤ eta * actualPrimeBoxMass N (fun _ : Fin 2 => amin / 20) (fun _ => 1) := by
     unfold S actualPrimeBoxTestSum actualPrimeBoxMass
     rw [← Finset.sum_sub_distrib, Finset.mul_sum]
     apply Finset.sum_le_sum
@@ -138,14 +140,14 @@ private theorem eventually_feedback_continuous_lower (F : ℝ × Point → ℝ)
 
 /-- Strict inner affine polygons give lower quadrature on the same N,
 uniformly over the physical residual exponent. The strict selectors are
-used as a subfamily of the original supported windows. -/
-private theorem eventually_feedback_affine_lower {k : ℕ}
+used as amin subfamily of the original supported windows. -/
+private theorem eventually_feedback_affine_lower {amin : ℝ} (ha : 0 < amin) (ha1 : amin ≤ 1) {k : ℕ}
     (A : Fin k → Point →L[ℝ] ℝ) (c : Fin k → ℝ) (hA : ∀ j, A j ≠ 0)
     (hG : primeAffineGateRegion A c ⊆ residualBox)
     {epsilon : ℝ} (he : 0 < epsilon) :
-    ∀ᶠ N : ℕ in atTop, ∀ l ∈ Icc a 1,
+    ∀ᶠ N : ℕ in atTop, ∀ l ∈ Icc amin 1,
       (∫ x in primeAffineGateRegion A c, feedbackTest x * ∏ i, 1 / x i) - epsilon ≤
-        actualPrimeBoxTestSum N (fun _ : Fin 2 => a / 20) (fun _ => 1)
+        actualPrimeBoxTestSum N (fun _ : Fin 2 => amin / 20) (fun _ => 1)
           (fun x => (primeAffineGateRegion A c).indicator feedbackTest (l⁻¹ • x)) := by
   let G := primeAffineGateRegion A c
   let I := ∫ x in G, feedbackTest x * ∏ i, 1 / x i
@@ -162,32 +164,32 @@ private theorem eventually_feedback_affine_lower {k : ℕ}
     rwa [inter_eq_right.mpr hG] at h
   obtain ⟨m, hm⟩ := (hlim.eventually (lt_mem_nhds (by linarith : I - epsilon / 2 < I))).exists
   let J := ∫ x in residualBox, g m x * ∏ i, 1 / x i
-  let F (p : ℝ × Point) := g m ((max (a / 2) p.1)⁻¹ • p.2)
+  let F (p : ℝ × Point) := g m ((max (amin / 2) p.1)⁻¹ • p.2)
   have hF : Continuous F := by
     apply (hg m).comp
-    have hscale : Continuous (fun y : ℝ × Point => (max (a / 2) y.1)⁻¹) :=
+    have hscale : Continuous (fun y : ℝ × Point => (max (amin / 2) y.1)⁻¹) :=
       (continuous_const.max continuous_fst).inv₀ (fun y =>
-        ne_of_gt ((by norm_num [a] : (0 : ℝ) < a / 2).trans_le (le_max_left _ y.1)))
+        ne_of_gt ((half_pos ha).trans_le (le_max_left _ y.1)))
     exact hscale.smul continuous_snd
-  have hFl {l : ℝ} (hl : l ∈ Icc a 1) (x : Point) : F (l, x) = g m (l⁻¹ • x) := by
-    simp only [F, max_eq_right (show a / 2 ≤ l by linarith only [hl.1, show 0 ≤ a by norm_num [a]])]
-  have hJ : ∀ l ∈ Icc a 1, (∫ x in targetBox, F (l, x) * ∏ i, 1 / x i) = J := by
+  have hFl {l : ℝ} (hl : l ∈ Icc amin 1) (x : Point) : F (l, x) = g m (l⁻¹ • x) := by
+    simp only [F, max_eq_right (show amin / 2 ≤ l by linarith only [hl.1, ha.le])]
+  have hJ : ∀ l ∈ Icc amin 1, (∫ x in targetBox amin, F (l, x) * ∏ i, 1 / x i) = J := by
     intro l hl
-    have hl0 : 0 < l := (by norm_num [a] : (0 : ℝ) < a).trans_le hl.1
+    have hl0 : 0 < l := ha.trans_le hl.1
     simp_rw [hFl hl]
     change _ = ∫ x in residualBox, g m x * ∏ i, 1 / x i
     rw [← feedback_integral_dilation hl0 residualBox (g m)]
     apply (setIntegral_eq_of_subset_of_forall_sdiff_eq_zero
-      (measurableSet_logPrimeBox _ _) (feedback_scaled_box hl) ?_)
+      (measurableSet_logPrimeBox _ _) (feedback_scaled_box ha hl) ?_)
     intro x hx
     have hx' : l⁻¹ • x ∉ residualBox := by
       intro hy
       exact hx.2 ⟨l⁻¹ • x, hy, smul_inv_smul₀ hl0.ne' x⟩
     rw [hzero m (fun hy => hx' (hG hy)), zero_mul]
-  filter_upwards [eventually_feedback_continuous_lower F hF J hJ (half_pos he)] with N hN
+  filter_upwards [eventually_feedback_continuous_lower ha ha1 F hF J hJ (half_pos he)] with N hN
   intro l hl
-  have hle : actualPrimeBoxTestSum N (fun _ : Fin 2 => a / 20) (fun _ => 1) (fun x => F (l, x)) ≤
-      actualPrimeBoxTestSum N (fun _ : Fin 2 => a / 20) (fun _ => 1)
+  have hle : actualPrimeBoxTestSum N (fun _ : Fin 2 => amin / 20) (fun _ => 1) (fun x => F (l, x)) ≤
+      actualPrimeBoxTestSum N (fun _ : Fin 2 => amin / 20) (fun _ => 1)
         (fun x => G.indicator feedbackTest (l⁻¹ • x)) := by
     unfold actualPrimeBoxTestSum
     apply Finset.sum_le_sum
@@ -209,7 +211,7 @@ private theorem eventually_feedback_affine_lower {k : ℕ}
 /-- The original coprimality, cap and finite label tests hold on the
 lower quadrature tuples. The exclusion of primes dividing N is already
 part of the actual-target prime box. -/
-private theorem feedback_sum_ge_box_of_floor {N B : ℕ} {Q : ℝ}
+private theorem feedback_sum_ge_box_of_floor {N B : ℕ} {Q amin : ℝ}
     (hN : 1 < N) (he : Even N) (hU : 1 < Q / (B : ℝ))
     (hfloor : ∀ p : ℕ, p.Prime → p ∣ B →
       (Real.log (Q / (B : ℝ)) / Real.log (N : ℝ)) / (11 / 5) ≤ physicalPrime N p)
@@ -226,7 +228,7 @@ private theorem feedback_sum_ge_box_of_floor {N B : ℕ} {Q : ℝ}
       (Q / (B : ℝ)) (r.1.val, r.2.val)) :
     let U := Q / (B : ℝ)
     let l := Real.log U / Real.log (N : ℝ)
-    actualPrimeBoxTestSum N (fun _ : Fin 2 => a / 20) (fun _ => 1)
+    actualPrimeBoxTestSum N (fun _ : Fin 2 => amin / 20) (fun _ => 1)
         (fun x => G.indicator feedbackTest (l⁻¹ • x)) ≤
       ∑ r ∈ F, ordinaryPairWeight U (r.1.val, r.2.val) := by
   intro U l
@@ -247,7 +249,7 @@ private theorem feedback_sum_ge_box_of_floor {N B : ℕ} {Q : ℝ}
   let e : (Fin (N + 1) × Fin (N + 1)) ↪ (Fin 2 → ℕ) :=
     ⟨fun r => ![r.1.val, r.2.val], fun _ _ h =>
       Prod.ext (Fin.ext (congrFun h 0)) (Fin.ext (congrFun h 1))⟩
-  let P := actualPrimeBoxTuples N (fun _ : Fin 2 => a / 20) (fun _ => 1)
+  let P := actualPrimeBoxTuples N (fun _ : Fin 2 => amin / 20) (fun _ => 1)
   let A := P.filter (fun p => z p ∈ G)
   let f (p : Fin 2 → ℕ) := ordinaryPairWeight U (p 0, p 1)
   let g (p : Fin 2 → ℕ) := (∏ i, 1 / ((p i : ℝ) - 1)) * feedbackTest (z p)
@@ -305,7 +307,7 @@ private theorem feedback_sum_ge_box_of_floor {N B : ℕ} {Q : ℝ}
     intro p hp
     obtain ⟨r, hr, rfl⟩ := Finset.mem_map.mp hp
     exact hweight r hr
-  have hboxsum : actualPrimeBoxTestSum N (fun _ : Fin 2 => a / 20) (fun _ => 1)
+  have hboxsum : actualPrimeBoxTestSum N (fun _ : Fin 2 => amin / 20) (fun _ => 1)
       (fun x => G.indicator feedbackTest (l⁻¹ • x)) = ∑ p ∈ A, g p := by
     unfold actualPrimeBoxTestSum
     rw [Finset.sum_filter]
@@ -367,7 +369,7 @@ private theorem feedback_sum_ge_box {N : ℕ} (hN : 1 < N) (he : Even N)
         (fun x => G.indicator feedbackTest (l⁻¹ • x)) ≤
       ∑ r ∈ F, ordinaryPairWeight U (r.1.val, r.2.val) := by
   intro B U l
-  exact feedback_sum_ge_box_of_floor hN he
+  exact feedback_sum_ge_box_of_floor (amin := a) hN he
     (manuscriptWSeed_comparison_admitted hN ht hq).2.1
     (manuscript_feedback_prime_floor hN ht hq)
     G hbox htop hne F hcarrier hweight
@@ -554,10 +556,11 @@ private theorem feedback_parent_bounds {N : ℕ} (hN : 4 ≤ N)
 set_option maxHeartbeats 1000000 in
 /-- The original four pair integrals on an actual common-Q prefix.
 The same prime-box estimate applies to both the three- and four-prefix rows. -/
-theorem eventually_pair_feedback_mass_ge_of_carrier
+theorem eventually_pair_feedback_mass_ge_of_residual_floor
+    {amin : ℝ} (ha : 0 < amin) (ha1 : amin ≤ 1)
     {epsilon : ℝ} (hepsilon : 0 < epsilon) :
     ∀ᶠ N : ℕ in atTop, Even N → ∀ (B : ℕ) (Q : ℝ), 0 < B →
-      1 < Q / (B : ℝ) → Real.log (Q / B) / Real.log (N : ℝ) ∈ Icc a 1 →
+      1 < Q / (B : ℝ) → Real.log (Q / B) / Real.log (N : ℝ) ∈ Icc amin 1 →
       (∀ p : ℕ, p.Prime → p ∣ B →
         (Real.log (Q / B) / Real.log (N : ℝ)) / (11 / 5) ≤ physicalPrime N p) →
       ∀ (j : Fin 4) (F : Finset (Fin (N + 1) × Fin (N + 1))),
@@ -578,17 +581,17 @@ theorem eventually_pair_feedback_mass_ge_of_carrier
     simp only [P2EnhancedSeedPairD6Primitive.pairKernel, Fin.prod_univ_two,
       div_eq_mul_inv, mul_inv_rev, one_mul]
     ring
-  have hquad : ∀ᶠ N : ℕ in atTop, ∀ j : Fin 4, ∀ l ∈ Icc a 1,
+  have hquad : ∀ᶠ N : ℕ in atTop, ∀ j : Fin 4, ∀ l ∈ Icc amin 1,
       pairCoefficient j - epsilon ≤
-        actualPrimeBoxTestSum N (fun _ : Fin 2 => a / 20) (fun _ => 1)
+        actualPrimeBoxTestSum N (fun _ : Fin 2 => amin / 20) (fun _ => 1)
           (fun x => (G j).indicator feedbackTest (l⁻¹ • x)) := by
     apply eventually_all.mpr
     intro j
-    have h := eventually_feedback_affine_lower (feedbackPairForms j) (feedbackPairBounds j)
+    have h := eventually_feedback_affine_lower ha ha1 (feedbackPairForms j) (feedbackPairBounds j)
       (feedbackPairForms_ne j) (feedbackPairRegion_box j) hepsilon
-    change ∀ᶠ N : ℕ in atTop, ∀ l ∈ Icc a 1,
+    change ∀ᶠ N : ℕ in atTop, ∀ l ∈ Icc amin 1,
       (∫ x in G j, feedbackTest x * ∏ i, 1 / x i) - epsilon ≤
-        actualPrimeBoxTestSum N (fun _ : Fin 2 => a / 20) (fun _ => 1)
+        actualPrimeBoxTestSum N (fun _ : Fin 2 => amin / 20) (fun _ => 1)
           (fun x => (G j).indicator feedbackTest (l⁻¹ • x)) at h
     rwa [hI j] at h
   filter_upwards [eventually_ge_atTop (4 : ℕ), hquad] with N hN hquad
@@ -610,7 +613,7 @@ theorem eventually_pair_feedback_mass_ge_of_carrier
     fin_cases i
     · exact h.2.1.trans (by norm_num)
     · exact h.2.2.2.trans (by norm_num)
-  have hfinite := feedback_sum_ge_box_of_floor hN' he hU hfloor (G j)
+  have hfinite := feedback_sum_ge_box_of_floor (amin := amin) hN' he hU hfloor (G j)
     (feedbackPairRegion_box j) htop hdistinct F
     (fun r hp hr _ hx => (hmem r).mpr ⟨hp, hr, feedbackPairRegion_subset j hx⟩)
     (fun r hr => by
@@ -644,6 +647,23 @@ theorem eventually_pair_feedback_mass_ge_of_carrier
       hN' he hB hU h.1.1 h.2.1.1 h.1.2 hcr
   rw [hmass, mul_comm (pairCoefficient j - epsilon)]
   exact mul_le_mul_of_nonneg_left (hquad.trans hfinite) htheta
+
+/-- The original initial residual-floor instance. -/
+theorem eventually_pair_feedback_mass_ge_of_carrier
+    {epsilon : ℝ} (hepsilon : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, Even N → ∀ (B : ℕ) (Q : ℝ), 0 < B →
+      1 < Q / (B : ℝ) → Real.log (Q / B) / Real.log (N : ℝ) ∈ Icc a 1 →
+      (∀ p : ℕ, p.Prime → p ∣ B →
+        (Real.log (Q / B) / Real.log (N : ℝ)) / (11 / 5) ≤ physicalPrime N p) →
+      ∀ (j : Fin 4) (F : Finset (Fin (N + 1) × Fin (N + 1))),
+      (∀ r, r ∈ F ↔
+        (r.1.val.Prime ∧ r.1.val.Coprime (N * B)) ∧
+        (r.2.val.Prime ∧ r.2.val.Coprime (N * B)) ∧
+        pairPointAt (Q / B) (r.1.val, r.2.val) ∈
+          P2EnhancedSeedActualFeedbackAssembly.supportedPair j) →
+      (pairCoefficient j - epsilon) * Theta N Q {B} (fun _ => 1) ≤
+        ∑ r ∈ F, Theta N Q {B * r.1.val * r.2.val} (fun _ => 1) :=
+  eventually_pair_feedback_mass_ge_of_residual_floor (amin := a) (by norm_num [a]) (by norm_num [a]) hepsilon
 
 /-- All four original pair feedback coefficients are supported by the
 actual five-prime moduli at a common target threshold. -/
@@ -788,10 +808,11 @@ private theorem singletonRegion_integral (j : Fin 3) :
 set_option maxHeartbeats 1000000 in
 /-- The original three nested singleton masses on a common-Q parent carrier.
 The same physical integral and endpoint convention serve F084 and F086. -/
-theorem eventually_singleton_feedback_mass_ge_of_carrier
+theorem eventually_singleton_feedback_mass_ge_of_residual_floor
+    {amin : ℝ} (ha : 0 < amin) (ha1 : amin ≤ 1)
     {epsilon : ℝ} (hepsilon : 0 < epsilon) :
     ∀ᶠ N : ℕ in atTop, Even N → ∀ (B : ℕ) (Q : ℝ), 0 < B →
-      1 < Q / (B : ℝ) → Real.log (Q / B) / Real.log (N : ℝ) ∈ Icc a 1 →
+      1 < Q / (B : ℝ) → Real.log (Q / B) / Real.log (N : ℝ) ∈ Icc amin 1 →
       (∀ p : ℕ, p.Prime → p ∣ B →
         (Real.log (Q / B) / Real.log (N : ℝ)) / (11 / 5) ≤ physicalPrime N p) →
       ∀ (j : Fin 3) (F : Finset (Fin (N + 1) × Fin (N + 1))),
@@ -802,17 +823,17 @@ theorem eventually_singleton_feedback_mass_ge_of_carrier
         x 0 ∈ Ioo a0 (cap j) ∧ (1 - x 0) / (16 / 5) ≤ x 1 ∧ x 1 < a0) →
       (singletonCoefficient j - epsilon) * Theta N Q {B} (fun _ => 1) ≤
         ∑ r ∈ F, Theta N Q {B * r.1.val * r.2.val} (fun _ => 1) := by
-  have hquad : ∀ᶠ N : ℕ in atTop, ∀ j : Fin 3, ∀ l ∈ Icc a 1,
+  have hquad : ∀ᶠ N : ℕ in atTop, ∀ j : Fin 3, ∀ l ∈ Icc amin 1,
       singletonCoefficient j - epsilon ≤
-        actualPrimeBoxTestSum N (fun _ : Fin 2 => a / 20) (fun _ => 1)
+        actualPrimeBoxTestSum N (fun _ : Fin 2 => amin / 20) (fun _ => 1)
           (fun x => (singletonRegion j).indicator feedbackTest (l⁻¹ • x)) := by
     apply eventually_all.mpr
     intro j
-    have h := eventually_feedback_affine_lower singletonForms (singletonBounds j)
+    have h := eventually_feedback_affine_lower ha ha1 singletonForms (singletonBounds j)
       singletonForms_ne (singletonRegion_box j) hepsilon
-    change ∀ᶠ N : ℕ in atTop, ∀ l ∈ Icc a 1,
+    change ∀ᶠ N : ℕ in atTop, ∀ l ∈ Icc amin 1,
       (∫ x in singletonRegion j, feedbackTest x * ∏ i, 1 / x i) - epsilon ≤
-        actualPrimeBoxTestSum N (fun _ : Fin 2 => a / 20) (fun _ => 1)
+        actualPrimeBoxTestSum N (fun _ : Fin 2 => amin / 20) (fun _ => 1)
           (fun x => (singletonRegion j).indicator feedbackTest (l⁻¹ • x)) at h
     rwa [singletonRegion_integral j] at h
   filter_upwards [eventually_ge_atTop (4 : ℕ), hquad] with N hN hquad
@@ -832,7 +853,7 @@ theorem eventually_singleton_feedback_mass_ge_of_carrier
     intro x hx
     obtain ⟨hu, hv⟩ := (singletonRegion_iff j x).mp hx
     exact ne_of_gt (hv.2.trans ((P2EnhancedSeedSingletonPrimitive.literal_bounds j).2.1.trans hu.1))
-  have hfinite := feedback_sum_ge_box_of_floor hN' he hU hfloor
+  have hfinite := feedback_sum_ge_box_of_floor (amin := amin) hN' he hU hfloor
     (singletonRegion j) (singletonRegion_box j) htop hdistinct F
     (fun r hp hr hcop hx => by
       obtain ⟨hu, hv⟩ := (singletonRegion_iff j _).mp hx
@@ -860,6 +881,23 @@ theorem eventually_singleton_feedback_mass_ge_of_carrier
       hN' he hB hU h.1.1 h.2.1.1 h.1.2 h.2.1.2
   rw [hmass, mul_comm (singletonCoefficient j - epsilon)]
   exact mul_le_mul_of_nonneg_left (hquad.trans hfinite) htheta
+
+/-- The original initial residual-floor instance. -/
+theorem eventually_singleton_feedback_mass_ge_of_carrier
+    {epsilon : ℝ} (hepsilon : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, Even N → ∀ (B : ℕ) (Q : ℝ), 0 < B →
+      1 < Q / (B : ℝ) → Real.log (Q / B) / Real.log (N : ℝ) ∈ Icc a 1 →
+      (∀ p : ℕ, p.Prime → p ∣ B →
+        (Real.log (Q / B) / Real.log (N : ℝ)) / (11 / 5) ≤ physicalPrime N p) →
+      ∀ (j : Fin 3) (F : Finset (Fin (N + 1) × Fin (N + 1))),
+      (∀ r, r ∈ F ↔
+        (r.1.val.Prime ∧ r.1.val.Coprime (N * B)) ∧
+        (r.2.val.Prime ∧ r.2.val.Coprime (N * (B * r.1.val))) ∧
+        let x := pairPointAt (Q / B) (r.1.val, r.2.val)
+        x 0 ∈ Ioo a0 (cap j) ∧ (1 - x 0) / (16 / 5) ≤ x 1 ∧ x 1 < a0) →
+      (singletonCoefficient j - epsilon) * Theta N Q {B} (fun _ => 1) ≤
+        ∑ r ∈ F, Theta N Q {B * r.1.val * r.2.val} (fun _ => 1) :=
+  eventually_singleton_feedback_mass_ge_of_residual_floor (amin := a) (by norm_num [a]) (by norm_num [a]) hepsilon
 
 /-- All three nested singleton coefficients are supported by their actual
 five-prime moduli at the original residual levels. -/

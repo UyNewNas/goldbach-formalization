@@ -1,5 +1,14 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## 2026-12-04 F086：真实后代层级七窗质量与加权计数传递
+
+- 原地推广 `P5U6ManuscriptFeedbackQuadrature` 的既有求积证明至固定正残余下界 amin，保留旧 `eventually_pair_feedback_mass_ge_of_carrier`、`eventually_singleton_feedback_mass_ge_of_carrier` 类型，复用同原积分、原窗口、原 Theta；旧三前缀 F084 消费者重新编译和回放通过。四轮种子可取原几何给出的 a/5^k，不要求后代仍满足初始 a。真实七窗 `eventually_seed_feedback_mass_ge_of_residual_floor` 保留系数 13/100；原四前缀出口直接复用。
+- `eventually_seed_literal_feedback_and_mass` 消费原二十一项比较、精确拆分、同一实际子计数和推广质量证明；`eventually_seed_descendant_feedback_average` 将它们按实际七窗出现标签传到下一代，保持同 Q、真实子积、原新旧素因子下限和全部重数，不将加权缺陷偷换成点态缺陷。原带符号补集及下一代子计数全部保留。仅完成递归加权传递与质量，未证明实际 J0 或 Jk 的后代族解析平均缺陷。
+- 严格编译：求积 68c75ec063384a59a0256c48debd5535 exit 0 (41.2 s)，实际七窗 4bafb0d348dd45ee8e65a28d7e1beff7 exit 0 (9.255 s)，真实后代平均 c1faab1c39064bd4857b784284938aee exit 0 (43.752 s)；F084 直接旧消费者在 d541469587b84702a9775ffa1efe9b02 中严格编译 PASS。四模块独立内核回放、六声明传递公理审计 afc81d565c8f4f64afaaa5b78fb4fe0d exit 0 (55.638 s)，仅 propext、Classical.choice、Quot.sound。未执行全仓 CI 或最终根 DAG 审计。
+- 实际四个 olean、源码、锁、验收及恢复说明归档于 P3 `/workspace/scratch/f086-recursive-mass-verified-20261204.tar.gz`，SHA256 `a2f6810263bfd48b13790a44166db6129a69fb4e49ef2f39027507b251f5084d`，逐文件校验。依赖前序已验收 overlay 和基础缓存；独立恢复未验证，保留此前对象。
+- F086 与 hLower 仍 OPEN。下一必要阻塞：真实后代族原带符号解析余项与同层级平均主项，依赖 A/B 同实际系数、分布许可；完成后方可给出 J0 及四轮实际 J4、H248 许可。新增原冻结公式 0，S1 终端 0，数值格 0。未改原系数/积分/范围。
+
+
 ## 2026-12-04 F086：真实四前缀递归几何许可
 
 - 在原 `P5ZU1011OriginalSameQSeedFeedbackCounts` 模块内，既有三个私有子层比较证明的残余下界改为当前父层下界 aPrev，保留原调用和同 Q；没有重做旧积分/计数证明。`seed_feedback_child_admission` 使用真实七窗成员及原整数 `append_unselected_same_cap`，保持选中旧标签，按降序追加两枚未选中素数，得到同一有理总层级的 full/selected 两套平方条件、真实子积和互素性、aPrev/5 剩余指数下界及子 cutoff(Q/d,11/5) 严格低于新最小素数。严格端点由目标互素性和 Q=N^有理数 排除相等，而非附加人为截点。

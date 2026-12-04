@@ -2753,8 +2753,28 @@ def seedFeedbackSeedCount (N : ℕ) (Q : ℝ) (b : ℕ) : ℝ :=
   (∑ k : Fin 3, ∑ r ∈ seedFeedbackSingles N Q b k, C r) +
     ∑ k : Fin 4, ∑ r ∈ seedFeedbackPairs N Q b k, C r
 
-/-- Exact child comparison for the preceding seed at S=11/5, rather
-than replacing an averaged count by a pointwise defect premise. -/
+/-- Exact child comparison for the preceding seed at any admitted descendant scale. -/
+private theorem seed_feedback_count_le_seed_count {N b : ℕ} {Q amin : ℝ}
+    (hN4 : 4 ≤ N) (he : Even N) (hb : 0 < b)
+    (hU : 1 < Q / (b : ℝ))
+    (hL : amin ≤ Real.log (Q / b) / Real.log (N : ℝ)) :
+    seedFeedbackCount N Q b ≤ seedFeedbackSeedCount N Q b := by
+  have hN : 1 < N := by omega
+  unfold seedFeedbackCount seedFeedbackSeedCount
+  apply add_le_add
+  · apply Finset.sum_le_sum
+    intro k _
+    apply Finset.sum_le_sum
+    intro r hr
+    have hh := singleton_child_scope hN hb hU hL k hr
+    exact cleanCount_le_literalCount_of_cutoff_le hN4 he hh.2.2.2
+  · apply Finset.sum_le_sum
+    intro k _
+    apply Finset.sum_le_sum
+    intro r hr
+    have hh := pair_child_scope hN hb hU hL k hr
+    exact cleanCount_le_literalCount_of_cutoff_le hN4 he hh.2.2.2.2
+
 private theorem cell_feedback_count_le_seed_count {n N : ℕ} (hN4 : 4 ≤ N) (he : Even N)
     (E : ℕ × ℕ → Prop) {eta : ℚ} (heta : 0 < eta) (j : Grid n)
     (hordinary : chosenTag (gridBox n j) ≠ 0) {t : Four}
@@ -2778,20 +2798,7 @@ private theorem cell_feedback_count_le_seed_count {n N : ℕ} (hN4 : 4 ≤ N) (h
     have hh := Real.log_le_log (Real.rpow_pos_of_pos (zero_lt_one.trans hNr) _) hf
     rw [Real.log_rpow (zero_lt_one.trans hNr)] at hh
     exact hh
-  unfold seedFeedbackCount seedFeedbackSeedCount
-  apply add_le_add
-  · apply Finset.sum_le_sum
-    intro k _
-    apply Finset.sum_le_sum
-    intro r hr
-    have hh := singleton_child_scope hN hb hU hL k hr
-    exact cleanCount_le_literalCount_of_cutoff_le hN4 he hh.2.2.2
-  · apply Finset.sum_le_sum
-    intro k _
-    apply Finset.sum_le_sum
-    intro r hr
-    have hh := pair_child_scope hN hb hU hL k hr
-    exact cleanCount_le_literalCount_of_cutoff_le hN4 he hh.2.2.2.2
+  exact seed_feedback_count_le_seed_count hN4 he hb hU hL
 
 /-- All seven occurrence masses, with the ordinary and moving labels
 identified exactly with the signed remainder's three mass sums. -/
@@ -3209,6 +3216,196 @@ theorem cell_short_seed_root_admission {n N : ℕ} (hN : 1 < N)
   have hpc : (slots t 3).Coprime N := (mem_chenAdditivePrimeCarrier.mp (slots_carrier hs 3)).2.2
   exact ⟨hprod,hsel.1,hb,hcop,hfull,hsel.2,hU,hL,
     lt_of_le_of_ne hcut (short_cutoff_ne_mark hN hb (slots_prime hs 3) hpc hU)⟩
+
+
+/-- Summation over the seven actual feedback occurrences. In particular
+the same child product in different windows is counted with multiplicity. -/
+def seedFeedbackSum (N : ℕ) (Q : ℝ) (b : ℕ) (f : ℕ → ℝ) : ℝ :=
+  (∑ k : Fin 3, ∑ r ∈ seedFeedbackSingles N Q b k, f (b*r.1.val*r.2.val)) +
+    ∑ k : Fin 4, ∑ r ∈ seedFeedbackPairs N Q b k, f (b*r.1.val*r.2.val)
+
+/-- The original twenty-one count comparison and feedback mean at a
+common threshold for genuine descendant scales, not a new integral.
+The short comparison is below every actual prime of the marked word. -/
+theorem eventually_seed_literal_feedback_and_mass {amin epsilon : ℝ}
+    (hmin : 0 < amin) (hmax : amin ≤ 1) (hepsilon : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, Even N → ∀ (b : ℕ) (Q : ℝ),
+      Q ≤ N → 0 < b → 1 < Q / (b : ℝ) →
+      Real.log (Q / b) / Real.log (N : ℝ) ∈ Set.Icc amin 1 →
+      (∀ p : ℕ, p.Prime → p ∣ b → cutoff Q b (11/5) ≤ (p : ℝ)) →
+      5 * literalCount N b (cutoff Q b (11/5)) ≤
+        seedFeedbackRemainder N Q b + seedFeedbackSeedCount N Q b +
+          epsilon * Theta N Q {b} (fun _ => 1) ∧
+      (5 * (13/100) : ℝ) * Theta N Q {b} (fun _ => 1) ≤
+        seedFeedbackSum N Q b (fun d => Theta N Q {d} (fun _ => 1)) := by
+  let e := amin / (227 / 50)
+  have he : 0 < e := by dsimp only [e]; positivity
+  obtain ⟨T,hT,hcmp⟩ := P2EnhancedTwentyOneManuscript.twentyOne_manuscript_comparison_on_labels
+    (ι := Unit) he hepsilon
+  filter_upwards [eventually_ge_atTop T,
+    eventually_seed_feedback_mass_ge_of_residual_floor hmin hmax] with N hNT hmass
+  intro hEven b Q hQN hb hU hl hfloor
+  have hN4 := hT.trans hNT
+  have hN : 1 < N := by omega
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hlogN := Real.log_pos hNr
+  have hU0 := zero_lt_one.trans hU
+  have hpw : (N : ℝ)^e ≤ cutoff Q b (227/50) := by
+    apply (Real.log_le_log_iff (Real.rpow_pos_of_pos (zero_lt_one.trans hNr) _)
+      (Real.rpow_pos_of_pos hU0 _)).mp
+    rw [Real.log_rpow (zero_lt_one.trans hNr),Real.log_rpow hU0]
+    have hh := (le_div_iff₀ hlogN).mp hl.1
+    calc
+      _ = (1/(227/50:ℝ)) * (amin * Real.log (N:ℝ)) := by dsimp only [e]; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left hh (by norm_num)
+  have hprimes (p : ℕ) (hp : p ∈ b.primeFactors) : (N : ℝ)^e ≤ (p : ℝ) := by
+    obtain ⟨hpP,hpd,_⟩ := Nat.mem_primeFactors.mp hp
+    exact hpw.trans ((P2EnhancedTwentyOneSameQWeighted.cutoff_order Q b hU.le).1.trans
+      ((P2EnhancedTwentyOneSameQWeighted.cutoff_order Q b hU.le).2.1.trans
+      ((P2EnhancedTwentyOneSameQWeighted.cutoff_order Q b hU.le).2.2.1.trans
+      ((P2EnhancedTwentyOneSameQWeighted.cutoff_order Q b hU.le).2.2.2.trans
+        (hfloor p hpP hpd)))))
+  have hlogfloor (p : ℕ) (hp : p.Prime) (hpd : p ∣ b) :
+      (Real.log (Q / b) / Real.log (N : ℝ)) / (11/5) ≤ physicalPrime N p := by
+    have hh := Real.log_le_log (Real.rpow_pos_of_pos hU0 _) (hfloor p hp hpd)
+    rw [Real.log_rpow hU0] at hh
+    unfold physicalPrime
+    rw [div_right_comm]
+    apply (div_le_div_iff_of_pos_right hlogN).mpr
+    linarith only [hh]
+  have hc := hcmp N hNT hEven Q {()} (fun _ => b) (fun _ => 1)
+    (11/5) (227/50) (353/100) (29/10) (61/25) hQN
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (fun _ _ => hb) (fun _ _ => zero_le_one) (fun _ _ => hU)
+    (fun _ _ => hprimes) (fun _ _ => hpw)
+  have hclean : 5 * literalCount N b (cutoff Q b (11/5)) ≤
+      manuscriptWSeedChildTwentyOne N b Q + epsilon * Theta N Q {b} (fun _ => 1) := by
+    simpa only [Finset.sum_singleton,one_mul,manuscriptWSeedChildTwentyOne,Theta] using hc
+  have hcc := seed_feedback_count_le_seed_count hN4 hEven hb hU hl.1
+  rw [seed_twentyOne_feedback_split hU] at hclean
+  refine ⟨hclean.trans (add_le_add (add_le_add le_rfl hcc) le_rfl),?_⟩
+  have hh := (le_div_iff₀ (by norm_num : (0:ℝ)<5)).mp (hmass hEven b Q hb hU hl hlogfloor)
+  unfold seedFeedbackSum
+  linarith only [hh]
+
+/-- Each of the actual seven child occurrences has its inherited prime
+floor at the SAME total level. The previously certified child cutoff
+and remaining level are used; no new child-selection test is inserted. -/
+private theorem seed_descendant_scope {N b : ℕ} {Q amin : ℝ}
+    (hN : 1 < N) (hb : 0 < b) (hU : 1 < Q / (b : ℝ))
+    (hl : Real.log (Q / b) / Real.log (N : ℝ) ∈ Set.Icc amin 1)
+    (hfloor : ∀ p : ℕ, p.Prime → p ∣ b → cutoff Q b (11/5) ≤ (p : ℝ))
+    (r : Fin (N+1) × Fin (N+1))
+    (hr : (∃ k, r ∈ seedFeedbackSingles N Q b k) ∨
+      (∃ k, r ∈ seedFeedbackPairs N Q b k)) :
+    let d := b*r.1.val*r.2.val
+    0 < d ∧ 1 < Q / (d : ℝ) ∧
+      Real.log (Q / d) / Real.log (N : ℝ) ∈ Set.Icc (amin/5) 1 ∧
+      (∀ p : ℕ, p.Prime → p ∣ d → cutoff Q d (11/5) ≤ (p : ℝ)) := by
+  intro d
+  have hNreal : (1:ℝ)<N := by exact_mod_cast hN
+  have hlogN := Real.log_pos hNreal
+  have hdata : r.1.val.Prime ∧ r.2.val.Prime ∧
+      1 < Q / (d : ℝ) ∧
+      (N : ℝ)^(amin/(5*(227/50))) ≤ cutoff Q d (227/50) ∧
+      cutoff Q d (11/5) ≤ (r.1.val : ℝ) ∧ cutoff Q d (11/5) ≤ (r.2.val : ℝ) := by
+    rcases hr with ⟨k,hk⟩ | ⟨k,hk⟩
+    · have hm := (Finset.mem_filter.mp hk).2
+      exact ⟨hm.1.1,hm.2.1.1,singleton_child_scope hN hb hU hl.1 k hk⟩
+    · have hm := (Finset.mem_filter.mp hk).2
+      obtain ⟨hR,hpow,hx,hy,_⟩ := pair_child_scope hN hb hU hl.1 k hk
+      exact ⟨hm.1.1,hm.2.1.1,hR,hpow,hx,hy⟩
+  obtain ⟨hx,hy,hR,hpow,hxcut,hycut⟩ := hdata
+  have hd : 0 < d := Nat.mul_pos (Nat.mul_pos hb hx.pos) hy.pos
+  have hbd : b ≤ d :=
+    (Nat.le_mul_of_pos_right b hx.pos).trans (Nat.le_mul_of_pos_right _ hy.pos)
+  have hQ0 : 0 ≤ Q := by
+    have hh := (lt_div_iff₀ (Nat.cast_pos.mpr hb)).mp hU
+    exact (Nat.cast_nonneg b).trans (by simpa only [one_mul] using hh.le)
+  have hres : Q / (d : ℝ) ≤ Q / (b : ℝ) :=
+    div_le_div_of_nonneg_left hQ0 (Nat.cast_pos.mpr hb) (Nat.cast_le.mpr hbd)
+  have hLlo : amin/5 ≤ Real.log (Q / d) / Real.log (N : ℝ) := by
+    have hh := Real.log_le_log (Real.rpow_pos_of_pos (zero_lt_one.trans hNreal) _) hpow
+    change Real.log ((N:ℝ)^(amin/(5*(227/50)))) ≤
+      Real.log ((Q/(d:ℝ)) ^ (1/(227/50:ℝ))) at hh
+    rw [Real.log_rpow (zero_lt_one.trans hNreal),Real.log_rpow (zero_lt_one.trans hR)] at hh
+    apply (le_div_iff₀ hlogN).mpr
+    calc
+      _ = (227/50:ℝ) * (amin/(5*(227/50)) * Real.log (N:ℝ)) := by ring
+      _ ≤ (227/50:ℝ) * (1/(227/50) * Real.log (Q/(d:ℝ))) :=
+        mul_le_mul_of_nonneg_left hh (by norm_num)
+      _ = _ := by ring
+  have hLhi : Real.log (Q / d) / Real.log (N : ℝ) ≤ 1 :=
+    (div_le_div_of_nonneg_right (Real.log_le_log (zero_lt_one.trans hR) hres) hlogN.le).trans hl.2
+  refine ⟨hd,hR,⟨hLlo,hLhi⟩,?_⟩
+  intro p hp hpd
+  change p ∣ b*r.1.val*r.2.val at hpd
+  rcases hp.dvd_mul.mp hpd with hp' | hp'
+  · rcases hp.dvd_mul.mp hp' with hb' | hr'
+    · exact (Real.rpow_le_rpow (zero_le_one.trans hR.le) hres
+        (by norm_num : (0:ℝ) ≤ 1/(11/5))).trans (hfloor p hp hb')
+    · rw [((Nat.dvd_prime hx).mp hr').resolve_left hp.ne_one]
+      exact hxcut
+  · rw [((Nat.dvd_prime hy).mp hp').resolve_left hp.ne_one]
+    exact hycut
+
+/-- A common threshold works on the ACTUAL next-generation seven-window
+average. Both the exact next signed remainder and its next seed counts
+are retained. The 13/100 credit on the child family is not a pointwise
+defect assumption. -/
+theorem eventually_seed_descendant_feedback_average {amin epsilon : ℝ}
+    (hmin : 0 < amin) (hmax : amin ≤ 1) (hepsilon : 0 < epsilon) :
+    ∀ᶠ N : ℕ in atTop, Even N → ∀ (b : ℕ) (Q : ℝ),
+      Q ≤ N → 0 < b → 1 < Q / (b : ℝ) →
+      Real.log (Q / b) / Real.log (N : ℝ) ∈ Set.Icc amin 1 →
+      (∀ p : ℕ, p.Prime → p ∣ b → cutoff Q b (11/5) ≤ (p : ℝ)) →
+      5 * seedFeedbackSeedCount N Q b ≤
+        seedFeedbackSum N Q b (fun d => seedFeedbackRemainder N Q d +
+          seedFeedbackSeedCount N Q d + epsilon * Theta N Q {d} (fun _ => 1)) ∧
+      (5 * (13/100) : ℝ) * seedFeedbackSum N Q b
+          (fun d => Theta N Q {d} (fun _ => 1)) ≤
+        seedFeedbackSum N Q b (fun d => seedFeedbackSum N Q d
+          (fun k => Theta N Q {k} (fun _ => 1))) := by
+  filter_upwards [eventually_ge_atTop (4:ℕ),
+    eventually_seed_literal_feedback_and_mass (amin := amin/5)
+      (by positivity) (by linarith only [hmax]) hepsilon] with N hN hstep
+  intro hEven b Q hQN hb hU hl hfloor
+  have hN1 : 1 < N := by omega
+  have hc (r : Fin (N+1) × Fin (N+1))
+      (hr : (∃ k, r ∈ seedFeedbackSingles N Q b k) ∨
+        (∃ k, r ∈ seedFeedbackPairs N Q b k)) :=
+    seed_descendant_scope hN1 hb hU hl hfloor r hr
+  constructor
+  · unfold seedFeedbackSeedCount seedFeedbackSum
+    simp only [mul_add,Finset.mul_sum]
+    apply add_le_add
+    · apply Finset.sum_le_sum
+      intro k _
+      apply Finset.sum_le_sum
+      intro r hr
+      obtain ⟨hd,hR,hL,hf⟩ := hc r (Or.inl ⟨k,hr⟩)
+      exact (hstep hEven _ Q hQN hd hR hL hf).1
+    · apply Finset.sum_le_sum
+      intro k _
+      apply Finset.sum_le_sum
+      intro r hr
+      obtain ⟨hd,hR,hL,hf⟩ := hc r (Or.inr ⟨k,hr⟩)
+      exact (hstep hEven _ Q hQN hd hR hL hf).1
+  · unfold seedFeedbackSum
+    simp only [mul_add,Finset.mul_sum]
+    apply add_le_add
+    · apply Finset.sum_le_sum
+      intro k _
+      apply Finset.sum_le_sum
+      intro r hr
+      obtain ⟨hd,hR,hL,hf⟩ := hc r (Or.inl ⟨k,hr⟩)
+      exact (hstep hEven _ Q hQN hd hR hL hf).2
+    · apply Finset.sum_le_sum
+      intro k _
+      apply Finset.sum_le_sum
+      intro r hr
+      obtain ⟨hd,hR,hL,hf⟩ := hc r (Or.inr ⟨k,hr⟩)
+      exact (hstep hEven _ Q hQN hd hR hL hf).2
 
 
 end

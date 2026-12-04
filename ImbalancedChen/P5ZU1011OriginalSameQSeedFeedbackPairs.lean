@@ -282,31 +282,26 @@ theorem eventually_cell_singleton_feedback_mass_ge {n : ℕ} (E : ℕ × ℕ →
 
 /-- All seven actual tagged W2 feedback masses on the four-prefix cell.
 Only the original factor 1/5 is paid, and the strict lambda certificate is reused. -/
-theorem eventually_cell_feedback_mass_ge {n : ℕ} (E : ℕ × ℕ → Prop)
-    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0) :
-    let B := gridBox n j
-    let p := boxPolicy B
-    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
-    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
-    ∀ᶠ N : ℕ in atTop, Even N →
-      ∀ t ∈ (ordinaryTuples n N E).filter (fun u => coordinates N u ∈ cell n j),
-      let Q := (N : ℝ) ^ level
-      let b := fullPrefix t
+theorem eventually_seed_feedback_mass_ge_of_residual_floor {amin : ℝ}
+    (hmin : 0 < amin) (hmax : amin ≤ 1) :
+    ∀ᶠ N : ℕ in atTop, Even N → ∀ (b : ℕ) (Q : ℝ), 0 < b →
+      1 < Q / (b : ℝ) → Real.log (Q / b) / Real.log (N : ℝ) ∈ Set.Icc amin 1 →
+      (∀ r : ℕ, r.Prime → r ∣ b →
+        (Real.log (Q / b) / Real.log (N : ℝ)) / (11 / 5) ≤ physicalPrime N r) →
       (13 / 100 : ℝ) * Theta N Q {b} (fun _ => 1) ≤
         ((∑ k : Fin 3, ∑ r ∈ seedFeedbackSingles N Q b k,
           Theta N Q {b * r.1.val * r.2.val} (fun _ => 1)) +
          (∑ k : Fin 4, ∑ r ∈ seedFeedbackPairs N Q b k,
           Theta N Q {b * r.1.val * r.2.val} (fun _ => 1))) / 5 := by
-  intro B p level hshort
   let L := P2EnhancedSeedActualFeedbackAssembly.lambda
   have hL : (13 / 100 : ℝ) < L := P2SeedFeedbackOriginalNumerical.actual_lambda_gt_thirteen_hundredths
   let epsilon := (L - 13 / 100) / 2
   have heps : 0 < epsilon := half_pos (sub_pos.mpr hL)
   filter_upwards [eventually_ge_atTop (4 : ℕ),
-    eventually_cell_singleton_feedback_mass_ge E heta j hordinary heps hshort,
-    eventually_cell_pair_feedback_mass_ge E heta j hordinary heps hshort] with N hN hs hp
-  intro he t ht Q b
-  obtain ⟨hb, hU, _, _⟩ := cell_feedback_parent_scope hN E heta j hordinary ht hshort
+    P5U6CausalLevelGeometry.eventually_singleton_feedback_mass_ge_of_residual_floor hmin hmax heps,
+    P5U6CausalLevelGeometry.eventually_pair_feedback_mass_ge_of_residual_floor hmin hmax heps]
+    with N hN hs hp
+  intro he b Q hb hU hl hfloor
   let theta := Theta N Q {b} (fun _ => 1)
   have htheta : 0 ≤ theta :=
     (P2EnhancedTwentyOneSameQWeighted.Theta_pos hN Q {b} (fun _ => 1)
@@ -325,8 +320,32 @@ theorem eventually_cell_feedback_mass_ge {n : ℕ} (E : ℕ × ℕ → Prop)
       dsimp only [L, P2EnhancedSeedActualFeedbackAssembly.lambda]
       ring
     _ ≤ _ := div_le_div_of_nonneg_right
-      (add_le_add (Finset.sum_le_sum fun k _ => hs he t ht k)
-        (Finset.sum_le_sum fun k _ => hp he t ht k)) (by norm_num)
+      (add_le_add (Finset.sum_le_sum fun k _ => hs he b Q hb hU hl hfloor k _ (fun r => by simp [seedFeedbackSingles]))
+        (Finset.sum_le_sum fun k _ => hp he b Q hb hU hl hfloor k _ (fun r => by simp [seedFeedbackPairs]))) (by norm_num)
+
+/-- The actual four-prefix initial cell instance of the same seven-window mean. -/
+theorem eventually_cell_feedback_mass_ge {n : ℕ} (E : ℕ × ℕ → Prop)
+    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0) :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    ∀ᶠ N : ℕ in atTop, Even N →
+      ∀ t ∈ (ordinaryTuples n N E).filter (fun u => coordinates N u ∈ cell n j),
+      let Q := (N : ℝ) ^ level
+      let b := fullPrefix t
+      (13 / 100 : ℝ) * Theta N Q {b} (fun _ => 1) ≤
+        ((∑ k : Fin 3, ∑ r ∈ seedFeedbackSingles N Q b k,
+          Theta N Q {b * r.1.val * r.2.val} (fun _ => 1)) +
+         (∑ k : Fin 4, ∑ r ∈ seedFeedbackPairs N Q b k,
+          Theta N Q {b * r.1.val * r.2.val} (fun _ => 1))) / 5 := by
+  intro B p level hshort
+  filter_upwards [eventually_ge_atTop (4 : ℕ),
+    eventually_seed_feedback_mass_ge_of_residual_floor (amin := a) (by norm_num [a]) (by norm_num [a])]
+    with N hN hmass
+  intro he t ht Q b
+  obtain ⟨hb,hU,hl,hfloor⟩ := cell_feedback_parent_scope hN E heta j hordinary ht hshort
+  exact hmass he b Q hb hU hl hfloor
 
 end
 end ImbalancedChen.P5Z.U1011OriginalSameQSeed
