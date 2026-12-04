@@ -76,29 +76,29 @@ private theorem pairPrefix_pos {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
 
 private def pairMultiplicity : ℕ := 2 * ⌊1 / (a / (227 / 50))⌋₊ ^ 5
 
-private theorem five_prime_prefix_count_le {ι : Type*} {N m : ℕ} {eta : ℝ}
+private theorem prime_prefix_count_le {ι : Type*} {rank : ℕ} {N m : ℕ} {eta : ℝ}
     (hN : 1 < N) (hm : 0 < m) (hmN : m ≤ N) (heta : 0 < eta)
-    (S : Finset ι) (baseModulus : ι → ℕ) (tag : ι → Fin 2) (slot : ι → Fin 5 → ℕ)
+    (S : Finset ι) (baseModulus : ι → ℕ) (tag : ι → Fin 2) (slot : ι → Fin rank → ℕ)
     (hprod : ∀ j, (∏ i, slot j i) = baseModulus j)
     (hinjective : ∀ ⦃j k⦄, j ∈ S → k ∈ S → tag j = tag k → slot j = slot k → j = k)
     (hfloor : ∀ j ∈ S, ∀ i, (slot j i).Prime ∧ (N : ℝ) ^ eta ≤ slot j i)
-    (hd : ∀ j ∈ S, baseModulus j ∣ m) : S.card ≤ 2 * ⌊1 / eta⌋₊ ^ 5 := by
+    (hd : ∀ j ∈ S, baseModulus j ∣ m) : S.card ≤ 2 * ⌊1 / eta⌋₊ ^ rank := by
   let P := m.primeFactors.filter (fun p : ℕ => (N : ℝ) ^ eta ≤ p)
-  have hmem (j : S) (i : Fin 5) : slot j.val i ∈ P := by
+  have hmem (j : S) (i : Fin rank) : slot j.val i ∈ P := by
     have h := hfloor j.val j.property i
     have hi : slot j.val i ∣ baseModulus j.val := by
       rw [← hprod]
       exact dvd_prod_of_mem (slot j.val) (Finset.mem_univ i)
     exact Finset.mem_filter.mpr ⟨Nat.mem_primeFactors.mpr ⟨h.1, hi.trans (hd _ j.property), hm.ne'⟩, h.2⟩
-  let encode (j : S) : Fin 2 × (Fin 5 → P) := (tag j.val, fun i => ⟨slot j.val i, hmem j i⟩)
+  let encode (j : S) : Fin 2 × (Fin rank → P) := (tag j.val, fun i => ⟨slot j.val i, hmem j i⟩)
   have hinj : Function.Injective encode := by
     intro j k h
     apply Subtype.ext
     apply hinjective j.property k.property
     · exact congrArg Prod.fst h
     · funext i
-      exact congrArg (fun w : Fin 2 × (Fin 5 → P) => (w.2 i).val) h
-  have hcard : S.card ≤ 2 * P.card ^ 5 := by
+      exact congrArg (fun w : Fin 2 × (Fin rank → P) => (w.2 i).val) h
+  have hcard : S.card ≤ 2 * P.card ^ rank := by
     simpa only [Fintype.card_prod, Fintype.card_fin, Fintype.card_pi_const, Fintype.card_coe] using
       Fintype.card_le_of_injective encode hinj
   exact hcard.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left
@@ -115,7 +115,7 @@ private theorem pairLabel_eq_of_tag_slot {j k : PairLabel}
 private theorem pairLabels_card_le {N m : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
     (hm : 0 < m) (hmN : m ≤ N) (S : Finset PairLabel) (hS : S ⊆ pairLabels N E)
     (hd : ∀ j ∈ S, pairPrefix j ∣ m) : S.card ≤ pairMultiplicity :=
-  five_prime_prefix_count_le hN hm hmN (by norm_num [a]) S pairPrefix
+  prime_prefix_count_le hN hm hmN (by norm_num [a]) S pairPrefix
     (fun j => j.2.2.1) pairSlot pairPrefix_eq
     (by
       intro j k _ _ ht hs
@@ -201,11 +201,11 @@ def manuscriptWSeedPairLong (N : ℕ) (D : ℝ) (t : ℕ × ℕ) (q : ℕ) : ℝ
     pairAPPart N ⟨t, q, i, p⟩ (fun m => panModulusCutoff N D < m)
 
 /-- A single classical BV payment for two kinds of native upper pair
-occurrences, each marked by the five primes in its physical prefix. -/
-theorem exists_manuscriptWSeed_native_pair_short_paid {ι : Type*}
+occurrences, each marked by the primes in its physical prefix. -/
+theorem exists_native_pair_short_paid {ι : Type*} {rank : ℕ}
     (labels : ℕ → (ℕ × ℕ → Prop) → Finset ι) (baseModulus : ι → ℕ)
-    (tag : ι → Fin 2) (slot : ι → Fin 5 → ℕ)
-    (cap : ℕ → ℕ) (cut level : ℕ → ι → ℝ)
+    (tag : ι → Fin 2) (slot : ι → Fin rank → ℕ)
+    (cap : ℕ → ι → ℕ) (cut level : ℕ → ι → ℝ)
     (hprod : ∀ j, (∏ i, slot j i) = baseModulus j)
     (hinjective : ∀ N E ⦃j k⦄, j ∈ labels N E → k ∈ labels N E →
       tag j = tag k → slot j = slot k → j = k)
@@ -213,10 +213,10 @@ theorem exists_manuscriptWSeed_native_pair_short_paid {ι : Type*}
       (slot j i).Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ slot j i)
     (delta : ℝ) (hdelta : 0 < delta) :
     ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
-      |∑ j ∈ labels N E, manuscriptNativePairAPPart N (baseModulus j) (cap N) (cut N j) (level N j)
+      |∑ j ∈ labels N E, manuscriptNativePairAPPart N (baseModulus j) (cap N j) (cut N j) (level N j)
           (fun m => m ≤ panModulusCutoff N D)| ≤ delta * singularNormalization N := by
   obtain ⟨D, hD, C, hC, hBV⟩ := richert418 (3 : ℝ) (by norm_num)
-  let multiplicity : ℕ := 2 * ⌊1 / (a / (227 / 50))⌋₊ ^ 5
+  let multiplicity : ℕ := 2 * ⌊1 / (a / (227 / 50))⌋₊ ^ rank
   let M : ℝ := (multiplicity : ℝ) + 1
   have hM : 0 < M := by dsimp [M]; positivity
   have hlogTop : Tendsto (fun N : ℕ => Real.log (N : ℝ)) atTop atTop :=
@@ -234,9 +234,9 @@ theorem exists_manuscriptWSeed_native_pair_short_paid {ι : Type*}
     exact (div_le_self (Real.rpow_nonneg (Nat.cast_nonneg _) _) (Real.one_le_rpow hlog hD.le)).trans
       (by simpa only [Real.rpow_one] using
         Real.rpow_le_rpow_of_exponent_le hNr (by norm_num : (1 / 2 : ℝ) ≤ 1))
-  let support (n : ℕ) (j : ι) := actualSmallRosserSupport (baseModulus j * n) (cap n) (cut n j)
+  let support (n : ℕ) (j : ι) := actualSmallRosserSupport (baseModulus j * n) (cap n j) (cut n j)
   let coeff (n : ℕ) (j : ι) (k : ℕ) :=
-    actualSmallRosserPlus (baseModulus j * n) (cap n) (cut n j) (level n j) k
+    actualSmallRosserPlus (baseModulus j * n) (cap n j) (cut n j) (level n j) k
   have hprefix_pos {j : ι} (hj : j ∈ labels N E) : 0 < baseModulus j := by
     rw [← hprod j]
     exact Finset.prod_pos (fun i _ => (hfloor N E hN1 j hj i).1.pos)
@@ -268,7 +268,7 @@ theorem exists_manuscriptWSeed_native_pair_short_paid {ι : Type*}
       exact Sigma.ext h (heq_of_eq hk)
     have hF : F.card ≤ multiplicity := by
       rw [← Finset.card_image_of_injOn hinj]
-      apply five_prime_prefix_count_le hN1 (hmod m hm).1 ((hmod m hm).2.1.trans hXN)
+      apply prime_prefix_count_le hN1 (hmod m hm).1 ((hmod m hm).2.1.trans hXN)
         (by norm_num [a]) _ baseModulus tag slot hprod
       · intro j k hj hk ht hs
         apply hinjective N E ?_ ?_ ht hs
@@ -289,7 +289,7 @@ theorem exists_manuscriptWSeed_native_pair_short_paid {ι : Type*}
       _ ≤ M := (show (F.card : ℝ) ≤ multiplicity by exact_mod_cast hF).trans
         (le_add_of_nonneg_right zero_le_one)
   have hmaps (u : Σ _ : ι, ℕ) (hu : u ∈ S) : modulus u ∈ T := Finset.mem_image_of_mem _ hu
-  have hsum : (∑ u ∈ S, f u) = ∑ j ∈ labels N E, manuscriptNativePairAPPart N (baseModulus j) (cap N) (cut N j) (level N j) (fun m => m ≤ X) := by
+  have hsum : (∑ u ∈ S, f u) = ∑ j ∈ labels N E, manuscriptNativePairAPPart N (baseModulus j) (cap N j) (cut N j) (level N j) (fun m => m ≤ X) := by
     simp only [S, A, f, modulus, Finset.sum_filter, Finset.sum_sigma, manuscriptNativePairAPPart, support, coeff]
   rw [← hsum]
   refine (abs_sum_le_sum_abs _ _).trans ?_
@@ -314,6 +314,22 @@ theorem exists_manuscriptWSeed_native_pair_short_paid {ι : Type*}
       mul_le_mul_of_nonneg_left (hBVN hpaid.1) hM.le
     _ = M * C * (N : ℝ) / Real.log (N : ℝ) ^ (3 : ℕ) := by rw [Real.rpow_ofNat]; ring
     _ ≤ _ := hpaid.2
+
+theorem exists_manuscriptWSeed_native_pair_short_paid {ι : Type*}
+    (labels : ℕ → (ℕ × ℕ → Prop) → Finset ι) (baseModulus : ι → ℕ)
+    (tag : ι → Fin 2) (slot : ι → Fin 5 → ℕ)
+    (cap : ℕ → ℕ) (cut level : ℕ → ι → ℝ)
+    (hprod : ∀ j, (∏ i, slot j i) = baseModulus j)
+    (hinjective : ∀ N E ⦃j k⦄, j ∈ labels N E → k ∈ labels N E →
+      tag j = tag k → slot j = slot k → j = k)
+    (hfloor : ∀ N E, 1 < N → ∀ j ∈ labels N E, ∀ i,
+      (slot j i).Prime ∧ (N : ℝ) ^ (a / (227 / 50)) ≤ slot j i)
+    (delta : ℝ) (hdelta : 0 < delta) :
+    ∃ D : ℝ, 0 < D ∧ ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
+      |∑ j ∈ labels N E, manuscriptNativePairAPPart N (baseModulus j) (cap N) (cut N j) (level N j)
+          (fun m => m ≤ panModulusCutoff N D)| ≤ delta * singularNormalization N :=
+  exists_native_pair_short_paid labels baseModulus tag slot (fun N _ => cap N) cut level hprod
+    hinjective hfloor delta hdelta
 
 /-- The native ordinary mean at one target-coprime physical prefix. -/
 def manuscriptWSeedOrdinaryPairThetaTerm (N : ℕ) (t : ℕ × ℕ) (q : ℕ) (p : ℕ × ℕ) : ℝ :=

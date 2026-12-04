@@ -53,10 +53,8 @@ theorem manuscriptWSeed_pair_terms_split (N : ℕ) (t : ℕ × ℕ) (q : ℕ) (i
   exact Finset.sum_comm
 
 /-- The finite wall is exactly the logarithmic D5 switching test. -/
-theorem manuscriptWSeed_pair_wall_iff {N : ℕ} {t : ℕ × ℕ} {q : ℕ} {p : ℕ × ℕ}
-    (hp₁ : 0 < p.1) (hp₂ : 0 < p.2)
-    (hR : 1 < manuscriptPrimeLevel N t / (t.1 * t.2 * q : ℕ)) :
-    let R := manuscriptPrimeLevel N t / (t.1 * t.2 * q : ℕ)
+theorem seed_pair_wall_iff {R : ℝ} {p : ℕ × ℕ}
+    (hp₁ : 0 < p.1) (hp₂ : 0 < p.2) (hR : 1 < R) :
     let u := Real.log (p.1 : ℝ) / Real.log R
     let v := Real.log (p.2 : ℝ) / Real.log R
     (p.1 : ℝ) ^ 2 * p.2 < R ↔ v + 2 * u < 1 := by
@@ -68,6 +66,15 @@ theorem manuscriptWSeed_pair_wall_iff {N : ℕ} {t : ℕ × ℕ} {q : ℕ} {p : 
     Real.log_mul (pow_ne_zero _ h₁.ne') h₂.ne', Real.log_pow, ← mul_div_assoc, ← add_div,
     div_lt_iff₀ hl]
   norm_num [add_comm]
+
+theorem manuscriptWSeed_pair_wall_iff {N : ℕ} {t : ℕ × ℕ} {q : ℕ} {p : ℕ × ℕ}
+    (hp₁ : 0 < p.1) (hp₂ : 0 < p.2)
+    (hR : 1 < manuscriptPrimeLevel N t / (t.1 * t.2 * q : ℕ)) :
+    let R := manuscriptPrimeLevel N t / (t.1 * t.2 * q : ℕ)
+    let u := Real.log (p.1 : ℝ) / Real.log R
+    let v := Real.log (p.2 : ℝ) / Real.log R
+    (p.1 : ℝ) ^ 2 * p.2 < R ↔ v + 2 * u < 1 :=
+  seed_pair_wall_iff hp₁ hp₂ hR
 
 /-- The inherited W2 parent ratio, in the physical residual coordinate
 used by both the corner and the switched Buchstab masses. -/
@@ -183,29 +190,23 @@ def manuscriptWSeedPairUpperCutoff (N : ℕ) (t : ℕ × ℕ) (q : ℕ) (p : ℕ
   let Q := manuscriptPrimeLevel N t
   min (seedCutoff Q b (227 / 50)) ((Q / (b * p.1 * p.2 : ℕ)) ^ (1 / 2 : ℝ))
 
-private theorem pair_primes_geometry {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
-    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
-    {i : Fin 2} {p : ℕ × ℕ} (hp : p ∈ manuscriptWSeedPairPrimes N t q i) :
-    let b := t.1 * t.2 * q
-    let Q := manuscriptPrimeLevel N t
+/-- Child geometry for the ordinary pair sieve at the same total level. -/
+theorem seed_pair_geometry {N b : ℕ} {Q : ℝ} {p : ℕ × ℕ} (hN : 1 < N) (hb : 0 < b)
+    (hU : 1 < Q / (b : ℝ)) (hQN : Q ≤ N)
+    (hcut : (N : ℝ) ^ (a / (227 / 50)) ≤ seedCutoff Q b (227 / 50))
+    (hp₁ : p.1.Prime) (hp₂ : p.2.Prime) (hp₁z : seedCutoff Q b (227 / 50) ≤ p.1)
+    (horder : (p.1 : ℝ) ≤ p.2) (hp₂top : (p.2 : ℝ) ≤ (Q / (b : ℝ)) ^ (25 / 61 : ℝ)) :
     let m := b * p.1 * p.2
     let R := Q / (m : ℝ)
     let z := seedCutoff Q b (227 / 50)
-    let y := manuscriptWSeedPairUpperCutoff N t q p
+    let y := min z (R ^ (1 / 2 : ℝ))
     0 < m ∧ m ≤ N ∧ 1 < R ∧ R ≤ N ∧ (N : ℝ) ^ (a / 20) ≤ y ∧ y ≤ z ∧
-      y ≤ (Nat.ceil (cutoff N) : ℝ) ∧ y ≤ R ∧ 2 ≤ Real.log R / Real.log y ∧
-      Real.log R / Real.log y ≤ 3 := by
-  let b := t.1 * t.2 * q
-  let Q := manuscriptPrimeLevel N t
+      y ≤ R ∧ 2 ≤ Real.log R / Real.log y ∧ Real.log R / Real.log y ≤ 3 := by
   let U := Q / (b : ℝ)
   let m := b * p.1 * p.2
   let R := Q / (m : ℝ)
   let z := seedCutoff Q b (227 / 50)
-  let y := manuscriptWSeedPairUpperCutoff N t q p
-  obtain ⟨hb, hU, hQN, _, hcut, htop⟩ := manuscriptWSeed_comparison_admitted hN ht hq
-  change 1 < U at hU
-  change (N : ℝ) ^ (a / (227 / 50)) ≤ z at hcut
-  change z ≤ cutoff N at htop
+  let y := min z (R ^ (1 / 2 : ℝ))
   have hU0 := zero_lt_one.trans hU
   have hNr : (1 : ℝ) < N := by exact_mod_cast hN
   have hlogN := Real.log_pos hNr
@@ -220,28 +221,14 @@ private theorem pair_primes_geometry {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → 
     have h := Real.log_le_log (Real.rpow_pos_of_pos (zero_lt_one.trans hNr) _) hcut
     rw [Real.log_rpow (zero_lt_one.trans hNr), hzlog] at h
     linarith only [h]
-  have hp' := Finset.mem_filter.mp hp
-  have hslots := Finset.mem_product.mp hp'.1
-  have hp₁ := mem_primeWindow.mp hslots.1
-  have hp₂ := mem_primeWindow.mp hslots.2
-  have hp₁pos : (0 : ℝ) < p.1 := Nat.cast_pos.mpr hp₁.1.pos
-  have hp₂pos : (0 : ℝ) < p.2 := Nat.cast_pos.mpr hp₂.1.pos
-  have hp₁z : z ≤ p.1 := hp₁.2.2.1
-  have horder : (p.1 : ℝ) ≤ p.2 := by exact_mod_cast hp'.2.1.le
+  have hp₁pos : (0 : ℝ) < p.1 := Nat.cast_pos.mpr hp₁.pos
+  have hp₂pos : (0 : ℝ) < p.2 := Nat.cast_pos.mpr hp₂.pos
   have hlogp₁ := Real.log_le_log hzpos hp₁z
   have hlogp₂ := Real.log_le_log hzpos (hp₁z.trans horder)
-  have hp₂top : (p.2 : ℝ) ≤ U ^ (25 / 61 : ℝ) := by
-    have h := hp₂.2.2.2.le
-    fin_cases i
-    · refine h.trans ?_
-      change U ^ (1 / (29 / 10 : ℝ)) ≤ _
-      exact Real.rpow_le_rpow_of_exponent_le hU.le (by norm_num)
-    · change (p.2 : ℝ) ≤ U ^ (1 / (61 / 25 : ℝ)) at h
-      simpa only [show (1 / (61 / 25 : ℝ)) = 25 / 61 by norm_num] using h
   have hp₁upper := Real.log_le_log hp₁pos (horder.trans hp₂top)
   have hp₂upper := Real.log_le_log hp₂pos hp₂top
   rw [Real.log_rpow hU0] at hp₁upper hp₂upper
-  have hm : 0 < m := Nat.mul_pos (Nat.mul_pos hb hp₁.1.pos) hp₂.1.pos
+  have hm : 0 < m := Nat.mul_pos (Nat.mul_pos hb hp₁.pos) hp₂.pos
   have hRm : R = U / (p.1 : ℝ) / (p.2 : ℝ) := by
     simp only [R, U, m, Nat.cast_mul, div_div, mul_assoc]
   have hR0 : 0 < R := by rw [hRm]; exact div_pos (div_pos hU0 hp₁pos) hp₂pos
@@ -272,7 +259,7 @@ private theorem pair_primes_geometry {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → 
   have hylog := Real.log_pos hy1
   have hyz : y ≤ z := min_le_left _ _
   have hyR : y ≤ R ^ (1 / 2 : ℝ) := min_le_right _ _
-  refine ⟨hm, hmN, hR, hRN, hyfloor, hyz, hyz.trans (htop.trans (Nat.le_ceil _)),
+  refine ⟨hm, hmN, hR, hRN, hyfloor, hyz,
     hyR.trans (Real.rpow_le_self_of_one_le hR.le (by norm_num)), ?_, ?_⟩
   · apply (le_div_iff₀ hylog).mpr
     have h := Real.log_le_log (zero_lt_one.trans hy1) hyR
@@ -285,6 +272,44 @@ private theorem pair_primes_geometry {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → 
       linarith only [hRhigh, hlogU]
     · rw [Real.log_rpow hR0]
       linarith only [Real.log_pos hR]
+
+private theorem pair_primes_geometry {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : ℕ × ℕ} (ht : t ∈ manuscriptRows N E) {q : ℕ} (hq : q ∈ manuscriptWSeedPrimes N t)
+    {i : Fin 2} {p : ℕ × ℕ} (hp : p ∈ manuscriptWSeedPairPrimes N t q i) :
+    let b := t.1 * t.2 * q
+    let Q := manuscriptPrimeLevel N t
+    let m := b * p.1 * p.2
+    let R := Q / (m : ℝ)
+    let z := seedCutoff Q b (227 / 50)
+    let y := manuscriptWSeedPairUpperCutoff N t q p
+    0 < m ∧ m ≤ N ∧ 1 < R ∧ R ≤ N ∧ (N : ℝ) ^ (a / 20) ≤ y ∧ y ≤ z ∧
+      y ≤ (Nat.ceil (cutoff N) : ℝ) ∧ y ≤ R ∧ 2 ≤ Real.log R / Real.log y ∧
+      Real.log R / Real.log y ≤ 3 := by
+  let b := t.1 * t.2 * q
+  let Q := manuscriptPrimeLevel N t
+  let U := Q / (b : ℝ)
+  let z := seedCutoff Q b (227 / 50)
+  obtain ⟨hb, hU, hQN, _, hcut, htop⟩ := manuscriptWSeed_comparison_admitted hN ht hq
+  change 1 < U at hU
+  change (N : ℝ) ^ (a / (227 / 50)) ≤ z at hcut
+  change z ≤ cutoff N at htop
+  have hp' := Finset.mem_filter.mp hp
+  have hslots := Finset.mem_product.mp hp'.1
+  have hp₁ := mem_primeWindow.mp hslots.1
+  have hp₂ := mem_primeWindow.mp hslots.2
+  have hp₂top : (p.2 : ℝ) ≤ U ^ (25 / 61 : ℝ) := by
+    have h := hp₂.2.2.2.le
+    fin_cases i
+    · refine h.trans ?_
+      change U ^ (1 / (29 / 10 : ℝ)) ≤ _
+      exact Real.rpow_le_rpow_of_exponent_le hU.le (by norm_num)
+    · change (p.2 : ℝ) ≤ U ^ (1 / (61 / 25 : ℝ)) at h
+      simpa only [show (1 / (61 / 25 : ℝ)) = 25 / 61 by norm_num] using h
+  have horder : (p.1 : ℝ) ≤ p.2 := by exact_mod_cast hp'.2.1.le
+  obtain ⟨hm, hmN, hR, hRN, hyfloor, hyz, hyR, hslo, hshi⟩ :=
+    seed_pair_geometry (p := p) hN hb hU hQN hcut hp₁.1 hp₂.1 hp₁.2.2.1 horder hp₂top
+  exact ⟨hm, hmN, hR, hRN, hyfloor, hyz, hyz.trans (htop.trans (Nat.le_ceil _)),
+    hyR, hslo, hshi⟩
 
 /-- The actual D5+ and D6 counts take the ordinary upper at their child
 levels. The main term and signed AP remainder use the same native weight. -/

@@ -54,7 +54,7 @@ private theorem quotient_le_sourceCount (N b : ℕ) (z : ℝ) :
   unfold sourceSieveCount
   exact_mod_cast (Finset.card_le_card hsub)
 
-private theorem prefix_injOn_joint {N : ℕ} {E : ℕ × ℕ → Prop} :
+theorem prefix_injOn_joint {N : ℕ} {E : ℕ × ℕ → Prop} :
     Set.InjOn fullPrefix (P5U1011JointOverlap.jointSelector N E : Set Four) := by
   intro t ht u hu h
   have ht' : t ∈ P5U1011JointOverlap.jointSelector N E := ht
@@ -67,7 +67,7 @@ private theorem prefix_injOn_joint {N : ℕ} {E : ℕ × ℕ → Prop} :
   exact (U1011StaticNativeTopFourExtension.actual_native_tuple_divisor_unique ht' hu' h1 h1 htZ huZ
     (by simpa only [mul_one] using h)).1
 
-private theorem joint_slot_floor {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop} {t : Four}
+theorem joint_slot_floor {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop} {t : Four}
     (ht : t ∈ P5U1011JointOverlap.jointSelector N E) (i : Fin 4) :
     (N : ℝ) ^ (417 / 5000 : ℝ) ≤ (slots t i : ℝ) := by
   have hi := (mem_logPrimeBox.mp (joint_coordinates_cube hN ht)) i
@@ -75,7 +75,7 @@ private theorem joint_slot_floor {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop
   apply Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hN.le)
   simpa [lower, Rat.cast_div] using hi.1
 
-private theorem cell_level_bounds {n : ℕ} {eta : ℚ} (heta : 0 < eta) (j : Grid n)
+theorem cell_level_bounds {n : ℕ} {eta : ℚ} (heta : 0 < eta) (j : Grid n)
     (hordinary : chosenTag (gridBox n j) ≠ 0) :
     let B := gridBox n j
     let p := boxPolicy B
@@ -121,7 +121,7 @@ private theorem cell_level_bounds {n : ℕ} {eta : ℚ} (heta : 0 < eta) (j : Gr
     linarith only [hpc, hco, hcap, hδ]
   exact ⟨hR, hlevel⟩
 
-private theorem cell_row_bounds {n N : ℕ} (hN : 1 < N) (E : ℕ × ℕ → Prop)
+theorem cell_row_bounds {n N : ℕ} (hN : 1 < N) (E : ℕ × ℕ → Prop)
     {eta : ℚ} (heta : 0 < eta) (j : Grid n) {t : Four}
     (ht : t ∈ (ordinaryTuples n N E).filter (fun u => coordinates N u ∈ cell n j)) :
     let B := gridBox n j

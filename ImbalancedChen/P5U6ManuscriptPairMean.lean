@@ -227,7 +227,7 @@ private theorem exists_affinePairHarmonic_upper (L : Fin 4 → PairForm) (c : Fi
     (shift epsilon : ℝ) (hshift : shift ≤ 2) (heps : 0 < epsilon) :
     ∃ T : ℝ, 1 < T ∧ ∀ U : ℝ, T ≤ U → ∀ P : Finset (ℕ × ℕ),
       (∀ p ∈ P, p.1.Prime ∧ p.2.Prime ∧
-        (∀ k, (50 / 227 : ℝ) < pairPointAt U p k ∧ pairPointAt U p k < 25 / 61) ∧
+        (∀ k, (50 / 227 : ℝ) ≤ pairPointAt U p k ∧ pairPointAt U p k < 25 / 61) ∧
         (∀ j, L j (pairPointAt U p) ≤ c j)) →
       (∑ p ∈ P, (1 / ((p.1 : ℝ) - shift) * (1 / ((p.2 : ℝ) - shift))) * test (pairPointAt U p)) ≤
         (∫ x in logPrimeBox (fun _ : Fin 2 => (1 / 5 : ℝ)) (fun _ => 9 / 20) ∩ primeAffineGateRegion L c,
@@ -316,7 +316,7 @@ private theorem exists_affinePairHarmonic_upper (L : Fin 4 → PairForm) (c : Fi
   have hupper (p : ℕ × ℕ) (hp : p ∈ P) : ∀ k, x p k < 9 / 20 := by
     intro k
     obtain ⟨hl', hu⟩ := hcoords p hp k
-    have hl : 0 < pairPointAt U p k := (by norm_num : (0 : ℝ) < 50 / 227).trans hl'
+    have hl : 0 < pairPointAt U p k := (by norm_num : (0 : ℝ) < 50 / 227).trans_le hl'
     rw [hpoint]
     change cscale * pairPointAt U p k < 9 / 20
     calc
@@ -325,9 +325,9 @@ private theorem exists_affinePairHarmonic_upper (L : Fin 4 → PairForm) (c : Fi
       _ < _ := by norm_num
   have hmono (p : ℕ × ℕ) (hp : p ∈ P) (k : Fin 2) : pairPointAt U p k ≤ x p k := by
     rw [hpoint]
-    exact le_mul_of_one_le_left ((by norm_num : (0 : ℝ) ≤ 50 / 227).trans (hcoords p hp k).1.le) hscale1
+    exact le_mul_of_one_le_left ((by norm_num : (0 : ℝ) ≤ 50 / 227).trans (hcoords p hp k).1) hscale1
   have hlower (p : ℕ × ℕ) (hp : p ∈ P) (k : Fin 2) : (1 / 5 : ℝ) ≤ x p k := by
-    exact ((by norm_num : (1 / 5 : ℝ) ≤ 50 / 227).trans (hcoords p hp k).1.le).trans (hmono p hp k)
+    exact ((by norm_num : (1 / 5 : ℝ) ≤ 50 / 227).trans (hcoords p hp k).1).trans (hmono p hp k)
   have hsmall (p : ℕ × ℕ) (hp : p ∈ P) (k : Fin 2) : (2 : ℝ) + 1 / r ≤ pairTuple p k := by
     have hprime (l : Fin 2) : (pairTuple p l).Prime := by fin_cases l; exact (hP p hp).1; exact (hP p hp).2.1
     exact hpow.trans ((Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hn1.le) (hlower p hp k)).trans_eq
@@ -386,7 +386,7 @@ private theorem exists_affinePairHarmonic_upper (L : Fin 4 → PairForm) (c : Fi
     have w₂ : 0 ≤ 1 / ((p.2 : ℝ) - shift) := one_div_nonneg.mpr
       (by linarith only [h₁, hshift, one_div_pos.mpr hr])
     have hpbox : pairPointAt U p ∈ pairCube := Set.mem_univ_pi.mpr (fun k =>
-      ⟨(by norm_num : (1 / 5 : ℝ) ≤ 50 / 227).trans (hcoords p hp k).1.le,
+      ⟨(by norm_num : (1 / 5 : ℝ) ≤ 50 / 227).trans (hcoords p hp k).1,
         (hcoords p hp k).2.le.trans (by norm_num)⟩)
     have hxbox : x p ∈ pairCube := Set.mem_univ_pi.mpr (fun k => ⟨hlower p hp k, (hupper p hp k).le⟩)
     have hw := hmonotone _ hpbox _ hxbox (hmono p hp)
@@ -412,9 +412,22 @@ private theorem exists_affinePairHarmonic_upper (L : Fin 4 → PairForm) (c : Fi
     _ ≤ amp r * (I + epsilon / 2) := mul_le_mul_of_nonneg_left (by linarith only [hSn, hj]) ha
     _ ≤ _ := hbudget
 
-private theorem exists_pairHarmonic_upper (i : Fin 2) (epsilon : ℝ) (heps : 0 < epsilon) :
+/-- Closed affine gates admit the inclusive finite endpoints of the ordinary
+pair windows. The associated integral remains on the original open domain. -/
+def ordinaryPairClosed (i : Fin 2) (x : Fin 2 → ℝ) : Prop :=
+  ∀ j, pairForms i j x ≤ pairBounds i j
+
+theorem ordinaryPairClosed_iff (i : Fin 2) (x : Fin 2 → ℝ) :
+    ordinaryPairClosed i x ↔
+      if i = 0 then 50 / 227 ≤ x 0 ∧ x 0 ≤ x 1 ∧ x 1 ≤ 10 / 29 ∧ 2 * x 0 + x 1 ≤ 1
+      else 50 / 227 ≤ x 0 ∧ x 0 ≤ 100 / 353 ∧ 10 / 29 ≤ x 1 ∧ x 1 ≤ 25 / 61 := by
+  fin_cases i <;> norm_num [ordinaryPairClosed, pairForms, pairBounds, firstCoord,
+    secondCoord, Fin.forall_fin_succ]
+
+theorem exists_ordinaryPairHarmonic_upper (i : Fin 2) (epsilon : ℝ) (heps : 0 < epsilon) :
     ∃ T : ℝ, 1 < T ∧ ∀ U : ℝ, T ≤ U → ∀ P : Finset (ℕ × ℕ),
-      (∀ p ∈ P, p.1.Prime ∧ p.2.Prime ∧ pairPointAt U p ∈ pairOrdinaryDomain i) →
+      (∀ p ∈ P, p.1.Prime ∧ p.2.Prime ∧ ordinaryPairClosed i (pairPointAt U p) ∧
+        ∀ k, pairPointAt U p k < 25 / 61) →
       ∑ p ∈ P, ordinaryPairWeight U p ≤ manuscriptWSeedOrdinaryPairIntegral i + epsilon := by
   have hn (x : PairPoint) (hx : x ∈ pairCube) : 0 ≤ pairTest x :=
     pairTest_nonneg (Set.mem_univ_pi.mp hx 0).2 (Set.mem_univ_pi.mp hx 1).2
@@ -428,10 +441,26 @@ private theorem exists_pairHarmonic_upper (i : Fin 2) (epsilon : ℝ) (heps : 0 
   rw [pairIntegral_eq_cube] at h
   refine ⟨T, hT, fun U hU P hp => h U hU P ?_⟩
   intro p hmem
+  obtain ⟨h₁, h₂, hgate, htop⟩ := hp p hmem
+  refine ⟨h₁, h₂, fun k => ⟨?_, htop k⟩, hgate⟩
+  have hg := (ordinaryPairClosed_iff i (pairPointAt U p)).mp hgate
+  fin_cases i <;> fin_cases k <;> dsimp only [Fin.isValue, if_true, if_false] at hg
+  · exact hg.1
+  · exact hg.1.trans hg.2.1
+  · exact hg.1
+  · exact (by norm_num : (50 / 227 : ℝ) ≤ 10 / 29).trans hg.2.2.1
+
+private theorem exists_pairHarmonic_upper (i : Fin 2) (epsilon : ℝ) (heps : 0 < epsilon) :
+    ∃ T : ℝ, 1 < T ∧ ∀ U : ℝ, T ≤ U → ∀ P : Finset (ℕ × ℕ),
+      (∀ p ∈ P, p.1.Prime ∧ p.2.Prime ∧ pairPointAt U p ∈ pairOrdinaryDomain i) →
+      ∑ p ∈ P, ordinaryPairWeight U p ≤ manuscriptWSeedOrdinaryPairIntegral i + epsilon := by
+  obtain ⟨T, hT, h⟩ := exists_ordinaryPairHarmonic_upper i epsilon heps
+  refine ⟨T, hT, fun U hU P hp => h U hU P ?_⟩
+  intro p hmem
   obtain ⟨h₁, h₂, hx⟩ := hp p hmem
-  obtain ⟨hl₁, hl₂, hu₁, hu₂⟩ := pair_domain_bounds hx
+  obtain ⟨_, _, hu₁, hu₂⟩ := pair_domain_bounds hx
   rw [pairOrdinaryDomain_eq_gates] at hx
-  exact ⟨h₁, h₂, Fin.forall_fin_two.mpr ⟨⟨hl₁, hu₁⟩, ⟨hl₂, hu₂⟩⟩, fun j => (hx j).le⟩
+  exact ⟨h₁, h₂, fun j => (hx j).le, Fin.forall_fin_two.mpr ⟨hu₁, hu₂⟩⟩
 
 /-- The two original open moving-cutoff domains. -/
 def manuscriptWSeedMovingPairDomain (j : Fin 2) : Set PairPoint :=
@@ -520,7 +549,7 @@ theorem exists_manuscriptWSeedMovingPairHarmonic_upper (j : Fin 2) (epsilon : �
   obtain ⟨hl₁, hl₂, hu₁, hu₂⟩ := manuscriptWSeedMovingPairDomain_bounds hx
   rw [movingPairDomain_eq_gates] at hx
   exact ⟨h₁, h₂, Fin.forall_fin_two.mpr
-    ⟨⟨hl₁, hu₁.trans_lt (by norm_num)⟩, ⟨hl₂, hu₂.trans_lt (by norm_num)⟩⟩, fun k => (hx k).le⟩
+    ⟨⟨hl₁.le, hu₁.trans_lt (by norm_num)⟩, ⟨hl₂.le, hu₂.trans_lt (by norm_num)⟩⟩, fun k => (hx k).le⟩
 
 private def cornerForms : Fin 4 → PairForm :=
   ![-firstCoord, firstCoord - secondCoord, secondCoord, -(secondCoord + (2 : ℝ) • firstCoord)]
@@ -576,8 +605,8 @@ theorem exists_manuscriptWSeedCornerHarmonic_upper (epsilon : ℝ) (heps : 0 < e
     change pairPointAt U p 0 < pairPointAt U p 1 at huv
     change pairPointAt U p 1 < 10 / 29 at hv
     change 1 ≤ pairPointAt U p 1 + 2 * pairPointAt U p 0 at hwall
-    refine ⟨hp₁, hp₂, Fin.forall_fin_two.mpr ⟨⟨hu, huv.trans (hv.trans (by norm_num))⟩,
-      ⟨hu.trans huv, hv.trans (by norm_num)⟩⟩, ?_⟩
+    refine ⟨hp₁, hp₂, Fin.forall_fin_two.mpr ⟨⟨hu.le, huv.trans (hv.trans (by norm_num))⟩,
+      ⟨(hu.trans huv).le, hv.trans (by norm_num)⟩⟩, ?_⟩
     intro j
     fin_cases j <;> norm_num [cornerForms, cornerBounds, firstCoord, secondCoord] <;> linarith only [hu, huv, hv, hwall])
   simpa only [sub_zero, mul_one, one_div, mul_inv_rev, mul_comm] using h'
