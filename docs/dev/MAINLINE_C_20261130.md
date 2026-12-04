@@ -1,5 +1,14 @@
 # 主线 C 的 U5 供应与八组固定精度计数
 
+## 2026-12-04 F086：真实四前缀一步标量反馈递推
+
+- `seedFeedbackSeedCount` 保留原七窗 occurrence 标签、真实子积与同一总 Q，使用原短种子 cutoff(Q/D,11/5) 的字面粗糙商计数。`cell_feedback_count_le_seed_count` 复用原实际子截点许可及 cleanCount_le_literalCount_of_cutoff_le；`cell_feedback_extracted_mass_ge` 对真实四前缀汇总七窗质量并与联合补集的三组提取质量精确对应。
+- `exists_cell_short_seed_feedback_step` 消费已验收的 exists_cell_feedback_remainder_upper、eventually_cell_short_seed_feedback_split、eventually_cell_feedback_mass_ge，证明实际 F086 短格计数的 J_next=20249/1000000+(13/100)*J 一步传递。保留真实七窗子族平均前一轮缺陷假设、A 线同策略物理密度条件、六组带符号长模 AP 和独立 reserve。此非四轮递推的算术许可；不能把数值 J4 证书当作真实子族 J4 估计。没有改变原筛权重或原负域。
+- 严格编译 86e9cbdffbd44b76ba6119d1e2cbcf87 exit 0 (41.409 s)；独立内核回放及四出口公理审计 ada49d3678294afaab939c016fe4863d exit 0 (24.817 s)，仅 propext、Classical.choice、Quot.sound。源码 SHA256 9fdf59df9a52128cfe274c718cb45d21c71ecb50534464e816165014f79bfb4d，实际 olean SHA256 6587cf9a5754fd3cf49eb90ee34ba024bd7b6f89bd15928b07a77e7366a0e89f。未执行全仓 CI 或最终根 DAG 审计。
+- 编译增量资产 `/workspace/scratch/f086-feedback-step-verified-20261204.tar.gz`，SHA256 `fe26ecdeadc005ab706effc8a7972fef491109e1a031b6c64f9cdcf67f094eb7`。实际 olean、源码、锁、验收与恢复说明逐项校验通过，依赖前序已验收 overlay 与基础缓存。Release 上传认证不可用，独立完整恢复未验证，旧缓存保留。
+- F086 与 hLower 仍 OPEN；下一必要阻塞是实际递归子族的稳定顶限/全与选择平方条件及前一轮平均缺陷（含原真实长模余项支付），随后四轮至 J4 和 H248 许可、原 U10/U11 联合上包络消费者。S1 终端新增闭合 0，冻结公式新增闭合 0，新增数值格 0。未扩大证明范围。
+
+
 ## 2026-12-04 F086：原起点、转角、尾项及完整七窗带符号补集预算
 
 - 原 `exists_cell_gammaOne_long` 接入两个清理起点；原 Γ5 独立转角、Γ9–Γ21 十三组完整闭端点域计数经 `eventually_cell_clean_corner_tail_le_native` 接入已有原生计数。原半开颜色字典与闭盒差集、非互素标记例外由原 trimExceptions 和有序标签重数支付 epsilon*Theta_Q；保留单位余因子及原生切换系数。

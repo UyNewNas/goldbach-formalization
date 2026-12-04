@@ -2741,5 +2741,157 @@ theorem exists_cell_feedback_remainder_upper {n : ℕ} (E : ℕ × ℕ → Prop)
   nlinarith only [hbudget',hc,ht,ha,hn,ho,hm,htr,hc',ht',hsub]
 
 
+/-- The preceding seed counts on the seven *actual* feedback occurrences.
+The original total level is unchanged; the modulus includes both marks. -/
+def seedFeedbackSeedCount (N : ℕ) (Q : ℝ) (b : ℕ) : ℝ :=
+  let C (r : Fin (N + 1) × Fin (N + 1)) :=
+    let D := b * r.1.val * r.2.val
+    literalCount N D (cutoff Q D (11 / 5))
+  (∑ k : Fin 3, ∑ r ∈ seedFeedbackSingles N Q b k, C r) +
+    ∑ k : Fin 4, ∑ r ∈ seedFeedbackPairs N Q b k, C r
+
+/-- Exact child comparison for the preceding seed at S=11/5, rather
+than replacing an averaged count by a pointwise defect premise. -/
+private theorem cell_feedback_count_le_seed_count {n N : ℕ} (hN4 : 4 ≤ N) (he : Even N)
+    (E : ℕ × ℕ → Prop) {eta : ℚ} (heta : 0 < eta) (j : Grid n)
+    (hordinary : chosenTag (gridBox n j) ≠ 0) {t : Four}
+    (ht : t ∈ (ordinaryTuples n N E).filter (fun u => coordinates N u ∈ cell n j)) :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    let Q := (N : ℝ) ^ level
+    let b := fullPrefix t
+    seedFeedbackCount N Q b ≤ seedFeedbackSeedCount N Q b := by
+  intro B p level hshort Q b
+  have hN : 1 < N := by omega
+  have hNr : (1 : ℝ) < N := by exact_mod_cast hN
+  have hs := (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1
+  have hb : 0 < b := Finset.prod_pos (fun i _ => (slots_prime hs i).pos)
+  have hf := (cell_row_bounds hN E heta j ht (cell_level_bounds heta j hordinary).1 hshort).1
+  have hU : 1 < Q / (b : ℝ) := (Real.one_lt_rpow hNr (by norm_num : (0 : ℝ) < 417/5000)).trans_le hf
+  have hL : (417 / 5000 : ℝ) ≤ Real.log (Q / b) / Real.log (N : ℝ) := by
+    apply (le_div_iff₀ (Real.log_pos hNr)).mpr
+    have hh := Real.log_le_log (Real.rpow_pos_of_pos (zero_lt_one.trans hNr) _) hf
+    rw [Real.log_rpow (zero_lt_one.trans hNr)] at hh
+    exact hh
+  unfold seedFeedbackCount seedFeedbackSeedCount
+  apply add_le_add
+  · apply Finset.sum_le_sum
+    intro k _
+    apply Finset.sum_le_sum
+    intro r hr
+    have hh := singleton_child_scope hN hb hU hL k hr
+    exact cleanCount_le_literalCount_of_cutoff_le hN4 he hh.2.2.2
+  · apply Finset.sum_le_sum
+    intro k _
+    apply Finset.sum_le_sum
+    intro r hr
+    have hh := pair_child_scope hN hb hU hL k hr
+    exact cleanCount_le_literalCount_of_cutoff_le hN4 he hh.2.2.2.2
+
+/-- All seven occurrence masses, with the ordinary and moving labels
+identified exactly with the signed remainder's three mass sums. -/
+private theorem cell_feedback_extracted_mass_ge {n : ℕ} (E : ℕ × ℕ → Prop)
+    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0) :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    ∀ᶠ N : ℕ in atTop, Even N →
+      let Q := (N : ℝ) ^ level
+      let S := (ordinaryTuples n N E).filter (fun t => coordinates N t ∈ cell n j)
+      let D := S.image fullPrefix
+      (5 * (13 / 100) : ℝ) * Theta N Q D (fun _ => 1) ≤
+        seedExtractedSingletonMass N Q D + seedExtractedPairMass false N Q D +
+          seedExtractedPairMass true N Q D := by
+  intro B p level hshort
+  filter_upwards [eventually_cell_feedback_mass_ge E heta j hordinary hshort] with N hmass
+  intro he Q S D
+  have hS : S ⊆ P5U1011JointOverlap.jointSelector N E :=
+    fun _ ht => (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1
+  have huniq : Set.InjOn fullPrefix (S : Set Four) := prefix_injOn_joint.mono hS
+  have htheta : Theta N Q D (fun _ => 1) =
+      ∑ t ∈ S, Theta N Q {fullPrefix t} (fun _ => 1) := by
+    simp only [Theta,D,Finset.sum_singleton,one_mul,Finset.mul_sum]
+    rw [Finset.sum_image huniq]
+  rw [htheta,Finset.mul_sum]
+  unfold seedExtractedSingletonMass seedExtractedPairMass D
+  simp only [Finset.sum_image huniq, ← Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro t ht
+  have hh := (le_div_iff₀ (by norm_num : (0 : ℝ) < 5)).mp (hmass he t ht)
+  let P (k : Fin 4) := ∑ r ∈ seedFeedbackPairs N Q (fullPrefix t) k,
+    Theta N Q {fullPrefix t * r.1.val * r.2.val} (fun _ => 1)
+  let A := ∑ k : Fin 3, ∑ r ∈ seedFeedbackSingles N Q (fullPrefix t) k,
+    Theta N Q {fullPrefix t * r.1.val * r.2.val} (fun _ => 1)
+  change (13 / 100 : ℝ) * Theta N Q {fullPrefix t} (fun _ => 1) * 5 ≤ A + ∑ k, P k at hh
+  change _ ≤ (A + (∑ k : Fin 2, P (k.castLE (by decide : 2 ≤ 4)))) +
+    (∑ k : Fin 2, P (Fin.natAdd 2 k))
+  rw [Fin.sum_univ_four] at hh
+  rw [Fin.sum_univ_two,Fin.sum_univ_two]
+  change _ ≤ A + (P 0 + P 1) + (P 2 + P 3)
+  linarith only [hh]
+
+/-- One original weighted scalar update on an actual F086 short cell.
+The preceding seed defect is an averaged statement on exactly the seven
+labelled child families. The actual signed long AP terms of the parent
+remain explicit; this theorem does not assert the preceding child defect
+or their analytic payment. -/
+theorem exists_cell_short_seed_feedback_step {n : ℕ} (E : ℕ × ℕ → Prop)
+    {eta : ℚ} (heta : 0 < eta) (j : Grid n) (hordinary : chosenTag (gridBox n j) ≠ 0)
+    {e h precision : ℝ} {m : ℕ} (he : e ≤ 1 / 384) (hp : 0 < precision) (hreserve : precision ≤ 2 * e)
+    (J epsilon reserve : ℝ) (hJ : 0 ≤ J) (hepsilon : 0 < epsilon) (hreserve' : 0 < reserve) :
+    let B := gridBox n j
+    let p := boxPolicy B
+    let level := (nu p B eta : ℝ) - 20 * (delta p B eta : ℝ)
+    let policy := fun N => actualExtendedThirdCompactUpperPolicy e h m N false
+    let M := attachedUpperModuli 1 thirdPrefixRho precision policy id
+    let rho := attachedUpperCoefficient 1 thirdPrefixRho precision policy id
+    level - (∑ i : Fin 4, (B.lo i : ℝ)) ≤ (11 / 5 : ℝ) * (cutoffExponent p B eta : ℝ) →
+    (∀ᶠ N : ℕ in atTop, Even N →
+      physicalDensitySum (M N) (rho N) ≤ K0 * (singularSeries N / Real.log N)) →
+    (∀ᶠ N : ℕ in atTop, Even N →
+      let Q := (N : ℝ) ^ level
+      let S := (ordinaryTuples n N E).filter (fun t => coordinates N t ∈ cell n j)
+      let D := S.image fullPrefix
+      (∑ t ∈ S, seedFeedbackSeedCount N Q (fullPrefix t)) ≤
+        (1 - J) * (seedExtractedSingletonMass N Q D + seedExtractedPairMass false N Q D +
+          seedExtractedPairMass true N Q D)) →
+    ∃ beta : ℝ, 0 < beta ∧ beta < 1 / 8 ∧ level + beta < 153 / 256 ∧
+      beta ^ 2 ≤ a / (2 * (227 / 50)) ∧
+      ∃ X₁ X₂ X₃ X₄ : ℝ, 0 < X₁ ∧ 0 < X₂ ∧ 0 < X₃ ∧ 0 < X₄ ∧
+        ∀ᶠ N : ℕ in atTop, Even N →
+        let Q := (N : ℝ) ^ level
+        let S := (ordinaryTuples n N E).filter (fun t => coordinates N t ∈ cell n j)
+        let D := S.image fullPrefix
+        5 * (∑ t ∈ S, U11Adaptive.weight N t) ≤
+          (5 * (1 - (20249 / 1000000 + (13 / 100) * J)) + epsilon) * Theta N Q D (fun _ => 1) +
+          (gammaOneLongAP N Q D X₁ - seedSingletonFeedbackLong N Q D beta X₂ +
+            seedRetainedPairLong false N Q D X₃ + gammaFiveCornerSignedAP N Q S (M N) (rho N) +
+            seedRetainedPairLong true N Q D X₄ + gammaNineTwentyOneSignedAP N Q S (M N) (rho N)) +
+          reserve * singularNormalization N := by
+  intro B p level policy M rho hshort hA hchild
+  obtain ⟨beta,hβ,hβ8,hβlevel,hβfloor,X₁,X₂,X₃,X₄,hX₁,hX₂,hX₃,hX₄,hrem⟩ :=
+    exists_cell_feedback_remainder_upper E heta j hordinary (h := h) (m := m) he hp hreserve
+      (epsilon / 2) reserve (half_pos hepsilon) hreserve' hshort hA
+  have hsplit := eventually_cell_short_seed_feedback_split E heta j hordinary
+    (epsilon / 2) (half_pos hepsilon) hshort
+  have hmass := cell_feedback_extracted_mass_ge E heta j hordinary hshort
+  refine ⟨beta,hβ,hβ8,hβlevel,hβfloor,X₁,X₂,X₃,X₄,hX₁,hX₂,hX₃,hX₄,?_⟩
+  filter_upwards [hrem,hsplit,hmass,hchild,eventually_ge_atTop (4 : ℕ)] with N hrem hsplit hmass hchild hN4
+  intro hEven Q S D
+  have hc : (∑ t ∈ S, seedFeedbackCount N Q (fullPrefix t)) ≤
+      ∑ t ∈ S, seedFeedbackSeedCount N Q (fullPrefix t) :=
+    Finset.sum_le_sum (fun t ht => cell_feedback_count_le_seed_count hN4 hEven E heta j hordinary ht hshort)
+  have hsplit' := hsplit hEven
+  have hrem' := hrem hEven
+  have hm := mul_le_mul_of_nonneg_left (hmass hEven) hJ
+  have hchild' := hchild hEven
+  simp only [Finset.sum_add_distrib] at hsplit'
+  dsimp only [Q,S,D,level,B,p,M,rho,policy] at hc hsplit' hrem' hm hchild' ⊢
+  linarith only [hc,hsplit',hrem',hm,hchild']
+
+
 end
 end ImbalancedChen.P5Z.U1011OriginalSameQSeed
