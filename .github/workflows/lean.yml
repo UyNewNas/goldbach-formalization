@@ -1,14 +1,7 @@
-name: Lean core verification
+name: A core verification (12 GiB)
 on:
   push:
-    # Integration pushes are scheduled by P0's explicit finite queue.
-    # Full verification remains available through workflow_dispatch.
-    branches-ignore:
-      - 'codex/chen-parts-integration'
-      - 'codex/yellow-closure-20261110'
-    paths-ignore:
-      - "automation/**"
-  pull_request:
+    branches: ['ci/a-core-12288-20261206']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   lean:
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'codex/chen-parts-integration' }}
+    if: ${{ github.ref == 'refs/heads/ci/a-core-12288-20261206' }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
     env:
@@ -29,6 +22,15 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Verify exact A source baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = becdae9b63d32fe116daf8c23e1a616728d859b4
+          expected=$'.github/workflows/lean.yml\n.github/workflows/variable-envelope.yml\nverification/parts/p0/ci_runtime_guard.py'
+          actual="$(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)"
+          test "$actual" = "$expected"
+          printf 'A proof source baseline: %s\n' "$(git rev-parse HEAD^)"
       - name: Check out the existing pinned lean-action scripts
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -119,6 +121,31 @@ jobs:
             printf 'Cache.IO leantar lookup diagnostic launcher failed; continuing to required cache command.\n' >&2
           fi
           "$RUNNER_TEMP/lean-ci/run-stage" mathlib-cache lake exe cache get
+      - name: Verify runner capacity before strict 12 GiB build
+        run: |
+          set -euo pipefail
+          ulimit -a | tee "$RUNNER_TEMP/lean-verification-logs/runner-ulimit.log"
+          python3 - <<'PY'
+          import json, os, pathlib
+          mem = {}
+          for row in pathlib.Path('/proc/meminfo').read_text().splitlines():
+              k, v = row.split(':', 1)
+              if k in {'MemTotal', 'MemAvailable', 'SwapTotal'}:
+                  mem[k] = int(v.split()[0]) * 1024
+          cgroup = {}
+          for name in ['/sys/fs/cgroup/memory.max', '/sys/fs/cgroup/memory.high',
+                       '/sys/fs/cgroup/memory/memory.limit_in_bytes']:
+              p = pathlib.Path(name)
+              if p.is_file():
+                  cgroup[name] = p.read_text().strip()
+          minimum = 13 * 1024**3
+          evidence = json.dumps(dict(memory_bytes=mem, cgroup_bytes=cgroup,
+                                     required_bytes=minimum, lean_memory_mib=12288), sort_keys=True)
+          print(evidence)
+          (pathlib.Path(os.path.join(os.environ['RUNNER_TEMP'], 'lean-verification-logs')) / 'runner-memory-build.json').write_text(evidence + '\n')
+          assert mem['MemAvailable'] >= minimum, "Runner free memory below 13 GiB"
+          assert all(v == 'max' or int(v) >= minimum for v in cgroup.values()), "Runner cgroup memory below 13 GiB"
+          PY
       - name: Build the full project
         id: build
         timeout-minutes: 90
