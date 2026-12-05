@@ -1,0 +1,13 @@
+--- a/ImbalancedChen/FirstExitFrontierTupleReindex.lean
++++ b/ImbalancedChen/FirstExitFrontierTupleReindex.lean
+@@ -41,7 +41,9 @@
+       carrier.map (fun p => pre.reverse ++ [p]) := by
+   induction carrier with
+   | nil => rfl
+-  | cons p ps ih => simp [firstExitNextSelectionCandidates, ih]
++  | cons p ps ih =>
++      simp only [firstExitNextSelectionCandidates] at ih
++      simp [firstExitNextSelectionCandidates, ih]
+ 
+ private theorem parentChoices_zero {α : Type*}
+     (parent : Bool → List α → Bool) (pre carrier : List α) (positive : Bool) :

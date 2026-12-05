@@ -1,5 +1,11 @@
 # F043/F086 shared supplier: common-mesh W endpoint order
 
+Follow-up (2026-12-06): the actual arithmetic specialization below has now
+passed strict compilation, type/axiom/reference audit and kernel replay in
+[the actual-mesh checkpoint](../f086_retained_moving_actual_mesh_20261206/README.md).
+This file retains its original historical verification status. The subsequent
+same-witness W grouping bridge remains explicitly uncompiled.
+
 ## Scope and result
 
 Active target: Phase I `b = 3/4`, using the unchanged original shared B
