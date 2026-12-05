@@ -1,0 +1,67 @@
+theorem ImbalancedChen.eventually_const_mul_rpow_le_rpow : ∀ (C : ℝ) {alpha beta : ℝ},
+  alpha < beta → ∀ᶠ (N : ℕ) in Filter.atTop, C * ↑N ^ alpha ≤ ↑N ^ beta :=
+fun C {alpha beta} hgap =>
+  have hpower := Filter.Tendsto.comp (tendsto_rpow_atTop (sub_pos.mpr hgap)) tendsto_natCast_atTop_atTop;
+  Filter.mp_mem (Filter.eventually_ge_atTop 1)
+    (Filter.mp_mem (Filter.Tendsto.eventually hpower (Filter.eventually_ge_atTop C))
+      (Filter.univ_mem'
+        (id fun N hC hN =>
+          have hNpos :=
+            cast (Eq.symm (Eq.trans (congrFun' (congrArg LT.lt (Eq.symm Nat.cast_zero)) ↑N) Nat.cast_lt._simp_1))
+              (have this :=
+                Decidable.byContradiction fun a => ImbalancedChen.eventually_const_mul_rpow_le_rpow._proof_1_1 N hN a;
+              this);
+          Trans.trans (mul_le_mul_of_nonneg_right hC (Real.rpow_nonneg (Nat.cast_nonneg N) alpha))
+            (Eq.mpr (id (congrArg (fun _a => _a = ↑N ^ beta) (Eq.symm (Real.rpow_add hNpos (beta - alpha) alpha))))
+              ((fun {α β γ} [HPow α β γ] a a_1 e_a =>
+                  Eq.rec (motive := fun a_2 e_a => ∀ (a_3 a_4 : β), a_3 = a_4 → a ^ a_3 = a_2 ^ a_4)
+                    (fun a_2 a_3 e_a => e_a ▸ Eq.refl (a ^ a_2)) e_a)
+                (↑N) (↑N) (Eq.refl ↑N) (beta - alpha + alpha) beta
+                (Mathlib.Tactic.Ring.of_eq
+                  (Mathlib.Tactic.Ring.Common.add_congr
+                    (Mathlib.Tactic.Ring.Common.sub_congr
+                      (Mathlib.Tactic.Ring.Common.atom_pf beta rfl
+                        (Eq.mpr
+                          (id
+                            (congrArg (fun _a => beta ^ Nat.rawCast 1 * Nat.rawCast 1 = beta ^ Nat.rawCast 1 * _a)
+                              (Eq.symm rfl)))
+                          (Eq.refl (beta ^ Nat.rawCast 1 * Nat.rawCast 1))))
+                      (Mathlib.Tactic.Ring.Common.atom_pf alpha rfl
+                        (Eq.mpr
+                          (id
+                            (congrArg (fun _a => alpha ^ Nat.rawCast 1 * Nat.rawCast 1 = alpha ^ Nat.rawCast 1 * _a)
+                              (Eq.symm rfl)))
+                          (Eq.refl (alpha ^ Nat.rawCast 1 * Nat.rawCast 1))))
+                      (Mathlib.Tactic.Ring.Common.sub_pf
+                        (Mathlib.Tactic.Ring.Common.neg_add
+                          (Mathlib.Tactic.Ring.Common.neg_mul alpha (Nat.rawCast 1)
+                            (Mathlib.Meta.NormNum.IsInt.to_raw_eq
+                              (Mathlib.Meta.NormNum.isInt_neg (Eq.refl Neg.neg)
+                                (Mathlib.Meta.NormNum.IsNat.to_isInt (Mathlib.Meta.NormNum.IsNat.of_raw ℝ 1))
+                                (Eq.refl (Int.negOfNat 1)))))
+                          Mathlib.Tactic.Ring.Common.neg_zero)
+                        (Mathlib.Tactic.Ring.Common.add_pf_add_lt (beta ^ Nat.rawCast 1 * Nat.rawCast 1)
+                          (Mathlib.Tactic.Ring.Common.add_pf_zero_add
+                            (alpha ^ Nat.rawCast 1 * (Int.negOfNat 1).rawCast + 0)))))
+                    (Mathlib.Tactic.Ring.Common.atom_pf alpha rfl
+                      (Eq.mpr
+                        (id
+                          (congrArg (fun _a => alpha ^ Nat.rawCast 1 * Nat.rawCast 1 = alpha ^ Nat.rawCast 1 * _a)
+                            (Eq.symm rfl)))
+                        (Eq.refl (alpha ^ Nat.rawCast 1 * Nat.rawCast 1))))
+                    (Mathlib.Tactic.Ring.Common.add_pf_add_lt (beta ^ Nat.rawCast 1 * Nat.rawCast 1)
+                      (Mathlib.Tactic.Ring.Common.add_pf_add_overlap_zero
+                        (Mathlib.Tactic.Ring.Common.add_overlap_pf_zero alpha (Nat.rawCast 1)
+                          (Mathlib.Meta.NormNum.IsInt.to_isNat
+                            (Mathlib.Meta.NormNum.isInt_add (Eq.refl HAdd.hAdd)
+                              (Mathlib.Meta.NormNum.IsInt.of_raw ℝ (Int.negOfNat 1))
+                              (Mathlib.Meta.NormNum.IsNat.to_isInt (Mathlib.Meta.NormNum.IsNat.of_raw ℝ 1))
+                              (Eq.refl (Int.ofNat 0)))))
+                        (Mathlib.Tactic.Ring.Common.add_pf_zero_add 0))))
+                  (Mathlib.Tactic.Ring.Common.atom_pf beta rfl
+                    (Eq.mpr
+                      (id
+                        (congrArg (fun _a => beta ^ Nat.rawCast 1 * Nat.rawCast 1 = beta ^ Nat.rawCast 1 * _a)
+                          (Eq.symm rfl)))
+                      (Eq.refl (beta ^ Nat.rawCast 1 * Nat.rawCast 1))))))))))
+'ImbalancedChen.eventually_const_mul_rpow_le_rpow' depends on axioms: [propext, Classical.choice, Quot.sound]

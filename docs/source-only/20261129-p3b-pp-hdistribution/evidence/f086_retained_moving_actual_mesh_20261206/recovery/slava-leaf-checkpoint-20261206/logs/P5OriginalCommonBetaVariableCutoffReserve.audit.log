@@ -1,0 +1,38 @@
+theorem ImbalancedChen.P5Z.OriginalCommonBetaVariableCutoffReserve.exists_variable_cutoff_normalized_reserve : ∀
+  (r eta epsilonMax : ℝ),
+  0 < r →
+    0 < eta →
+      0 < epsilonMax →
+        ∃ epsilon,
+          0 < epsilon ∧
+            epsilon < 1 / 8 ∧
+              epsilon < epsilonMax ∧
+                epsilon ^ 2 ≤ r ∧
+                  ∃ D0,
+                    2 ≤ D0 ∧
+                      ∀ (D : ℝ),
+                        D0 ≤ D →
+                          ∀ (N cap : ℕ),
+                            0 < N →
+                              Even N →
+                                D ^ epsilon ^ 2 ≤ ↑cap →
+                                  ∀ (z : ℝ),
+                                    D ^ epsilon ^ 2 ≤ z →
+                                      z ≤ D ^ r →
+                                        ∀ (retainOdd : List ℕ → Bool),
+                                          have w := D ^ epsilon ^ 2;
+                                          have B := D ^ epsilon;
+                                          have V := ImbalancedChen.actualSmallEulerProduct N cap w;
+                                          have S := ImbalancedChen.fixedRoughSupport retainOdd N cap w z;
+                                          have c := ImbalancedChen.fixedRoughCoefficient retainOdd N cap w z;
+                                          have density :=
+                                            ImbalancedChen.physicalDensitySum
+                                              (ImbalancedChen.actualSmallRoughModuli retainOdd N cap w z)
+                                              (ImbalancedChen.actualSmallRoughRho retainOdd N cap w z B);
+                                          0 ≤ density - V * ImbalancedChen.reciprocalTotientDensity S c ∧
+                                            density - V * ImbalancedChen.reciprocalTotientDensity S c ≤
+                                              eta * ImbalancedChen.singularSeries N / Real.log D :=
+⋯
+'ImbalancedChen.P5Z.OriginalCommonBetaVariableCutoffReserve.exists_variable_cutoff_normalized_reserve' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

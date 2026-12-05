@@ -1,0 +1,4 @@
+import ImbalancedChen.P5OriginalCommonBetaVariableCutoffReserve
+set_option pp.proofs false
+#print ImbalancedChen.P5Z.OriginalCommonBetaVariableCutoffReserve.exists_variable_cutoff_normalized_reserve
+#print axioms ImbalancedChen.P5Z.OriginalCommonBetaVariableCutoffReserve.exists_variable_cutoff_normalized_reserve
