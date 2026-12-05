@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 4
+          fetch-depth: 5
       - name: Check out the existing pinned lean-action scripts
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -172,16 +172,81 @@ jobs:
             ImbalancedChen.Certificates.PairedV2Batch4To64Data \
             ImbalancedChen.Certificates.PairedV2Batch4To64 \
             ImbalancedChen.Certificates.PairedV2Prefix64
+      - name: Stage frozen F084 certificate blocks in four bounded cohorts
+        id: c-f084-cohorts
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 52
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 5f8413ac22624350a08744024b1a1d83697d25a3
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/lean.yml
+          source_commit=93dfb17e5f46470dc9d08f77b75e4458793eed2e
+          test "$(git rev-parse HEAD~4)" = "$source_commit"
+          git diff --quiet "$source_commit" HEAD -- ImbalancedChen ImbalancedChen.lean lean-toolchain lake-manifest.json lakefile.lean lakefile.toml
+          out="$RUNNER_TEMP/lean-verification-logs/c-f084-checkpoints"
+          mkdir -p "$out"
+          printf 'format=partial-compiled-objects-not-a-replay-or-a-standalone-restore\n' > "$out/README.txt"
+          git rev-parse HEAD "$source_commit" >> "$out/README.txt"
+          supervisor=verification/parts/p0/run_stage.py
+          parent=ImbalancedChen/P5U6ManuscriptGridCertificate
+          for cohort in T0 T8 F0 F8; do
+            t="${cohort:0:1}"
+            start="${cohort:1:1}"
+            stems=("$parent")
+            modules=()
+            for ((i=start;i<start+8;i++)); do
+              printf -v n '%02d' "$i"
+              stem="ImbalancedChen/Certificates/F084Sixth/Block$t$n"
+              stems+=("$stem")
+              modules+=("${stem//\//.}")
+            done
+            for stem in "${stems[@]}"; do
+              test "$(git hash-object "$stem.lean")" = "$(git rev-parse "$source_commit:$stem.lean")"
+            done
+            python3 "$supervisor" --timeout 660 "c-f084-build-$cohort" lake build "${modules[@]}"
+            temp="$out/.$cohort.incomplete"
+            mkdir "$temp"
+            files=()
+            for stem in "${stems[@]}"; do
+              base=".lake/build/lib/lean/$stem"
+              ir=".lake/build/ir/$stem"
+              test -s "$base.olean"
+              files+=("$stem.lean" "$base.olean")
+              for f in "$base.olean.server" "$base.olean.private" "$base.ilean" "$base.trace" "$ir.c" "$ir.ir" "$ir.setup.json"; do
+                if [[ -f "$f" ]]; then files+=("$f"); fi
+              done
+            done
+            cp --parents -- "${files[@]}" "$temp"
+            (
+              cd "$temp"
+              sha256sum -- "${files[@]}" > SHA256SUMS
+              sha256sum --check --strict SHA256SUMS
+              printf 'COMPILED_ON_THIS_EXACT_RUN_ONLY\n' > STATUS
+            )
+            mv "$temp" "$out/$cohort"
+          done
+      - name: Retain completed F084 certificate cohorts and stage logs
+        if: ${{ !cancelled() && (steps.c-f084-cohorts.outcome == 'success' || steps.c-f084-cohorts.outcome == 'failure') }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c-f084-cohort-objects-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/lean-verification-logs/c-f084-checkpoints
+            ${{ runner.temp }}/lean-verification-logs/c-f084-build-*
+          if-no-files-found: error
+          retention-days: 14
       - name: Verify exact C F086 source, three modules, and transitive axioms
         id: c-f086-exact
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.c-f084-cohorts.outcome == 'success' }}
         timeout-minutes: 56
         env:
           AXIOM_AUDIT_ALLOW: propext,Classical.choice,Quot.sound
         run: |
           set -euo pipefail
           source_commit=93dfb17e5f46470dc9d08f77b75e4458793eed2e
-          pin=$(git rev-parse HEAD~3)
+          test "$(git rev-parse HEAD^)" = 5f8413ac22624350a08744024b1a1d83697d25a3
+          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/lean.yml
+          pin=$(git rev-parse HEAD~4)
           test "$pin" = "$source_commit"
           test "$(git diff --name-only "$source_commit" HEAD -- | LC_ALL=C sort)" = "$(printf '%s\n' .github/workflows/lean.yml .github/workflows/variable-envelope.yml verification/parts/p0/Round3Audit.lean verification/parts/p0/Round6Audit.lean verification/parts/p0/check_round3_types.py verification/parts/p0/check_round6_types.py verification/parts/p0/ci_runtime_guard.py verification/parts/p0/round3-declaration-baseline.json verification/parts/p0/run_stage.py verification/parts/p0/test_run_stage.py verification/parts/p0/test_type_export_migration.py)"
           test "$(git hash-object ImbalancedChen/P5U6ManuscriptFeedbackQuadrature.lean)" = d946d389f7482856e14a366ce4bce25ad6e6f5d8
