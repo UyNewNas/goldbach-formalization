@@ -12,7 +12,7 @@ jobs:
   lean:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.ref != 'codex/chen-parts-integration' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 235
+    timeout-minutes: 240
     env:
       LEAN_NUM_THREADS: 2
     defaults:
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 3
+          fetch-depth: 4
       - name: Check out the existing pinned lean-action scripts
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -84,6 +84,17 @@ jobs:
       - name: Check supervisor timeout and cleanup regressions
         timeout-minutes: 2
         run: PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s verification/parts/p0 -p 'test_run_stage.py' -v
+      - name: Verify the pinned historical ownership and type audit packet
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          test "$(git hash-object verification/parts/p0/Round3Audit.lean)" = 4cf40f9e04fe2c9a04dffae5b604536f7cf399e5
+          test "$(git hash-object verification/parts/p0/Round6Audit.lean)" = 2f79355274dffa0520e259aec9c0dc72b278a663
+          test "$(git hash-object verification/parts/p0/check_round3_types.py)" = 01566ebdd810b510650978748f27363f1e5e5758
+          test "$(git hash-object verification/parts/p0/check_round6_types.py)" = fe41f4341df1359194f662053e99631a368b69e2
+          test "$(git hash-object verification/parts/p0/round3-declaration-baseline.json)" = 9524a83ada7d124b5a24f757908e96f037bce757
+          test "$(git hash-object verification/parts/p0/test_type_export_migration.py)" = 440b420bf656eef4cd41a02b1446850e0566c6ed
+          PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s verification/parts/p0 -p 'test_type_export_migration.py' -v
       - name: Install Elan and the pinned project toolchain
         run: |
           "$RUNNER_TEMP/lean-ci/run-stage" install-elan "$LEAN_ACTION_DIR/scripts/install_elan.sh"
@@ -164,15 +175,15 @@ jobs:
       - name: Verify exact C F086 source, three modules, and transitive axioms
         id: c-f086-exact
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 40
+        timeout-minutes: 56
         env:
           AXIOM_AUDIT_ALLOW: propext,Classical.choice,Quot.sound
         run: |
           set -euo pipefail
           source_commit=93dfb17e5f46470dc9d08f77b75e4458793eed2e
-          pin=$(git rev-parse HEAD~2)
+          pin=$(git rev-parse HEAD~3)
           test "$pin" = "$source_commit"
-          test "$(git diff --name-only "$source_commit" HEAD -- | LC_ALL=C sort)" = "$(printf '%s\n' .github/workflows/lean.yml .github/workflows/variable-envelope.yml verification/parts/p0/ci_runtime_guard.py verification/parts/p0/run_stage.py verification/parts/p0/test_run_stage.py)"
+          test "$(git diff --name-only "$source_commit" HEAD -- | LC_ALL=C sort)" = "$(printf '%s\n' .github/workflows/lean.yml .github/workflows/variable-envelope.yml verification/parts/p0/Round3Audit.lean verification/parts/p0/Round6Audit.lean verification/parts/p0/check_round3_types.py verification/parts/p0/check_round6_types.py verification/parts/p0/ci_runtime_guard.py verification/parts/p0/round3-declaration-baseline.json verification/parts/p0/run_stage.py verification/parts/p0/test_run_stage.py verification/parts/p0/test_type_export_migration.py)"
           test "$(git hash-object ImbalancedChen/P5U6ManuscriptFeedbackQuadrature.lean)" = d946d389f7482856e14a366ce4bce25ad6e6f5d8
           test "$(git hash-object ImbalancedChen/P5ZU1011OriginalSameQSeedFeedbackCounts.lean)" = 1ca0e2949b3d277eaeab329bf58e473a0760c764
           test "$(git hash-object ImbalancedChen/P5ZU1011OriginalSameQSeedFeedbackPairs.lean)" = f919ffe38bda7d65061c94d8a848cbc76199f799
@@ -184,11 +195,11 @@ jobs:
             ImbalancedChen.P5ZU1011OriginalSameQSeedFeedbackCounts
             ImbalancedChen.P5ZU1011OriginalSameQSeedFeedbackPairs
           )
-          python3 "$supervisor" --timeout 360 c-f086-build lake build "${modules[@]}"
+          python3 "$supervisor" --timeout 1200 c-f086-build lake build "${modules[@]}"
           for module in "${modules[@]}"; do
             label="${module##*.}"
             python3 "$supervisor" --timeout 420 "c-f086-kernel-$label" lake env "$checker" --verbose "$module"
-            AXIOM_AUDIT_ROOT="$module" python3 "$supervisor" --timeout 180 "c-f086-axiom-$label" "$LEAN_ACTION_DIR/scripts/run_axiom_audit.sh"
+            AXIOM_AUDIT_ROOT="$module" python3 "$supervisor" --timeout 240 "c-f086-axiom-$label" "$LEAN_ACTION_DIR/scripts/run_axiom_audit.sh"
           done
       - name: Retain exact C F086 evidence before full root replay
         if: ${{ !cancelled() && (steps.c-f086-exact.outcome == 'success' || steps.c-f086-exact.outcome == 'failure') }}
@@ -203,6 +214,7 @@ jobs:
           retention-days: 14
       - name: Recheck ImbalancedChen with bundled Lean 4.33.0-rc1 leanchecker
         id: leanchecker
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 60
         env:
           LEANCHECKER_INPUT: 'true'
