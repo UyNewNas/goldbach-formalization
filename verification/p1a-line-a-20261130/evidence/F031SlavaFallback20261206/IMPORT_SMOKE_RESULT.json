@@ -1,0 +1,83 @@
+{
+  "status": "VERIFIED_COMPILER_IMPORT_SMOKE",
+  "staged_preparation": {
+    "path": "/workspace/f031-slava-fallback-20261206/prepared-assembly296246",
+    "packet_sha256": "2670573ebb91acf32e444fd4c59ac3018fca5b4294ebc82fc539c4474a48808f",
+    "runner_sha256": "d959a287e0cf30e546722bfcc19d47586296612ec1b5a3739eee838025e64953",
+    "executed": false
+  },
+  "steps": [
+    {
+      "phase": "strict",
+      "argv": [
+        "/opt/lean/bin/lean",
+        "-j",
+        "1",
+        "-M",
+        "8192",
+        "--root=/workspace/f031-slava-fallback-20261206/smoke-8GiB",
+        "-DwarningAsError=true",
+        "-DmaxRecDepth=100000",
+        "-DmaxHeartbeats=0",
+        "-o",
+        "/workspace/f031-slava-fallback-20261206/smoke-8GiB/F031SlavaCompilerSmoke.olean",
+        "/workspace/f031-slava-fallback-20261206/smoke-8GiB/F031SlavaCompilerSmoke.lean"
+      ],
+      "exit_code": 0,
+      "seconds": 1.216,
+      "output": "MeasureTheory.integral.{u_6, u_7} {α : Type u_6} {G : Type u_7} [NormedAddCommGroup G] [NormedSpace ℝ G]\n  {x✝ : MeasurableSpace α} (μ : MeasureTheory.Measure α) (f : α → G) : G\nMeasureTheory.integral_add.{u_1, u_5} {α : Type u_1} {G : Type u_5} [NormedAddCommGroup G] [NormedSpace ℝ G]\n  {m : MeasurableSpace α} {μ : MeasureTheory.Measure α} {f g : α → G} (hf : MeasureTheory.Integrable f μ)\n  (hg : MeasureTheory.Integrable g μ) : ∫ (a : α), f a + g a ∂μ = ∫ (a : α), f a ∂μ + ∫ (a : α), g a ∂μ\n'MeasureTheory.integral_add' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+    },
+    {
+      "phase": "kernel",
+      "argv": [
+        "/opt/lean/bin/leanchecker",
+        "-v",
+        "F031SlavaCompilerSmoke"
+      ],
+      "exit_code": 0,
+      "seconds": 1.663,
+      "output": "replaying F031SlavaCompilerSmoke\n"
+    },
+    {
+      "phase": "dependencies",
+      "argv": [
+        "/opt/lean/bin/lean",
+        "--deps",
+        "/workspace/f031-slava-fallback-20261206/smoke-8GiB/F031SlavaCompilerSmoke.lean"
+      ],
+      "exit_code": 0,
+      "seconds": 0.027,
+      "output": "/opt/lean/lib/lean/Init.olean\n/opt/lean/lib/lean/Init.olean\n/workspace/goldbach-line-a/.lake/packages/mathlib/.lake/build/lib/lean/Mathlib/MeasureTheory/Integral/Bochner/Basic.olean\n"
+    }
+  ],
+  "lean_path": "/workspace/f031-slava-fallback-20261206/smoke-8GiB:/workspace/goldbach-line-a/.lake/packages/mathlib/.lake/build/lib/lean:/workspace/goldbach-line-a/.lake/packages/batteries/.lake/build/lib/lean:/workspace/goldbach-line-a/.lake/packages/Qq/.lake/build/lib/lean:/workspace/goldbach-line-a/.lake/packages/aesop/.lake/build/lib/lean:/workspace/goldbach-line-a/.lake/packages/proofwidgets/.lake/build/lib/lean:/workspace/goldbach-line-a/.lake/packages/importGraph/.lake/build/lib/lean:/workspace/goldbach-line-a/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/workspace/goldbach-line-a/.lake/packages/plausible/.lake/build/lib/lean",
+  "source": "import Mathlib.MeasureTheory.Integral.Bochner.Basic\n\n#check MeasureTheory.integral\n#check MeasureTheory.integral_add\n#print axioms MeasureTheory.integral_add\n",
+  "source_sha256": "b30189acb5af6095c8d4e3df33d90bb6070c71b60158e5ab6b16dc7587fd614d",
+  "files": {
+    "F031SlavaCompilerSmoke.lean": {
+      "bytes": 158,
+      "sha256": "b30189acb5af6095c8d4e3df33d90bb6070c71b60158e5ab6b16dc7587fd614d"
+    },
+    "F031SlavaCompilerSmoke.olean": {
+      "bytes": 1696,
+      "sha256": "7a687488ebbd6148a92fb833adc6b5f84d537c58bac075fce0e8cdd3b21da49e"
+    },
+    "dependencies.log": {
+      "bytes": 182,
+      "sha256": "d7ba7dd3c7cba2f8d9c8d8128289bba273544d3c1c65801c60f3b4dc10c3452d"
+    },
+    "kernel.log": {
+      "bytes": 33,
+      "sha256": "27c689ddccd44a6517d6a6415d49df4d84593472e03d68133b5ebea2df8c3e3e"
+    },
+    "strict.log": {
+      "bytes": 625,
+      "sha256": "b540315ed53fdb8b447a30be0585f0eac6999f59c80c33c91050243a79c087f6"
+    }
+  },
+  "assembly296246_submitted": false,
+  "new_verified_numeric_batches": 0,
+  "new_verified_integral_leaves": 0,
+  "new_formula_closures": 0,
+  "scope": "Compiler and existing Mathlib import health only; this import-only module does not replay F031 or revalidate the whole Mathlib cache."
+}
