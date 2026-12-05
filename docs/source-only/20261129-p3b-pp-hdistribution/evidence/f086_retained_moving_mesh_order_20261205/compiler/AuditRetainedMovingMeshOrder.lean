@@ -1,0 +1,4 @@
+import ImbalancedChen.P3BRetainedMovingMeshOrder
+set_option pp.proofs false in
+#print ImbalancedChen.P5Z.U1011OriginalSameQSeed.retained_moving_W_common_mesh_inputs
+#print axioms ImbalancedChen.P5Z.U1011OriginalSameQSeed.retained_moving_W_common_mesh_inputs
