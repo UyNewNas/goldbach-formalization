@@ -1,5 +1,5 @@
 import ImbalancedChen.P5ZU1011OriginalSixteenPolicyBank
-import ImbalancedChen.P2OriginalFourthCapProducerInterface
+import ImbalancedChen.P2OriginalFourthCapAffine
 
 /-!
 # Whole-box rational certificates for the original sixteen-policy bank
@@ -84,7 +84,7 @@ theorem capPiece_eval (p : Policy) (left : Bool) (v : LogFour) :
         Rat.cast_neg, Rat.cast_one]
     <;> ring
   · simp [capPiece, hp, Affine.eval, apply_ite, ite_mul]
-    <;> ring
+    ring
 
 theorem cap_eq_piece_min (p : Policy) (v : LogFour) :
     cap p v = if p.val < 15 then
@@ -119,12 +119,12 @@ theorem selectedSquarePiece_eval (p : Policy) (j : Fin 4) (v : LogFour) :
 theorem prefixPiece_eval (v : LogFour) :
     prefixPiece.eval v = U11SelectedLargest.prefixSum v := by
   simp [prefixPiece, Affine.eval, Fin.sum_univ_succ, U11SelectedLargest.prefixSum]
-  <;> ring
+  ring
 
 theorem wExtraPiece_eval (v : LogFour) :
     wExtraPiece.eval v = (1 + v 0) / 2 := by
   simp [wExtraPiece, Affine.eval, apply_ite, ite_mul]
-  <;> ring
+  ring
 
 def selectedMassQ (p : Policy) (q : RationalPoint) : ℚ :=
   ∑ i : Fin 4, if Selected p i then q i else 0

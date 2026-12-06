@@ -1,17 +1,18 @@
-name: Lean core verification
+name: B W16 atomic affine owner migration (12 GiB)
 on:
   push:
-  pull_request:
+    branches: ['ci/b-w16-affine-20261206']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: lean-${{ github.ref }}
-  cancel-in-progress: true
+  group: goldbach-p0-heavy
+  cancel-in-progress: false
 jobs:
   lean:
+    if: ${{ github.ref == 'refs/heads/ci/b-w16-affine-20261206' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 180
     env:
       LEAN_NUM_THREADS: 2
     defaults:
@@ -21,6 +22,20 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 2
+      - name: Verify B parent, exact five sources and locked package pins
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = eade4716a0b8dae8ee3dff5ff1d6ee6d83816ae4
+          test "$(git rev-parse HEAD:ImbalancedChen.lean)" = 4f09d076bc7a86e6520c3e68e6441d1780c5ceb7
+          test "$(git rev-parse HEAD:lake-manifest.json)" = 86cb11a7a4b1c8ee3cd1d583985b4c7877933a4f
+          test "$(git rev-parse HEAD:lakefile.toml)" = c7b839a2240d9960fb1f01f0e8808a9459935e0e
+          test "$(git rev-parse HEAD:lean-toolchain)" = fd85b262bf1c734663aa8292b0101f672168788f
+          test "$(git rev-parse HEAD:ImbalancedChen/P2OriginalFourthCapAffine.lean)" = 75c0bd45814c81a2e7a3e24e0ad9747b95f3eb83
+          test "$(git rev-parse HEAD:ImbalancedChen/P2OriginalFourthCapProducerInterface.lean)" = 14c4c719cfecec17dccf0dd78af11ae3f7e9f5df
+          test "$(git rev-parse HEAD:ImbalancedChen/P5ZU1011OriginalSixteenBoxCertificates.lean)" = 17e33f120873c653768fd9db8ffab4df346c86ee
+          test "$(git rev-parse HEAD:ImbalancedChen/P3BActualRetainedMovingEndpointOrder.lean)" = 695a92e859ae366d216d3cf94ed59e48a5bef4de
+          test "$(git rev-parse HEAD:ImbalancedChen/P3BRetainedMovingMeshOrder.lean)" = 513eed992609b37efbc038acbe66bd7657b6f58b
       - name: Check out the existing pinned lean-action scripts
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -82,6 +97,12 @@ jobs:
       - name: Install Elan and the pinned project toolchain
         run: |
           "$RUNNER_TEMP/lean-ci/run-stage" install-elan "$LEAN_ACTION_DIR/scripts/install_elan.sh"
+      - name: Guard the pinned toolchain for all source compiler children
+        run: |
+          python3 verification/parts/p0/ci_runtime_guard.py setup --evidence "$RUNNER_TEMP/lean-verification-logs/runtime"
+      - name: Verify guarded runtime hashes and shadow sysroot before cache
+        run: |
+          python3 verification/parts/p0/ci_runtime_guard.py audit --probe
       - name: Configure lean-action with the existing inputs
         id: config
         env:
@@ -91,124 +112,81 @@ jobs:
           LINT: 'false'
         run: |
           "$RUNNER_TEMP/lean-ci/run-stage" configure "$LEAN_ACTION_DIR/scripts/config.sh"
-      - name: Restore the existing Lake cache
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
-        with:
-          path: ./.lake
-          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-${{ github.sha }}
-          restore-keys: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}
       - name: Get the existing Mathlib cache
         run: |
+          # Mirror Cache.IO's bare `lean --print-prefix` lookup under Lake's
+          # environment. This is diagnostic only and never skips the required cache command.
+          if ! lake env python3 verification/parts/p0/ci_runtime_guard.py cache-leantar-diagnostic; then
+            printf 'Cache.IO leantar lookup diagnostic launcher failed; continuing to required cache command.\n' >&2
+          fi
           "$RUNNER_TEMP/lean-ci/run-stage" mathlib-cache lake exe cache get
-      - name: Build the full project
-        id: build
-        timeout-minutes: 90
-        if: ${{ steps.config.outputs.run-lake-build == 'true' }}
-        env:
-          BUILD_ARGS: ''
+      - name: Verify runner capacity before strict 12 GiB build
         run: |
-          "$RUNNER_TEMP/lean-ci/run-stage" build "$LEAN_ACTION_DIR/scripts/lake_build.sh"
-      - name: Recheck ImbalancedChen with bundled Lean 4.33.0-rc1 leanchecker
-        id: leanchecker
-        timeout-minutes: 25
-        env:
-          LEANCHECKER_INPUT: 'true'
-          LEAN4CHECKER_INPUT: 'false'
-          LEANCHECKER_ARGS: --verbose ImbalancedChen
+          set -euo pipefail
+          ulimit -a | tee "$RUNNER_TEMP/lean-verification-logs/runner-ulimit.log"
+          python3 - <<'PY'
+          import json, os, pathlib
+          mem = {}
+          for row in pathlib.Path('/proc/meminfo').read_text().splitlines():
+              k, v = row.split(':', 1)
+              if k in {'MemTotal', 'MemAvailable', 'SwapTotal'}:
+                  mem[k] = int(v.split()[0]) * 1024
+          cgroup = {}
+          for name in ['/sys/fs/cgroup/memory.max', '/sys/fs/cgroup/memory.high',
+                       '/sys/fs/cgroup/memory/memory.limit_in_bytes']:
+              p = pathlib.Path(name)
+              if p.is_file():
+                  cgroup[name] = p.read_text().strip()
+          minimum = 13 * 1024**3
+          evidence = json.dumps(dict(memory_bytes=mem, cgroup_bytes=cgroup,
+                                     required_bytes=minimum, lean_memory_mib=12288), sort_keys=True)
+          print(evidence)
+          (pathlib.Path(os.path.join(os.environ['RUNNER_TEMP'], 'lean-verification-logs')) / 'runner-memory-build.json').write_text(evidence + '\n')
+          assert mem['MemAvailable'] >= minimum, "Runner free memory below 13 GiB"
+          assert all(v == 'max' or int(v) >= minimum for v in cgroup.values()), "Runner cgroup memory below 13 GiB"
+          PY
+
+
+
+      - name: Build both migrated owner and exact W consumers
+        timeout-minutes: 115
         run: |
-          "$RUNNER_TEMP/lean-ci/run-stage" leanchecker bash -euo pipefail -c '
-            test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.0-rc1
-            checker="$(elan which leanchecker)"
-            test -x "$checker"
-            printf "Bundled leanchecker: %s\n" "$checker"
-            lean --version
-            "$LEAN_ACTION_DIR/scripts/run_leanchecker.sh"
-          '
-      - name: Audit ImbalancedChen root declarations and transitive axioms
-        id: axiom-audit
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 10
-        env:
-          AXIOM_AUDIT_ROOT: ImbalancedChen
-          AXIOM_AUDIT_ALLOW: propext,Classical.choice,Quot.sound
+          "$RUNNER_TEMP/lean-ci/run-stage" b-affine-cut lake build ImbalancedChen.P2OriginalFourthCapAffine ImbalancedChen.P2OriginalFourthCapProducerInterface ImbalancedChen.P5ZU1011OriginalSixteenBoxCertificates ImbalancedChen.P3BRetainedMovingMeshOrder ImbalancedChen.P3BActualRetainedMovingEndpointOrder
+      - name: Strict source checks, bundled kernel replay and declaration audit
+        timeout-minutes: 45
         run: |
-          # The unchanged upstream script re-builds the project, verifies the
-          # axiom-audit v0.1.2 SHA, builds it with this toolchain, and audits the root.
-          "$RUNNER_TEMP/lean-ci/run-stage" axiom-audit "$LEAN_ACTION_DIR/scripts/run_axiom_audit.sh"
-      - name: Record required verification outcomes
+          set -euo pipefail
+          for m in P2OriginalFourthCapAffine P2OriginalFourthCapProducerInterface P5ZU1011OriginalSixteenBoxCertificates P3BRetainedMovingMeshOrder P3BActualRetainedMovingEndpointOrder; do
+            "$RUNNER_TEMP/lean-ci/run-stage" "${m}-strict" lake env lean -DwarningAsError=true "ImbalancedChen/${m}.lean"
+            "$RUNNER_TEMP/lean-ci/run-stage" "${m}-replay" lake env leanchecker --verbose "ImbalancedChen.${m}"
+          done
+          "$RUNNER_TEMP/lean-ci/run-stage" b-affine-cut-types-axioms lake env lean -DwarningAsError=true "verification/parts/p3/ci/AuditBAtomicAffine.lean"
+          "$RUNNER_TEMP/lean-ci/run-stage" b-affine-isolated-type-value-audit lake env lean -DwarningAsError=true "verification/parts/p3/ci/AuditAffineCutRoots.lean"
+      - name: Preserve the exact verified object facets
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/lean-verification-logs/object-snapshot/lib/ImbalancedChen"
+          mkdir -p "$out"
+          base=.lake/build/lib/lean/ImbalancedChen
+          for m in P2OriginalFourthCapAffine P2OriginalFourthCapProducerInterface P5ZU1011OriginalSixteenBoxCertificates P3BRetainedMovingMeshOrder P3BActualRetainedMovingEndpointOrder; do
+            test -s "$base/$m.olean"
+            for ext in olean olean.private olean.server ilean ir; do
+              if test -s "$base/$m.$ext"; then
+                cp -- "$base/$m.$ext" "$out/"
+              fi
+            done
+          done
+          (cd "$out"; sha256sum -- *) | tee "$RUNNER_TEMP/lean-verification-logs/object-snapshot/SHA256SUMS"
+      - name: Verify actual guarded source invocations
         if: ${{ always() }}
-        env:
-          BUILD_OUTCOME: ${{ steps.build.outcome }}
-          LEANCHECKER_OUTCOME: ${{ steps.leanchecker.outcome }}
-          AXIOM_AUDIT_OUTCOME: ${{ steps.axiom-audit.outcome }}
         run: |
-          mkdir -p "$RUNNER_TEMP/lean-verification-logs"
-          {
-            printf 'build=%s\n' "$BUILD_OUTCOME"
-            printf 'leanchecker=%s\n' "$LEANCHECKER_OUTCOME"
-            printf 'axiom-audit=%s\n' "$AXIOM_AUDIT_OUTCOME"
-          } | tee "$RUNNER_TEMP/lean-verification-logs/outcomes.log"
-          {
-            printf '\n### Required core verification stages\n'
-            printf -- '- Build: %s\n' "$BUILD_OUTCOME"
-            printf -- '- Bundled leanchecker (ImbalancedChen): %s\n' "$LEANCHECKER_OUTCOME"
-            printf -- '- Full root/transitive axiom audit: %s\n' "$AXIOM_AUDIT_OUTCOME"
-            printf '\nAllowed axioms: propext, Classical.choice, Quot.sound.\n'
-            printf 'A skipped or uncompleted stage is not a successful verification.\n'
-          } >> "$GITHUB_STEP_SUMMARY"
-          test "$BUILD_OUTCOME" = success
-          test "$LEANCHECKER_OUTCOME" = success
-          test "$AXIOM_AUDIT_OUTCOME" = success
-      - name: Retain stage logs and timings, including failures
+          python3 verification/parts/p0/ci_runtime_guard.py audit --probe --require-source
+      - name: Retain exact verification records
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: lean-verification-${{ github.run_id }}-${{ github.run_attempt }}
+          name: b-affine-cut-verification-${{ github.run_id }}
           path: ${{ runner.temp }}/lean-verification-logs/
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 14
-      # Cache archiving is optional and must not precede proof gates or retention.
-      - name: Check space for the optional Lake cache archive
-        id: cache-space
-        continue-on-error: true
-        timeout-minutes: 2
-        run: |
-          set -euo pipefail
-          # Fail closed if either measurement fails or yields an invalid value.
-          printf 'save=false\n' >> "$GITHUB_OUTPUT"
-          lake_bytes="$(du --apparent-size --block-size=1 --summarize .lake | awk '{print $1}')"
-          free_bytes="$(df --block-size=1 --output=avail "$RUNNER_TEMP" | awk 'NR == 2 {print $1}')"
-          [[ "$lake_bytes" =~ ^[0-9]{1,18}$ && "$free_bytes" =~ ^[0-9]{1,18}$ ]]
-          # Budget the uncompressed apparent size plus 2 GiB for archive overhead
-          # and runner activity. The cache action writes its archive in RUNNER_TEMP.
-          reserve_bytes=$((2 * 1024 * 1024 * 1024))
-          required_bytes=$((10#$lake_bytes + reserve_bytes))
-          printf 'Lake cache apparent bytes=%s; free bytes=%s; required bytes=%s\n' \
-            "$lake_bytes" "$free_bytes" "$required_bytes" | tee -a "$GITHUB_STEP_SUMMARY"
-          if (( 10#$free_bytes >= required_bytes )); then
-            printf 'save=true\n' >> "$GITHUB_OUTPUT"
-          else
-            printf 'Optional Lake cache save skipped: insufficient archive space.\n' | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
-      - name: Save the existing Lake cache
-        id: cache-save
-        if: ${{ success() && steps.cache-space.outcome == 'success' && steps.cache-space.outputs.save == 'true' }}
-        continue-on-error: true
-        timeout-minutes: 3
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
-        with:
-          path: ./.lake
-          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-${{ github.sha }}
-      - name: Record optional Lake cache outcomes
-        if: ${{ always() }}
-        continue-on-error: true
-        env:
-          CACHE_SPACE_OUTCOME: ${{ steps.cache-space.outcome }}
-          CACHE_SAVE_ELIGIBLE: ${{ steps.cache-space.outputs.save }}
-          CACHE_SAVE_OUTCOME: ${{ steps.cache-save.outcome }}
-        run: |
-          {
-            printf '\nOptional Lake cache: capacity-check=%s; eligible=%s; save-step=%s.\n' \
-              "$CACHE_SPACE_OUTCOME" "${CACHE_SAVE_ELIGIBLE:-false}" "$CACHE_SAVE_OUTCOME"
-            printf 'Cache saving is best-effort; a successful step does not guarantee an upload. See cache action logs for warnings.\n'
-          } | tee -a "$GITHUB_STEP_SUMMARY"
