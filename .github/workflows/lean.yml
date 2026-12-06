@@ -26,13 +26,13 @@ jobs:
       - name: Verify B parent, exact five sources and locked package pins
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = eade4716a0b8dae8ee3dff5ff1d6ee6d83816ae4
+          test "$(git rev-parse HEAD^)" = 4b18b6b81750a7eb256ce60c6734c35b0e3300c1
           test "$(git rev-parse HEAD:ImbalancedChen.lean)" = 4f09d076bc7a86e6520c3e68e6441d1780c5ceb7
           test "$(git rev-parse HEAD:lake-manifest.json)" = 86cb11a7a4b1c8ee3cd1d583985b4c7877933a4f
           test "$(git rev-parse HEAD:lakefile.toml)" = c7b839a2240d9960fb1f01f0e8808a9459935e0e
           test "$(git rev-parse HEAD:lean-toolchain)" = fd85b262bf1c734663aa8292b0101f672168788f
           test "$(git rev-parse HEAD:ImbalancedChen/P2OriginalFourthCapAffine.lean)" = 75c0bd45814c81a2e7a3e24e0ad9747b95f3eb83
-          test "$(git rev-parse HEAD:ImbalancedChen/P2OriginalFourthCapProducerInterface.lean)" = 14c4c719cfecec17dccf0dd78af11ae3f7e9f5df
+          test "$(git rev-parse HEAD:ImbalancedChen/P2OriginalFourthCapProducerInterface.lean)" = dcececad01f71c0e12b4802c626f38cfd6212c21
           test "$(git rev-parse HEAD:ImbalancedChen/P5ZU1011OriginalSixteenBoxCertificates.lean)" = 17e33f120873c653768fd9db8ffab4df346c86ee
           test "$(git rev-parse HEAD:ImbalancedChen/P3BActualRetainedMovingEndpointOrder.lean)" = 695a92e859ae366d216d3cf94ed59e48a5bef4de
           test "$(git rev-parse HEAD:ImbalancedChen/P3BRetainedMovingMeshOrder.lean)" = 513eed992609b37efbc038acbe66bd7657b6f58b
@@ -156,12 +156,14 @@ jobs:
         timeout-minutes: 45
         run: |
           set -euo pipefail
+          failed=0
           for m in P2OriginalFourthCapAffine P2OriginalFourthCapProducerInterface P5ZU1011OriginalSixteenBoxCertificates P3BRetainedMovingMeshOrder P3BActualRetainedMovingEndpointOrder; do
-            "$RUNNER_TEMP/lean-ci/run-stage" "${m}-strict" lake env lean -DwarningAsError=true "ImbalancedChen/${m}.lean"
-            "$RUNNER_TEMP/lean-ci/run-stage" "${m}-replay" lake env leanchecker --verbose "ImbalancedChen.${m}"
+            "$RUNNER_TEMP/lean-ci/run-stage" "${m}-strict" lake env lean -DwarningAsError=true "ImbalancedChen/${m}.lean" || failed=1
+            "$RUNNER_TEMP/lean-ci/run-stage" "${m}-replay" lake env leanchecker --verbose "ImbalancedChen.${m}" || failed=1
           done
-          "$RUNNER_TEMP/lean-ci/run-stage" b-affine-cut-types-axioms lake env lean -DwarningAsError=true "verification/parts/p3/ci/AuditBAtomicAffine.lean"
-          "$RUNNER_TEMP/lean-ci/run-stage" b-affine-isolated-type-value-audit lake env lean -DwarningAsError=true "verification/parts/p3/ci/AuditAffineCutRoots.lean"
+          "$RUNNER_TEMP/lean-ci/run-stage" b-affine-cut-types-axioms lake env lean -DwarningAsError=true "verification/parts/p3/ci/AuditBAtomicAffine.lean" || failed=1
+          "$RUNNER_TEMP/lean-ci/run-stage" b-affine-isolated-type-value-audit lake env lean -DwarningAsError=true "verification/parts/p3/ci/AuditAffineCutRoots.lean" || failed=1
+          exit "$failed"
       - name: Preserve the exact verified object facets
         run: |
           set -euo pipefail
