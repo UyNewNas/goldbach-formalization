@@ -1,7 +1,7 @@
-name: A core verification (12 GiB)
+name: F031 exact archive restore (12 GiB)
 on:
   push:
-    branches: ['ci/a-core-12288-20261206']
+    branches: ['ci/a-f031-restore-20261206']
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,9 +10,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   lean:
-    if: ${{ github.ref == 'refs/heads/ci/a-core-12288-20261206' }}
+    if: ${{ github.ref == 'refs/heads/ci/a-f031-restore-20261206' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 105
     env:
       LEAN_NUM_THREADS: 2
     defaults:
@@ -23,39 +23,15 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      - name: Verify exact A source baseline
+      - name: Verify unchanged accepted source and package pins
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = fd357fb639e9f58cd8f4bcc940b528aa5efc9ed1
-          expected="$(printf '%s\n' .github/workflows/lean.yml ImbalancedChen/P2ContinuousSieveRational.lean ImbalancedChen/P2OriginalCompactPrimitive2DPrefixPilot.lean ImbalancedChen/P2OriginalCompactPrimitive2DSoundness.lean verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/PUBLICATION.json verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/README.md verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-000.bin verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-001.bin verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-002.bin verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-003.bin)"
-          actual="$(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)"
-          test "$actual" = "$expected"
-          test "$(git rev-parse HEAD:ImbalancedChen/P2OriginalCompactPrimitive2D.lean)" = 6c05d2dffc9beaf0cdf7c1e2d0e77eb521e7f1e6
-          test "$(git rev-parse HEAD:ImbalancedChen/P2StageOneRetainedAscendingBudget.lean)" = 5314c17897c92c7d1ccf91fca0ff47951db0db2b
-          test "$(git rev-parse HEAD:ImbalancedChen/P4ASameRhoNormalizedError.lean)" = c504e8a2a52b255de22eb12648fc6007dcf91492
-          test "$(git rev-parse HEAD:ImbalancedChen/P4AUpperTaggedParityCompiler.lean)" = 67b59569885b66a60c7b6c8769c3cbf85b32562e
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DCandidate20261206/F031-primitive-2d-candidate-and-pilot.tar.gz)" = cd520883d97668b7572fa4f54c6b316f63bfb0ef
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DCandidate20261206/PUBLICATION.json)" = 9c558a87290f632f4dc85878a47dc07a84662dba
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DCandidate20261206/README.md)" = dfe74c66544a0c2b4d5af59fbafe45623e4303aa
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F032S1RetainedAscendingBudget20261206/F032-S1-retained-ascending-budget-objects.tar.gz)" = f7dfdf47df03dec66794f815d0d6c82d93318e88
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F032S1RetainedAscendingBudget20261206/PUBLICATION.json)" = c5ebf6cbf29bba45a37a028a2006e596467a5ec5
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F032S1RetainedAscendingBudget20261206/README.md)" = 5c86e4bc3cb7de4e8ad5500a6ad80992983bcdca
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/PUBLICATION.json)" = 09c43cab5847f01c1005d5017fd715187f3a8305
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/README.md)" = 3e4b8e9db8a2a3e8193f10eceaab8142dae8770c
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/TAGGED_VALIDATION.json)" = f73a78c301e1cf5e6305d12d2bc64ccf57db374f
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/VALIDATION.json)" = 65c1cae823eda08864fc63c2f610cf589d8779c5
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/archive-part-000.bin)" = e90ba0003ab80d20c071c8181e0666865d46efe0
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/archive-part-001.bin)" = 12938305941016acd0aa512d72125c5b64ba9529
-          test "$(git rev-parse HEAD:ImbalancedChen/P2ContinuousSieveRational.lean)" = 0c6b501141cae2faf005c009a06d9588f70b9011
-          test "$(git rev-parse HEAD:ImbalancedChen/P2OriginalCompactPrimitive2DPrefixPilot.lean)" = 2322981375bfc93a1c1f48a6500adc5ac0aa1e88
-          test "$(git rev-parse HEAD:ImbalancedChen/P2OriginalCompactPrimitive2DSoundness.lean)" = 76e4b59340e6dfcc52a2077428a9b73a6c93e8dd
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/PUBLICATION.json)" = 2a519aadb524e4a35b2703c35bed2d01fad0aeb2
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/README.md)" = 7961d8b89635a48b32aff748e9c807865006f71d
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-000.bin)" = ab3451d5052a6f68b61ca6085c46aceac5d0af32
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-001.bin)" = 75683be603ee9a85fa6f528ca756d32dfa49117b
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-002.bin)" = 82626e6c79946ef7b23b0ba0050b6c8a10fd3a9d
-          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-003.bin)" = 4d397a6ae0a2b947acc2db59c8f12da80383ebc0
-          printf 'A author source baseline: %s\n' '3f9c4d82cbb065e30fe86d7ab2f20fb85ba6d4be'
+          test "$(git rev-parse HEAD^)" = b882ce1c3306d221e4cad9ce24b60565d80aac96
+          test "$(git rev-parse HEAD:ImbalancedChen)" = e00c391a0119591e440677f346d976f1597826cb
+          test "$(git rev-parse HEAD:ImbalancedChen.lean)" = 4a2dfa5c752de03bfab8297ca2b9fa47e0209ff4
+          test "$(git rev-parse HEAD:lake-manifest.json)" = 86cb11a7a4b1c8ee3cd1d583985b4c7877933a4f
+          test "$(git rev-parse HEAD:lakefile.toml)" = db314e59faf01fcc761e65d02b2fbe1a0a20d3da
+          test "$(git rev-parse HEAD:lean-toolchain)" = fd85b262bf1c734663aa8292b0101f672168788f
       - name: Check out the existing pinned lean-action scripts
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -132,14 +108,6 @@ jobs:
           LINT: 'false'
         run: |
           "$RUNNER_TEMP/lean-ci/run-stage" configure "$LEAN_ACTION_DIR/scripts/config.sh"
-      - name: Restore the existing Lake cache
-        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
-        with:
-          path: ./.lake
-          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-${{ github.sha }}
-          restore-keys: |
-            lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-51f984e783fa531511ecda24a6af25185ed43521
-            lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}
       - name: Get the existing Mathlib cache
         run: |
           # Mirror Cache.IO's bare `lean --print-prefix` lookup under Lake's
@@ -173,187 +141,69 @@ jobs:
           assert mem['MemAvailable'] >= minimum, "Runner free memory below 13 GiB"
           assert all(v == 'max' or int(v) >= minimum for v in cgroup.values()), "Runner cgroup memory below 13 GiB"
           PY
-      - name: Build the full project
-        id: build
-        timeout-minutes: 120
-        if: ${{ steps.config.outputs.run-lake-build == 'true' }}
-        env:
-          BUILD_ARGS: ''
+
+      - name: Build only the uncovered project boundary
+        timeout-minutes: 55
         run: |
-          "$RUNNER_TEMP/lean-ci/run-stage" build "$LEAN_ACTION_DIR/scripts/lake_build.sh"
-      - name: Check the four explicit round 4 production targets
-        id: round4-targets
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 10
+          "$RUNNER_TEMP/lean-ci/run-stage" f031-base lake build \
+            ImbalancedChen.ActualExtendedThirdLowerFactorRegularity \
+            ImbalancedChen.ActualSieveGapTailBounds \
+            ImbalancedChen.Part4ActualThirdFiniteDensityReserve \
+            ImbalancedChen.P2OriginalCompactPrimitive2D \
+            ImbalancedChen.Certificates.RationalLogCertificate
+      - name: Restore exact F031 objects outside the Lake build tree
         run: |
-          # These are cached after the full root build. Naming each new target
-          # makes the accepted leaf scope explicit without forcing recompilation.
-          "$RUNNER_TEMP/lean-ci/run-stage" round4-targets lake build \
-            ImbalancedChen.StoredHistoricalBoxPermit \
-            ImbalancedChen.Certificates.PairedV2Batch4To64Data \
-            ImbalancedChen.Certificates.PairedV2Batch4To64 \
-            ImbalancedChen.Certificates.PairedV2Prefix64
-      - name: Check exact A source deltas and F031 primitive prefix
-        id: a-source-delta
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+          "$RUNNER_TEMP/lean-ci/run-stage" f031-archive python3 verification/p1a-line-a-20261130/ci/restore_f031_query.py "$RUNNER_TEMP/f031-query-isolated"
+      - name: Kernel replay of the restored rational-query modules
         timeout-minutes: 15
         run: |
-          "$RUNNER_TEMP/lean-ci/run-stage" a-source-delta lake build ImbalancedChen.P2OriginalCompactPrimitive2D ImbalancedChen.P2StageOneRetainedAscendingBudget ImbalancedChen.P4ASameRhoNormalizedError ImbalancedChen.P4AUpperTaggedParityCompiler ImbalancedChen.P2ContinuousSieveRational ImbalancedChen.P2OriginalCompactPrimitive2DSoundness ImbalancedChen.P2OriginalCompactPrimitive2DPrefixPilot
-      - name: Recheck ImbalancedChen with bundled Lean 4.33.0-rc1 leanchecker
-        id: leanchecker
-        timeout-minutes: 60
-        env:
-          LEANCHECKER_INPUT: 'true'
-          LEAN4CHECKER_INPUT: 'false'
-          LEANCHECKER_ARGS: --verbose ImbalancedChen
-        run: |
-          "$RUNNER_TEMP/lean-ci/run-stage" leanchecker bash -euo pipefail -c '
-            test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.0-rc1
-            checker="$(elan which leanchecker)"
-            test -x "$checker"
-            printf "Bundled leanchecker: %s\n" "$checker"
-            lean --version
-            "$LEAN_ACTION_DIR/scripts/run_leanchecker.sh"
-          '
-      - name: Audit ImbalancedChen root declarations and transitive axioms
-        id: axiom-audit
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 10
-        env:
-          AXIOM_AUDIT_ROOT: ImbalancedChen
-          AXIOM_AUDIT_ALLOW: propext,Classical.choice,Quot.sound
-        run: |
-          # The unchanged upstream script re-builds the project, verifies the
-          # axiom-audit v0.1.2 SHA, builds it with this toolchain, and audits the root.
-          "$RUNNER_TEMP/lean-ci/run-stage" axiom-audit "$LEAN_ACTION_DIR/scripts/run_axiom_audit.sh"
-      - name: Export complete round 3 types and the existing conditional main bridge
-        id: round3-types
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+          set -euo pipefail
+          checker="$(elan which leanchecker)"
+          test -x "$checker"
+          base_path="$(lake env printenv LEAN_PATH)"
+          export LEAN_PATH="$RUNNER_TEMP/f031-query-isolated/lib:$base_path"
+          for target in P2OriginalCompactPrimitive2DQuery P2OriginalCompactPrimitive2DQueryTail; do
+            # Call directly: lake env would overwrite the isolated path.
+            "$RUNNER_TEMP/lean-ci/run-stage" "$target" "$checker" --verbose "ImbalancedChen.$target"
+          done
+      - name: Re-import exact rational-query declarations and audit axioms
         timeout-minutes: 10
         run: |
-          "$RUNNER_TEMP/lean-ci/run-stage" round3-types python3 verification/parts/p0/check_round3_types.py --timeout-seconds 540
-      - name: Export complete round 4 types and the existing conditional main bridge
-        id: round4-types
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 25
-        run: |
-          "$RUNNER_TEMP/lean-ci/run-stage" round4-types python3 verification/parts/p0/check_round4_types.py --timeout-seconds 1440
-      - name: Export complete round 6 historical types and the conditional main bridge
-        id: round6-types
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        timeout-minutes: 25
-        run: |
-          "$RUNNER_TEMP/lean-ci/run-stage" round6-types python3 verification/parts/p0/check_round6_types.py --timeout-seconds 1440
-      - name: Audit actual compiler commands and unchanged runtime
-        id: runtime-audit
+          set -euo pipefail
+          base_path="$(lake env printenv LEAN_PATH)"
+          export LEAN_PATH="$RUNNER_TEMP/f031-query-isolated/lib:$base_path"
+          cat > "$RUNNER_TEMP/F031QueryImportAudit.lean" <<'LEAN'
+          import ImbalancedChen.P2OriginalCompactPrimitive2DQueryTail
+          import Lean
+          open Lean Elab Command
+          run_cmd do
+            for n in #[``ImbalancedChen.P2OriginalCompactPrimitive2DQuery.query_sound,
+                       ``ImbalancedChen.P2OriginalCompactPrimitive2DQuery.partialQuery_sound,
+                       ``ImbalancedChen.P2OriginalCompactPrimitive2DQuery.tailQuery_sound] do
+              let env ← getEnv
+              let some info := env.find? n | throwError "Missing restored declaration {n}"
+              match info with
+              | .thmInfo _ => pure ()
+              | _ => throwError "Restored declaration is not a theorem: {n}"
+              for a in ← Lean.collectAxioms n do
+                unless a == `propext || a == `Classical.choice || a == `Quot.sound do
+                  throwError "Disallowed axiom {a} in {n}"
+              logInfo m!"RESTORED_THEOREM {n}"
+          #check ImbalancedChen.P2OriginalCompactPrimitive2DQuery.query_sound
+          #check ImbalancedChen.P2OriginalCompactPrimitive2DQuery.partialQuery_sound
+          #check ImbalancedChen.P2OriginalCompactPrimitive2DQuery.tailQuery_sound
+          LEAN
+          "$RUNNER_TEMP/lean-ci/run-stage" f031-import-audit lean -t0 -j1 -M12288 -DwarningAsError=true --root="$RUNNER_TEMP" "$RUNNER_TEMP/F031QueryImportAudit.lean"
+      - name: Verify actual guarded source invocations
         if: ${{ always() }}
         run: |
           python3 verification/parts/p0/ci_runtime_guard.py audit --probe --require-source
-      - name: Record required verification outcomes
-        if: ${{ always() }}
-        env:
-          RUNTIME_OUTCOME: ${{ steps.runtime-audit.outcome }}
-          BUILD_OUTCOME: ${{ steps.build.outcome }}
-          A_SOURCE_DELTA_OUTCOME: ${{ steps.a-source-delta.outcome }}
-          LEANCHECKER_OUTCOME: ${{ steps.leanchecker.outcome }}
-          AXIOM_AUDIT_OUTCOME: ${{ steps.axiom-audit.outcome }}
-          ROUND3_TYPES_OUTCOME: ${{ steps.round3-types.outcome }}
-          ROUND4_TARGETS_OUTCOME: ${{ steps.round4-targets.outcome }}
-          ROUND4_TYPES_OUTCOME: ${{ steps.round4-types.outcome }}
-          ROUND6_TYPES_OUTCOME: ${{ steps.round6-types.outcome }}
-        run: |
-          mkdir -p "$RUNNER_TEMP/lean-verification-logs"
-          {
-            printf 'runtime-audit=%s\n' "$RUNTIME_OUTCOME"
-            printf 'build=%s\n' "$BUILD_OUTCOME"
-            printf 'a-source-delta=%s\n' "$A_SOURCE_DELTA_OUTCOME"
-            printf 'leanchecker=%s\n' "$LEANCHECKER_OUTCOME"
-            printf 'axiom-audit=%s\n' "$AXIOM_AUDIT_OUTCOME"
-            printf 'round3-types=%s\n' "$ROUND3_TYPES_OUTCOME"
-            printf 'round4-targets=%s\n' "$ROUND4_TARGETS_OUTCOME"
-            printf 'round4-types=%s\n' "$ROUND4_TYPES_OUTCOME"
-            printf 'round6-types=%s\n' "$ROUND6_TYPES_OUTCOME"
-          } | tee "$RUNNER_TEMP/lean-verification-logs/outcomes.log"
-          {
-            printf '\n### Required core verification stages\n'
-            printf -- '- Guarded pinned runtime and shadow sysroot audit: %s\n' "$RUNTIME_OUTCOME"
-            printf -- '- Build: %s\n' "$BUILD_OUTCOME"
-            printf -- '- Bundled leanchecker (ImbalancedChen): %s\n' "$LEANCHECKER_OUTCOME"
-            printf -- '- Full root/transitive axiom audit: %s\n' "$AXIOM_AUDIT_OUTCOME"
-            printf -- '- Complete round 3 and conditional main types: %s\n' "$ROUND3_TYPES_OUTCOME"
-            printf -- '- Four explicit round 4 production targets: %s\n' "$ROUND4_TARGETS_OUTCOME"
-            printf -- '- Complete round 4 and conditional main types: %s\n' "$ROUND4_TYPES_OUTCOME"
-            printf -- '- Complete round 6 historical and conditional main types: %s\n' "$ROUND6_TYPES_OUTCOME"
-            printf '\nAllowed axioms: propext, Classical.choice, Quot.sound.\n'
-            printf 'A skipped or uncompleted stage is not a successful verification.\n'
-          } >> "$GITHUB_STEP_SUMMARY"
-          test "$RUNTIME_OUTCOME" = success
-          test "$BUILD_OUTCOME" = success
-          test "$A_SOURCE_DELTA_OUTCOME" = success
-          test "$LEANCHECKER_OUTCOME" = success
-          test "$AXIOM_AUDIT_OUTCOME" = success
-          test "$ROUND3_TYPES_OUTCOME" = success
-          test "$ROUND4_TARGETS_OUTCOME" = success
-          test "$ROUND4_TYPES_OUTCOME" = success
-          test "$ROUND6_TYPES_OUTCOME" = success
-      - name: Retain stage logs and timings, including failures
+      - name: Retain exact restoration records
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: lean-verification-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/lean-verification-logs/
-            .lake/part0-round3-types/
-            .lake/part0-round4-types/
-            .lake/part0-round6-types/
-          # Hidden inputs are limited to the scoped type-export directories.
+          name: f031-archive-restore-${{ github.run_id }}
+          path: ${{ runner.temp }}/lean-verification-logs/
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 14
-      # Preserve guarded build objects even if a subsequent verification stage fails.
-      # The required outcome and job conclusion still record all verification failures.
-      - name: Check space for the optional Lake cache archive
-        id: cache-space
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.runtime-audit.outcome == 'success' && steps.a-source-delta.outcome == 'success' }}
-        continue-on-error: true
-        timeout-minutes: 2
-        run: |
-          set -euo pipefail
-          # Fail closed if either measurement fails or yields an invalid value.
-          printf 'save=false\n' >> "$GITHUB_OUTPUT"
-          lake_bytes="$(du --apparent-size --block-size=1 --summarize .lake | awk '{print $1}')"
-          free_bytes="$(df --block-size=1 --output=avail "$RUNNER_TEMP" | awk 'NR == 2 {print $1}')"
-          [[ "$lake_bytes" =~ ^[0-9]{1,18}$ && "$free_bytes" =~ ^[0-9]{1,18}$ ]]
-          # Budget the uncompressed apparent size plus 2 GiB for archive overhead
-          # and runner activity. The cache action writes its archive in RUNNER_TEMP.
-          reserve_bytes=$((2 * 1024 * 1024 * 1024))
-          required_bytes=$((10#$lake_bytes + reserve_bytes))
-          printf 'Lake cache apparent bytes=%s; free bytes=%s; required bytes=%s\n' \
-            "$lake_bytes" "$free_bytes" "$required_bytes" | tee -a "$GITHUB_STEP_SUMMARY"
-          if (( 10#$free_bytes >= required_bytes )); then
-            printf 'save=true\n' >> "$GITHUB_OUTPUT"
-          else
-            printf 'Optional Lake cache save skipped: insufficient archive space.\n' | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
-      - name: Save the existing Lake cache
-        id: cache-save
-        if: ${{ !cancelled() && steps.cache-space.outcome == 'success' && steps.cache-space.outputs.save == 'true' }}
-        continue-on-error: true
-        timeout-minutes: 3
-        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
-        with:
-          path: ./.lake
-          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-${{ github.sha }}
-      - name: Record optional Lake cache outcomes
-        if: ${{ always() }}
-        continue-on-error: true
-        env:
-          CACHE_SPACE_OUTCOME: ${{ steps.cache-space.outcome }}
-          CACHE_SAVE_ELIGIBLE: ${{ steps.cache-space.outputs.save }}
-          CACHE_SAVE_OUTCOME: ${{ steps.cache-save.outcome }}
-        run: |
-          {
-            printf '\nOptional Lake cache: capacity-check=%s; eligible=%s; save-step=%s.\n' \
-              "$CACHE_SPACE_OUTCOME" "${CACHE_SAVE_ELIGIBLE:-false}" "$CACHE_SAVE_OUTCOME"
-            printf 'Cache saving is best-effort; a successful step does not guarantee an upload. See cache action logs for warnings.\n'
-          } | tee -a "$GITHUB_STEP_SUMMARY"
