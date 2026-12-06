@@ -85,7 +85,7 @@ theorem coordinates_strictAnti {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop} 
 
 theorem fullPrefix_eq_multiplier (t : Four) : fullPrefix t = P5U10OriginalMean.multiplier t := by
   simp [fullPrefix,slots,Fin.prod_univ_succ,P5U10OriginalMean.multiplier]
-  <;> ring
+  ring
 
 /-- No bit is reinterpreted as an increasing arithmetic position. -/
 theorem selected_first_largest (t : Four) : selectedProduct first t = t.2.2 := by

@@ -178,7 +178,7 @@ theorem actual_W_first_two_and_run {N : ℕ} (hN : 1<N) {E : ℕ×ℕ → Prop} 
   have hP : A≤P := hAupper.trans
     (Real.rpow_le_rpow_of_exponent_le hn.le (by linarith [hb.2.1]))
   have hC : 1≤C := (le_div_iff₀ hApos).2 (by simpa using hP)
-  have hAC : A*C=P := by dsimp [C]; field_simp [hApos.ne'] <;> ring
+  have hAC : A*C=P := by dsimp [C]; field_simp [hApos.ne']
   have hcrit := actual_W_critical_intervals hN ht he
   have hsupport : actualDwellSupport (A*C) [slots t 1] := by
     intro i hi
