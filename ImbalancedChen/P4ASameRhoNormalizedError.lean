@@ -49,8 +49,8 @@ theorem p4a_compiler_absolute_mass_eq_zero
   unfold reciprocalTotientDensity
   apply Finset.sum_eq_zero
   intro d hd
-  rw [hcoeff d hd]
-  simp
+  change |compiled d - raw d| / (d.totient : ℝ) = 0
+  simp [hcoeff d hd]
 
 /-- Exact density equality follows from the same coefficient on the common
 carrier, with the same small weights. No compiler reserve is consumed. -/
@@ -191,14 +191,14 @@ theorem p4a_exists_actualCompiledRho_normalized_attachment_error :
             (fixedRoughCoefficient retainOdd N cap
               ((N : ℝ) ^ (nu * epsilon ^ 2)) ((N : ℝ) ^ (nu * sieveR)))| ≤
         eta * (singularSeries N / Real.log (N : ℝ)) by
-      convert hAabs using 1 <;> ring)
+      convert hAabs using 1; ring)
   have hCnorm := p4a_abs_normalized_density_sub_le hN2 hC
   have htri : ∀ a b c M eta : ℝ,
       |a - b| ≤ M → |b - c| ≤ eta → |a - c| ≤ eta + M := by
     intro a b c M eta h₁ h₂
     calc
       |a - c| = |(a - b) + (b - c)| := by congr 1; ring
-      _ ≤ |a - b| + |b - c| := abs_add _ _
+      _ ≤ |a - b| + |b - c| := abs_add_le _ _
       _ ≤ M + eta := add_le_add h₁ h₂
       _ = eta + M := add_comm _ _
   exact htri _ _ _ _ _ hCnorm hAnorm
