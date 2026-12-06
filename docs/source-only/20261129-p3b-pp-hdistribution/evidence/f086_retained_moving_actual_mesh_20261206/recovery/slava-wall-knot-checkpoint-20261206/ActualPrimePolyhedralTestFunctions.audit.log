@@ -1,0 +1,20 @@
+theorem ImbalancedChen.tendsto_actualPrimeBoxTestSum_cube_affineGates : ∀ {d r : ℕ} {a b : ℝ},
+  0 < a →
+    a < b →
+      ∀ (L : Fin r → (Fin d → ℝ) →L[ℝ] ℝ) (c : Fin r → ℝ),
+        (∀ (j : Fin r), L j ≠ 0) →
+          ∀ (f : (Fin d → ℝ) → ℝ),
+            ContinuousOn f (Set.univ.pi fun x => Set.Icc a b) →
+              Filter.Tendsto
+                (fun N =>
+                  ImbalancedChen.actualPrimeBoxTestSum N (fun x => a) (fun x => b)
+                    ((ImbalancedChen.primeAffineGateRegion L c).indicator f))
+                Filter.atTop
+                (nhds
+                  (∫ (x : Fin d → ℝ) in
+                    (ImbalancedChen.logPrimeBox (fun x => a) fun x => b) ∩ ImbalancedChen.primeAffineGateRegion L c,
+                    f x * ∏ i, 1 / x i)) :=
+⋯
+'ImbalancedChen.tendsto_actualPrimeBoxTestSum_cube_affineGates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
