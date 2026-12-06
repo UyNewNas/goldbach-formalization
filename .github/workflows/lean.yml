@@ -1,4 +1,4 @@
-name: F086 original static-cell verification (12 GiB)
+name: F086 exact same-sigma convolution verification (12 GiB)
 on:
   push:
     branches: ['ci/c-f086-static-20261206']
@@ -12,7 +12,7 @@ jobs:
   lean:
     if: ${{ github.ref == 'refs/heads/ci/c-f086-static-20261206' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 160
+    timeout-minutes: 130
     env:
       LEAN_NUM_THREADS: 2
     defaults:
@@ -26,13 +26,13 @@ jobs:
       - name: Verify exact C author source and locked package pins
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = bcb454825bb8b617be3827ac29e284bc120d5841
-          test "$(git rev-parse HEAD:ImbalancedChen)" = 86db5b93160d4143b6da2f5301ee2d60805cf90a
+          test "$(git rev-parse HEAD^)" = 9a63b6a89964e2c7ce9b83ae4784eae88499e962
           test "$(git rev-parse HEAD:ImbalancedChen.lean)" = 4a2dfa5c752de03bfab8297ca2b9fa47e0209ff4
+          test "$(git rev-parse HEAD:ImbalancedChen)" = 0a2da3fb7574d642e503f1de432e37d6d5977ed1
           test "$(git rev-parse HEAD:lake-manifest.json)" = 86cb11a7a4b1c8ee3cd1d583985b4c7877933a4f
           test "$(git rev-parse HEAD:lakefile.toml)" = c7b839a2240d9960fb1f01f0e8808a9459935e0e
           test "$(git rev-parse HEAD:lean-toolchain)" = fd85b262bf1c734663aa8292b0101f672168788f
-          echo 'Pinned C author baseline 2141bc5da26b7d2ff0449bff664e4310d18aaeca'
+          echo 'Pinned C author baseline f2bc26a44e28625a78e93067fcb86ef42244ea96'
       - name: Check out the existing pinned lean-action scripts
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -144,23 +144,35 @@ jobs:
           PY
 
 
-      - name: Build original static-cell winner and its exact imports
-        timeout-minutes: 65
+
+      - name: Build the exact patched clamp and same-sigma endpoint
+        timeout-minutes: 100
         run: |
-          "$RUNNER_TEMP/lean-ci/run-stage" f086-static-winner lake build ImbalancedChen.P5ZU1011OriginalSixteenStaticCellWinner
-      - name: Build original static-native compiler and its exact imports
-        timeout-minutes: 65
-        run: |
-          "$RUNNER_TEMP/lean-ci/run-stage" f086-static-native lake build ImbalancedChen.P5ZU1011OriginalSixteenStaticNativeCompiler
-      - name: Strict exact-source checks, bundled kernel replay and declaration audit
+          "$RUNNER_TEMP/lean-ci/run-stage" f086-same-sigma lake build ImbalancedChen.P5ZU1011BufferedOrdinaryClamp ImbalancedChen.P5ZU1011OriginalSixteenJointNearCapModulusConvolution
+      - name: Strict source checks, bundled kernel replay and declaration audit
         timeout-minutes: 20
         run: |
           set -euo pipefail
-          for m in P5ZU1011OriginalSixteenStaticCellWinner P5ZU1011OriginalSixteenStaticNativeCompiler; do
+          for m in P5ZU1011BufferedOrdinaryClamp P5ZU1011OriginalSixteenJointNearCapModulusConvolution; do
             "$RUNNER_TEMP/lean-ci/run-stage" "${m}-strict" lake env lean -DwarningAsError=true "ImbalancedChen/${m}.lean"
             "$RUNNER_TEMP/lean-ci/run-stage" "${m}-replay" lake env leanchecker --verbose "ImbalancedChen.${m}"
           done
-          "$RUNNER_TEMP/lean-ci/run-stage" f086-types-axioms lake env lean -DwarningAsError=true "verification/parts/p5/ci/AuditF086Static.lean"
+          "$RUNNER_TEMP/lean-ci/run-stage" f086-same-sigma-types-axioms lake env lean -DwarningAsError=true "verification/parts/p5/ci/AuditF086SameSigma.lean"
+      - name: Preserve the exact verified object facets
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/lean-verification-logs/object-snapshot/lib/ImbalancedChen"
+          mkdir -p "$out"
+          base=.lake/build/lib/lean/ImbalancedChen
+          for m in P5ZU1011BufferedOrdinaryClamp P5ZU1011OriginalSixteenJointNearCapModulusConvolution; do
+            test -s "$base/$m.olean"
+            for ext in olean olean.private olean.server ilean ir; do
+              if test -s "$base/$m.$ext"; then
+                cp -- "$base/$m.$ext" "$out/"
+              fi
+            done
+          done
+          (cd "$out"; sha256sum -- *) | tee "$RUNNER_TEMP/lean-verification-logs/object-snapshot/SHA256SUMS"
       - name: Verify actual guarded source invocations
         if: ${{ always() }}
         run: |
@@ -169,7 +181,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: f086-static-verification-${{ github.run_id }}
+          name: f086-same-sigma-verification-${{ github.run_id }}
           path: ${{ runner.temp }}/lean-verification-logs/
           include-hidden-files: true
           if-no-files-found: warn
