@@ -1,0 +1,93 @@
+OWNED DECLARATIONS AXIOM AUDIT PASS: 35
+theorem ImbalancedChen.Part3.ActualWResidualCompletion.complete_correct.{u_1} : ∀ {α : Type u_1} (w : α → ℝ)
+  {A B C U D : ℝ} {seed input : List α} {initial : ImbalancedChen.Part3.ActualWThreeCapacityRun.Bins α},
+  0 < A →
+    ImbalancedChen.Part3.ActualWThreeCapacityRun.Bounded w A B C initial →
+      ImbalancedChen.Part3.ActualWResidualCompletion.Positive w initial →
+        (∀ q ∈ input, 0 < w q ∧ w q ≤ U) →
+          ImbalancedChen.Part3.ActualWThreeCapacityRun.total w initial =
+              ImbalancedChen.Part3.ActualWThreeCapacityRun.wp w seed →
+            MathlibNt.SieveTheory.LiLiuPrereqWFBoxAllocation.PrefixSquareBound w D (seed ++ input) →
+              have out := ImbalancedChen.Part3.ActualWResidualCompletion.complete w A B C initial input;
+              ImbalancedChen.Part3.ActualWThreeCapacityRun.Trace initial input out ∧
+                ImbalancedChen.Part3.ActualWThreeCapacityRun.total w out =
+                    ImbalancedChen.Part3.ActualWThreeCapacityRun.wp w (seed ++ input) ∧
+                  (ImbalancedChen.Part3.ActualWThreeCapacityRun.Bounded w A B C out ∨
+                    B < ImbalancedChen.Part3.ActualWThreeCapacityRun.wp w out.middle ∧
+                      ImbalancedChen.Part3.ActualWThreeCapacityRun.wp w out.middle ≤ B * U ∧
+                        ImbalancedChen.Part3.ActualWThreeCapacityRun.wp w out.left ≤ A ∧
+                          ImbalancedChen.Part3.ActualWThreeCapacityRun.wp w out.right ≤
+                            D / (A * ImbalancedChen.Part3.ActualWThreeCapacityRun.wp w out.middle)) :=
+⋯
+'ImbalancedChen.Part3.ActualWResidualCompletion.complete_correct' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+theorem ImbalancedChen.Part3.ActualWResidualCompletion.actual_frontier_W_gap_complete : ∀ (e h : ℝ) (m N cap k : ℕ),
+  3 ≤ k →
+    ∀ (w z : ℝ) (weight : ℕ → ℝ),
+      ∀
+        state ∈
+          ImbalancedChen.firstExitDepthFrontier k (ImbalancedChen.actualExtendedThirdCompactUpperPolicy e h m N) weight
+            [] true 1 (ImbalancedChen.roughPrimeUniverse N cap w z),
+        2 ≤ N →
+          0 < e →
+            e ≤ 1 / 384 →
+              ImbalancedChen.actualExtendedThirdDyadicStep m ≤ e / 32 →
+                ∀ {j : ImbalancedChen.ActualExtendedThirdDyadicLabel m},
+                  j ∈ ImbalancedChen.actualExtendedThirdCompactCells e h m →
+                    ImbalancedChen.primeHistoryLogCoordinates (↑N) 3
+                          (ImbalancedChen.rosserAncestor 3 state.selectedPrefix) ∈
+                        ImbalancedChen.actualExtendedThirdOwnedCell m j →
+                      ImbalancedChen.actualExtendedThirdDyadicHi m j 0 ≤ ImbalancedChen.VariableEnvelope.mu - 4 * e →
+                        ∀ {t : Fin 3 → ℝ},
+                          t ∈ ImbalancedChen.actualExtendedThirdPhysicalCell m j →
+                            ImbalancedChen.actualExtendedThirdLeastWinningIndex e m j = 4 →
+                              e / 4 <
+                                  ImbalancedChen.VariableEnvelope.wInner (t 0) (t 1) (t 2) -
+                                    ImbalancedChen.VariableEnvelope.v (t 0) →
+                                ∀ (p : Fin 3 → ℕ) (tail : List ℕ),
+                                  state.selectedPrefix.reverse = p 0 :: p 1 :: p 2 :: tail →
+                                    ImbalancedChen.actualSelectedPrimeCoordinates (↑N) p ∈
+                                        ImbalancedChen.actualExtendedThirdPhysicalCell m j →
+                                      ∀ (A : ℝ),
+                                        1 ≤ A →
+                                          A ≤ ↑N ^ (1 / 3) →
+                                            have theta := ImbalancedChen.actualExtendedThirdRescueParameter e m j t;
+                                            have B := ↑N ^ (2 * theta - 1);
+                                            have C := ↑N ^ (1 - theta - e / 32) / A;
+                                            have D := ↑N ^ (theta - e / 32);
+                                            have U :=
+                                              ↑N ^
+                                                (ImbalancedChen.actualSelectedSubproductUpper 1 theta -
+                                                    (2 * theta - 1) -
+                                                  e / 8);
+                                            have out :=
+                                              ImbalancedChen.Part3.ActualWResidualCompletion.complete (fun n => ↑n) A B
+                                                C (ImbalancedChen.Part3.ActualWThreeCapacityRun.initialBins A p)
+                                                (p 2 :: tail);
+                                            ImbalancedChen.Part3.ActualWThreeCapacityRun.Trace
+                                                (ImbalancedChen.Part3.ActualWThreeCapacityRun.initialBins A p)
+                                                (p 2 :: tail) out ∧
+                                              ImbalancedChen.Part3.ActualWThreeCapacityRun.total (fun n => ↑n) out =
+                                                  ↑state.selectedPrefix.prod ∧
+                                                (ImbalancedChen.Part3.ActualWThreeCapacityRun.Bounded (fun n => ↑n) A B
+                                                    C out ∨
+                                                  B <
+                                                      ImbalancedChen.Part3.ActualWThreeCapacityRun.wp (fun n => ↑n)
+                                                        out.middle ∧
+                                                    ImbalancedChen.Part3.ActualWThreeCapacityRun.wp (fun n => ↑n)
+                                                          out.middle ≤
+                                                        B * U ∧
+                                                      ImbalancedChen.Part3.ActualWThreeCapacityRun.wp (fun n => ↑n)
+                                                            out.left ≤
+                                                          A ∧
+                                                        ImbalancedChen.Part3.ActualWThreeCapacityRun.wp (fun n => ↑n)
+                                                            out.right ≤
+                                                          D /
+                                                            (A *
+                                                              ImbalancedChen.Part3.ActualWThreeCapacityRun.wp
+                                                                (fun n => ↑n) out.middle)) :=
+⋯
+'ImbalancedChen.Part3.ActualWResidualCompletion.actual_frontier_W_gap_complete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

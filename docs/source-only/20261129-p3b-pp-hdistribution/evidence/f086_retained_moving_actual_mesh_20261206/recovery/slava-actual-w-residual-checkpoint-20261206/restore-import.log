@@ -1,0 +1,90 @@
+ImbalancedChen.Part3.ActualWResidualCompletion.complete_correct.{u_1} {α : Type u_1} (w : α → ℝ) {A B C U D : ℝ}
+  {seed input : List α} {initial : ImbalancedChen.Part3.ActualWThreeCapacityRun.Bins α} (hA : 0 < A)
+  (hinit : ImbalancedChen.Part3.ActualWThreeCapacityRun.Bounded w A B C initial)
+  (hpositive : ImbalancedChen.Part3.ActualWResidualCompletion.Positive w initial)
+  (hslots : ∀ q ∈ input, 0 < w q ∧ w q ≤ U)
+  (hseed :
+    ImbalancedChen.Part3.ActualWThreeCapacityRun.total w initial =
+      ImbalancedChen.Part3.ActualWThreeCapacityRun.wp w seed)
+  (hfull : MathlibNt.SieveTheory.LiLiuPrereqWFBoxAllocation.PrefixSquareBound w D (seed ++ input)) :
+  have out := ImbalancedChen.Part3.ActualWResidualCompletion.complete w A B C initial input;
+  ImbalancedChen.Part3.ActualWThreeCapacityRun.Trace initial input out ∧
+    ImbalancedChen.Part3.ActualWThreeCapacityRun.total w out =
+        ImbalancedChen.Part3.ActualWThreeCapacityRun.wp w (seed ++ input) ∧
+      (ImbalancedChen.Part3.ActualWThreeCapacityRun.Bounded w A B C out ∨
+        B < ImbalancedChen.Part3.ActualWThreeCapacityRun.wp w out.middle ∧
+          ImbalancedChen.Part3.ActualWThreeCapacityRun.wp w out.middle ≤ B * U ∧
+            ImbalancedChen.Part3.ActualWThreeCapacityRun.wp w out.left ≤ A ∧
+              ImbalancedChen.Part3.ActualWThreeCapacityRun.wp w out.right ≤
+                D / (A * ImbalancedChen.Part3.ActualWThreeCapacityRun.wp w out.middle))
+ImbalancedChen.Part3.ActualWResidualCompletion.actual_frontier_W_gap_complete (e h : ℝ) (m N cap k : ℕ) (hk : 3 ≤ k)
+  (w z : ℝ) (weight : ℕ → ℝ) (state : ImbalancedChen.FirstExitDepthState ℕ)
+  (hstate :
+    state ∈
+      ImbalancedChen.firstExitDepthFrontier k (ImbalancedChen.actualExtendedThirdCompactUpperPolicy e h m N) weight []
+        true 1 (ImbalancedChen.roughPrimeUniverse N cap w z))
+  (hN : 2 ≤ N) (he0 : 0 < e) (he : e ≤ 1 / 384) (hmesh : ImbalancedChen.actualExtendedThirdDyadicStep m ≤ e / 32)
+  {j : ImbalancedChen.ActualExtendedThirdDyadicLabel m} (hj : j ∈ ImbalancedChen.actualExtendedThirdCompactCells e h m)
+  (howned :
+    ImbalancedChen.primeHistoryLogCoordinates (↑N) 3 (ImbalancedChen.rosserAncestor 3 state.selectedPrefix) ∈
+      ImbalancedChen.actualExtendedThirdOwnedCell m j)
+  (hfull : ImbalancedChen.actualExtendedThirdDyadicHi m j 0 ≤ ImbalancedChen.VariableEnvelope.mu - 4 * e)
+  {t : Fin 3 → ℝ} (ht : t ∈ ImbalancedChen.actualExtendedThirdPhysicalCell m j)
+  (hwinner : ImbalancedChen.actualExtendedThirdLeastWinningIndex e m j = 4)
+  (hgap : e / 4 < ImbalancedChen.VariableEnvelope.wInner (t 0) (t 1) (t 2) - ImbalancedChen.VariableEnvelope.v (t 0))
+  (p : Fin 3 → ℕ) (tail : List ℕ) (hshape : state.selectedPrefix.reverse = p 0 :: p 1 :: p 2 :: tail)
+  (hs : ImbalancedChen.actualSelectedPrimeCoordinates (↑N) p ∈ ImbalancedChen.actualExtendedThirdPhysicalCell m j)
+  (A : ℝ) (hA : 1 ≤ A) (hAupper : A ≤ ↑N ^ (1 / 3)) :
+  have theta := ImbalancedChen.actualExtendedThirdRescueParameter e m j t;
+  have B := ↑N ^ (2 * theta - 1);
+  have C := ↑N ^ (1 - theta - e / 32) / A;
+  have D := ↑N ^ (theta - e / 32);
+  have U := ↑N ^ (ImbalancedChen.actualSelectedSubproductUpper 1 theta - (2 * theta - 1) - e / 8);
+  have out :=
+    ImbalancedChen.Part3.ActualWResidualCompletion.complete (fun n => ↑n) A B C
+      (ImbalancedChen.Part3.ActualWThreeCapacityRun.initialBins A p) (p 2 :: tail);
+  ImbalancedChen.Part3.ActualWThreeCapacityRun.Trace (ImbalancedChen.Part3.ActualWThreeCapacityRun.initialBins A p)
+      (p 2 :: tail) out ∧
+    ImbalancedChen.Part3.ActualWThreeCapacityRun.total (fun n => ↑n) out = ↑state.selectedPrefix.prod ∧
+      (ImbalancedChen.Part3.ActualWThreeCapacityRun.Bounded (fun n => ↑n) A B C out ∨
+        B < ImbalancedChen.Part3.ActualWThreeCapacityRun.wp (fun n => ↑n) out.middle ∧
+          ImbalancedChen.Part3.ActualWThreeCapacityRun.wp (fun n => ↑n) out.middle ≤ B * U ∧
+            ImbalancedChen.Part3.ActualWThreeCapacityRun.wp (fun n => ↑n) out.left ≤ A ∧
+              ImbalancedChen.Part3.ActualWThreeCapacityRun.wp (fun n => ↑n) out.right ≤
+                D / (A * ImbalancedChen.Part3.ActualWThreeCapacityRun.wp (fun n => ↑n) out.middle))
+ImbalancedChen.eventually_RealB_le_currentK_log_of_actual_density_distribution {b kappa nu r : ℝ} (hb : 0 < b)
+  (hb1 : b < 1) (hkappa : 0 < kappa) (hnu : 0 < nu) (hr : 0 < r) (hsieve : nu * r < 1)
+  (hgap : nu * r < (1 - kappa) * (b / (1 + b))) (epsilon : ℝ → ℝ) (retain : ℝ → ℕ → List ℕ → Bool) (cap : ℝ → ℕ → ℕ)
+  (hepsilon : ∀ (delta : ℝ), 0 < delta → 0 < epsilon delta ∧ epsilon delta ≤ 1 ∧ epsilon delta ^ 2 ≤ r)
+  (hcap : ∀ (delta : ℝ), 0 < delta → ∀ᶠ (N : ℕ) in Filter.atTop, ↑N ^ (nu * r) ≤ ↑(cap delta N))
+  (hdensity :
+    ∀ (delta : ℝ),
+      0 < delta →
+        ∀ᶠ (N : ℕ) in Filter.atTop,
+          Even N →
+            ImbalancedChen.physicalDensitySum
+                (ImbalancedChen.attachedUpperModuli nu r (epsilon delta) (retain delta) (cap delta) N)
+                (ImbalancedChen.attachedUpperCoefficient nu r (epsilon delta) (retain delta) (cap delta) N) ≤
+              (ImbalancedChen.currentK + delta) * (ImbalancedChen.singularSeries N / Real.log ↑N))
+  (hdistribution :
+    ∀ (delta : ℝ),
+      0 < delta →
+        ∀ᶠ (N : ℕ) in Filter.atTop,
+          Even N →
+            |ImbalancedChen.realPhysicalDistributionError b N (ImbalancedChen.manuscriptHalfProductCutoff kappa N)
+                  (ImbalancedChen.attachedUpperModuli nu r (epsilon delta) (retain delta) (cap delta) N)
+                  (ImbalancedChen.attachedUpperCoefficient nu r (epsilon delta) (retain delta) (cap delta) N)| ≤
+              delta * ImbalancedChen.singularNormalization N)
+  (tolerance : ℝ) :
+  0 < tolerance →
+    ∀ᶠ (N : ℕ) in Filter.atTop,
+      Even N →
+        ↑(ImbalancedChen.RealB b N) ≤
+          (ImbalancedChen.currentK * Real.log (1 / b) + tolerance) * ImbalancedChen.singularNormalization N
+ImbalancedChen.actualPrimeTuple_threeGroup_scalar_identity (c : ℝ) (T₁ T₂ T₃ : Finset (List ℕ))
+  (m₁ m₂ m₃ n₁ n₂ n₃ : ℕ) :
+  c * ↑(ImbalancedChen.actualPrimeTupleCoefficient T₁ n₁) * ↑(ImbalancedChen.actualPrimeTupleCoefficient T₂ n₂) *
+      ↑(ImbalancedChen.actualPrimeTupleCoefficient T₃ n₃) =
+    c * ↑m₁.factorial * ↑m₂.factorial * ↑m₃.factorial * ImbalancedChen.actualNormalizedPrimeTupleCoefficient T₁ m₁ n₁ *
+        ImbalancedChen.actualNormalizedPrimeTupleCoefficient T₂ m₂ n₂ *
+      ImbalancedChen.actualNormalizedPrimeTupleCoefficient T₃ m₃ n₃

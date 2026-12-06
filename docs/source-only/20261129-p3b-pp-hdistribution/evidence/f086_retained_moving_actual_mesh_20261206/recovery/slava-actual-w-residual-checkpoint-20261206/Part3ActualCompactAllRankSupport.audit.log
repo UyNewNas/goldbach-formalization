@@ -1,0 +1,28 @@
+OWNED DECLARATIONS AXIOM AUDIT PASS: 18
+theorem ImbalancedChen.Part3.ActualCompactAllRankSupport.actual_compact_frontier_all_rank_support : ∀ (e h : ℝ)
+  (m N cap k : ℕ),
+  3 ≤ k →
+    ∀ (w z : ℝ) (weight : ℕ → ℝ),
+      ∀
+        state ∈
+          ImbalancedChen.firstExitDepthFrontier k (ImbalancedChen.actualExtendedThirdCompactUpperPolicy e h m N) weight
+            [] true 1 (ImbalancedChen.roughPrimeUniverse N cap w z),
+        ∀ {j : ImbalancedChen.ActualExtendedThirdDyadicLabel m},
+          j ∈ ImbalancedChen.actualExtendedThirdCompactCells e h m →
+            ImbalancedChen.primeHistoryLogCoordinates (↑N) 3 (ImbalancedChen.rosserAncestor 3 state.selectedPrefix) ∈
+                ImbalancedChen.actualExtendedThirdOwnedCell m j →
+              ImbalancedChen.actualDwellSupport (↑N ^ ImbalancedChen.actualExtendedThirdPhysicalLevel e m j)
+                state.selectedPrefix.reverse :=
+⋯
+'ImbalancedChen.Part3.ActualCompactAllRankSupport.actual_compact_frontier_all_rank_support' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+theorem ImbalancedChen.Part3.ActualCompactAllRankSupport.upper_set_dwell_support : ∀ {D : ℝ} (input : List ℕ),
+  (∀ p ∈ input, Nat.Prime p) →
+    List.Pairwise (fun x1 x2 => x1 > x2) input →
+      MathlibNt.SieveTheory.LiLiuPrereqWF.SmallRosser.UpperAdmissibleSet D input.toFinset →
+        ImbalancedChen.actualDwellSupport D input :=
+⋯
+'ImbalancedChen.Part3.ActualCompactAllRankSupport.upper_set_dwell_support' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

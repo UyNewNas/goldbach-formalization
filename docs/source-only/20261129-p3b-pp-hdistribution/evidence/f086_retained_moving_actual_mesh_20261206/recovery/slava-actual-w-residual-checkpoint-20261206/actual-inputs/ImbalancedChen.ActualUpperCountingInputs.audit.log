@@ -1,0 +1,58 @@
+OWNED DECLARATIONS AXIOM AUDIT PASS: 8
+theorem ImbalancedChen.attachedUpperCoefficient_majorant : ∀ {nu r epsilon : ℝ},
+  0 < nu →
+    0 < epsilon →
+      epsilon ≤ 1 →
+        epsilon ^ 2 ≤ r →
+          ∀ (retain : ℕ → List ℕ → Bool) (cap : ℕ → ℕ) {N : ℕ},
+            2 ≤ N →
+              ↑N ^ (nu * r) ≤ ↑(cap N) →
+                ∀ (n : ℕ),
+                  (if n.Coprime (ImbalancedChen.sieveProduct N ⌈↑N ^ (nu * r)⌉₊) then 1 else 0) ≤
+                    ImbalancedChen.physicalDivisorSum (ImbalancedChen.attachedUpperModuli nu r epsilon retain cap N)
+                      (ImbalancedChen.attachedUpperCoefficient nu r epsilon retain cap N) n :=
+⋯
+'ImbalancedChen.attachedUpperCoefficient_majorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem ImbalancedChen.eventually_RealB_le_currentK_log_of_actual_density_distribution : ∀ {b kappa nu r : ℝ},
+  0 < b →
+    b < 1 →
+      0 < kappa →
+        0 < nu →
+          0 < r →
+            nu * r < 1 →
+              nu * r < (1 - kappa) * (b / (1 + b)) →
+                ∀ (epsilon : ℝ → ℝ) (retain : ℝ → ℕ → List ℕ → Bool) (cap : ℝ → ℕ → ℕ),
+                  (∀ (delta : ℝ), 0 < delta → 0 < epsilon delta ∧ epsilon delta ≤ 1 ∧ epsilon delta ^ 2 ≤ r) →
+                    (∀ (delta : ℝ), 0 < delta → ∀ᶠ (N : ℕ) in Filter.atTop, ↑N ^ (nu * r) ≤ ↑(cap delta N)) →
+                      (∀ (delta : ℝ),
+                          0 < delta →
+                            ∀ᶠ (N : ℕ) in Filter.atTop,
+                              Even N →
+                                ImbalancedChen.physicalDensitySum
+                                    (ImbalancedChen.attachedUpperModuli nu r (epsilon delta) (retain delta) (cap delta)
+                                      N)
+                                    (ImbalancedChen.attachedUpperCoefficient nu r (epsilon delta) (retain delta)
+                                      (cap delta) N) ≤
+                                  (ImbalancedChen.currentK + delta) * (ImbalancedChen.singularSeries N / Real.log ↑N)) →
+                        (∀ (delta : ℝ),
+                            0 < delta →
+                              ∀ᶠ (N : ℕ) in Filter.atTop,
+                                Even N →
+                                  |ImbalancedChen.realPhysicalDistributionError b N
+                                        (ImbalancedChen.manuscriptHalfProductCutoff kappa N)
+                                        (ImbalancedChen.attachedUpperModuli nu r (epsilon delta) (retain delta)
+                                          (cap delta) N)
+                                        (ImbalancedChen.attachedUpperCoefficient nu r (epsilon delta) (retain delta)
+                                          (cap delta) N)| ≤
+                                    delta * ImbalancedChen.singularNormalization N) →
+                          ∀ (tolerance : ℝ),
+                            0 < tolerance →
+                              ∀ᶠ (N : ℕ) in Filter.atTop,
+                                Even N →
+                                  ↑(ImbalancedChen.RealB b N) ≤
+                                    (ImbalancedChen.currentK * Real.log (1 / b) + tolerance) *
+                                      ImbalancedChen.singularNormalization N :=
+⋯
+'ImbalancedChen.eventually_RealB_le_currentK_log_of_actual_density_distribution' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

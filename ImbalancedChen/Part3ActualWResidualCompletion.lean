@@ -154,7 +154,6 @@ theorem actual_overflow_completion {α : Type*} (w : α → ℝ) {A B C U D : �
   have hAC : A * Cnew = D / bnew := by
     dsimp [Cnew]
     field_simp [hA.ne', hbnew.ne']
-    <;> ring
   have hres : ShiftedSquares w (A * Cnew) (complementary w (putMiddle g p)) rest := by
     rw [hAC]
     exact overflow_residual_squares w hseed hfull heq ht hg.2.1 hp
