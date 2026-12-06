@@ -1,4 +1,4 @@
-name: F031 exact archive restore (12 GiB)
+name: F031 full inner prefix kernel check (12 GiB)
 on:
   push:
     branches: ['ci/a-f031-restore-20261206']
@@ -12,7 +12,7 @@ jobs:
   lean:
     if: ${{ github.ref == 'refs/heads/ci/a-f031-restore-20261206' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 105
+    timeout-minutes: 110
     env:
       LEAN_NUM_THREADS: 2
     defaults:
@@ -26,7 +26,8 @@ jobs:
       - name: Verify unchanged accepted source and package pins
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = b3d751e5f2ca32677f7493b29b31ccd77b594ece
+          test "$(git rev-parse HEAD^)" = 03db55e63ebf637b1cb736ab89b2fa7fc281b054
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/ci/F031FullPrefixKernelProbe.lean)" = 577014e9278d0970d201ab13843240cfc9d4fda8
           test "$(git rev-parse HEAD:ImbalancedChen)" = e00c391a0119591e440677f346d976f1597826cb
           test "$(git rev-parse HEAD:ImbalancedChen.lean)" = 4a2dfa5c752de03bfab8297ca2b9fa47e0209ff4
           test "$(git rev-parse HEAD:lake-manifest.json)" = 86cb11a7a4b1c8ee3cd1d583985b4c7877933a4f
@@ -154,68 +155,60 @@ jobs:
       - name: Restore exact F031 objects outside the Lake build tree
         run: |
           "$RUNNER_TEMP/lean-ci/run-stage" f031-archive python3 verification/p1a-line-a-20261130/ci/restore_f031_query.py "$RUNNER_TEMP/f031-query-isolated" "$GITHUB_WORKSPACE/.lake/build/lib/lean"
-      - name: Kernel replay of the restored rational-query modules
-        timeout-minutes: 15
+      - name: Evaluate the exact full prefix and audit the new object
+        timeout-minutes: 16
         run: |
           set -euo pipefail
+          base_path="$(lake env printenv LEAN_PATH)"
+          export LEAN_PATH
+          LEAN_PATH="$(python3 - "$base_path" "$GITHUB_WORKSPACE/.lake/build/lib/lean" "$RUNNER_TEMP/f031-query-isolated/lib" <<'PY'
+          from pathlib import Path
+          import os, sys
+          entries = sys.argv[1].split(os.pathsep)
+          src = Path(sys.argv[2]).resolve(strict=True)
+          positions = [i for i, p in enumerate(entries) if p and Path(p).resolve() == src]
+          assert len(positions) == 1, (src, entries)
+          entries[positions[0]] = sys.argv[3]
+          print(os.pathsep.join(entries))
+          PY
+          )"
+          probe_src="$GITHUB_WORKSPACE/verification/p1a-line-a-20261130/ci/F031FullPrefixKernelProbe.lean"
+          probe_root="$(dirname "$probe_src")"
+          out="$RUNNER_TEMP/lean-verification-logs/object-snapshot"
+          mkdir -p "$out" "$RUNNER_TEMP/f031-probe-check"
+          export LEAN_PATH="$out:$LEAN_PATH"
+          probe() { "$RUNNER_TEMP/lean-ci/run-stage" "$@"; }
+          probe f031-full-prefix-strict /usr/bin/time -f 'ELAPSED=%e MAX_RSS_KIB=%M EXIT=%x' \
+            timeout --signal=TERM --kill-after=15s 240s lean -DwarningAsError=true \
+            --root="$probe_root" -o "$out/F031FullPrefixKernelProbe.olean" \
+            -i "$out/F031FullPrefixKernelProbe.ilean" "$probe_src"
           checker="$(elan which leanchecker)"
           test -x "$checker"
-          base_path="$(lake env printenv LEAN_PATH)"
-          export LEAN_PATH
-          LEAN_PATH="$(python3 - "$base_path" "$GITHUB_WORKSPACE/.lake/build/lib/lean" "$RUNNER_TEMP/f031-query-isolated/lib" <<'PY'
-          from pathlib import Path
-          import os, sys
-          entries = sys.argv[1].split(os.pathsep)
-          src = Path(sys.argv[2]).resolve(strict=True)
-          positions = [i for i, p in enumerate(entries) if p and Path(p).resolve() == src]
-          assert len(positions) == 1, (src, entries)
-          entries[positions[0]] = sys.argv[3]
-          print(os.pathsep.join(entries))
-          PY
-          )"
-          for target in P2OriginalCompactPrimitive2DQuery P2OriginalCompactPrimitive2DQueryTail; do
-            # Call directly: lake env would overwrite the isolated path.
-            "$RUNNER_TEMP/lean-ci/run-stage" "$target" "$checker" --verbose "ImbalancedChen.$target"
-          done
-      - name: Re-import exact rational-query declarations and audit axioms
-        timeout-minutes: 10
-        run: |
-          set -euo pipefail
-          base_path="$(lake env printenv LEAN_PATH)"
-          export LEAN_PATH
-          LEAN_PATH="$(python3 - "$base_path" "$GITHUB_WORKSPACE/.lake/build/lib/lean" "$RUNNER_TEMP/f031-query-isolated/lib" <<'PY'
-          from pathlib import Path
-          import os, sys
-          entries = sys.argv[1].split(os.pathsep)
-          src = Path(sys.argv[2]).resolve(strict=True)
-          positions = [i for i, p in enumerate(entries) if p and Path(p).resolve() == src]
-          assert len(positions) == 1, (src, entries)
-          entries[positions[0]] = sys.argv[3]
-          print(os.pathsep.join(entries))
-          PY
-          )"
-          cat > "$RUNNER_TEMP/F031QueryImportAudit.lean" <<'LEAN'
-          import ImbalancedChen.P2OriginalCompactPrimitive2DQueryTail
+          probe f031-full-prefix-replay /usr/bin/time -f 'ELAPSED=%e MAX_RSS_KIB=%M EXIT=%x' \
+            timeout --signal=TERM --kill-after=15s 240s "$checker" --verbose F031FullPrefixKernelProbe
+          cat > "$RUNNER_TEMP/f031-probe-check/AuditFullPrefix.lean" <<'LEAN'
+          import F031FullPrefixKernelProbe
           import Lean
+          open ImbalancedChen.P2OriginalCompactPrimitive2DFast
           open Lean Elab Command
           run_cmd do
-            for n in #[``ImbalancedChen.P2OriginalCompactPrimitive2DQuery.query_sound,
-                       ``ImbalancedChen.P2OriginalCompactPrimitive2DQuery.partialQuery_sound,
-                       ``ImbalancedChen.P2OriginalCompactPrimitive2DQuery.tailQuery_sound] do
-              let env ← getEnv
-              let some info := env.find? n | throwError "Missing restored declaration {n}"
-              match info with
-              | .thmInfo _ => pure ()
-              | _ => throwError "Restored declaration is not a theorem: {n}"
-              for a in ← Lean.collectAxioms n do
-                unless a == `propext || a == `Classical.choice || a == `Quot.sound do
-                  throwError "Disallowed axiom {a} in {n}"
-              logInfo m!"RESTORED_THEOREM {n}"
-          #check ImbalancedChen.P2OriginalCompactPrimitive2DQuery.query_sound
-          #check ImbalancedChen.P2OriginalCompactPrimitive2DQuery.partialQuery_sound
-          #check ImbalancedChen.P2OriginalCompactPrimitive2DQuery.tailQuery_sound
+            let n := ``fullPrefixComputed
+            let env ← getEnv
+            let some info := env.find? n | throwError "Missing full prefix declaration"
+            match info with
+            | .thmInfo _ => pure ()
+            | _ => throwError "Expected theorem"
+            let axioms ← Lean.collectAxioms n
+            for a in axioms do
+              unless a == `propext || a == `Classical.choice || a == `Quot.sound do
+                throwError "Disallowed axiom {a}"
+            logInfo m!"F031_FULL_PREFIX_AXIOMS {axioms}"
+          example : fastPrimitive 163840 = (3203032806829737077676944, 3203032813715287682814504) :=
+            fullPrefixComputed
           LEAN
-          "$RUNNER_TEMP/lean-ci/run-stage" f031-import-audit lean -t0 -j1 -M12288 -DwarningAsError=true --root="$RUNNER_TEMP" "$RUNNER_TEMP/F031QueryImportAudit.lean"
+          probe f031-full-prefix-audit lean -DwarningAsError=true --root="$RUNNER_TEMP/f031-probe-check" \
+            "$RUNNER_TEMP/f031-probe-check/AuditFullPrefix.lean"
+          (cd "$out" && sha256sum -- *.olean *.ilean) | tee "$out/SHA256SUMS"
       - name: Verify actual guarded source invocations
         if: ${{ always() }}
         run: |
@@ -224,7 +217,7 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: f031-archive-restore-${{ github.run_id }}
+          name: f031-full-prefix-${{ github.run_id }}
           path: ${{ runner.temp }}/lean-verification-logs/
           include-hidden-files: true
           if-no-files-found: warn
