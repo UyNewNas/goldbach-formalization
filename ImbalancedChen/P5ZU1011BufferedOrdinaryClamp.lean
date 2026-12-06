@@ -23,7 +23,7 @@ def originalCost (R w : ℝ) : ℝ := 4 * (1 - H248 (max 2 (R / w))) / R
 or its first right-open atom. R need not be close to the clamp boundary. -/
 theorem physical_query_mem (R w τ ξ ρ : ℝ) (hw : 0 < w)
     (hClamp : R ≤ 2 * w) (hτ : 0 ≤ τ)
-    (hξ : 0 ≤ ξ) (hξsmall : ξ ≤ w / 202)
+    (_hξ : 0 ≤ ξ) (hξsmall : ξ ≤ w / 202)
     (hρ : 0 ≤ ρ) (hρsmall : ρ ≤ 1 / 100) :
     0 < w - ξ ∧ physicalQuery R w τ ξ ρ ∈ Ico (2 : ℝ) (101 / 50) := by
   have hd : 0 < w - ξ := by linarith only [hw, hξsmall]
