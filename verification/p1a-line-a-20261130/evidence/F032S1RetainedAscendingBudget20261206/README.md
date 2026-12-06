@@ -1,0 +1,13 @@
+# F032-S1 / F034-S1: sufficient retained-ascending budget
+
+Status: STRICT_AND_INDEPENDENT_KERNEL_PASS_CONDITIONAL_S1_BUDGET_ONLY.
+
+The fixed existing 2579-row G16 candidate (OriginalG16PullingReuse20261203/SELECTED_PULLING_SCREEN.json), first fourteen readable savings, four base costs, K1=3380883/500000 and both original upperReserve allowances are unchanged. The new theorem verifies that candidate credit 790845968550146268433692 / 2^96 suffices with no numerical radial G15 credit counted. Actual ascending integral credit, radial nonnegativity, parent-six bounds, same-rho estimate and two independently controlled errors still require their actual source instantiations. No new integral row or formula closure is claimed.
+
+New module: ImbalancedChen/P2StageOneRetainedAscendingBudget.lean. Two declarations: selected_ascending_credit_pays_both_reserves and upperCap_of_same_rho_retained_ascending_credit. The latter is a conditional scalar receiver, not an existence theorem for a physical coefficient. The intended consumer is the existing P4AStageOneRetainedEighthDensity.exists_original_fourth_retained_eighth_source_gain. It does not replace the actual density theorem.
+
+All three targets passed strict compilation and independent leanchecker replay. The two new declaration axiom reports contain only propext, Classical.choice, Quot.sound. The two recompiled existing budget modules are not new proof credits. Current original budget source is pinned at becdae9b and freshly checked. The ActualUpperDensityAssembly import object matches the historical F036 direct import SHA-256. First probe failed at namespace resolution; one read-only overlay correction succeeded. No full transitive current-source or clean whole-branch audit is claimed.
+
+Archive: F032-S1-retained-ascending-budget-objects.tar.gz, 673452 bytes, SHA-256 397719bd6e5dab37e7910a6afdb6ac29f3b06166aaded08387494368f4bc6c8a. Contains three actual .olean objects plus sources and verification records; all 15 payload members verified locally. Compatible external G19 shared base and pinned Mathlib imports are required. Release-write action unavailable; archive published in the authorized branch, not Release. No isolated restored import claimed.
+
+F031 Assembly296246 recovery paused per user instruction after missing direct dependencies; all previously recovered data and sources preserved. Original G16 witnesses absent in inspected local paths; no actual G16 production job dispatched. Avoid repeated recovery and unbounded rebuilding. F031, F032-S1, F034-S1, F037-S1 OPEN; F036-S1 already accepted. No G19 proof scope expansion.

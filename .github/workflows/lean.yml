@@ -22,18 +22,31 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 4
+          fetch-depth: 2
       - name: Verify exact A source baseline
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 2246e523edb3217232d6c4255d1ccf2d3ba861de
-          test "$(git rev-parse HEAD~2)" = 2b6fd5476840127c1ae837e80a8ecb9560f2bc33
-          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/lean.yml
-          test "$(git rev-parse HEAD~3)" = becdae9b63d32fe116daf8c23e1a616728d859b4
-          expected=$'.github/workflows/lean.yml\nverification/parts/p0/Round3Audit.lean\nverification/parts/p0/Round6Audit.lean\nverification/parts/p0/check_round3_types.py\nverification/parts/p0/check_round4_types.py\nverification/parts/p0/check_round6_types.py\nverification/parts/p0/round3-declaration-baseline.json'
-          actual="$(git diff --name-only HEAD~2 HEAD^ | LC_ALL=C sort)"
+          test "$(git rev-parse HEAD^)" = 51f984e783fa531511ecda24a6af25185ed43521
+          expected="$(printf '%s\n' .github/workflows/lean.yml ImbalancedChen/P2OriginalCompactPrimitive2D.lean ImbalancedChen/P2StageOneRetainedAscendingBudget.lean ImbalancedChen/P4ASameRhoNormalizedError.lean ImbalancedChen/P4AUpperTaggedParityCompiler.lean verification/p1a-line-a-20261130/evidence/F031Primitive2DCandidate20261206/F031-primitive-2d-candidate-and-pilot.tar.gz verification/p1a-line-a-20261130/evidence/F031Primitive2DCandidate20261206/PUBLICATION.json verification/p1a-line-a-20261130/evidence/F031Primitive2DCandidate20261206/README.md verification/p1a-line-a-20261130/evidence/F032S1RetainedAscendingBudget20261206/F032-S1-retained-ascending-budget-objects.tar.gz verification/p1a-line-a-20261130/evidence/F032S1RetainedAscendingBudget20261206/PUBLICATION.json verification/p1a-line-a-20261130/evidence/F032S1RetainedAscendingBudget20261206/README.md verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/PUBLICATION.json verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/README.md verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/TAGGED_VALIDATION.json verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/VALIDATION.json verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/archive-part-000.bin verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/archive-part-001.bin)"
+          actual="$(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)"
           test "$actual" = "$expected"
-          printf 'A proof source baseline: %s\n' "$(git rev-parse HEAD~3)"
+          test "$(git rev-parse HEAD:ImbalancedChen/P2OriginalCompactPrimitive2D.lean)" = 6c05d2dffc9beaf0cdf7c1e2d0e77eb521e7f1e6
+          test "$(git rev-parse HEAD:ImbalancedChen/P2StageOneRetainedAscendingBudget.lean)" = 5314c17897c92c7d1ccf91fca0ff47951db0db2b
+          test "$(git rev-parse HEAD:ImbalancedChen/P4ASameRhoNormalizedError.lean)" = c504e8a2a52b255de22eb12648fc6007dcf91492
+          test "$(git rev-parse HEAD:ImbalancedChen/P4AUpperTaggedParityCompiler.lean)" = 67b59569885b66a60c7b6c8769c3cbf85b32562e
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DCandidate20261206/F031-primitive-2d-candidate-and-pilot.tar.gz)" = cd520883d97668b7572fa4f54c6b316f63bfb0ef
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DCandidate20261206/PUBLICATION.json)" = 9c558a87290f632f4dc85878a47dc07a84662dba
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DCandidate20261206/README.md)" = dfe74c66544a0c2b4d5af59fbafe45623e4303aa
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F032S1RetainedAscendingBudget20261206/F032-S1-retained-ascending-budget-objects.tar.gz)" = f7dfdf47df03dec66794f815d0d6c82d93318e88
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F032S1RetainedAscendingBudget20261206/PUBLICATION.json)" = c5ebf6cbf29bba45a37a028a2006e596467a5ec5
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F032S1RetainedAscendingBudget20261206/README.md)" = 5c86e4bc3cb7de4e8ad5500a6ad80992983bcdca
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/PUBLICATION.json)" = 09c43cab5847f01c1005d5017fd715187f3a8305
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/README.md)" = 3e4b8e9db8a2a3e8193f10eceaab8142dae8770c
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/TAGGED_VALIDATION.json)" = f73a78c301e1cf5e6305d12d2bc64ccf57db374f
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/VALIDATION.json)" = 65c1cae823eda08864fc63c2f610cf589d8779c5
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/archive-part-000.bin)" = e90ba0003ab80d20c071c8181e0666865d46efe0
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/archive-part-001.bin)" = 12938305941016acd0aa512d72125c5b64ba9529
+          printf 'A author source baseline: %s\n' '1715ca56ffe5f0da3cf8a959dc01b33a8b68dc26'
       - name: Check out the existing pinned lean-action scripts
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -115,7 +128,9 @@ jobs:
         with:
           path: ./.lake
           key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-${{ github.sha }}
-          restore-keys: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}
+          restore-keys: |
+            lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-51f984e783fa531511ecda24a6af25185ed43521
+            lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}
       - name: Get the existing Mathlib cache
         run: |
           # Mirror Cache.IO's bare `lean --print-prefix` lookup under Lake's
@@ -169,6 +184,12 @@ jobs:
             ImbalancedChen.Certificates.PairedV2Batch4To64Data \
             ImbalancedChen.Certificates.PairedV2Batch4To64 \
             ImbalancedChen.Certificates.PairedV2Prefix64
+      - name: Check the four exact added or updated A source modules
+        id: a-source-delta
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          "$RUNNER_TEMP/lean-ci/run-stage" a-source-delta lake build ImbalancedChen.P2OriginalCompactPrimitive2D ImbalancedChen.P2StageOneRetainedAscendingBudget ImbalancedChen.P4ASameRhoNormalizedError ImbalancedChen.P4AUpperTaggedParityCompiler
       - name: Recheck ImbalancedChen with bundled Lean 4.33.0-rc1 leanchecker
         id: leanchecker
         timeout-minutes: 25
@@ -224,6 +245,7 @@ jobs:
         env:
           RUNTIME_OUTCOME: ${{ steps.runtime-audit.outcome }}
           BUILD_OUTCOME: ${{ steps.build.outcome }}
+          A_SOURCE_DELTA_OUTCOME: ${{ steps.a-source-delta.outcome }}
           LEANCHECKER_OUTCOME: ${{ steps.leanchecker.outcome }}
           AXIOM_AUDIT_OUTCOME: ${{ steps.axiom-audit.outcome }}
           ROUND3_TYPES_OUTCOME: ${{ steps.round3-types.outcome }}
@@ -235,6 +257,7 @@ jobs:
           {
             printf 'runtime-audit=%s\n' "$RUNTIME_OUTCOME"
             printf 'build=%s\n' "$BUILD_OUTCOME"
+            printf 'a-source-delta=%s\n' "$A_SOURCE_DELTA_OUTCOME"
             printf 'leanchecker=%s\n' "$LEANCHECKER_OUTCOME"
             printf 'axiom-audit=%s\n' "$AXIOM_AUDIT_OUTCOME"
             printf 'round3-types=%s\n' "$ROUND3_TYPES_OUTCOME"
@@ -257,6 +280,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           test "$RUNTIME_OUTCOME" = success
           test "$BUILD_OUTCOME" = success
+          test "$A_SOURCE_DELTA_OUTCOME" = success
           test "$LEANCHECKER_OUTCOME" = success
           test "$AXIOM_AUDIT_OUTCOME" = success
           test "$ROUND3_TYPES_OUTCOME" = success
