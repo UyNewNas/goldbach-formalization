@@ -12,7 +12,7 @@ jobs:
   lean:
     if: ${{ github.ref == 'refs/heads/ci/a-core-12288-20261206' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 300
     env:
       LEAN_NUM_THREADS: 2
     defaults:
@@ -26,8 +26,8 @@ jobs:
       - name: Verify exact A source baseline
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = 51f984e783fa531511ecda24a6af25185ed43521
-          expected="$(printf '%s\n' .github/workflows/lean.yml ImbalancedChen/P2OriginalCompactPrimitive2D.lean ImbalancedChen/P2StageOneRetainedAscendingBudget.lean ImbalancedChen/P4ASameRhoNormalizedError.lean ImbalancedChen/P4AUpperTaggedParityCompiler.lean verification/p1a-line-a-20261130/evidence/F031Primitive2DCandidate20261206/F031-primitive-2d-candidate-and-pilot.tar.gz verification/p1a-line-a-20261130/evidence/F031Primitive2DCandidate20261206/PUBLICATION.json verification/p1a-line-a-20261130/evidence/F031Primitive2DCandidate20261206/README.md verification/p1a-line-a-20261130/evidence/F032S1RetainedAscendingBudget20261206/F032-S1-retained-ascending-budget-objects.tar.gz verification/p1a-line-a-20261130/evidence/F032S1RetainedAscendingBudget20261206/PUBLICATION.json verification/p1a-line-a-20261130/evidence/F032S1RetainedAscendingBudget20261206/README.md verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/PUBLICATION.json verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/README.md verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/TAGGED_VALIDATION.json verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/VALIDATION.json verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/archive-part-000.bin verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/archive-part-001.bin)"
+          test "$(git rev-parse HEAD^)" = fd357fb639e9f58cd8f4bcc940b528aa5efc9ed1
+          expected="$(printf '%s\n' .github/workflows/lean.yml ImbalancedChen/P2ContinuousSieveRational.lean ImbalancedChen/P2OriginalCompactPrimitive2DPrefixPilot.lean ImbalancedChen/P2OriginalCompactPrimitive2DSoundness.lean verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/PUBLICATION.json verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/README.md verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-000.bin verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-001.bin verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-002.bin verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-003.bin)"
           actual="$(git diff --name-only HEAD^ HEAD | LC_ALL=C sort)"
           test "$actual" = "$expected"
           test "$(git rev-parse HEAD:ImbalancedChen/P2OriginalCompactPrimitive2D.lean)" = 6c05d2dffc9beaf0cdf7c1e2d0e77eb521e7f1e6
@@ -46,7 +46,16 @@ jobs:
           test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/VALIDATION.json)" = 65c1cae823eda08864fc63c2f610cf589d8779c5
           test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/archive-part-000.bin)" = e90ba0003ab80d20c071c8181e0666865d46efe0
           test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F035ActualTaggedCoefficient20261206/archive-part-001.bin)" = 12938305941016acd0aa512d72125c5b64ba9529
-          printf 'A author source baseline: %s\n' '1715ca56ffe5f0da3cf8a959dc01b33a8b68dc26'
+          test "$(git rev-parse HEAD:ImbalancedChen/P2ContinuousSieveRational.lean)" = 0c6b501141cae2faf005c009a06d9588f70b9011
+          test "$(git rev-parse HEAD:ImbalancedChen/P2OriginalCompactPrimitive2DPrefixPilot.lean)" = 2322981375bfc93a1c1f48a6500adc5ac0aa1e88
+          test "$(git rev-parse HEAD:ImbalancedChen/P2OriginalCompactPrimitive2DSoundness.lean)" = 76e4b59340e6dfcc52a2077428a9b73a6c93e8dd
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/PUBLICATION.json)" = 2a519aadb524e4a35b2703c35bed2d01fad0aeb2
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/README.md)" = 7961d8b89635a48b32aff748e9c807865006f71d
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-000.bin)" = ab3451d5052a6f68b61ca6085c46aceac5d0af32
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-001.bin)" = 75683be603ee9a85fa6f528ca756d32dfa49117b
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-002.bin)" = 82626e6c79946ef7b23b0ba0050b6c8a10fd3a9d
+          test "$(git rev-parse HEAD:verification/p1a-line-a-20261130/evidence/F031Primitive2DSoundness20261206/archive-part-003.bin)" = 4d397a6ae0a2b947acc2db59c8f12da80383ebc0
+          printf 'A author source baseline: %s\n' '3f9c4d82cbb065e30fe86d7ab2f20fb85ba6d4be'
       - name: Check out the existing pinned lean-action scripts
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -184,15 +193,15 @@ jobs:
             ImbalancedChen.Certificates.PairedV2Batch4To64Data \
             ImbalancedChen.Certificates.PairedV2Batch4To64 \
             ImbalancedChen.Certificates.PairedV2Prefix64
-      - name: Check the four exact added or updated A source modules
+      - name: Check exact A source deltas and F031 primitive prefix
         id: a-source-delta
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         timeout-minutes: 15
         run: |
-          "$RUNNER_TEMP/lean-ci/run-stage" a-source-delta lake build ImbalancedChen.P2OriginalCompactPrimitive2D ImbalancedChen.P2StageOneRetainedAscendingBudget ImbalancedChen.P4ASameRhoNormalizedError ImbalancedChen.P4AUpperTaggedParityCompiler
+          "$RUNNER_TEMP/lean-ci/run-stage" a-source-delta lake build ImbalancedChen.P2OriginalCompactPrimitive2D ImbalancedChen.P2StageOneRetainedAscendingBudget ImbalancedChen.P4ASameRhoNormalizedError ImbalancedChen.P4AUpperTaggedParityCompiler ImbalancedChen.P2ContinuousSieveRational ImbalancedChen.P2OriginalCompactPrimitive2DSoundness ImbalancedChen.P2OriginalCompactPrimitive2DPrefixPilot
       - name: Recheck ImbalancedChen with bundled Lean 4.33.0-rc1 leanchecker
         id: leanchecker
-        timeout-minutes: 25
+        timeout-minutes: 60
         env:
           LEANCHECKER_INPUT: 'true'
           LEAN4CHECKER_INPUT: 'false'
@@ -301,9 +310,11 @@ jobs:
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 14
-      # Cache archiving is optional and must not precede proof gates or retention.
+      # Preserve guarded build objects even if a subsequent verification stage fails.
+      # The required outcome and job conclusion still record all verification failures.
       - name: Check space for the optional Lake cache archive
         id: cache-space
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.runtime-audit.outcome == 'success' && steps.a-source-delta.outcome == 'success' }}
         continue-on-error: true
         timeout-minutes: 2
         run: |
@@ -326,7 +337,7 @@ jobs:
           fi
       - name: Save the existing Lake cache
         id: cache-save
-        if: ${{ success() && steps.cache-space.outcome == 'success' && steps.cache-space.outputs.save == 'true' }}
+        if: ${{ !cancelled() && steps.cache-space.outcome == 'success' && steps.cache-space.outputs.save == 'true' }}
         continue-on-error: true
         timeout-minutes: 3
         uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25

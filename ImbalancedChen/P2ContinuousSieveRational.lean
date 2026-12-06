@@ -55,21 +55,18 @@ theorem log_bounds (n : ℕ) (q : ℚ) (hq : 2 ≤ q) :
   have hratio : (1 + z) / (1 - z) = (q : ℝ) - 1 := by
     apply (div_eq_iff (by linarith : 1 - z ≠ 0)).2
     dsimp [z]
-    field_simp [ne_of_gt hqpos]
-    <;> ring
+    field_simp [ne_of_gt hqpos]; ring
   have hl := Real.sum_range_le_log_div hz0 hz1 n
   have hu := Real.log_div_le_sum_range_add hz0 hz1 n
   rw [hratio] at hl hu
   have hlcast : (logLower n q : ℝ) =
       2 * ∑ k ∈ Finset.range n, z ^ (2 * k + 1) / (2 * k + 1) := by
     dsimp [logLower, z]
-    push_cast
-    <;> rfl
+    push_cast; rfl
   have hucast : (logUpper n q : ℝ) =
       (logLower n q : ℝ) + 2 * z ^ (2 * n + 1) / (1 - z ^ 2) := by
     dsimp [logUpper, z]
-    push_cast
-    <;> rfl
+    push_cast; rfl
   constructor
   · rw [hlcast]
     linarith only [hl]
@@ -173,8 +170,7 @@ theorem D_le_rational_quadratic_tail {s : ℝ} (hs : 3 ≤ s) :
     _ ≤ ((306853 : ℝ) / 3000000) * (3 / s) ^ 2 :=
       mul_le_mul_of_nonneg_right hseed (sq_nonneg _)
     _ = (920559 : ℝ) / (1000000 * s ^ 2) := by
-      field_simp [ne_of_gt hspos]
-      <;> ring
+      field_simp [ne_of_gt hspos]; ring
 
 /-- A rational cell left endpoint supplies a uniform tail enclosure for D. -/
 theorem D_rational_tail_cell_bounds (a : ℚ) (s : ℝ)
