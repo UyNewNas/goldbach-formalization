@@ -1,0 +1,4 @@
+import ImbalancedChen.ActualPrimePolyhedralTestFunctions
+set_option pp.proofs false
+#print ImbalancedChen.tendsto_actualPrimeBoxTestSum_cube_affineGates
+#print axioms ImbalancedChen.tendsto_actualPrimeBoxTestSum_cube_affineGates

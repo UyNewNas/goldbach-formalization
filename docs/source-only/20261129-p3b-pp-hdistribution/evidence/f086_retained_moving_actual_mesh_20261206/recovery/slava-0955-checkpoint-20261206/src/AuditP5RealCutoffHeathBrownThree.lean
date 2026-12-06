@@ -1,0 +1,4 @@
+import ImbalancedChen.P5RealCutoffHeathBrownThree
+set_option pp.proofs false
+#print ImbalancedChen.P5Z.RealCutoffHeathBrownThree.order_three_identity
+#print axioms ImbalancedChen.P5Z.RealCutoffHeathBrownThree.order_three_identity

@@ -1,0 +1,4 @@
+import ImbalancedChen.RestrictedResidueScale
+set_option pp.proofs false
+#print ImbalancedChen.exists_manuscript_restrictedResidueScale_threshold
+#print axioms ImbalancedChen.exists_manuscript_restrictedResidueScale_threshold

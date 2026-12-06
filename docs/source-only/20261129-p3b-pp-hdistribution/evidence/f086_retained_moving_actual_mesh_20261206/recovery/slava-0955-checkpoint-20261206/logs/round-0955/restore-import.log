@@ -1,0 +1,17 @@
+ImbalancedChen.P5Z.RealCutoffHeathBrownThree.order_three_identity {y : ℝ} (hy : 0 ≤ y) {n : ℕ} (hn : ↑n ≤ y ^ 3) :
+  ArithmeticFunction.vonMangoldt n =
+    ∑ j ∈ Finset.range 3, (-1) ^ j * ↑(Nat.choose 3 (j + 1)) * (ImbalancedChen.P5Z.RealCutoffHeathBrownThree.term y j) n
+ImbalancedChen.P5Z.LiteralHeathBrownOccurrenceWords.literal_order_three_identity {y : ℝ} (hy : 0 ≤ y) {n : ℕ}
+  (hn : ↑n ≤ y ^ 3) :
+  ArithmeticFunction.vonMangoldt n =
+    ∑ j ∈ Finset.range 3,
+      (-1) ^ j * ↑(Nat.choose 3 (j + 1)) *
+        ∑ ps ∈ ImbalancedChen.P5Z.LiteralHeathBrownOccurrenceWords.factorTuples (2 * (j + 1)) n,
+          ImbalancedChen.P5Z.LiteralHeathBrownOccurrenceWords.tupleWeight
+            (ImbalancedChen.P5Z.LiteralHeathBrownOccurrenceWords.hbWord y j) ps
+ImbalancedChen.exists_manuscript_restrictedResidueScale_threshold {c C κ κ₀ : ℝ} (hc : 0 < c) (hC : 0 < C) (hκ : 0 < κ)
+  (hκ₀ : κ₀ < κ / (4 * (1 + κ))) :
+  0 < C⁻¹ ∧
+    ∃ N₀,
+      2 ≤ N₀ ∧
+        ∀ (N : ℕ), N₀ ≤ N → ∀ (x : ℝ), c * ↑N ^ (1 - κ₀) ≤ x → x ≤ C * ↑N → 1 < x ∧ C⁻¹ * x ≤ ↑N ∧ ↑N ≤ x ^ (1 + κ)

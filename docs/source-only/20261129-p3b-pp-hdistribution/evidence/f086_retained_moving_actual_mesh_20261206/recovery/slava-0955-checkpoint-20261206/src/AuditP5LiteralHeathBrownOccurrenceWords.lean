@@ -1,0 +1,4 @@
+import ImbalancedChen.P5LiteralHeathBrownOccurrenceWords
+set_option pp.proofs false
+#print ImbalancedChen.P5Z.LiteralHeathBrownOccurrenceWords.literal_order_three_identity
+#print axioms ImbalancedChen.P5Z.LiteralHeathBrownOccurrenceWords.literal_order_three_identity

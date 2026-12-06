@@ -82,7 +82,7 @@ theorem list_product_coefficient (fs : List (ArithmeticFunction ℝ)) :
     intro n
     by_cases hn : n=1
     · subst n; simp [factorTuples,tupleWeight]
-    · simp [factorTuples,tupleWeight,ArithmeticFunction.one_apply,hn]
+    · simp [factorTuples,hn]
   | cons f fs ih =>
     intro n
     rw [List.prod_cons,ArithmeticFunction.mul_apply]
