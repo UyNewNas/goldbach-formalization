@@ -33,7 +33,7 @@ theorem native_initial_bounded {N : ℕ} (hN : 1<N) {E : ℕ×ℕ → Prop} {t :
   have hApos : 0<A := zero_lt_one.trans_le hA
   have hAC : A*((N:ℝ)^(1-theta (coordinates N t)-2*buffer (coordinates N t))/A)=
       (N:ℝ)^(1-theta (coordinates N t)-2*buffer (coordinates N t)) := by
-    field_simp [hApos.ne'] <;> ring
+    field_simp [hApos.ne']
   have hc := actual_W_critical_intervals hN ht he
   have hs : actualDwellSupport
       (A*((N:ℝ)^(1-theta (coordinates N t)-2*buffer (coordinates N t))/A)) [slots t 1] := by
