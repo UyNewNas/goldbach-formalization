@@ -96,7 +96,7 @@ theorem p5z_eventually_logCube_le_singularNormalization
     C * (N : ℝ) / Real.log (N : ℝ) ^ 3 =
         (C / Real.log (N : ℝ)) *
           ((N : ℝ) / Real.log (N : ℝ) ^ 2) := by
-      field_simp [hlogpos.ne'] <;> ring
+      field_simp [hlogpos.ne']
     _ ≤ (epsilon * twinPrimeConstant) *
         ((N : ℝ) / Real.log (N : ℝ) ^ 2) :=
       mul_le_mul_of_nonneg_right hsmallN.le
