@@ -1,0 +1,22 @@
+OWNED DECLARATIONS AXIOM AUDIT PASS: 2
+theorem ImbalancedChen.P5Z.U1011OriginalSameQSeed.retained_moving_W_common_mesh_inputs : ∀ {r m : ℕ} (x : Fin 4 → ℝ)
+  (y : Fin r → ℝ) (a : Fin 4 → Fin (m + 1)) (c : Fin r → Fin (m + 1)),
+  x ∈ ImbalancedChen.logPrimeMeshCell 0 1 m a →
+    y ∈ ImbalancedChen.logPrimeMeshCell 0 1 m c →
+      ∀ (lo hi : Fin 4 → ℝ),
+        (∀ (i : Fin 4), lo i ≤ x i) →
+          (∀ (i : Fin 4), x i ≤ hi i) →
+            x 1 ≤ x 0 →
+              x 3 ≤ x 2 →
+                (∀ (i : Fin r), y i ≤ x 2) →
+                  ∀ (padding : ℝ),
+                    ImbalancedChen.logPrimeMeshStep 0 1 m ≤ padding →
+                      have u := ImbalancedChen.logPrimeMeshHi 0 1 m a;
+                      have v := ImbalancedChen.logPrimeMeshHi 0 1 m c;
+                      (∀ (i : Fin 4), lo i ≤ u i) ∧
+                        (∀ (i : Fin 4), u i ≤ hi i + padding) ∧
+                          0 ≤ u 2 ∧ u 1 ≤ u 0 ∧ u 3 ≤ u 2 ∧ ∀ (i : Fin r), v i ≤ u 2 :=
+⋯
+'ImbalancedChen.P5Z.U1011OriginalSameQSeed.retained_moving_W_common_mesh_inputs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
