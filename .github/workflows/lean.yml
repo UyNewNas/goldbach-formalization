@@ -26,7 +26,7 @@ jobs:
       - name: Verify unchanged accepted source and package pins
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = b882ce1c3306d221e4cad9ce24b60565d80aac96
+          test "$(git rev-parse HEAD^)" = b3d751e5f2ca32677f7493b29b31ccd77b594ece
           test "$(git rev-parse HEAD:ImbalancedChen)" = e00c391a0119591e440677f346d976f1597826cb
           test "$(git rev-parse HEAD:ImbalancedChen.lean)" = 4a2dfa5c752de03bfab8297ca2b9fa47e0209ff4
           test "$(git rev-parse HEAD:lake-manifest.json)" = 86cb11a7a4b1c8ee3cd1d583985b4c7877933a4f
@@ -153,7 +153,7 @@ jobs:
             ImbalancedChen.Certificates.RationalLogCertificate
       - name: Restore exact F031 objects outside the Lake build tree
         run: |
-          "$RUNNER_TEMP/lean-ci/run-stage" f031-archive python3 verification/p1a-line-a-20261130/ci/restore_f031_query.py "$RUNNER_TEMP/f031-query-isolated"
+          "$RUNNER_TEMP/lean-ci/run-stage" f031-archive python3 verification/p1a-line-a-20261130/ci/restore_f031_query.py "$RUNNER_TEMP/f031-query-isolated" "$GITHUB_WORKSPACE/.lake/build/lib/lean"
       - name: Kernel replay of the restored rational-query modules
         timeout-minutes: 15
         run: |
@@ -161,7 +161,18 @@ jobs:
           checker="$(elan which leanchecker)"
           test -x "$checker"
           base_path="$(lake env printenv LEAN_PATH)"
-          export LEAN_PATH="$RUNNER_TEMP/f031-query-isolated/lib:$base_path"
+          export LEAN_PATH
+          LEAN_PATH="$(python3 - "$base_path" "$GITHUB_WORKSPACE/.lake/build/lib/lean" "$RUNNER_TEMP/f031-query-isolated/lib" <<'PY'
+          from pathlib import Path
+          import os, sys
+          entries = sys.argv[1].split(os.pathsep)
+          src = Path(sys.argv[2]).resolve(strict=True)
+          positions = [i for i, p in enumerate(entries) if p and Path(p).resolve() == src]
+          assert len(positions) == 1, (src, entries)
+          entries[positions[0]] = sys.argv[3]
+          print(os.pathsep.join(entries))
+          PY
+          )"
           for target in P2OriginalCompactPrimitive2DQuery P2OriginalCompactPrimitive2DQueryTail; do
             # Call directly: lake env would overwrite the isolated path.
             "$RUNNER_TEMP/lean-ci/run-stage" "$target" "$checker" --verbose "ImbalancedChen.$target"
@@ -171,7 +182,18 @@ jobs:
         run: |
           set -euo pipefail
           base_path="$(lake env printenv LEAN_PATH)"
-          export LEAN_PATH="$RUNNER_TEMP/f031-query-isolated/lib:$base_path"
+          export LEAN_PATH
+          LEAN_PATH="$(python3 - "$base_path" "$GITHUB_WORKSPACE/.lake/build/lib/lean" "$RUNNER_TEMP/f031-query-isolated/lib" <<'PY'
+          from pathlib import Path
+          import os, sys
+          entries = sys.argv[1].split(os.pathsep)
+          src = Path(sys.argv[2]).resolve(strict=True)
+          positions = [i for i, p in enumerate(entries) if p and Path(p).resolve() == src]
+          assert len(positions) == 1, (src, entries)
+          entries[positions[0]] = sys.argv[3]
+          print(os.pathsep.join(entries))
+          PY
+          )"
           cat > "$RUNNER_TEMP/F031QueryImportAudit.lean" <<'LEAN'
           import ImbalancedChen.P2OriginalCompactPrimitive2DQueryTail
           import Lean
