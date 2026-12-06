@@ -1,0 +1,56 @@
+ImbalancedChen.P5Z.U1011OriginalSixteenSnappedTable.exists_uniform_snapped_profile_reserve (epsilon : ℝ)
+  (he : 0 < epsilon) :
+  ∃ delta,
+    0 < delta ∧
+      ∃ N0,
+        2 ≤ N0 ∧
+          ∀ (N : ℕ),
+            N0 ≤ N →
+              ∀ (d : ℝ),
+                0 < d →
+                  d ≤ delta →
+                    ∀ (snap : ImbalancedChen.P5Z.U11Integral.LogFour → ImbalancedChen.P5Z.U11Integral.LogFour)
+                      (switched : ImbalancedChen.P5Z.U11Integral.LogFour → ℝ) (mask : Set (ℝ × ℝ))
+                      (keep : (Fin 4 → ℕ) → Prop),
+                      (∀ p ∈ ImbalancedChen.actualPrimeBoxTuples N (fun x => 417 / 5000) fun x => 59 / 250,
+                          keep p →
+                            ImbalancedChen.actualPrimeTupleLog N p ∈
+                              ImbalancedChen.P5Z.U11Integral.originalDomain mask) →
+                        |ImbalancedChen.P5Z.U1011AdaptivePrimeError.maskedTestSum N (fun x => 417 / 5000)
+                                (fun x => 59 / 250) keep
+                                (ImbalancedChen.P5Z.U1011OriginalSixteenKnotPayment.originalEnvelope switched) -
+                              ImbalancedChen.P5Z.U1011AdaptivePrimeError.maskedTestSum N (fun x => 417 / 5000)
+                                (fun x => 59 / 250) keep
+                                (ImbalancedChen.P5Z.U1011OriginalSixteenKnotPayment.replacementEnvelope
+                                  (ImbalancedChen.P5Z.U1011OriginalSixteenSnappedTable.snappedProfile d snap)
+                                  switched)| <
+                          epsilon
+ImbalancedChen.P5Z.U1011OriginalSwitchedOscillation.exists_actual_switched_mesh {epsilon : ℝ} (hepsilon : 0 < epsilon) :
+  ∃ m,
+    ∀ (mask : Set (ℝ × ℝ)) (j : Fin 4 → Fin (m + 1)),
+      ∀ v ∈ ImbalancedChen.P5Z.U11Integral.originalDomain mask,
+        v ∈ ImbalancedChen.logPrimeMeshCell (417 / 5000) (59 / 250) m j →
+          |ImbalancedChen.P5Z.U11Integral.switchedKernel ImbalancedChen.currentK LiLiuPrereqBuchstab.buchstab v -
+                ImbalancedChen.P5Z.U1011OriginalSwitchedOscillation.extendedSwitched
+                  (ImbalancedChen.logPrimeMeshLo (417 / 5000) (59 / 250) m j)| ≤
+            epsilon
+ImbalancedChen.actualExtendedThirdSelectedPair_factorization {e κ δ A : ℝ} {m : ℕ}
+  {j : ImbalancedChen.ActualExtendedThirdDyadicLabel m} (he0 : 0 < e) (he : e ≤ 1 / 384) (hκ : κ ≤ e / 4) (hδ0 : 0 < δ)
+  (hδ : δ < 1 / 100000) (hδfine : δ ≤ e / 32) (hmesh : ImbalancedChen.actualExtendedThirdDyadicStep m ≤ e / 32)
+  (hfull : ImbalancedChen.actualExtendedThirdDyadicHi m j 0 ≤ ImbalancedChen.VariableEnvelope.mu - 4 * e)
+  {t : Fin 3 → ℝ} (ht : t ∈ ImbalancedChen.actualExtendedThirdPhysicalCell m j) (yz : Bool)
+  (hk : ImbalancedChen.actualExtendedThirdLeastWinningIndex e m j = if yz = true then 7 else 6) (x : ℝ) (hx : 1 < x)
+  (p : Fin 3 → ℕ)
+  (hs : ImbalancedChen.actualSelectedPrimeCoordinates x p ∈ ImbalancedChen.actualExtendedThirdPhysicalCell m j)
+  (tail : List ℕ) (hpositive : ∀ q ∈ p 0 :: p 1 :: p 2 :: tail, 0 < q)
+  (hsupport :
+    ImbalancedChen.actualDwellSupport (x ^ ImbalancedChen.actualExtendedThirdPhysicalLevel e m j)
+      (p 0 :: p 1 :: p 2 :: tail))
+  (hAlower : x ^ δ ≤ A) (hAupper : A ≤ x ^ (1 / 3 - δ / 2)) :
+  have θ := ImbalancedChen.actualExtendedThirdPairParameter e m j t yz;
+  have abc := ImbalancedChen.actualSelectedPairFactors (x ^ (θ - 2 * δ)) A yz p tail;
+  abc.1 * abc.2.1 * abc.2.2 = (p 0 :: p 1 :: p 2 :: tail).prod ∧
+    ↑abc.1 ≤ A ∧
+      A ^ 2 * ↑abc.2.1 * ↑abc.2.2 ^ 2 ≤ x ^ (1 - 3 * δ) ∧
+        x ^ (7 * (1 + 3 * κ) / 32) * A * ↑abc.1 * ↑abc.2.1 ^ 5 * ↑abc.2.2 ^ 2 ≤ x ^ (2 - 3 * δ) ∧
+          (A * ↑abc.2.2 / ↑abc.2.1) ^ (7 / 16) * A * ↑abc.1 * ↑abc.2.1 ^ 5 * ↑abc.2.2 ^ 2 ≤ x ^ (2 - 2 * δ)

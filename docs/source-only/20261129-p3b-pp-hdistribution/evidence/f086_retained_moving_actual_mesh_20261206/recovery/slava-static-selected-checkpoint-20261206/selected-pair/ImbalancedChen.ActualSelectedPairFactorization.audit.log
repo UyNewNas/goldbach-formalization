@@ -1,0 +1,43 @@
+OWNED DECLARATIONS AXIOM AUDIT PASS: 5
+theorem ImbalancedChen.actualExtendedThirdSelectedPair_factorization : ∀ {e κ δ A : ℝ} {m : ℕ}
+  {j : ImbalancedChen.ActualExtendedThirdDyadicLabel m},
+  0 < e →
+    e ≤ 1 / 384 →
+      κ ≤ e / 4 →
+        0 < δ →
+          δ < 1 / 100000 →
+            δ ≤ e / 32 →
+              ImbalancedChen.actualExtendedThirdDyadicStep m ≤ e / 32 →
+                ImbalancedChen.actualExtendedThirdDyadicHi m j 0 ≤ ImbalancedChen.VariableEnvelope.mu - 4 * e →
+                  ∀ {t : Fin 3 → ℝ},
+                    t ∈ ImbalancedChen.actualExtendedThirdPhysicalCell m j →
+                      ∀ (yz : Bool),
+                        (ImbalancedChen.actualExtendedThirdLeastWinningIndex e m j = if yz = true then 7 else 6) →
+                          ∀ (x : ℝ),
+                            1 < x →
+                              ∀ (p : Fin 3 → ℕ),
+                                ImbalancedChen.actualSelectedPrimeCoordinates x p ∈
+                                    ImbalancedChen.actualExtendedThirdPhysicalCell m j →
+                                  ∀ (tail : List ℕ),
+                                    (∀ q ∈ p 0 :: p 1 :: p 2 :: tail, 0 < q) →
+                                      ImbalancedChen.actualDwellSupport
+                                          (x ^ ImbalancedChen.actualExtendedThirdPhysicalLevel e m j)
+                                          (p 0 :: p 1 :: p 2 :: tail) →
+                                        x ^ δ ≤ A →
+                                          A ≤ x ^ (1 / 3 - δ / 2) →
+                                            have θ := ImbalancedChen.actualExtendedThirdPairParameter e m j t yz;
+                                            have abc :=
+                                              ImbalancedChen.actualSelectedPairFactors (x ^ (θ - 2 * δ)) A yz p tail;
+                                            abc.1 * abc.2.1 * abc.2.2 = (p 0 :: p 1 :: p 2 :: tail).prod ∧
+                                              ↑abc.1 ≤ A ∧
+                                                A ^ 2 * ↑abc.2.1 * ↑abc.2.2 ^ 2 ≤ x ^ (1 - 3 * δ) ∧
+                                                  x ^ (7 * (1 + 3 * κ) / 32) * A * ↑abc.1 * ↑abc.2.1 ^ 5 *
+                                                        ↑abc.2.2 ^ 2 ≤
+                                                      x ^ (2 - 3 * δ) ∧
+                                                    (A * ↑abc.2.2 / ↑abc.2.1) ^ (7 / 16) * A * ↑abc.1 * ↑abc.2.1 ^ 5 *
+                                                        ↑abc.2.2 ^ 2 ≤
+                                                      x ^ (2 - 2 * δ) :=
+⋯
+'ImbalancedChen.actualExtendedThirdSelectedPair_factorization' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
