@@ -1,0 +1,105 @@
+"""Prepared single-module replay; never run successfully in this checkpoint.
+
+Reuse the C6 object and pinned project dependencies. This is a target-specific
+driver based on the existing C6 audit sequence, not a cache backup tool.
+The established lean_cache.py remains the archive/restore tool after PASS.
+"""
+from pathlib import Path
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--source-dir', required=True, type=Path)
+parser.add_argument('--c6-root', type=Path, default=Path('/workspace/c-f086-w-physical-family-W-20261207'))
+parser.add_argument('--project', type=Path, default=Path('/workspace/goldbach-line-c'))
+parser.add_argument('--output-root', type=Path, default=Path('/workspace/c-f086-w-uniform-rank-mesh-20261208'))
+parser.add_argument('--lean-bin-dir', type=Path, default=Path('/opt/lean/bin'))
+args = parser.parse_args()
+NAME = 'P5OriginalWUniformRankMesh'
+MODULE = 'ImbalancedChen.' + NAME
+NS = 'ImbalancedChen.P5Z.OriginalWUniformRankMesh.'
+required_names = ['selected_W_row_retained_rank_le', 'exists_selected_W_row_uniform_mesh_budget',
+                  'exists_actual_outerSigma_uniform_rank_mesh_W']
+source = args.source_dir / 'ImbalancedChen' / (NAME + '.lean')
+manifest = json.loads((Path(__file__).with_name('candidate-manifest.json')).read_text())
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+assert sha(source) == manifest['source_sha256'], 'Candidate bytes differ from the recorded source.'
+lean = args.lean_bin_dir / 'lean'
+checker = args.lean_bin_dir / 'leanchecker'
+version = subprocess.check_output([str(lean), '--version'], text=True)
+assert '4.33.0-rc1' in version and '62eed1db4d67' in version, version
+assert checker.is_file(), 'The pinned independent kernel checker is unavailable.'
+for name, rev in [('mathlib', 'e4c91783ca8e6a7c693ae624ade32fd22d4e43c1'),
+                  ('goldbach', '09b97db5764ade1246bfb77206baa1b124760958')]:
+    actual = subprocess.check_output(['git', '-C', str(args.project / '.lake/packages' / name),
+                                      'rev-parse', 'HEAD'], text=True).strip()
+    assert actual == rev, (name, actual, rev)
+c6_source = args.c6_root / 'src/ImbalancedChen/P5OriginalWPhysicalAtomFamilyW.lean'
+c6_object = args.c6_root / 'lib/ImbalancedChen/P5OriginalWPhysicalAtomFamilyW.olean'
+assert sha(c6_source) == '6f4834baab1fd60f091f48cb192766c4a9a038f05daa88031209e6fd0ef5bd5a'
+assert sha(c6_object) == '406e37e916a0e1f2e43cd27c30a3c9e867e30b422e994f2aeaec081f33860662'
+inherited_path = (args.c6_root / 'lean-path.txt').read_text().strip()
+assert inherited_path.split(':')[0] == str(args.c6_root / 'lib')
+root = args.output_root
+assert not root.exists(), 'Use a fresh isolated output directory; inspect any previous attempt first.'
+(root / 'lib/ImbalancedChen').mkdir(parents=True)
+(root / 'logs').mkdir()
+shutil.copytree(args.source_dir, root / 'src')
+env = {**os.environ, 'LEAN_PATH': str(root / 'lib') + ':' + inherited_path}
+(root / 'lean-path.txt').write_text(env['LEAN_PATH'] + '\n')
+receipts = []
+
+
+def run(gate, command):
+    started = time.time()
+    result = subprocess.run(command, cwd=root / 'src', env=env, text=True,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
+    log = root / 'logs' / (gate + '.log')
+    log.write_text(result.stdout)
+    row = {'gate': gate, 'command': command, 'exit': result.returncode,
+           'seconds': time.time() - started, 'log_sha256': sha(log)}
+    receipts.append(row)
+    (root / 'replay-receipts.json').write_text(json.dumps(receipts, indent=2) + '\n')
+    print(json.dumps(row), flush=True)
+    if result.returncode:
+        print(result.stdout[-20000:], flush=True)
+        raise SystemExit(result.returncode)
+    return result.stdout
+
+
+run('compile', [str(lean), '-DwarningAsError=true', '-o', str(root / 'lib/ImbalancedChen' / (NAME + '.olean')),
+                '-i', str(root / 'lib/ImbalancedChen' / (NAME + '.ilean')), 'ImbalancedChen/' + NAME + '.lean'])
+audit = run('audit', [str(lean), '-DwarningAsError=true', 'AuditWUniformRankMesh.lean'])
+reports = re.findall(r"'([^']+)' depends on axioms: \[([\s\S]*?)\]", audit)
+assert {decl for decl, _ in reports} == {NS + name for name in required_names}
+for decl, body in reports:
+    assert {part.strip().split('.{', 1)[0] for part in body.split(',')} <= {
+        'propext', 'Classical.choice', 'Quot.sound'}, decl
+edges = [line for line in audit.splitlines() if line.startswith('DIRECT_EDGE|')]
+for target in [NS + required_names[0], NS + required_names[1],
+               'ImbalancedChen.P5Z.OriginalWPhysicalAtomFamilyW.actual_outerSigma_fixed_rank_mesh_W']:
+    assert 'DIRECT_EDGE|value|' + NS + required_names[2] + '|' + target in edges, target
+(root / 'direct-dependency-edges.json').write_text(json.dumps(edges, indent=2) + '\n')
+resolution = run('resolution', [str(lean), '--deps', 'ResolveWUniformRankMeshImports.lean'])
+assert str(root / 'lib/ImbalancedChen' / (NAME + '.olean')) in resolution.splitlines()
+run('kernel', [str(checker), '--verbose', MODULE])
+report = {'status': 'COMPILED_AUDITED_KERNEL_PASS_ARCHIVE_PENDING', 'module': MODULE,
+          'source_sha256': sha(root / 'src/ImbalancedChen' / (NAME + '.lean')),
+          'olean_sha256': sha(root / 'lib/ImbalancedChen' / (NAME + '.olean')),
+          'ilean_sha256': sha(root / 'lib/ImbalancedChen' / (NAME + '.ilean')),
+          'axioms': reports, 'direct_edges': len(edges), 'prior_modules_recompiled': 0,
+          'original_formula_closures': 0, 'S1_terminal_closures': 0,
+          'archive_restored': False, 'release_published': False}
+(root / 'replay-result.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
+print(json.dumps(report), flush=True)
