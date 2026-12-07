@@ -153,6 +153,67 @@ theorem residual_ceiling (i : Row) {t : Physical} (ht : t ∈ box i) :
     simp only [eval_sub,eval_total] at hh
     linarith only [LL b,hgap,hh]
 
+/-- Frozen F029 local lower bound before replacing the physical coordinate
+product by whole-box upper endpoints. The positive part and both original
+whole-box residual bounds are retained. -/
+def pointwiseLower (i : Row) (t : Physical) : ℝ :=
+  4 * max 0 (gap i t) /
+    ((oldResidual i : ℝ) * (newResidual i : ℝ) * (∏ j, t j))
+
+/-- The existing numerical row test is obtained from the F029 pointwise
+bound by the positive coordinate-density comparison on this same box. -/
+theorem rowTest_le_pointwiseLower (i : Row) {t : Physical} (ht : t ∈ box i) :
+    rowTest i t ≤ pointwiseLower i t := by
+  have htpos (j : Fin 6) : 0 < t j := by
+    have hx : (1/50:ℝ) ≤ lift (lowerQ i) j := by exact_mod_cast low i j
+    exact (by norm_num : (0:ℝ)<1/50).trans_le (hx.trans (mem_logPrimeBox.mp ht j).1)
+  have hQ : 0 < ∏ j,t j := Finset.prod_pos (fun j _ => htpos j)
+  have ho : 0 < (oldResidual i : ℝ) := by exact_mod_cast (residuals_pos i).1
+  have hn : 0 < (newResidual i : ℝ) := by exact_mod_cast (residuals_pos i).2
+  have hM : ∏ j,t j ≤ ∏ j,lift (upperQ i) j :=
+    Finset.prod_le_prod (fun j _ => (htpos j).le) (fun j _ => (mem_logPrimeBox.mp ht j).2.le)
+  have hden : (oldResidual i:ℝ)*(newResidual i:ℝ)*(∏ j,t j) ≤
+      (oldResidual i:ℝ)*(newResidual i:ℝ)*(∏ j,lift (upperQ i) j) :=
+    mul_le_mul_of_nonneg_left hM (mul_pos ho hn).le
+  have hnum : 0 ≤ 4 * max 0 (gap i t) :=
+    mul_nonneg (by norm_num) (le_max_left _ _)
+  change rowTest i t ≤
+    4 * max 0 (gap i t) / ((oldResidual i:ℝ)*(newResidual i:ℝ)*(∏ j,t j))
+  calc
+    _ = 4 * max 0 (gap i t) /
+      ((oldResidual i:ℝ)*(newResidual i:ℝ)*(∏ j,lift (upperQ i) j)) := by
+        simp [rowTest,prefQ,lift] <;> ring
+    _ ≤ _ := div_le_div_of_nonneg_left hnum (mul_pos (mul_pos ho hn) hQ) hden
+
+/-- On the original positive-gap action region, the exact F029 local bound
+is below the same-node ordinary saving. The actual inherited cap and its
+positive residual are explicit; no claim is made about a signed difference
+on an inactive region. -/
+theorem pointwiseLower_le_actual_ordinary (i : Row) {t : Physical} (ht : t ∈ box i) {L : ℝ}
+    (hstrict : oldUpper i t < endpoint i t) (hparent : L ≤ oldUpper i t)
+    (hres : 0 < L-S6 t) :
+    pointwiseLower i t ≤ 4*(endpoint i t-L)/((L-S6 t)*(endpoint i t-S6 t)*(∏ j,t j)) := by
+  have htpos (j : Fin 6) : 0 < t j := by
+    have hx : (1/50:ℝ) ≤ lift (lowerQ i) j := by exact_mod_cast low i j
+    exact (by norm_num : (0:ℝ)<1/50).trans_le (hx.trans (mem_logPrimeBox.mp ht j).1)
+  have hQ : 0 < ∏ j,t j := Finset.prod_pos (fun j _ => htpos j)
+  have hP := residual_ceiling i ht
+  have ho : L-S6 t ≤ (oldResidual i:ℝ) := (sub_le_sub_right hparent _).trans (hP.2.1 hstrict.le)
+  have hr : 0 < endpoint i t-S6 t := hres.trans_le (sub_le_sub_right (hparent.trans hstrict.le) _)
+  have hden : (L-S6 t)*(endpoint i t-S6 t)*(∏ j,t j) ≤
+      (oldResidual i:ℝ)*(newResidual i:ℝ)*(∏ j,t j) :=
+    mul_le_mul_of_nonneg_right
+      (mul_le_mul ho hP.1 hr.le (hres.le.trans ho)) hQ.le
+  have hd0 := mul_pos (mul_pos hres hr) hQ
+  have hnum : 0 ≤ 4*(endpoint i t-oldUpper i t) := by linarith
+  calc
+    _ = 4*(endpoint i t-oldUpper i t)/
+      ((oldResidual i:ℝ)*(newResidual i:ℝ)*(∏ j,t j)) := by
+        simp only [pointwiseLower,gap,max_eq_right (sub_nonneg.mpr hstrict.le)]
+    _ ≤ 4*(endpoint i t-oldUpper i t)/((L-S6 t)*(endpoint i t-S6 t)*(∏ j,t j)) :=
+      div_le_div_of_nonneg_left hnum hd0 hden
+    _ ≤ _ := div_le_div_of_nonneg_right (by linarith) hd0.le
+
 /-- Bound the literal signed ordinary rational difference against this
 row's own positive mass on the active region. Both denominator upper
 bounds and all six coordinate weights are applied after taking the
@@ -161,28 +222,8 @@ theorem rowTest_le_actual_ordinary (i : Row) {t : Physical} (ht : t ∈ box i) {
     (hstrict : oldUpper i t < endpoint i t) (hparent : L ≤ oldUpper i t)
     (hres : 0 < L-S6 t) :
     rowTest i t ≤ 4*(endpoint i t-L)/((L-S6 t)*(endpoint i t-S6 t)*(∏ j,t j)) := by
-  have htpos (j : Fin 6) : 0 < t j := by
-    have hx : (1/50:ℝ) ≤ lift (lowerQ i) j := by exact_mod_cast low i j
-    exact (by norm_num : (0:ℝ)<1/50).trans_le (hx.trans (mem_logPrimeBox.mp ht j).1)
-  have hQ : 0 < ∏ j,t j := Finset.prod_pos (fun j _ => htpos j)
-  have hP := residual_ceiling i ht
-  have ho : L-S6 t ≤ (oldResidual i:ℝ) := (sub_le_sub_right hparent _).trans (hP.2.1 hstrict.le)
-  have hr : 0 < endpoint i t-S6 t := hres.trans_le (sub_le_sub_right (hparent.trans hstrict.le) _)
-  have hM : ∏ j,t j ≤ ∏ j,lift (upperQ i) j :=
-    Finset.prod_le_prod (fun j _ => (htpos j).le) (fun j _ => (mem_logPrimeBox.mp ht j).2.le)
-  have hden : (L-S6 t)*(endpoint i t-S6 t)*(∏ j,t j) ≤
-      (oldResidual i:ℝ)*(newResidual i:ℝ)*(∏ j,lift (upperQ i) j) :=
-    mul_le_mul (mul_le_mul ho hP.1 hr.le (hres.le.trans ho)) hM hQ.le
-      (mul_nonneg (hres.le.trans ho) (hr.le.trans hP.1))
-  have hd0 := mul_pos (mul_pos hres hr) hQ
-  have hnum : 0 ≤ 4*(endpoint i t-oldUpper i t) := by linarith
-  calc
-    _ = 4*(endpoint i t-oldUpper i t)/
-      ((oldResidual i:ℝ)*(newResidual i:ℝ)*(∏ j,lift (upperQ i) j)) := by
-        simp [rowTest,prefQ,gap,max_eq_right (sub_nonneg.mpr hstrict.le),lift] <;> ring
-    _ ≤ 4*(endpoint i t-oldUpper i t)/((L-S6 t)*(endpoint i t-S6 t)*(∏ j,t j)) :=
-      div_le_div_of_nonneg_left hnum hd0 hden
-    _ ≤ _ := div_le_div_of_nonneg_right (by linarith) hd0.le
+  exact (rowTest_le_pointwiseLower i ht).trans
+    (pointwiseLower_le_actual_ordinary i ht hstrict hparent hres)
 
 end
 end ImbalancedChen.P4AOriginalSavedSixthIntegral
