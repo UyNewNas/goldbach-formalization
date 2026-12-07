@@ -1,0 +1,814 @@
+{
+  "status": "SOURCE_REGISTER_AND_EXISTING_COMPILED_AUDIT_NOT_FULL_TERMINAL_CLOSURE",
+  "upstream_pin": "09b97db5764ade1246bfb77206baa1b124760958",
+  "requested_keys": [
+    "primeCounting_asymptotic_real",
+    "tendsto_weightedPrimeReciprocalLogSum",
+    "mertens_product_formula",
+    "primeProduct_asymptotic_order",
+    "tendsto_primeReciprocalLogInterval",
+    "lowerWeight_boundedOne",
+    "upperWeight_boundedOne",
+    "lowerWeight_active",
+    "upperWeight_active",
+    "lowerWeight_divisor_sum",
+    "upperWeight_divisor_sum",
+    "exists_smallWeight_source_density_sandwich",
+    "exists_progressionOmega_dimensionOneProductBound",
+    "exists_goldbachB8PlusBoundingSieve_dimensionOneLocalProductBound",
+    "exists_actualT_exp_bound",
+    "lowerRosserSetDensitySum_eq_euler_sub_suzukiActualT_all_supported",
+    "sourceDiscreteEuler_eq_suzukiVProduct_nat",
+    "exists_lemma14_4_movingRange_rounded_allDepth_uniform_in_S_of_source",
+    "exists_lowerRosserDensity_continuousLowerFactor_of_suzuki_literal_allDepth_uniform_in_S_of_source",
+    "eventually_all_depth_suzuki_error_half",
+    "finiteSourceLayer_odd_le_suzukiContinuousUpperFactor_sub_one",
+    "upperRosserSuzukiExactBridge",
+    "mainSum_lowerRosserWeight_eq_suzukiLowerDensity_of_all_lt",
+    "jr1965Section13HatSourceContract",
+    "summable_suzukiProposition118SourceTPlus_of_sourceContract",
+    "summable_suzukiProposition118SourceTMinus_of_sourceContract",
+    "suzukiProposition118SourceQ_nonneg_and_le_hat",
+    "suzukiLayer_one_antitoneOn_parityDomain",
+    "suzukiLayer_one_continuousOn_parityDomain",
+    "suzukiProposition118SourceTMinus_weighted_sub",
+    "suzukiProposition118SourceTPlus_weighted_sub",
+    "hasDerivAt_weighted_suzukiProposition118SourceQ",
+    "suzukiLowerSieveFactorFirstInterval_eq_log",
+    "suzukiLowerSieveAmplitude_eq_two_mul_exp_eulerMascheroni_of_sourceContract"
+  ],
+  "missing_keys": [],
+  "entries": [
+    {
+      "key": "primeCounting_asymptotic_real",
+      "providers": [
+        {
+          "source_file": "AnalyticNumberTheory/PrimeDistribution/PrimeNumberTheorem.lean",
+          "line": 23,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/AnalyticNumberTheory/PrimeDistribution/PrimeNumberTheorem.lean#L23",
+          "source_declaration_excerpt": "theorem primeCounting_asymptotic_real :\n    ∃ c : ℝ → ℝ, c =o[atTop] (fun _ => (1 : ℝ)) ∧\n      ∀ x : ℝ,\n        Nat.primeCounting ⌊x⌋₊ = (1 + c x) * x / log x :=",
+          "source_sha256": "ca3e6a483cd5964bc03e7c6e00ce65c73e43aff7a10099408a4506d67fb10401",
+          "compiled_provider_matches": [],
+          "status": "PINNED_UPSTREAM_SOURCE_PRESENT_NOT_FRESH_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "tendsto_weightedPrimeReciprocalLogSum",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/Arithmetic/MertensTheorem.lean",
+          "line": 750,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/Arithmetic/MertensTheorem.lean#L750",
+          "source_declaration_excerpt": "theorem tendsto_weightedPrimeReciprocalLogSum\n    {a b : ℝ} (ha : 0 < a) (hab : a < b)\n    {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Icc a b)) :\n    Tendsto (fun N : ℕ => weightedPrimeReciprocalLogSum f N a b)\n      atTop (nhds (∫ x in a..b, f x / x)) := by",
+          "source_sha256": "7e6cb18f3aedc340c585693f4ce28d5f2e22428df38189f1f393547731b89cde",
+          "compiled_provider_matches": [],
+          "status": "PINNED_UPSTREAM_SOURCE_PRESENT_NOT_FRESH_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "mertens_product_formula",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/Arithmetic/MertensTheorem.lean",
+          "line": 867,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/Arithmetic/MertensTheorem.lean#L867",
+          "source_declaration_excerpt": "theorem mertens_product_formula :\n    ∃ C : ℝ,\n      ∀ x : ℕ, 2 ≤ x →\n        |primeProduct x - exp (-eulerMascheroniConstant) / log x| ≤\n          C / (log x) ^ 2 := by",
+          "source_sha256": "7e6cb18f3aedc340c585693f4ce28d5f2e22428df38189f1f393547731b89cde",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.Arithmetic.MertensTheorem",
+              "name": "MathlibNt.SieveTheory.MertensTheorem.mertens_product_formula",
+              "type": "∃ C,\n  ∀ (x : ℕ),\n    2 ≤ x →\n      |MathlibNt.SieveTheory.MertensTheorem.primeProduct x - Real.exp (-Real.eulerMascheroniConstant) / Real.log ↑x| ≤\n        C / Real.log ↑x ^ 2"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "primeProduct_asymptotic_order",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/Arithmetic/MertensTheorem.lean",
+          "line": 907,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/Arithmetic/MertensTheorem.lean#L907",
+          "source_declaration_excerpt": "theorem primeProduct_asymptotic_order :\n    ∃ c₁ c₂ : ℝ, 0 < c₁ ∧ ∀ x : ℕ, 2 ≤ x →\n      c₁ / log x ≤ primeProduct x ∧ primeProduct x ≤ c₂ / log x := by",
+          "source_sha256": "7e6cb18f3aedc340c585693f4ce28d5f2e22428df38189f1f393547731b89cde",
+          "compiled_provider_matches": [],
+          "status": "PINNED_UPSTREAM_SOURCE_PRESENT_NOT_FRESH_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "tendsto_primeReciprocalLogInterval",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/Arithmetic/PrimeReciprocalLogScale.lean",
+          "line": 203,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/Arithmetic/PrimeReciprocalLogScale.lean#L203",
+          "source_declaration_excerpt": "theorem tendsto_primeReciprocalLogInterval {a b : ℝ}\n    (ha : 0 < a) (hab : a < b) :\n    Tendsto (fun N : ℕ => primeReciprocalLogInterval N a b)\n      atTop (nhds (Real.log (b / a))) := by",
+          "source_sha256": "ee42f164aa3896e8ea2d89ede1292e80aa43153662614244b98c074ab7115065",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.Arithmetic.PrimeReciprocalLogScale",
+              "name": "MathlibNt.SieveTheory.PrimeReciprocalLogScale.tendsto_primeReciprocalLogInterval",
+              "type": "∀ {a b : ℝ},\n  0 < a →\n    a < b →\n      Filter.Tendsto (fun N => MathlibNt.SieveTheory.PrimeReciprocalLogScale.primeReciprocalLogInterval N a b)\n        Filter.atTop (nhds (Real.log (b / a)))"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "lowerWeight_boundedOne",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LiLiuPrereqWFSmallRosser.lean",
+          "line": 56,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LiLiuPrereqWFSmallRosser.lean#L56",
+          "source_declaration_excerpt": "theorem lowerWeight_boundedOne (M : ℕ) (L : ℝ) : BoundedOne (lowerWeight M L) := by",
+          "source_sha256": "e455e327e217b4d0df3331a07e8e5e5aec90d0b89408aafddfa71a416297bbd7",
+          "compiled_provider_matches": [],
+          "status": "PINNED_UPSTREAM_SOURCE_PRESENT_NOT_FRESH_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "upperWeight_boundedOne",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LiLiuPrereqWFSmallRosser.lean",
+          "line": 385,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LiLiuPrereqWFSmallRosser.lean#L385",
+          "source_declaration_excerpt": "theorem upperWeight_boundedOne (M : ℕ) (L : ℝ) : BoundedOne (upperWeight M L) := by",
+          "source_sha256": "e455e327e217b4d0df3331a07e8e5e5aec90d0b89408aafddfa71a416297bbd7",
+          "compiled_provider_matches": [],
+          "status": "PINNED_UPSTREAM_SOURCE_PRESENT_NOT_FRESH_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "lowerWeight_active",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LiLiuPrereqWFSmallRosser.lean",
+          "line": 50,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LiLiuPrereqWFSmallRosser.lean#L50",
+          "source_declaration_excerpt": "theorem lowerWeight_active {M n : ℕ} {L : ℝ} (h : lowerWeight M L n ≠ 0) :\n    n ∈ M.divisors ∧ (n : ℝ) < L ∧ LowerAdmissibleSet L n.primeFactors := by",
+          "source_sha256": "e455e327e217b4d0df3331a07e8e5e5aec90d0b89408aafddfa71a416297bbd7",
+          "compiled_provider_matches": [],
+          "status": "PINNED_UPSTREAM_SOURCE_PRESENT_NOT_FRESH_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "upperWeight_active",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LiLiuPrereqWFSmallRosser.lean",
+          "line": 379,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LiLiuPrereqWFSmallRosser.lean#L379",
+          "source_declaration_excerpt": "theorem upperWeight_active {M n : ℕ} {L : ℝ} (h : upperWeight M L n ≠ 0) :\n    n ∈ M.divisors ∧ (n : ℝ) < L ∧ UpperAdmissibleSet L n.primeFactors := by",
+          "source_sha256": "e455e327e217b4d0df3331a07e8e5e5aec90d0b89408aafddfa71a416297bbd7",
+          "compiled_provider_matches": [],
+          "status": "PINNED_UPSTREAM_SOURCE_PRESENT_NOT_FRESH_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "lowerWeight_divisor_sum",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LiLiuPrereqWFSmallRosser.lean",
+          "line": 292,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LiLiuPrereqWFSmallRosser.lean#L292",
+          "source_declaration_excerpt": "theorem lowerWeight_divisor_sum {M n : ℕ} {L : ℝ}\n    (hM : Squarefree M) (hL : ∀ p ∈ M.primeFactors, (p : ℝ) < L) (hn : n ∣ M) :\n    ∑ d ∈ n.divisors, lowerWeight M L d ≤ if n = 1 then 1 else 0 := by",
+          "source_sha256": "e455e327e217b4d0df3331a07e8e5e5aec90d0b89408aafddfa71a416297bbd7",
+          "compiled_provider_matches": [],
+          "status": "PINNED_UPSTREAM_SOURCE_PRESENT_NOT_FRESH_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "upperWeight_divisor_sum",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LiLiuPrereqWFSmallRosser.lean",
+          "line": 656,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LiLiuPrereqWFSmallRosser.lean#L656",
+          "source_declaration_excerpt": "theorem upperWeight_divisor_sum {M n : ℕ} {L : ℝ}\n    (hM : Squarefree M) (hL : 1 < L) (hn : n ∣ M) :\n    (if n = 1 then 1 else 0) ≤ ∑ d ∈ n.divisors, upperWeight M L d := by",
+          "source_sha256": "e455e327e217b4d0df3331a07e8e5e5aec90d0b89408aafddfa71a416297bbd7",
+          "compiled_provider_matches": [],
+          "status": "PINNED_UPSTREAM_SOURCE_PRESENT_NOT_FRESH_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "exists_smallWeight_source_density_sandwich",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LiLiuPrereqWFFundamentalLemma.lean",
+          "line": 147,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LiLiuPrereqWFFundamentalLemma.lean#L147",
+          "source_declaration_excerpt": "theorem exists_smallWeight_source_density_sandwich :\n    ∃ C : ℝ, 0 < C ∧ ∀ ε : ℝ, 0 < ε → ε < 1 / 8 →\n      ∃ D₀ : ℝ, 2 ≤ D₀ ∧ ∀ D : ℝ, D₀ ≤ D →\n        ∀ (P : Finset ℕ) (ω : ArithmeticFunction ℝ),\n          ω.IsMultiplicative →\n          (∀ p ∈ geometricSmallPrimes P D ε,\n            0 ≤ ω p / (p : ℝ) ∧ ω p / (p : ℝ) < 1) →\n          ∀ K : ℝ, 0 ≤ K → DimensionOneProductBound P (primeDensity ω) K →\n            let B := geometricSmallPrimes P D ε\n            let V := ∏ p ∈ B, (1 - ω p / (p : ℝ))\n            let E := C * (Real.exp (-(1 / ε)) +\n              Real.exp (Real.sqrt K - 1 / ε) *\n                (ε * Real.log D) ^ (-(1 / 3 : ℝ)))\n            let lo := ∑ d ∈ (B.prod id).divisors,\n              lowerSmallWeight P D ε d * (ω d / (d : ℝ))\n            let hi := ∑ d ∈ (B.prod id).divisors,\n              upperSmallWeight P D ε d * (ω d / (d : ℝ))\n            V * (1 - E) ≤ lo ∧ lo ≤ V ∧ V ≤ hi ∧\n              hi ≤ V * (1 + E) ∧ hi - lo ≤ 2 * V * E := by",
+          "source_sha256": "230456854ddb6a873519b90ae4b0308ec9458c996753f9b32548e18f80f3d077",
+          "compiled_provider_matches": [],
+          "status": "PINNED_UPSTREAM_SOURCE_PRESENT_NOT_FRESH_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "exists_progressionOmega_dimensionOneProductBound",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LiLiuFouvryG9ProgressionDensityDimension.lean",
+          "line": 46,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LiLiuFouvryG9ProgressionDensityDimension.lean#L46",
+          "source_declaration_excerpt": "theorem exists_progressionOmega_dimensionOneProductBound :\n    ∃ K : ℝ, 1 < K ∧ ∀ (v : ℕ) (P : Finset ℕ),\n      (∀ p ∈ P, p.Prime ∧ 2 < p) →\n        DimensionOneProductBound P (primeDensity (progressionOmega v)) K := by",
+          "source_sha256": "38efb4e3e7db53ffb4c664ea5610b9d9e878e28d40c38447118bcd9a312599f9",
+          "compiled_provider_matches": [],
+          "status": "PINNED_UPSTREAM_SOURCE_PRESENT_NOT_FRESH_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "exists_goldbachB8PlusBoundingSieve_dimensionOneLocalProductBound",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LiLiuGoldbachB8RosserFactor.lean",
+          "line": 24,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LiLiuGoldbachB8RosserFactor.lean#L24",
+          "source_declaration_excerpt": "theorem exists_goldbachB8PlusBoundingSieve_dimensionOneLocalProductBound :\n    ∃ K : ℝ, 1 < K ∧ ∀ (N : ℕ) (hEven : Even N) (Z : ℝ),\n      HasDimensionOneLocalProductBound (goldbachB8PlusBoundingSieve N hEven Z) K := by",
+          "source_sha256": "603d0bce907a20360a9523c1097d4832d9b2c95de2abfd262814cb786eda29d3",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LiLiuGoldbachB8RosserFactor",
+              "name": "MathlibNt.SieveTheory.LiLiuOnePlusOneNine.GoldbachBig.exists_goldbachB8PlusBoundingSieve_dimensionOneLocalProductBound",
+              "type": "∃ K,\n  1 < K ∧\n    ∀ (N : ℕ) (hEven : Even N) (Z : ℝ),\n      MathlibNt.SieveTheory.SwitchingPrinciple.HasDimensionOneLocalProductBound\n        (MathlibNt.SieveTheory.LiLiuOnePlusOneNine.GoldbachBig.goldbachB8PlusBoundingSieve N hEven Z) K"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "exists_actualT_exp_bound",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LiLiuPrereqWFAnalytic.lean",
+          "line": 128,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LiLiuPrereqWFAnalytic.lean#L128",
+          "source_declaration_excerpt": "theorem exists_actualT_exp_bound :\n    ∃ A B : ℝ, 0 < A ∧ 0 < B ∧\n      ∀ (S : BoundingSieve) (K : ℝ) (N R : ℕ) (s : ℝ),\n        2 ≤ K → HasDimensionOneLocalProductBound S K →\n        1 ≤ N → 2 ≤ R → 2 ≤ s →\n        s ∈ KappaOneModel.parityDomain 2 N →\n        s ^ 13 ≤ Real.log (R : ℝ) →\n        Real.exp 1 ≤ Real.log (R : ℝ) →\n        2 ≤ ⌈(R : ℝ) ^ (1 / s)⌉₊ →\n        suzukiActualT S N R ⌈(R : ℝ) ^ (1 / s)⌉₊ ≤\n          suzukiVProduct S (⌈(R : ℝ) ^ (1 / s)⌉₊ : ℝ) *\n            (A * Real.exp (-s) +\n              B * Real.exp (Real.sqrt K) * Real.exp (-s) *\n                (Real.log (R : ℝ)) ^ (-(1 / 3 : ℝ))) := by",
+          "source_sha256": "5319ebfd1bf4c0b13715ef7b6c2d382445ac6f392f167ba7e957fe4d9677b982",
+          "compiled_provider_matches": [],
+          "status": "PINNED_UPSTREAM_SOURCE_PRESENT_NOT_FRESH_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "lowerRosserSetDensitySum_eq_euler_sub_suzukiActualT_all_supported",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiLiteralAllDepthLowerRosserExact.lean",
+          "line": 18,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiLiteralAllDepthLowerRosserExact.lean#L18",
+          "source_declaration_excerpt": "theorem lowerRosserSetDensitySum_eq_euler_sub_suzukiActualT_all_supported\n    (S : BoundingSieve) {D z : ℕ} (hD1 : 1 < D) (hzD : z ≤ D) :\n    lowerRosserSetDensitySum S.nu D (suzukiSupportedBelow S z) =\n      sourceDiscreteEuler S z -\n        suzukiActualT S (2 * ((suzukiSupportedBelow S z).card + 1)) D z := by",
+          "source_sha256": "34c8b7fa2cbace6518744b3a04d0574823f32ee2d1ad740b53705882603d5ece",
+          "compiled_provider_matches": [],
+          "status": "PINNED_UPSTREAM_SOURCE_PRESENT_NOT_FRESH_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "sourceDiscreteEuler_eq_suzukiVProduct_nat",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiLemma147LowerFiniteFactor.lean",
+          "line": 55,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiLemma147LowerFiniteFactor.lean#L55",
+          "source_declaration_excerpt": "theorem sourceDiscreteEuler_eq_suzukiVProduct_nat\n    (S : BoundingSieve) (z : ℕ) :\n    sourceDiscreteEuler S z = suzukiVProduct S (z : ℝ) := by",
+          "source_sha256": "08b0e523f960729f9af695358af2c0bb6ec7e77966e734ca9a9f850a92487e2e",
+          "compiled_provider_matches": [],
+          "status": "PINNED_UPSTREAM_SOURCE_PRESENT_NOT_FRESH_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "exists_lemma14_4_movingRange_rounded_allDepth_uniform_in_S_of_source",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiLemma144LiteralAllDepthUniformInS.lean",
+          "line": 204,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiLemma144LiteralAllDepthUniformInS.lean#L204",
+          "source_declaration_excerpt": "theorem exists_lemma14_4_movingRange_rounded_allDepth_uniform_in_S_of_source\n    (H : Section13HatLayers) {d Δ Θ : ℝ}\n    (hH : Section13HatSourceContract H)\n    (hsrc : SuzukiClaim145SourceParameters d Δ Θ) :\n    ∃ C1min : ℝ, 0 < C1min ∧\n      ∀ C1 : ℝ, C1min ≤ C1 →\n        ∃ C145 Clow C : ℝ,\n          0 < C145 ∧ 0 ≤ Clow ∧ 3 ≤ C ∧\n          ∀ (S : BoundingSieve) (K : ℝ),\n            2 ≤ K → HasDimensionOneLocalProductBound S K →\n            ∀ N : ℕ, 1 ≤ N →\n              Lemma144MovingDomainNatCeilAt S H C K d Δ N 2 :=",
+          "source_sha256": "7b7813e177a80378e7245cf519319f6777c8ffc84283c8494151dde1b36ccc65",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiLemma144LiteralAllDepthUniformInS",
+              "name": "MathlibNt.SieveTheory.exists_lemma14_4_movingRange_rounded_allDepth_uniform_in_S_of_source",
+              "type": "∀ (H : MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatLayers) {d Δ Θ : ℝ},\n  MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatSourceContract H →\n    MathlibNt.SieveTheory.SuzukiClaim145SourceParameters d Δ Θ →\n      ∃ C1min,\n        0 < C1min ∧\n          ∀ (C1 : ℝ),\n            C1min ≤ C1 →\n              ∃ C145 Clow C,\n                0 < C145 ∧\n                  0 ≤ Clow ∧\n                    3 ≤ C ∧\n                      ∀ (S : BoundingSieve) (K : ℝ),\n                        2 ≤ K →\n                          MathlibNt.SieveTheory.SwitchingPrinciple.HasDimensionOneLocalProductBound S K →\n                            ∀ (N : ℕ), 1 ≤ N → MathlibNt.SieveTheory.Lemma144MovingDomainNatCeilAt S H C K d Δ N 2"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "exists_lowerRosserDensity_continuousLowerFactor_of_suzuki_literal_allDepth_uniform_in_S_of_source",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiLemma147JurkatRichertInterval.lean",
+          "line": 44,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiLemma147JurkatRichertInterval.lean#L44",
+          "source_declaration_excerpt": "theorem exists_lowerRosserDensity_continuousLowerFactor_of_suzuki_literal_allDepth_uniform_in_S_of_source\n    (H : Section13HatLayers)\n    {d Δ Θ : ℝ}\n    (hH : Section13HatSourceContract H)\n    (hsrc : SuzukiClaim145SourceParameters d Δ Θ) :\n    ∃ C1min : ℝ, 0 < C1min ∧\n      ∀ C1 : ℝ, C1min ≤ C1 →\n        ∃ C145 Clow C : ℝ,\n          0 < C145 ∧ 0 ≤ Clow ∧ 3 ≤ C ∧\n          ∀ (S : BoundingSieve) (K : ℝ),\n            2 ≤ K → HasDimensionOneLocalProductBound S K →\n            ∀ D : ℕ, 2 ≤ D →\n              ∀ s : ℝ, 2 ≤ s → s ≤ sourceSigma (D : ℝ) d →\n                2 ≤ ⌈(D : ℝ) ^ (1 / s)⌉₊ →\n                let z := ⌈(D : ℝ) ^ (1 / s)⌉₊\n                let N := 2 * ((suzukiSupportedBelow S z).card + 1)\n                suzukiVProduct S (z : ℝ) *\n                    (suzukiContinuousLowerFactor s -\n                      C * Real.exp (Real.sqrt K) *\n                        errorEnvelope H N (D : ℝ) d s *\n                          (Real.log (D : ℝ)) ^ (-Δ)) ≤\n                  lowerRosserSetDensitySum S.nu D (suzukiSupportedBelow S z) := by",
+          "source_sha256": "3b9bfeb3ddc4c14d3e884757366cbc85981c0b73d57f6df7879f410b56c131b3",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiLemma147JurkatRichertInterval",
+              "name": "MathlibNt.SieveTheory.exists_lowerRosserDensity_continuousLowerFactor_of_suzuki_literal_allDepth_uniform_in_S_of_source",
+              "type": "∀ (H : MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatLayers) {d Δ Θ : ℝ},\n  MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatSourceContract H →\n    MathlibNt.SieveTheory.SuzukiClaim145SourceParameters d Δ Θ →\n      ∃ C1min,\n        0 < C1min ∧\n          ∀ (C1 : ℝ),\n            C1min ≤ C1 →\n              ∃ C145 Clow C,\n                0 < C145 ∧\n                  0 ≤ Clow ∧\n                    3 ≤ C ∧\n                      ∀ (S : BoundingSieve) (K : ℝ),\n                        2 ≤ K →\n                          MathlibNt.SieveTheory.SwitchingPrinciple.HasDimensionOneLocalProductBound S K →\n                            ∀ (D : ℕ),\n                              2 ≤ D →\n                                ∀ (s : ℝ),\n                                  2 ≤ s →\n                                    s ≤\n                                        MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.sourceSigma (↑D)\n                                          d →\n                                      2 ≤ ⌈↑D ^ (1 / s)⌉₊ →\n                                        have z := ⌈↑D ^ (1 / s)⌉₊;\n                                        have N :=\n                                          2 *\n                                            ((MathlibNt.SieveTheory.SwitchingPrinciple.suzukiSupportedBelow S z).card +\n                                              1);\n                                        MathlibNt.SieveTheory.SwitchingPrinciple.suzukiVProduct S ↑z *\n                                            (MathlibNt.SieveTheory.suzukiContinuousLowerFactor s -\n                                              C * Real.exp √K *\n                                                  MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.errorEnvelope\n                                                    H N (↑D) d s *\n                                                Real.log ↑D ^ (-Δ)) ≤\n                                          MathlibNt.SieveTheory.LinearSieve.lowerRosserSetDensitySum (⇑S.nu) D\n                                            (MathlibNt.SieveTheory.SwitchingPrinciple.suzukiSupportedBelow S z)"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "eventually_all_depth_suzuki_error_half",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiChenAdaptiveDepthAbsorption.lean",
+          "line": 11,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiChenAdaptiveDepthAbsorption.lean#L11",
+          "source_declaration_excerpt": "theorem eventually_all_depth_suzuki_error_half\n    (H : Section13HatLayers) {β C K s : ℝ}\n    (hH : Section13HatContract H β) (hC : 0 ≤ C) (hs : 0 < s)\n    (ρ : ℝ) (hρ : 0 < ρ) :\n    ∀ᶠ D : ℝ in atTop, ∀ depth : ℕ,\n      0 ≤ C * Real.exp (Real.sqrt K) * errorEnvelope H depth D 16 s *\n          (Real.log D) ^ (-(1 / 2 : ℝ)) ∧\n      C * Real.exp (Real.sqrt K) * errorEnvelope H depth D 16 s *\n          (Real.log D) ^ (-(1 / 2 : ℝ)) < ρ := by",
+          "source_sha256": "2636ea132ec75e802b089227647c3f628d96d38a20b3c96078c09773a0c78536",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiChenAdaptiveDepthAbsorption",
+              "name": "MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.eventually_all_depth_suzuki_error_half",
+              "type": "∀ (H : MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatLayers) {β C K s : ℝ},\n  MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatContract H β →\n    0 ≤ C →\n      0 < s →\n        ∀ (ρ : ℝ),\n          0 < ρ →\n            ∀ᶠ (D : ℝ) in Filter.atTop,\n              ∀ (depth : ℕ),\n                0 ≤\n                    C * Real.exp √K *\n                        MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.errorEnvelope H depth D 16 s *\n                      Real.log D ^ (-(1 / 2)) ∧\n                  C * Real.exp √K *\n                        MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.errorEnvelope H depth D 16 s *\n                      Real.log D ^ (-(1 / 2)) <\n                    ρ"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "finiteSourceLayer_odd_le_suzukiContinuousUpperFactor_sub_one",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiUpperRosserAllDepth.lean",
+          "line": 135,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiUpperRosserAllDepth.lean#L135",
+          "source_declaration_excerpt": "theorem finiteSourceLayer_odd_le_suzukiContinuousUpperFactor_sub_one\n    (H : Section13HatLayers) (hH : Section13HatSourceContract H)\n    (m : ℕ) {s : ℝ} (hs : 1 < s) :\n    finiteSourceLayer 1 2 (2 * m + 1) s ≤\n      suzukiContinuousUpperFactor s - 1 := by",
+          "source_sha256": "998ba5e89a9719116a6cbf9335d62dba2099e9a9a980a56ff2aff9c3ef9f9f64",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiUpperRosserAllDepth",
+              "name": "MathlibNt.SieveTheory.finiteSourceLayer_odd_le_suzukiContinuousUpperFactor_sub_one",
+              "type": "∀ (H : MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatLayers),\n  MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatSourceContract H →\n    ∀ (m : ℕ) {s : ℝ},\n      1 < s →\n        MathlibNt.SieveTheory.SuzukiFiniteContinuousLayers.finiteSourceLayer 1 2 (2 * m + 1) s ≤\n          MathlibNt.SieveTheory.suzukiContinuousUpperFactor s - 1"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "upperRosserSuzukiExactBridge",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/UpperRosserSuzukiExactBridge.lean",
+          "line": 217,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/UpperRosserSuzukiExactBridge.lean#L217",
+          "source_declaration_excerpt": "theorem upperRosserSuzukiExactBridge : UpperRosserSuzukiExactBridge := by",
+          "source_sha256": "a0287d6064f17efc8fce77027ac865b3cf2d03bfb23ba63bb5f9834d3a602362",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.UpperRosserSuzukiExactBridge",
+              "name": "MathlibNt.SieveTheory.upperRosserSuzukiExactBridge",
+              "type": "MathlibNt.SieveTheory.UpperRosserSuzukiExactBridge"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "mainSum_lowerRosserWeight_eq_suzukiLowerDensity_of_all_lt",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiDensityBoundingSieveBridge.lean",
+          "line": 45,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiDensityBoundingSieveBridge.lean#L45",
+          "source_declaration_excerpt": "theorem mainSum_lowerRosserWeight_eq_suzukiLowerDensity_of_all_lt\n    (S : BoundingSieve) (D : ℕ) {z : ℕ}\n    (hz : ∀ p ∈ S.prodPrimes.primeFactors, p < z) :\n    S.mainSum (lowerRosserWeight S.prodPrimes D) =\n      lowerRosserSetDensitySum S.nu D (suzukiSupportedBelow S z) := by",
+          "source_sha256": "a9411d6bccd06ff4d0f0933c1703bf72633bb291952b2c838bbc6e8144ad7a40",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiDensityBoundingSieveBridge",
+              "name": "MathlibNt.SieveTheory.SwitchingPrinciple.mainSum_lowerRosserWeight_eq_suzukiLowerDensity_of_all_lt",
+              "type": "∀ (S : BoundingSieve) (D : ℕ) {z : ℕ},\n  (∀ p ∈ S.prodPrimes.primeFactors, p < z) →\n    BoundingSieve.mainSum (MathlibNt.SieveTheory.LinearSieve.lowerRosserWeight S.prodPrimes D) =\n      MathlibNt.SieveTheory.LinearSieve.lowerRosserSetDensitySum (⇑S.nu) D\n        (MathlibNt.SieveTheory.SwitchingPrinciple.suzukiSupportedBelow S z)"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "jr1965Section13HatSourceContract",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/JurkatRichert/JurkatRichert1965Section13HatSource.lean",
+          "line": 259,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/JurkatRichert/JurkatRichert1965Section13HatSource.lean#L259",
+          "source_declaration_excerpt": "theorem jr1965Section13HatSourceContract :\n    Section13HatSourceContract jr1965Section13HatLayers where",
+          "source_sha256": "81b9b93b251d324ab864c6419314b5dc94099101a97a6c8ff485138d50ba06a1",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.JurkatRichert.JurkatRichert1965Section13HatSource",
+              "name": "MathlibNt.SieveTheory.JurkatRichert1965ChenGammaOneQOne.jr1965Section13HatSourceContract",
+              "type": "MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatSourceContract\n  MathlibNt.SieveTheory.JurkatRichert1965ChenGammaOneQOne.jr1965Section13HatLayers"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "summable_suzukiProposition118SourceTPlus_of_sourceContract",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiProposition118SourceSeriesPairing.lean",
+          "line": 78,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiProposition118SourceSeriesPairing.lean#L78",
+          "source_declaration_excerpt": "theorem summable_suzukiProposition118SourceTPlus_of_sourceContract\n    {H : Section13HatLayers} (hH : Section13HatSourceContract H)\n    {s : ℝ} (hs : 1 < s) :\n    Summable (fun k : ℕ => suzukiLayer 1 2 (2 * k + 1) s) := by",
+          "source_sha256": "3710feef143617dbc67553edd4cb99464d89ca682b68e8f39945fa673d0fbb9e",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiProposition118SourceSeriesPairing",
+              "name": "MathlibNt.SieveTheory.summable_suzukiProposition118SourceTPlus_of_sourceContract",
+              "type": "∀ {H : MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatLayers},\n  MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatSourceContract H →\n    ∀ {s : ℝ},\n      1 < s → Summable fun k => MathlibNt.SieveTheory.SuzukiFiniteContinuousLayers.suzukiLayer 1 2 (2 * k + 1) s"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "summable_suzukiProposition118SourceTMinus_of_sourceContract",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiProposition118SourceSeriesPairing.lean",
+          "line": 89,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiProposition118SourceSeriesPairing.lean#L89",
+          "source_declaration_excerpt": "theorem summable_suzukiProposition118SourceTMinus_of_sourceContract\n    {H : Section13HatLayers} (hH : Section13HatSourceContract H)\n    {s : ℝ} (hs : 2 ≤ s) :\n    Summable (fun k : ℕ => suzukiLayer 1 2 (2 * (k + 1)) s) :=",
+          "source_sha256": "3710feef143617dbc67553edd4cb99464d89ca682b68e8f39945fa673d0fbb9e",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiProposition118SourceSeriesPairing",
+              "name": "MathlibNt.SieveTheory.summable_suzukiProposition118SourceTMinus_of_sourceContract",
+              "type": "∀ {H : MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatLayers},\n  MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatSourceContract H →\n    ∀ {s : ℝ},\n      2 ≤ s → Summable fun k => MathlibNt.SieveTheory.SuzukiFiniteContinuousLayers.suzukiLayer 1 2 (2 * (k + 1)) s"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "suzukiProposition118SourceQ_nonneg_and_le_hat",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiProposition118SourceTailPairingZero.lean",
+          "line": 94,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiProposition118SourceTailPairingZero.lean#L94",
+          "source_declaration_excerpt": "theorem suzukiProposition118SourceQ_nonneg_and_le_hat\n    {H : Section13HatLayers} (hH : Section13HatSourceContract H) :\n    ∃ C : ℝ, 0 ≤ C ∧ ∀ s : ℝ, 2 ≤ s →\n      0 ≤ suzukiProposition118SourceQ s ∧\n      suzukiProposition118SourceQ s ≤ C * s * (H.T .plus s + H.T .minus s) := by",
+          "source_sha256": "1a8801afbc3abb6f0c40a21126b6f61e0c7f2ba8d0ac68f673afce18b219f9be",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiProposition118SourceTailPairingZero",
+              "name": "MathlibNt.SieveTheory.suzukiProposition118SourceQ_nonneg_and_le_hat",
+              "type": "∀ {H : MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatLayers},\n  MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatSourceContract H →\n    ∃ C,\n      0 ≤ C ∧\n        ∀ (s : ℝ),\n          2 ≤ s →\n            0 ≤ MathlibNt.SieveTheory.suzukiProposition118SourceQ s ∧\n              MathlibNt.SieveTheory.suzukiProposition118SourceQ s ≤\n                C * s *\n                  (H.T MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.ErrorSign.plus s +\n                    H.T MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.ErrorSign.minus s)"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "suzukiLayer_one_antitoneOn_parityDomain",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiFiniteContinuousLayersKappaOne.lean",
+          "line": 330,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiFiniteContinuousLayersKappaOne.lean#L330",
+          "source_declaration_excerpt": "theorem suzukiLayer_one_antitoneOn_parityDomain\n    {β : ℝ} (hβ : 1 < β) (n : ℕ) :\n    AntitoneOn (suzukiLayer 1 β n) (suzukiParityDomainOne β n) := by",
+          "source_sha256": "595978d4acc370b8b93c7be222dcb5835012a9048815982b86f828ef0e2b0655",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiFiniteContinuousLayersKappaOne",
+              "name": "MathlibNt.SieveTheory.SuzukiFiniteContinuousLayers.suzukiLayer_one_antitoneOn_parityDomain",
+              "type": "∀ {β : ℝ},\n  1 < β →\n    ∀ (n : ℕ),\n      AntitoneOn (MathlibNt.SieveTheory.SuzukiFiniteContinuousLayers.suzukiLayer 1 β n)\n        (MathlibNt.SieveTheory.SuzukiFiniteContinuousLayers.suzukiParityDomainOne β n)"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "suzukiLayer_one_continuousOn_parityDomain",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiFiniteContinuousLayersKappaOne.lean",
+          "line": 311,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiFiniteContinuousLayersKappaOne.lean#L311",
+          "source_declaration_excerpt": "theorem suzukiLayer_one_continuousOn_parityDomain {β : ℝ} (hβ : 1 < β) (n : ℕ) :\n    ContinuousOn (suzukiLayer 1 β n) (suzukiParityDomainOne β n) := by",
+          "source_sha256": "595978d4acc370b8b93c7be222dcb5835012a9048815982b86f828ef0e2b0655",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiFiniteContinuousLayersKappaOne",
+              "name": "MathlibNt.SieveTheory.SuzukiFiniteContinuousLayers.suzukiLayer_one_continuousOn_parityDomain",
+              "type": "∀ {β : ℝ},\n  1 < β →\n    ∀ (n : ℕ),\n      ContinuousOn (MathlibNt.SieveTheory.SuzukiFiniteContinuousLayers.suzukiLayer 1 β n)\n        (MathlibNt.SieveTheory.SuzukiFiniteContinuousLayers.suzukiParityDomainOne β n)"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "suzukiProposition118SourceTMinus_weighted_sub",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiProposition118SourceIntegralDDE.lean",
+          "line": 149,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiProposition118SourceIntegralDDE.lean#L149",
+          "source_declaration_excerpt": "theorem suzukiProposition118SourceTMinus_weighted_sub\n    {H : Section13HatLayers} (hH : Section13HatSourceContract H)\n    {x y : ℝ} (hx : 2 ≤ x) (hxy : x ≤ y) :\n    y * suzukiProposition118SourceTMinus y -\n        x * suzukiProposition118SourceTMinus x =\n      -(∫ t in x..y, suzukiProposition118SourceTPlus (t - 1)) := by",
+          "source_sha256": "a2de8a23bc4a33b7314a0568a624844a4fd7db06e02c843e829a75d3a70137f8",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiProposition118SourceIntegralDDE",
+              "name": "MathlibNt.SieveTheory.suzukiProposition118SourceTMinus_weighted_sub",
+              "type": "∀ {H : MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatLayers},\n  MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatSourceContract H →\n    ∀ {x y : ℝ},\n      2 ≤ x →\n        x ≤ y →\n          y * MathlibNt.SieveTheory.suzukiProposition118SourceTMinus y -\n              x * MathlibNt.SieveTheory.suzukiProposition118SourceTMinus x =\n            -∫ (t : ℝ) in x..y, MathlibNt.SieveTheory.suzukiProposition118SourceTPlus (t - 1)"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "suzukiProposition118SourceTPlus_weighted_sub",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiProposition118SourceIntegralDDE.lean",
+          "line": 216,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiProposition118SourceIntegralDDE.lean#L216",
+          "source_declaration_excerpt": "theorem suzukiProposition118SourceTPlus_weighted_sub\n    {H : Section13HatLayers} (hH : Section13HatSourceContract H)\n    {x y : ℝ} (hx : 3 ≤ x) (hxy : x ≤ y) :\n    y * suzukiProposition118SourceTPlus y -\n        x * suzukiProposition118SourceTPlus x =\n      -(∫ t in x..y, suzukiProposition118SourceTMinus (t - 1)) := by",
+          "source_sha256": "a2de8a23bc4a33b7314a0568a624844a4fd7db06e02c843e829a75d3a70137f8",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiProposition118SourceIntegralDDE",
+              "name": "MathlibNt.SieveTheory.suzukiProposition118SourceTPlus_weighted_sub",
+              "type": "∀ {H : MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatLayers},\n  MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatSourceContract H →\n    ∀ {x y : ℝ},\n      3 ≤ x →\n        x ≤ y →\n          y * MathlibNt.SieveTheory.suzukiProposition118SourceTPlus y -\n              x * MathlibNt.SieveTheory.suzukiProposition118SourceTPlus x =\n            -∫ (t : ℝ) in x..y, MathlibNt.SieveTheory.suzukiProposition118SourceTMinus (t - 1)"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "hasDerivAt_weighted_suzukiProposition118SourceQ",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiProposition118SourceIntegralDDE.lean",
+          "line": 689,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiProposition118SourceIntegralDDE.lean#L689",
+          "source_declaration_excerpt": "theorem hasDerivAt_weighted_suzukiProposition118SourceQ\n    {H : Section13HatLayers} (hH : Section13HatSourceContract H)\n    {s : ℝ} (hs : 2 < s) (hs3 : s ≠ 3) :\n    HasDerivAt (fun u => u * suzukiProposition118SourceQ u)\n      (-suzukiProposition118SourceQ (s - 1)) s := by",
+          "source_sha256": "a2de8a23bc4a33b7314a0568a624844a4fd7db06e02c843e829a75d3a70137f8",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiProposition118SourceIntegralDDE",
+              "name": "MathlibNt.SieveTheory.hasDerivAt_weighted_suzukiProposition118SourceQ",
+              "type": "∀ {H : MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatLayers},\n  MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatSourceContract H →\n    ∀ {s : ℝ},\n      2 < s →\n        s ≠ 3 →\n          HasDerivAt (fun u => u * MathlibNt.SieveTheory.suzukiProposition118SourceQ u)\n            (-MathlibNt.SieveTheory.suzukiProposition118SourceQ (s - 1)) s"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "suzukiLowerSieveFactorFirstInterval_eq_log",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiLowerSieveFactorFirstInterval.lean",
+          "line": 122,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiLowerSieveFactorFirstInterval.lean#L122",
+          "source_declaration_excerpt": "theorem suzukiLowerSieveFactorFirstInterval_eq_log {s : ℝ}\n    (hs₂ : 2 ≤ s) (_hs₄ : s ≤ 4) :\n    suzukiLowerSieveFactorFirstInterval s =\n      suzukiLowerSieveAmplitude * Real.log (s - 1) / s := by",
+          "source_sha256": "352f9da26540bf80736f95a550e6b7438340be9e2348d4669a5c5d8344ed67e5",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiLowerSieveFactorFirstInterval",
+              "name": "MathlibNt.SieveTheory.SuzukiFiniteContinuousLayers.suzukiLowerSieveFactorFirstInterval_eq_log",
+              "type": "∀ {s : ℝ},\n  2 ≤ s →\n    s ≤ 4 →\n      MathlibNt.SieveTheory.SuzukiFiniteContinuousLayers.suzukiLowerSieveFactorFirstInterval s =\n        MathlibNt.SieveTheory.SuzukiFiniteContinuousLayers.suzukiLowerSieveAmplitude * Real.log (s - 1) / s"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    },
+    {
+      "key": "suzukiLowerSieveAmplitude_eq_two_mul_exp_eulerMascheroni_of_sourceContract",
+      "providers": [
+        {
+          "source_file": "MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiUpperSourcePTail.lean",
+          "line": 415,
+          "source_url": "https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/LinearSieve/Suzuki/SuzukiUpperSourcePTail.lean#L415",
+          "source_declaration_excerpt": "theorem suzukiLowerSieveAmplitude_eq_two_mul_exp_eulerMascheroni_of_sourceContract\n    {H : Section13HatLayers} (hH : Section13HatSourceContract H) :\n    suzukiLowerSieveAmplitude =\n      2 * Real.exp Real.eulerMascheroniConstant := by",
+          "source_sha256": "a2bdd0904aeb8d581928f2a213cef762130f050190547844b7c4adb0436e96a4",
+          "compiled_provider_matches": [
+            {
+              "axioms": [
+                "propext",
+                "Classical.choice",
+                "Quot.sound"
+              ],
+              "foundations_only": true,
+              "kind": "theorem",
+              "module": "MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiUpperSourcePTail",
+              "name": "MathlibNt.SieveTheory.suzukiLowerSieveAmplitude_eq_two_mul_exp_eulerMascheroni_of_sourceContract",
+              "type": "∀ {H : MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatLayers},\n  MathlibNt.SieveTheory.SwitchingPrinciple.SuzukiLemma144KappaOne.Section13HatSourceContract H →\n    MathlibNt.SieveTheory.SuzukiFiniteContinuousLayers.suzukiLowerSieveAmplitude =\n      2 * Real.exp Real.eulerMascheroniConstant"
+            }
+          ],
+          "status": "ACTUAL_COMPILED_BOUNDARY_AXIOM_AUDITED",
+          "header_boundary": "proof marker"
+        }
+      ]
+    }
+  ],
+  "note": "Supplementary all-environment axiom/type scans exceeded timeout. Unmatched source declarations are not newly certified; check exact type and transitive assumptions before first new application."
+}
