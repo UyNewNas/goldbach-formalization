@@ -1,0 +1,267 @@
+From 9a82afe43c4a1fbb647ac95c30faa3a4b64e1be9 Mon Sep 17 00:00:00 2001
+From: Skill Maintainer <skill-maintainer@local.invalid>
+Date: Mon, 7 Dec 2026 09:01:03 +0000
+Subject: [PATCH] Require first-encounter necessity review before bulk Lean
+ work
+
+---
+ .codex-plugin/plugin.json                     |  2 +-
+ README.md                                     |  4 +
+ plugin.json                                   |  2 +-
+ .../bulk-task-necessity-and-optimization.md   | 76 +++++++++++++++++++
+ references/reuse-first-cost-calibration.md    |  2 +
+ ...nal-closure-and-defensive-proof-control.md |  2 +
+ skills/goldbach-fast-formalization/SKILL.md   |  8 +-
+ skills/lean-bounded-prove/SKILL.md            |  2 +
+ skills/lean-fast-feedback/SKILL.md            |  4 +-
+ skills/lean-proof-audit/SKILL.md              |  2 +
+ skills/lean-proof-minimize/SKILL.md           |  2 +
+ skills/lean-theorem-reuse/SKILL.md            |  2 +
+ 12 files changed, 104 insertions(+), 4 deletions(-)
+ create mode 100644 references/bulk-task-necessity-and-optimization.md
+
+diff --git a/.codex-plugin/plugin.json b/.codex-plugin/plugin.json
+index 722a430..c3a56c0 100644
+--- a/.codex-plugin/plugin.json
++++ b/.codex-plugin/plugin.json
+@@ -13,7 +13,7 @@
+     "shortDescription": "Lean 4 \u8bc1\u660e\u52a0\u901f\u4e0e\u9a8c\u6536"
+   },
+   "name": "goldbach-lean-accelerator",
+-  "version": "0.1.8",
++  "version": "0.1.9",
+   "description": "Lean 4 and Mathlib proof generation, reuse, bounded search, fast feedback, proof minimization and verification for research mathematics.",
+   "author": {
+     "name": "Ch Slava",
+diff --git a/README.md b/README.md
+index f88eec2..08fb717 100644
+--- a/README.md
++++ b/README.md
+@@ -2,6 +2,10 @@
+ 
+ Private, skills-only ChatGPT plugin. Six complementary, original workflows adapted for Goldbach 1106 and Lean/Mathlib proof generation. The master skill selects the other skills as needed. It is not an upstream distribution or an MCP server. Existing connected compiler/GitHub tools are used only when accessible and authorized. See references/upstream-tools.md.
+ 
++## First-encounter bulk-task review (v0.1.9)
++
++All six skills require questioning necessity and seeking reuse/optimization when large or repetitive work is first encountered, before generation, launch, resumption or scaling. [The policy and fixed F031 case](references/bulk-task-necessity-and-optimization.md) distinguish paid proofs from missing coverage, mathematical precision from historical grids, and interval-count reductions from verified end-to-end speedups. Compare total remaining cost, validate only the bounded work needed to choose a route, reuse valid prior decisions and then proceed with necessary authorized work. No repeated permission gate or automatic cancellation is introduced.
++
+ ## Two-stage Goldbach proof policy (v0.1.6)
+ 
+ Default S1: b=3/4 minimum necessary proof closure. Explicit S2: b=0.74816865 full original precision. Read `references/b075-minimum-terminal-closure.md` for the corrected numerical budget (K1≤K*), `references/two-stage-proof-obligations.md` for the full phase-specific A/B/C and G1–G22 checklist, and `references/formula-stage-map.tsv` for every F001–F108. These are source-level scheduling targets, not verified proof results. All original formulas and proof receipts remain preserved.
+diff --git a/plugin.json b/plugin.json
+index 021b2df..67f6ed5 100644
+--- a/plugin.json
++++ b/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "goldbach-lean-accelerator",
+-  "version": "0.1.8",
++  "version": "0.1.9",
+   "description": "Lean 4 and Mathlib proof generation, reuse, bounded search, fast feedback, proof minimization and verification for research mathematics.",
+   "author": {
+     "name": "Ch Slava",
+diff --git a/references/bulk-task-necessity-and-optimization.md b/references/bulk-task-necessity-and-optimization.md
+new file mode 100644
+index 0000000..ab2b028
+--- /dev/null
++++ b/references/bulk-task-necessity-and-optimization.md
+@@ -0,0 +1,76 @@
++# 大规模任务：首次发现即复评必要性与优化（2026-12-07）
++
++## 1. 自动触发时机
++
++**首次发现任务数量多、规模大、重复性高或预计昂贵时，第一动作是质疑“这些工作是否确实必需、能否合法减少或复用”，再决定执行路线。必须在批量生成、排队、启动、续跑或扩容前完成必要性与优化检查，不等任务运行数轮后才反省。** 适用于 A/B/C 全线及其他 Lean 项目的网格、行/盒/区间证书、生成模块、同类证明、全量重编译、重复审计与长期计算；不限 F031、某个编号或固定数量门槛。用户只说“继续”、恢复检查点或增加并行度也触发；提速不能自动替代必要性判断。
++
++这是执行前的判断要求，不是新增许可流程。已有评估若仍匹配目标、源码/依赖、数据身份、可用证据和预算，直接引用并继续已授权的必要任务；只复评变化的部分，不逐批重做审计。有限评估后若原大任务确属最小必要工作，应继续执行。保留已验收证据；不要因本规则自动终止用户已运行的任务、删除缓存或干扰 G19 等生产任务。
++
++## 2. 执行前必须回答的六个问题
++
++1. **真实终端需要什么？** 读取冻结数学陈述、实际消费者完整类型和可用的声明级依赖，列明必要范围、符号、系数、严格余量与独立误差。区分数学要求与历史实现选项：网格密度、精度、分块大小、模块数量、算法停止阈值需要论证，不能因旧脚本如此设置就当作义务。
++2. **哪些成本已经支付？** 分开已编译验收、已有实现未验收、没有实现；缓存是否可恢复另记。检查已有原定理/较强定理、通用检查器、数据表、身份等式、数值收据与跨分支供应者。同一对象可由已验收身份桥接时直接复用；缓存暂时缺失不等于数学未证，也不自动要求重算整表。比较现成恢复方式与必要重编译，不另造缓存工具工程。
++3. **真正缺少多少唯一工作？** 按不可变输入与唯一 ID 求差集，分开重复验算、真实新证书、汇总、尾项和消费者连接。保留旧覆盖，不能把旧样块重验报为新增区间，也不能把读完所有字段报为实际积分下界。
++4. **原路线与合理替代路线的剩余总成本是多少？** 至少比较原方案与一个有来源依据的复用/优化候选；若有界搜索找不到候选，记录原因后继续必要原路线。计入尚缺数学、适配、缓存恢复、数值认证、完整汇总、实际消费者集成及受影响编译/内核验收；不能只比较区间数、源码行数或 Python 秒数。未知项标未知，不虚构吞吐和精确总时长。
++5. **什么有限实验能作出选择？** 对数值/网格任务，先用完整必需域或有严格保守覆盖的精确/区间数值筛查排除不足预算。对新路线再验证代表性 Lean 样块/证明及一个真实消费者（积分任务含实际外层叶），记录编译、内核、内存、导入成本和受影响依赖。算术筛查与实数积分正确性分别验收；纯解析证明不强加无关数值筛查。用户明确禁止编译时遵守限制，记录尚未验证的路线与下一判据，不据筛查启动全量任务。
++6. **何时停止优化并推进？** 在实验前约定能区分路线的最小验证与失败条件。选有严格充分预算且预计剩余总成本较低的可行路线；没有实际决策价值就不继续追求最小网格、最少文件或更紧小数。不要为省一批数值工作另开更贵的通用框架、完整 G 项工程或无限参数搜索。新路线的关键正确性、实际消费者适配或预算依据未澄清时，先做能消除该不确定性的有限必要工作，再排全量。
++
++简短记录以下字段即可，优先复用现有任务账本：
++
++| 真实目标/消费者 | 必须精度与范围 | 已验收可复用项 | 真正缺失量 | 原/替代路线的剩余总成本 | 有限验证结果 | 决策与下一必要动作 |
++| --- | --- | --- | --- | --- | --- | --- |
++| 使用当前实际证据填写 | 区分数学门槛与旧实现参数 | 绑定源码、对象与适用前提 | 唯一 ID 与实际缺口 | 未知明确写出 | 筛查、编译、内核分别记录 | 继续、有限适配或改变路线 |
++
++对用户先说明发现的主要重复工作、必要规模和选择理由；无需反复请求已经授权的操作，也不增加每批长篇报告。
++
++## 3. 优化优先级与不可越过的边界
++
++- 先直接复用已验收原证明、较强供应者和精确身份，再考虑必要的最小适配。避免重新证明已付费的递推、点表、通用 soundness、解析误差界或未变化的依赖。
++- 从真实终端严格余量反推充分精度；检查不同计算层能否使用不同网格，例如细点值表配较粗积分网格。检查误差是否只需在查询局部累计，是否错误支付了无关前缀或全域误差。
++- 检查表示、查询、聚合和重复决策的成本，再决定分块、并行度与机器资源。已有通用检查器证明一次，批量任务仅认证真正缺失数据。编译、对象加载与 kernel 成本必须随方案核验。
++- 必须保留原数学陈述、量词、真实系数、完整必需域、符号与全部独立误差。省略非负增益需要真实非负性与充分单侧预算；不能删减必要负项、边界、尾部或几何许可。
++- 条件预算中的 G 端点、未经实例化的供应者、字段读取等价与来源代码均不能充当已验收实际增益。合法数值更松与数学陈述弱化是不同操作；没有授权不得改变冻结目标或外部输入边界。
++- 不新增 axiom/sorry/admit/native_decide/unsafe。保持既有 pinned build、完整依赖与独立 kernel/axiom 审计标准。证明正文复用不意味着定义或依赖变化后可无条件沿用旧编译对象。
++- 数量减少倍数只标作数量减少；端到端加速需实测。单次冷热缓存不同的样本不能相减成纯算术耗时，也不能直接外推全量时间。
++
++## 4. 固定历史案例：F031 网格复评
++
++以下是 **2026-12-07 的历史决策快照**，不是未来实时状态、固定最优网格或未来必须执行的任务表。完整依据固定在提交 `aed948c4693683bcad9018141869fee5f6d6834c` 的 [案例报告](https://github.com/UyNewNas/goldbach-formalization/blob/aed948c4693683bcad9018141869fee5f6d6834c/verification/p1a-line-a-20261130/evidence/F031GridReassessment20261207/README.md) 与 [精确数据及日志](https://github.com/UyNewNas/goldbach-formalization/blob/aed948c4693683bcad9018141869fee5f6d6834c/verification/p1a-line-a-20261130/evidence/F031GridReassessment20261207/EVIDENCE.json)。未来先读取当前源码、收据和消费者，再应用本节的方法。
++
++### 原大任务为何值得第一时间质疑
++
++当时目标为第一阶段 b=3/4 的 F037-S1 终端，F031 的实际消费者为 `P4AAll22ActualCompactPositiveBindingSourceOnly.actualPositiveFour_le_certified_costs_add_actual_compact`。原 Q80 点值表的 **163840 个动态节点、640 块已验收**，加常数前缀共 196609 节点。新增 primitive 积分认证只验收 **9216/163840 区间，剩余 154624**，即旧 128 区间分块下 1208 个模块。
++
++旧 `CheckedRows` 每块同时做 `BlockOK` 节点递推复验与 `runFrom` 新积分累计：前者存在已验收整表可供复用，后者才是新数值义务。已存在的身份包括：
++
++- `P2OriginalCompactQ80EncloserSourceOnly.sourceState_eq_historical`
++- `P2OriginalCompactQ80EncloserSourceOnly.sourceTable_eq_historical`
++- `P2OriginalCompactQ80CertifiedReader.certifiedReader_eq`
++- `P2OriginalCompactPrimitive2DFast.tableArray_lookup`
++
++旧约 5.02 小时估计只是旧混合调度外推，不是不可避免的剩余成本下界。冻结公式没有要求积分步长必须等于点值表步长，也没有要求历史停止阈值 `0.11947`。这应在续跑上千模块之前查明。
++
++### 分离网格与局部误差后的候选
++
++保留点值步长 `1/16384`，改变积分步长 `1/n`。试算均保持同一完整原分区 11308 叶、91193 分段、Q80、cap、原域和定向取整；使用 K1=6.761766、两个独立误差及 G1–G4 原端点的**条件**紧区门槛约 `0.1194739669818019579`。
++
++| 积分查询方法 | n | 积分区间总数 | 完整分区试算上界 | 条件余量 |
++| --- | ---: | ---: | ---: | ---: |
++| 原 cross-prefix | 16384 | 163840 | 0.11946986686317218 | +4.10012e-6 |
++| 细点表 + cross-prefix | 2048 | 20480 | 0.11947315023228125 | +8.16750e-7 |
++| 细点表 + local interval | 512 | 5120 | 0.11946873699540056 | +5.22999e-6 |
++| 细点表 + local interval | 256 | 2560 | 0.11947105975915527 | +2.90722e-6 |
++
++这些上界的精确分母均为 `2^80`，严格比较使用整数/有理数，小数仅供展示。相对旧全网格是 8/32/64 倍区间数减少，**不是已证明的总耗时加速**。相对旧尚余 154624 区间则约为 7.55/30.2/60.4 倍数量差异。cross-prefix 的 512/1024 筛查未过同一条件门槛；local 的更密候选不再值得为额外精度扩大搜索。
++
++cross2048 可复用原查询界及其下游证明正文，适配较小；local512 只累计实际查询区间内部误差，区间数更少，但必须补局部有向增量和的正确性，以及部分格、零延伸、尾段、仿射正/负/零斜率的连接。**两个下界相减不能直接推出差的下界。** 现成 `primitive_cell_bounds`、`primitive_rounded_step` 对任意合法端点适用，无需重证原筛函数方程、曲率或点表包围。因此当时先选 cross2048 做有限适配，local512 作对照；不能只按区间最少就宣布 local256 最优。
++
++### 当时已证与未证的界限
++
++- 所列候选只是完整域数值筛查，**替代积分算法与真实外层积分尚未通过 Lean 验收**；没有新闭合 F 公式或第一阶段终端。
++- G1 的实际来源转移已验收，但可用 floor 仅前 1500 行的 `3342323542555344579 / 2^80`，约 `2.7647e-6`，不能代入原完整 G1 的 `0.03507783546602`。G4 原字段读取等价已验收，实际积分下界仍开放。G5 已有解析下界代码，G6 已有 4096 行见证和实现，未找到完整验收；应归类已有实现待核验，不能另开同一证明工程。所有 G 候选仍须相同实际策略、系数、量词与合法组合。
++- 同一已验收 128 区间样块的独立拆分验证通过，runFrom 样块严格编译/内核分别约 6.916/7.233 秒；这是单次含导入观测，**新增有限覆盖为 0**，不是新算法吞吐验收。
++- Slava 当时未找到完整 certifiedReader 缓存，旧 P1 返回 HTTP 429；并未成功恢复或归档缓存。已有证明、当前可用对象和新增数学义务必须分别记录。
++- 当时下一步仅为恢复匹配点表对象、有限验证 cross2048 查询与一个积分块和实际叶，再按剩余总成本决定全量；完整合法 G 端点仍是共同必要工作。此历史选择不能替代未来的当前状态核对。
++
++**可迁移的教训：先检查任务是否必需，再检查哪些成本已经支付，按真实终端的充分精度与总剩余成本选择路线；最后才决定批量、并行与算力。**
+diff --git a/references/reuse-first-cost-calibration.md b/references/reuse-first-cost-calibration.md
+index 45cf0dd..ccbeab5 100644
+--- a/references/reuse-first-cost-calibration.md
++++ b/references/reuse-first-cost-calibration.md
+@@ -4,6 +4,8 @@
+ 
+ ## 1. 优化对象：尚未支付的证明与工程成本
+ 
++**首次发现大量、大规模、重复或昂贵任务，必须在生成、排队、启动、续跑或扩容前执行 [大规模任务必要性与优化复评](bulk-task-necessity-and-optimization.md)。** 先检验真实终端要求、已支付成本、充分精度与合理替代路线，不等两轮无进展；有效旧评估直接复用，必要工作继续推进，不增加重复审批。F031 的固定历史案例说明点值表、积分网格和真实增益验收必须分开判断。
++
+ 最小剩余工作量 = 尚缺数学推导 + 尚缺数据/数值证书 + 必要接口/迁移/跨分支集成 + 真实新增编译和独立验收成本；兼顾第二阶段复用价值。不要最小化公式条数、定理强度、数值表总行数或源码体积作为代理目标。已完成的证明成本是沉没成本，不应因 S1/S2 切换重付；旧证据须保留，必要的失效重验成本仍计入。宽松指数带来的是对终端余量的自由度，不是对所有祖先声明重设类型的授权。
+ 
+ 对有多种稿内路线的开放消费者，按如下顺序比较：
+diff --git a/references/terminal-closure-and-defensive-proof-control.md b/references/terminal-closure-and-defensive-proof-control.md
+index 5fb897f..a8ce07a 100644
+--- a/references/terminal-closure-and-defensive-proof-control.md
++++ b/references/terminal-closure-and-defensive-proof-control.md
+@@ -4,6 +4,8 @@
+ 
+ ## 1. Dynamically discover the terminal and its mathematical blocker
+ 
++**First-encounter bulk review:** before generating, queuing, launching, resuming or scaling many/large/repetitive obligations, apply [bulk-task-necessity-and-optimization.md](bulk-task-necessity-and-optimization.md). Question whether the bulk work is necessary, inspect paid reusable evidence and sufficient terminal precision, then compare plausible routes by total remaining cost. Reuse valid prior decisions and continue justified work. The two-round no-progress rule below is an additional backstop; it never delays this initial review.
++
+ 1. Select the user's target (any `Fxxx`, P-level task, or named Lean theorem) and read its *actual* frozen mathematical statement, precise domain, quantifiers, signs, constants, parameter choices, error allowances and proof derivation. Discover its real downstream consumer by following the project's current statement-level dependency DAG; do not use a manually hard-coded F-to-F path as a substitute for current evidence.
+ 2. Inspect compiled Lean declarations' full types and proof/value expressions where available. Record type edges and proof edges separately; source imports only indicate possible dependencies. A conditional theorem with an extra hypothesis has not proved that hypothesis; a free parameter is not actual source identity. If the environment is unavailable, state `SOURCE_ONLY / DEPENDENCY_UNVERIFIED` and avoid asserting a real compiled closure.
+ 3. Define a **terminal blocker cut**: an explicit list of smallest currently unproved necessary inputs whose successful instantiation would discharge the terminal. Trace each candidate task to one real direct or *transitively necessary* cut item with an exact consumer declaration and a finite, checkable implication chain. A long multi-stage proof may legitimately work on one necessary ancestor without reducing the root immediately; retain the chain and verify that progress actually reaches that ancestor.
+diff --git a/skills/goldbach-fast-formalization/SKILL.md b/skills/goldbach-fast-formalization/SKILL.md
+index 87e7673..c444ea5 100644
+--- a/skills/goldbach-fast-formalization/SKILL.md
++++ b/skills/goldbach-fast-formalization/SKILL.md
+@@ -1,12 +1,18 @@
+ ---
+ name: goldbach-fast-formalization
+-description: Use for Goldbach Lean formalization and lines A/B/C. Default to the user-authorized b=3/4 minimum necessary proof closure; preserve the full 1106 frozen manuscript and later b=0.74816865 target.
++description: Use for Goldbach Lean formalization and lines A/B/C, including large batch generation, certification, rebuilds or resumed jobs. First question bulk necessity and optimize remaining cost. Default to b=3/4 minimum necessary closure; preserve the full 1106 manuscript and later b=0.74816865 target.
+ ---
+ 
+ # Goldbach 快速形式化总控
+ 
+ Primary goal: close the user-authorized first-stage Goldbach theorem at **b=3/4 (1+1.75)** using the minimum **remaining** proof, numerical certification, integration, and revalidation cost for a sound mathematical and Lean declaration dependency closure, not grow a general-purpose Lean framework or finish every original high-precision certificate. The full 2026-11-06 manuscript, original locked formulas, numerical endpoints and the later b=0.74816865 target remain immutable historical/second-stage targets. Treat the current branch, proof ledger, and actual compiler evidence as authoritative; never infer current state from old chat summaries. For other Lean projects, apply the same approach to their stated source and target.
+ 
++## Mandatory first-encounter bulk-task review (user authorized 2026-12-07)
++
++**首次发现大量、大规模、重复或昂贵任务，第一时间质疑必要性并寻找优化；在生成、排队、启动、续跑或扩容前完成，不能等跑了数轮。** Read [bulk-task-necessity-and-optimization.md](../../references/bulk-task-necessity-and-optimization.md) before those actions, alongside the reuse-first calibration below. Check the real terminal, sufficient precision/domain, accepted reusable proofs/data and genuinely missing unique coverage; compare original and plausible optimized routes by total unpaid proof, adapter, cache, certificate, integration and validation cost. For numerical candidates use bounded numerical screening; validate a representative Lean block/proof and real consumer before scaling a new route. The F031 case records why already accepted point tables, integration grids and conditional gains must be distinguished.
++
++This gate applies to A/B/C, all task numbers and short “继续” requests. Reuse a still-valid prior assessment, reevaluate only changed facts, and proceed with justified authorized bulk work. It introduces no repeated permission step, automatic cancellation or new framework; retain all accepted evidence and existing mathematical/verification boundaries. The later two-round no-progress rule is an additional backstop, not the first trigger.
++
+ ## Active target policy (user authorized 2026-12-02)
+ **Always read `../../references/reuse-first-cost-calibration.md` FIRST, then `../../references/b075-minimum-terminal-closure.md`, `../../references/two-stage-proof-obligations.md`, and `../../references/formula-stage-map.tsv` for Goldbach.** The two-stage obligations and 108-row index are synchronized to `short@3d34cbc3cd9982c6664e3666f6edf6299f45a458`; inspect the current authorized branch and real consumer DAG before choosing work. The index is a source-level scheduling baseline, not verified closure. This policy supersedes prior instructions that make the full 1106 extreme-precision closure the default. It applies automatically to all three lines A/B/C, all F/P tasks, and short follow-ups such as “继续”, “继续主线A/B/C”, or “严格按校准后的F公式来”. Explicit user selection of the extreme target overrides this default for that task only. The user authorized a separate weaker first-stage terminal; do not silently weaken any existing frozen formula, reuse its ID for a different claim, or mark it closed based on a weaker result. Maintain separate root/cut/ledger statuses for the two targets.
+ 
+diff --git a/skills/lean-bounded-prove/SKILL.md b/skills/lean-bounded-prove/SKILL.md
+index 788759e..ca05170 100644
+--- a/skills/lean-bounded-prove/SKILL.md
++++ b/skills/lean-bounded-prove/SKILL.md
+@@ -5,6 +5,8 @@ description: Use for proving an exact Lean theorem, automatically attempting tac
+ 
+ # Bounded Lean proof search
+ 
++**On first encountering many repeated subgoals, generated proofs or certificate modules, apply [the bulk-task necessity and optimization gate](../../references/bulk-task-necessity-and-optimization.md) before generation, launch or resumption.** Identify the actual terminal need and accepted shared supplier; compare a generic soundness proof plus genuinely missing data against repeated proofs, using total remaining integration and validation cost. Do not wait for repeated tactic failures to question the task architecture. Reuse a still-valid assessment and proceed with necessary bounded work; preserve the exact mathematics.
++
+ Read the exact goal, local context, and relevant source mathematical proof. Preserve declaration header and actual object identity. Never make a goal easier by weakening or adding assumptions.
+ 
+ ## Fast attempt order
+diff --git a/skills/lean-fast-feedback/SKILL.md b/skills/lean-fast-feedback/SKILL.md
+index 4955d7e..fcc21a4 100644
+--- a/skills/lean-fast-feedback/SKILL.md
++++ b/skills/lean-fast-feedback/SKILL.md
+@@ -1,10 +1,12 @@
+ ---
+ name: lean-fast-feedback
+-description: Use for running Lean compiler feedback, inspecting proof goals, fixing elaboration errors, or using connected LeanProbe/Lean LSP and existing remote build tools.
++description: Use for Lean compiler feedback, proof goals, elaboration errors, connected LeanProbe/LSP and remote builds. Before large batch runs, resumes, rebuilds or scaling, question necessity and compare reuse and optimization.
+ ---
+ 
+ # Fast Lean feedback loop
+ 
++**Before generating, queuing, launching, resuming or scaling large/repetitive jobs, apply [the first-encounter necessity and optimization gate](../../references/bulk-task-necessity-and-optimization.md).** Check the real consumer, sufficient precision, accepted evidence and unique missing work before increasing parallelism or compute. Compare cache recovery, original completion and justified alternatives by total remaining cost; validate a new route with a representative block and actual consumer before bulk launch. Missing cache is not missing mathematics. Reuse a valid prior assessment, preserve running jobs and continue necessary authorized work without repeated approval. This precedes the later no-progress replanning rule.
++
+ Discover actual available tools before making assumptions. Use the existing repository's pinned Lean and Mathlib versions; never silently update them or add a new dependency. Confirm worktree path, git revision, `lean-toolchain`, Lake project and existing cache. For Goldbach use connected compiler workers according to the actual worktree and task; read system/compiler info and obey their contracts. When memory is insufficient, increase the requested limit within the authorized environment instead of endlessly retrying the same limit.
+ 
+ If a warm LeanProbe session or Lean LSP is available, obtain the precise goal/local context and test a single replacement declaration or tactic using its documented tools; use the returned diagnostics and verified success field, not merely a successful RPC response. Confirm no placeholders or pending goals. Use warm checks for iterations, not as a replacement for final build.
+diff --git a/skills/lean-proof-audit/SKILL.md b/skills/lean-proof-audit/SKILL.md
+index 0255db6..8c3e919 100644
+--- a/skills/lean-proof-audit/SKILL.md
++++ b/skills/lean-proof-audit/SKILL.md
+@@ -5,6 +5,8 @@ description: Use when accepting, compiling, reviewing, auditing or reporting Lea
+ 
+ # Verification and manuscript fidelity gate
+ 
++**Before a large audit, recertification, rebuild or resumed batch, apply [the first-encounter necessity and optimization gate](../../references/bulk-task-necessity-and-optimization.md).** Distinguish already accepted evidence, available cache, source awaiting acceptance and genuinely absent implementation. Bind prior receipts to source, toolchain, object identity and applicable hypotheses; audit changed or missing obligations without mechanically replaying unchanged full batches. Preserve required final/affected closure and independent verification. Numerical screens, conditional budgets and raw data access never certify the actual integral or root. Reuse valid prior assessments without another approval step.
++
+ For each locked formula, retain source statement and derivation, frozen Lean declaration, pinned commit/toolchain, imported mathematical assumptions, proof supplier mapping, and build evidence.
+ 
+ 1. Mathematical correspondence: verify the intended domain, quantifiers, exact constants, signs, multiplicities, inequalities and error budgets, and genuine rather than freely parameterized arithmetic data. Check all prerequisites of external input theorems against the actual application.
+diff --git a/skills/lean-proof-minimize/SKILL.md b/skills/lean-proof-minimize/SKILL.md
+index b161ee1..bb999fb 100644
+--- a/skills/lean-proof-minimize/SKILL.md
++++ b/skills/lean-proof-minimize/SKILL.md
+@@ -5,6 +5,8 @@ description: Use to simplify an existing compiled Lean proof, remove redundant a
+ 
+ # Minimize proof and dependency closure
+ 
++**Task necessity is reviewed before bulk work, even while the proof remains open:** apply [the first-encounter bulk-task gate](../../references/bulk-task-necessity-and-optimization.md) before generating, launching, resuming or scaling many expensive obligations. Compare existing accepted suppliers, sufficient precision and plausible alternative architectures by total remaining mathematical, adapter, cache, certification and consumer-validation cost. Reuse an applicable earlier decision. This early task review is distinct from cosmetic proof refactoring; the rule against premature proof-code optimization below must not postpone it until after the large job runs.
++
+ Start from a known compiling proof and immutable statement. Identify actual transitive consumers and proof suppliers. Do not delete or refactor widely based on line count alone. First search for direct existing declarations and short instantiations; avoid generic wrappers that merely rename the original theorem.
+ 
+ Prefer direct `exact` / `simpa only` / a concise `calc`, elimination of duplicate hypotheses, local `have` steps rather than new global abstractions, and reuse of the same verified provider for multiple callers. Simplify repeated casts or side-condition proofs with an existing lemma only when it reduces actual dependency/maintenance cost. Keep necessary semantic bridge lemmas and explicit signs/constants for source fidelity.
+diff --git a/skills/lean-theorem-reuse/SKILL.md b/skills/lean-theorem-reuse/SKILL.md
+index 979798b..22664c3 100644
+--- a/skills/lean-theorem-reuse/SKILL.md
++++ b/skills/lean-theorem-reuse/SKILL.md
+@@ -5,6 +5,8 @@ description: Use before writing any Lean proof, for finding and reusing project,
+ 
+ # Existing theorem first
+ 
++**At the first sign of large/repetitive proof or certification work, apply [the bulk-task necessity and optimization gate](../../references/bulk-task-necessity-and-optimization.md) before generating, launching or resuming it.** Search accepted point tables, recurrence/checker soundness, exact identity bridges, data receipts and actual consumer proofs as well as theorem names. Separate already paid proof work, cache availability and unique missing coverage; compare direct reuse and minimal adaptation against original completion by total remaining cost. A valid prior assessment is reusable; no repeated full search or automatic rerun of a certified table merely because its cache is temporarily unavailable.
++
+ - Inspect the pinned Lean version and imported environment. Start with local project declarations, including previously verified branches/checkpoints and existing suppliers. Use `rg` on relevant Lean sources and inspect actual statement, namespace, imports and proof status. Use git show/log or repository search when available, not speculative file names.
+ - Use LSP local search when connected, then `#check`, `#print`, `exact?`, `apply?`, Mathlib `library_search` if available in the pinned version, Loogle type search, LeanSearch natural language, or Lean Finder. Prefer local search and avoid sending unpublished manuscript material to external search services without authorization. Confirm every result in the pinned environment, not just an online latest-version result.
+ - Query by core mathematical conclusion, then by a subexpression or expected type, then by a known neighboring lemma. Limit broad searches to three materially distinct queries before reassessing. Search coercion variants and namespace aliases.
+-- 
+2.56.1
+
