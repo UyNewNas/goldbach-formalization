@@ -83,14 +83,14 @@ theorem actual_beta_attached_monomials {N d enumeration e : ℕ} (hN : 1<N)
   · calc
       abc.1*abc.2.1*(e*abc.2.2)=e*(abc.1*abc.2.1*abc.2.2) := by ring
       _ = _ := by rw [hprod]
-  · simp only [Nat.cast_mul]
+  · simp only [attachedFactors, Nat.cast_mul]
     calc
       A^2*(abc.2.1:ℝ)*((e:ℝ)*(abc.2.2:ℝ))^2=(e:ℝ)^2*(A^2*(abc.2.1:ℝ)*(abc.2.2:ℝ)^2) := by ring
       _ ≤ (N:ℝ)^(2*ell)*(N:ℝ)^(1-3*kappa/2) :=
         mul_le_mul he2 hfirst (by positivity) (Real.rpow_nonneg hn0.le _)
       _ = (N:ℝ)^(2*ell+(1-3*kappa/2)) := (Real.rpow_add hn0 _ _).symm
       _ ≤ _ := Real.rpow_le_rpow_of_exponent_le hn.le (by linarith)
-  · simp only [Nat.cast_mul]
+  · simp only [attachedFactors, Nat.cast_mul]
     calc
       (N:ℝ)^(7*(1+3*kappa)/32)*A*(abc.1:ℝ)*(abc.2.1:ℝ)^5*((e:ℝ)*(abc.2.2:ℝ))^2=
           (e:ℝ)^2*((N:ℝ)^(7*(1+3*kappa)/32)*A*(abc.1:ℝ)*(abc.2.1:ℝ)^5*(abc.2.2:ℝ)^2) := by ring
@@ -104,15 +104,16 @@ theorem actual_beta_attached_monomials {N d enumeration e : ℕ} (hN : 1<N)
       Real.log_mul (by positivity) ha.ne',Real.log_mul (by positivity) hApos.ne',
       Real.log_rpow (div_pos (mul_pos hApos hc') hb'),
       Real.log_div (mul_ne_zero hApos.ne' hc'.ne') hb'.ne',Real.log_mul hApos.ne' hc'.ne'] at hthirdLog
-    simp only [Real.log_pow] at hthirdLog
-    simp only [Nat.cast_mul]
+    simp only [Real.log_pow, Nat.cast_ofNat] at hthirdLog
+    simp only [attachedFactors, Nat.cast_mul]
     apply Real.le_rpow_of_log_le hn0
     rw [Real.log_mul (by positivity) (by positivity),Real.log_mul (by positivity) (by positivity),
       Real.log_mul (by positivity) ha.ne',Real.log_mul (by positivity) hApos.ne',
       Real.log_rpow (div_pos (mul_pos hApos (mul_pos hePos hc')) hb'),
       Real.log_div (mul_ne_zero hApos.ne' (mul_ne_zero hePos.ne' hc'.ne')) hb'.ne',
       Real.log_mul hApos.ne' (mul_ne_zero hePos.ne' hc'.ne')]
-    simp only [Real.log_pow,Real.log_mul hePos.ne' hc'.ne']
+    have hcc : ((factors p B eta N A t d).2.2 : ℝ) ≠ 0 := hc'.ne'
+    simp only [abc, Real.log_mul hePos.ne' hcc, Real.log_pow, Nat.cast_ofNat] at hthirdLog ⊢
     nlinarith only [hthirdLog,heLog,hellL,hkL]
 
 end
