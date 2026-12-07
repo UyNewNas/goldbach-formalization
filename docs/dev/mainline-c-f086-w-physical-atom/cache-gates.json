@@ -1,0 +1,128 @@
+[
+  {
+    "gate": "cache-backup",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-atom-20261207/cache-tools/lean_cache.py",
+      "backup",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-atom-20261207/lean-cache.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--output",
+      "/workspace/c-f086-w-physical-atom-20261207/cache-bundle",
+      "--chunk-mib",
+      "64",
+      "--report",
+      "/workspace/c-f086-w-physical-atom-20261207/cache-backup-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.9315729141235352,
+    "log_sha256": "1decee975746d0d9610dab44e86d331febd0fb9788e302250f83688c76848065"
+  },
+  {
+    "gate": "cache-inspect",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-atom-20261207/cache-tools/lean_cache.py",
+      "inspect",
+      "--bundle",
+      "/workspace/c-f086-w-physical-atom-20261207/cache-bundle",
+      "--manifest-sha256",
+      "824ade87f25a1f9deb8cef1466476805fc496ebe3a698d03a3ebc70796c06d44",
+      "--report",
+      "/workspace/c-f086-w-physical-atom-20261207/cache-inspect-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.049100399017333984,
+    "log_sha256": "7cab3a9c4da22329ca35e0ec1d227e7c7610ed074fe937b31ab0464bd46cb7bc"
+  },
+  {
+    "gate": "cache-restore",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-atom-20261207/cache-tools/lean_cache.py",
+      "restore",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-atom-20261207/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-physical-atom-20261207/cache-bundle",
+      "--manifest-sha256",
+      "824ade87f25a1f9deb8cef1466476805fc496ebe3a698d03a3ebc70796c06d44",
+      "--report",
+      "/workspace/c-f086-w-physical-atom-20261207/cache-restore-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.321669340133667,
+    "log_sha256": "8cca111684cee0c4a2b67773da4266638e07c046c3d77f423f6715d1a980ac18"
+  },
+  {
+    "gate": "cache-verify",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-atom-20261207/cache-tools/lean_cache.py",
+      "verify",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-atom-20261207/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-physical-atom-20261207/cache-bundle",
+      "--manifest-sha256",
+      "824ade87f25a1f9deb8cef1466476805fc496ebe3a698d03a3ebc70796c06d44",
+      "--report",
+      "/workspace/c-f086-w-physical-atom-20261207/cache-verify-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.3102874755859375,
+    "log_sha256": "10f177907319c73227145a01f006354014a87efda2f3ca26078d48e4e4bfcf79"
+  },
+  {
+    "gate": "restored-resolution",
+    "command": [
+      "/opt/lean/bin/lean",
+      "--deps",
+      "ResolveWPhysicalImports.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-restore-20261207.0rk9ef7q/src",
+    "exit": 0,
+    "seconds": 0.029706239700317383,
+    "log_sha256": "fc7b7bb7d66f31e17fbe1ae2259117723037c5d6e723f6e3f40243408bda6ebd"
+  },
+  {
+    "gate": "restored-audit",
+    "command": [
+      "/opt/lean/bin/lean",
+      "-DwarningAsError=true",
+      "AuditWPhysical.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-restore-20261207.0rk9ef7q/src",
+    "exit": 0,
+    "seconds": 38.26404619216919,
+    "log_sha256": "9f69d24070b6a94e9ff69340e3afaceca937526f76b2eac9d9e954ae0f92a93e"
+  },
+  {
+    "gate": "restored-kernel",
+    "command": [
+      "/opt/lean/bin/leanchecker",
+      "--verbose",
+      "ImbalancedChen.P5OriginalWPhysicalAtomNormalization"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-restore-20261207.0rk9ef7q/src",
+    "exit": 0,
+    "seconds": 16.235037326812744,
+    "log_sha256": "27d64ba891a54a378497bee58112eb8d7ef20f5c46e5623dafa44ab5b185590a"
+  }
+]

@@ -1,0 +1,87 @@
+ImbalancedChen/P5OriginalWPhysicalAtomNormalization.lean:219:65: error: unsolved goals
+r N cap : ℕ
+w Z L betaLevel : ℝ
+aP bP : Fin 4 → ℝ
+aR bR : ℕ → ℝ
+labels : Fin r → ℕ
+inner : Bool
+delta : ℝ
+fine : ℕ
+cell : Grid fine
+H : ℕ → ℝ
+hdis : ∀ (i j : ℕ), i ≠ j → Disjoint (labelSet N cap w Z aP bP aR bR i) (labelSet N cap w Z aP bP aR bR j)
+hwZ : w ≤ Z
+hcut : ∀ (i : Fin 4), Z ≤ ↑N ^ aP i
+P : Fin 4 ⊕ Fin r → Finset ℕ := atomSlotSets N cap w Z aP bP aR bR labels
+R : ℕ → Finset ℕ := fun i => finePrimeSet N cap w Z (aR i) (bR i)
+rough : Finset ℕ := fixedRoughSupport (ordinaryRetainOdd L) N cap w Z
+TR : Finset (List ℕ) := actualPrimeSlotBox R (List.ofFn labels)
+DR : Finset ℕ := Finset.image List.prod TR
+front : List (Fin 4 ⊕ Fin r) := [Sum.inl 0, Sum.inl 1, Sum.inl 2, Sum.inl 3]
+tail : List (Fin 4 ⊕ Fin r) := List.map Sum.inr (List.finRange r)
+⊢ labels = labels ∘ fun i => i
+ImbalancedChen/P5OriginalWPhysicalAtomNormalization.lean:243:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ ps ∈ ?T, ?F ps.prod
+in the target expression
+  (∑ x ∈ TR,
+      if x.prod ∈ fixedRoughSupport (ordinaryRetainOdd L) N cap w Z then
+        ((-1) ^ r / ↑(∏ i ∈ (List.ofFn labels).toFinset, (List.count i (List.ofFn labels)).factorial) *
+              if Even r then actualSmallRosserPlus N cap w betaLevel e
+              else actualSmallRosserMinus N cap w betaLevel e) *
+            smoothWeight N aP bP inner delta fine cell (ts.prod * x.prod) *
+          if Squarefree (e * (ts.prod * x.prod)) then H (e * (ts.prod * x.prod)) else 0
+      else 0) =
+    ∑ d ∈ fixedRoughSupport (ordinaryRetainOdd L) N cap w Z with
+      d ∈
+        Finset.image List.prod (actualPrimeSlotBox (fun i => finePrimeSet N cap w Z (aR i) (bR i)) (List.ofFn labels)),
+      ((-1) ^ d.primeFactors.card *
+            if Even d.primeFactors.card then actualSmallRosserPlus N cap w betaLevel e
+            else actualSmallRosserMinus N cap w betaLevel e) *
+          smoothWeight N aP bP inner delta fine cell (ts.prod * (e * d)) *
+        if Squarefree (ts.prod * (e * d)) then H (ts.prod * (e * d)) else 0
+
+r N cap : ℕ
+w Z L betaLevel : ℝ
+aP bP : Fin 4 → ℝ
+aR bR : ℕ → ℝ
+labels : Fin r → ℕ
+inner : Bool
+delta : ℝ
+fine : ℕ
+cell : Grid fine
+H : ℕ → ℝ
+hdis : ∀ (i j : ℕ), i ≠ j → Disjoint (labelSet N cap w Z aP bP aR bR i) (labelSet N cap w Z aP bP aR bR j)
+hwZ : w ≤ Z
+hcut : ∀ (i : Fin 4), Z ≤ ↑N ^ aP i
+P : Fin 4 ⊕ Fin r → Finset ℕ := atomSlotSets N cap w Z aP bP aR bR labels
+R : ℕ → Finset ℕ := fun i => finePrimeSet N cap w Z (aR i) (bR i)
+rough : Finset ℕ := fixedRoughSupport (ordinaryRetainOdd L) N cap w Z
+TR : Finset (List ℕ) := actualPrimeSlotBox R (List.ofFn labels)
+DR : Finset ℕ := Finset.image List.prod TR
+front : List (Fin 4 ⊕ Fin r) := [Sum.inl 0, Sum.inl 1, Sum.inl 2, Sum.inl 3]
+tail : List (Fin 4 ⊕ Fin r) := List.map Sum.inr (List.finRange r)
+htail : actualPrimeSlotBox P tail = TR
+hdisR : ∀ (i j : ℕ), i ≠ j → Disjoint (R i) (R j)
+hM : ↑(∏ i ∈ (List.ofFn labels).toFinset, (List.count i (List.ofFn labels)).factorial) ≠ 0
+e : ℕ
+he : e ∈ actualSmallRosserSupport N cap w
+ts : List ℕ
+hts : ts ∈ actualPrimeSlotBox P front
+hlen : ts.length = 4
+hdrop : ∀ (rs : List ℕ), List.drop 4 (ts ++ rs) = rs
+⊢ (∑ x ∈ TR,
+      if x.prod ∈ fixedRoughSupport (ordinaryRetainOdd L) N cap w Z then
+        ((-1) ^ r / ↑(∏ i ∈ (List.ofFn labels).toFinset, (List.count i (List.ofFn labels)).factorial) *
+              if Even r then actualSmallRosserPlus N cap w betaLevel e
+              else actualSmallRosserMinus N cap w betaLevel e) *
+            smoothWeight N aP bP inner delta fine cell (ts.prod * x.prod) *
+          if Squarefree (e * (ts.prod * x.prod)) then H (e * (ts.prod * x.prod)) else 0
+      else 0) =
+    ∑ d ∈ fixedRoughSupport (ordinaryRetainOdd L) N cap w Z with
+      d ∈
+        Finset.image List.prod (actualPrimeSlotBox (fun i => finePrimeSet N cap w Z (aR i) (bR i)) (List.ofFn labels)),
+      ((-1) ^ d.primeFactors.card *
+            if Even d.primeFactors.card then actualSmallRosserPlus N cap w betaLevel e
+            else actualSmallRosserMinus N cap w betaLevel e) *
+          smoothWeight N aP bP inner delta fine cell (ts.prod * (e * d)) *
+        if Squarefree (ts.prod * (e * d)) then H (ts.prod * (e * d)) else 0
