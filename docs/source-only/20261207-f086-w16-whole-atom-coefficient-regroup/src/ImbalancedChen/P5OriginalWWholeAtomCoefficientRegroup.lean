@@ -1,6 +1,5 @@
 import ImbalancedChen.P5OriginalWWholeAtomGroups
 import ImbalancedChen.ActualFrozenSlotCoefficientRegrouping
-import ImbalancedChen.ActualPrimeFineWordMultiplicity
 import ImbalancedChen.P5PresievedFineLabelPrimeBoxes
 import ImbalancedChen.ActualSmallRosser
 
@@ -54,10 +53,10 @@ theorem W_whole_atom_occurrence_partition {r : ℕ} (N : ℕ) (B : Box) (eta : �
     (out.left ++ out.middle ++ out.right).Perm (wholeLabels r) := by
   have hi : ((initial N u v A).left ++ (initial N u v A).middle ++
       (initial N u v A).right).Perm (seed r) := by
-    rw [List.perm_iff_count]
-    intro i
     unfold initial
-    split <;> simp [seed, List.count_cons, add_comm, add_left_comm, add_assoc]
+    split
+    · exact List.Perm.swap (Sum.inl 0) (Sum.inl 1) []
+    · exact List.Perm.refl _
   have hw : seed r ++ input r = wholeLabels r := rfl
   exact (trace_occurrence_perm htrace).trans (hw ▸ hi.append_right (input r))
 
@@ -86,7 +85,7 @@ theorem W_whole_atom_signed_fibre_regroup {r : ℕ}
     let T1 := actualPrimeSlotBox P out.left
     let T2 := actualPrimeSlotBox P out.middle
     let T3 := actualPrimeSlotBox P out.right
-    let c := ((-1 : ℝ) ^ r / (actualPrimeFineWordMultiplicity (List.ofFn labels) : ℝ)) *
+    let c := ((-1 : ℝ) ^ r / ((∏ i ∈ (List.ofFn labels).toFinset, ((List.ofFn labels).count i).factorial : ℕ) : ℝ)) *
       (if Even r then actualSmallRosserPlus N cap w betaLevel e
         else actualSmallRosserMinus N cap w betaLevel e)
     let F := fun m : ℕ => if Squarefree (e * m) then H (e * m) else 0
@@ -98,7 +97,7 @@ theorem W_whole_atom_signed_fibre_regroup {r : ℕ}
   dsimp only
   let P := atomSlotSets N cap w Z aP bP aR bR labels
   let out := groups N B eta bP (fun i => bR (labels i)) A
-  let c := ((-1 : ℝ) ^ r / (actualPrimeFineWordMultiplicity (List.ofFn labels) : ℝ)) *
+  let c := ((-1 : ℝ) ^ r / ((∏ i ∈ (List.ofFn labels).toFinset, ((List.ofFn labels).count i).factorial : ℕ) : ℝ)) *
       (if Even r then actualSmallRosserPlus N cap w betaLevel e
         else actualSmallRosserMinus N cap w betaLevel e)
   let F := fun m : ℕ => if Squarefree (e * m) then H (e * m) else 0
@@ -111,6 +110,15 @@ theorem W_whole_atom_signed_fibre_regroup {r : ℕ}
   have hright (a : ℕ) := actualPrimeSlotBox_product_sum_append P out.middle out.right
     (fun n => c * F (a * n))
   simp_rw [hright]
+  change (∑ ps ∈ actualPrimeSlotBox P out.left,
+      ∑ qs ∈ actualPrimeSlotBox P out.middle, ∑ rs ∈ actualPrimeSlotBox P out.right,
+        c * F (ps.prod * (qs.prod * rs.prod))) =
+      ∑ a ∈ (actualPrimeSlotBox P out.left).image List.prod,
+        ∑ b ∈ (actualPrimeSlotBox P out.middle).image List.prod,
+          ∑ d ∈ (actualPrimeSlotBox P out.right).image List.prod,
+            c * (actualPrimeTupleCoefficient (actualPrimeSlotBox P out.left) a : ℝ) *
+              (actualPrimeTupleCoefficient (actualPrimeSlotBox P out.middle) b : ℝ) *
+              (actualPrimeTupleCoefficient (actualPrimeSlotBox P out.right) d : ℝ) * F (a * b * d)
   -- Unit normalization (0! = 1) extracts the raw-fibre specialization
   -- of the already proved identity; this is not a group-length claim.
   simpa only [Nat.factorial_zero, Nat.cast_one, mul_one, div_one,
