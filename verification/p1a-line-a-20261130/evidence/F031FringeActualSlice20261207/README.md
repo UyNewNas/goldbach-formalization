@@ -1,0 +1,11 @@
+# F031 actual fringe kernel slice — 2026-12-07
+
+Baseline `a9a124414b048c0dfeb0bc12aa6fae1474df76f5`, Stage I b=3/4. F031 remains OPEN. No changes to original compact target, cap, coefficients, error allowances, producer, table, G19 or production sources.
+
+The module proves the exact original raw/paired fringe minimum using the accepted affine/paired query objects and actual cap. On the whole reciprocal rectangle it proves nonnegative affine proxy mass, with the original coefficients. The actual ordered z-slice uses min(z1,y,(Theta-x-y)/3), returns zero for an empty slice, and is enlarged only via the proved nonnegative proxy, never by extending the gated actual cap off its ordered domain. The final declaration `fringe_actual_kernel_slice_sound` includes the true kernel factor 4/(xy). Its physical cap bound is provided by `cap_sound`; proxy argument inequalities on the larger domain are separately derived from the same original coefficients, not from applying the physical cap outside its domain.
+
+Strict warningAsError=true compilation (3.72s) and independent leanchecker (3.24s) pass. Four printed axiom reports contain only propext, Classical.choice and Quot.sound. Actual terminal proof-value graph reaches 510 project declarations, with all 11 necessary supplier edges; no project axioms. 19 exact integer comparisons of rawCharge and fringeCharge match real calls from the pinned 11873 fringe subpieces (79320 core subpieces unchanged). Both min branches appear. These comparisons are not kernel certificates for concrete leaves.
+
+Archive `F031-fringe-actual-slice.tar.gz`: 413305 bytes, SHA-256 `6cb1cf1130dd1d793cd3acc25307743d9f3828b04db6eada87a5c19e52cb1e0b`, Git blob `48af0252c38348cd4ec85e48c783f3e4867be704`. All 13 payload files verified on extraction; includes the real .olean. Restore the accepted primitive/table/query/affine/paired/cap checkpoints before extracting this overlay with pinned Lean/Mathlib. No standalone restoration, full project build or GitHub Release upload claimed.
+
+New kernel-checked concrete numerical coverage: 0. New complete integral leaves: 0. New S1/original closed formulas: 0/0. Remaining: core Jensen/chord, x/y logarithmic mass and diagonal half, complete finite concrete certification and aggregation, actual F031 consumer. The phase-II scope and G19 are preserved.
