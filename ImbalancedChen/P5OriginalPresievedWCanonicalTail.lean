@@ -28,7 +28,7 @@ theorem canonical_slots_eq_native_residual {N cap d : ℕ} {w Z L : ℝ}
     (canonicalSlots_nodup N cap w Z d)).mpr
     ((canonicalSlots_descending N cap w Z d).imp (fun h => h.le))
   rw [canonicalSlots_toFinset hd] at hcanonical
-  have hresidual := (List.toFinset_sort (r := (· ≥ ·)) hsf.nodup_primeFactorsList.reverse).mpr
+  have hresidual := (List.toFinset_sort (r := (· ≥ ·)) (List.nodup_reverse.mpr hsf.nodup_primeFactorsList)).mpr
     (Nat.primeFactorsList_sorted d).reverse.pairwise
   change (residualPrimes d).toFinset.sort (· ≥ ·) = residualPrimes d at hresidual
   rw [residualPrimes, List.toFinset_reverse, Nat.toFinset_factors] at hresidual
