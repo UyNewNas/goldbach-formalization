@@ -53,7 +53,7 @@ theorem actual_W_real_capacity_inputs {N : ℕ} (hN : 1 < N)
   have hd : (0 : ℝ) < (delta wPolicy B eta : ℝ) := by
     exact_mod_cast (rational_parameters wPolicy B eta hv hw hc heta).2.2.1
   let hi : LogFour := fun i => (B.hi i : ℝ)
-  have hhiB : hi ∈ B.region := ⟨fun i => by exact_mod_cast hv i, fun i => le_rfl⟩
+  have hhiB : hi ∈ B.region := ⟨fun i => Rat.cast_le.mpr (hv i), fun i => le_rfl⟩
   have hm := whole_box_nearcap_margins wPolicy B eta hv hw hc heta hi hhiB
   obtain ⟨hnu, hfirst, hsecond, hthird, hlate, hwall⟩ :=
     W_endpoint_initialization B eta hv hw hc heta u hlo hhi hu2 hu10 hk0 hk
@@ -68,7 +68,7 @@ theorem actual_W_real_capacity_inputs {N : ℕ} (hN : 1 < N)
   have hAC : A * rightCapacity B eta N A =
       (N : ℝ) ^ (1 - (nu wPolicy B eta : ℝ) - 2 * (delta wPolicy B eta : ℝ)) := by
     dsimp [rightCapacity]
-    field_simp [hAp.ne'] <;> ring
+    field_simp [hAp.ne']
   refine ⟨hB, hC, ?_, ?_, ?_, ?_⟩
   · calc
       A * middleCapacity B eta N * rightCapacity B eta N A =
@@ -82,7 +82,7 @@ theorem actual_W_real_capacity_inputs {N : ℕ} (hN : 1 < N)
         ring
   · exact Real.rpow_le_rpow_of_exponent_le hn.le (by linarith)
   · rw [hAC, ← Real.rpow_mul_natCast hNp.le]
-    exact Real.rpow_le_rpow_of_exponent_le hn.le (by linarith)
+    exact Real.rpow_le_rpow_of_exponent_le hn.le (by norm_num; linarith only [hsecond])
   · intro late hle
     dsimp [middleCapacity]
     rw [← Real.rpow_add hNp]
