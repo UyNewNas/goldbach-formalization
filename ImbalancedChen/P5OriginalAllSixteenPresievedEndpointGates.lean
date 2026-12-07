@@ -200,6 +200,7 @@ private theorem endpoint_gates_of_reserves {N : ℕ} {x U z A a b c Q1 Q2 Q3 : �
   have hq2 := endpointLog hQ2 hb hqb
   have hq3 := endpointLog hQ3 hc hqc
   have hzL := mul_pos hz hL
+  norm_num at hl1 hl2 hl3
   unfold NumericGates
   refine ⟨?_, ?_, ?_, ?_⟩
   · apply (Real.log_lt_log_iff hQ1 (mul_pos hU (Real.rpow_pos_of_pos hx0 _))).mp
@@ -208,12 +209,14 @@ private theorem endpoint_gates_of_reserves {N : ℕ} {x U z A a b c Q1 Q2 Q3 : �
   · apply (Real.log_lt_log_iff (by positivity) (Real.rpow_pos_of_pos hx0 _)).mp
     rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) hQ2.ne', Real.log_rpow hx0]
     simp only [Real.log_pow]
+    norm_num
     nlinarith
   · apply (Real.log_lt_log_iff (by positivity) (Real.rpow_pos_of_pos hx0 _)).mp
     rw [Real.log_mul (by positivity) (by positivity),
       Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) hQ1.ne',
       Real.log_mul (by positivity) hU.ne', Real.log_rpow hN, Real.log_rpow hx0]
     simp only [Real.log_pow]
+    norm_num
     nlinarith
   · apply (Real.log_lt_log_iff (by positivity) (Real.rpow_pos_of_pos hx0 _)).mp
     rw [Real.log_mul (by positivity) (by positivity),
