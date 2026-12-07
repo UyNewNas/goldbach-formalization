@@ -1,0 +1,33 @@
+import AnalyticNumberTheory.PrimeDistribution.PrimeNumberTheorem
+import MathlibNt.SieveTheory.Arithmetic.MertensTheorem
+import MathlibNt.SieveTheory.Arithmetic.PrimeReciprocalLogScale
+import MathlibNt.SieveTheory.LiLiuFouvryG9ProgressionDensityDimension
+import MathlibNt.SieveTheory.LiLiuGoldbachB8FibreSieve
+import MathlibNt.SieveTheory.LiLiuGoldbachB8RosserFactor
+import MathlibNt.SieveTheory.LiLiuPrereqWFAnalytic
+import MathlibNt.SieveTheory.LiLiuPrereqWFFundamentalLemma
+import MathlibNt.SieveTheory.LiLiuPrereqWFSmallRosser
+import MathlibNt.SieveTheory.LinearSieve.BoundaryIntegrals
+import MathlibNt.SieveTheory.LinearSieve.BoundaryMass
+import MathlibNt.SieveTheory.LinearSieve.JurkatRichert.JurkatRichert1965Section13HatSource
+import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiChenAdaptiveDepthAbsorption
+import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiContinuousLowerFactorSecondInterval
+import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiDensityBoundingSieveBridge
+import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiLemma147JurkatRichertInterval
+import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiLiteralAllDepthLowerRosserExact
+import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiLowerSieveAmplitudeLimit
+import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiProposition118SourceIntegralDDE
+import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiUpperRosserAllDepth
+import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiUpperRosserBoundarySourceSuccLayer
+import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiUpperRosserDensityProducer
+import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiUpperSourcePTail
+import MathlibNt.SieveTheory.Switching.SuzukiPrimeSums
+/-!
+# Line A: existing external mathematical suppliers (1106 manuscript)
+
+Import-only boundary. This module does not prove any external theorem again,
+add axioms, assume a numerical endpoint, or replace the manuscript's actual
+coefficient/density obligations. See docs/LINE_A_EXTERNAL_INPUTS_1106.md
+for exact input families, applicable hypotheses and verified providers.
+All declarations retain their upstream names, exact types and assumptions.
+-/
