@@ -1,0 +1,128 @@
+[
+  {
+    "gate": "cache-backup",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-weighted-20261207/cache-tools/lean_cache.py",
+      "backup",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-weighted-20261207/lean-cache.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--output",
+      "/workspace/c-f086-w-weighted-20261207/cache-bundle",
+      "--chunk-mib",
+      "64",
+      "--report",
+      "/workspace/c-f086-w-weighted-20261207/cache-backup-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.5628395080566406,
+    "log_sha256": "a5a6c7e12d563f63670bafcd6706d4d4563f81c7e2aed5a1e685337fe57655c5"
+  },
+  {
+    "gate": "cache-inspect",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-weighted-20261207/cache-tools/lean_cache.py",
+      "inspect",
+      "--bundle",
+      "/workspace/c-f086-w-weighted-20261207/cache-bundle",
+      "--manifest-sha256",
+      "f5bf8f5b50310b8f825af2d9106a4f6767b3fe6ee09fa9685656fe9642270cb9",
+      "--report",
+      "/workspace/c-f086-w-weighted-20261207/cache-inspect-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.044992685317993164,
+    "log_sha256": "b08ccb6b0611e49e02423c7cad50cbbf56424e8fdef741bce8a0b05093965546"
+  },
+  {
+    "gate": "cache-restore",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-weighted-20261207/cache-tools/lean_cache.py",
+      "restore",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-weighted-20261207/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-weighted-20261207/cache-bundle",
+      "--manifest-sha256",
+      "f5bf8f5b50310b8f825af2d9106a4f6767b3fe6ee09fa9685656fe9642270cb9",
+      "--report",
+      "/workspace/c-f086-w-weighted-20261207/cache-restore-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 1.0622766017913818,
+    "log_sha256": "5776dc9e52cb42adfbe17ee5b81f94eb1573662060b5709be983075f943ae528"
+  },
+  {
+    "gate": "cache-verify",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-weighted-20261207/cache-tools/lean_cache.py",
+      "verify",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-weighted-20261207/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-weighted-20261207/cache-bundle",
+      "--manifest-sha256",
+      "f5bf8f5b50310b8f825af2d9106a4f6767b3fe6ee09fa9685656fe9642270cb9",
+      "--report",
+      "/workspace/c-f086-w-weighted-20261207/cache-verify-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.28271913528442383,
+    "log_sha256": "25ebd42dd1afbeb2055fec6b17ae38fedbb4502550469b9d02820ac5a13e73be"
+  },
+  {
+    "gate": "restored-resolution",
+    "command": [
+      "/opt/lean/bin/lean",
+      "--deps",
+      "ResolveWSmoothImports.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-smooth-restore-20261207.nmvzo4tv/src",
+    "exit": 0,
+    "seconds": 0.029459476470947266,
+    "log_sha256": "c02e5d2f5ab83c4d5bc036bb1bf7b36b7c9298c35109abee39eed7e0741c54c6"
+  },
+  {
+    "gate": "restored-audit",
+    "command": [
+      "/opt/lean/bin/lean",
+      "-DwarningAsError=true",
+      "AuditWSmooth.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-smooth-restore-20261207.nmvzo4tv/src",
+    "exit": 0,
+    "seconds": 4.512231826782227,
+    "log_sha256": "32eafa328c0604dc19eb6d2264c36ef0ebd8cabcb060a9a770bc1c6ef4689af4"
+  },
+  {
+    "gate": "restored-kernel",
+    "command": [
+      "/opt/lean/bin/leanchecker",
+      "--verbose",
+      "ImbalancedChen.P5OriginalWWholeAtomSmoothConvolution"
+    ],
+    "cwd": "/workspace/c-f086-w-smooth-restore-20261207.nmvzo4tv/src",
+    "exit": 0,
+    "seconds": 13.508557796478271,
+    "log_sha256": "099b9632fc90bc913ad91640ecb61c890ae7210bde74da6bc177c57065c5c229"
+  }
+]
