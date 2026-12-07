@@ -108,7 +108,7 @@ private theorem eventually_tagged_modes_le_remainder
       (∀ q ∈ Q, ρ q ≠ 0 → (q:ℝ) ≤ (N:ℝ)^(3/5:ℝ)) →
       ∀ R : ℝ, 0 ≤ R →
       (∀ s : Row K b trim width ζ, s.N = N →
-        ¬ (brunEligible N s.order s.pair ∨ oneBrunEligible N s.order s.pair) →
+        ¬ (wideBrunEligible N s.order s.pair ∨ oneBrunEligible N s.order s.pair) →
         ‖modeRemainder s (cap N) w z tau L (keep N) (tag N)‖ ≤ R) →
       ∀ (j : Fin 2 → ℕ) (order : Fin 2 → Fin 3) (pair : List Block × List Block),
         pair ∈ blockPairBank N order →
@@ -131,7 +131,7 @@ private theorem eventually_tagged_modes_le_remainder
     eventually_occupied_medium_mode_error_eq_atom_sum K hb hwidth hζ hshort hgapExponent hgap,
     eventually_occupied_noMedium_retainedMode_logAccuracy_of_modulus_support
       K P hb hwidth hζ hshort hgapExponent hgap hpower,
-    eventually_occupied_brunEligible_retainedMode_logAccuracy_of_modulus_support
+    eventually_occupied_wideBrunEligible_retainedMode_logAccuracy_of_modulus_support
       K P hb hwidth hζ hshort hgapExponent hgap,
     eventually_occupied_oneBrunEligible_retainedMode_logAccuracy_of_modulus_support
       K P hb hwidth hζ hshort hgapExponent hgap, hPaid,hUnit,hCells]
@@ -142,7 +142,7 @@ private theorem eventually_tagged_modes_le_remainder
       (modeBlockMass K N j order pair xi)
   have hScale : 0 ≤ (N:ℝ) / Real.log N^P := by positivity
   change ‖err Q‖ ≤ _
-  by_cases hEligible : brunEligible N order pair ∨ oneBrunEligible N order pair
+  by_cases hEligible : wideBrunEligible N order pair ∨ oneBrunEligible N order pair
   · let S := Q.filter fun q => ρ q ≠ 0
     have hS : S ⊆ Ioc 0 ⌊(N:ℝ)^(3/5:ℝ)⌋₊ := by
       intro q hq
@@ -234,7 +234,7 @@ private theorem eventually_tagged_modes_le_remainder
     have hCells' : ‖s.modeScalar * ∑ owner ∈ s.ownerBank, B owner‖ ≤ D₃*N/Real.log N^P :=
       hCells s hs
     have hRest' : ‖s.modeScalar * ∑ owner ∈ s.ownerBank, C owner‖ ≤ R := by
-      have hne : ¬ (brunEligible N s.order s.pair ∨ oneBrunEligible N s.order s.pair) := by rwa [hOrder,hPair]
+      have hne : ¬ (wideBrunEligible N s.order s.pair ∨ oneBrunEligible N s.order s.pair) := by rwa [hOrder,hPair]
       have h := hRest s hs hne
       simpa only [modeRemainder,hs,C] using h
     rw [hSplit,hUnpaid]
@@ -254,7 +254,7 @@ set_option maxHeartbeats 2600000 in
 /-- The original smooth signed discrepancy is bounded by the accepted
 logarithmic savings plus the uniform size of the actual F040 remainder,
 with the twelve block-pair and two chart logarithms made explicit. -/
-theorem eventually_tagged_smooth_error_le_one_or_two_brun_remainder
+theorem eventually_tagged_smooth_error_le_one_or_wide_two_brun_remainder
     (P K : ℕ) (hK : 2 ≤ K) {b trim width ζ κ alpha a ω ell : ℝ}
     (hb : 0 < b) (hwidth : 0 < width) (hζ : 0 < ζ) (hζmax : ζ ≤ 1/1000)
     (hκ : 0 < κ) (hκmax : κ ≤ (ζ/2000)/200)
@@ -289,7 +289,7 @@ theorem eventually_tagged_smooth_error_le_one_or_two_brun_remainder
       (∀ q ∈ Q, ρ q ≠ 0 → (q:ℝ) ≤ (N:ℝ)^(3/5:ℝ)) →
       ∀ R : ℝ, 0 ≤ R →
       (∀ s : Row K b trim width ζ, s.N = N →
-        ¬ (brunEligible N s.order s.pair ∨ oneBrunEligible N s.order s.pair) →
+        ¬ (wideBrunEligible N s.order s.pair ∨ oneBrunEligible N s.order s.pair) →
         ‖modeRemainder s (cap N) w z tau L (keep N) (tag N)‖ ≤ R) →
       |primeProductSignedError 2 N N Q ρ
         (smoothPhysicalPairOuterRamp b N (manuscriptHalfProductCutoff trim N) width)| ≤
@@ -444,8 +444,56 @@ theorem eventually_tagged_smooth_error_le_one_or_two_brun_remainder
       field_simp [hNpos.ne',hV.ne']
       ring
 
-
-
+/-- Preserve the earlier one-or-two-Brun public interface without changing
+the original coefficient, sum, or its quantifier order. -/
+theorem eventually_tagged_smooth_error_le_one_or_two_brun_remainder
+    (P K : ℕ) (hK : 2 ≤ K) {b trim width ζ κ alpha a ω ell : ℝ}
+    (hb : 0 < b) (hwidth : 0 < width) (hζ : 0 < ζ) (hζmax : ζ ≤ 1/1000)
+    (hκ : 0 < κ) (hκmax : κ ≤ (ζ/2000)/200)
+    (hreserve : trim + width < κ / (4*(1+κ)))
+    (hshort : 18*ζ < a) (hgapExponent : a < alpha)
+    (hgap : 2*width ≤ P4BOuterRampRoughness.baseline b trim - alpha)
+    (hω : 0 < ω) (hEll : 0 ≤ ell) (hell : ell ≤ 1/1000)
+    (cap : ℕ → ℕ) {tau : ℝ} (ht : 0 < tau)
+    (keep : ℕ → List ℕ → Bool) (tag : ℕ → ℕ → List Bool)
+    (htag : ∀ N : ℕ, 2 ≤ N →
+      preservesFirst N (cap N) ((N:ℝ)^ω) ((N:ℝ)^thirdPrefixRho) (keep N) (tag N))
+    {e : ℝ} {m : ℕ} (he : 0 ≤ e)
+    (hfirst : ∀ N : ℕ, 2 ≤ N →
+      ∀ p ∈ roughPrimeUniverse N (cap N) ((N:ℝ)^ω) ((N:ℝ)^thirdPrefixRho),
+      keep N [p] = true ↔ historicalFirstTests e m N p)
+    (J : ℕ) (hJ : 2 ≤ J)
+    {M H E : ℕ+ → Type} [∀ z, Countable (M z)] [∀ z, Countable (H z)]
+    [∀ z, MeasurableSpace (M z)] [∀ z, MeasurableSingletonClass (M z)]
+    [∀ z, MeasurableSpace (H z)] [∀ z, MeasurableSingletonClass (H z)]
+    [∀ z, Fintype (E z)]
+    (t : ∀ z, M z → ℝ) (khol : ∀ z, H z → ℕ)
+    (RM : ∀ z, Bool → M z → ℤ → ℂ) (RH : ∀ z, Bool → H z → ℕ → ℂ)
+    (lambda : ∀ z, E z → ℝ) (RE : ∀ z, Bool → E z → ℤ → ℂ)
+    (inputs : ClassicalInputs M H E t khol RM RH lambda RE J
+      (min (1/4 : ℝ) ((((ζ/2000)/280)/8)/(44*(κ+120))))) :
+    ∃ D C : ℝ, 0 < D ∧ 0 ≤ C ∧ ∀ᶠ N : ℕ in atTop,
+      let w := (N:ℝ)^ω
+      let z := (N:ℝ)^(19/96:ℝ)
+      let L := (N:ℝ)^ell
+      let Q := P4AUpperTaggedBetaAttachment.support N (cap N) w z
+      let ρ := P4AUpperTaggedBetaAttachment.rho (keep N) (tag N) N (cap N) w z tau L
+      (∀ q ∈ Q, ρ q ≠ 0 → (q:ℝ) ≤ (N:ℝ)^(3/5:ℝ)) →
+      ∀ R : ℝ, 0 ≤ R →
+      (∀ s : Row K b trim width ζ, s.N = N →
+        ¬ (brunEligible N s.order s.pair ∨ oneBrunEligible N s.order s.pair) →
+        ‖modeRemainder s (cap N) w z tau L (keep N) (tag N)‖ ≤ R) →
+      |primeProductSignedError 2 N N Q ρ
+        (smoothPhysicalPairOuterRamp b N (manuscriptHalfProductCutoff trim N) width)| ≤
+          D * (N:ℝ) / Real.log N^P + C * Real.log N^14 * R := by
+  obtain ⟨D,C,hD,hC,h⟩ := eventually_tagged_smooth_error_le_one_or_wide_two_brun_remainder
+    P K hK hb hwidth hζ hζmax hκ hκmax hreserve hshort hgapExponent hgap
+    hω hEll hell cap ht keep tag htag he hfirst J hJ t khol RM RH lambda RE inputs
+  refine ⟨D,C,hD,hC,?_⟩
+  filter_upwards [h, eventually_ge_atTop (1:ℕ)] with N hN hN1
+  intro w z L Q ρ hCap R hR hRest
+  exact hN hCap R hR (fun s hs hn => hRest s hs (fun hOld =>
+    hn (hOld.elim (fun hTwo => Or.inl (wideBrunEligible_of_brunEligible hN1 hTwo)) Or.inr)))
 
 /-- Preserve the previous public two-Brun remainder interface. -/
 theorem eventually_tagged_smooth_error_le_brun_remainder

@@ -40,11 +40,32 @@ def brunEligible (N : ℕ) (order : Fin 2 → Fin 3)
     ((((pair.1.eraseIdx i₀.val).map lower).prod : ℕ):ℝ) *
       ((((pair.2.eraseIdx i₁.val).map lower).prod : ℕ):ℝ) ≤ (N:ℝ)^(1/25:ℝ)
 
+/-- On the original occupied pairs, use the already proved strict
+short-mass range below 1/10. The physical carrier is unchanged. -/
+def wideBrunEligible (N : ℕ) (order : Fin 2 → Fin 3)
+    (pair : List Block × List Block) : Prop :=
+  ∃ (i₀ : Fin pair.1.length) (i₁ : Fin pair.2.length),
+    1 < lower (pair.1[i₀.val]'i₀.isLt) ∧
+    1 < lower (pair.2[i₁.val]'i₁.isLt) ∧
+    ((roles (order 0).val)[i₀.val]? = some Role.one ∨
+      (roles (order 0).val)[i₀.val]? = some Role.logarithm) ∧
+    ((roles (order 1).val)[i₁.val]? = some Role.one ∨
+      (roles (order 1).val)[i₁.val]? = some Role.logarithm) ∧
+    ((((pair.1.eraseIdx i₀.val).map lower).prod : ℕ):ℝ) *
+      ((((pair.2.eraseIdx i₁.val).map lower).prod : ℕ):ℝ) ≤ (N:ℝ)^(9/100:ℝ)
+
+theorem wideBrunEligible_of_brunEligible {N : ℕ} {order : Fin 2 → Fin 3}
+    {pair : List Block × List Block} (hN : 1 ≤ N)
+    (h : brunEligible N order pair) : wideBrunEligible N order pair := by
+  obtain ⟨i₀,i₁,h₀,h₁,hr₀,hr₁,hR⟩ := h
+  exact ⟨i₀,i₁,h₀,h₁,hr₀,hr₁,hR.trans
+    (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hN) (by norm_num))⟩
+
 set_option maxHeartbeats 1600000 in
 /-- Apply the original two-integer Brun estimate to the actual occupied
 block pair, including medium-owner pairs that satisfy the direct short
 product and role test. -/
-theorem eventually_occupied_brunEligible_retainedMode_logAccuracy_of_modulus_support
+theorem eventually_occupied_wideBrunEligible_retainedMode_logAccuracy_of_modulus_support
     (K A : ℕ) {b kappa width alpha a zeta : ℝ}
     (hb : 0<b) (hwidth : 0<width) (hzeta : 0<zeta)
     (hshort : 18*zeta<a) (hgapExponent : a<alpha)
@@ -57,7 +78,7 @@ theorem eventually_occupied_brunEligible_retainedMode_logAccuracy_of_modulus_sup
         (pair : List Block × List Block),
         pair∈blockPairBank N order →
         (∃ t : Fin 2 → Fin (N+1), blockPairWeight K b kappa width N j order pair t ≠ 0) →
-        brunEligible N order pair →
+        wideBrunEligible N order pair →
         ∀ xi : EuclideanSpace ℝ (Fin 2), ‖xi‖ ≤ 1+Real.log (N:ℝ) →
           ‖finiteProductSignedError (widenedCarrier width N) Q N rho
             (modeBlockMass K N j order pair xi)‖ ≤ (N:ℝ)/Real.log (N:ℝ)^A := by
@@ -66,10 +87,11 @@ theorem eventually_occupied_brunEligible_retainedMode_logAccuracy_of_modulus_sup
   let C : ℝ := 36*Real.exp width*2^10+(2+4*Real.pi)^2
   have hC : 0≤C := by dsimp [C]; positivity
   have ht : Tendsto (fun n:ℕ => (n:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
-  filter_upwards [ht.eventually (Part3.BrunScalarBounds.eventually_const_mul_log_rpow_le_rpow (9*2^10) 10 (1/100) (by norm_num)),
+  filter_upwards [ht.eventually (Part3.BrunScalarBounds.eventually_const_mul_log_rpow_le_rpow (9*2^10) 10 (1/200) (by norm_num)),
     eventually_modeBlockError_eq_twoLongJointSignedError K hb hwidth ha hgapA,
     eventually_occupied_chartRoughness_brun_budget K hb ha hwidth hgapA,
-    eventually_twoLongJointSignedError_logAccuracy (A+3) 10 C hC,
+    eventually_twoLongJointSignedError_logAccuracy_of_mass_exponent (A+3) 10 C hC
+      (by norm_num : (19/200:ℝ) < 1/10),
     ht.eventually (Real.tendsto_log_atTop.eventually_ge_atTop 4),
     eventually_ge_atTop (2:ℕ)] with N hPay hEq hRough hReserve hLog hN
   intro Q rho hQ hCoprime hCoeff j order pair hBank hOcc hBranch xi hXi
@@ -145,10 +167,10 @@ theorem eventually_occupied_brunEligible_retainedMode_logAccuracy_of_modulus_sup
         mul_le_mul hvar₀ hvar₁ (intervalVariation_nonneg _ _ _) (by positivity)
       _ = (2+4*Real.pi)^2*l^2 := by ring
       _ ≤ C*l^10 := mul_le_mul (by dsimp [C]; exact le_add_of_nonneg_left (by positivity)) (pow_le_pow_right₀ hl1 (by norm_num)) (by positivity) hC
-  have hJ : J≤(N:ℝ)^(1/20:ℝ) := by
+  have hJ : J≤(N:ℝ)^(19/200:ℝ) := by
     have hh := selected_shortPair_mass_le N z (y 0) (y 1) eta₀ eta₁
       (order 0) (order 1) pair.1 pair.2 h₀ h₁ i₀ i₁
-    have hPay' : (9*2^10:ℝ)*l^10 ≤ (N:ℝ)^(1/100:ℝ) := by
+    have hPay' : (9*2^10:ℝ)*l^10 ≤ (N:ℝ)^(1/200:ℝ) := by
       rw [show Real.log (N:ℝ)^(10:ℝ) = Real.log (N:ℝ)^(10:ℕ) from Real.rpow_natCast _ 10] at hPay
       exact hPay
     have hx : (0:ℝ) < N := by exact_mod_cast (show 0 < N by omega)
@@ -157,11 +179,11 @@ theorem eventually_occupied_brunEligible_retainedMode_logAccuracy_of_modulus_sup
     calc
       _ ≤ 9*(1+l)^10*U*V' := hh
       _ = (9*(1+l)^10)*(U*V') := by ring
-      _ ≤ (9*(2*l)^10)*(N:ℝ)^(1/25:ℝ) :=
+      _ ≤ (9*(2*l)^10)*(N:ℝ)^(9/100:ℝ) :=
         mul_le_mul (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) h2l 10) (by norm_num))
           hProduct (by positivity : 0 ≤ U*V') (by positivity)
-      _ = ((9*2^10:ℝ)*l^10)*(N:ℝ)^(1/25:ℝ) := by ring
-      _ ≤ (N:ℝ)^(1/100:ℝ)*(N:ℝ)^(1/25:ℝ) :=
+      _ = ((9*2^10:ℝ)*l^10)*(N:ℝ)^(9/100:ℝ) := by ring
+      _ ≤ (N:ℝ)^(1/200:ℝ)*(N:ℝ)^(9/100:ℝ) :=
         mul_le_mul_of_nonneg_right hPay' (by positivity)
       _ = _ := by rw [← Real.rpow_add hx]; norm_num
   have hHV : J*(H:ℝ)*(V:ℝ)≤C*(N:ℝ)*l^10 := by
@@ -222,6 +244,30 @@ theorem eventually_occupied_brunEligible_retainedMode_logAccuracy_of_modulus_sup
     _ ≤ _ := by
       have h4 : 4/l≤1 := (div_le_one hl).mpr hLog
       simpa only [one_mul] using mul_le_mul_of_nonneg_right h4 (by positivity : 0≤(N:ℝ)/l^A)
+
+/-- Preserve the original narrower two-Brun supplier and its exact type. -/
+theorem eventually_occupied_brunEligible_retainedMode_logAccuracy_of_modulus_support
+    (K A : ℕ) {b kappa width alpha a zeta : ℝ}
+    (hb : 0<b) (hwidth : 0<width) (hzeta : 0<zeta)
+    (hshort : 18*zeta<a) (hgapExponent : a<alpha)
+    (hgap : 2*width ≤ P4BOuterRampRoughness.baseline b kappa-alpha)
+    :
+    ∀ᶠ N : ℕ in atTop, ∀ (Q : Finset ℕ) (rho : ℕ → ℂ),
+      Q ⊆ Ioc 0 (Nat.floor ((N : ℝ)^(3/5 : ℝ))) →
+      (∀ q ∈ Q, N.Coprime q) → (∀ q ∈ Q, ‖rho q‖ ≤ 1) →
+      ∀ (j : Fin 2 → ℕ) (order : Fin 2 → Fin 3)
+        (pair : List Block × List Block),
+        pair∈blockPairBank N order →
+        (∃ t : Fin 2 → Fin (N+1), blockPairWeight K b kappa width N j order pair t ≠ 0) →
+        brunEligible N order pair →
+        ∀ xi : EuclideanSpace ℝ (Fin 2), ‖xi‖ ≤ 1+Real.log (N:ℝ) →
+          ‖finiteProductSignedError (widenedCarrier width N) Q N rho
+            (modeBlockMass K N j order pair xi)‖ ≤ (N:ℝ)/Real.log (N:ℝ)^A := by
+  filter_upwards [eventually_occupied_wideBrunEligible_retainedMode_logAccuracy_of_modulus_support K A hb hwidth hzeta
+    hshort hgapExponent hgap, eventually_ge_atTop (1:ℕ)] with N hWide hN
+  intro Q rho hQ hCoprime hCoeff j order pair hBank hOcc hBranch xi hXi
+  exact hWide Q rho hQ hCoprime hCoeff j order pair hBank hOcc
+    (wideBrunEligible_of_brunEligible hN hBranch) xi hXi
 
 end
 end ImbalancedChen.P3BActualBrunEligibleRetainedModes
