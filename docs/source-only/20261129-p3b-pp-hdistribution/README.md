@@ -2,7 +2,38 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
-## 2026-12-07: current above-cutoff blocker and reuse audit
+## 2026-12-07: original tagged upper terminal now consumes the Above remainder
+
+`eventually_RealB_le_densityConstant_log_of_tagged_high_conductor_above`
+feeds the accepted tagged exact-zero coprime correction and current
+high-conductor Above PP consumer directly into the original same-rho
+full-b upper terminal. The independent `hSmooth` premise is constructed
+inside the proof. One existentially chosen width serves the original
+wall ceiling, the analytic reserve, the coprime gap and the actual PP row.
+All precision-dependent original parameters and the same `support/rho`
+with cap=N are retained.
+
+At P=3 the remaining actual Above input is `C_A*N/log^17 N`, on physical
+moduli above `floor(N^(191/384))` and conductor cutoff
+`floor(log(N)^2097178)`. Paying the original `log^14 N` loss gives
+`(D+C*C_A)*N/log^3 N`. Majorant, density, active cap, historical policy,
+parameter restrictions and the original `ClassicalInputs` remain explicit.
+This is one necessary conditional integration; it does not instantiate a
+literal Full87/A-density configuration or close unconditional `hUpper`.
+
+The single new target passed strict compilation and independent kernel
+replay. Its complete type/value closure visits 97,332 declarations,
+with 6,448 project declarations across 600 project modules, no unresolved
+references and only `propext`, `Classical.choice`, `Quot.sound`.
+All three accepted suppliers occur directly in the final proof value.
+New complete frozen formulas, S1 roots and numerical coverage: **0**.
+
+See [the acceptance record](evidence/f045_tagged_above_upper_20261207/README.md)
+and [terminal delta](evidence/f045_tagged_above_upper_20261207/TERMINAL_DELTA.json).
+The actual incremental object pair was archived, hash-verified and restored.
+GitHub Release asset upload remains pending because the operation is unavailable.
+
+## 2026-12-07: preceding above-cutoff blocker and reuse audit
 
 The current `modeHighRemainderAbove` logarithmic-saving premise remains open.
 The original Full87 fallback witness already rules out covering all retained
@@ -15,7 +46,7 @@ application is a separate remaining condition.
 A bounded, pinned PaperLib review rejected two candidates because their
 exact types or modulus ranges do not supply the actual remainder. No new
 Lean declarations, estimates, external inputs, compilations or formula
-closures were added. The original rho, historical policy, physical cuts,
+closures were added by that preceding direction audit. The original rho, historical policy, physical cuts,
 ClassicalInputs contract and accepted evidence remain unchanged.
 
 See [the current blocker/reuse audit](evidence/f043_above_direction_audit_20261207/README.md)

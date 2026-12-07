@@ -8,9 +8,11 @@
 
 ## 当前续推校准（2026-12-07）
 
+已完成[原 tagged 上界接线](evidence/f045_tagged_above_upper_20261207/README.md)：同一个选择式 width 同时消费原 exact-zero coprime correction 与当前 Above PP 供应者，直接构造旧 same-rho 上界的 `hSmooth` 前提。P=3 的 Above 输入为 `C_A*N/log^17 N`，原 log¹⁴ 损失支付后得到 log³ 精度。新定理保留 same actual `hAbove`、majorant、density、active cap、history/参数条件及原 ClassicalInputs；它是条件接线，不是新的解析估计或无条件 `hUpper` 闭合。一个新目标已 strict/kernel/type-value closure 通过；完整 F、S1 根和数值覆盖增量均为 0。
+
 已完成[实际余项与供应者方向审计](evidence/f043_above_direction_audit_20261207/README.md)。当前 `modeHighRemainderAbove` 的统一对数节省仍 OPEN；原 Full87 witness 已排除在其明确参数范围内用现成 Medium gates 覆盖全部保留大模数。不要重做该障碍证明或把 cover 作为免费假设。F041 实际正号中心延拓、支撑与 jets 已有供应者并进入原 multiplier；缺少的是原 `test` 字段统一常数的实际实例化，不能用固定测试后的常数替代。
 
-本轮 PaperLib 有界检查只有两个固定版本候选，均因实际类型或范围不匹配而拒绝；没有上游移植、依赖公理验收或新外部输入。本轮数学、编译、数值覆盖及完整 F 闭合增量均为 **0**。下述原八字段合同及外部证明本体边界不变。
+此前方向审计的 PaperLib 有界检查只有两个固定版本候选，均因实际类型或范围不匹配而拒绝；没有上游移植、依赖公理验收或新外部输入。该次方向审计的数学、编译、数值覆盖及完整 F 闭合增量均为 **0**。下述原八字段合同及外部证明本体边界不变。
 
 ## 1. 唯一经典谱输入接口
 
