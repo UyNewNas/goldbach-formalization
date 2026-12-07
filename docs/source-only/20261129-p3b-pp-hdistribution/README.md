@@ -1,5 +1,7 @@
 # Mainline B — actual smooth-outer signed PP path
 
+**2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
+
 **2026-11-29 · manuscript-calibrated evidence.** This is a **source-only Draft PR**, not a declaration that P3.5, P3.6, P4B.4 or the unconditional main theorem is closed.
 
 ## Correction of mathematical direction

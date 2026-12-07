@@ -1,0 +1,389 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-07",
+  "scope": {
+    "repo": "UyNewNas/goldbach-formalization",
+    "branch": "codex/line-b-m001-actual-s1-20261201",
+    "phase": "S1 b=3/4",
+    "formula_range": "F038–F051; shared original analytic path",
+    "baseline": "1b9847fe13adcb4843c3432da8d4f07d081b9d3a",
+    "frozen_manuscript": {
+      "repo": "UyNewNas/chen-imbalanced-semiprimes",
+      "commit": "b09e5791235ea2249ebc100db9d728251b276efa",
+      "analytic_blob": "7cf3bbb16cd8924565eb439e474e0674f04631da",
+      "coefficient_blob": "10f3e2efb2074a9b97148a5151956e1d450be13f"
+    },
+    "lock": {
+      "commit": "3d34cbc3cd9982c6664e3666f6edf6299f45a458",
+      "blob": "58f5cad3f9285cd1b42a6d73b671b435b0ba8af6"
+    },
+    "lean": "4.33.0-rc1",
+    "mathlib": "e4c91783ca8e6a7c693ae624ade32fd22d4e43c1",
+    "goldbach": "09b97db5764ade1246bfb77206baa1b124760958"
+  },
+  "policy": {
+    "reuse_first": true,
+    "reprove_published_external_body": false,
+    "allow_new_axioms": false,
+    "allow_unregistered_math_assumptions": false,
+    "actual_application_must_be_justified": true,
+    "conditional_formalization_not_unconditional": true,
+    "do_not_expand_scope": true,
+    "terminal_roots_remain_open": [
+      "F041",
+      "F043",
+      "F045",
+      "F050",
+      "F051",
+      "hUpper"
+    ]
+  },
+  "canonical_lean_contract": {
+    "name": "ImbalancedChen.Part3.M001.F041Drappeau20261203.ClassicalInputs",
+    "file": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BM001ActualMediumClassicalSpectralReturn.lean",
+    "blob": "3176576378d6e4c145794a96984889b78229c589",
+    "structure_source": "structure ClassicalInputs (M H E : ℕ+ → Type)\n    [∀ z, MeasurableSpace (M z)] [∀ z, MeasurableSpace (H z)] [∀ z, Fintype (E z)]\n    (t : ∀ z, M z → ℝ) (k : ∀ z, H z → ℕ)\n    (RM : ∀ z, Bool → M z → ℤ → ℂ) (RH : ∀ z, Bool → H z → ℕ → ℂ)\n    (lambda : ∀ z, E z → ℝ) (RE : ∀ z, Bool → E z → ℤ → ℂ)\n    (J₀ : ℕ) (δ : ℝ) where\n  Creg : ℝ≥0\n  CR : ℝ≥0\n  CE : ℝ≥0\n  CA : ℝ≥0\n  CJ : ℝ≥0\n  DN : ℝ≥0\n  DM : ℝ≥0\n  -- Drappeau (4.13)--(4.19), actual test and physical signs.\n  trace : ∀ (levels : Finset ℕ+) (z : ℕ+), z ∈ levels →\n    ∀ (l : D4 → ℤ) {Y₀ : ℝ}, 0 < Y₀ → ∀ (m : ℤ), m ≠ 0 → ∀ (n : ℕ), 0 < n →\n    sourceTrace z (t z) (k z) (RM z) (RH z)\n      (fun v : ExceptionalOn E levels => v.1.val)\n      (fun v : ExceptionalOn E levels => lambda v.1.val v.2)\n      (fun one (v : ExceptionalOn E levels) => RE v.1.val one v.2) l Y₀ m n\n  -- Pascadi D, at the actual test, with its finite jet cost.\n  test : ∀ (z : ℕ+) (opp : Bool) (l : D4 → ℤ) {Y₀ : ℝ}, 0 < Y₀ →\n    ∀ v : Index z (M z) (H z),\n      (|regularHeight (t z) (k z) v| ≤ regularBase Y₀ →\n        ‖multiplier (t z) (k z) opp l Y₀ v‖ ≤\n          (Creg * testWeight J₀ (l 0)) * (1 + |Real.log Y₀|) / (1 + Y₀)) ∧\n      (regularBase Y₀ ≤ |regularHeight (t z) (k z) v| →\n        ‖multiplier (t z) (k z) opp l Y₀ v‖ ≤ (Creg * testWeight J₀ (l 0)) *\n          (1 / (|regularHeight (t z) (k z) v| ^ 2 *\n            Real.sqrt |regularHeight (t z) (k z) v|) +\n            Y₀ / |regularHeight (t z) (k z) v| ^ 3))\n  -- Drappeau 4.7 and Pascadi H, with the same signed rows.\n  regularSieve : ∀ (z : ℕ+) (one : Bool) (s : ℤ), s = 1 ∨ s = -1 →\n    ∀ (V L : ℝ), 1 ≤ V → 1 / 2 ≤ L → ∀ (J : Finset ℕ) (b : ℕ → ℂ),\n      (∀ n ∈ J, (n : ℝ) ∈ Set.Ioc L (2 * L)) →\n      let A (v : Index z (M z) (H z)) :=\n        ∑ n ∈ J, b n * signedRow z (RM z) (RH z) one v (s * (n : ℤ))\n      let C := spectralCut (regularHeight (t z) (k z)) V\n      MemLp A 2 ((regularMeasure (t z)).restrict C) ∧\n      (∫ v in C, ‖A v‖ ^ 2 ∂regularMeasure (t z)) ≤\n        ((z.val : ℝ) * L * V) ^ δ * ((V ^ 2 + L / (z.val : ℝ)) *\n          ((if one then DN else DM) * ∑ n ∈ J, ‖b n‖ ^ 2))\n  -- ABL 3.1--3.2, with the cusp-one translation phase.\n  regularPacket : ∀ (z : ℕ+) (s : ℤ), s = 1 ∨ s = -1 →\n    ∀ (V : ℝ), 1 ≤ V → ∀ (A : ℕ), 0 < A → A.Coprime z.val →\n    ∀ (J : Finset ℕ) (b : ℕ → ℂ), (∀ n ∈ J, 0 < n ∧ n.Coprime A) →\n    let C := spectralCut (regularHeight (t z) (k z)) V\n    (∫ v in C, ‖∑ n ∈ J, b n * dephase s A z n *\n        signedRow z (RM z) (RH z) true v (s * (A : ℤ) * (n : ℤ))‖ ^ 2\n        ∂regularMeasure (t z)) ≤\n      (CR * ((z.val : ℝ) * A) ^ δ) * (A : ℝ) ^ (7 / 32 : ℝ) *\n      (∫ v in C, ‖∑ n ∈ J, b n * dephase s 1 z n *\n        signedRow z (RM z) (RH z) true v (s * (n : ℤ))‖ ^ 2\n        ∂regularMeasure (t z))\n  -- Kim--Sarnak, on those same exceptional rows.\n  gap : ∀ z (v : E z), (975 : ℝ) / 4096 ≤ lambda z v ∧ lambda z v < 1 / 4\n  -- ABL 3.1--3.2, with the nonnegative exceptional weight.\n  exceptionalPacket : ∀ (levels : Finset ℕ+) (z : ℕ+) (s : ℤ),\n    s = 1 ∨ s = -1 → ∀ (A : ℕ), 0 < A → A.Coprime z.val → ∀ W : ℝ, 0 ≤ W →\n    ∀ (J : Finset ℕ) (b : ℕ → ℂ), (∀ n ∈ J, 0 < n ∧ n.Coprime A) →\n      let S := (univ : Finset (ExceptionalOn E levels)).filter (fun v => v.1.val.val = z.val)\n      (∑ v ∈ S, W ^ tau (lambda v.1.val v.2) *\n        ‖∑ n ∈ J, b n * dephase s A z n *\n          RE v.1.val true v.2 (s * (A : ℤ) * (n : ℤ))‖ ^ 2) ≤\n      (CE * ((z.val : ℝ) * A) ^ δ) * (A : ℝ) ^ (7 / 32 : ℝ) *\n      (∑ v ∈ S, W ^ tau (lambda v.1.val v.2) *\n        ‖∑ n ∈ J, b n * dephase s 1 z n *\n          RE v.1.val true v.2 (s * (n : ℤ))‖ ^ 2)\n  -- Pascadi A for cusp one, at its smaller manuscript threshold.\n  exceptionalFixed : ∀ (levels : Finset ℕ+) (z : ℕ+) (s : ℤ),\n    s = 1 ∨ s = -1 → ∀ L : ℝ, 1 / 2 ≤ L →\n    ∀ (J : Finset ℕ) (b : ℕ → ℂ), (∀ n ∈ J, (n : ℝ) ∈ Set.Ioc L (2 * L)) →\n      (∑ v ∈ (univ : Finset (ExceptionalOn E levels)).filter (fun v => v.1.val.val = z.val),\n        (max 1 ((z.val : ℝ) / L)) ^ tau (lambda v.1.val v.2) *\n          ‖∑ n ∈ J, b n * RE v.1.val true v.2 (s * (n : ℤ))‖ ^ 2) ≤\n      (CA * ((z.val : ℝ) * L) ^ δ) * (1 + L / (z.val : ℝ)) * ∑ n ∈ J, ‖b n‖ ^ 2\n  -- Pascadi J, full classical interval and one phase, on the restriction\n  -- of the same infinity family to the finite level set.\n  exceptionalAverage : ∀ (levels : Finset ℕ+) (J : Finset ℕ) (N Q ω : ℝ),\n    1 / 2 ≤ N → 1 / 2 ≤ Q → (∀ m : ℕ, m ∈ J ↔ (m : ℝ) ∈ Set.Ioc N (2 * N)) →\n    levelEnergy J ω (threshold N Q)\n      (fun v : ExceptionalOn E levels => tau (lambda v.1.val v.2))\n      (fun v n => RE v.1.val false v.2 (n : ℤ)) (fun v => v.1.val.val) Q ≤\n      (CJ * (Q * N) ^ δ) * N * (N + Q)",
+    "constants": [
+      "Creg",
+      "CR",
+      "CE",
+      "CA",
+      "CJ",
+      "DN",
+      "DM"
+    ],
+    "proof_fields": [
+      "trace",
+      "test",
+      "regularSieve",
+      "regularPacket",
+      "gap",
+      "exceptionalPacket",
+      "exceptionalFixed",
+      "exceptionalAverage"
+    ],
+    "application_status": "OPEN",
+    "evidence": [
+      "docs/source-only/20261129-p3b-pp-hdistribution/evidence/f041_classical_input_registry_20261203/README.md",
+      "docs/source-only/20261129-p3b-pp-hdistribution/evidence/f041_classical_medium_20261203/README.md",
+      "docs/source-only/20261129-p3b-pp-hdistribution/evidence/f086_retained_moving_actual_mesh_20261206/recovery/slava-f041-runtime-cross-repair-20261207/README.md"
+    ]
+  },
+  "external_contracts": [
+    {
+      "id": "B-EXT-S01",
+      "formulas": [
+        "F041",
+        "F043"
+      ],
+      "classification": "EXTERNAL_CONTRACT_EXISTING",
+      "source": "Drappeau Lemmas 4.3, 4.5; Pascadi Proposition E, (3.24)–(3.27)",
+      "url": "https://doi.org/10.1112/plms.12022",
+      "other_urls": [
+        "https://arxiv.org/abs/2404.04239v3"
+      ],
+      "lean": {
+        "structure": "ImbalancedChen.Part3.M001.F041Drappeau20261203.ClassicalInputs",
+        "field": "trace",
+        "file": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BM001ActualMediumClassicalSpectralReturn.lean",
+        "blob": "3176576378d6e4c145794a96984889b78229c589"
+      },
+      "external_body": "OUTSIDE_FORMALIZATION_SCOPE",
+      "application_status": "OPEN_OR_PARTIAL",
+      "application": "同一平凡特征 level z、cusps infinity 和 1；实际 signed mark、c>0、(c,z)=1、原测试函数、可积性、同号/异号及原归一化；正号等指标项只抵消一次。",
+      "consumer": "ImbalancedChen.Part3.M001.F041Drappeau20261203.f041RestrictedMedium_of_classical_spectral_inputs",
+      "no_duplicate_formalization": true
+    },
+    {
+      "id": "B-EXT-S02",
+      "formulas": [
+        "F041",
+        "F043"
+      ],
+      "classification": "EXTERNAL_CONTRACT_EXISTING",
+      "source": "Kim–Sarnak Appendix 2, Proposition 2",
+      "url": "https://doi.org/10.1090/S0894-0347-02-00410-1",
+      "other_urls": [],
+      "lean": {
+        "structure": "ImbalancedChen.Part3.M001.F041Drappeau20261203.ClassicalInputs",
+        "field": "gap",
+        "file": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BM001ActualMediumClassicalSpectralReturn.lean",
+        "blob": "3176576378d6e4c145794a96984889b78229c589"
+      },
+      "external_body": "OUTSIDE_FORMALIZATION_SCOPE",
+      "application_status": "OPEN_OR_PARTIAL",
+      "application": "真实同一异常 Maass 基；975/4096 ≤ λ < 1/4，τ=2√(1/4−λ) ≤ 7/32；未分歧 Hecke 指数 7/64 的实际应用条件。",
+      "consumer": "ImbalancedChen.Part3.M001.F041Drappeau20261203.f041RestrictedMedium_of_classical_spectral_inputs",
+      "no_duplicate_formalization": true
+    },
+    {
+      "id": "B-EXT-S03",
+      "formulas": [
+        "F041",
+        "F043"
+      ],
+      "classification": "EXTERNAL_CONTRACT_EXISTING",
+      "source": "Assing–Blomer–Li Lemmas 3.1–3.2, (3.3)",
+      "url": "https://arxiv.org/abs/2005.13915v1",
+      "other_urls": [],
+      "lean": {
+        "structure": "ImbalancedChen.Part3.M001.F041Drappeau20261203.ClassicalInputs",
+        "field": "regularPacket",
+        "file": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BM001ActualMediumClassicalSpectralReturn.lean",
+        "blob": "3176576378d6e4c145794a96984889b78229c589"
+      },
+      "external_body": "OUTSIDE_FORMALIZATION_SCOPE",
+      "application_status": "OPEN_OR_PARTIAL",
+      "application": "同一常规谱行，A=|a|ν、(A,z)=1、n>0、(n,A)=1，原两个去相位和平方范数；常数及除数损失统一。",
+      "consumer": "ImbalancedChen.Part3.M001.F041Drappeau20261203.f041RestrictedMedium_of_classical_spectral_inputs",
+      "no_duplicate_formalization": true
+    },
+    {
+      "id": "B-EXT-S04",
+      "formulas": [
+        "F041",
+        "F043"
+      ],
+      "classification": "EXTERNAL_CONTRACT_EXISTING",
+      "source": "Assing–Blomer–Li Lemmas 3.1–3.2, (3.3); Kim–Sarnak",
+      "url": "https://arxiv.org/abs/2005.13915v1",
+      "other_urls": [
+        "https://doi.org/10.1090/S0894-0347-02-00410-1"
+      ],
+      "lean": {
+        "structure": "ImbalancedChen.Part3.M001.F041Drappeau20261203.ClassicalInputs",
+        "field": "exceptionalPacket",
+        "file": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BM001ActualMediumClassicalSpectralReturn.lean",
+        "blob": "3176576378d6e4c145794a96984889b78229c589"
+      },
+      "external_body": "OUTSIDE_FORMALIZATION_SCOPE",
+      "application_status": "OPEN_OR_PARTIAL",
+      "application": "同一有限异常谱族及非负权 W^τ；同一 level、标记、互素条件、去相位；保留每个谱标签。",
+      "consumer": "ImbalancedChen.Part3.M001.F041Drappeau20261203.f041RestrictedMedium_of_classical_spectral_inputs",
+      "no_duplicate_formalization": true
+    },
+    {
+      "id": "B-EXT-S05",
+      "formulas": [
+        "F041",
+        "F043"
+      ],
+      "classification": "EXTERNAL_CONTRACT_EXISTING",
+      "source": "Drappeau Proposition 4.7; Pascadi Lemma H",
+      "url": "https://arxiv.org/abs/2404.04239v3",
+      "other_urls": [
+        "https://doi.org/10.1112/plms.12022"
+      ],
+      "lean": {
+        "structure": "ImbalancedChen.Part3.M001.F041Drappeau20261203.ClassicalInputs",
+        "field": "regularSieve",
+        "file": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BM001ActualMediumClassicalSpectralReturn.lean",
+        "blob": "3176576378d6e4c145794a96984889b78229c589"
+      },
+      "external_body": "OUTSIDE_FORMALIZATION_SCOPE",
+      "application_status": "OPEN_OR_PARTIAL",
+      "application": "真实两 cusp 正测度，V≥1、L≥1/2、n∈(L,2L]，系数独立于谱高度；MemLp/可测性和常数预算。",
+      "consumer": "ImbalancedChen.Part3.M001.F041Drappeau20261203.f041RestrictedMedium_of_classical_spectral_inputs",
+      "no_duplicate_formalization": true
+    },
+    {
+      "id": "B-EXT-S06",
+      "formulas": [
+        "F041",
+        "F043"
+      ],
+      "classification": "EXTERNAL_CONTRACT_EXISTING",
+      "source": "Pascadi Theorem A, (1.4)–(1.5)",
+      "url": "https://arxiv.org/abs/2404.04239v3",
+      "other_urls": [],
+      "lean": {
+        "structure": "ImbalancedChen.Part3.M001.F041Drappeau20261203.ClassicalInputs",
+        "field": "exceptionalFixed",
+        "file": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BM001ActualMediumClassicalSpectralReturn.lean",
+        "blob": "3176576378d6e4c145794a96984889b78229c589"
+      },
+      "external_body": "OUTSIDE_FORMALIZATION_SCOPE",
+      "application_status": "OPEN_OR_PARTIAL",
+      "application": "真实 cusp 1、同一 z、L≥1/2、X=max(1,z/L) 在原允许范围内；原谱权、有限系数和统一 (zL)^δ 损失。",
+      "consumer": "ImbalancedChen.Part3.M001.F041Drappeau20261203.f041RestrictedMedium_of_classical_spectral_inputs",
+      "no_duplicate_formalization": true
+    },
+    {
+      "id": "B-EXT-S07",
+      "formulas": [
+        "F041",
+        "F043"
+      ],
+      "classification": "EXTERNAL_CONTRACT_EXISTING",
+      "source": "Pascadi Theorem J",
+      "url": "https://arxiv.org/abs/2404.04239v3",
+      "other_urls": [],
+      "lean": {
+        "structure": "ImbalancedChen.Part3.M001.F041Drappeau20261203.ClassicalInputs",
+        "field": "exceptionalAverage",
+        "file": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BM001ActualMediumClassicalSpectralReturn.lean",
+        "blob": "3176576378d6e4c145794a96984889b78229c589"
+      },
+      "external_body": "OUTSIDE_FORMALIZATION_SCOPE",
+      "application_status": "OPEN_OR_PARTIAL",
+      "application": "真实 infinity 谱行；固定共同完整频率区间、共同相位，真实 level 子集的正能量限制；Q,N≥1/2，X=threshold N Q，原级别尺度；局部区间转移和统一常数仍为稿内工作。",
+      "consumer": "ImbalancedChen.Part3.M001.F041Drappeau20261203.f041RestrictedMedium_of_classical_spectral_inputs",
+      "no_duplicate_formalization": true
+    },
+    {
+      "id": "B-EXT-S08",
+      "formulas": [
+        "F041",
+        "F043"
+      ],
+      "classification": "EXTERNAL_CONTRACT_EXISTING",
+      "source": "Pascadi Lemma D, (3.20)–(3.21)",
+      "url": "https://arxiv.org/abs/2404.04239v3",
+      "other_urls": [],
+      "lean": {
+        "structure": "ImbalancedChen.Part3.M001.F041Drappeau20261203.ClassicalInputs",
+        "field": "test",
+        "file": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BM001ActualMediumClassicalSpectralReturn.lean",
+        "blob": "3176576378d6e4c145794a96984889b78229c589"
+      },
+      "external_body": "OUTSIDE_FORMALIZATION_SCOPE",
+      "application_status": "OPEN_OR_PARTIAL",
+      "application": "实际 spectralTest 支撑、jet 常数、同号/异号、低段零值延拓及高段界。已证异常测试界及相关中心延拓直接复用，不能将剩余适用性自动视为已验证。",
+      "consumer": "ImbalancedChen.Part3.M001.F041Drappeau20261203.f041RestrictedMedium_of_classical_spectral_inputs",
+      "no_duplicate_formalization": true
+    }
+  ],
+  "reusable_inputs": [
+    {
+      "id": "B-EXT-R01",
+      "topic": "ordinary prime Bombieri–Vinogradov",
+      "formulas": [
+        "F039",
+        "F043"
+      ],
+      "provider": "ImbalancedChen.part3_sum_abs_primeAPError_log_saving; ImbalancedChen.part3_chenQuotientPrimeAPError_pool_log_saving; AnalyticNumberTheory.LargeSieve.Bombieri1965Richert418.standardBombieriVinogradov",
+      "file": "ImbalancedChen/Part3PrimeAPDistribution.lean",
+      "evidence": "docs/source-only/20261129-p3b-pp-hdistribution/evidence/f086_retained_moving_actual_mesh_20261206/recovery/slava-joint-singleton-bv-20261207/README.md",
+      "limits": "真正的 sqrt(x)/log^B x 范围及原互素最大误差；不得用于整个三因子或 Full87 大模数。",
+      "classification": "REUSE_EXISTING_SCOPED_PROVIDER",
+      "no_duplicate_formalization": true,
+      "verification": "historical receipt / pinned source; check actual call scope; no new build this registration"
+    },
+    {
+      "id": "B-EXT-R02",
+      "topic": "prime-number theorem and weighted reciprocal-prime Mertens",
+      "formulas": [
+        "F048",
+        "F049",
+        "F050"
+      ],
+      "provider": "ImbalancedChen.tendsto_realHalfProductSource_manuscriptCutoff_mass_of_suppliers; ImbalancedChen.tendsto_realHalfProductSource_strict_manuscriptCutoff_mass_of_suppliers",
+      "evidence": "docs/source-only/20261129-p3b-pp-hdistribution/evidence/b5_f049_coprime_20261202/README.md",
+      "limits": "复用已验收严格原质量供应者；一般二维 F048 不由一项质量自动推出。",
+      "classification": "REUSE_EXISTING_SCOPED_PROVIDER",
+      "no_duplicate_formalization": true,
+      "verification": "historical receipt / pinned source; check actual call scope; no new build this registration"
+    },
+    {
+      "id": "B-EXT-R03",
+      "topic": "classical multiplicative large sieve / divisor means / character orthogonality",
+      "formulas": [
+        "F039",
+        "F041",
+        "F043"
+      ],
+      "provider": "ImbalancedChen.Part3.M001.bdhAmplitude_lowConductor_le; ImbalancedChen.Part3.M001.uniformAuxSW_lowConductor_logAccuracy; MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry.sum_fouvryTau_div_le_real",
+      "file": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BM001BDHUniformSW.lean",
+      "evidence": "docs/source-only/20261129-p3b-pp-hdistribution/evidence/f043_low_conductor_finite_20261207/README.md",
+      "limits": "Kedlaya Theorem 18.2 的经典大筛范围；只直接复用已证实际有限估计；统一 modeLowRemainder 与高导子仍 OPEN，不代替谱大筛。",
+      "classification": "REUSE_EXISTING_SCOPED_PROVIDER",
+      "no_duplicate_formalization": true,
+      "verification": "historical receipt / pinned source; check actual call scope; no new build this registration"
+    },
+    {
+      "id": "B-EXT-R04",
+      "topic": "complete Kloosterman Weil bound",
+      "formulas": [
+        "F041",
+        "F043"
+      ],
+      "provider": "ImbalancedChen.Part3.OriginalHolomorphicCuspFilter20261112.cuspSum_weil_bound; denominatorWeilBound_summable",
+      "file": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/Part3OriginalHolomorphicCuspWeil.lean",
+      "evidence": "docs/source-only/20261129-p3b-pp-hdistribution/evidence/f041_original_all_cusp_weil_20261202/README.md",
+      "limits": "CompleteWeil 原实际 cusp 应用已验收；不能自动导出 Kuznetsov 或 Pascadi 异常谱平均。",
+      "classification": "REUSE_EXISTING_SCOPED_PROVIDER",
+      "no_duplicate_formalization": true,
+      "verification": "historical receipt / pinned source; check actual call scope; no new build this registration"
+    },
+    {
+      "id": "B-EXT-R05",
+      "topic": "prime/Möbius Siegel–Walfisz and auxiliary SW",
+      "formulas": [
+        "F039",
+        "F041",
+        "F043"
+      ],
+      "provider": "ImbalancedChen.Part3.M001.actualHBRow_uniformAuxiliarySW_on_boxes; exists_actual_medium_family_nonmodulus_licences",
+      "file": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BM001ActualHBBoxSW.lean",
+      "evidence": "docs/source-only/20261129-p3b-pp-hdistribution/evidence/f043_all16_computed_w_medium_family_20261203/README.md",
+      "limits": "原辅助 k 的互素删除、实际 rough alpha、区间及固定常数；不将 UniformAuxiliarySW 任意 atom 的成立设成外部免费假设。",
+      "classification": "REUSE_EXISTING_SCOPED_PROVIDER",
+      "no_duplicate_formalization": true,
+      "verification": "historical receipt / pinned source; check actual call scope; no new build this registration"
+    },
+    {
+      "id": "B-EXT-R06",
+      "topic": "Shiu progression estimate / original smooth-tail and shifted-divisor applications",
+      "formulas": [
+        "F041"
+      ],
+      "provider": "exists_actualSmoothTailSignedError_log_saving; eventually_smoothTailRankin_log_saving; eventually_actual_cross_mixedShiftedDivisorMoment_le",
+      "evidence": "docs/source-only/20261129-p3b-pp-hdistribution/ACTUAL_SMOOTH_TAIL_LOG_SAVING_PROOF_AUDIT_20261202.md",
+      "extra_evidence": "docs/source-only/20261129-p3b-pp-hdistribution/SHIFTED_DIVISOR_MOMENT_PROOF_AUDIT_20261201.md",
+      "limits": "仅复用已验收的原实际应用；不声称完整 Shiu 定理已形式化，也不重造 Shiu 通用证明。",
+      "classification": "REUSE_EXISTING_SCOPED_PROVIDER",
+      "no_duplicate_formalization": true,
+      "verification": "historical receipt / pinned source; check actual call scope; no new build this registration"
+    }
+  ],
+  "reference_only": [
+    {
+      "id": "B-EXT-L01",
+      "topic": "Maynard I Lemma 13.2",
+      "url": "https://arxiv.org/abs/2006.06572v2",
+      "anchor": "analytic-appendix.tex:433",
+      "scope": "rough cross-coprime partition; number of parts exp(O((log log x)^4))",
+      "classification": "REFERENCE_REGISTERED",
+      "status": "Exact active Lean supplier/type binding not established by this registration; inspect existing proof first. No new premise authorized."
+    },
+    {
+      "id": "B-EXT-L02",
+      "topic": "Young Proposition 8.2",
+      "url": "https://arxiv.org/abs/1710.03624v2",
+      "anchor": "analytic-appendix.tex:982",
+      "scope": "continuous Eisenstein packet identities/normalization, formal Plancherel pairing",
+      "classification": "REFERENCE_REGISTERED",
+      "status": "Existing Young finite/native/cusp application evidence must be reused; global complete spectral family application remains part of ClassicalInputs applicability; no new independent input.",
+      "evidence": "docs/source-only/20261129-p3b-pp-hdistribution/evidence/f041_original_physical_young_formal_class_20261202/README.md"
+    }
+  ],
+  "manuscript_owned": [
+    "F038 actual geometry, q1 q2 q3 admissibility and bounds",
+    "F039 actual family auxiliary SW instantiation",
+    "F040 actual signed discrepancy identities and coefficient carrier",
+    "F041 same-spectrum applicability, uniform budgets and physical E1/E2 return",
+    "F042 actual HB group and scale construction",
+    "F043 actual signed PP, non-Brun residual, exact low/high split, same Q/rho/W",
+    "F044 actual coprime correction and binding",
+    "F045/F050/F051 actual density/weight/geometry/terminal integration",
+    "F046–F049 actual Bad geometry and endpoint/measure obligations (reuse F049)"
+  ],
+  "validation": {
+    "new_math_sources": 0,
+    "new_compilations": 0,
+    "new_closed_frozen_formulas": 0,
+    "registry_status": "EXISTING_TYPE_PINNED_AND_SOURCE_REVIEWED",
+    "not_exhaustive_external_bibliography": true,
+    "reference_only_not_callable": true
+  }
+}

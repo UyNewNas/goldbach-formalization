@@ -1,0 +1,73 @@
+# 主线 B 外部输入锁定与调用规范（2026-12-07）
+
+**本文件是 B 线后续推进的第一读取入口。** 根据用户本轮授权：外部已知定理的证明本体不纳入重复形式化任务；已有 Lean 证明直接复用；尚无已验收 Lean 供应者的原稿经典输入，使用已有精确类型作为显式参数。稿内适用性、原实际数据身份、所有数值和误差预算、从外部输入到最终结论的推导仍属 B 线。不得把稿内未证命题移至外部输入。
+
+- 固定工作基线 `1b9847fe13adcb4843c3432da8d4f07d081b9d3a`，分支 `codex/line-b-m001-actual-s1-20261201`；S1 b=3/4；保留 1106 冻结原式和 S2。仅 B 线。
+- 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
+- 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
+
+## 1. 唯一经典谱输入接口
+
+直接复用 [P3BM001ActualMediumClassicalSpectralReturn.lean](ImbalancedChen/P3BM001ActualMediumClassicalSpectralReturn.lean) 中的 `ImbalancedChen.Part3.M001.F041Drappeau20261203.ClassicalInputs`，Git blob `3176576378d6e4c145794a96984889b78229c589`。不创建第二套 ClassicalInputs，不重写已验证的消费者，不构造假谱族。
+
+| ID | 原字段 | 原稿经典输入 | 状态 |
+|---|---|---|---|
+| B-EXT-S01 | `trace` | [Drappeau Lemmas 4.3, 4.5; Pascadi Proposition E, (3.24)–(3.27)](https://doi.org/10.1112/plms.12022) | 已有精确显式输入类型；实际实例化待核对 |
+| B-EXT-S02 | `gap` | [Kim–Sarnak Appendix 2, Proposition 2](https://doi.org/10.1090/S0894-0347-02-00410-1) | 已有精确显式输入类型；实际实例化待核对 |
+| B-EXT-S03 | `regularPacket` | [Assing–Blomer–Li Lemmas 3.1–3.2, (3.3)](https://arxiv.org/abs/2005.13915v1) | 已有精确显式输入类型；实际实例化待核对 |
+| B-EXT-S04 | `exceptionalPacket` | [Assing–Blomer–Li Lemmas 3.1–3.2, (3.3); Kim–Sarnak](https://arxiv.org/abs/2005.13915v1) | 已有精确显式输入类型；实际实例化待核对 |
+| B-EXT-S05 | `regularSieve` | [Drappeau Proposition 4.7; Pascadi Lemma H](https://arxiv.org/abs/2404.04239v3) | 已有精确显式输入类型；实际实例化待核对 |
+| B-EXT-S06 | `exceptionalFixed` | [Pascadi Theorem A, (1.4)–(1.5)](https://arxiv.org/abs/2404.04239v3) | 已有精确显式输入类型；实际实例化待核对 |
+| B-EXT-S07 | `exceptionalAverage` | [Pascadi Theorem J](https://arxiv.org/abs/2404.04239v3) | 已有精确显式输入类型；实际实例化待核对 |
+| B-EXT-S08 | `test` | [Pascadi Lemma D, (3.20)–(3.21)](https://arxiv.org/abs/2404.04239v3) | 已有精确显式输入类型；实际实例化待核对 |
+
+上述八个字段的类型已经参与 F041 的已核验条件证明。外部定理证明本体不在本轮或后续 B 线工作范围内；不把已发表结果重新证明一遍。**登记不是文献陈述与 Lean 类型完全等价的自动证明，也不是八个假设已经实际成立。** 尤其 `trace`、`test` 和 packet/sieve 字段包含本项目归一化及实际适用性，仍须分清原外部定理结论与稿内桥接。完整类型取自固定源码，详见 JSON；不得在引用时扩大、削弱或删掉条件。
+
+同一真实 level z、平凡特征、cusps infinity / 1、Maass/holomorphic/continuous/exceptional 数据必须共享。正测度保留 1/cosh(pi*t)、1/(2*pi)、dt/pi。所有共同频率区间、符号、相位、谱权、coprimality 与常数先后顺序保留。已验收异常测试界无需重证；普通 Bessel 零值延拓及剩余适用性仍按现有证据处理。
+
+使用模式（接口示意，不是新 Lean 文件）：在现有 F041/F043 消费者的参数列表中传递原 `hClassical : ClassicalInputs ...`，调用 `f041RestrictedMedium_of_classical_spectral_inputs`；继续传递相同对象至 Singleton/Joint、实际 tagged smooth 消费者。不能用 `axiom`、`sorry`、`admit`、`native_decide`、`unsafe`、选择任意谱族、结论型结构字段或隐藏 premise 替代。已经存在的 `hClassical` 是显式输入，非新增公理。
+
+## 2. 已有 Lean 供应者优先复用
+
+| ID | 工具 | 复用入口 | 范围限制 |
+|---|---|---|---|
+| B-EXT-R01 | ordinary prime Bombieri–Vinogradov | [已有验收记录](evidence/f086_retained_moving_actual_mesh_20261206/recovery/slava-joint-singleton-bv-20261207/README.md) | 真正的 sqrt(x)/log^B x 范围及原互素最大误差；不得用于整个三因子或 Full87 大模数。 |
+| B-EXT-R02 | prime-number theorem and weighted reciprocal-prime Mertens | [已有验收记录](evidence/b5_f049_coprime_20261202/README.md) | 复用已验收严格原质量供应者；一般二维 F048 不由一项质量自动推出。 |
+| B-EXT-R03 | classical multiplicative large sieve / divisor means / character orthogonality | [已有验收记录](evidence/f043_low_conductor_finite_20261207/README.md) | Kedlaya Theorem 18.2 的经典大筛范围；只直接复用已证实际有限估计；统一 modeLowRemainder 与高导子仍 OPEN，不代替谱大筛。 |
+| B-EXT-R04 | complete Kloosterman Weil bound | [已有验收记录](evidence/f041_original_all_cusp_weil_20261202/README.md) | CompleteWeil 原实际 cusp 应用已验收；不能自动导出 Kuznetsov 或 Pascadi 异常谱平均。 |
+| B-EXT-R05 | prime/Möbius Siegel–Walfisz and auxiliary SW | [已有验收记录](evidence/f043_all16_computed_w_medium_family_20261203/README.md) | 原辅助 k 的互素删除、实际 rough alpha、区间及固定常数；不将 UniformAuxiliarySW 任意 atom 的成立设成外部免费假设。 |
+| B-EXT-R06 | Shiu progression estimate / original smooth-tail and shifted-divisor applications | [已有验收记录](ACTUAL_SMOOTH_TAIL_LOG_SAVING_PROOF_AUDIT_20261202.md) | 仅复用已验收的原实际应用；不声称完整 Shiu 定理已形式化，也不重造 Shiu 通用证明。 |
+
+已有供应者的精确声明名在 JSON 中。沿用 pinned Mathlib/goldbach 版本和已恢复缓存。Kedlaya 18.2、Tao Exercise 64 对应原系数附录；Heath–Brown 三阶恒等式、Brun、真实 divisor/character identities 是已有稿内实际推导，继续复用，不变成新的外部输入。F049 已有原严格质量证明，不重做 PNT/Mertens。
+
+## 3. 其余原稿直接引用的边界
+
+- B-EXT-L01：Maynard I Lemma 13.2（analytic-appendix:433），原 rough cross-coprime partition。登记文献与原适用目标；本次尚未绑定到精确实际 Lean 供应者，不自动增设假设，不形式化整篇 Maynard。若必要，优先寻找已有对应实现，再核对实际前提。
+- B-EXT-L02：Young Proposition 8.2（analytic-appendix:982），连续 Eisenstein 行与归一化。保留现有 Young 有限/原生 cusp 证明；完整真实谱族的同一性仍在 F041 应用门内，不单设自由谱参数假设。
+- 其他参考文献（如 A/C 的筛法输入、数值补充）不因出现在参考文献表中自动成为 B 线新任务。需要时先定位具体冻结稿公式和真实消费者。
+
+## 4. 稿内义务不可外置
+
+- F038 actual geometry, q1 q2 q3 admissibility and bounds
+- F039 actual family auxiliary SW instantiation
+- F040 actual signed discrepancy identities and coefficient carrier
+- F041 same-spectrum applicability, uniform budgets and physical E1/E2 return
+- F042 actual HB group and scale construction
+- F043 actual signed PP, non-Brun residual, exact low/high split, same Q/rho/W
+- F044 actual coprime correction and binding
+- F045/F050/F051 actual density/weight/geometry/terminal integration
+- F046–F049 actual Bad geometry and endpoint/measure obligations (reuse F049)
+
+尤其禁止把 `RestrictedMediumTarget`、`UniformPrimeProductTarget`、实际 Full87 非 Brun `modeRemainder` 上界、`hdensity` 或 `hUpper` 直接声明为新的稿外经典定理。上一轮的小导子有限供应者仍仅是 COMPILED/kernel + named-axiom 检查，统一估计、大小导子精确分解和大导子剩余未闭合。
+
+## 5. 后续每轮执行规则
+
+1. 先读本登记、JSON 和原公式锁，定位真实消费者。若属于已登记外部本体，停止重复证明，只传递既有显式参数或复用已验收供应者。
+2. 对实际调用，核对原引用的定理版本和范围、假设/量词、对象同一性、常数与预算、归一化；证明**原稿自身的应用条件**。缺少适用性证明记为 SOURCE_INSTANTIATION / OPEN，而不是外部本体待重做。
+3. 外部已知但未登记的输入先记录原稿引用、精确消费类型和为何必要；不能擅自新增数学假设。若只是正文自己应该证明的结果，则继续证明。
+4. 新证明仅推进稿内最小必要依赖；保留实际 Lean 编译、独立 kernel、真实 type/value DAG 和源绑定的各自状态。报告区分“登记类型”“外部文献输入”“已证供应者”“稿内适用性”“相对输入闭合”“全 Lean 无额外前提闭合”。
+5. 若本体外部定理以后已有兼容且完全审计的 Lean 证明，可选择直接替换相应输入，无需重复证明或升级全工程；这不是当前默认任务。
+
+F041 已验收的根是相对显式经典谱输入的推导；`#print axioms` 基础公理报告不解除结构参数。F041/F043/F045/F050/F051/hUpper 仍 OPEN。本次不新增证明，不重编缓存，不改变看板闭合数；此登记不是新数学证明、外部文献独立复审或最终生产验收。当前锁表直接引用和现有依赖是初始清单范围；未逐个穷尽所有传递外部引用。参考登记项不能直接作为已验收可调用供应者。
+
+原详细记录：[经典输入登记](evidence/f041_classical_input_registry_20261203/README.md)、[F041 消费者](evidence/f041_classical_medium_20261203/README.md)、[F041 修复后的真实 DAG](evidence/f086_retained_moving_actual_mesh_20261206/recovery/slava-f041-runtime-cross-repair-20261207/README.md)。
