@@ -77,6 +77,7 @@ private theorem W_numeric_of_local_reserves {N : ℕ} {x U z A a b c : ℝ}
     Real.log_div (mul_ne_zero hAp.ne' hc.ne') hb.ne', Real.log_mul hAp.ne' hc.ne'] at hl3
   simp only [Real.log_pow] at hl3
   have hzL := mul_pos hz hL
+  norm_num at hl1 hl2 hl3
   unfold NumericGates
   refine ⟨?_, ?_, ?_, ?_⟩
   · apply (Real.log_lt_log_iff ha (mul_pos hU (Real.rpow_pos_of_pos hx0 _))).mp
@@ -88,12 +89,14 @@ private theorem W_numeric_of_local_reserves {N : ℕ} {x U z A a b c : ℝ}
     rw [Real.log_mul (by positivity) (by positivity),
       Real.log_mul (by positivity) hb.ne', Real.log_rpow hx0]
     simp only [Real.log_pow]
+    norm_num
     nlinarith
   · apply (Real.log_lt_log_iff (by positivity) (Real.rpow_pos_of_pos hx0 _)).mp
     rw [Real.log_mul (by positivity) (by positivity),
       Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) ha.ne',
       Real.log_mul (by positivity) hU.ne', Real.log_rpow hN, Real.log_rpow hx0]
     simp only [Real.log_pow]
+    norm_num
     nlinarith
   · apply (Real.log_lt_log_iff (by positivity) (Real.rpow_pos_of_pos hx0 _)).mp
     rw [Real.log_mul (by positivity) (by positivity),
