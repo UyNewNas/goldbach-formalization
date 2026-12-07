@@ -1,0 +1,49 @@
+ImbalancedChen.P3BActualTaggedSmoothRemainder.eventually_tagged_smooth_error_le_high_conductor_remainder (P B K : ℕ)
+  (hK : 2 ≤ K) {b trim width ζ κ alpha a ω ell : ℝ} (hb : 0 < b) (hwidth : 0 < width) (hζ : 0 < ζ)
+  (hζmax : ζ ≤ 1 / 1000) (hκ : 0 < κ) (hκmax : κ ≤ ζ / 2000 / 200) (hreserve : trim + width < κ / (4 * (1 + κ)))
+  (hshort : 18 * ζ < a) (hgapExponent : a < alpha)
+  (hgap : 2 * width ≤ ImbalancedChen.P4BOuterRampRoughness.baseline b trim - alpha) (hω : 0 < ω) (hEll : 0 ≤ ell)
+  (hell : ell ≤ 1 / 1000) (cap : ℕ → ℕ) {tau : ℝ} (ht : 0 < tau) (keep : ℕ → List ℕ → Bool) (tag : ℕ → ℕ → List Bool)
+  (htag :
+    ∀ (N : ℕ),
+      2 ≤ N →
+        ImbalancedChen.P3BActualTaggedRankTwo.preservesFirst N (cap N) (↑N ^ ω) (↑N ^ ImbalancedChen.thirdPrefixRho)
+          (keep N) (tag N))
+  {e : ℝ} {m : ℕ} (he : 0 ≤ e)
+  (hfirst :
+    ∀ (N : ℕ),
+      2 ≤ N →
+        ∀ p ∈ ImbalancedChen.roughPrimeUniverse N (cap N) (↑N ^ ω) (↑N ^ ImbalancedChen.thirdPrefixRho),
+          keep N [p] = true ↔ ImbalancedChen.P3BActualTaggedRankTwo.historicalFirstTests e m N p)
+  (J : ℕ) (hJ : 2 ≤ J) {M H E : ℕ+ → Type} [∀ (z : ℕ+), Countable (M z)] [∀ (z : ℕ+), Countable (H z)]
+  [(z : ℕ+) → MeasurableSpace (M z)] [∀ (z : ℕ+), MeasurableSingletonClass (M z)] [(z : ℕ+) → MeasurableSpace (H z)]
+  [∀ (z : ℕ+), MeasurableSingletonClass (H z)] [(z : ℕ+) → Fintype (E z)] (t : (z : ℕ+) → M z → ℝ)
+  (khol : (z : ℕ+) → H z → ℕ) (RM : (z : ℕ+) → Bool → M z → ℤ → ℂ) (RH : (z : ℕ+) → Bool → H z → ℕ → ℂ)
+  (lambda : (z : ℕ+) → E z → ℝ) (RE : (z : ℕ+) → Bool → E z → ℤ → ℂ)
+  (inputs :
+    ImbalancedChen.Part3.M001.F041Drappeau20261203.ClassicalInputs M H E t khol RM RH lambda RE J
+      (min (1 / 4) (ζ / 2000 / 280 / 8 / (44 * (κ + 120))))) :
+  ∃ D C,
+    0 < D ∧
+      0 ≤ C ∧
+        ∀ᶠ (N : ℕ) in Filter.atTop,
+          have w := ↑N ^ ω;
+          have z := ↑N ^ (19 / 96);
+          have L := ↑N ^ ell;
+          have Q := ImbalancedChen.P4AUpperTaggedBetaAttachment.support N (cap N) w z;
+          have ρ := ImbalancedChen.P4AUpperTaggedBetaAttachment.rho (keep N) (tag N) N (cap N) w z tau L;
+          (∀ q ∈ Q, ρ q ≠ 0 → ↑q ≤ ↑N ^ (3 / 5)) →
+            ∀ (R : ℝ),
+              0 ≤ R →
+                (∀ (s : ImbalancedChen.P3BActualMediumFamily.Row K b trim width ζ),
+                    s.N = N →
+                      ¬(ImbalancedChen.P3BActualBrunEligibleRetainedModes.wideBrunEligible N s.order s.pair ∨
+                            ImbalancedChen.P3BActualOneBrunRetainedModes.oneBrunEligible N s.order s.pair) →
+                        ‖ImbalancedChen.P3BActualTaggedSmoothRemainder.modeHighRemainder ⌊Real.log ↑N ^ B⌋₊ s (cap N) w
+                              z tau L (keep N) (tag N)‖ ≤
+                          R) →
+                  |ImbalancedChen.Part3.primeProductSignedError 2 N N Q ρ
+                        (ImbalancedChen.P4B.smoothPhysicalPairOuterRamp b N
+                          (ImbalancedChen.manuscriptHalfProductCutoff trim N) width)| ≤
+                    D * ↑N / Real.log ↑N ^ P + C * Real.log ↑N ^ 14 * R
+restore seconds=7.73 maxRSS=7626888 exit=0

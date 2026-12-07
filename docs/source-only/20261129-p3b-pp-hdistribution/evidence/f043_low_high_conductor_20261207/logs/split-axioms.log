@@ -1,0 +1,21 @@
+'ImbalancedChen.P3BActualTaggedSmoothRemainder.discrepancy_eq_low_add_high' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.P3BActualTaggedSmoothRemainder.modeRemainder_eq_low_add_high' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ImbalancedChen.P3BActualTaggedSmoothRemainder.discrepancy_eq_low_add_high : ∀ (R N : ℕ)
+  (d : ImbalancedChen.Part3.MediumAtom) (q : ℕ),
+  0 < q →
+    N.Coprime q →
+      d.residue = ↑N →
+        d.discrepancy q =
+          ImbalancedChen.P3BActualTaggedSmoothRemainder.lowDiscrepancy R N d q +
+            ImbalancedChen.P3BActualTaggedSmoothRemainder.highDiscrepancy R N d q
+@ImbalancedChen.P3BActualTaggedSmoothRemainder.modeRemainder_eq_low_add_high : ∀ {K : ℕ} {b trim width ζ : ℝ} (R : ℕ)
+  (s : ImbalancedChen.P3BActualMediumFamily.Row K b trim width ζ) (cap : ℕ) (w z tau L : ℝ) (keep : List ℕ → Bool)
+  (tag : ℕ → List Bool),
+  ImbalancedChen.P3BActualTaggedSmoothRemainder.modeRemainder s cap w z tau L keep tag =
+    ImbalancedChen.P3BActualTaggedSmoothRemainder.modeLowRemainder R s cap w z tau L keep tag +
+      ImbalancedChen.P3BActualTaggedSmoothRemainder.modeHighRemainder R s cap w z tau L keep tag
+axioms seconds=3.87 maxRSS=7640368 exit=0

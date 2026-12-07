@@ -1,0 +1,25 @@
+'ImbalancedChen.P3BActualTaggedSmoothRemainder.eventually_modeLowRemainder_logAccuracy' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ImbalancedChen.P3BActualTaggedSmoothRemainder.eventually_modeLowRemainder_logAccuracy : ∀ (P B K : ℕ),
+  2 ≤ K →
+    ∀ {b trim width ζ κ : ℝ},
+      0 < width →
+        0 < ζ →
+          0 < κ →
+            1 / (1 + κ) < 1 - trim - width →
+              ∃ D,
+                0 < D ∧
+                  ∀ᶠ (N : ℕ) in Filter.atTop,
+                    ∀ (s : ImbalancedChen.P3BActualMediumFamily.Row K b trim width ζ),
+                      s.N = N →
+                        ∀ (cap : ℕ) (w z tau L : ℝ) (keep : List ℕ → Bool) (tag : ℕ → List Bool),
+                          have Q := ImbalancedChen.P4AUpperTaggedBetaAttachment.support N cap w z;
+                          have ρ := ImbalancedChen.P4AUpperTaggedBetaAttachment.rho keep tag N cap w z tau L;
+                          (∀ q ∈ Q, ρ q ≠ 0 → ↑q ≤ ↑N ^ (3 / 5)) →
+                            ‖ImbalancedChen.P3BActualTaggedSmoothRemainder.modeLowRemainder ⌊Real.log ↑N ^ B⌋₊ s cap w z
+                                  tau L keep tag‖ ≤
+                              D * ↑N / Real.log ↑N ^ P
+LOOKUP ImbalancedChen.P3BActualTaggedRankTwo.historicalFirstTests
+LOOKUP ImbalancedChen.P3BActualTaggedRankTwo.preservesFirst
+axioms seconds=6.07 maxRSS=7697668 exit=0

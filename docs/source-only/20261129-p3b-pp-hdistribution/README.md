@@ -2,6 +2,30 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
+## 2026-12-07: the actual small-conductor remainder is paid
+
+The existing finite low-conductor reduction now supplies a uniform actual
+`modeLowRemainder` bound at every fixed logarithmic accuracy. The exact
+character partition proves `modeRemainder = modeLowRemainder + modeHighRemainder`
+on the same physical coefficient, owner bank and two cuts. The new
+`eventually_tagged_smooth_error_le_high_conductor_remainder` consumes these
+proofs at local precision `P+14`, paying the complete original outer loss.
+Its remaining mode premise is the explicit high-conductor character sum.
+
+All three new modules passed strict pinned compilation and target independent
+kernel replay. The consumer type/value closure contains 96,021 declarations,
+with no unresolved references and only `propext`, `Classical.choice`,
+`Quot.sound`. These checks concern the conditional consumer over accepted
+imports, not a fresh whole-project build or an unconditional F043 theorem.
+The original `ClassicalInputs`, actual applicability, high-conductor estimate,
+`hdensity` and final `hUpper` obligations retain their explicit boundaries.
+New complete F formulas: **0**. New numerical rows: **0**.
+
+See [the proof and acceptance record](evidence/f043_low_high_conductor_20261207/README.md)
+and [terminal delta](evidence/f043_low_high_conductor_20261207/TERMINAL_DELTA.json).
+The actual six incremental `.olean`/`.ilean` objects were archived and restored
+against the unchanged pinned imports; GitHub Release upload remains pending.
+
 **2026-11-29 · manuscript-calibrated evidence.** This is a **source-only Draft PR**, not a declaration that P3.5, P3.6, P4B.4 or the unconditional main theorem is closed.
 
 ## Correction of mathematical direction
@@ -1080,3 +1104,4 @@ S3 的清理与恢复、Poisson、E1/E2、真实 HB 族 SW 冷链及完整 F041/
 详见 [本轮证明审计](EXACT_PRODUCT_PAYMENT_PROOF_AUDIT_20261201.md)、
 [准确源码与证据清单](EXACT_PRODUCT_PAYMENT_SOURCE_MANIFEST_20261201.json) 和
 [独立证据复核](evidence/exact_product_payment_20261201/root_receipt_integrity.json)。
+
