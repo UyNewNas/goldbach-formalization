@@ -1,0 +1,15 @@
+import ImbalancedChen.P4AOriginalCompactLeaf0Assembly
+
+/-! Pending acceptance only. This file has not been run in a Lean environment.
+The final theorem has no residual-bound hypothesis: its RHS retains the actual
+remaining integral. The prints expose the complete types and their axioms. -/
+
+#print ImbalancedChen.P4AOriginalCompactLeaf0Assembly.leaf0_region_eq_xcut
+#print ImbalancedChen.P4AOriginalCompactLeaf0Assembly.actualCompactThird_eq_leaf0_add_remainder
+#print ImbalancedChen.P4AOriginalCompactLeaf0Assembly.actualCompactThird_le_leaf0_add_remainder
+#print ImbalancedChen.P4AOriginalCompactLeaf0Assembly.actualPositiveFour_le_certified_costs_leaf0_remainder
+
+#print axioms ImbalancedChen.P4AOriginalCompactLeaf0Assembly.leaf0_region_eq_xcut
+#print axioms ImbalancedChen.P4AOriginalCompactLeaf0Assembly.actualCompactThird_eq_leaf0_add_remainder
+#print axioms ImbalancedChen.P4AOriginalCompactLeaf0Assembly.actualCompactThird_le_leaf0_add_remainder
+#print axioms ImbalancedChen.P4AOriginalCompactLeaf0Assembly.actualPositiveFour_le_certified_costs_leaf0_remainder
