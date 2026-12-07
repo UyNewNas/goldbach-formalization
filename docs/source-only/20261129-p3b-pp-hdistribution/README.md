@@ -2,6 +2,25 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
+## 2026-12-07: current above-cutoff blocker and reuse audit
+
+The current `modeHighRemainderAbove` logarithmic-saving premise remains open.
+The original Full87 fallback witness already rules out covering all retained
+large moduli by the existing Medium size gates under its stated parameter
+conditions. Adding a witness-to-current-cutoff corollary would not pay that
+premise. The ordinary spectral test's central extension, support and jet
+suppliers are also already present; its required uniform `ClassicalInputs.test`
+application is a separate remaining condition.
+
+A bounded, pinned PaperLib review rejected two candidates because their
+exact types or modulus ranges do not supply the actual remainder. No new
+Lean declarations, estimates, external inputs, compilations or formula
+closures were added. The original rho, historical policy, physical cuts,
+ClassicalInputs contract and accepted evidence remain unchanged.
+
+See [the current blocker/reuse audit](evidence/f043_above_direction_audit_20261207/README.md)
+and [the explicit zero terminal delta](evidence/f043_above_direction_audit_20261207/TERMINAL_DELTA.json).
+
 ## 2026-12-07: the actual high-conductor part below N^(191/384) is paid
 
 The same actual owner coefficients now supply arbitrary logarithmic accuracy

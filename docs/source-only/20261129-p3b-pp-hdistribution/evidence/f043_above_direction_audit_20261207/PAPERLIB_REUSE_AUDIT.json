@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-07",
+  "status": "SOURCE_TYPE_REVIEW_REJECTED",
+  "classification": "VERIFICATION_ONLY",
+  "summary": "在限定的固定版本、两个目录与两个候选中，没有找到能够直接支付当前 actual sameAbove 的完整证明。按精确类型及范围不匹配拒绝；不作全库无匹配断言。",
+  "target": {
+    "repository": "UyNewNas/goldbach-formalization",
+    "branch": "codex/line-b-m001-actual-s1-20261201",
+    "reviewed_head": "5a93693fc75782f6a4cf210e48c669ce2bcdfb9d",
+    "formula": "F043",
+    "active_stage": "S1: b = 3/4; reuse original shared analytic path",
+    "consumer": "ImbalancedChen.P3BActualTaggedSmoothRemainder.modeHighRemainderAbove",
+    "missing_obligation": "For the original actual owner bank and signed physical Full87 coefficient, prove the required arbitrary logarithmic saving above the physical cutoff floor(N^(191/384)).",
+    "requested_modulus_scope": "Original complete physical carrier, safely bounded by N^(599/1000) after small attachment/reserves and by N^(3/5) in the current consumer. The unpayable range already includes retained rough q>N^(5977/10000), above Lambda_cap=153/256; Theta=299/500 must not replace Lambda_cap.",
+    "coefficients": "Same actual rough, one-bounded alpha; beta bounded by tau(n)^11; complete local scale x = U*V; moving residue N; original rho, keep and tag.",
+    "allowed_external_boundary": "Preserve the existing eight-field ClassicalInputs boundary; no new mathematical hypotheses.",
+    "frozen_source": {
+      "repository": "UyNewNas/chen-imbalanced-semiprimes",
+      "commit": "b09e5791235ea2249ebc100db9d728251b276efa",
+      "path": "paper/release-20261106/en/coefficient-appendix.tex",
+      "anchors": [
+        "coef:prime-product-insertion",
+        "coef:low-rank-BV",
+        "coef:three-monomials"
+      ]
+    }
+  },
+  "instruction_reference": {
+    "path": "/home/agent/.codex/plugins/cache/created-by-me-remote/goldbach-lean-accelerator/0.1.9/references/paperlib-reuse-audit.md",
+    "version": "0.1.9",
+    "read": true
+  },
+  "bounded_search": {
+    "repository_head_pin_count": 1,
+    "relevant_directory_checks": 2,
+    "reviewed_candidate_files": 2,
+    "checked_directories": [
+      "PaperLib/NumberTheory/Sieve",
+      "PaperLib/NumberTheory/ShortIntervalDispersion"
+    ],
+    "further_search_performed": false,
+    "full_repository_audit": false,
+    "stop_reason": "Both reviewed candidates fail the actual consumer's type or range; the assigned bounded search budget is exhausted."
+  },
+  "upstream": {
+    "repository": "google-deepmind/formal-papers",
+    "commit": "91adefe6461210c45db016e24d90cbff62062886",
+    "commit_date": "2026-12-05T22:52:02Z",
+    "commit_url": "https://github.com/google-deepmind/formal-papers/commit/91adefe6461210c45db016e24d90cbff62062886",
+    "tree_sha": "a7fb1244cbe0608a59031eabb8fbc65e5bb82c06"
+  },
+  "candidates": [
+    {
+      "path": "PaperLib/NumberTheory/Sieve/CompositeConductorBV.lean",
+      "blob": "c63f859f93d28a6ef4bac709ca61da1e0d946d25",
+      "source_url": "https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/NumberTheory/Sieve/CompositeConductorBV.lean",
+      "status": "SOURCE_TYPE_REVIEW_REJECTED",
+      "primary_declaration": {
+        "qualified_name": "Chebyshev.exists_sum_Icc_maxPsiModError_le",
+        "source_lines": [
+          1101,
+          1104
+        ],
+        "full_type_source_excerpt": "theorem exists_sum_Icc_maxPsiModError_le (A : ℝ) (hA : 0 < A) :\n    ∃ B : ℝ, 0 < B ∧ ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 3 ≤ x →\n      ∀ Q : ℕ, (Q : ℝ) ≤ Real.sqrt x / (Real.log x) ^ B →\n        (∑ q ∈ Finset.Icc 1 Q, Chebyshev.maxPsiModError x q) ≤ C * x / (Real.log x) ^ A",
+        "proof_body_reviewed_lines": [
+          1105,
+          1199
+        ],
+        "proof_body_observation": "The body splits small/large conductors, derives hQ_sqrt from the stated level restriction, and invokes sum_Ioc_primitive_psiTwist_le with hQ_sqrt."
+      },
+      "related_declarations": [
+        {
+          "qualified_name": "LargeSieve.compositeModulus_globalBilinear_le",
+          "source_lines": [
+            221,
+            233
+          ],
+          "full_type_source_excerpt": "theorem compositeModulus_globalBilinear_le {N P₀ Q₀ M_min M_star : ℕ} (hP₀ : 1 ≤ P₀)\n    (hMmin : 1 ≤ M_min) (α β : ℕ → ℂ) {B_α B_β : ℝ} (hBα_nn : 0 ≤ B_α) (hBβ_nn : 0 ≤ B_β)\n    (hα_supp : ∀ m, m ≤ M_min ∨ M_star < m → α m = 0) (hβ_supp : ∀ k, M_star < k → β k = 0)\n    (hα_l2 : ∀ M : ℕ, 1 ≤ M → (∑ m ∈ Icc 1 M, ‖α m‖ ^ 2) ≤ B_α * M)\n    (hβ_l2 : ∀ K : ℕ, 1 ≤ K → (∑ k ∈ Icc 1 K, ‖β k‖ ^ 2) ≤ B_β * K) :\n    (∑ d ∈ Ioc P₀ Q₀, ((d.totient : ℝ)⁻¹) *\n      ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ d)).filter IsPrimitive,\n        ‖∑ m ∈ Icc 1 N, ∑ k ∈ (Icc 1 N).filter (fun k ↦ m * k ≤ N),\n          α m * β k * χ ((m * k : ℕ) : ZMod d)‖) ≤\n      64 * ((Nat.log 2 M_star + 2 : ℕ) : ℝ) *\n        (((Nat.log 2 N + 2 : ℕ) : ℝ) ^ 2 * ((Nat.log 2 Q₀ + 1 : ℕ) : ℝ)) *\n        Real.sqrt (B_α * B_β) *\n        ((N : ℝ) / P₀ + 2 * Real.sqrt ((N : ℝ) * M_star) + (Q₀ : ℝ) * Real.sqrt N)",
+          "observation": "The double L2 estimate retains the Q0*sqrt(N) term. It does not extend the paid subhalf path to the physical Theta range."
+        },
+        {
+          "qualified_name": "Chebyshev.sum_Ioc_primitive_psiTwist_le",
+          "source_lines": [
+            658,
+            665
+          ],
+          "exact_relevant_excerpt": "theorem sum_Ioc_primitive_psiTwist_le {x : ℝ} (hx : 3 ≤ x) {P₀ Q₀ : ℕ}\n    (hP₀ : 1 ≤ P₀) (hQ₀ : (Q₀ : ℝ) ≤ Real.sqrt x) :\n    (∑ d ∈ Finset.Ioc P₀ Q₀, (d.totient : ℝ)⁻¹ *\n      ∑ χ ∈ (Finset.univ : Finset (DirichletCharacter ℂ d)).filter\n          DirichletCharacter.IsPrimitive,\n        ‖Chebyshev.psiTwist χ x‖) ≤\n      (2 ^ 20 : ℝ) * (x / P₀ + x ^ (19 / 20 : ℝ) + (Q₀ : ℝ) * Real.sqrt x) *\n        (Real.log x) ^ 7"
+        }
+      ],
+      "mismatch_reasons": [
+        "The BV conclusion requires Q <= sqrt(x)/(log x)^B, below the requested physical q range up to N^0.598.",
+        "The main arithmetic object is the Chebyshev psi progression error, not the required rough-alpha/tau^11-beta convolution with the original signed physical Full87 coefficient.",
+        "The general double-L2 theorem retains Q*sqrt(x); at the permitted model scale x=N and Q=N^0.598 this is N^1.098 and cannot provide N/(log N)^A saving.",
+        "No direct same-owner, same-rho/keep/tag consumer instantiation was found in this reviewed candidate."
+      ],
+      "source_token_screen": {
+        "scope": "Complete text of this candidate file only; not its imported dependencies.",
+        "forbidden_tokens": [
+          "axiom",
+          "megatheorem",
+          "sorry",
+          "admit",
+          "native_decide",
+          "unsafe"
+        ],
+        "matches": [],
+        "proves_transitive_axiom_safety": false
+      }
+    },
+    {
+      "path": "PaperLib/NumberTheory/ShortIntervalDispersion/BilinearBound.lean",
+      "blob": "f44b1c5a8d88dad83fd0a612950f9e6cc2193408",
+      "source_url": "https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/NumberTheory/ShortIntervalDispersion/BilinearBound.lean",
+      "status": "SOURCE_TYPE_REVIEW_REJECTED",
+      "primary_declaration": {
+        "qualified_name": "CircleMethod.exists_dyadicBilinearExpSumMeanSquare_le_of_lt",
+        "source_lines": [
+          1354,
+          1362
+        ],
+        "full_type_source_excerpt": "theorem exists_dyadicBilinearExpSumMeanSquare_le_of_lt :\n    ∃ C₂ : ℝ, 0 < C₂ ∧\n      ∀ (g : ℕ → ℂ) (α Δ N U : ℝ) (a : ℤ) (q : ℕ),\n        IsDivisorPowerBounded 5 g → 1 ≤ q → Nat.Coprime a.natAbs q →\n        |α - (a : ℝ) / q| ≤ ((q : ℝ) ^ 2)⁻¹ → (q : ℝ) < Δ → Δ < N / 2 → Δ < U →\n        dyadicBilinearExpSumMeanSquare g α Δ N U ≤\n          C₂ * Real.log N ^ (57 : ℝ) *\n            (Δ * N * (Δ * (q : ℝ) ^ (-1 / 2 : ℝ) + ((q : ℝ) * Δ) ^ (1 / 2 : ℝ)) +\n              Δ ^ 2 * (N / U) ^ 2 + Δ ^ 3)",
+        "proof_body_reviewed_lines": [
+          1363,
+          1463
+        ],
+        "proof_body_observation": "The body estimates an integral over t in [N,2N], splitting clipped sums and endpoint strips. At lines 1403-1404 it explicitly expands the coefficient condition to norm(g n) <= ((ArithmeticFunction.zeta^5) n)."
+      },
+      "related_declarations": [
+        {
+          "qualified_name": "CircleMethod.dyadicBilinearExpSumMeanSquare_le_of_le",
+          "source_lines": [
+            455,
+            462
+          ],
+          "full_type_source_excerpt": "theorem dyadicBilinearExpSumMeanSquare_le_of_le {g : ℕ → ℂ} {α Δ N U : ℝ} {a : ℤ} {q : ℕ}\n    (hg : IsDivisorPowerBounded 5 g) (hq1 : 1 ≤ q) (hcop : Nat.Coprime a.natAbs q)\n    (hα : |α - (a : ℝ) / q| ≤ ((q : ℝ) ^ 2)⁻¹) (hqΔ : (q : ℝ) < Δ) (hΔN : Δ < N / 2)\n    (hU0 : 0 < U) (hUΔ : U ≤ Δ) :\n    dyadicBilinearExpSumMeanSquare g α Δ N U ≤\n      (115200 * 10 ^ 27 : ℝ) * Real.log N ^ (27 : ℝ) *\n        (Δ * N * (Δ * (q : ℝ) ^ (-1 / 2 : ℝ) + ((q : ℝ) * Δ) ^ (1 / 2 : ℝ)) +\n          Δ ^ 2 * (N / U) ^ 2 + Δ ^ 3)",
+          "observation": "The complementary U<=Delta regime has the same coefficient and rational-phase structure."
+        }
+      ],
+      "mismatch_reasons": [
+        "This is a Type I short-interval exponential-sum integral mean-square estimate, not the moving-residue count-minus-coprime-mean with a signed physical-modulus sum.",
+        "The parameter alpha is a real exponential phase and q is a rational-approximation denominator; neither denotes the current alpha sequence or its physical Full87 modulus summation.",
+        "IsDivisorPowerBounded 5 g means a d_5(n) bound in the reviewed proof. The available beta bound tau(n)^11 does not imply it.",
+        "The hypotheses include a rational approximation, q<Delta<N/2, and one of U<=Delta or Delta<U. No direct supplier connects these objects to the unchanged actual sameAbove.",
+        "Using this result would require a new analytic bridge and stronger coefficient treatment, beyond the authorized direct-reuse check."
+      ],
+      "source_token_screen": {
+        "scope": "Complete text of this candidate file only; not its imported dependencies.",
+        "forbidden_tokens": [
+          "axiom",
+          "megatheorem",
+          "sorry",
+          "admit",
+          "native_decide",
+          "unsafe"
+        ],
+        "matches": [],
+        "proves_transitive_axiom_safety": false
+      }
+    }
+  ],
+  "validation_boundary": {
+    "transitive_axiom_audit": "NOT_PERFORMED",
+    "license_review": "NOT_PERFORMED",
+    "upstream_toolchain_review": "NOT_PERFORMED",
+    "target_compatibility_review": "NOT_PERFORMED",
+    "compilation": "NOT_PERFORMED",
+    "kernel_replay": "NOT_PERFORMED",
+    "imports_added": false,
+    "new_external_assumptions": false,
+    "port_or_adapter_written": false,
+    "reason": "Both candidates were rejected at source-type review before dependency, license, compatibility or compilation acceptance stages.",
+    "root_independent_review": "Parent agent reported direct review of both source files and confirmation of the recorded blobs and complete primary types."
+  },
+  "tool_receipts": {
+    "receipt_ids_available": false,
+    "note": "The connector responses supplied structured content, blob SHAs and display URLs but no stable tool-call receipt IDs; do not infer missing IDs.",
+    "head_pin": {
+      "tool": "mcp__codex_apps__github_fetch",
+      "arguments": {
+        "url": "https://api.github.com/repos/google-deepmind/formal-papers/commits/HEAD"
+      },
+      "observed_commit": "91adefe6461210c45db016e24d90cbff62062886",
+      "observed_tree": "a7fb1244cbe0608a59031eabb8fbc65e5bb82c06"
+    },
+    "directory_reads": [
+      {
+        "tool": "mcp__codex_apps__github_fetch",
+        "arguments": {
+          "url": "https://api.github.com/repos/google-deepmind/formal-papers/contents/PaperLib/NumberTheory/Sieve?ref=91adefe6461210c45db016e24d90cbff62062886"
+        },
+        "observed_entry_count": 94
+      },
+      {
+        "tool": "mcp__codex_apps__github_fetch",
+        "arguments": {
+          "url": "https://api.github.com/repos/google-deepmind/formal-papers/contents/PaperLib/NumberTheory/ShortIntervalDispersion?ref=91adefe6461210c45db016e24d90cbff62062886"
+        },
+        "observed_entry_count": 7
+      }
+    ],
+    "candidate_reads": [
+      {
+        "tool": "mcp__codex_apps__github_fetch_file",
+        "arguments": {
+          "repository_full_name": "google-deepmind/formal-papers",
+          "ref": "91adefe6461210c45db016e24d90cbff62062886",
+          "path": "PaperLib/NumberTheory/Sieve/CompositeConductorBV.lean"
+        },
+        "observed_blob": "c63f859f93d28a6ef4bac709ca61da1e0d946d25",
+        "display_url": "https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/NumberTheory/Sieve/CompositeConductorBV.lean"
+      },
+      {
+        "tool": "mcp__codex_apps__github_fetch_file",
+        "arguments": {
+          "repository_full_name": "google-deepmind/formal-papers",
+          "ref": "91adefe6461210c45db016e24d90cbff62062886",
+          "path": "PaperLib/NumberTheory/ShortIntervalDispersion/BilinearBound.lean"
+        },
+        "observed_blob": "f44b1c5a8d88dad83fd0a612950f9e6cc2193408",
+        "display_url": "https://github.com/google-deepmind/formal-papers/blob/91adefe6461210c45db016e24d90cbff62062886/PaperLib/NumberTheory/ShortIntervalDispersion/BilinearBound.lean"
+      }
+    ]
+  },
+  "terminal_delta": {
+    "missing_premise_before": "Actual sameAbove arbitrary-logarithmic-saving bound.",
+    "newly_accepted_suppliers": 0,
+    "newly_certified_finite_coverage": 0,
+    "newly_closed_formulas": 0,
+    "missing_premise_after": "Actual sameAbove arbitrary-logarithmic-saving bound, unchanged.",
+    "root_closed": false,
+    "root_status": "OPEN"
+  }
+}

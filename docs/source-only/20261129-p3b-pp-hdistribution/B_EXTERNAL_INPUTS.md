@@ -6,6 +6,12 @@
 - 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
 - 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
 
+## 当前续推校准（2026-12-07）
+
+已完成[实际余项与供应者方向审计](evidence/f043_above_direction_audit_20261207/README.md)。当前 `modeHighRemainderAbove` 的统一对数节省仍 OPEN；原 Full87 witness 已排除在其明确参数范围内用现成 Medium gates 覆盖全部保留大模数。不要重做该障碍证明或把 cover 作为免费假设。F041 实际正号中心延拓、支撑与 jets 已有供应者并进入原 multiplier；缺少的是原 `test` 字段统一常数的实际实例化，不能用固定测试后的常数替代。
+
+本轮 PaperLib 有界检查只有两个固定版本候选，均因实际类型或范围不匹配而拒绝；没有上游移植、依赖公理验收或新外部输入。本轮数学、编译、数值覆盖及完整 F 闭合增量均为 **0**。下述原八字段合同及外部证明本体边界不变。
+
 ## 1. 唯一经典谱输入接口
 
 直接复用 [P3BM001ActualMediumClassicalSpectralReturn.lean](ImbalancedChen/P3BM001ActualMediumClassicalSpectralReturn.lean) 中的 `ImbalancedChen.Part3.M001.F041Drappeau20261203.ClassicalInputs`，Git blob `3176576378d6e4c145794a96984889b78229c589`。不创建第二套 ClassicalInputs，不重写已验证的消费者，不构造假谱族。
@@ -23,7 +29,7 @@
 
 上述八个字段的类型已经参与 F041 的已核验条件证明。外部定理证明本体不在本轮或后续 B 线工作范围内；不把已发表结果重新证明一遍。**登记不是文献陈述与 Lean 类型完全等价的自动证明，也不是八个假设已经实际成立。** 尤其 `trace`、`test` 和 packet/sieve 字段包含本项目归一化及实际适用性，仍须分清原外部定理结论与稿内桥接。完整类型取自固定源码，详见 JSON；不得在引用时扩大、削弱或删掉条件。
 
-同一真实 level z、平凡特征、cusps infinity / 1、Maass/holomorphic/continuous/exceptional 数据必须共享。正测度保留 1/cosh(pi*t)、1/(2*pi)、dt/pi。所有共同频率区间、符号、相位、谱权、coprimality 与常数先后顺序保留。已验收异常测试界无需重证；普通 Bessel 零值延拓及剩余适用性仍按现有证据处理。
+同一真实 level z、平凡特征、cusps infinity / 1、Maass/holomorphic/continuous/exceptional 数据必须共享。正测度保留 1/cosh(pi*t)、1/(2*pi)、dt/pi。所有共同频率区间、符号、相位、谱权、coprimality 与常数先后顺序保留。已验收异常测试界无需重证；实际正号中心值与穿孔极限也已证明，且原 multiplier 已直接使用该延拓。支撑、端点 jets 与实际联合预算直接复用；剩余的统一常规测试界适用性保持 OPEN，详见本轮 ordinary test 审计。
 
 使用模式（接口示意，不是新 Lean 文件）：在现有 F041/F043 消费者的参数列表中传递原 `hClassical : ClassicalInputs ...`，调用 `f041RestrictedMedium_of_classical_spectral_inputs`；继续传递相同对象至 Singleton/Joint、实际 tagged smooth 消费者。不能用 `axiom`、`sorry`、`admit`、`native_decide`、`unsafe`、选择任意谱族、结论型结构字段或隐藏 premise 替代。已经存在的 `hClassical` 是显式输入，非新增公理。
 
