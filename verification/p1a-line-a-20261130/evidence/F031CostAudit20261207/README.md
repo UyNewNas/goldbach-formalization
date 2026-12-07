@@ -1,5 +1,10 @@
 # F031 remaining-cost audit — 2026-12-07
 
+## Follow-up: mixed-grid reassessment
+
+Subsequent source and receipt review found that the entire 163840-node historical Q80 point table already has accepted certificates and an exact certifiedReader identity. The 154624 remaining intervals below are **new primitive-integration obligations**, not unproved historical point-table nodes. New complete-partition screens retain that fine point table: cross-prefix integration grid 2048 passes the same conditional G1-G4 budget with 20480 intervals; local integration grid 512 passes with 5120 intervals. Actual G1-G4 endpoint acceptance is still incomplete. The current Slava environment lacks the complete old reader cache and P1 access returned HTTP429, so cache recovery and a bounded adapter/leaf check precede any bulk schedule. See [the full reassessment and evidence](../F031GridReassessment20261207/README.md). Preserve the historical evidence below; its 5.02-hour estimate applies only to the old combined schedule and is not a lower bound on necessary remaining work.
+
+
 Status: **REPLAN / HOLD mechanical historical-grid continuation**. F031, F034-S1, F037-S1 remain OPEN. No new accepted Lean declaration, no frozen formula or budget change, no new assumption, no G19 or B/C change. Preserve all accepted receipts. Do not automatically launch Block0072 or rebuild earlier blocks merely because a previous receipt lists a continuation point.
 
 ## Scope and source identity
