@@ -1,0 +1,11 @@
+# F031 ordered core physical integral and exact outer rounding — 2026-12-07
+
+Baseline cdc84d5dde2e3809a0200474481f8e702c22d618; Stage I b=3/4. F031 remains OPEN. No changes to the frozen formulas, source producer, numerical target, reserves, G19 or production modules.
+
+The outer module uses the accepted box probability and actual logarithmic moment consumer. The unused z marginal is cancelled exactly by Fubini on Fin 3 and the true reciprocal-square mass. The physical proxy integral equals 4 log(x1/x0) log(y1/y0) times the already verified reciprocal-z mean. On a full ordered core rectangle inside the original compact region, the actual cap certificate gives pointwise dominance, so ordered_core_physical_sound bounds the actual original kernel. outer_rounding_sound retains the literal final ceildiv(total*Lx*Ly*(2 if diag else 4), Q*Q); it applies once to a nonnegative integer total, not separately to each z piece.
+
+Strict warningAsError=true compilation (3.40s) and independent leanchecker (3.05s) pass. Six printed axiom reports use only propext, Classical.choice and Quot.sound. 850 project nodes reachable in proof-value graph from two audited roots, all 12 necessary supplier edges verified, no project axiom. Six actual original leaf charge comparisons match exactly (three diagonal, three non-diagonal), with the original Python box outputs also matching the stored trial2 values. Executable comparisons do not certify individual leaf integrals or diagonal physical symmetry.
+
+Archive F031-ordered-core-outer.tar.gz: 483324 bytes, SHA256 ceee5abc9dc3390aaa18b8fd784023e03194c7e289ac89f2f89600386fc28b87, Git blob c78ec4941a30d95926e847907206600c9d755a48; 14 payload files verified after extraction, including one actual .olean. Restore the accepted F031 history/query/affine/paired/cap/fringe/core/log overlays with the pinned toolchain, then extract this overlay. No full project build, standalone recovery or Release upload claimed.
+
+New complete kernel-certified numerical leaves: 0. New closed S1/original formulas: 0/0. Remaining: actual outer fringe integral, diagonal sorted extension and half (including clipped domain and asymmetric affine proxy), complete z-piece partition and one rounding per leaf, remaining finite cap/log/primitive data and 11308-leaf aggregation, actual F031 consumer.
