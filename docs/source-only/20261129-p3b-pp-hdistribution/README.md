@@ -2,6 +2,34 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
+## 2026-12-07: original Full87 first-prefix interfaces verified
+
+Two finite actual-family suppliers now prove the existing singleton
+`historicalFirstTests` interface and `preservesFirst` interface for the
+original `P1Full87ActualCompilerReads.keep/tag (width r) n d m N`.
+The historical mesh remains `d.m`, separate from finite fallback `m`.
+Both statements use the literal bodies of the original B predicates and
+add no premises, replacement policies, or external inputs.
+
+Both targets passed strict compilation and independent kernel replay in the
+accepted original A object context. The actual type/value closure visits
+18,887 declarations (1,184 project declarations, 62 project modules), with
+no unresolved references and only the standard three axioms. The tag proof
+directly consumes the singleton theorem. Four real new objects and five
+hash-matched old A frontier objects were archived and restored successfully.
+
+The A/B defining-module layout difference remains explicit. The separate B
+predicate `Iff.rfl` check was blocked by connector session termination, and
+joint compilation with the full B upper consumer has not been performed.
+The two statements were matched to the pinned B definitions by source review.
+SameAbove, numerical density, original ClassicalInputs/applicability and
+remaining application conditions remain open. New complete frozen formulas,
+S1 roots, numerical coverage and analytic estimates: **0**.
+
+See [the acceptance record](evidence/full87_first_prefix_20261207/README.md)
+and [terminal delta](evidence/full87_first_prefix_20261207/TERMINAL_DELTA.json).
+GitHub Release upload remains pending.
+
 ## 2026-12-07: original tagged upper terminal now consumes the Above remainder
 
 `eventually_RealB_le_densityConstant_log_of_tagged_high_conductor_above`
