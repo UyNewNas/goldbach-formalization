@@ -1,0 +1,321 @@
+{
+  "paperlib": {
+    "repository": "google-deepmind/formal-papers",
+    "commit": "91adefe6461210c45db016e24d90cbff62062886",
+    "lean": "leanprover/lean4:v4.36.0",
+    "mathlib": "v4.36.0",
+    "additional_dependencies": [
+      "TauCeti",
+      "cslib",
+      "cslib-frontier"
+    ],
+    "license": "Apache-2.0"
+  },
+  "project": {
+    "repo": "UyNewNas/goldbach-formalization",
+    "branch": "codex/line-b-m001-actual-s1-20261201",
+    "baseline": "90c40704a215cf50aee167da050af5b017977092",
+    "phase": "S1 b=3/4",
+    "lean": "4.33.0-rc1",
+    "mathlib": "e4c91783ca8e6a7c693ae624ade32fd22d4e43c1",
+    "scope": [
+      "F039",
+      "F041",
+      "F043"
+    ]
+  },
+  "records": [
+    {
+      "path": "PaperLib/NumberTheory/Sieve/FullBombieriVinogradov.lean",
+      "blob_sha": "390ecfbec731c4756e2af82f78043370e5d2acb5",
+      "root": "Chebyshev.exists_bombieri_vinogradov_psiIntMod",
+      "source_line_start": 931,
+      "source_line_end": 934,
+      "source_header": "theorem exists_bombieri_vinogradov_psiIntMod (A : ℝ) (hA : 0 < A) :\n    ∃ B : ℝ, 0 < B ∧ ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 2 ≤ x → ∀ Q : ℝ,\n      Q ≤ Real.sqrt x / (Real.log x) ^ B →\n      (∑ q ∈ Finset.Icc 1 ⌊Q⌋₊, maxPsiModErrorInterval x q) ≤ C * x / (Real.log x) ^ A",
+      "imports": [
+        "public import PaperLib.NumberTheory.Sieve.BombieriVinogradov",
+        "import PaperLib.Dynamics.NilfactorGowers.PerronContour",
+        "import PaperLib.Dynamics.NilfactorGowers.SiegelWalfisz",
+        "import PaperLib.NumberTheory.Sieve.TypeIIPerron",
+        "import PaperLib.NumberTheory.SmoothNumbers.DivisorTotient",
+        "import Mathlib.Analysis.Complex.ExponentialBounds"
+      ],
+      "direct_file_marker_hits": [],
+      "classification": "BV_HALF_RANGE_ONLY",
+      "consumer_note": "F039/F043: ordinary von Mangoldt interval BV, Q<=sqrt(x)/log(x)^B. Reuse existing classical/low-rank supplier first; no direct F041/F043 substitution.",
+      "compiled": false,
+      "transitive_axiom_audit": "NOT_RUN",
+      "kernel_replay": "NOT_RUN",
+      "admitted_to_project": false
+    },
+    {
+      "path": "PaperLib/NumberTheory/Sieve/BombieriVinogradovLi.lean",
+      "blob_sha": "b8e8b898a2f3e325b02f2a032524b7700aee8e38",
+      "root": "Nat.exists_sum_Icc_maxPrimeCountingLiModError_le",
+      "source_line_start": 1132,
+      "source_line_end": 1135,
+      "source_header": "theorem Nat.exists_sum_Icc_maxPrimeCountingLiModError_le (A : ℝ) (hA : 0 < A) :\n    ∃ B : ℝ, 0 < B ∧ ∃ C : ℝ, 0 < C ∧ ∀ z : ℝ, 3 ≤ z →\n      ∀ Q : ℕ, (Q : ℝ) ≤ Real.sqrt z / (Real.log z) ^ B →\n        (∑ q ∈ Finset.Icc 1 Q, Nat.maxPrimeCountingLiModError z q) ≤ C * z / (Real.log z) ^ A",
+      "imports": [
+        "public import PaperLib.NumberTheory.Sieve.BrunTitchmarsh",
+        "public import PaperLib.NumberTheory.Sieve.CompositeConductorBV",
+        "public import PaperLib.NumberTheory.Sieve.GallagherMeanValue",
+        "public import TauCeti.Analysis.SpecialFunctions.LogIntegral",
+        "import PaperLib.Dynamics.NilfactorGowers.SiegelWalfisz",
+        "import PaperLib.NumberTheory.ArithmeticFunction.ReciprocalTotient",
+        "import Mathlib.Analysis.Complex.ExponentialBounds"
+      ],
+      "direct_file_marker_hits": [],
+      "classification": "LOW_RANK_REFERENCE_ONLY",
+      "consumer_note": "F043: prime-count/Li BV, same square-root/log cutoff; compare definitions and existing low-rank supplier.",
+      "compiled": false,
+      "transitive_axiom_audit": "NOT_RUN",
+      "kernel_replay": "NOT_RUN",
+      "admitted_to_project": false
+    },
+    {
+      "path": "PaperLib/NumberTheory/Sieve/CompositeConductorBV.lean",
+      "blob_sha": "c63f859f93d28a6ef4bac709ca61da1e0d946d25",
+      "root": "LargeSieve.compositeModulus_globalBilinear_le",
+      "source_line_start": 221,
+      "source_line_end": 233,
+      "source_header": "theorem compositeModulus_globalBilinear_le {N P₀ Q₀ M_min M_star : ℕ} (hP₀ : 1 ≤ P₀)\n    (hMmin : 1 ≤ M_min) (α β : ℕ → ℂ) {B_α B_β : ℝ} (hBα_nn : 0 ≤ B_α) (hBβ_nn : 0 ≤ B_β)\n    (hα_supp : ∀ m, m ≤ M_min ∨ M_star < m → α m = 0) (hβ_supp : ∀ k, M_star < k → β k = 0)\n    (hα_l2 : ∀ M : ℕ, 1 ≤ M → (∑ m ∈ Icc 1 M, ‖α m‖ ^ 2) ≤ B_α * M)\n    (hβ_l2 : ∀ K : ℕ, 1 ≤ K → (∑ k ∈ Icc 1 K, ‖β k‖ ^ 2) ≤ B_β * K) :\n    (∑ d ∈ Ioc P₀ Q₀, ((d.totient : ℝ)⁻¹) *\n      ∑ χ ∈ (univ : Finset (DirichletCharacter ℂ d)).filter IsPrimitive,\n        ‖∑ m ∈ Icc 1 N, ∑ k ∈ (Icc 1 N).filter (fun k ↦ m * k ≤ N),\n          α m * β k * χ ((m * k : ℕ) : ZMod d)‖) ≤\n      64 * ((Nat.log 2 M_star + 2 : ℕ) : ℝ) *\n        (((Nat.log 2 N + 2 : ℕ) : ℝ) ^ 2 * ((Nat.log 2 Q₀ + 1 : ℕ) : ℝ)) *\n        Real.sqrt (B_α * B_β) *\n        ((N : ℝ) / P₀ + 2 * Real.sqrt ((N : ℝ) * M_star) + (Q₀ : ℝ) * Real.sqrt N)",
+      "imports": [
+        "public import PaperLib.NumberTheory.Sieve.BombieriVinogradov",
+        "import PaperLib.Dynamics.NilfactorGowers.SiegelWalfisz",
+        "import PaperLib.NumberTheory.ArithmeticFunction.ReciprocalTotient",
+        "import Mathlib.Analysis.Complex.ExponentialBounds"
+      ],
+      "direct_file_marker_hits": [],
+      "classification": "SUBBOUND_CANDIDATE",
+      "consumer_note": "F041: primitive-character bilinear bound contains Q0*sqrt(N); not three independently weighted moduli or exceptional-spectrum average.",
+      "compiled": false,
+      "transitive_axiom_audit": "NOT_RUN",
+      "kernel_replay": "NOT_RUN",
+      "admitted_to_project": false
+    },
+    {
+      "path": "PaperLib/Dynamics/NilfactorGowers/SiegelWalfisz.lean",
+      "blob_sha": "4944f7112daec9127184a0f9ba76a0c323dad06d",
+      "root": "MeasureTheory.PolynomialSiegelWalfisz.exists_psiTwist_exp_bound",
+      "source_line_start": 144,
+      "source_line_end": 148,
+      "source_header": "theorem exists_psiTwist_exp_bound (A : ℝ) (hA : 0 < A) :\n    ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ (x : ℝ), 3 ≤ x →\n      ∀ (q : ℕ) [NeZero q], (q : ℝ) ≤ (Real.log x) ^ A →\n      ∀ (χ : DirichletCharacter ℂ q), χ ≠ 1 →\n        ‖Chebyshev.psiTwist χ x‖ ≤ C * x * Real.exp (-c * Real.sqrt (Real.log x))",
+      "imports": [
+        "public import Mathlib.NumberTheory.Chebyshev",
+        "public import PaperLib.NumberTheory.Analytic.PolyaVinogradov",
+        "import PaperLib.Dynamics.NilfactorGowers.LandauLogDeriv",
+        "import PaperLib.Dynamics.NilfactorGowers.PerronContour",
+        "import PaperLib.Dynamics.NilfactorGowers.SiegelTheorem",
+        "import PaperLib.Dynamics.NilfactorGowers.ZeroFreeRegion",
+        "import PaperLib.NumberTheory.Sieve.BombieriVinogradov",
+        "import Mathlib.Analysis.Calculus.DSlope",
+        "import Mathlib.NumberTheory.DirichletCharacter.Orthogonality",
+        "import Mathlib.NumberTheory.LSeries.Dirichlet",
+        "import TauCeti.NumberTheory.DirichletCharacter.LFunction.LogDeriv"
+      ],
+      "direct_file_marker_hits": [],
+      "classification": "LOW_CONDUCTOR_REFERENCE_ONLY",
+      "consumer_note": "F039: log-sized twists; auxiliary k, rough alpha, interval and common constants must match actual existing supplier. No duplication.",
+      "compiled": false,
+      "transitive_axiom_audit": "NOT_RUN",
+      "kernel_replay": "NOT_RUN",
+      "admitted_to_project": false
+    },
+    {
+      "path": "PaperLib/NumberTheory/ShortIntervalDispersion/MikawaBounds.lean",
+      "blob_sha": "d88f6603597139fa0037e9ad3a6f9aaf9cc3c96a",
+      "root": "CircleMethod.exists_dyadicWeightedBilinearExpSumMeanSquare_le",
+      "source_line_start": 1227,
+      "source_line_end": 1233,
+      "source_header": "theorem exists_dyadicWeightedBilinearExpSumMeanSquare_le :\n    ∃ F : ℝ, 0 < F ∧ ∃ C₀ : ℝ, 0 < C₀ ∧\n      ∀ (f g : ℕ → ℂ) (α Δ N U : ℝ) (a : ℤ) (q : ℕ),\n        IsLogBounded f → IsDivisorPowerBounded 5 g → 1 ≤ q → Nat.Coprime a.natAbs q →\n        |α - (a : ℝ) / q| ≤ ((q : ℝ) ^ 2)⁻¹ → (q : ℝ) < Δ → Δ < N / 2 → 0 < U → U < Δ →\n        dyadicWeightedBilinearExpSumMeanSquare f g α Δ N U ≤\n          C₀ * Δ * N * Real.log N ^ F * (U + Δ / (q : ℝ) + Δ / U + (q : ℝ))",
+      "imports": [
+        "public import PaperLib.NumberTheory.ShortIntervalDispersion.Defs",
+        "import PaperLib.NumberTheory.ShortIntervalDispersion.BilinearBound",
+        "import PaperLib.NumberTheory.Analytic.FareyArcs.Basic",
+        "import PaperLib.NumberTheory.Analytic.FareyArcs.ReciprocalSum",
+        "import PaperLib.NumberTheory.ShortIntervalDispersion.DivisorPowerMoments",
+        "import Mathlib.Algebra.Order.Chebyshev",
+        "import Mathlib.Analysis.Complex.ExponentialBounds",
+        "import Mathlib.MeasureTheory.Function.Floor"
+      ],
+      "direct_file_marker_hits": [],
+      "classification": "SUBBOUND_CANDIDATE",
+      "consumer_note": "F041: short-interval mean square, rational phase approximation, fixed divisor bound 5; not signed triple-modulus estimate or Pascadi exceptional average.",
+      "compiled": false,
+      "transitive_axiom_audit": "NOT_RUN",
+      "kernel_replay": "NOT_RUN",
+      "admitted_to_project": false
+    },
+    {
+      "path": "PaperLib/NumberTheory/ModularMaassL/MaassFormsKuznetsov.lean",
+      "blob_sha": "ca13ec6cbe68231d72c6f877316200a1aa98dd29",
+      "root": "ModularForm.integrableOn_kuznetsovMinusTransform_exp_neg_sq",
+      "source_line_start": 490,
+      "source_line_end": 492,
+      "source_header": "theorem integrableOn_kuznetsovMinusTransform_exp_neg_sq {x : ℝ} (hx : 0 < x) :\n    IntegrableOn (fun r : ℝ ↦ (Real.besselKImag (2 * r) x : ℂ) *\n      (Real.sinh (Real.pi * r) : ℂ) * (r : ℂ) * Complex.exp (-((r : ℂ) ^ 2))) (Ioi 0) volume",
+      "imports": [
+        "public import PaperLib.Analysis.SpecialFunctions.Bessel",
+        "public import PaperLib.Analysis.SpecialFunctions.ModifiedBessel.ImaginaryOrder",
+        "public import PaperLib.NumberTheory.ModularMaassL.HolomorphicNewformsHecke",
+        "public import PaperLib.NumberTheory.Sieve.Kloosterman",
+        "import Mathlib.MeasureTheory.Integral.DominatedConvergence",
+        "import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus",
+        "import Mathlib.NumberTheory.ModularForms.Bounds",
+        "import Mathlib.NumberTheory.ModularForms.Cusps",
+        "import TauCeti.NumberTheory.ModularForms.LFunction.Abscissa",
+        "import TauCeti.NumberTheory.ModularForms.LevelOne.DimensionFormula",
+        "import TauCeti.NumberTheory.ModularForms.LevelOne.Eigenbasis",
+        "import TauCeti.NumberTheory.ModularForms.Petersson.Eigenbasis"
+      ],
+      "direct_file_marker_hits": [],
+      "classification": "SPECTRAL_TOOLKIT_ONLY",
+      "consumer_note": "F041: Gaussian-specific transform integrability and related toolkit. This file does not prove the complete two-cusp signed trace or exceptional average; existing original test bounds prioritized.",
+      "compiled": false,
+      "transitive_axiom_audit": "NOT_RUN",
+      "kernel_replay": "NOT_RUN",
+      "admitted_to_project": false
+    },
+    {
+      "path": "PaperLib/NumberTheory/Kloosterman/CompositeBound.lean",
+      "blob_sha": "d4df5cff843c3d180e86e27afe905f74020f9a81",
+      "root": "Int.norm_kloostermanSum_le_card_divisors",
+      "source_line_start": 266,
+      "source_line_end": 268,
+      "source_header": "theorem norm_kloostermanSum_le_card_divisors {c : ℕ} (hc : 1 ≤ c) (a b : ℤ) :\n    ‖kloostermanSum a b c‖ ≤\n      (c.divisors.card : ℝ) * Real.sqrt (Nat.gcd (Int.gcd a b) c) * Real.sqrt c",
+      "imports": [
+        "public import PaperLib.NumberTheory.Sieve.Kloosterman",
+        "import PaperLib.NumberTheory.Kloosterman.PrimePowerBound",
+        "import PaperLib.NumberTheory.Kloosterman.WeilBound.SharpBound"
+      ],
+      "direct_file_marker_hits": [],
+      "classification": "ALREADY_PAID_ANALOGUE",
+      "consumer_note": "F041: composite Weil estimate; own CompleteWeil all-cusp application already accepted. No rebuild or duplicate proof.",
+      "compiled": false,
+      "transitive_axiom_audit": "NOT_RUN",
+      "kernel_replay": "NOT_RUN",
+      "admitted_to_project": false
+    },
+    {
+      "path": "PaperLib/NumberTheory/Sieve/MikawaEquidistribution.lean",
+      "blob_sha": "f5a58b555a53909b75f3fc67703fba4380ced642",
+      "root": "PaperLib.NumberTheory.Sieve.mikawa_progression_equidistribution",
+      "source_line_start": 617,
+      "source_line_end": 631,
+      "source_header": "theorem mikawa_progression_equidistribution {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :\n    ∃ K₁ K₂ : ℝ → ℝ,\n      (∀ θ ∈ Set.Ioo (0 : ℝ) (17 / 32), 0 < K₁ θ ∧ K₁ θ < K₂ θ) ∧\n      AntitoneOn K₁ (Set.Ioo (0 : ℝ) (17 / 32)) ∧\n      MonotoneOn K₂ (Set.Ioo (0 : ℝ) (17 / 32)) ∧\n      K₁ (1 / 2) = 1 - ε ∧\n      K₂ (1 / 2) = 1 + ε ∧\n      ∀ {a : ℤ}, a ≠ 0 →\n        ∀ {θ₀ θ₁ A : ℝ}, 0 < θ₀ → θ₀ ≤ θ₁ → θ₁ < 17 / 32 → 0 < A →\n          ∃ C > (0 : ℝ), ∃ X₀ ≥ (2 : ℝ), ∀ {x Q : ℝ}, X₀ ≤ x →\n            x ^ θ₀ ≤ Q → Q ≤ x ^ θ₁ →\n            ((progressionBandExceptions x Q a\n                (K₁ (Real.log Q / Real.log x))\n                (K₂ (Real.log Q / Real.log x))).card : ℝ) ≤\n              C * Q * (Real.log Q) ^ (-A)",
+      "imports": [
+        "public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic",
+        "public import PaperLib.NumberTheory.Sieve.BrunTitchmarsh",
+        "import PaperLib.Meta.Megatheorem",
+        "import PaperLib.NumberTheory.ExplicitPrimeAbundancy.PrimeLogError",
+        "import PaperLib.NumberTheory.Sieve.PrimeModulusEquidistribution"
+      ],
+      "direct_file_marker_hits": [
+        {
+          "line": 587,
+          "text": "megatheorem bakerHarman_mikawa_brunTitchmarsh_on_average :"
+        },
+        {
+          "line": 616,
+          "text": "@[megatheorem_corollary]"
+        },
+        {
+          "line": 653,
+          "text": "@[megatheorem_corollary]"
+        },
+        {
+          "line": 679,
+          "text": "@[megatheorem_corollary]"
+        },
+        {
+          "line": 701,
+          "text": "@[megatheorem_corollary]"
+        },
+        {
+          "line": 724,
+          "text": "@[megatheorem_corollary]"
+        }
+      ],
+      "classification": "MEGATHEOREM_COROLLARY_REJECT_FOR_NOW",
+      "consumer_note": "F041/F043: source directly calls bakerHarman_mikawa_brunTitchmarsh_on_average declared by megatheorem at line 587. Fixed residue constants and exceptional cardinality conclusion differ. Not admitted.",
+      "compiled": false,
+      "transitive_axiom_audit": "NOT_RUN",
+      "kernel_replay": "NOT_RUN",
+      "admitted_to_project": false
+    },
+    {
+      "path": "PaperLib/NumberTheory/SieveMethods/VaughanDispersion/BombieriVinogradovAssembly.lean",
+      "blob_sha": "3891e3fe34b89743f224473452b3a3d57c20dc1e",
+      "root": "NumberTheory.SieveMethods.VaughanDispersion.BombieriVinogradovAssembly.not_exists_polylog_saving_above_sqrt_barrier",
+      "source_line_start": 1128,
+      "source_line_end": 1131,
+      "source_header": "theorem not_exists_polylog_saving_above_sqrt_barrier {A θ : ℝ}\n    (hA : 0 ≤ A) (hθ : 1 / 2 < θ) :\n    ¬ ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 3 ≤ x →\n      davenportBoxFactor (x ^ θ) (Real.sqrt x) (Real.sqrt x) ≤ C * x / Real.log x ^ A",
+      "imports": [
+        "public import Mathlib.Algebra.Order.BigOperators.Ring.Finset",
+        "public import Mathlib.Analysis.Complex.ExponentialBounds",
+        "public import Mathlib.Analysis.SpecialFunctions.Log.Basic",
+        "public import Mathlib.Analysis.SpecialFunctions.Pow.Real",
+        "public import Mathlib.Data.Nat.Totient",
+        "public import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt"
+      ],
+      "direct_file_marker_hits": [],
+      "classification": "ENVELOPE_DIAGNOSTIC_ONLY",
+      "consumer_note": "F041: obstruction for the stated Davenport envelope, not an impossibility theorem for all methods.",
+      "compiled": false,
+      "transitive_axiom_audit": "NOT_RUN",
+      "kernel_replay": "NOT_RUN",
+      "admitted_to_project": false
+    }
+  ],
+  "range_diagnostic": {
+    "meaning": "exponent-only check of F038 geometric inequalities; not a certified actual W atom",
+    "denominator": 16000,
+    "u": 4000,
+    "q1": 3680,
+    "q2": 2880,
+    "q3": 2240,
+    "sigma": 16,
+    "kappa": 0,
+    "abs_residue_exponent": 1,
+    "comparisons": [
+      {
+        "lhs": 3680,
+        "rhs": 3984
+      },
+      {
+        "lhs": 15360,
+        "rhs": 15872
+      },
+      {
+        "lhs": 30060,
+        "rhs": 31760
+      },
+      {
+        "lhs": 28030,
+        "rhs": 31760
+      }
+    ],
+    "product_exponent": 0.55
+  },
+  "original_paper_path_checks": [
+    {
+      "repo": "google-deepmind/formal-papers-2024",
+      "path": "arxiv/2404.04239",
+      "result": "404"
+    },
+    {
+      "repo": "google-deepmind/formal-papers-2020",
+      "path": "arxiv/2005.13915",
+      "result": "404"
+    },
+    {
+      "repo": "google-deepmind/formal-papers-2015",
+      "path": "arxiv/1504.05549",
+      "result": "404"
+    }
+  ],
+  "limits": "Source-level review only, no new installed dependencies, no native toolchain compilation, no transitive axiom inspection. 404 does not establish absence from other paths/versions. Not exhaustive F001-F108 or library-wide coverage.",
+  "admitted": 0,
+  "new_math": 0,
+  "new_formula_closures": 0,
+  "new_numeric_coverage": 0
+}
