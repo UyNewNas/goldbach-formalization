@@ -1,0 +1,128 @@
+[
+  {
+    "gate": "cache-backup",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-rough-selector-20261207/cache-tools/lean_cache.py",
+      "backup",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-rough-selector-20261207/lean-cache.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--output",
+      "/workspace/c-f086-w-rough-selector-20261207/cache-bundle",
+      "--chunk-mib",
+      "64",
+      "--report",
+      "/workspace/c-f086-w-rough-selector-20261207/cache-backup-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.39361023902893066,
+    "log_sha256": "054ccf694684b254d1104c5e9b16a0c162cc8a708aec7bf354742cbd3011aa35"
+  },
+  {
+    "gate": "cache-inspect",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-rough-selector-20261207/cache-tools/lean_cache.py",
+      "inspect",
+      "--bundle",
+      "/workspace/c-f086-w-rough-selector-20261207/cache-bundle",
+      "--manifest-sha256",
+      "ff90284561f30d4ccbea74146c7d585c1567668e248b4a2f0bc2f77d74aca210",
+      "--report",
+      "/workspace/c-f086-w-rough-selector-20261207/cache-inspect-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.041893720626831055,
+    "log_sha256": "a78058515e0d9384b6e39281afdeadff22e6dcb7ce8a28db66e396657d733751"
+  },
+  {
+    "gate": "cache-restore",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-rough-selector-20261207/cache-tools/lean_cache.py",
+      "restore",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-rough-selector-20261207/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-rough-selector-20261207/cache-bundle",
+      "--manifest-sha256",
+      "ff90284561f30d4ccbea74146c7d585c1567668e248b4a2f0bc2f77d74aca210",
+      "--report",
+      "/workspace/c-f086-w-rough-selector-20261207/cache-restore-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.2377147674560547,
+    "log_sha256": "cf59aa9e3e12dbdeac70769133ec6cd5f82d1212d0f129fadcc86511a0bdfd83"
+  },
+  {
+    "gate": "cache-verify",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-rough-selector-20261207/cache-tools/lean_cache.py",
+      "verify",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-rough-selector-20261207/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-rough-selector-20261207/cache-bundle",
+      "--manifest-sha256",
+      "ff90284561f30d4ccbea74146c7d585c1567668e248b4a2f0bc2f77d74aca210",
+      "--report",
+      "/workspace/c-f086-w-rough-selector-20261207/cache-verify-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.15753984451293945,
+    "log_sha256": "9d100e23734a49817f4eeed4ca5b1e3dd33b2fb0df619a5b32ea231de7dac6ae"
+  },
+  {
+    "gate": "restored-resolution",
+    "command": [
+      "/opt/lean/bin/lean",
+      "--deps",
+      "ResolveWRetainedImports.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-retained-restore-20261207._8knh9ik/src",
+    "exit": 0,
+    "seconds": 0.0315096378326416,
+    "log_sha256": "56ce882e41ffe87d896b730f23e325490f1049b069a8291e5c7f46c4154aaf9d"
+  },
+  {
+    "gate": "restored-audit",
+    "command": [
+      "/opt/lean/bin/lean",
+      "-DwarningAsError=true",
+      "AuditWRetained.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-retained-restore-20261207._8knh9ik/src",
+    "exit": 0,
+    "seconds": 4.775709390640259,
+    "log_sha256": "48c4088a8819189a707e174238801d3719d3788c24aeb04bdc78be4e42838ff6"
+  },
+  {
+    "gate": "restored-kernel",
+    "command": [
+      "/opt/lean/bin/leanchecker",
+      "--verbose",
+      "ImbalancedChen.P5OriginalWRetainedRoughSelector"
+    ],
+    "cwd": "/workspace/c-f086-w-retained-restore-20261207._8knh9ik/src",
+    "exit": 0,
+    "seconds": 14.477232217788696,
+    "log_sha256": "ed3ce9382898c6bcf3f5dc298c5acf776d869751ab2bf1cb727ba99ec575913c"
+  }
+]
