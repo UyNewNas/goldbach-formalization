@@ -2,6 +2,27 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
+## 2026-12-08: exact Full87 upper application check prepared; compilation blocked
+
+A source-only anonymous application check now connects the two accepted
+Full87 first-prefix suppliers to the existing tagged Above upper consumer.
+It also spells out the finite conversion of the original A selector's
+majorant and strict 599/1000 support outputs, using existing identities.
+The actual `nu*beta^2` / `nu*beta` exponents, historical `d.m`, separate
+fallback, pre-N precision choices, numerical density, Above input and
+original eight-field ClassicalInputs contract remain explicit.
+
+P1 and Slava returned session termination; P3 returned HTTP 429 on the
+initial check and one bounded retry. No Lean task was submitted, and the
+candidate is **UNCOMPILED**. No new production declaration, accepted supplier,
+complete frozen formula, S1 root or numerical coverage is claimed.
+
+The actual B cache's foundation layout remains unknown. A bounded eight-object
+identity and joint-import preflight was prepared; no bulk dependency rebuild
+or cache reconstruction was started. See the
+[candidate and exact continuation gate](candidates/full87_upper_application_20261208/README.md)
+and [terminal delta](candidates/full87_upper_application_20261208/TERMINAL_DELTA.json).
+
 ## 2026-12-07: original Full87 first-prefix interfaces verified
 
 Two finite actual-family suppliers now prove the existing singleton
