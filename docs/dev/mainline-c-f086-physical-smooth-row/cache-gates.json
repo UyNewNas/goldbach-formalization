@@ -1,0 +1,121 @@
+[
+  {
+    "gate": "cache-backup",
+    "command": [
+      "python3",
+      "/workspace/c-f086-physical-smooth-row-20261207/cache-tools/lean_cache.py",
+      "backup",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-physical-smooth-row-20261207/lean-cache.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--output",
+      "/workspace/c-f086-physical-smooth-row-20261207/cache-bundle",
+      "--chunk-mib",
+      "64",
+      "--report",
+      "/workspace/c-f086-physical-smooth-row-20261207/cache-backup-report.json"
+    ],
+    "exit": 0,
+    "seconds": 0.5651593208312988,
+    "log_sha256": "688f8caaa9ed533ef8bc16c1dd6784551d9ce43a407ecf366bb5d50588a9f967"
+  },
+  {
+    "gate": "cache-inspect",
+    "command": [
+      "python3",
+      "/workspace/c-f086-physical-smooth-row-20261207/cache-tools/lean_cache.py",
+      "inspect",
+      "--bundle",
+      "/workspace/c-f086-physical-smooth-row-20261207/cache-bundle",
+      "--manifest-sha256",
+      "c395c4dfa47b233b3efd93a226a45387e7a72f572f7338f7a547a8a8e5d9e267",
+      "--report",
+      "/workspace/c-f086-physical-smooth-row-20261207/cache-inspect-report.json"
+    ],
+    "exit": 0,
+    "seconds": 0.0639808177947998,
+    "log_sha256": "527e35cdecce7f287bb9b56c00e59c27fe873c98ee945ec7489626099126f730"
+  },
+  {
+    "gate": "cache-restore",
+    "command": [
+      "python3",
+      "/workspace/c-f086-physical-smooth-row-20261207/cache-tools/lean_cache.py",
+      "restore",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-physical-smooth-row-20261207/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-physical-smooth-row-20261207/cache-bundle",
+      "--manifest-sha256",
+      "c395c4dfa47b233b3efd93a226a45387e7a72f572f7338f7a547a8a8e5d9e267",
+      "--report",
+      "/workspace/c-f086-physical-smooth-row-20261207/cache-restore-report.json"
+    ],
+    "exit": 0,
+    "seconds": 0.4648740291595459,
+    "log_sha256": "ad6e7d903cf07e9986b34dff1f74d1f25305e0dbbe50f9007c9ea0c5c5dc6684"
+  },
+  {
+    "gate": "cache-verify",
+    "command": [
+      "python3",
+      "/workspace/c-f086-physical-smooth-row-20261207/cache-tools/lean_cache.py",
+      "verify",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-physical-smooth-row-20261207/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-physical-smooth-row-20261207/cache-bundle",
+      "--manifest-sha256",
+      "c395c4dfa47b233b3efd93a226a45387e7a72f572f7338f7a547a8a8e5d9e267",
+      "--report",
+      "/workspace/c-f086-physical-smooth-row-20261207/cache-verify-report.json"
+    ],
+    "exit": 0,
+    "seconds": 0.21447086334228516,
+    "log_sha256": "078e41eaa6687c68cef73b7dc8806a5a19e561dc58ab5893b7c49d7a21fa7034"
+  },
+  {
+    "gate": "restored-resolution",
+    "command": [
+      "/opt/lean/bin/lean",
+      "--deps",
+      "ResolvePhysicalRowImports.lean"
+    ],
+    "exit": 0,
+    "seconds": 0.06457829475402832,
+    "log_sha256": "018c173db69738b7dba52217a90d7bc04d1ee1776ff93b4703838b11ffb826d0"
+  },
+  {
+    "gate": "restored-audit",
+    "command": [
+      "/opt/lean/bin/lean",
+      "-DwarningAsError=true",
+      "AuditOuterSmooth.lean"
+    ],
+    "exit": 0,
+    "seconds": 4.77623176574707,
+    "log_sha256": "eb67c11671139e829662c5be1d84c93829582e03ded9a525039d439663f991a3"
+  },
+  {
+    "gate": "restored-kernel",
+    "command": [
+      "/opt/lean/bin/leanchecker",
+      "--verbose",
+      "ImbalancedChen.P5OriginalPresievedOuterSmoothRow"
+    ],
+    "exit": 0,
+    "seconds": 12.996185302734375,
+    "log_sha256": "c31c3464e090d1dc893464fad383604183299901117ec9340a167e8a4db2e4ec"
+  }
+]

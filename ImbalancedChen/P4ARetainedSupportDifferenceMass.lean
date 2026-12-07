@@ -122,6 +122,8 @@ theorem compilerMass_commonCarrier_eq_symmDiff_unitMass
       fixedRoughSupport retainOdd₂ N cap w z := by
     intro hd
     exact hdnot (Finset.symmDiff_subset_union hd)
+  change |fixedRoughCoefficient retainOdd₁ N cap w z d -
+    fixedRoughCoefficient retainOdd₂ N cap w z d| / (d.totient : ℝ) = 0
   rw [abs_coefficient_sub_eq_symmDiff_indicator, if_neg hnot, zero_div]
 
 /-- The existing sign-attached compiler transport now charges exactly the

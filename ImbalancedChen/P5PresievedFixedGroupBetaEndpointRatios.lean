@@ -35,7 +35,7 @@ private theorem product_window {k N : ℕ} (hN : 1 < N) (S : Finset (Fin k))
     (hhi : ∀ i, (p i : ℝ) ≤ (N : ℝ) ^ b i) :
     ((∏ i ∈ S, p i : ℕ) : ℝ) ≤ (N : ℝ) ^ (∑ i ∈ S, b i) ∧
       (N : ℝ) ^ (∑ i ∈ S, b i) ≤
-        (N : ℝ) ^ (∑ i ∈ S, b i - a i) * ((∏ i ∈ S, p i : ℕ) : ℝ) := by
+        (N : ℝ) ^ (∑ i ∈ S, (b i - a i)) * ((∏ i ∈ S, p i : ℕ) : ℝ) := by
   have hNp : (0 : ℝ) < N := by exact_mod_cast (Nat.zero_lt_of_lt hN)
   have hl : (N : ℝ) ^ (∑ i ∈ S, a i) ≤ ((∏ i ∈ S, p i : ℕ) : ℝ) := by
     rw [Nat.cast_prod, Real.rpow_sum_of_pos hNp]
@@ -44,7 +44,7 @@ private theorem product_window {k N : ℕ} (hN : 1 < N) (S : Finset (Fin k))
   · rw [Nat.cast_prod, Real.rpow_sum_of_pos hNp]
     exact Finset.prod_le_prod (fun i _ => Nat.cast_nonneg _) (fun i _ => hhi i)
   · calc
-      _ = (N : ℝ) ^ (∑ i ∈ S, b i - a i) * (N : ℝ) ^ (∑ i ∈ S, a i) := by
+      _ = (N : ℝ) ^ (∑ i ∈ S, (b i - a i)) * (N : ℝ) ^ (∑ i ∈ S, a i) := by
         rw [← Real.rpow_add hNp, ← Finset.sum_add_distrib]
         congr 1
         apply Finset.sum_congr rfl
@@ -55,8 +55,8 @@ private theorem product_window {k N : ℕ} (hN : 1 < N) (S : Finset (Fin k))
 private theorem group_width_le {k : ℕ} (groups : Fin k → Fin 3) (g : Fin 3)
     (a b : Fin k → ℝ) {mesh : ℝ} (hm : 0 ≤ mesh)
     (hwidth : ∀ i, b i - a i ≤ mesh) :
-    (∑ i ∈ groupIndices groups g, b i - a i) ≤ (k : ℝ) * mesh := by
-  have hsum : (∑ i ∈ groupIndices groups g, b i - a i) ≤
+    (∑ i ∈ groupIndices groups g, (b i - a i)) ≤ (k : ℝ) * mesh := by
+  have hsum : (∑ i ∈ groupIndices groups g, (b i - a i)) ≤
       ((groupIndices groups g).card : ℝ) * mesh := by
     calc
       _ ≤ ∑ _i ∈ groupIndices groups g, mesh := Finset.sum_le_sum (fun i _ => hwidth i)
@@ -103,8 +103,8 @@ theorem actual_fixed_group_endpoint_ratios {ι : Type*} {r N : ℕ}
   let R : ℝ := ((∏ i ∈ SR, p i : ℕ) : ℝ)
   let LP := ∑ i ∈ SP, bP i
   let LR := ∑ i ∈ SR, bR (labels i)
-  let DP := ∑ i ∈ SP, bP i - aP i
-  let DR := ∑ i ∈ SR, bR (labels i) - aR (labels i)
+  let DP := ∑ i ∈ SP, (bP i - aP i)
+  let DR := ∑ i ∈ SR, (bR (labels i) - aR (labels i))
   let beta : ℕ := if g = 2 then e else 1
   let Lb : ℝ := if g = 2 then ell else 0
   obtain ⟨hP, hPratio⟩ := product_window hN SP (slots t) aP bP hPlo hPhi
@@ -156,7 +156,7 @@ theorem actual_fixed_group_endpoint_ratios {ι : Type*} {r N : ℕ}
 /-- The fixed dyadic factor2 is retained, not silently absorbed into ell
 or the individual label widths. -/
 theorem dyadic_ratio_of_fixed_ratio {F Q D P : ℝ}
-    (hF : 0 ≤ F) (hP : 0 ≤ P) (hlo : F ≤ Q) (hhi : Q ≤ P * F)
+    (_hF : 0 ≤ F) (_hP : 0 ≤ P) (hlo : F ≤ Q) (hhi : Q ≤ P * F)
     (hDlo : Q ≤ D) (hDhi : D ≤ 2 * Q) : F ≤ D ∧ D ≤ 2 * P * F := by
   refine ⟨hlo.trans hDlo, ?_⟩
   calc

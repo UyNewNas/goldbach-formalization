@@ -47,16 +47,19 @@ private theorem repair_real_delta {x d theta alpha A a b : ℝ}
   refine ⟨?_, ?_, ?_⟩
   · apply Real.le_rpow_of_log_le hx0
     rw [Real.log_mul (pow_ne_zero 2 hA.ne') hb.ne', Real.log_pow]
+    norm_num
     nlinarith
   · apply Real.le_rpow_of_log_le hx0
     rw [Real.log_mul (by positivity) (by positivity),
       Real.log_mul (by positivity) ha.ne', Real.log_mul (by positivity) hA.ne',
       Real.log_rpow hx0, Real.log_pow]
+    norm_num
     nlinarith
   · apply Real.le_rpow_of_log_le hx0
     rw [Real.log_mul (by positivity) (by positivity),
       Real.log_mul (by positivity) ha.ne', Real.log_mul (by positivity) hA.ne',
       Real.log_rpow (div_pos hA hb), Real.log_div hA.ne' hb.ne', Real.log_pow]
+    norm_num
     nlinarith
 
 /-- SAME actual fixed label partition, now with the unweakened native
@@ -87,10 +90,16 @@ theorem actual_ordinary_whole_atom_delta {r N : ℕ} (hN : 1 < N)
   have hd : (0 : ℝ) < (delta p B eta : ℝ) := by
     exact_mod_cast (rational_parameters p B eta hv hw hc heta).2.2.1
   have hdc : (delta p B eta : ℝ) ≤ 3 / 4096 := by
-    exact_mod_cast NearCapRationalParameters.delta_le_cap (G p B) (capLower p B) eta
+    have h : (delta p B eta : ℝ) ≤ ((3 / 4096 : ℚ) : ℝ) :=
+      Rat.cast_le.mpr (NearCapRationalParameters.delta_le_cap (G p B) (capLower p B) eta)
+    norm_num at h
+    exact h
   have hgate : (G p B : ℝ) + 64 * (delta p B eta : ℝ) ≤ (nu p B eta : ℝ) := by
     exact_mod_cast NearCapRationalParameters.gate_buffer (G p B) (capLower p B) eta
-  have hhalf : (1 / 2 : ℝ) ≤ (G p B : ℝ) := by exact_mod_cast half_le_G p B
+  have hhalf : (1 / 2 : ℝ) ≤ (G p B : ℝ) := by
+    have h : ((1 / 2 : ℚ) : ℝ) ≤ (G p B : ℝ) := Rat.cast_le.mpr (half_le_G p B)
+    norm_num at h
+    exact h
   obtain ⟨hnu, hmlower, hmupper⟩ := ordinary_selected_endpoint_critical p hp B eta hv hw hc heta u hlo hhi hk0 hk
   have hMlower : (N : ℝ) ^ (2 * (nu p B eta : ℝ) - 1) ≤ middleEndpoint N p u := by
     apply Real.rpow_le_rpow_of_exponent_le hn.le
@@ -107,9 +116,20 @@ theorem actual_ordinary_whole_atom_delta {r N : ℕ} (hN : 1 < N)
   have hapos := (endpointFactors_positive hN p u v level A).1
   have hbpos := (endpointFactors_positive hN p u v level A).2.1
   have hcpos := (endpointFactors_positive hN p u v level A).2.2
+  change 0 < abc.1 at hapos
+  change 0 < abc.2.1 at hbpos
+  change 0 < abc.2.2 at hcpos
+  change abc.1 ≤ A ∧
+    ((abc.2.1 = middleEndpoint N p u ∧ abc.2.2 ≤ (N : ℝ)^level / (A * middleEndpoint N p u)) ∨
+      (abc.2.1 ≤ (N : ℝ)^level / A ∧ abc.2.2 = 1)) at caps
+  change abc.1 ≤ A ∧ A ^ 2 * abc.2.1 * abc.2.2 ^ 2 ≤ (N : ℝ) ^ (1 - 3 * (delta p B eta : ℝ)) ∧
+    (N : ℝ) ^ (7 * (1 + 3 * kappa) / 32) * A * abc.1 * abc.2.1 ^ 5 * abc.2.2 ^ 2 ≤ (N : ℝ) ^ (2 - 4 * (delta p B eta : ℝ)) ∧
+    (A * abc.2.2 / abc.2.1) ^ (7 / 16 : ℝ) * A * abc.1 * abc.2.1 ^ 5 * abc.2.2 ^ 2 ≤ (N : ℝ) ^ (2 - 39 * (delta p B eta : ℝ) / 8)
   have ha : abc.1 ≤ A := caps.1
   by_cases hC : 1 ≤ (N : ℝ) ^ level / (A * middleEndpoint N p u)
-  · have hb : abc.2.1 = middleEndpoint N p u := by simp only [abc, endpointFactors, groups, if_pos hC]
+  · have hb : abc.2.1 = middleEndpoint N p u := by
+      simp only [abc, endpointFactors, groups, if_pos hC]
+      exact selected_endpoint_product hN p u v
     have hcb : abc.2.2 ≤ (N : ℝ) ^ level / (A * middleEndpoint N p u) := by
       rcases caps.2 with h | h
       · exact h.2
@@ -119,7 +139,7 @@ theorem actual_ordinary_whole_atom_delta {r N : ℕ} (hN : 1 < N)
       calc
         _ = abc.2.2 * (A * middleEndpoint N p u) := by ring
         _ ≤ _ := (le_div_iff₀ (mul_pos hApos (Real.rpow_pos_of_pos hnpos _))).mp hcb
-    obtain ⟨h1, h2, h3⟩ := selectedPair_monomials hn hApos hapos hbpos hcpos hcap
+    obtain ⟨h1, h2, h3⟩ := selectedPair_monomials (δ := (delta p B eta : ℝ)) (θ := (nu p B eta : ℝ)) (α := 1 + 3 * kappa) hn hApos hapos hbpos hcpos hcap
       (by simpa only [hb] using hMlower) (by simpa only [hb] using hMupper) ha
     exact ⟨ha, h1.trans (Real.rpow_le_rpow_of_exponent_le hn.le (by linarith)), h2, h3⟩
   · have hc1 : abc.2.2 = 1 := by simp only [abc, endpointFactors, groups, if_neg hC, List.map_nil, List.prod_nil]
@@ -130,7 +150,7 @@ theorem actual_ordinary_whole_atom_delta {r N : ℕ} (hN : 1 < N)
       · exact h.1
     have hBlt : (N : ℝ) ^ level / A < middleEndpoint N p u := by
       have hh := (div_lt_one (mul_pos hApos (Real.rpow_pos_of_pos hnpos _))).mp (lt_of_not_ge hC)
-      exact (div_lt_iff₀ hApos).mpr (by nlinarith)
+      exact (div_lt_iff₀ hApos).mpr (by simpa only [middleEndpoint, mul_comm] using hh)
     have hbupper := (hb.trans hBlt.le).trans hMupper
     have hcap : A * abc.2.1 ≤ (N : ℝ) ^ ((nu p B eta : ℝ) - 2 * (delta p B eta : ℝ)) := by
       calc

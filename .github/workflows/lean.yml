@@ -1,4 +1,4 @@
-name: C core verification (12 GiB)
+name: C core and historical type audits (12 GiB, cached)
 on:
   push:
     branches: ['ci/c-core-12288-20261206']
@@ -22,17 +22,34 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-          fetch-depth: 3
-      - name: Verify exact C source baseline
+          fetch-depth: 2
+      - name: Verify exact frozen audit inputs and CI ancestry
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = ae7efe48e5684c1ae3ff6f4600cdb51080d9d72f
-          test "$(git rev-parse HEAD~2)" = dfa586b4e7016261dbca70143c6e9abd7b17f325
-          test "$(git diff --name-only HEAD^ HEAD)" = .github/workflows/lean.yml
-          expected="$(printf '%s\n' .github/workflows/lean.yml .github/workflows/variable-envelope.yml verification/parts/p0/Round3Audit.lean verification/parts/p0/Round6Audit.lean verification/parts/p0/check_round3_types.py verification/parts/p0/check_round6_types.py verification/parts/p0/ci_runtime_guard.py verification/parts/p0/round3-declaration-baseline.json)"
-          actual="$(git diff --name-only HEAD~2 HEAD | LC_ALL=C sort)"
-          test "$actual" = "$expected"
-          test "$(git hash-object ImbalancedChen/P5zElevenErrorTransport.lean)" = 6186f1e380aa745352438f682455cf81471df920
+          test "$(git rev-parse HEAD^)" = bcb454825bb8b617be3827ac29e284bc120d5841
+          test "$(git hash-object 'ImbalancedChen/ActualSelectedPrefixLowerCellSum.lean')" = 64e73f036cd309512ea5513377cb0528e65ed524
+          test "$(git hash-object 'ImbalancedChen/ActualSelectedPrefixLowerOwnCubeIntegral.lean')" = 6a535380f1bb4074e06ff8ce4180eaae63d2e9fe
+          test "$(git hash-object 'ImbalancedChen/HistoricalPrefixCertificate.lean')" = eae77192561463f0c78580bc7d42e0229314b284
+          test "$(git hash-object 'ImbalancedChen/OrdinaryLowerFourFrontier.lean')" = 05f0e3758e0b6fa0cfa6b3002e9c61ce164489ae
+          test "$(git hash-object 'ImbalancedChen/Certificates/PairedV2Geometry.lean')" = f7bb75a4a2c1b4debc41a334df30d64bf81647f5
+          test "$(git hash-object 'ImbalancedChen/Certificates/PairedV2Prefix4Data.lean')" = 3bfedf4c0c6222adb6afa747b2a4c394de841bc5
+          test "$(git hash-object 'ImbalancedChen/Certificates/PairedV2Prefix4.lean')" = 40dfff1c63af27d15da9f22e88b4b11e96369672
+          test "$(git hash-object 'ImbalancedChen/Part3LongSlotNormalization.lean')" = 3e9aa6a43744d43e38d705d754963dba53e657e6
+          test "$(git hash-object 'ImbalancedChen/FinitePrimeGeometryCore.lean')" = fe7756f82e10c5ddf2f163535d35f0cb17d688dd
+          test "$(git hash-object 'lean-toolchain')" = fd85b262bf1c734663aa8292b0101f672168788f
+          test "$(git hash-object 'lakefile.toml')" = c7b839a2240d9960fb1f01f0e8808a9459935e0e
+          test "$(git hash-object 'lake-manifest.json')" = 86cb11a7a4b1c8ee3cd1d583985b4c7877933a4f
+          test "$(git hash-object 'ImbalancedChen/HistoricalUpperFiveCellGeometry.lean')" = 761001b71ab89b51b84325bd366903b234cfab67
+          test "$(git hash-object 'ImbalancedChen/ActualHistoricalFifthCellIntegral.lean')" = a273c195869a858bbc3110f275c3ce96eaf15530
+          test "$(git hash-object 'ImbalancedChen/ActualHistoricalFifthSavingIntegral.lean')" = e19d79a8bb3f48210845035f34ca3750805a3080
+          test "$(git hash-object 'ImbalancedChen/HistoricalFifthCutoffInvariance.lean')" = c10501d72a8f30dc8712e146fb5f2538960f9c09
+          test "$(git hash-object 'verification/parts/p0/Round3Audit.lean')" = 4cf40f9e04fe2c9a04dffae5b604536f7cf399e5
+          test "$(git hash-object 'verification/parts/p0/Round6Audit.lean')" = 2f79355274dffa0520e259aec9c0dc72b278a663
+          test "$(git hash-object 'verification/parts/p0/check_round3_types.py')" = 01566ebdd810b510650978748f27363f1e5e5758
+          test "$(git hash-object 'verification/parts/p0/check_round6_types.py')" = fe41f4341df1359194f662053e99631a368b69e2
+          test "$(git hash-object 'verification/parts/p0/round3-declaration-baseline.json')" = 9524a83ada7d124b5a24f757908e96f037bce757
+          test "$(git hash-object 'verification/parts/p0/ci_runtime_guard.py')" = 8c7ae4e66ea487c1f232b62c89dfb630df6943b4
+          printf 'author source snapshot verified before publication: %s\n' '46b9d1dc0550410d1b4ec434afd106fd4920f35d'
       - name: Check out the existing pinned lean-action scripts
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -109,12 +126,24 @@ jobs:
           LINT: 'false'
         run: |
           "$RUNNER_TEMP/lean-ci/run-stage" configure "$LEAN_ACTION_DIR/scripts/config.sh"
-      - name: Restore the existing Lake cache
+      - name: Restore the exact prior successful C cache or stop before compiling
+        id: restore-verified-c
         uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
         with:
           path: ./.lake
-          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-${{ github.sha }}
-          restore-keys: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}
+          key: 'lake-Linux-X64-d450b2731e0e580dd4810dc06549d62b51dd63f81f1e56526d8ca765965a4618-61a3b1a855fb0d2910782499918e9924f5abf5dad42616522ef96e26cf7641ca-bcb454825bb8b617be3827ac29e284bc120d5841'
+          fail-on-cache-miss: true
+      - name: Require exact cache and compiled root before incremental verification
+        env:
+          EXACT_HIT: ${{ steps.restore-verified-c.outputs.cache-hit }}
+          MATCHED_KEY: ${{ steps.restore-verified-c.outputs.cache-matched-key }}
+        run: |
+          set -euo pipefail
+          test "$EXACT_HIT" = true
+          test "$MATCHED_KEY" = 'lake-Linux-X64-d450b2731e0e580dd4810dc06549d62b51dd63f81f1e56526d8ca765965a4618-61a3b1a855fb0d2910782499918e9924f5abf5dad42616522ef96e26cf7641ca-bcb454825bb8b617be3827ac29e284bc120d5841'
+          test -s .lake/build/lib/lean/ImbalancedChen.olean
+          test -d .lake/packages/goldbach/.lake/build/lib/lean
+          test -d .lake/packages/mathlib/.lake/build/lib/lean
       - name: Get the existing Mathlib cache
         run: |
           # Mirror Cache.IO's bare `lean --print-prefix` lookup under Lake's
@@ -150,7 +179,7 @@ jobs:
           PY
       - name: Build the full project
         id: build
-        timeout-minutes: 120
+        timeout-minutes: 90
         if: ${{ steps.config.outputs.run-lake-build == 'true' }}
         env:
           BUILD_ARGS: ''
@@ -170,7 +199,7 @@ jobs:
             ImbalancedChen.Certificates.PairedV2Prefix64
       - name: Recheck ImbalancedChen with bundled Lean 4.33.0-rc1 leanchecker
         id: leanchecker
-        timeout-minutes: 70
+        timeout-minutes: 25
         env:
           LEANCHECKER_INPUT: 'true'
           LEAN4CHECKER_INPUT: 'false'

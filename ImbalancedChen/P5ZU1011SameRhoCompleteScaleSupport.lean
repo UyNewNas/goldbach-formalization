@@ -53,7 +53,10 @@ theorem common_kappa_bound {n : ℕ} (eta : ℚ)
     exact_mod_cast U1011OriginalSixteenNearCapCommonSmallParameters.kappaMax_le_cell eta j hj
   have hdelta : cellDelta n eta j ≤ (3 / 4096 : ℚ) :=
     NearCapRationalParameters.delta_le_cap _ _ _
-  have hdeltaR : (cellDelta n eta j : ℝ) ≤ 3 / 4096 := by exact_mod_cast hdelta
+  have hdeltaR : (cellDelta n eta j : ℝ) ≤ 3 / 4096 := by
+    have h : (cellDelta n eta j : ℝ) ≤ ((3 / 4096 : ℚ) : ℝ) := Rat.cast_le.mpr hdelta
+    norm_num at h
+    exact h
   linarith
 
 /-- All original buffered trims fit the local ceiling. No particular trim
@@ -122,7 +125,7 @@ theorem exists_sameSigma_completeScale_threshold
     (n : ℕ) (eta : ℚ) (heta : 0 < eta)
     {c C kappa kappa0 : ℝ} (hc : 0 < c) (hC : 0 < C)
     (hk0 : 0 < kappa) (hk : kappa ≤ (kappaMax n eta : ℝ))
-    (htrim0 : 0 < kappa0) (htrim : kappa0 < kappa / (4 * (1 + kappa))) :
+    (_htrim0 : 0 < kappa0) (htrim : kappa0 < kappa / (4 * (1 + kappa))) :
     ∃ N0 : ℕ, 2 ≤ N0 ∧ ∀ N : ℕ, N0 ≤ N → ∀ x : ℝ,
       c * (N : ℝ) ^ (1 - kappa0) ≤ x → x ≤ C * N →
       1 < x ∧ C⁻¹ * x ≤ N ∧ (N : ℝ) ≤ x ^ (1 + kappa) ∧

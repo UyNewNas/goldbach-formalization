@@ -88,7 +88,7 @@ theorem actualThird_compilerMass_restrict_ge_cube
     reciprocalTotientDensity rough
       (fun d => |fixedRoughCoefficient (actualExtendedThirdCompactUpperPolicy e h m N false) N cap w z d -
         fixedRoughCoefficient (actualExtendedThirdCompactInitialPolicy e m N false) N cap w z d|) =
-      reciprocalTotientDensity (rough.filter (fun d => w ^ 3 ≤ (d : ℝ)))
+      reciprocalTotientDensity (rough.filter (fun d : ℕ => w ^ 3 ≤ (d : ℝ)))
         (fun d => |fixedRoughCoefficient (actualExtendedThirdCompactUpperPolicy e h m N false) N cap w z d -
           fixedRoughCoefficient (actualExtendedThirdCompactInitialPolicy e m N false) N cap w z d|) := by
   classical
@@ -100,6 +100,9 @@ theorem actualThird_compilerMass_restrict_ge_cube
     apply lt_of_not_ge
     intro hlarge
     exact hdnot (Finset.mem_filter.mpr ⟨hd, hlarge⟩)
+  change |fixedRoughCoefficient (actualExtendedThirdCompactUpperPolicy e h m N false) N cap w z d -
+    fixedRoughCoefficient (actualExtendedThirdCompactInitialPolicy e m N false) N cap w z d| /
+      (d.totient : ℝ) = 0
   rw [actualThird_abs_coefficient_sub_eq_zero_below_cube e h m N cap hw z d hsmall, zero_div]
 
 /-- Common-union form of the exact original third compiler restriction. -/
@@ -110,7 +113,7 @@ theorem actualThird_union_compilerMass_restrict_ge_cube
     reciprocalTotientDensity rough
       (fun d => |fixedRoughCoefficient (actualExtendedThirdCompactUpperPolicy e h m N false) N cap w z d -
         fixedRoughCoefficient (actualExtendedThirdCompactInitialPolicy e m N false) N cap w z d|) =
-      reciprocalTotientDensity (rough.filter (fun d => w ^ 3 ≤ (d : ℝ)))
+      reciprocalTotientDensity (rough.filter (fun d : ℕ => w ^ 3 ≤ (d : ℝ)))
         (fun d => |fixedRoughCoefficient (actualExtendedThirdCompactUpperPolicy e h m N false) N cap w z d -
           fixedRoughCoefficient (actualExtendedThirdCompactInitialPolicy e m N false) N cap w z d|) := by
   exact actualThird_compilerMass_restrict_ge_cube e h m N cap hw z _
@@ -128,12 +131,12 @@ theorem actualThird_union_compilerMass_eq_changed_ge_cube_unitMass
       reciprocalTotientDensity
         ((fixedRoughSupport (actualExtendedThirdCompactUpperPolicy e h m N false) N cap w z ∆
           fixedRoughSupport (actualExtendedThirdCompactInitialPolicy e m N false) N cap w z).filter
-            (fun d => w ^ 3 ≤ (d : ℝ))) (fun _ => 1) := by
+            (fun d : ℕ => w ^ 3 ≤ (d : ℝ))) (fun _ => 1) := by
   classical
   have hfilter :
       (fixedRoughSupport (actualExtendedThirdCompactUpperPolicy e h m N false) N cap w z ∆
         fixedRoughSupport (actualExtendedThirdCompactInitialPolicy e m N false) N cap w z).filter
-          (fun d => w ^ 3 ≤ (d : ℝ)) =
+          (fun d : ℕ => w ^ 3 ≤ (d : ℝ)) =
       fixedRoughSupport (actualExtendedThirdCompactUpperPolicy e h m N false) N cap w z ∆
         fixedRoughSupport (actualExtendedThirdCompactInitialPolicy e m N false) N cap w z := by
     apply Finset.filter_eq_self.mpr

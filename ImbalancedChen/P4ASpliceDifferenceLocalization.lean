@@ -73,9 +73,8 @@ theorem shallow_leaf_mem_iff {α : Type*} (k : ℕ)
             (!positive) (mass * weight p) leaf hleaf).trans hlen)
         by_cases hr₁ : policy₁ (!positive) (p :: pre) = true <;>
           by_cases hr₂ : policy₂ (!positive) (p :: pre) = true <;>
-          simp only [firstExitRetainedLeaves, hr₁, hr₂, if_true, if_false,
-            List.mem_append, List.not_mem_nil, hnot₁, hnot₂, or_false, List.append_nil] <;>
-          exact ih pre positive mass
+          simpa [firstExitRetainedLeaves, hr₁, hr₂, hnot₁, hnot₂] using
+            (ih pre positive mass)
 
 /-- Odd-policy agreement gives literal equality of shallow root leaf
 membership; the always-admitted even ranks are preserved automatically. -/
@@ -150,7 +149,10 @@ theorem shallow_coefficient_eq (k : ℕ)
     fixedRoughCoefficient retainOdd₁ N cap w z d =
       fixedRoughCoefficient retainOdd₂ N cap w z d := by
   have hmem := shallow_support_mem_iff k retainOdd₁ retainOdd₂ hagree N cap w z d hcard
-  rw [coefficient_eq_moebius_indicator, coefficient_eq_moebius_indicator, hmem]
+  rw [coefficient_eq_moebius_indicator, coefficient_eq_moebius_indicator]
+  by_cases h : d ∈ fixedRoughSupport retainOdd₁ N cap w z
+  · rw [if_pos h, if_pos (hmem.mp h)]
+  · rw [if_neg h, if_neg (fun hd => h (hmem.mpr hd))]
 
 /-- Every modulus in the exact compiler charge comes from a descendant
 strictly after the common depth. -/

@@ -112,7 +112,10 @@ theorem exists_sameSigma_original15_local_factors_threshold
           (abc.1 : ℝ) * (abc.2.1 : ℝ) ^ 5 * (abc.2.2 : ℝ) ^ 2 ≤
             x ^ (2 - kappa / 2) := by
   have hmax : (kappaMax n eta : ℝ) ≤ 1 / 8 := by
-    exact_mod_cast U1011OriginalSixteenNearCapCommonSmallParameters.kappaMax_le_eighth n eta
+    have h : (kappaMax n eta : ℝ) ≤ ((1 / 8 : ℚ) : ℝ) :=
+      Rat.cast_le.mpr (U1011OriginalSixteenNearCapCommonSmallParameters.kappaMax_le_eighth n eta)
+    norm_num at h
+    exact h
   obtain ⟨N0, hN0, hpay⟩ := exists_three_monomial_threshold hc hk0 (hk.trans hmax) ht0 ht
   refine ⟨N0, hN0, ?_⟩
   intro N hN E m hm hp x hlow A hAlo hAhi

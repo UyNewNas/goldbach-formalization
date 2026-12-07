@@ -52,7 +52,10 @@ theorem analytic_choice_bounds (n : ℕ) (eta : ℚ) (heta : 0 < eta) :
   have hp : (0 : ℝ) < (kappaMax n eta : ℝ) := by
     exact_mod_cast U1011OriginalSixteenNearCapCommonSmallParameters.kappaMax_pos n eta heta
   have hu : (kappaMax n eta : ℝ) ≤ 1 / 8 := by
-    exact_mod_cast U1011OriginalSixteenNearCapCommonSmallParameters.kappaMax_le_eighth n eta
+    have h : (kappaMax n eta : ℝ) ≤ ((1 / 8 : ℚ) : ℝ) :=
+      Rat.cast_le.mpr (U1011OriginalSixteenNearCapCommonSmallParameters.kappaMax_le_eighth n eta)
+    norm_num at h
+    exact h
   dsimp [zeta, sigma]
   constructor
   · positivity
@@ -126,6 +129,7 @@ private theorem numeric_of_local_reserves {N : ℕ} {x U z A a b c : ℝ}
     Real.log_div (mul_ne_zero hAp.ne' hc.ne') hb.ne', Real.log_mul hAp.ne' hc.ne'] at hl3
   simp only [Real.log_pow] at hl3
   have hzL := mul_pos hz hL
+  norm_num at hl1 hl2 hl3
   unfold NumericGates
   refine ⟨?_, ?_, ?_, ?_⟩
   · apply (Real.log_lt_log_iff ha (mul_pos hU (Real.rpow_pos_of_pos hx0 _))).mp
@@ -135,12 +139,14 @@ private theorem numeric_of_local_reserves {N : ℕ} {x U z A a b c : ℝ}
     rw [Real.log_mul (by positivity) (by positivity),
       Real.log_mul (by positivity) hb.ne', Real.log_rpow hx0]
     simp only [Real.log_pow]
+    norm_num
     nlinarith
   · apply (Real.log_lt_log_iff (by positivity) (Real.rpow_pos_of_pos hx0 _)).mp
     rw [Real.log_mul (by positivity) (by positivity),
       Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) ha.ne',
       Real.log_mul (by positivity) hU.ne', Real.log_rpow hN, Real.log_rpow hx0]
     simp only [Real.log_pow]
+    norm_num
     nlinarith
   · apply (Real.log_lt_log_iff (by positivity) (Real.rpow_pos_of_pos hx0 _)).mp
     rw [Real.log_mul (by positivity) (by positivity),
