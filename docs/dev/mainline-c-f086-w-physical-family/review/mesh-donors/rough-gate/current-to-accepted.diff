@@ -1,0 +1,51 @@
+--- current-C-HEAD
++++ historical-accepted
+@@ -21,7 +21,7 @@
+ def row {r : ℕ} : GateSlot r → (Fin r → ℝ) →L[ℝ] ℝ
+   | .inl _ => totalRow r
+   | .inr (.inl i) => if Even i.val then cubeRow i else 0
+-  | .inr (.inr (i, j)) => if i < j then ContinuousLinearMap.proj j - ContinuousLinearMap.proj i else 0
++  | .inr (.inr (i, j)) => if i < j then (ContinuousLinearMap.proj j : (Fin r → ℝ) →L[ℝ] ℝ) - (ContinuousLinearMap.proj i : (Fin r → ℝ) →L[ℝ] ℝ) else 0
+ 
+ def offset {r : ℕ} (ell : ℝ) : GateSlot r → ℝ
+   | .inl _ => ell
+@@ -38,7 +38,7 @@
+   constructor
+   · intro h
+     refine ⟨⟨?_, ?_⟩, ?_⟩
+-    · simpa [row, offset, totalRow, ContinuousLinearMap.sum_apply] using h (.inl ())
++    · simpa [row, offset, totalRow] using h (.inl ())
+     · intro i hi
+       simpa [row, offset, hi, cubeRow_apply] using h (.inr (.inl i))
+     · intro i j hij
+@@ -46,7 +46,7 @@
+       simpa [row, offset, hij, sub_lt_zero] using hg
+   · rintro ⟨⟨ht, hc⟩, hanti⟩ g
+     rcases g with _ | (i | ⟨i, j⟩)
+-    · simpa [row, offset, totalRow, ContinuousLinearMap.sum_apply] using ht
++    · simpa [row, offset, totalRow] using ht
+     · by_cases hi : Even i.val
+       · simpa [row, offset, hi, cubeRow_apply] using hc i hi
+       · simp [row, offset, hi]
+@@ -92,18 +92,18 @@
+   obtain ⟨x, hx, hgood⟩ := (Finset.mem_filter.mp hout).2
+   have hbad : ∃ y ∈ cell a b n j, y ∉ roughRegion r ell := by
+     by_contra h
+-    push_neg at h
++    push Not at h
+     exact hin (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
+   obtain ⟨y, hy, hbad⟩ := hbad
+   have hgate : ∃ g : GateSlot r, ¬ row g y < offset ell g := by
+     by_contra h
+-    push_neg at h
++    push Not at h
+     exact hbad h
+   obtain ⟨g, hgate⟩ := hgate
+   have hproper : row g ≠ 0 := by
+     intro hz
+     apply hgate
+-    simpa only [hz, ContinuousLinearMap.zero_apply] using hgood g
++    simpa only [hz, zero_apply] using hgood g
+   have hleft := (hgood g).le
+   have hright := le_of_not_gt hgate
+   have hoscx := same_cell_row_oscillation hab hv hx g

@@ -1,0 +1,128 @@
+[
+  {
+    "gate": "cache-backup",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-family-20261207/cache-tools/lean_cache.py",
+      "backup",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-family-20261207/lean-cache.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--output",
+      "/workspace/c-f086-w-physical-family-20261207/cache-bundle",
+      "--chunk-mib",
+      "64",
+      "--report",
+      "/workspace/c-f086-w-physical-family-20261207/cache-backup-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.3970763683319092,
+    "log_sha256": "07216dca95283e634cfece22418b32bc4b0fdd538c897ec84e2a22062952821a"
+  },
+  {
+    "gate": "cache-inspect",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-family-20261207/cache-tools/lean_cache.py",
+      "inspect",
+      "--bundle",
+      "/workspace/c-f086-w-physical-family-20261207/cache-bundle",
+      "--manifest-sha256",
+      "79e2a2592367372ba66a8d55241bb18c718dc6efad6d3814d2e695d7a37471bd",
+      "--report",
+      "/workspace/c-f086-w-physical-family-20261207/cache-inspect-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.0482029914855957,
+    "log_sha256": "188c69ecbb80c4ebb67c60c9ac086a8635977a37c5fbc86e57b1a737a4677b64"
+  },
+  {
+    "gate": "cache-restore",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-family-20261207/cache-tools/lean_cache.py",
+      "restore",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-family-20261207/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-physical-family-20261207/cache-bundle",
+      "--manifest-sha256",
+      "79e2a2592367372ba66a8d55241bb18c718dc6efad6d3814d2e695d7a37471bd",
+      "--report",
+      "/workspace/c-f086-w-physical-family-20261207/cache-restore-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.32509875297546387,
+    "log_sha256": "21646bda31e7239dec6b8e25f60b773d33f4d3a95b140c85b7e565f21a07280b"
+  },
+  {
+    "gate": "cache-verify",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-family-20261207/cache-tools/lean_cache.py",
+      "verify",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-family-20261207/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-physical-family-20261207/cache-bundle",
+      "--manifest-sha256",
+      "79e2a2592367372ba66a8d55241bb18c718dc6efad6d3814d2e695d7a37471bd",
+      "--report",
+      "/workspace/c-f086-w-physical-family-20261207/cache-verify-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.17267727851867676,
+    "log_sha256": "a3f5361ea5acb26461d0fe3ee8e982c484178868ff80b9e51c43367ae199d005"
+  },
+  {
+    "gate": "restored-resolution",
+    "command": [
+      "/opt/lean/bin/lean",
+      "--deps",
+      "ResolveWPhysicalFamilyImports.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-family-restore-20261207.ah_b1hvp/src",
+    "exit": 0,
+    "seconds": 0.03255343437194824,
+    "log_sha256": "6675b3aac367cf4a1aa1e0c85ea60154db670e054d1ba5a7fc1267ef61d807b5"
+  },
+  {
+    "gate": "restored-audit",
+    "command": [
+      "/opt/lean/bin/lean",
+      "-DwarningAsError=true",
+      "AuditWPhysicalFamily.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-family-restore-20261207.ah_b1hvp/src",
+    "exit": 0,
+    "seconds": 4.652696847915649,
+    "log_sha256": "d1c9bfc71836ccbb342b3ef29c01c9dd329b5dce34f029c77c5bdb4d8c78b962"
+  },
+  {
+    "gate": "restored-kernel",
+    "command": [
+      "/opt/lean/bin/leanchecker",
+      "--verbose",
+      "ImbalancedChen.P5OriginalWPhysicalAtomFamily"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-family-restore-20261207.ah_b1hvp/src",
+    "exit": 0,
+    "seconds": 16.475091218948364,
+    "log_sha256": "0109aae27601d18c168bf7cb9f476e7d1ea6f6485835516973da71cae88c8c88"
+  }
+]

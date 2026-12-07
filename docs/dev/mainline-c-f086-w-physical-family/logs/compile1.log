@@ -1,0 +1,34 @@
+ImbalancedChen/P5OriginalWPhysicalAtomFamily.lean:154:4: error: Type mismatch: After simplification, term
+  this
+ has type
+  ∃! J : Fin ps.length → Fin (mesh + 1),
+    J ∈ outerCells ps.length rho zeta ell mesh ∧ d ∈ meshRoughProducts N cap ps.length mesh rho zeta J
+but is expected to have type
+  ∃! J : Fin r → Fin (mesh + 1), J ∈ outerCells r rho zeta ell mesh ∧ d ∈ meshRoughProducts N cap r mesh rho zeta J
+ImbalancedChen/P5OriginalWPhysicalAtomFamily.lean:181:4: error: Tactic `apply` failed: could not unify the conclusion of `List.pairwise_ofFn.mp`
+  ?m.265 (?m.267 ?i) (?m.267 ?j)
+with the goal
+  StrictAnti (slotVector ps)
+
+Note: The full type of `List.pairwise_ofFn.mp` is
+  List.Pairwise ?m.265 (List.ofFn ?m.267) → ∀ ⦃i j : Fin ?m.266⦄, i < j → ?m.265 (?m.267 i) (?m.267 j)
+
+N cap r d mesh : ℕ
+rho zeta ell : ℝ
+hN : 1 < N
+hcut : rho ≤ zeta
+hL : 1 < ↑N ^ ell
+hd : d ∈ fixedRoughSupport (ordinaryRetainOdd (↑N ^ ell)) N cap (↑N ^ rho) (↑N ^ zeta)
+hr : d.primeFactors.card = r
+w : ℝ := ⋯
+Z : ℝ := ⋯
+ps : List ℕ := ⋯
+hlen : ps.length = r
+hdata :
+  ∀ (i : Fin ps.length),
+    Nat.Prime (slotVector ps i) ∧ ¬slotVector ps i ∣ N ∧ w ≤ ↑(slotVector ps i) ∧ ↑(slotVector ps i) < Z
+hpos : ∀ (i : Fin ps.length), 0 < slotVector ps i
+hrough : ∀ (i : Fin ps.length), slotVector ps i ∈ roughPrimeFinset N cap w Z
+hn : 1 < ↑N
+hbox : actualPrimeTupleLog N (slotVector ps) ∈ logPrimeBox (fun x => rho) fun x => zeta
+⊢ StrictAnti (slotVector ps)
