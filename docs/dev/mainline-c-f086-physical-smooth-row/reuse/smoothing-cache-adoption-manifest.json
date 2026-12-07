@@ -1,0 +1,426 @@
+{
+  "schema": "source-object-cache-adoption-audit/v1",
+  "scope": "12 previously named smoothing dependencies only; local receipt comparison and source-byte checks. No remote task or compiler invocation by this audit.",
+  "inputs": {
+    "source-and-donor-manifest.json": {
+      "path": "/workspace/scratch/4bafba5dd41d/audit/reuse/source-and-donor-manifest.json",
+      "sha256": "c63c0d82a0e2fd261ccd06aab824c25375dd1aa86a393dfd7c7f5b00640e24c9"
+    },
+    "donor-pair-recheck-receipt.json": {
+      "path": "/workspace/scratch/4bafba5dd41d/audit/reuse/donor-pair-recheck-receipt.json",
+      "sha256": "04a1a9d063eeeae7843cb7e59d42e64e8b9b53c8466355256ca0915b0a8af271"
+    },
+    "smoothing-twelve-source-object-provenance.json": {
+      "path": "/workspace/scratch/4bafba5dd41d/audit/reuse/smoothing-twelve-source-object-provenance.json",
+      "sha256": "d315e7c708f66e3921ac7eb99f914be29736e9231870afaf2d109359238186f2"
+    },
+    "smoothing-nine-compilation-receipts.json": {
+      "path": "/workspace/scratch/4bafba5dd41d/audit/reuse/smoothing-nine-compilation-receipts.json",
+      "sha256": "7d7043a16c9f71f824618d48b6d205df41350102777df24d855e3823d1f49668"
+    },
+    "Part3DistributionTargets.compile-receipt.json": {
+      "path": "/workspace/scratch/4bafba5dd41d/audit/reuse/Part3DistributionTargets.compile-receipt.json",
+      "sha256": "1130d2fa67559fdbe0644e57cf7f1e96cb03868e3a62e0bc525c1d15e3e94e4f"
+    },
+    "Part3DistributionTargets.kernel-receipt.json": {
+      "path": "/workspace/scratch/4bafba5dd41d/audit/reuse/Part3DistributionTargets.kernel-receipt.json",
+      "sha256": "7b20cd46f8ebed560d8ebc85593515dea65b4a2828e41131cbc809da3a7d1788"
+    }
+  },
+  "results": {
+    "all_historical_donor_hashes_match": true,
+    "historical_donor_count": 12,
+    "remaining_nine_plus_part3_hashes_match": true,
+    "remaining_nine_plus_part3_count": 10,
+    "gate_strict_compile_kernel_and_exact_old_object_match": true,
+    "step_strict_compile_and_kernel": true,
+    "step_old_object_sha256": "0eeb4b09869d76cdf83c8e2f5fae80d97c125b21a9135d10f6ad552098ec48b5",
+    "step_new_adopted_object_sha256": "8c7fa187b17dbf172a043a5a0de37337f96e87ae91a11cb8f845bdf1fb4b5e6f",
+    "step_source_sha256": "b9e4499003df7f48d845ac51d2ea84052d3ac1f4c169db3cc7b9d7cb35a35ba1",
+    "old_step_and_new_step_binary_identity": false,
+    "final_import_resolution_and_target_audit_assessed_here": false
+  },
+  "source_binding_rule": "The source_* fields in source-and-donor-manifest.json inventory C-root sources. The adjacent donor object hash does not by itself bind that C source to that object. Bind reused objects to the fixed B source snapshots and historical receipts in frozen_dependency_source instead.",
+  "cache_use_statement": "The current environment reuses nine B baseline objects and the accepted Part3DistributionTargets import overlay by exact historical object hashes. Gate is independently rebuilt and kernel-checked from its frozen source and reproduces the old donor hash. Step is independently rebuilt and kernel-checked from its frozen source; the newly verified object is adopted, while the old donor remains historical and is not relabeled as source-bound. Cached downstream modules were not rebuilt or individually kernel-replayed in this audit. The final target must be described as checked under its recorded actual import environment; no fresh all-import replay, C-root clean build, or Step binary reproducibility claim is made.",
+  "verification_limitations": [
+    "The supplied donor inventory hashes origin objects before shutil.copy2; it does not independently record destination hashes.",
+    "The supplied pair receipt binds verified-donors/lib outputs. Copy to current-round lib is reported by the parent; final resolver binding is not assessed here.",
+    "No assertion is made that old and new Step object declaration encodings are identical, and the reason for their binary hash difference is not established.",
+    "The prior nine-module receipt scope remains local compilation, not independent kernel replay of every imported module."
+  ],
+  "modules": [
+    {
+      "module": "ImbalancedChen.P4BSmoothGateUpperStep",
+      "c_source_inventory_only": {
+        "git_blob": "975207ba10a479f6e3c3ac2659922608e30f4d4b",
+        "sha256": "7f51e436ec635bf89fbcf69f02e8c35f8b1a46df1183322f04c61dc69ea43764",
+        "does_not_bind_the_donor_object": false
+      },
+      "frozen_dependency_source": {
+        "snapshot_commit": "93bb4de0deb42ec730a75f990085ab16db944d81",
+        "path": "ImbalancedChen/P4BSmoothGateUpperStep.lean",
+        "git_blob": "975207ba10a479f6e3c3ac2659922608e30f4d4b",
+        "sha256": "7f51e436ec635bf89fbcf69f02e8c35f8b1a46df1183322f04c61dc69ea43764",
+        "bytes": 7103,
+        "local_path": "/workspace/scratch/4bafba5dd41d/audit/accepted-deps/P4BSmoothGateUpperStep.lean",
+        "url": "https://github.com/UyNewNas/goldbach-formalization/blob/93bb4de0deb42ec730a75f990085ab16db944d81/ImbalancedChen/P4BSmoothGateUpperStep.lean"
+      },
+      "historical_donor": {
+        "origin_path": "/workspace/b-f043-conductor-20261207-lvio2ikp/lib/ImbalancedChen/P4BSmoothGateUpperStep.olean",
+        "observed_sha256": "c55f340219e01672a9777379a86f1d453956fa9aa3f5d5daf90ddb8caf74ef15",
+        "expected_receipt_sha256": "c55f340219e01672a9777379a86f1d453956fa9aa3f5d5daf90ddb8caf74ef15",
+        "hash_match": true,
+        "copy_destination_independently_rehashed_in_supplied_receipt": false
+      },
+      "current_round_recompile": true,
+      "current_round_module_kernel_replay": true,
+      "current_round_receipt": "donor-pair-recheck-receipt.json",
+      "current_round_source_sha256": "7f51e436ec635bf89fbcf69f02e8c35f8b1a46df1183322f04c61dc69ea43764",
+      "current_round_object_sha256": "c55f340219e01672a9777379a86f1d453956fa9aa3f5d5daf90ddb8caf74ef15",
+      "new_object_matches_historical_donor": true,
+      "adopted_object_sha256": "c55f340219e01672a9777379a86f1d453956fa9aa3f5d5daf90ddb8caf74ef15",
+      "adoption_basis": "Parent reports that the verified current-round object has been copied into the current-round lib. The provided module receipt hashes the verified-donors/lib object; final resolver binding is not assessed here.",
+      "receipt_output_path": "/workspace/c-f086-physical-smooth-row-20261207/verified-donors/lib/ImbalancedChen/P4BSmoothGateUpperStep.olean",
+      "reported_adopted_path": "/workspace/c-f086-physical-smooth-row-20261207/lib/ImbalancedChen/P4BSmoothGateUpperStep.olean",
+      "historical_donor_source_object_binding_established_by_reproduction": true
+    },
+    {
+      "module": "ImbalancedChen.P4BSmoothStepDerivativeBudget",
+      "c_source_inventory_only": {
+        "git_blob": "a69431f7b7c81bf0490e896efe07250b2a54a364",
+        "sha256": "b2eb98634d337d9af63ecc951f34771dac8489361e64961332a7712bb1ef69d4",
+        "does_not_bind_the_donor_object": true
+      },
+      "frozen_dependency_source": {
+        "snapshot_commit": "93bb4de0deb42ec730a75f990085ab16db944d81",
+        "path": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P4BSmoothStepDerivativeBudget.lean",
+        "git_blob": "69fbaad77ada88534b9eaed402233a3144038809",
+        "sha256": "b9e4499003df7f48d845ac51d2ea84052d3ac1f4c169db3cc7b9d7cb35a35ba1",
+        "bytes": 6450,
+        "local_path": "/workspace/scratch/4bafba5dd41d/audit/accepted-deps/P4BSmoothStepDerivativeBudget.lean",
+        "url": "https://github.com/UyNewNas/goldbach-formalization/blob/93bb4de0deb42ec730a75f990085ab16db944d81/docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P4BSmoothStepDerivativeBudget.lean"
+      },
+      "historical_donor": {
+        "origin_path": "/workspace/b-f043-conductor-20261207-lvio2ikp/lib/ImbalancedChen/P4BSmoothStepDerivativeBudget.olean",
+        "observed_sha256": "0eeb4b09869d76cdf83c8e2f5fae80d97c125b21a9135d10f6ad552098ec48b5",
+        "expected_receipt_sha256": "0eeb4b09869d76cdf83c8e2f5fae80d97c125b21a9135d10f6ad552098ec48b5",
+        "hash_match": true,
+        "copy_destination_independently_rehashed_in_supplied_receipt": false
+      },
+      "current_round_recompile": true,
+      "current_round_module_kernel_replay": true,
+      "current_round_receipt": "donor-pair-recheck-receipt.json",
+      "current_round_source_sha256": "b9e4499003df7f48d845ac51d2ea84052d3ac1f4c169db3cc7b9d7cb35a35ba1",
+      "current_round_object_sha256": "8c7fa187b17dbf172a043a5a0de37337f96e87ae91a11cb8f845bdf1fb4b5e6f",
+      "new_object_matches_historical_donor": false,
+      "adopted_object_sha256": "8c7fa187b17dbf172a043a5a0de37337f96e87ae91a11cb8f845bdf1fb4b5e6f",
+      "adoption_basis": "Parent reports that the verified current-round object has been copied into the current-round lib. The provided module receipt hashes the verified-donors/lib object; final resolver binding is not assessed here.",
+      "receipt_output_path": "/workspace/c-f086-physical-smooth-row-20261207/verified-donors/lib/ImbalancedChen/P4BSmoothStepDerivativeBudget.olean",
+      "reported_adopted_path": "/workspace/c-f086-physical-smooth-row-20261207/lib/ImbalancedChen/P4BSmoothStepDerivativeBudget.olean",
+      "historical_donor_source_object_binding_remains_unestablished": true,
+      "new_object_source_object_binding_established": true,
+      "reason_for_binary_hash_difference": "Not established; no inference made.",
+      "declaration_shape": "Eight theorem declarations; no def, abbrev, opaque, or axiom declarations found in the exact supplied source."
+    },
+    {
+      "module": "ImbalancedChen.Part3DistributionTargets",
+      "c_source_inventory_only": {
+        "git_blob": "178e0fa5acc4f1c5b77b1ff0a3d6b933c9ef3fe6",
+        "sha256": "a0b43f877bb7bcdf7606e19281521a0165538c08c0495a2a3e2d58b66aeb08cc",
+        "does_not_bind_the_donor_object": true
+      },
+      "frozen_dependency_source": {
+        "snapshot_commit": "93bb4de0deb42ec730a75f990085ab16db944d81",
+        "path": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/Part3DistributionTargets.lean",
+        "git_blob": "be7ddd6b28d3374e3f7c66f023e37eb2dbacd124",
+        "sha256": "5f7b435147ad272aed0f48ef604f413e415830572f0fb18a53a33dde62f6aa78",
+        "bytes": 9253,
+        "local_path": "/workspace/scratch/4bafba5dd41d/audit/accepted-deps/Part3DistributionTargets.lean",
+        "url": "https://github.com/UyNewNas/goldbach-formalization/blob/93bb4de0deb42ec730a75f990085ab16db944d81/docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/Part3DistributionTargets.lean"
+      },
+      "historical_donor": {
+        "origin_path": "/workspace/b-f043-conductor-20261207-lvio2ikp/lib/ImbalancedChen/Part3DistributionTargets.olean",
+        "observed_sha256": "55af2133b4f6910088f909d5642f354c367a6cc6d9e5d7814a547550b41ab907",
+        "expected_receipt_sha256": "55af2133b4f6910088f909d5642f354c367a6cc6d9e5d7814a547550b41ab907",
+        "hash_match": true,
+        "copy_destination_independently_rehashed_in_supplied_receipt": false
+      },
+      "current_round_recompile": false,
+      "current_round_module_kernel_replay": false,
+      "adopted_object_sha256": "55af2133b4f6910088f909d5642f354c367a6cc6d9e5d7814a547550b41ab907",
+      "reuse_evidence_status": "EXACT_OVERLAY_SOURCE_OBJECT_COMPILE_AND_KERNEL_RECEIPTS",
+      "reuse_receipt": "Part3DistributionTargets.compile-receipt.json and Part3DistributionTargets.kernel-receipt.json",
+      "historical_module_kernel_replay_recorded": true
+    },
+    {
+      "module": "ImbalancedChen.P4BLabelledPairDictionary",
+      "c_source_inventory_only": {
+        "git_blob": "e56f0c98c32c7b6e865c89cf03030145ca1a6dd3",
+        "sha256": "6bcfb21ce23f34cefcbfaa226622d903420ec07c9ac2d8054e6f5ce064654fd9",
+        "does_not_bind_the_donor_object": false
+      },
+      "frozen_dependency_source": {
+        "snapshot_commit": "93bb4de0deb42ec730a75f990085ab16db944d81",
+        "path": "ImbalancedChen/P4BLabelledPairDictionary.lean",
+        "git_blob": "e56f0c98c32c7b6e865c89cf03030145ca1a6dd3",
+        "sha256": "6bcfb21ce23f34cefcbfaa226622d903420ec07c9ac2d8054e6f5ce064654fd9",
+        "bytes": 9098,
+        "local_path": "/workspace/scratch/4bafba5dd41d/audit/accepted-deps/P4BLabelledPairDictionary.lean",
+        "url": "https://github.com/UyNewNas/goldbach-formalization/blob/93bb4de0deb42ec730a75f990085ab16db944d81/ImbalancedChen/P4BLabelledPairDictionary.lean"
+      },
+      "historical_donor": {
+        "origin_path": "/workspace/b-f043-conductor-20261207-lvio2ikp/lib/ImbalancedChen/P4BLabelledPairDictionary.olean",
+        "observed_sha256": "35351ce350a563db108b40a763c5d6d98d9b47caa293d987e0799549c6ae82ba",
+        "expected_receipt_sha256": "35351ce350a563db108b40a763c5d6d98d9b47caa293d987e0799549c6ae82ba",
+        "hash_match": true,
+        "copy_destination_independently_rehashed_in_supplied_receipt": false
+      },
+      "current_round_recompile": false,
+      "current_round_module_kernel_replay": false,
+      "adopted_object_sha256": "35351ce350a563db108b40a763c5d6d98d9b47caa293d987e0799549c6ae82ba",
+      "reuse_evidence_status": "EXACT_SOURCE_OBJECT_LOCAL_COMPILE_RECEIPT",
+      "reuse_receipt": "smoothing-nine-compilation-receipts.json",
+      "historical_module_kernel_replay_recorded": false
+    },
+    {
+      "module": "ImbalancedChen.P4BLabelledLogGeometry",
+      "c_source_inventory_only": {
+        "git_blob": "fce031d8552200d7d30fa423d4f44d35279e70b6",
+        "sha256": "1690b85ce51996a4de8b1831e72c78c1bae07aea748cc11e5a25039bc4a7ccfb",
+        "does_not_bind_the_donor_object": false
+      },
+      "frozen_dependency_source": {
+        "snapshot_commit": "93bb4de0deb42ec730a75f990085ab16db944d81",
+        "path": "ImbalancedChen/P4BLabelledLogGeometry.lean",
+        "git_blob": "fce031d8552200d7d30fa423d4f44d35279e70b6",
+        "sha256": "1690b85ce51996a4de8b1831e72c78c1bae07aea748cc11e5a25039bc4a7ccfb",
+        "bytes": 6292,
+        "local_path": "/workspace/scratch/4bafba5dd41d/audit/accepted-deps/P4BLabelledLogGeometry.lean",
+        "url": "https://github.com/UyNewNas/goldbach-formalization/blob/93bb4de0deb42ec730a75f990085ab16db944d81/ImbalancedChen/P4BLabelledLogGeometry.lean"
+      },
+      "historical_donor": {
+        "origin_path": "/workspace/b-f043-conductor-20261207-lvio2ikp/lib/ImbalancedChen/P4BLabelledLogGeometry.olean",
+        "observed_sha256": "f4bf4bec97782fa659e639b539e8bb49799fff822c500b8bffff51e61c50beb2",
+        "expected_receipt_sha256": "f4bf4bec97782fa659e639b539e8bb49799fff822c500b8bffff51e61c50beb2",
+        "hash_match": true,
+        "copy_destination_independently_rehashed_in_supplied_receipt": false
+      },
+      "current_round_recompile": false,
+      "current_round_module_kernel_replay": false,
+      "adopted_object_sha256": "f4bf4bec97782fa659e639b539e8bb49799fff822c500b8bffff51e61c50beb2",
+      "reuse_evidence_status": "EXACT_SOURCE_OBJECT_LOCAL_COMPILE_RECEIPT",
+      "reuse_receipt": "smoothing-nine-compilation-receipts.json",
+      "historical_module_kernel_replay_recorded": false
+    },
+    {
+      "module": "ImbalancedChen.P4BLogGateOuterRamp",
+      "c_source_inventory_only": {
+        "git_blob": "8a1c9390610aa4ce297bdfa584135d90894cb86f",
+        "sha256": "5054300786f1a40d3c93c967aa3032904f6d6dcbc53dcd56f93fda9567fb38aa",
+        "does_not_bind_the_donor_object": false
+      },
+      "frozen_dependency_source": {
+        "snapshot_commit": "93bb4de0deb42ec730a75f990085ab16db944d81",
+        "path": "ImbalancedChen/P4BLogGateOuterRamp.lean",
+        "git_blob": "8a1c9390610aa4ce297bdfa584135d90894cb86f",
+        "sha256": "5054300786f1a40d3c93c967aa3032904f6d6dcbc53dcd56f93fda9567fb38aa",
+        "bytes": 10754,
+        "local_path": "/workspace/scratch/4bafba5dd41d/audit/accepted-deps/P4BLogGateOuterRamp.lean",
+        "url": "https://github.com/UyNewNas/goldbach-formalization/blob/93bb4de0deb42ec730a75f990085ab16db944d81/ImbalancedChen/P4BLogGateOuterRamp.lean"
+      },
+      "historical_donor": {
+        "origin_path": "/workspace/b-f043-conductor-20261207-lvio2ikp/lib/ImbalancedChen/P4BLogGateOuterRamp.olean",
+        "observed_sha256": "8d6e8f78a2fd2d9ae457fd4aba6d26620434ab10e1febc8c96302139c674288c",
+        "expected_receipt_sha256": "8d6e8f78a2fd2d9ae457fd4aba6d26620434ab10e1febc8c96302139c674288c",
+        "hash_match": true,
+        "copy_destination_independently_rehashed_in_supplied_receipt": false
+      },
+      "current_round_recompile": false,
+      "current_round_module_kernel_replay": false,
+      "adopted_object_sha256": "8d6e8f78a2fd2d9ae457fd4aba6d26620434ab10e1febc8c96302139c674288c",
+      "reuse_evidence_status": "EXACT_SOURCE_OBJECT_LOCAL_COMPILE_RECEIPT",
+      "reuse_receipt": "smoothing-nine-compilation-receipts.json",
+      "historical_module_kernel_replay_recorded": false
+    },
+    {
+      "module": "ImbalancedChen.P4BOuterRampBoundaryUnion",
+      "c_source_inventory_only": {
+        "git_blob": "91d1ef41f9d46c65d9a28c04067d20d6fb44fd75",
+        "sha256": "9567519840622b69609ba6a042f9e1e40b666fcdbc05e6e87e91ba7c7d0d5f1c",
+        "does_not_bind_the_donor_object": true
+      },
+      "frozen_dependency_source": {
+        "snapshot_commit": "93bb4de0deb42ec730a75f990085ab16db944d81",
+        "path": "ImbalancedChen/P4BOuterRampBoundaryUnion.lean",
+        "git_blob": "68f51d9c97fe1bc762a3fc8011e4c5a676af6195",
+        "sha256": "c0d48d9ec2b1b77bf66a597a54a8950e9566c7ad17858bd1b43315d12466f03a",
+        "bytes": 11670,
+        "local_path": "/workspace/scratch/4bafba5dd41d/audit/accepted-deps/P4BOuterRampBoundaryUnion.lean",
+        "url": "https://github.com/UyNewNas/goldbach-formalization/blob/93bb4de0deb42ec730a75f990085ab16db944d81/ImbalancedChen/P4BOuterRampBoundaryUnion.lean"
+      },
+      "historical_donor": {
+        "origin_path": "/workspace/b-f043-conductor-20261207-lvio2ikp/lib/ImbalancedChen/P4BOuterRampBoundaryUnion.olean",
+        "observed_sha256": "217255586f96e0915399fec14e5d4396853956acfed61437ac8e21b175421fae",
+        "expected_receipt_sha256": "217255586f96e0915399fec14e5d4396853956acfed61437ac8e21b175421fae",
+        "hash_match": true,
+        "copy_destination_independently_rehashed_in_supplied_receipt": false
+      },
+      "current_round_recompile": false,
+      "current_round_module_kernel_replay": false,
+      "adopted_object_sha256": "217255586f96e0915399fec14e5d4396853956acfed61437ac8e21b175421fae",
+      "reuse_evidence_status": "EXACT_SOURCE_OBJECT_LOCAL_COMPILE_RECEIPT",
+      "reuse_receipt": "smoothing-nine-compilation-receipts.json",
+      "historical_module_kernel_replay_recorded": false
+    },
+    {
+      "module": "ImbalancedChen.P4BActualPairOuterRamp",
+      "c_source_inventory_only": {
+        "git_blob": "bab7d89bc2566c60bf184c39f6f904ff3a68b395",
+        "sha256": "4ef1d461057b573636b54a9294903dd7f6d7e5217bacea7c16ac08db6d818c7e",
+        "does_not_bind_the_donor_object": true
+      },
+      "frozen_dependency_source": {
+        "snapshot_commit": "93bb4de0deb42ec730a75f990085ab16db944d81",
+        "path": "ImbalancedChen/P4BActualPairOuterRamp.lean",
+        "git_blob": "9564b2cdda7b0b5961022e7d4e0a094ca3b3ca62",
+        "sha256": "285f573a10ec11e833b05c7c06401705bf29fdfd351168ca5914ad19232cb41b",
+        "bytes": 9267,
+        "local_path": "/workspace/scratch/4bafba5dd41d/audit/accepted-deps/P4BActualPairOuterRamp.lean",
+        "url": "https://github.com/UyNewNas/goldbach-formalization/blob/93bb4de0deb42ec730a75f990085ab16db944d81/ImbalancedChen/P4BActualPairOuterRamp.lean"
+      },
+      "historical_donor": {
+        "origin_path": "/workspace/b-f043-conductor-20261207-lvio2ikp/lib/ImbalancedChen/P4BActualPairOuterRamp.olean",
+        "observed_sha256": "ea40b09c48ce5da586ac77e101bb41215c9b6e35bd212337b5d8f525f56ae24a",
+        "expected_receipt_sha256": "ea40b09c48ce5da586ac77e101bb41215c9b6e35bd212337b5d8f525f56ae24a",
+        "hash_match": true,
+        "copy_destination_independently_rehashed_in_supplied_receipt": false
+      },
+      "current_round_recompile": false,
+      "current_round_module_kernel_replay": false,
+      "adopted_object_sha256": "ea40b09c48ce5da586ac77e101bb41215c9b6e35bd212337b5d8f525f56ae24a",
+      "reuse_evidence_status": "EXACT_SOURCE_OBJECT_LOCAL_COMPILE_RECEIPT",
+      "reuse_receipt": "smoothing-nine-compilation-receipts.json",
+      "historical_module_kernel_replay_recorded": false
+    },
+    {
+      "module": "ImbalancedChen.P4BPhysicalProductOuterRamp",
+      "c_source_inventory_only": {
+        "git_blob": "000a40d2c65429fe2e674af7e338d3eff40024ef",
+        "sha256": "3a5964c3b2a20dc2e8060aa0eb2d2b2d7d2049f6b7fa058eededbe3a5e41f26c",
+        "does_not_bind_the_donor_object": true
+      },
+      "frozen_dependency_source": {
+        "snapshot_commit": "93bb4de0deb42ec730a75f990085ab16db944d81",
+        "path": "ImbalancedChen/P4BPhysicalProductOuterRamp.lean",
+        "git_blob": "d8b1b2dfc90d396ce951090b206e4610ea08c4a2",
+        "sha256": "8e76d2aaaf403472adc34387a2dd8afafe2efd0d73667e225425f0207b8107c2",
+        "bytes": 16950,
+        "local_path": "/workspace/scratch/4bafba5dd41d/audit/accepted-deps/P4BPhysicalProductOuterRamp.lean",
+        "url": "https://github.com/UyNewNas/goldbach-formalization/blob/93bb4de0deb42ec730a75f990085ab16db944d81/ImbalancedChen/P4BPhysicalProductOuterRamp.lean"
+      },
+      "historical_donor": {
+        "origin_path": "/workspace/b-f043-conductor-20261207-lvio2ikp/lib/ImbalancedChen/P4BPhysicalProductOuterRamp.olean",
+        "observed_sha256": "e52b0f6f72c8ffb31f9133043d809cae8cd0ae750205af59af625e6dbe34ceb5",
+        "expected_receipt_sha256": "e52b0f6f72c8ffb31f9133043d809cae8cd0ae750205af59af625e6dbe34ceb5",
+        "hash_match": true,
+        "copy_destination_independently_rehashed_in_supplied_receipt": false
+      },
+      "current_round_recompile": false,
+      "current_round_module_kernel_replay": false,
+      "adopted_object_sha256": "e52b0f6f72c8ffb31f9133043d809cae8cd0ae750205af59af625e6dbe34ceb5",
+      "reuse_evidence_status": "EXACT_SOURCE_OBJECT_LOCAL_COMPILE_RECEIPT",
+      "reuse_receipt": "smoothing-nine-compilation-receipts.json",
+      "historical_module_kernel_replay_recorded": false
+    },
+    {
+      "module": "ImbalancedChen.P4BSmoothPhysicalPairOuterRamp",
+      "c_source_inventory_only": {
+        "git_blob": "eb9e3f9eb6f3af594348a924190c6339156daf2c",
+        "sha256": "c95d24e4382c0470208ebc73152b197e8b774f5f73e63eed40fb2d832d8900be",
+        "does_not_bind_the_donor_object": true
+      },
+      "frozen_dependency_source": {
+        "snapshot_commit": "93bb4de0deb42ec730a75f990085ab16db944d81",
+        "path": "ImbalancedChen/P4BSmoothPhysicalPairOuterRamp.lean",
+        "git_blob": "a467c054f4862b50fb498a51192c444138d7f15d",
+        "sha256": "fb94a636be604b4db784398bd495462c2c456c50f626012f68a56a8b5eff101c",
+        "bytes": 11329,
+        "local_path": "/workspace/scratch/4bafba5dd41d/audit/accepted-deps/P4BSmoothPhysicalPairOuterRamp.lean",
+        "url": "https://github.com/UyNewNas/goldbach-formalization/blob/93bb4de0deb42ec730a75f990085ab16db944d81/ImbalancedChen/P4BSmoothPhysicalPairOuterRamp.lean"
+      },
+      "historical_donor": {
+        "origin_path": "/workspace/b-f043-conductor-20261207-lvio2ikp/lib/ImbalancedChen/P4BSmoothPhysicalPairOuterRamp.olean",
+        "observed_sha256": "f963615f5b2aa2da626bf679220a7ff773b1e93c1e25cbe2e6ed0f436414a8d2",
+        "expected_receipt_sha256": "f963615f5b2aa2da626bf679220a7ff773b1e93c1e25cbe2e6ed0f436414a8d2",
+        "hash_match": true,
+        "copy_destination_independently_rehashed_in_supplied_receipt": false
+      },
+      "current_round_recompile": false,
+      "current_round_module_kernel_replay": false,
+      "adopted_object_sha256": "f963615f5b2aa2da626bf679220a7ff773b1e93c1e25cbe2e6ed0f436414a8d2",
+      "reuse_evidence_status": "EXACT_SOURCE_OBJECT_LOCAL_COMPILE_RECEIPT",
+      "reuse_receipt": "smoothing-nine-compilation-receipts.json",
+      "historical_module_kernel_replay_recorded": false
+    },
+    {
+      "module": "ImbalancedChen.P4BSmoothProfileFirstDerivativeBudget",
+      "c_source_inventory_only": {
+        "git_blob": "fa2ccb463a4277f7d8249361c31d4ac5a00bbf3b",
+        "sha256": "938ad94c91924169fe0036ac9532c4799035728736275145e09c5606c197520f",
+        "does_not_bind_the_donor_object": true
+      },
+      "frozen_dependency_source": {
+        "snapshot_commit": "93bb4de0deb42ec730a75f990085ab16db944d81",
+        "path": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P4BSmoothProfileFirstDerivativeBudget.lean",
+        "git_blob": "8c7da80425da7b426e182768ee60be4a5329022a",
+        "sha256": "e21ed58f5d79655efbc64b2ea01e51f76ba9b49af9d42956543b0171042daeeb",
+        "bytes": 11562,
+        "local_path": "/workspace/scratch/4bafba5dd41d/audit/accepted-deps/P4BSmoothProfileFirstDerivativeBudget.lean",
+        "url": "https://github.com/UyNewNas/goldbach-formalization/blob/93bb4de0deb42ec730a75f990085ab16db944d81/docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P4BSmoothProfileFirstDerivativeBudget.lean"
+      },
+      "historical_donor": {
+        "origin_path": "/workspace/b-f043-conductor-20261207-lvio2ikp/lib/ImbalancedChen/P4BSmoothProfileFirstDerivativeBudget.olean",
+        "observed_sha256": "0b378662b95c4d0965080872da3d9552f65d99dfe836e3bcf609f81611bd27b1",
+        "expected_receipt_sha256": "0b378662b95c4d0965080872da3d9552f65d99dfe836e3bcf609f81611bd27b1",
+        "hash_match": true,
+        "copy_destination_independently_rehashed_in_supplied_receipt": false
+      },
+      "current_round_recompile": false,
+      "current_round_module_kernel_replay": false,
+      "adopted_object_sha256": "0b378662b95c4d0965080872da3d9552f65d99dfe836e3bcf609f81611bd27b1",
+      "reuse_evidence_status": "EXACT_SOURCE_OBJECT_LOCAL_COMPILE_RECEIPT",
+      "reuse_receipt": "smoothing-nine-compilation-receipts.json",
+      "historical_module_kernel_replay_recorded": false
+    },
+    {
+      "module": "ImbalancedChen.P4BSmoothProfileDirectionalDerivativeBudget",
+      "c_source_inventory_only": {
+        "git_blob": "5e1b8e49e83ffd87831a2e6ddac6ae91081ac4a1",
+        "sha256": "64f59f5e133aee792de1d26b875ffc3e7d41ad95620518cead660f9d8a902ccd",
+        "does_not_bind_the_donor_object": true
+      },
+      "frozen_dependency_source": {
+        "snapshot_commit": "93bb4de0deb42ec730a75f990085ab16db944d81",
+        "path": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P4BSmoothProfileDirectionalDerivativeBudget.lean",
+        "git_blob": "c71dccd84434d9522cc28bcb1524887cd137b655",
+        "sha256": "22543318e89de82d7c4c93f1ca8cb14c19bde6c306d86ab92124f1043e070acb",
+        "bytes": 12381,
+        "local_path": "/workspace/scratch/4bafba5dd41d/audit/accepted-deps/P4BSmoothProfileDirectionalDerivativeBudget.lean",
+        "url": "https://github.com/UyNewNas/goldbach-formalization/blob/93bb4de0deb42ec730a75f990085ab16db944d81/docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P4BSmoothProfileDirectionalDerivativeBudget.lean"
+      },
+      "historical_donor": {
+        "origin_path": "/workspace/b-f043-conductor-20261207-lvio2ikp/lib/ImbalancedChen/P4BSmoothProfileDirectionalDerivativeBudget.olean",
+        "observed_sha256": "9514829a6c7ba8f096e5b64a261e51ee85c5c56267e62e2d968dc2ec56cadd04",
+        "expected_receipt_sha256": "9514829a6c7ba8f096e5b64a261e51ee85c5c56267e62e2d968dc2ec56cadd04",
+        "hash_match": true,
+        "copy_destination_independently_rehashed_in_supplied_receipt": false
+      },
+      "current_round_recompile": false,
+      "current_round_module_kernel_replay": false,
+      "adopted_object_sha256": "9514829a6c7ba8f096e5b64a261e51ee85c5c56267e62e2d968dc2ec56cadd04",
+      "reuse_evidence_status": "EXACT_SOURCE_OBJECT_LOCAL_COMPILE_RECEIPT",
+      "reuse_receipt": "smoothing-nine-compilation-receipts.json",
+      "historical_module_kernel_replay_recorded": false
+    }
+  ]
+}
