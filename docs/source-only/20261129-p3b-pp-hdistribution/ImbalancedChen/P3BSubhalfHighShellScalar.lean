@@ -126,7 +126,7 @@ theorem actual_shell_le_four_terms (b : ℝ) (hb : 0 ≤ b) (N : ℕ) (T : ℝ)
     _ = 24*L^3*(X*Y/Z+10*L*(X*Real.sqrt Y+Y*Real.sqrt X)+
         100*L^2*Z*Real.sqrt (X*Y)) := by
       rw [Real.sqrt_mul hX]
-      field_simp [hZ.ne'] <;> ring
+      field_simp [hZ.ne']; ring
     _ ≤ 2400*L^5*(X*Y/Z+X*Real.sqrt Y+Y*Real.sqrt X+Z*Real.sqrt (X*Y)) := by
       have ht1 : 24*L^3 ≤ 2400*L^5 := by
         have hL2 : 1 ≤ L^2 := one_le_pow₀ hL

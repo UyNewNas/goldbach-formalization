@@ -33,7 +33,7 @@
 |---|---|---|---|
 | B-EXT-R01 | ordinary prime Bombieri–Vinogradov | [已有验收记录](evidence/f086_retained_moving_actual_mesh_20261206/recovery/slava-joint-singleton-bv-20261207/README.md) | 真正的 sqrt(x)/log^B x 范围及原互素最大误差；不得用于整个三因子或 Full87 大模数。 |
 | B-EXT-R02 | prime-number theorem and weighted reciprocal-prime Mertens | [已有验收记录](evidence/b5_f049_coprime_20261202/README.md) | 复用已验收严格原质量供应者；一般二维 F048 不由一项质量自动推出。 |
-| B-EXT-R03 | classical multiplicative large sieve / divisor means / character orthogonality | [已有验收记录](evidence/f043_low_conductor_finite_20261207/README.md) | Kedlaya Theorem 18.2 的经典大筛范围；复用已证实际有限估计；本轮已验收实际 modeLowRemainder 统一支付与精确大小导子分解，见[应用验收](evidence/f043_low_high_conductor_20261207/README.md)；高导子仍 OPEN，不代替谱大筛。 |
+| B-EXT-R03 | classical multiplicative large sieve / divisor means / character orthogonality | [已有验收记录](evidence/f043_low_conductor_finite_20261207/README.md) | Kedlaya Theorem 18.2 的经典大筛范围；复用已证实际有限估计；本轮已验收实际 modeLowRemainder 统一支付与精确大小导子分解，见[应用验收](evidence/f043_low_high_conductor_20261207/README.md)；同一高导子余项的完整物理模数 `q ≤ floor(N^(191/384))` 已支付，见[子范围验收](evidence/f043_high_conductor_subhalf_20261207/README.md)；更大模数仍 OPEN，不代替谱大筛。 |
 | B-EXT-R04 | complete Kloosterman Weil bound | [已有验收记录](evidence/f041_original_all_cusp_weil_20261202/README.md) | CompleteWeil 原实际 cusp 应用已验收；不能自动导出 Kuznetsov 或 Pascadi 异常谱平均。 |
 | B-EXT-R05 | prime/Möbius Siegel–Walfisz and auxiliary SW | [已有验收记录](evidence/f043_all16_computed_w_medium_family_20261203/README.md) | 原辅助 k 的互素删除、实际 rough alpha、区间及固定常数；不将 UniformAuxiliarySW 任意 atom 的成立设成外部免费假设。 |
 | B-EXT-R06 | Shiu progression estimate / original smooth-tail and shifted-divisor applications | [已有验收记录](ACTUAL_SMOOTH_TAIL_LOG_SAVING_PROOF_AUDIT_20261202.md) | 仅复用已验收的原实际应用；不声称完整 Shiu 定理已形式化，也不重造 Shiu 通用证明。 |
@@ -58,7 +58,7 @@
 - F045/F050/F051 actual density/weight/geometry/terminal integration
 - F046–F049 actual Bad geometry and endpoint/measure obligations (reuse F049)
 
-尤其禁止把 `RestrictedMediumTarget`、`UniformPrimeProductTarget`、实际 Full87 非 Brun `modeRemainder` 上界、`hdensity` 或 `hUpper` 直接声明为新的稿外经典定理。原小导子有限供应者已被本轮真实应用复用：统一 modeLowRemainder、精确大小导子分解和含完整 log¹⁴ 支付的实际消费者已通过编译、目标 kernel 与声明 type/value 闭包审计（[验收记录](evidence/f043_low_high_conductor_20261207/README.md)）。大导子统一剩余仍 OPEN，原 ClassicalInputs 的稿内适用性不由此自动解除。
+尤其禁止把 `RestrictedMediumTarget`、`UniformPrimeProductTarget`、实际 Full87 非 Brun `modeRemainder` 上界、`hdensity` 或 `hUpper` 直接声明为新的稿外经典定理。原小导子有限供应者已被本轮真实应用复用：统一 modeLowRemainder、精确大小导子分解和含完整 log¹⁴ 支付的实际消费者已通过编译、目标 kernel 与声明 type/value 闭包审计（[验收记录](evidence/f043_low_high_conductor_20261207/README.md)）。同一高导子余项在完整物理模数 `q ≤ floor(N^(191/384))` 的贡献已在[本轮实际应用](evidence/f043_high_conductor_subhalf_20261207/README.md)中支付；更大物理模数的统一高导子剩余仍 OPEN，原 ClassicalInputs 的稿内适用性不由此自动解除。
 
 ## 5. 后续每轮执行规则
 

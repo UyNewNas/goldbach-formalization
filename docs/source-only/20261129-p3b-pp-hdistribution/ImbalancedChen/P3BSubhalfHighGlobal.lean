@@ -290,7 +290,7 @@ theorem eventually_highMoment_le (A : ℕ) (b kappa : ℝ) (hb : 0<b) (hk : kapp
     _ = _ := by
       have hL0 : 0<L := by linarith
       rw [pow_add]
-      field_simp [hL0.ne'] <;> ring
+      field_simp [hL0.ne']; ring
 
 end
 end ImbalancedChen.P3BSubhalfHighGlobal

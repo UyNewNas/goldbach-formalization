@@ -2,6 +2,34 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
+## 2026-12-07: the actual high-conductor part below N^(191/384) is paid
+
+The same actual owner coefficients now supply arbitrary logarithmic accuracy
+for their high-conductor discrepancy on complete physical moduli
+`q <= floor(N^(191/384))`. The proof retains the original beta `tau^11` bound,
+both conductor-induction coprime masks, both original cell cuts, the owner
+bank and signs. The new `modeHighRemainderAbove` leaves only physical moduli
+strictly above that cutoff in the existing high-conductor remainder.
+
+`eventually_tagged_smooth_error_le_high_conductor_above_remainder` consumes
+this payment at owner precision `P+16`, mode precision `P+14` and the original
+outer precision `P`. Its cutoff exponent is `P+2097175`; the original
+`ClassicalInputs`, strategy, historical and active-support hypotheses are
+unchanged. The remaining actual high-conductor estimate above the physical
+cutoff, classical-input applicability, density and `hUpper` remain open.
+
+All 19 required target modules passed strict compilation and independent
+target kernel replay. The final consumer's type/value closure visits 96,131
+declarations, has no unresolved references and uses only `propext`,
+`Classical.choice`, `Quot.sound`. All 12 selected application declarations
+are consumed by that closure. New complete F formulas, S1 roots and numerical
+rows: **0**. These are incremental checks over pinned accepted imports.
+
+See [the acceptance record](evidence/f043_high_conductor_subhalf_20261207/README.md)
+and [terminal delta](evidence/f043_high_conductor_subhalf_20261207/TERMINAL_DELTA.json).
+The actual 38 incremental objects were archived and restored successfully;
+GitHub Release upload remains pending because no asset-upload operation is exposed.
+
 ## 2026-12-07: the actual small-conductor remainder is paid
 
 The existing finite low-conductor reduction now supplies a uniform actual

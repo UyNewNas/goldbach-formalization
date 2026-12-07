@@ -20,7 +20,7 @@ def levelIntervalRow (a b : ℤ→ℂ) (Ma Mb : ℤ) (Na : ℕ) (Y Z : ℤ→ℕ
   ∑ m ∈ Icc (Ma+1) (Ma+Na), a m*χ (m:ZMod q) *
     ∑ n ∈ Ioc (Y m) (Z m), b (Mb+n)*χ ((Mb+n:ℤ):ZMod q)
 
-private theorem induced_value {q : ℕ} (hq : 0<q) (χ : DirichletCharacter ℂ q)
+private theorem induced_value {q : ℕ} (_hq : 0<q) (χ : DirichletCharacter ℂ q)
     (n : ℤ) :
     χ (n:ZMod q) =
       if IsCoprime n ((q/χ.conductor:ℕ):ℤ) then

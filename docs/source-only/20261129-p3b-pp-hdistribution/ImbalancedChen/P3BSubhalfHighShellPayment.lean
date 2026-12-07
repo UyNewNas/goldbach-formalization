@@ -26,7 +26,7 @@ private theorem sqrt_rpow_half {x g : ℝ} (hx : 0 ≤ x) :
   ring
 
 private theorem cross_le_power (N U V : ℕ) (a : ℝ)
-    (hn : 1<N) (ha : 0<a)
+    (hn : 1<N) (_ha : 0<a)
     (hV : (N:ℝ)^a ≤ V) (huv : (U:ℝ)*(V:ℝ) ≤ N) :
     (U:ℝ)*Real.sqrt (V:ℝ) ≤ (N:ℝ)^(1-a/2) := by
   have hn0 : (0:ℝ)<N := by positivity

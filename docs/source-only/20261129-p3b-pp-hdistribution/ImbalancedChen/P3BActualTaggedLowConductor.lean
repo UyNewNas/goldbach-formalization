@@ -175,28 +175,34 @@ def modeLowRemainder {K : ℕ} {b trim width ζ : ℝ} (R : ℕ)
       lowCellError R s.N cap w z tau L ζ tag key d
 
 /-- Each physical modulus is charged at most once in the unpaid owner,
-even if the number of tags is large or the boxes are not regular. -/
-private theorem lowOwner_le_active_pool
-    (R N cap : ℕ) (w z tau L ζ : ℝ) (d : MediumAtom)
-    (keep : List ℕ → Bool) (tag : ℕ → List Bool) :
+for any error on that same physical modulus. The original cuts and weights
+are retained before taking the active-pool majorant. -/
+private theorem ownerError_le_active_pool
+    (N cap : ℕ) (w z tau L ζ : ℝ) (d : MediumAtom)
+    (keep : List ℕ → Bool) (tag : ℕ → List Bool) (F : ℕ → ℂ) :
     let Q := P4AUpperTaggedBetaAttachment.support N cap w z
     let ρ := P4AUpperTaggedBetaAttachment.rho keep tag N cap w z tau L
     ‖∑ key ∈ highCells keep tag N cap w z tau \
         physicalEligibleCells N cap w z tau L ζ d keep tag,
-      lowCellError R N cap w z tau L ζ tag key d‖ ≤
-      ∑ q ∈ Q with ρ q ≠ 0, ‖lowDiscrepancy R N d q‖ := by
+      ∑ a ∈ actualSmallRosserSupport N cap w,
+        ∑ q ∈ «universe» N cap w z with label tag N tau q = key,
+          signedSmall N cap w L (word key).length a *
+            (if (N : ℝ)^(21/100:ℝ) < (↑(a*q):ℝ) ∧
+                ∀ j, ¬unitSlotLegal N ζ d j (a*q)
+              then F (a*q) else 0)‖ ≤
+      ∑ q ∈ Q with ρ q ≠ 0, ‖F q‖ := by
   intro Q ρ
   let A := actualSmallRosserSupport N cap w
   let U := «universe» N cap w z
   let C := highCells keep tag N cap w z tau \
     physicalEligibleCells N cap w z tau L ζ d keep tag
-  let F (q : ℕ) : ℝ := if ρ q ≠ 0 then ‖lowDiscrepancy R N d q‖ else 0
-  have hF (q : ℕ) : 0 ≤ F q := by dsimp [F]; split_ifs <;> positivity
+  let H (q : ℕ) : ℝ := if ρ q ≠ 0 then ‖F q‖ else 0
+  have hH (q : ℕ) : 0 ≤ H q := by dsimp [H]; split_ifs <;> positivity
   have hterm (key : Key) (hk : key ∈ C) (a : ℕ) (ha : a ∈ A)
       (q : ℕ) (hq : q ∈ U.filter (fun q => label tag N tau q = key)) :
       ‖signedSmall N cap w L (word key).length a *
         (if (N : ℝ)^(21/100:ℝ) < (↑(a*q):ℝ) ∧ ∀ j, ¬unitSlotLegal N ζ d j (a*q)
-          then lowDiscrepancy R N d (a*q) else 0)‖ ≤ F (a*q) := by
+          then F (a*q) else 0)‖ ≤ H (a*q) := by
     have hq' := hq
     change q ∈ («universe» N cap w z).filter _ at hq'
     rw [← high_cell_eq (mem_sdiff.mp hk).1] at hq'
@@ -209,8 +215,8 @@ private theorem lowOwner_le_active_pool
       simp only [signedSmall, word, List.length_map, signAttachedCoefficient, ρ, hρ]
     rw [he]
     by_cases hz : ρ (a*q) = 0
-    · simp [hz,F]
-    · rw [show F (a*q) = ‖lowDiscrepancy R N d (a*q)‖ by simp [F,hz]]
+    · simp [hz,H]
+    · rw [show H (a*q) = ‖F (a*q)‖ by simp [H,hz]]
       split_ifs with h
       · rw [norm_mul, Complex.norm_real, Real.norm_eq_abs]
         exact mul_le_of_le_one_left (norm_nonneg _)
@@ -223,27 +229,44 @@ private theorem lowOwner_le_active_pool
   have hmul := smallRough_mul_injOn (small := A) (rough := U)
     (fun a ha => actualSmallRosserSupport_smallPrimeSupportedAt N cap w ha)
     (fun q hq => P2LowerFiniteCellRounding.universe_rough N cap w z hq)
-  change ‖∑ key ∈ C, lowCellError R N cap w z tau L ζ tag key d‖ ≤ _
+  change ‖∑ key ∈ C, ∑ a ∈ A, ∑ q ∈ U with label tag N tau q = key,
+    signedSmall N cap w L (word key).length a *
+      (if (N : ℝ)^(21/100:ℝ) < (↑(a*q):ℝ) ∧ ∀ j, ¬unitSlotLegal N ζ d j (a*q)
+        then F (a*q) else 0)‖ ≤ _
   calc
-    _ ≤ ∑ key ∈ C, ∑ a ∈ A, ∑ q ∈ U with label tag N tau q = key, F (a*q) := by
+    _ ≤ ∑ key ∈ C, ∑ a ∈ A, ∑ q ∈ U with label tag N tau q = key, H (a*q) := by
       refine (norm_sum_le _ _).trans (sum_le_sum fun key hk => ?_)
-      unfold lowCellError
       exact (norm_sum_le _ _).trans (sum_le_sum fun a ha =>
         (norm_sum_le _ _).trans (sum_le_sum fun q hq => hterm key hk a ha q hq))
     _ ≤ ∑ key ∈ U.image (label tag N tau), ∑ a ∈ A,
-          ∑ q ∈ U with label tag N tau q = key, F (a*q) :=
+          ∑ q ∈ U with label tag N tau q = key, H (a*q) :=
       sum_le_sum_of_subset_of_nonneg hC (fun _ _ _ =>
-        sum_nonneg fun _ _ => sum_nonneg fun _ _ => hF _)
-    _ = ∑ a ∈ A, ∑ q ∈ U, F (a*q) := by
+        sum_nonneg fun _ _ => sum_nonneg fun _ _ => hH _)
+    _ = ∑ a ∈ A, ∑ q ∈ U, H (a*q) := by
       rw [sum_comm]
       apply sum_congr rfl
       intro a _
-      exact sum_fiberwise_of_maps_to (fun q hq => mem_image_of_mem (label tag N tau) hq) (fun q => F (a*q))
+      exact sum_fiberwise_of_maps_to (fun q hq => mem_image_of_mem (label tag N tau) hq) (fun q => H (a*q))
     _ = _ := by
       rw [sum_filter]
-      change _ = ∑ q ∈ smallRoughModuli A U, F q
+      change _ = ∑ q ∈ smallRoughModuli A U, H q
       rw [smallRoughModuli, sum_image hmul, smallRoughPairs, sum_product]
+
+/-- Each physical modulus is charged at most once in the unpaid owner,
+even if the number of tags is large or the boxes are not regular. -/
+private theorem lowOwner_le_active_pool
+    (R N cap : ℕ) (w z tau L ζ : ℝ) (d : MediumAtom)
+    (keep : List ℕ → Bool) (tag : ℕ → List Bool) :
+    let Q := P4AUpperTaggedBetaAttachment.support N cap w z
+    let ρ := P4AUpperTaggedBetaAttachment.rho keep tag N cap w z tau L
+    ‖∑ key ∈ highCells keep tag N cap w z tau \
+        physicalEligibleCells N cap w z tau L ζ d keep tag,
+      lowCellError R N cap w z tau L ζ tag key d‖ ≤
+      ∑ q ∈ Q with ρ q ≠ 0, ‖lowDiscrepancy R N d q‖ := by
+  simpa only [lowCellError] using
+    ownerError_le_active_pool N cap w z tau L ζ d keep tag (lowDiscrepancy R N d)
 
 
 end
 end ImbalancedChen.P3BActualTaggedSmoothRemainder
+
