@@ -6,6 +6,23 @@
 - 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
 - 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
 
+## 2026-12-08：S01/S02 原 trace 与谱隙的源层应用已完整核对
+
+原 `trace` 的两符号、原 cusp 矩阵相位、全纯常数、连续 `/4`、
+异常标量、正号中心值、等指标项及有限 level 筛选已逐项对齐。
+它要求的两项绝对可和与逐 cusp 可积性，由已有 S05/S08 的单点能量、
+高尾和可测性支付；实际 `0<δ≤1/4` 时，谱壳界
+`T^(-1/2+δ)+Y₀*T^(-1+δ)` 可求和。
+原 `gap` 直接应用 Kim–Sarnak 原文紧随 Proposition 2 的 congruence
+subgroup 几何推论，严格上界来自同一异常标签；旧 tau 转换直接复用。
+详见[完整应用与现有 B15 supplier 的真实边界](evidence/f041_trace_gap_applications_20261208/README.md)。
+
+至此八项原输入均有 **SOURCE_DERIVATION_COMPLETE / NOT_LEAN_ACCEPTED**
+的源层应用记录；本轮新增其中 S01/S02 两项。八项正式状态仍为
+`OPEN_OR_PARTIAL`。没有新 Lean 证明项、编译、kernel 验收、数值覆盖或
+完整 F/S1 根闭合。实际谱族及原结构值的 Lean 绑定、实际 `hAbove` 和
+其余原 hUpper 前提仍 OPEN；不再重做已完成的八项源层审计或稿外定理本体。
+
 ## 2026-12-08：S05–S07 原大筛三字段的源层应用已完整核对
 
 已核对原 `regularSieve`、`exceptionalFixed`、`exceptionalAverage` 的
@@ -64,8 +81,8 @@ packet 范数比较给出 `C*d(z)^3*d(A)^2*A^(7/32)`，对实际严格正的 `δ
 
 | ID | 原字段 | 原稿经典输入 | 状态 |
 |---|---|---|---|
-| B-EXT-S01 | `trace` | [Drappeau Lemmas 4.3, 4.5; Pascadi Proposition E, (3.24)–(3.27)](https://doi.org/10.1112/plms.12022) | 已有精确显式输入类型；实际实例化待核对 |
-| B-EXT-S02 | `gap` | [Kim–Sarnak Appendix 2, Proposition 2](https://doi.org/10.1090/S0894-0347-02-00410-1) | 已有精确显式输入类型；实际实例化待核对 |
+| B-EXT-S01 | `trace` | [Drappeau Lemmas 4.3, 4.5; Pascadi Proposition E, (3.24)–(3.27)](https://doi.org/10.1112/plms.12022) | 源层 signed trace/归一化/绝对收敛已核对；Lean 绑定与验收仍 OPEN_OR_PARTIAL |
+| B-EXT-S02 | `gap` | [Kim–Sarnak Appendix 2, Proposition 2](https://doi.org/10.1090/S0894-0347-02-00410-1) | 源层同一异常谱隙应用已核对；Lean 绑定与验收仍 OPEN_OR_PARTIAL |
 | B-EXT-S03 | `regularPacket` | [Assing–Blomer–Li Lemmas 3.1–3.2, (3.3)](https://arxiv.org/abs/2005.13915v1) | 源层同系数/去相位/常数已核对；Lean 绑定与验收仍 OPEN_OR_PARTIAL |
 | B-EXT-S04 | `exceptionalPacket` | [Assing–Blomer–Li Lemmas 3.1–3.2, (3.3); Kim–Sarnak](https://arxiv.org/abs/2005.13915v1) | 源层 packet 与全部 W≥0 权已核对；Lean 绑定与验收仍 OPEN_OR_PARTIAL |
 | B-EXT-S05 | `regularSieve` | [Drappeau Proposition 4.7; Pascadi Lemma H](https://arxiv.org/abs/2404.04239v3) | 源层符号/截断/局部 L²/常数已核对；Lean 绑定与验收仍 OPEN_OR_PARTIAL |

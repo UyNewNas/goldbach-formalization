@@ -2,6 +2,26 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
+## 2026-12-08 continuation: original trace and gap source applications completed
+
+S01 `trace` now has an exact source application for both physical signs,
+the original cusp phase, holomorphic and continuous factors, exceptional
+weights, the regular zero-height value and finite-level restriction.
+Its explicit absolute-summability and integrability clauses follow from
+the existing S05/S08 applications: singleton energies and dyadic shells
+give `T^(-1/2+δ)+Y₀*T^(-1+δ)`, summable for the actual `0<δ≤1/4`.
+S02 `gap` directly uses the geometric congruence-subgroup consequence
+following Kim–Sarnak Proposition 2, on the same actual exceptional labels.
+The existing tau conversion is reused.
+See [the exact source applications and supplier boundaries](evidence/f041_trace_gap_applications_20261208/README.md).
+
+All eight original inputs now have `SOURCE_DERIVATION_COMPLETE` source
+reviews; none is thereby promoted to Lean acceptance. Formal statuses
+remain `OPEN_OR_PARTIAL`. Actual spectral-family and structure binding,
+actual `hAbove` and the remaining original hUpper premises stay open.
+This documentation-only change adds no Lean declarations, compilations,
+kernel acceptances, certified coverage or complete F/S1 roots.
+
 ## 2026-12-08 continuation: original large-sieve source applications completed
 
 The original S05 `regularSieve`, S06 `exceptionalFixed` and S07
