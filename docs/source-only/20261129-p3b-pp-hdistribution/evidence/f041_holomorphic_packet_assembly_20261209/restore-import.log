@@ -1,0 +1,103 @@
+ImbalancedChen.Part3.ActualHolomorphicPacket20261209.forms_linearMap_basis_energy_eq✝.{u_1, u_2} (N r : ℕ) [NeZero N]
+  {ι : Type u_1} {κ : Type u_2} [Fintype ι] [Fintype κ]
+  (e : OrthonormalBasis ι ℂ (OriginalHolomorphicPeterssonSpace20261112.Forms N r))
+  (e' : OrthonormalBasis κ ℂ (OriginalHolomorphicPeterssonSpace20261112.Forms N r))
+  (L : OriginalHolomorphicPeterssonSpace20261112.Forms N r →ₗ[ℂ] ℂ) : ∑ i, ‖L (e i)‖ ^ 2 = ∑ k, ‖L (e' k)‖ ^ 2
+ImbalancedChen.Part3.ActualHolomorphicPacket20261209.formsBasis_packet_eq_sum_oldspaces.{u_1, u_2} (N j : ℕ) [NeZero N]
+  {ν : Type u_1} [Fintype ν] {ι : ν → Type u_2} [(a : ν) → Fintype (ι a)]
+  (S : ν → Submodule ℂ (OriginalHolomorphicPeterssonSpace20261112.Forms N (j + 1)))
+  (e : (a : ν) → OrthonormalBasis (ι a) ℂ ↥(S a)) (hOrth : Orthonormal ℂ fun p => ↑((e p.fst) p.snd))
+  (hSpan : Submodule.span ℂ (Set.range fun p => ↑((e p.fst) p.snd)) = ⊤) (A : ℕ) (J : Finset ℕ) (b : ℕ → ℂ) :
+  ∑ k, ‖(packetMap N j A J b) ((OriginalHolomorphicPeterssonSpace20261112.formsBasis N (j + 1)) k)‖ ^ 2 =
+    ∑ a, ∑ i, ‖(packetMap N j A J b) ↑((e a) i)‖ ^ 2
+ImbalancedChen.Part3.ActualHolomorphicPacket20261209.oldspace_divisor_loss✝.{u_1, u_2} (Xi : ℝ) (hXi : 0 ≤ Xi) (N A : ℕ)
+  {ι : Type u_1} {τ : Type u_2} [Fintype ι] [Fintype τ] (ξ : ι → τ → ℂ) (hCoeff : ∀ (i : ι) (d : τ), ‖ξ i d‖ ≤ Xi)
+  (hCardBasis : Fintype.card ι ≤ N.divisors.card) (hCardDilations : Fintype.card τ ≤ N.divisors.card) :
+  (↑(Fintype.card τ) * ∑ i, ∑ d, ‖ξ i d‖ ^ 2) * ↑A.divisors.card ^ 2 ≤
+    Xi ^ 2 * ↑N.divisors.card ^ 3 * ↑A.divisors.card ^ 2
+ImbalancedChen.Part3.ActualHolomorphicPacket20261209.holomorphic_formsBasis_packet_le.{u_1, u_2, u_3} (Xi : ℝ)
+  (hXi : 0 ≤ Xi) (N j : ℕ) [NeZero N] {ν : Type u_1} [Fintype ν] {ι : ν → Type u_2} {τ : ν → Type u_3}
+  [(a : ν) → Fintype (ι a)] [(a : ν) → Fintype (τ a)]
+  (S : ν → Submodule ℂ (OriginalHolomorphicPeterssonSpace20261112.Forms N (j + 1)))
+  (e : (a : ν) → OrthonormalBasis (ι a) ℂ ↥(S a)) (hOrth : Orthonormal ℂ fun p => ↑((e p.fst) p.snd))
+  (hSpan : Submodule.span ℂ (Set.range fun p => ↑((e p.fst) p.snd)) = ⊤) (f : (a : ν) → τ a → ↥(S a))
+  (hf : ∀ (a : ν) (d : τ a), ‖f a d‖ = 1) (ξ : (a : ν) → ι a → τ a → ℂ)
+  (hExpand : ∀ (a : ν) (i : ι a), (e a) i = ∑ d, ξ a i d • f a d)
+  (hCoeff : ∀ (a : ν) (i : ι a) (d : τ a), ‖ξ a i d‖ ≤ Xi)
+  (hCardBasis : ∀ (a : ν), Fintype.card (ι a) ≤ N.divisors.card)
+  (hCardDilations : ∀ (a : ν), Fintype.card (τ a) ≤ N.divisors.card) (A : ℕ) (hA : 0 < A) (hAN : A.Coprime N)
+  (lam : (a : ν) → τ a → ℂ) (hLam : ∀ (a : ν) (d : τ a), ‖lam a d‖ ≤ ↑A.divisors.card)
+  (hABL :
+    ∀ (a : ν) (d : τ a) (n : ℕ),
+      0 < n →
+        n.Coprime A →
+          OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1) (↑(f a d))
+              Gamma0ActualCuspsSourceOnly.cuspOneMatrix (A * n) =
+            lam a d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑N) *
+              OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1) (↑(f a d))
+                Gamma0ActualCuspsSourceOnly.cuspOneMatrix n)
+  (J : Finset ℕ) (b : ℕ → ℂ) (hJ : ∀ n ∈ J, 0 < n ∧ n.Coprime A) :
+  ∑ i, ‖(packetMap N j A J b) ((OriginalHolomorphicPeterssonSpace20261112.formsBasis N (j + 1)) i)‖ ^ 2 ≤
+    Xi ^ 2 * ↑N.divisors.card ^ 3 * ↑A.divisors.card ^ 2 *
+      ∑ i, ‖(packetMap N j 1 J b) ((OriginalHolomorphicPeterssonSpace20261112.formsBasis N (j + 1)) i)‖ ^ 2
+ImbalancedChen.Part3.ActualHolomorphicPacket20261209.checked_original_holomorphic_formsBasis_cut✝.{u_1, u_2, u_3}
+  (Xi : ℝ) (hXi : 0 ≤ Xi) (N j : ℕ) [NeZero N] {ν : Type u_1} [Fintype ν] {ι : ν → Type u_2} {τ : ν → Type u_3}
+  [(a : ν) → Fintype (ι a)] [(a : ν) → Fintype (τ a)]
+  (S : ν → Submodule ℂ (OriginalHolomorphicPeterssonSpace20261112.Forms N (j + 1)))
+  (e : (a : ν) → OrthonormalBasis (ι a) ℂ ↥(S a)) (hOrth : Orthonormal ℂ fun p => ↑((e p.fst) p.snd))
+  (hSpan : Submodule.span ℂ (Set.range fun p => ↑((e p.fst) p.snd)) = ⊤) (f : (a : ν) → τ a → ↥(S a))
+  (hf : ∀ (a : ν) (d : τ a), ‖f a d‖ = 1) (ξ : (a : ν) → ι a → τ a → ℂ)
+  (hExpand : ∀ (a : ν) (i : ι a), (e a) i = ∑ d, ξ a i d • f a d)
+  (hCoeff : ∀ (a : ν) (i : ι a) (d : τ a), ‖ξ a i d‖ ≤ Xi)
+  (hCardBasis : ∀ (a : ν), Fintype.card (ι a) ≤ N.divisors.card)
+  (hCardDilations : ∀ (a : ν), Fintype.card (τ a) ≤ N.divisors.card) (A : ℕ) (hA : 0 < A) (hAN : A.Coprime N)
+  (lam : (a : ν) → τ a → ℂ) (hLam : ∀ (a : ν) (d : τ a), ‖lam a d‖ ≤ ↑A.divisors.card)
+  (hABL :
+    ∀ (a : ν) (d : τ a) (n : ℕ),
+      0 < n →
+        n.Coprime A →
+          OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1) (↑(f a d))
+              Gamma0ActualCuspsSourceOnly.cuspOneMatrix (A * n) =
+            lam a d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑N) *
+              OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1) (↑(f a d))
+                Gamma0ActualCuspsSourceOnly.cuspOneMatrix n)
+  (J : Finset ℕ) (b : ℕ → ℂ) (hJ : ∀ n ∈ J, 0 < n ∧ n.Coprime A) (V : ℝ) :
+  (if |2 * ↑j + 2 - 1| ≤ V then
+      1 / (2 * Real.pi) *
+        ∑ i,
+          ‖∑ n ∈ J,
+                b n * P3Period64NativeReconstructionSourceOnly.e (-↑(1 * ↑A * ↑n) / ↑N) *
+                  (↑√(↑(2 * j + 1).factorial / (4 * Real.pi) ^ (2 * j + 1)) *
+                    OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1)
+                      ((OriginalHolomorphicPeterssonSpace20261112.formsBasis N (j + 1)) i)
+                      Gamma0ActualCuspsSourceOnly.cuspOneMatrix (A * n))‖ ^
+            2
+    else 0) ≤
+    Xi ^ 2 * ↑N.divisors.card ^ 3 * ↑A.divisors.card ^ 2 *
+      if |2 * ↑j + 2 - 1| ≤ V then
+        1 / (2 * Real.pi) *
+          ∑ i,
+            ‖∑ n ∈ J,
+                  b n * P3Period64NativeReconstructionSourceOnly.e (-↑(1 * 1 * ↑n) / ↑N) *
+                    (↑√(↑(2 * j + 1).factorial / (4 * Real.pi) ^ (2 * j + 1)) *
+                      OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1)
+                        ((OriginalHolomorphicPeterssonSpace20261112.formsBasis N (j + 1)) i)
+                        Gamma0ActualCuspsSourceOnly.cuspOneMatrix n)‖ ^
+              2
+      else 0
+'_private.ImbalancedChen.Part3ActualHolomorphicPacketAssembly.0.ImbalancedChen.Part3.ActualHolomorphicPacket20261209.forms_linearMap_basis_energy_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.ActualHolomorphicPacket20261209.formsBasis_packet_eq_sum_oldspaces' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.ImbalancedChen.Part3ActualHolomorphicPacketAssembly.0.ImbalancedChen.Part3.ActualHolomorphicPacket20261209.oldspace_divisor_loss' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.ActualHolomorphicPacket20261209.holomorphic_formsBasis_packet_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.HolomorphicAssemblyApplicationCheck.0.ImbalancedChen.Part3.ActualHolomorphicPacket20261209.checked_original_holomorphic_formsBasis_cut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+elapsed=4.35 rss_kb=6747648 exit=0

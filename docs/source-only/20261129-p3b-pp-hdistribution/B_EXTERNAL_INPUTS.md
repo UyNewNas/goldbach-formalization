@@ -6,6 +6,25 @@
 - 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
 - 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
 
+## 2026-12-09：S03 同权完整原 formsBasis 的有限聚合已验收
+
+在原实际 Petersson 空间内，新的 `holomorphic_formsBasis_packet_le`
+逐块消费已验收的 `holomorphic_oldspace_packet_le`，内部证明完整基能量
+不变性，再以原低层系数、基数与 Hecke 界得到 `Xi^2*d(N)^3*d(A)^2`。
+公用结论两侧均为既有 `formsBasis N (j+1)`；私有应用保留原 printed 行、
+`1/(2*pi)` 及 `k-1` 截断。没有块数/J 因子或输入目标型能量结论。
+
+原完整分解的正交/张成、单位 dilation、展开、统一 Xi、原 Hecke/ABL
+实例仍是同一经典输入的低层事实；本轮没有新字段或新外部公理。
+严格编译和独立内核各 2/2，通过 66,514 声明完整闭包与 14 条实际证明值
+消费路径；旧依赖重编 0，四个真实对象的新目录恢复导入和哈希核对通过。
+仅新增一个必要固定权稿内祖先，完整 H/S03、
+F041/F043/hUpper/S1 与数值覆盖增量 0。
+
+跨权 `holSpectrum` 的既有供应已定位；与原 H/k/RH 和测度的完整识别、
+全局经典实例、跨权与 Maass 聚合和最终统一 CR 仍 OPEN。
+详见[完整基聚合验收](evidence/f041_holomorphic_packet_assembly_20261209/README.md)。
+
 ## 2026-12-09：S03 实际全纯 oldspace 的有限稿内推导已验收
 
 公共 holomorphic_oldspace_packet_le 作用于原实际
