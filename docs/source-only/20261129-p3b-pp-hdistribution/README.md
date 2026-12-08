@@ -2,6 +2,24 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
+## 2026-12-08 follow-up: joint-context preflight executed; exact cache frontier measured
+
+Slava is available again with the pinned Lean 4.33.0-rc1. The unchanged
+eight-object preflight ran against the existing B upper package: the upper
+object matches its accepted hash, two foundation objects differ in size,
+and five A/prefix objects are absent. The gate stopped before Lean import.
+
+An existing C package has the exact A foundation hashes, but lacks required
+original Full87 objects. The saved incremental prefix archive was recovered
+and its seven oleans verified; it does not provide a complete import context.
+The fixed 62-object declaration inventory is not a rebuild count. No proof
+source, old cache, or A/C production job was changed; no payload rebuild ran.
+
+The next gate is recovery of the matching accepted A context, followed by the
+same joint preflight and application check. New verified mathematical suppliers,
+frozen formulas, S1 roots and numerical coverage remain zero. See the
+[measured preflight and restoration frontier](evidence/full87_joint_context_preflight_20261208/README.md).
+
 ## 2026-12-08: exact Full87 upper application check prepared; compilation blocked
 
 A source-only anonymous application check now connects the two accepted
