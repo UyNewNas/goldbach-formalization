@@ -1,0 +1,16 @@
+import ImbalancedChen.P5SelectedRealWholeAtomGroups
+#print axioms ImbalancedChen.P5Z.SelectedRealEndpointSupport.front_partition
+#print axioms ImbalancedChen.P5Z.SelectedRealEndpointSupport.selected_sum
+#print axioms ImbalancedChen.P5Z.SelectedRealEndpointSupport.selected_remainder_sum
+#print axioms ImbalancedChen.P5Z.SelectedRealEndpointSupport.remainder_log_squares
+#print axioms ImbalancedChen.P5Z.SelectedRealEndpointSupport.front_log_squares
+#print axioms ImbalancedChen.P5Z.SelectedRealEndpointSupport.endpoint_list_product
+#print axioms ImbalancedChen.P5Z.SelectedRealEndpointSupport.log_squares_support
+#print axioms ImbalancedChen.P5Z.SelectedRealEndpointSupport.original_endpoint_append_support
+#print axioms ImbalancedChen.P5Z.SelectedRealWholeAtomGroups.selected_remaining_partition
+#print axioms ImbalancedChen.P5Z.SelectedRealWholeAtomGroups.groups_partition
+#print axioms ImbalancedChen.P5Z.SelectedRealWholeAtomGroups.selected_endpoint_product
+#print axioms ImbalancedChen.P5Z.SelectedRealWholeAtomGroups.groups_endpoint_capacities
+#print axioms ImbalancedChen.P5Z.SelectedRealWholeAtomGroups.groups_label_word_partition
+#print axioms ImbalancedChen.P5Z.SelectedRealWholeAtomGroups.groups_all_tuples
+#print axioms ImbalancedChen.P5Z.SelectedRealWholeAtomGroups.groups_beta_endpoint

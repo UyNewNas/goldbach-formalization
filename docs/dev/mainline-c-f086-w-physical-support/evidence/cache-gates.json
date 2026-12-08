@@ -1,0 +1,128 @@
+[
+  {
+    "gate": "cache-backup",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-support-20261208-v2/cache-tools/lean_cache.py",
+      "backup",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-support-20261208-v2/lean-cache.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--output",
+      "/workspace/c-f086-w-physical-support-20261208-v2/cache-bundle",
+      "--chunk-mib",
+      "64",
+      "--report",
+      "/workspace/c-f086-w-physical-support-20261208-v2/cache-backup-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.5175614356994629,
+    "log_sha256": "dd7189984a4fee2069eca303c8331e8fb84649e35ac9061f1d396a1c0ac736be"
+  },
+  {
+    "gate": "cache-inspect",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-support-20261208-v2/cache-tools/lean_cache.py",
+      "inspect",
+      "--bundle",
+      "/workspace/c-f086-w-physical-support-20261208-v2/cache-bundle",
+      "--manifest-sha256",
+      "2aa2fad30bf788158940b409443956732eb5b3431c8e7fa1680fcbb355315d5a",
+      "--report",
+      "/workspace/c-f086-w-physical-support-20261208-v2/cache-inspect-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.04691171646118164,
+    "log_sha256": "452d72ed23bd5d67e7dd01b953eb778fee43b2bf784810e2504f283262424259"
+  },
+  {
+    "gate": "cache-restore",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-support-20261208-v2/cache-tools/lean_cache.py",
+      "restore",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-support-20261208-v2/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-physical-support-20261208-v2/cache-bundle",
+      "--manifest-sha256",
+      "2aa2fad30bf788158940b409443956732eb5b3431c8e7fa1680fcbb355315d5a",
+      "--report",
+      "/workspace/c-f086-w-physical-support-20261208-v2/cache-restore-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.36081361770629883,
+    "log_sha256": "6493fda9295cf145c28ea6dbeb26566436765251f25f1d32c24266079c22ef12"
+  },
+  {
+    "gate": "cache-verify",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-support-20261208-v2/cache-tools/lean_cache.py",
+      "verify",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-support-20261208-v2/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-physical-support-20261208-v2/cache-bundle",
+      "--manifest-sha256",
+      "2aa2fad30bf788158940b409443956732eb5b3431c8e7fa1680fcbb355315d5a",
+      "--report",
+      "/workspace/c-f086-w-physical-support-20261208-v2/cache-verify-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.1659531593322754,
+    "log_sha256": "15aae12c975d6bbdea50fbc5fc8080b6d2d7e562119fbf52b98681aa0f68e2a7"
+  },
+  {
+    "gate": "restored-resolution",
+    "command": [
+      "/opt/lean/bin/lean",
+      "--deps",
+      "ResolveWPhysicalSupportImports.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-support-restore-20261208.7m8jr5p9/src",
+    "exit": 0,
+    "seconds": 0.03339385986328125,
+    "log_sha256": "215ce8c16d7b19d07c1e29eaa65047a08ccb6bf947829a313ae13036f02ca0d2"
+  },
+  {
+    "gate": "restored-audit",
+    "command": [
+      "/opt/lean/bin/lean",
+      "-DwarningAsError=true",
+      "AuditWPhysicalSupport.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-support-restore-20261208.7m8jr5p9/src",
+    "exit": 0,
+    "seconds": 28.693148374557495,
+    "log_sha256": "04853a96c66441d55fea80d01030bcd6f828c93846fb2522c9c1bc1b564e647e"
+  },
+  {
+    "gate": "restored-kernel",
+    "command": [
+      "/opt/lean/bin/leanchecker",
+      "--verbose",
+      "ImbalancedChen.P5OriginalWPhysicalSupport"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-support-restore-20261208.7m8jr5p9/src",
+    "exit": 0,
+    "seconds": 26.973536014556885,
+    "log_sha256": "bafb73a0641989961e96acdf047eb7983cb8fa2f68da5d949460a5299bde3c44"
+  }
+]

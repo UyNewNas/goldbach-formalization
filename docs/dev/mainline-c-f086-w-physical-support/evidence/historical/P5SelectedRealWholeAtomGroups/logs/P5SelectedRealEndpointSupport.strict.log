@@ -1,0 +1,125 @@
+/workspace/c-f086-whole-atom-20261207.hFbv8P/src/ImbalancedChen/P5SelectedRealEndpointSupport.lean:33:56: error: unsolved goals
+case pos
+p : Policy
+u : Fin 4 → ℝ
+h0 : Selected p 0
+h1 : Selected p 1
+h2 : Selected p 2
+h3 : Selected p 3
+⊢ u 0 + (u 1 + (u 2 + u 3)) = u 0 + u 1 + u 2 + u 3
+
+case neg
+p : Policy
+u : Fin 4 → ℝ
+h0 : Selected p 0
+h1 : Selected p 1
+h2 : Selected p 2
+h3 : ¬Selected p 3
+⊢ u 0 + (u 1 + u 2) = u 0 + u 1 + u 2
+
+case pos
+p : Policy
+u : Fin 4 → ℝ
+h0 : Selected p 0
+h1 : Selected p 1
+h2 : ¬Selected p 2
+h3 : Selected p 3
+⊢ u 0 + (u 1 + u 3) = u 0 + u 1 + u 3
+
+case pos
+p : Policy
+u : Fin 4 → ℝ
+h0 : Selected p 0
+h1 : ¬Selected p 1
+h2 : Selected p 2
+h3 : Selected p 3
+⊢ u 0 + (u 2 + u 3) = u 0 + u 2 + u 3
+
+case pos
+p : Policy
+u : Fin 4 → ℝ
+h0 : ¬Selected p 0
+h1 : Selected p 1
+h2 : Selected p 2
+h3 : Selected p 3
+⊢ u 1 + (u 2 + u 3) = u 1 + u 2 + u 3
+/workspace/c-f086-whole-atom-20261207.hFbv8P/src/ImbalancedChen/P5SelectedRealEndpointSupport.lean:41:2: error: Type mismatch: After simplification, term
+  h
+ has type
+  selectedMass p u + (List.map u (remainderFront p)).sum = u 0 + (u 1 + (u 2 + u 3))
+but is expected to have type
+  selectedMass p u + (List.map u (remainderFront p)).sum = u 0 + u 1 + u 2 + u 3
+/workspace/c-f086-whole-atom-20261207.hFbv8P/src/ImbalancedChen/P5SelectedRealEndpointSupport.lean:57:12: error: interval_cases failed: could not find upper bound on i
+/workspace/c-f086-whole-atom-20261207.hFbv8P/src/ImbalancedChen/P5SelectedRealEndpointSupport.lean:57:12: error: interval_cases failed: could not find upper bound on i
+/workspace/c-f086-whole-atom-20261207.hFbv8P/src/ImbalancedChen/P5SelectedRealEndpointSupport.lean:57:12: error: interval_cases failed: could not find upper bound on i
+/workspace/c-f086-whole-atom-20261207.hFbv8P/src/ImbalancedChen/P5SelectedRealEndpointSupport.lean:57:12: error: interval_cases failed: could not find upper bound on i
+/workspace/c-f086-whole-atom-20261207.hFbv8P/src/ImbalancedChen/P5SelectedRealEndpointSupport.lean:62:63: error: unsolved goals
+case «3»
+u : Fin 4 → ℝ
+level : ℝ
+i : ℕ
+hi : 3 < front.length
+hg :
+  ∀ (j : Fin 4),
+    ((((if 0 < j then u 0 else 0) + if 1 < j then u 1 else 0) + if 2 < j then u 2 else 0) + if 3 < j then u 3 else 0) +
+        2 * u j ≤
+      level
+g0 : 2 * u 0 ≤ level
+g1 : u 0 + 2 * u 1 ≤ level
+g2 : u 0 + u 1 + 2 * u 2 ≤ level
+g3 : u 0 + u 1 + u 2 + 2 * u 3 ≤ level
+⊢ u 0 + (u 1 + u 2) + 2 * u 3 ≤ level
+/workspace/c-f086-whole-atom-20261207.hFbv8P/src/ImbalancedChen/P5SelectedRealEndpointSupport.lean:85:50: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ?x ^ ↑?n
+in the target expression
+  (↑N ^ u l[i]) ^ 2 = (↑N ^ u l[i]) ^ 2
+
+α : Type u_1
+N : ℕ
+hN : 1 < N
+u : α → ℝ
+l : List α
+level : ℝ
+hg : ∀ (i : ℕ) (hi : i < l.length), (List.map u (List.take i l)).sum + 2 * u l[i] ≤ level
+hn : 1 < ↑N
+hnpos : 0 < ↑N
+i : ℕ
+hi : i < l.length
+⊢ (↑N ^ u l[i]) ^ 2 = (↑N ^ u l[i]) ^ 2
+/workspace/c-f086-whole-atom-20261207.hFbv8P/src/ImbalancedChen/P5SelectedRealEndpointSupport.lean:108:8: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a => (List.map weight (List.take _a (l ++ t))).prod * weight (l ++ t)[_a] ^ 2 ≤ D
+Error: Application type mismatch: The argument
+  hi
+has type
+  i < (l ++ t).length
+but is expected to have type
+  _a < (l ++ t).length
+in the application
+  (l ++ t)[_a]
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+case neg
+α : Type u_1
+weight : α → ℝ
+l t : List α
+D R : ℝ
+hl : PrefixSquareBound weight D l
+ht : PrefixSquareBound weight R t
+hpos : 0 ≤ (List.map weight l).prod
+hbudget : (List.map weight l).prod * R ≤ D
+i : ℕ
+hi : i < (l ++ t).length
+hfront : ¬i < l.length
+k : ℕ := i - l.length
+hk : k < t.length
+heq : i = l.length + k
+⊢ (List.map weight (List.take i (l ++ t))).prod * weight (l ++ t)[i] ^ 2 ≤ D
+/workspace/c-f086-whole-atom-20261207.hFbv8P/src/ImbalancedChen/P5SelectedRealEndpointSupport.lean:159:4: error: Type mismatch: After simplification, term
+  hbudget
+ has type
+  u 0 + u 1 + u 2 + u 3 + ell ≤ level
+but is expected to have type
+  u 0 + (u 1 + (u 2 + u 3)) + ell ≤ level
