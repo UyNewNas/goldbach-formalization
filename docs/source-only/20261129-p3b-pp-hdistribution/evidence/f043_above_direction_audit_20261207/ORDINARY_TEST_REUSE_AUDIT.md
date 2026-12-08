@@ -2,6 +2,8 @@
 
 日期：2026-12-07。只读审计基线：`5a93693fc75782f6a4cf210e48c669ce2bcdfb9d`。
 
+**2026-12-08 续推更新：第 10 节沿原引用链补齐小尺度高尾；原低/高两项的源层应用推导现已完整核对，可统一取固定模式权 `J₀ = 4`。这是 SOURCE_DERIVATION_COMPLETE，不是 Lean 验收；原合同、F041 与 S1 闭包状态不变。第 9 节保留上一轮部分结果。**
+
 **2026-12-08 补充：已核对原引用中的有限四阶变换条件，完成低段及 `Y₀ ≥ 1/2` 高段的实际适用性计算；小尺度高尾与完整 Lean 实例化仍 OPEN。详见第 9 节。原八字段合同、F041 与 S1 验收状态不变。**
 
 ## 结论与范围
@@ -558,4 +560,251 @@ $$
 无需重建任何依赖。单独新增“有统一非零界则有中心界”或归一化 wrapper
 不会减少缺失输入，仍不准入。把高尾改成只覆盖 $Y\ge1/2$ 也不能供应当前消费者。
 本次原冻结公式新增闭包 **0**，S1 根结论新增闭包 **0**。
+
+
+## 10. 2026-12-08 续推：补齐小尺度高尾的原输入应用
+
+本节固定工作基线为 `b4eb5a319c94ab555e4bf6c81430309f2d36e86e`。
+本节补齐第 9 节留下的小尺度**源层适用性推导**：原实际普通测试的低段和高段
+均可统一由 `testWeight 4` 支付。尚未生成 `ClassicalInputs.test` 的 Lean
+证明项；原接口仍按既有八字段显式输入使用，正式验收保持 OPEN_OR_PARTIAL。
+F041、其他原字段、实际 `hAbove` 和 S1 根不因本节关闭。
+
+### 10.1 同一原引用链中的参数化估计
+
+Drappeau Lemma 4.4 的证明直接指向 BHM07b Lemma 2.1。
+核对 Blomer–Harcos–Michel，*A Burgess-like subconvex bound for twisted
+L-functions*，[作者 PDF](https://users.renyi.hu/~gharcos/burgess.pdf) 第 6–7 页，
+Lemma 2.1、(2.9)–(2.14) 与 Remark 2.1。
+已读 PDF 为 31 页、613598 bytes，SHA256
+`269dd6bf9e482bf79036c560645fe34f47e6dba12e1df8c401e43b071b70830c`。
+引用范围是该原变换引理及其归一化；不引入该论文其余定理或谱假设。
+
+令 $\varphi\in C_c^\infty((X,2X))$。若 $Z\ge1$ 且每个整数 $m\ge0$ 有
+$\|\varphi^{(m)}\|_\infty\ll_m(Z/X)^m$，原式 (2.14) 对任意固定实数 $p>1$
+给出
+
+$$
+|\widehat\varphi(t)|,\ |\check\varphi(t)|,\ |\widetilde\varphi(t)|
+ \le C_p\left(\frac Zt\right)^p
+       \left(t^{-1/2}+\frac Xt\right),
+\qquad t\ge\max(2X,1).
+$$
+
+这里把原文的衰减指数 $k$ 记为 $p$，与全纯权区分。
+原 PDF 字形已经直接核对：$Z\ge1$、$m\ge0$、$p>1$，
+并且 $t\ge\max(2X,1)$ **包括等号**。
+原文第 7 页明确保留这一门限，本应用也逐片支付它。
+没有使用未经核对的“所有 $t\ge1$、所有 $X$”版本。
+
+与第 9 节的四阶除幅不同，这里直接保留实际导数尺度
+$Z=2W$，$W=1+|\ell_0|\ge1$。
+原引理仍使用全阶条件；固定 $p=2$ 得到的是二次**模式损失**，
+不是声称只需二阶或四阶导数。
+
+### 10.2 同一实际测试的 17 片固定分割
+
+记 $f(q)=\texttt{spectralTest}\ \ell\ Y\ q$，已有支撑包含于
+$(Y/16,16Y)$。取 $a=\sqrt2$，并固定一个光滑非增 cutoff $\vartheta$，
+在 $u\le1$ 时等于 $1$，在 $u\ge11/10$ 时等于 $0$。
+该 cutoff 在全部实际参数之前固定；可由通常的光滑阶跃函数构造。
+
+对 $j=-8,\ldots,8$，定义
+
+$$
+\eta_j(u)=\vartheta(u/a^j)-\vartheta(u/a^{j-1}),
+\qquad c_j=\frac23a^j,\qquad X_j=c_jY.
+$$
+
+因为 $2/3<1/\sqrt2$ 且 $11/10<4/3$，
+
+$$
+\operatorname{supp}\eta_j
+ \subset [a^{j-1},(11/10)a^j]\Subset(c_j,2c_j).
+$$
+
+这组支撑具有固定重叠，不是不相交的 dyadic 开区间。
+在 $1/16\le u\le16$ 上，有限和精确望远镜化：
+
+$$
+\sum_{j=-8}^{8}\eta_j(u)
+ =\vartheta(u/16)-\vartheta(16\sqrt2\,u)=1.
+$$
+
+第一项为 $1$；第二项的参数至少为 $\sqrt2>11/10$，故为 $0$。
+因此
+
+$$
+f=\sum_{j=-8}^{8}f_j,\qquad
+f_j(q)=\eta_j(q/Y)f(q)\in C_c^\infty((X_j,2X_j)).
+$$
+
+这是原实际测试函数的有限线性分解；actual coefficients、Fourier 模式、
+谱标签、原 rho/keep/tag 和 owner 均不改变。
+
+### 10.3 全阶条件及常数先后顺序
+
+既有 `spectralTest_jet_bound` 给出一列先于 $\ell,Y$ 固定的
+$C_m=\texttt{testJetConstant}(m)$，使
+$\|f^{(m)}\|_\infty\le C_mW^mY^{-m}$。
+令 $A_r$ 为 17 个固定 $\eta_j$ 的 $r$ 阶导数范数的最大值。
+Leibniz 公式给出固定常数
+
+$$
+E_m=\sum_{r=0}^{m}\binom mr A_r C_{m-r},
+\qquad
+\|f_j^{(m)}\|_\infty\le E_m(W/Y)^m.
+$$
+
+这里用了 $W^{m-r}\le W^m$。
+又因 $c_j\le c_8=32/3$，取 $Z=2W$ 得到
+
+$$
+E_m(W/Y)^m
+ =E_m(c_j/2)^m(Z/X_j)^m
+ \le E_m(16/3)^m(Z/X_j)^m.
+$$
+
+故原 BHM 全阶条件被直接满足。每阶隐常数只依赖该阶及固定 cutoff；
+没有把先依赖 $\ell,Y$ 选择的常数移至量词之前。
+固定 $p=2$ 后，原引理常数 $C_B>0$ 对全部片及所有实际参数统一。
+
+### 10.4 小尺度高尾及真实变换归一化
+
+设 $0<Y<1/64$，原高区为 $T\ge\max(1,2Y)=1$。
+逐片有
+
+$$
+2X_j\le(64/3)Y<1/3<1\le T.
+$$
+
+所以 (2.14) 的门限被完整支付；取 $p=2$ 后，每片满足
+
+$$
+|\mathcal Bf_j(T)|
+ \le4C_BW^2\left(T^{-5/2}+c_jYT^{-3}\right).
+$$
+
+原定义与 BHM 的转换如下。记全纯标签为 $k_{\rm hol}$，
+$n=(k_{\rm hol}-1)_{\mathbb N}$。
+
+| 实际分支 | 与 BHM 的关系 |
+|---|---|
+| 正号 Maass，非零 $t$ | `printedPlus` 为 $4\widehat f(t)$。 |
+| 异号 Maass | 原生变换为 $2\check f(t)$。 |
+| 全纯同号，$k_{\rm hol}\ge2$ | $n=k_{\rm hol}-1=T$，原生变换为 $2\widetilde f(n)$。 |
+| 连续谱 | 相应实际 Maass 变换再除以 $4$。 |
+| 全纯异号 | 为零。 |
+
+正号采用原文 Remark 2.1 的 J 核表达式。对负实谱参，
+正号核的奇分子和奇分母相抵，异号核使用 $K_{-\nu}=K_\nu$，
+故可以取 $T=|t|$。本高区没有零谱参；原低区零点继续复用第 9 节的中心延拓。
+
+17 片的线性求和、$c_j<16$ 和最大原生因子 $4$ 给出保守共同界
+
+$$
+\|\texttt{multiplier}\|
+ \le4352C_BW^2\left(T^{-5/2}+YT^{-3}\right).
+$$
+
+其中 $4352=17\cdot4\cdot4\cdot16$。
+这是统一常数的明确吸收，不是新增数值证书。
+
+### 10.5 泛型全纯零阶边界
+
+不额外假设抽象全纯标签至少为 $2$。
+当 $k_{\rm hol}=0$ 时，当前自然数减法给出 $n=0$，但原高度为 $T=1$，
+不能将 $\widetilde f(0)$ 当作 BHM 的 $t\ge1$ 情形。
+
+既有历史源码 `Part3ActualJImaginarySmallQBound.lean` 的精确声明为：
+
+```lean
+theorem exists_generalJ_imaginary_small_q_bound (t : ℝ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ q ∈ Ioc (0 : ℝ) 1,
+      ‖generalJ (2 * I * (t : ℂ)) q‖ ≤ C
+```
+
+命名空间为 `ImbalancedChen.Part3.ActualJImaginarySmallQBound20261026b`；
+本地内容 Git blob 为 `2a7b7f82b530e38a21c0426b9d0e624a86faa362`。
+本次只核对该既有源码及数学使用方式，未确认其当前 B 树路径或新增验收；
+历史 SOURCE_ONLY 文件头不作为已验收证据。
+
+该既有论证是在固定阶的整个函数核上使用紧区间连续有界性。
+这里先固定调用 $t=0$，取得与全部 $\ell,Y$ 无关的 $C_J>0$；
+再由零阶测试界 $\|f(q)\|\le C_0$ 和 $16Y<1$，得到
+
+$$
+\|\operatorname{moment}(0,f)\|
+ \le C_JC_0\int_{Y/16}^{16Y}\frac{dq}{q}
+ =C_JC_0\log256.
+$$
+
+原生因子 $2$ 后记 $K_0=2C_JC_0\log256$。
+由于 $T=1$ 时 $T^{-5/2}+YT^{-3}=1+Y\ge1$ 且 $W^4\ge1$，
+该分支也由 $K_0W^4(T^{-5/2}+YT^{-3})$ 支付。
+这没有将固定 $t$ 的结果误用为所有谱高的统一界。
+当 $k_{\rm hol}=1$ 时原高度为 $0$，高区前提不成立；其低区已在第 9 节覆盖。
+
+### 10.6 合并全部尺度，保持原字段量词
+
+中间尺度 $1/64\le Y<1/2$ 使用第 9 节的 Drappeau 主界。
+此时
+
+$$
+\frac{(1+|\log Y|)(1+Y^{3/2})}{1+Y}\le1+\log64,
+$$
+
+故在 $T\ge1$ 上，
+
+$$
+D(Y,T)\le(1+\log64)T^{-3}
+ \le(1+\log64)T^{-5/2}.
+$$
+
+于是中间尺度的实际高尾由
+$2C_DM_4(1+\log64)W^4(T^{-5/2}+YT^{-3})$ 支付。
+结合本节及第 9 节：
+
+| 原要求／范围 | 统一支付 |
+|---|---|
+| 全部 $Y>0$ 的原低区 | 第 9 节有限四阶预算、实际归一化及中心延拓。 |
+| $Y\ge1/2$ 的原高区 | 第 9 节，常数 $8C_DM_4$。 |
+| $1/64\le Y<1/2$ 的原高区 | 本节有界对数比较。 |
+| $0<Y<1/64$ 的原高区 | BHM 参数 $Z=2W,p=2$、17 片分割及零阶边界。 |
+
+因为 $W^2\le W^4$，可先固定
+
+$$
+C_*=
+1+2C_DM_4+8C_DM_4+
+2C_DM_4(1+\log64)+4352C_B+K_0,
+$$
+
+再量化全部 $z,\mathrm{opp},\ell,Y>0,v$。
+取 $C_{\rm reg}=C_*$，原 `test` 的两项界在**源层应用计算**中均成立，
+其模式权可取 $J_0=4$，也可取任意更大的固定 $J_0$。
+没有改变谱高 $\texttt{regularBase}(Y)=\max(1,2Y)$、
+原高尾形状、实际归一化或常数先后顺序。
+此结论只处理 `test` 字段，不声称其他七字段已经实例化或同一真实谱族已全部绑定。
+
+### 10.7 验收层级、剩余成本与 terminal delta
+
+| 项目 | 本轮结果 |
+|---|---|
+| Active phase/root | B 线 S1 $b=3/4$ 的实际上界。 |
+| Goal / real consumer | 原 S08 `ClassicalInputs.test` → `f041RestrictedMedium_of_classical_spectral_inputs`。 |
+| Missing before | 小尺度 $0<Y<1/2,T\ge1$ 高尾的统一源层适用性；原完整 Lean 输入的构造/绑定。 |
+| Reused sources | 已登记 Drappeau 估计的原 BHM 引用链；既有实际支撑、每阶 jets、signed multiplier、中心延拓和零阶源码。 |
+| Necessary progress | 小尺度源层应用已补齐，低/高两项统一常数及固定模式权 $J_0=4$ 的推导已完整核对。 |
+| New verified Lean ancestors / finite coverage | 0 / 0。17 个固定 cutoff 不计为有限数值认证覆盖。 |
+| Missing after | 原合同下的完整 Lean 输入构造/绑定及其他原字段适用性；实际 `hAbove`、原 A/B 整合与根义务保持不变。 |
+| Source / formal status | SOURCE_DERIVATION_COMPLETE / NOT_LEAN_ACCEPTED；S08 正式 application_status 保持 OPEN_OR_PARTIAL。 |
+| Root / F041 closures | 0 / 0；不是无条件 `hUpper`。 |
+| Compilation / axioms / kernel | 本轮没有新 Lean 源码、对象、编译、公理审计或内核回放。 |
+| Next indispensable work | 以这份完整源层应用为依据核对原显式输入的实际绑定，继续其余真实必要前提；不再把小尺度对数比较列为未解决的源层问题。 |
+
+复用选择保持最小剩余成本：使用现成每阶 jets 和原引理的参数 $Z$，
+完成实际应用；没有重证 BHM/DI 的 Bessel 估计本体，也没有新建替代合同。
+外部定理证明本体仍按原政策保留在范围之外，不能为构造证明项而偷偷增设假设。
+本次未启动依赖重建；原冻结公式与 S1 根的新增验收闭包均为 **0**。
 

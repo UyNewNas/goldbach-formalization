@@ -6,6 +6,20 @@
 - 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
 - 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
 
+## 2026-12-08：S08 原普通测试的源层应用已完整核对
+
+原 `test` 的低段与全尺度高尾现在都有统一的源层应用推导，可取共同
+`J₀ = 4`。小尺度使用 Drappeau 原文所引 BHM Lemma 2.1 的导数参数
+`Z = 2*(1+|ell₀|)`、固定 17 片支撑分割和原含等号门限；
+中间尺度与低段复用既有四阶应用。常数在全部实际模式、尺度和谱点之前固定，
+包括泛型全纯零阶边界。详见[完整推导](evidence/f043_above_direction_audit_20261207/ORDINARY_TEST_REUSE_AUDIT.md#10-2026-12-08-续推补齐小尺度高尾的原输入应用)。
+
+记录为 **SOURCE_DERIVATION_COMPLETE / NOT_LEAN_ACCEPTED**：
+原八字段合同、外部定理本体边界及 S08 的正式 `OPEN_OR_PARTIAL` 状态保持不变。
+没有新 Lean 证明项、编译或内核验收；其他原输入、同一谱族绑定、实际
+`hAbove`、F041 和 S1 根未因这项推导关闭。原小尺度对数问题不再列为未解决的
+源层适用性缺口。
+
 ## 当前续推校准（2026-12-07）
 
 已完成[原 tagged 上界接线](evidence/f045_tagged_above_upper_20261207/README.md)：同一个选择式 width 同时消费原 exact-zero coprime correction 与当前 Above PP 供应者，直接构造旧 same-rho 上界的 `hSmooth` 前提。P=3 的 Above 输入为 `C_A*N/log^17 N`，原 log¹⁴ 损失支付后得到 log³ 精度。新定理保留 same actual `hAbove`、majorant、density、active cap、history/参数条件及原 ClassicalInputs；它是条件接线，不是新的解析估计或无条件 `hUpper` 闭合。一个新目标已 strict/kernel/type-value closure 通过；完整 F、S1 根和数值覆盖增量均为 0。
@@ -27,11 +41,11 @@
 | B-EXT-S05 | `regularSieve` | [Drappeau Proposition 4.7; Pascadi Lemma H](https://arxiv.org/abs/2404.04239v3) | 已有精确显式输入类型；实际实例化待核对 |
 | B-EXT-S06 | `exceptionalFixed` | [Pascadi Theorem A, (1.4)–(1.5)](https://arxiv.org/abs/2404.04239v3) | 已有精确显式输入类型；实际实例化待核对 |
 | B-EXT-S07 | `exceptionalAverage` | [Pascadi Theorem J](https://arxiv.org/abs/2404.04239v3) | 已有精确显式输入类型；实际实例化待核对 |
-| B-EXT-S08 | `test` | [Pascadi Lemma D, (3.20)–(3.21)](https://arxiv.org/abs/2404.04239v3) | 已有精确显式输入类型；实际实例化待核对 |
+| B-EXT-S08 | `test` | [Pascadi Lemma D, (3.20)–(3.21)](https://arxiv.org/abs/2404.04239v3) | 源层低/高应用已完整核对；Lean 实例化与验收仍 OPEN_OR_PARTIAL |
 
 上述八个字段的类型已经参与 F041 的已核验条件证明。外部定理证明本体不在本轮或后续 B 线工作范围内；不把已发表结果重新证明一遍。**登记不是文献陈述与 Lean 类型完全等价的自动证明，也不是八个假设已经实际成立。** 尤其 `trace`、`test` 和 packet/sieve 字段包含本项目归一化及实际适用性，仍须分清原外部定理结论与稿内桥接。完整类型取自固定源码，详见 JSON；不得在引用时扩大、削弱或删掉条件。
 
-同一真实 level z、平凡特征、cusps infinity / 1、Maass/holomorphic/continuous/exceptional 数据必须共享。正测度保留 1/cosh(pi*t)、1/(2*pi)、dt/pi。所有共同频率区间、符号、相位、谱权、coprimality 与常数先后顺序保留。已验收异常测试界无需重证；实际正号中心值与穿孔极限也已证明，且原 multiplier 已直接使用该延拓。支撑、端点 jets 与实际联合预算直接复用；剩余的统一常规测试界适用性保持 OPEN，详见本轮 ordinary test 审计。
+同一真实 level z、平凡特征、cusps infinity / 1、Maass/holomorphic/continuous/exceptional 数据必须共享。正测度保留 1/cosh(pi*t)、1/(2*pi)、dt/pi。所有共同频率区间、符号、相位、谱权、coprimality 与常数先后顺序保留。已验收异常测试界无需重证；实际正号中心值与穿孔极限也已证明，且原 multiplier 已直接使用该延拓。支撑、端点 jets 与实际联合预算直接复用；统一常规测试界的源层适用性已由上述 2026-12-08 推导核对，原 Lean 输入构造/绑定及正式验收仍 OPEN_OR_PARTIAL。详见 ordinary test 审计第 10 节。
 
 使用模式（接口示意，不是新 Lean 文件）：在现有 F041/F043 消费者的参数列表中传递原 `hClassical : ClassicalInputs ...`，调用 `f041RestrictedMedium_of_classical_spectral_inputs`；继续传递相同对象至 Singleton/Joint、实际 tagged smooth 消费者。不能用 `axiom`、`sorry`、`admit`、`native_decide`、`unsafe`、选择任意谱族、结论型结构字段或隐藏 premise 替代。已经存在的 `hClassical` 是显式输入，非新增公理。
 
@@ -79,4 +93,5 @@
 F041 已验收的根是相对显式经典谱输入的推导；`#print axioms` 基础公理报告不解除结构参数。F041/F043/F045/F050/F051/hUpper 仍 OPEN。原登记本身不新增证明，不是外部文献独立复审或最终生产验收；同日后续应用验收已由上述独立记录链接，未更改经典输入合同或看板闭合数。当前锁表直接引用和现有依赖是初始清单范围；未逐个穷尽所有传递外部引用。参考登记项不能直接作为已验收可调用供应者。
 
 原详细记录：[经典输入登记](evidence/f041_classical_input_registry_20261203/README.md)、[F041 消费者](evidence/f041_classical_medium_20261203/README.md)、[F041 修复后的真实 DAG](evidence/f086_retained_moving_actual_mesh_20261206/recovery/slava-f041-runtime-cross-repair-20261207/README.md)。
+
 

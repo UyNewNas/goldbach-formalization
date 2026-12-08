@@ -2,6 +2,22 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
+## 2026-12-08 continuation: ordinary test source application completed
+
+The remaining small-scale high tail is now covered at the source-application
+level. The original cited BHM Lemma 2.1 keeps the actual derivative parameter
+`Z = 2*(1+|ell₀|)`. Its exponent two, a fixed 17-piece smooth partition and
+the exact height threshold give the required high tail for `0 < Y₀ < 1/64`.
+The bounded intermediate scale and the previous Drappeau calculation cover
+the rest. The original low/high field can use one constant and `J₀ = 4`.
+See [the complete application, endpoint checks and remaining formal boundary](evidence/f043_above_direction_audit_20261207/ORDINARY_TEST_REUSE_AUDIT.md#10-2026-12-08-续推补齐小尺度高尾的原输入应用).
+
+This is `SOURCE_DERIVATION_COMPLETE / NOT_LEAN_ACCEPTED`. The exact eight-field
+contract and original external-body boundary are preserved. No Lean source,
+compiled object, numerical certificate or formula/root acceptance was added;
+the actual `hAbove` and A/B integration remain open. The S08 registry records
+source progress separately from its unchanged `OPEN_OR_PARTIAL` formal status.
+
 ## 2026-12-08: finite four-jet applicability in the original ordinary test input
 
 The original Drappeau Lemma 4.4 explicitly needs derivatives only through order
@@ -1290,5 +1306,6 @@ S3 的清理与恢复、Poisson、E1/E2、真实 HB 族 SW 冷链及完整 F041/
 详见 [本轮证明审计](EXACT_PRODUCT_PAYMENT_PROOF_AUDIT_20261201.md)、
 [准确源码与证据清单](EXACT_PRODUCT_PAYMENT_SOURCE_MANIFEST_20261201.json) 和
 [独立证据复核](evidence/exact_product_payment_20261201/root_receipt_integrity.json)。
+
 
 
