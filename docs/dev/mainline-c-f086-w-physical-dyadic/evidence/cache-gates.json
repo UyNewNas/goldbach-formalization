@@ -1,0 +1,152 @@
+[
+  {
+    "gate": "cache-backup",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-dyadic-20261208/cache-tools/lean_cache.py",
+      "backup",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-dyadic-20261208/lean-cache.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--output",
+      "/workspace/c-f086-w-physical-dyadic-20261208/cache-bundle",
+      "--chunk-mib",
+      "64",
+      "--report",
+      "/workspace/c-f086-w-physical-dyadic-20261208/cache-backup-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.4695737361907959,
+    "log_sha256": "3005a8878194cb0bc9cf31f0ee276de05c1d670bef3052fe8cfd87aa4c5df52b"
+  },
+  {
+    "gate": "cache-inspect",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-dyadic-20261208/cache-tools/lean_cache.py",
+      "inspect",
+      "--bundle",
+      "/workspace/c-f086-w-physical-dyadic-20261208/cache-bundle",
+      "--manifest-sha256",
+      "cd1e1612e1b0af71571f3e39ce26be1cff5aaba062e60d30a111210946fa3613",
+      "--report",
+      "/workspace/c-f086-w-physical-dyadic-20261208/cache-inspect-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.044734954833984375,
+    "log_sha256": "b0516d59f71b46217794415746b057316b8e0514ff2444ba17cffa6727336920"
+  },
+  {
+    "gate": "cache-restore",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-dyadic-20261208/cache-tools/lean_cache.py",
+      "restore",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-dyadic-20261208/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-physical-dyadic-20261208/cache-bundle",
+      "--manifest-sha256",
+      "cd1e1612e1b0af71571f3e39ce26be1cff5aaba062e60d30a111210946fa3613",
+      "--report",
+      "/workspace/c-f086-w-physical-dyadic-20261208/cache-restore-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.5699632167816162,
+    "log_sha256": "a11040d0e65349c7898a499b7e5d5b54f288cad2a647af0c05cf369dfe41e65c"
+  },
+  {
+    "gate": "cache-verify",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-dyadic-20261208/cache-tools/lean_cache.py",
+      "verify",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-dyadic-20261208/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-physical-dyadic-20261208/cache-bundle",
+      "--manifest-sha256",
+      "cd1e1612e1b0af71571f3e39ce26be1cff5aaba062e60d30a111210946fa3613",
+      "--report",
+      "/workspace/c-f086-w-physical-dyadic-20261208/cache-verify-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.16698908805847168,
+    "log_sha256": "f052e32a3b5ca9a4c90714dd21d7ae196caa3015dac577556c416137ab745956"
+  },
+  {
+    "gate": "restored-resolution",
+    "command": [
+      "/opt/lean/bin/lean",
+      "--deps",
+      "ResolveWPhysicalDyadicImports.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-dyadic-restore-20261208.5_he6s6x/src",
+    "exit": 0,
+    "seconds": 0.030328750610351562,
+    "log_sha256": "98bd93b3866dadc79bb3dd059f2523f690364a814e40f03893a84aec998741c9"
+  },
+  {
+    "gate": "restored-audit",
+    "command": [
+      "/opt/lean/bin/lean",
+      "-DwarningAsError=true",
+      "AuditWPhysicalDyadic.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-dyadic-restore-20261208.5_he6s6x/src",
+    "exit": 0,
+    "seconds": 6.049860715866089,
+    "log_sha256": "3e1fba369147844a20b1969962f24d386982b45fb818dfc3e5ad5cc66e28c3d5"
+  },
+  {
+    "gate": "restored-kernel",
+    "command": [
+      "/opt/lean/bin/leanchecker",
+      "--verbose",
+      "ImbalancedChen.P5OriginalWPhysicalDyadic"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-dyadic-restore-20261208.5_he6s6x/src",
+    "exit": 0,
+    "seconds": 22.8728985786438,
+    "log_sha256": "e7ea77e19374fbd25637a609d8de315bc9aeea0df1f2ca776b6618e52bb53f37"
+  },
+  {
+    "gate": "restored-supplier-audit",
+    "command": [
+      "/opt/lean/bin/lean",
+      "-DwarningAsError=true",
+      "AuditDyadicSupplier.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-dyadic-restore-20261208.5_he6s6x/src",
+    "exit": 0,
+    "seconds": 5.367051362991333,
+    "log_sha256": "41ca795e9aad1dafd519b3b1af20ded30380c2899ac041664509070d229c0d15"
+  },
+  {
+    "gate": "restored-supplier-kernel",
+    "command": [
+      "/opt/lean/bin/leanchecker",
+      "--verbose",
+      "ImbalancedChen.P5UniqueHalfOpenDyadicFactors"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-dyadic-restore-20261208.5_he6s6x/src",
+    "exit": 0,
+    "seconds": 22.94784188270569,
+    "log_sha256": "fd58380648c8014289697446df184de2415924e81f6d05096089c152f9698282"
+  }
+]
