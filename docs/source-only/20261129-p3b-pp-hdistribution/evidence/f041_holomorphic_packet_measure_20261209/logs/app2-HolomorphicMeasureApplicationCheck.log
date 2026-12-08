@@ -1,0 +1,20 @@
+HolomorphicMeasureApplicationCheck.lean:66:2: error: Type mismatch: After simplification, term
+  h
+ has type
+  @LE.le ℝ Real.instLE
+    (∫ (v : Index N M (HolomorphicIndex N)) in spectralCut (regularHeight t (holomorphicWeight N)) V,
+      ‖∑ n ∈ J, b n * dephase s A N n * row RM (holomorphicRow N) true v (s * ↑A * ↑n)‖ ^
+        2 ∂Measure.sum fun v => ENNReal.ofReal (1 / (2 * Real.pi)) • Measure.dirac (Sum.inr (Sum.inl v)))
+    (Xi ^ 2 * ↑(#N.divisors) ^ 3 * ↑(#A.divisors) ^ 2 *
+      ∫ (v : Index N M (HolomorphicIndex N)) in spectralCut (regularHeight t (holomorphicWeight N)) V,
+        ‖∑ x ∈ J, b x * dephase s 1 N x * row RM (holomorphicRow N) true v (s * ↑x)‖ ^
+          2 ∂Measure.sum fun v => ENNReal.ofReal (1 / (2 * Real.pi)) • Measure.dirac (Sum.inr (Sum.inl v)))
+but is expected to have type
+  @LE.le ℝ Real.instLE
+    (∫ (v : Index N M (HolomorphicIndex N)) in spectralCut (regularHeight t (holomorphicWeight N)) V,
+      ‖∑ n ∈ J, b n * dephase s A N n * row RM (holomorphicRow N) true v (s * ↑A * ↑n)‖ ^
+        2 ∂Measure.sum fun h => ENNReal.ofReal (1 / (2 * Real.pi)) • Measure.dirac (Sum.inr (Sum.inl h)))
+    (Xi ^ 2 * ↑(#N.divisors) ^ 3 * ↑(#A.divisors) ^ 2 *
+      ∫ (v : Index N M (HolomorphicIndex N)) in spectralCut (regularHeight t (holomorphicWeight N)) V,
+        ‖∑ n ∈ J, b n * dephase s 1 N n * row RM (holomorphicRow N) true v (s * ↑n)‖ ^
+          2 ∂Measure.sum fun h => ENNReal.ofReal (1 / (2 * Real.pi)) • Measure.dirac (Sum.inr (Sum.inl h)))

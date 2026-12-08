@@ -1,0 +1,150 @@
+ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_cut_integral✝ (N : ℕ) [NeZero N] {M : Type} [Countable M]
+  [MeasurableSpace M] [MeasurableSingletonClass M] (t : M → ℝ) (V : ℝ) (F : Index N M (HolomorphicIndex N) → ℝ) :
+  MeasureTheory.Integrable F
+      ((holomorphicMeasure N).restrict
+        (RegularPositiveMeasureExhaustion20261102.spectralCut
+          (ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ t (holomorphicWeight N)) V)) ∧
+    ∫ (v : Index N M (HolomorphicIndex N)) in
+        RegularPositiveMeasureExhaustion20261102.spectralCut
+          (ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ t (holomorphicWeight N)) V,
+        F v ∂holomorphicMeasure N =
+      1 / (2 * Real.pi) *
+        ∑ j ∈ ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphicWeights✝ V, ∑ i, F (Sum.inr (Sum.inl ⟨j, i⟩))
+ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_row_positive✝ (N : ℕ) [NeZero N] {M : Type}
+  (RM : Bool → M → ℤ → ℂ) (v : HolomorphicIndex N) (n : ℕ) (hn : 0 < n) :
+  row RM (holomorphicRow N) true (Sum.inr (Sum.inl v)) ↑n =
+    (ActualHolomorphicPacket20261209.printedCoeffMap N v.fst n)
+      ((OriginalHolomorphicPeterssonSpace20261112.formsBasis N (v.fst + 1)) v.snd)
+ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_positive_packet✝ (N : ℕ) [NeZero N] {M : Type}
+  (RM : Bool → M → ℤ → ℂ) (A : ℕ) (hA : 0 < A) (J : Finset ℕ) (b : ℕ → ℂ) (hJ : ∀ n ∈ J, 0 < n)
+  (v : HolomorphicIndex N) :
+  ∑ n ∈ J,
+      b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ 1 A N n *
+        row RM (holomorphicRow N) true (Sum.inr (Sum.inl v)) (1 * ↑A * ↑n) =
+    (ActualHolomorphicPacket20261209.packetMap N v.fst A J b)
+      ((OriginalHolomorphicPeterssonSpace20261112.formsBasis N (v.fst + 1)) v.snd)
+ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_negative_packet✝ (N : ℕ) [NeZero N] {M : Type}
+  (RM : Bool → M → ℤ → ℂ) (A : ℕ) (J : Finset ℕ) (b : ℕ → ℂ) (v : HolomorphicIndex N) :
+  ∑ n ∈ J,
+      b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ (-1) A N n *
+        row RM (holomorphicRow N) true (Sum.inr (Sum.inl v)) (-1 * ↑A * ↑n) =
+    0
+ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_negative_integral✝ (N : ℕ) [NeZero N] {M : Type}
+  [Countable M] [MeasurableSpace M] [MeasurableSingletonClass M] (t : M → ℝ) (RM : Bool → M → ℤ → ℂ) (V : ℝ) (A : ℕ)
+  (J : Finset ℕ) (b : ℕ → ℂ) :
+  ∫ (v : Index N M (HolomorphicIndex N)) in
+      RegularPositiveMeasureExhaustion20261102.spectralCut
+        (ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ t (holomorphicWeight N)) V,
+      ‖∑ n ∈ J,
+            b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ (-1) A N n *
+              row RM (holomorphicRow N) true v (-1 * ↑A * ↑n)‖ ^
+        2 ∂holomorphicMeasure N =
+    0
+ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_packet_integral_le.{u_1, u_2, u_3} (Xi : ℝ) (hXi : 0 ≤ Xi)
+  (N : ℕ) [NeZero N] {ν : ℕ → Type u_1} [(j : ℕ) → Fintype (ν j)] {ι : (j : ℕ) → ν j → Type u_2}
+  {τ : (j : ℕ) → ν j → Type u_3} [(j : ℕ) → (a : ν j) → Fintype (ι j a)] [(j : ℕ) → (a : ν j) → Fintype (τ j a)]
+  (S : (j : ℕ) → ν j → Submodule ℂ (OriginalHolomorphicPeterssonSpace20261112.Forms N (j + 1)))
+  (e : (j : ℕ) → (a : ν j) → OrthonormalBasis (ι j a) ℂ ↥(S j a))
+  (hOrth : ∀ (j : ℕ), Orthonormal ℂ fun p => ↑((e j p.fst) p.snd))
+  (hSpan : ∀ (j : ℕ), Submodule.span ℂ (Set.range fun p => ↑((e j p.fst) p.snd)) = ⊤)
+  (f : (j : ℕ) → (a : ν j) → τ j a → ↥(S j a)) (hf : ∀ (j : ℕ) (a : ν j) (d : τ j a), ‖f j a d‖ = 1)
+  (ξ : (j : ℕ) → (a : ν j) → ι j a → τ j a → ℂ)
+  (hExpand : ∀ (j : ℕ) (a : ν j) (i : ι j a), (e j a) i = ∑ d, ξ j a i d • f j a d)
+  (hCoeff : ∀ (j : ℕ) (a : ν j) (i : ι j a) (d : τ j a), ‖ξ j a i d‖ ≤ Xi)
+  (hCardBasis : ∀ (j : ℕ) (a : ν j), Fintype.card (ι j a) ≤ N.divisors.card)
+  (hCardDilations : ∀ (j : ℕ) (a : ν j), Fintype.card (τ j a) ≤ N.divisors.card) (A : ℕ) (hA : 0 < A)
+  (hAN : A.Coprime N) (lam : (j : ℕ) → (a : ν j) → τ j a → ℂ)
+  (hLam : ∀ (j : ℕ) (a : ν j) (d : τ j a), ‖lam j a d‖ ≤ ↑A.divisors.card)
+  (hABL :
+    ∀ (j : ℕ) (a : ν j) (d : τ j a) (n : ℕ),
+      0 < n →
+        n.Coprime A →
+          OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1) (↑(f j a d))
+              Gamma0ActualCuspsSourceOnly.cuspOneMatrix (A * n) =
+            lam j a d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑N) *
+              OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1) (↑(f j a d))
+                Gamma0ActualCuspsSourceOnly.cuspOneMatrix n)
+  (J : Finset ℕ) (b : ℕ → ℂ) (hJ : ∀ n ∈ J, 0 < n ∧ n.Coprime A) {M : Type} [Countable M] [MeasurableSpace M]
+  [MeasurableSingletonClass M] (t : M → ℝ) (RM : Bool → M → ℤ → ℂ) (V : ℝ) (s : ℤ) (hs : s = 1 ∨ s = -1) :
+  ∫ (v : Index N M (HolomorphicIndex N)) in
+      RegularPositiveMeasureExhaustion20261102.spectralCut
+        (ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ t (holomorphicWeight N)) V,
+      ‖∑ n ∈ J,
+            b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ s A N n *
+              row RM (holomorphicRow N) true v (s * ↑A * ↑n)‖ ^
+        2 ∂holomorphicMeasure N ≤
+    Xi ^ 2 * ↑N.divisors.card ^ 3 * ↑A.divisors.card ^ 2 *
+      ∫ (v : Index N M (HolomorphicIndex N)) in
+        RegularPositiveMeasureExhaustion20261102.spectralCut
+          (ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ t (holomorphicWeight N)) V,
+        ‖∑ n ∈ J,
+              b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ s 1 N n *
+                row RM (holomorphicRow N) true v (s * ↑1 * ↑n)‖ ^
+          2 ∂holomorphicMeasure N
+ImbalancedChen.Part3.M001.F041Drappeau20261203.checked_original_holomorphic_measure_packet✝.{u_1, u_2, u_3} (Xi : ℝ)
+  (hXi : 0 ≤ Xi) (N : ℕ) [NeZero N] {ν : ℕ → Type u_1} [(j : ℕ) → Fintype (ν j)] {ι : (j : ℕ) → ν j → Type u_2}
+  {τ : (j : ℕ) → ν j → Type u_3} [(j : ℕ) → (a : ν j) → Fintype (ι j a)] [(j : ℕ) → (a : ν j) → Fintype (τ j a)]
+  (S : (j : ℕ) → ν j → Submodule ℂ (OriginalHolomorphicPeterssonSpace20261112.Forms N (j + 1)))
+  (e : (j : ℕ) → (a : ν j) → OrthonormalBasis (ι j a) ℂ ↥(S j a))
+  (hOrth : ∀ (j : ℕ), Orthonormal ℂ fun p => ↑((e j p.fst) p.snd))
+  (hSpan : ∀ (j : ℕ), Submodule.span ℂ (Set.range fun p => ↑((e j p.fst) p.snd)) = ⊤)
+  (f : (j : ℕ) → (a : ν j) → τ j a → ↥(S j a)) (hf : ∀ (j : ℕ) (a : ν j) (d : τ j a), ‖f j a d‖ = 1)
+  (ξ : (j : ℕ) → (a : ν j) → ι j a → τ j a → ℂ)
+  (hExpand : ∀ (j : ℕ) (a : ν j) (i : ι j a), (e j a) i = ∑ d, ξ j a i d • f j a d)
+  (hCoeff : ∀ (j : ℕ) (a : ν j) (i : ι j a) (d : τ j a), ‖ξ j a i d‖ ≤ Xi)
+  (hCardBasis : ∀ (j : ℕ) (a : ν j), Fintype.card (ι j a) ≤ N.divisors.card)
+  (hCardDilations : ∀ (j : ℕ) (a : ν j), Fintype.card (τ j a) ≤ N.divisors.card) (A : ℕ) (hA : 0 < A)
+  (hAN : A.Coprime N) (lam : (j : ℕ) → (a : ν j) → τ j a → ℂ)
+  (hLam : ∀ (j : ℕ) (a : ν j) (d : τ j a), ‖lam j a d‖ ≤ ↑A.divisors.card)
+  (hABL :
+    ∀ (j : ℕ) (a : ν j) (d : τ j a) (n : ℕ),
+      0 < n →
+        n.Coprime A →
+          OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1) (↑(f j a d))
+              Gamma0ActualCuspsSourceOnly.cuspOneMatrix (A * n) =
+            lam j a d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑N) *
+              OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1) (↑(f j a d))
+                Gamma0ActualCuspsSourceOnly.cuspOneMatrix n)
+  (J : Finset ℕ) (b : ℕ → ℂ) (hJ : ∀ n ∈ J, 0 < n ∧ n.Coprime A) {M : Type} [Countable M] [MeasurableSpace M]
+  [MeasurableSingletonClass M] (t : M → ℝ) (RM : Bool → M → ℤ → ℂ) (V : ℝ) (s : ℤ) (hs : s = 1 ∨ s = -1) :
+  (∫ (v : Index N M (HolomorphicIndex N)) in
+      RegularPositiveMeasureExhaustion20261102.spectralCut
+        (ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ t (holomorphicWeight N)) V,
+      ‖∑ n ∈ J,
+            b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ s A N n *
+              ImbalancedChen.Part3.M001.F041Drappeau20261203.signedRow✝ ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                (s * ↑A * ↑n)‖ ^
+        2 ∂MeasureTheory.Measure.sum fun h =>
+        ENNReal.ofReal (1 / (2 * Real.pi)) • MeasureTheory.Measure.dirac (Sum.inr (Sum.inl h))) ≤
+    Xi ^ 2 * ↑N.divisors.card ^ 3 * ↑A.divisors.card ^ 2 *
+      ∫ (v : Index N M (HolomorphicIndex N)) in
+        RegularPositiveMeasureExhaustion20261102.spectralCut
+          (ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ t (holomorphicWeight N)) V,
+        ‖∑ n ∈ J,
+              b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ s 1 N n *
+                ImbalancedChen.Part3.M001.F041Drappeau20261203.signedRow✝ ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                  (s * ↑n)‖ ^
+          2 ∂MeasureTheory.Measure.sum fun h =>
+          ENNReal.ofReal (1 / (2 * Real.pi)) • MeasureTheory.Measure.dirac (Sum.inr (Sum.inl h))
+'_private.ImbalancedChen.Part3ActualHolomorphicPacketMeasure.0.ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_cut_integral' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.ImbalancedChen.Part3ActualHolomorphicPacketMeasure.0.ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_row_positive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.ImbalancedChen.Part3ActualHolomorphicPacketMeasure.0.ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_positive_packet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.ImbalancedChen.Part3ActualHolomorphicPacketMeasure.0.ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_negative_packet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.ImbalancedChen.Part3ActualHolomorphicPacketMeasure.0.ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_negative_integral' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_packet_integral_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.HolomorphicMeasureApplicationCheck.0.ImbalancedChen.Part3.M001.F041Drappeau20261203.checked_original_holomorphic_measure_packet' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+elapsed=4.96 rss_kb=7301264 exit=0

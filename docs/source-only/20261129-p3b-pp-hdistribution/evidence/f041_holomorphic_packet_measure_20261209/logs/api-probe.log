@@ -1,0 +1,52 @@
+API MeasureTheory.Measure.restrict_sum: ∀ {α : Type u_2} {ι : Type u_6} {m0 : MeasurableSpace α}
+  (μ : ι → MeasureTheory.Measure α) {s : Set α},
+  MeasurableSet s → (MeasureTheory.Measure.sum μ).restrict s = MeasureTheory.Measure.sum fun i => (μ i).restrict s
+MISSING MeasureTheory.Measure.restrict_dirac
+API MeasureTheory.integral_sum_dirac: ∀ {ι : Type u_1} {X : Type u_2} {E : Type u_3} [Countable ι]
+  {mX : MeasurableSpace X} [inst : NormedAddCommGroup E] {f : X → E} [inst_1 : NormedSpace ℝ E]
+  [MeasurableSingletonClass X] {x : ι → X} {c : ι → ENNReal} [FiniteDimensional ℝ E],
+  (∀ (i : ι), c i ≠ ⊤) →
+    (∫ (x : X), f x ∂MeasureTheory.Measure.sum fun i => c i • MeasureTheory.Measure.dirac (x i)) =
+      ∑' (i : ι), (c i).toReal • f (x i)
+API MeasureTheory.integrable_sum_dirac: ∀ {ι : Type u_1} {X : Type u_2} {E : Type u_3} [Countable ι]
+  {mX : MeasurableSpace X} [inst : NormedAddCommGroup E] {f : X → E} [MeasurableSingletonClass X] {x : ι → X}
+  {c : ι → ENNReal},
+  (∀ (i : ι), c i ≠ ⊤) →
+    (Summable fun i => (c i).toReal * ‖f (x i)‖) →
+      MeasureTheory.Integrable f (MeasureTheory.Measure.sum fun i => c i • MeasureTheory.Measure.dirac (x i))
+API MeasureTheory.integral_indicator: ∀ {X : Type u_1} {E : Type u_3} {mX : MeasurableSpace X}
+  [inst : NormedAddCommGroup E] [inst_1 : NormedSpace ℝ E] {f : X → E} {s : Set X} {μ : MeasureTheory.Measure X},
+  MeasurableSet s → ∫ (x : X), s.indicator f x ∂μ = ∫ (x : X) in s, f x ∂μ
+API MeasureTheory.integral_finset_sum_measure: ∀ {α : Type u_1} {G : Type u_5} [inst : NormedAddCommGroup G]
+  [inst_1 : NormedSpace ℝ G] {ι : Type u_6} {m : MeasurableSpace α} {f : α → G} {μ : ι → MeasureTheory.Measure α}
+  {s : Finset ι},
+  (∀ i ∈ s, MeasureTheory.Integrable f (μ i)) → ∫ (a : α), f a ∂∑ i ∈ s, μ i = ∑ i ∈ s, ∫ (a : α), f a ∂μ i
+API MeasureTheory.integrable_finset_sum_measure: ∀ {α : Type u_1} {ε : Type u_5} [inst : TopologicalSpace ε]
+  [inst_1 : ContinuousENorm ε] [TopologicalSpace.PseudoMetrizableSpace ε] {ι : Type u_8} {m : MeasurableSpace α}
+  {f : α → ε} {μ : ι → MeasureTheory.Measure α} {s : Finset ι},
+  MeasureTheory.Integrable f (∑ i ∈ s, μ i) ↔ ∀ i ∈ s, MeasureTheory.Integrable f (μ i)
+API MeasureTheory.integrable_dirac: ∀ {α : Type u_1} {ε : Type u_5} {m : MeasurableSpace α} [inst : TopologicalSpace ε]
+  [inst_1 : ContinuousENorm ε] [MeasurableSingletonClass α] {a : α} {f : α → ε},
+  ‖f a‖ₑ < ⊤ → MeasureTheory.Integrable f (MeasureTheory.Measure.dirac a)
+API MeasureTheory.integral_dirac: ∀ {α : Type u_1} {E : Type u_2} [inst : NormedAddCommGroup E]
+  [inst_1 : NormedSpace ℝ E] [hE : CompleteSpace E] [inst_2 : MeasurableSpace α] [MeasurableSingletonClass α]
+  (f : α → E) (a : α), ∫ (x : α), f x ∂MeasureTheory.Measure.dirac a = f a
+API MeasureTheory.integral_smul_measure: ∀ {α : Type u_1} {G : Type u_5} [inst : NormedAddCommGroup G]
+  [inst_1 : NormedSpace ℝ G] {m : MeasurableSpace α} {μ : MeasureTheory.Measure α} (f : α → G) (c : ENNReal),
+  ∫ (x : α), f x ∂c • μ = c.toReal • ∫ (x : α), f x ∂μ
+API MeasureTheory.integrable_sum_measure: ∀ {ι : Type u_1} {X : Type u_2} {E : Type u_3} [Countable ι]
+  {mX : MeasurableSpace X} [inst : NormedAddCommGroup E] {μ : ι → MeasureTheory.Measure X} {f : X → E},
+  (∀ (i : ι), MeasureTheory.Integrable f (μ i)) →
+    (Summable fun i => ∫ (x : X), ‖f x‖ ∂μ i) → MeasureTheory.Integrable f (MeasureTheory.Measure.sum μ)
+API Nat.le_ceil: ∀ {R : Type u_1} [inst : Semiring R] [inst_1 : LinearOrder R] [inst_2 : FloorSemiring R] (a : R),
+  a ≤ ↑⌈a⌉₊
+API Nat.le_floor: ∀ {α : Type u_2} [inst : Semiring α] [inst_1 : PartialOrder α] [inst_2 : FloorSemiring α] {a : α}
+  {n : ℕ}, ↑n ≤ a → n ≤ ⌊a⌋₊
+API tsum_eq_sum: ∀ {α : Type u_1} {β : Type u_2} [inst : AddCommMonoid α] [inst_1 : TopologicalSpace α] {f : β → α}
+  {L : SummationFilter β} [L.LeAtTop] {s : Finset β}, (∀ b ∉ s, f b = 0) → ∑'[L] (b : β), f b = ∑ b ∈ s, f b
+API Summable.tsum_sigma: ∀ {α : Type u_1} {β : Type u_2} [inst : AddCommGroup α] [inst_1 : UniformSpace α]
+  [IsUniformAddGroup α] [CompleteSpace α] [T0Space α] {γ : β → Type u_4} {f : (b : β) × γ b → α},
+  Summable f → ∑' (p : (b : β) × γ b), f p = ∑' (b : β) (c : γ b), f ⟨b, c⟩
+MISSING Function.HasFiniteSupport.summable
+API ImbalancedChen.Part3.ActualContinuousPoincarePairing20261110.originalFrame: Bool →
+  Matrix.SpecialLinearGroup (Fin 2) ℤ

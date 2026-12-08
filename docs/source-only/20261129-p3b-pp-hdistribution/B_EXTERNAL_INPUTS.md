@@ -6,6 +6,25 @@
 - 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
 - 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
 
+## 2026-12-09：S03 原 H 原子测度与全权有限截断汇总已验收
+
+新的 `holomorphic_packet_integral_le` 在既有 canonical
+`Σ j, BasisIndex N (j+1)` 和原 printed 行上，内部证明原 H 原子测度
+的受限可积性及原 `|k-1|≤V` cutoff 的完整基有限求和身份；原 `1/(2*pi)`
+保留。正号逐权消费已验收完整基比较，负号由原 row 非正频率零延拓归零，
+统一损失为 `Xi^2*d(N)^3*d(A)^2`。没有输入目标型能量界、可积性或自由行匹配。
+
+原实际几何、单位 dilation、展开、统一 Xi、约数基数和 Hecke／ABL
+低层事实继续显式。完整 H 经典实例、原全谱 trace 同族绑定、Maass、
+M+H 合并和最终统一 CR 仍 OPEN；本轮不扩展到这些外部证明本体。
+原八字段及 `B_EXTERNAL_INPUTS.json` 字节保持不变。
+
+strict/kernel 各 **2/2**，完整闭包 **67,706** 声明、未解析 0、标准三公理；
+**23** 条必需证明值消费路径、2 个可选别名实际路径、9 项缓存绑定均通过。
+旧依赖重编 0；四个真实对象的归档哈希和新目录恢复导入通过。
+仅计 **1 个必要稿内 H 测度汇总祖先**；完整 H/S03、F041/F043/hUpper/S1
+及数值覆盖增量 0。详见[本轮范围与验收](evidence/f041_holomorphic_packet_measure_20261209/README.md)。
+
 ## 2026-12-09：S03 同权完整原 formsBasis 的有限聚合已验收
 
 在原实际 Petersson 空间内，新的 `holomorphic_formsBasis_packet_le`

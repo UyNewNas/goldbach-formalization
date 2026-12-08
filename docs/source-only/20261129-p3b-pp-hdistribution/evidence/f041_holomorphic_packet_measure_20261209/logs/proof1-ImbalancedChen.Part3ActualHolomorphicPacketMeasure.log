@@ -1,0 +1,79 @@
+ImbalancedChen/Part3ActualHolomorphicPacketMeasure.lean:141:4: error: typeclass instance problem is stuck
+  NeZero ?m.8
+
+Note: Lean will not try to resolve this typeclass instance problem because the third type argument to `NeZero` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+ImbalancedChen/Part3ActualHolomorphicPacketMeasure.lean:152:6: error: typeclass instance problem is stuck
+  NeZero (?m.50 n)
+
+Note: Lean will not try to resolve this typeclass instance problem because the third type argument to `NeZero` contains metavariables. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+ImbalancedChen/Part3ActualHolomorphicPacketMeasure.lean:171:6: error: typeclass instance problem is stuck
+  NeZero (?m.42 n)
+
+Note: Lean will not try to resolve this typeclass instance problem because the third type argument to `NeZero` contains metavariables. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+ImbalancedChen/Part3ActualHolomorphicPacketMeasure.lean:189:13: error(lean.unknownIdentifier): Unknown identifier `holomorphic_negative_packet`
+ImbalancedChen/Part3ActualHolomorphicPacketMeasure.lean:189:2: error: `simp` made no progress
+ImbalancedChen/Part3ActualHolomorphicPacketMeasure.lean:240:13: error(lean.unknownIdentifier): Unknown identifier `holomorphic_positive_packet`
+ImbalancedChen/Part3ActualHolomorphicPacketMeasure.lean:240:13: error: `simp` made no progress
+ImbalancedChen/Part3ActualHolomorphicPacketMeasure.lean:257:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∫ (v : Index N M (HolomorphicIndex N)) in spectralCut (regularHeight t (holomorphicWeight N)) V,
+    ‖∑ n ∈ J, b n * dephase (-1) 1 N n * row RM (holomorphicRow N) true v (-1 * ↑1 * ↑n)‖ ^ 2 ∂holomorphicMeasure N
+in the target expression
+  0 ≤
+    Xi ^ 2 * ↑(#N.divisors) ^ 3 * ↑(#A.divisors) ^ 2 *
+      ∫ (v : Index N M (HolomorphicIndex N)) in spectralCut (regularHeight t (holomorphicWeight N)) V,
+        ‖∑ n ∈ J, b n * dephase (-1) 1 N n * row RM (holomorphicRow N) true v (-1 * 1 * ↑n)‖ ^ 2 ∂holomorphicMeasure N
+
+case inr
+Xi : ℝ
+hXi : 0 ≤ Xi
+N : ℕ
+inst✝⁶ : NeZero N
+ν : ℕ → Type u_1
+inst✝⁵ : (j : ℕ) → Fintype (ν j)
+ι : (j : ℕ) → ν j → Type u_2
+τ : (j : ℕ) → ν j → Type u_3
+inst✝⁴ : (j : ℕ) → (a : ν j) → Fintype (ι j a)
+inst✝³ : (j : ℕ) → (a : ν j) → Fintype (τ j a)
+S : (j : ℕ) → ν j → Submodule ℂ (Forms N (j + 1))
+e : (j : ℕ) → (a : ν j) → OrthonormalBasis (ι j a) ℂ ↥(S j a)
+hOrth : ∀ (j : ℕ), Orthonormal ℂ fun p => ↑((e j p.fst) p.snd)
+hSpan : ∀ (j : ℕ), Submodule.span ℂ (Set.range fun p => ↑((e j p.fst) p.snd)) = ⊤
+f : (j : ℕ) → (a : ν j) → τ j a → ↥(S j a)
+hf : ∀ (j : ℕ) (a : ν j) (d : τ j a), ‖f j a d‖ = 1
+ξ : (j : ℕ) → (a : ν j) → ι j a → τ j a → ℂ
+hExpand : ∀ (j : ℕ) (a : ν j) (i : ι j a), (e j a) i = ∑ d, ξ j a i d • f j a d
+hCoeff : ∀ (j : ℕ) (a : ν j) (i : ι j a) (d : τ j a), ‖ξ j a i d‖ ≤ Xi
+hCardBasis : ∀ (j : ℕ) (a : ν j), Fintype.card (ι j a) ≤ #N.divisors
+hCardDilations : ∀ (j : ℕ) (a : ν j), Fintype.card (τ j a) ≤ #N.divisors
+A : ℕ
+hA : 0 < A
+hAN : A.Coprime N
+lam : (j : ℕ) → (a : ν j) → τ j a → ℂ
+hLam : ∀ (j : ℕ) (a : ν j) (d : τ j a), ‖lam j a d‖ ≤ ↑(#A.divisors)
+hABL :
+  ∀ (j : ℕ) (a : ν j) (d : τ j a) (n : ℕ),
+    0 < n →
+      n.Coprime A →
+        sieveCoeff N ⋯ (j + 1) (↑(f j a d)) cuspOneMatrix (A * n) =
+          lam j a d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑N) *
+            sieveCoeff N ⋯ (j + 1) (↑(f j a d)) cuspOneMatrix n
+J : Finset ℕ
+b : ℕ → ℂ
+hJ : ∀ n ∈ J, 0 < n ∧ n.Coprime A
+M : Type
+inst✝² : Countable M
+inst✝¹ : MeasurableSpace M
+inst✝ : MeasurableSingletonClass M
+t : M → ℝ
+RM : Bool → M → ℤ → ℂ
+V : ℝ
+⊢ 0 ≤
+    Xi ^ 2 * ↑(#N.divisors) ^ 3 * ↑(#A.divisors) ^ 2 *
+      ∫ (v : Index N M (HolomorphicIndex N)) in spectralCut (regularHeight t (holomorphicWeight N)) V,
+        ‖∑ n ∈ J, b n * dephase (-1) 1 N n * row RM (holomorphicRow N) true v (-1 * 1 * ↑n)‖ ^ 2 ∂holomorphicMeasure N
