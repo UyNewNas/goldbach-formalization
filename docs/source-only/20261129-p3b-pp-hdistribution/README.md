@@ -2,26 +2,28 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
-## 2026-12-08 follow-up: original archive restored; actual direct imports measured
+## 2026-12-08 follow-up: existing B predicate check compiled; original A imports blocked
 
-The three previously size-only A objects now match their accepted SHA-256
-identities. The original seven-object prefix archive has been restored,
-verified and extracted into an isolated Slava directory. The existing pinned
-Lean header reader successfully decoded all seven compiled import headers.
+The original 938-byte `ContractDefinitionalCheck.lean` now passes strict pinned
+Lean checking in the existing B upper environment. Its two anonymous `Iff.rfl`
+examples verify the literal `historicalFirstTests` and `preservesFirst`
+definitions. A first timeout was diagnosed with an import-only run; one bounded
+retry succeeded (15.005 seconds observed, import 12 seconds, elaboration 6.03 ms).
+No production declaration, project object or dependency rebuild was added.
+See the [complete contract execution record](evidence/full87_first_prefix_20261207/CONTRACT_CHECK.json).
 
-These headers expose eleven project imports outside the archive. A bounded
-exact-filename search found no files for ten names; one name has three old
-candidate paths without an accepted A identity binding in the current receipts.
-Eight of the eleven imports are outside the earlier 62-object declaration list.
-The fixed list now has 28 distinct hash-matched objects and 34 unmatched entries;
-neither list is a complete import closure or a rebuild schedule.
+Original A provenance now binds `P4AUpperTaggedBetaAttachment` to 166512 bytes
+and its historical object hash. All three available candidates fail that
+identity. The separate Full87 import frontier remains ten names not found and
+one module with incompatible candidates. Seven selected existing archive
+indexes supply no matching missing object; a representative tiny block directly
+imports the missing saved-sixth payload. No wholesale rebuild was scheduled.
 
-Joint import, the existing actual upper application, and kernel replay remain
-unrun. Production Lean sources, the eight-object identity gate, frozen formulas,
-the S1/S2 boundary and original external inputs are unchanged. No dependency
-rebuild ran; new mathematical suppliers, formula closures and S1 roots are zero.
-See the [restoration result and exact direct-import blocker](evidence/full87_joint_context_preflight_20261208/README.md)
-and [machine-readable recovery receipts](evidence/full87_joint_context_preflight_20261208/CACHE_RECOVERY_RESULT.json).
+The previous seven-object archive restoration and 28 distinct identity matches
+in the fixed 62-object declaration list remain valid. A/B joint import and the
+actual upper application remain unverified; neither inventory is a rebuild
+schedule. New mathematical suppliers, frozen formulas and S1 roots remain zero.
+See the [current cache identity and integration boundary](evidence/full87_joint_context_preflight_20261208/README.md).
 
 ## 2026-12-08 follow-up: joint-context preflight executed; exact cache frontier measured
 

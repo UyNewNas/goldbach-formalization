@@ -1,5 +1,35 @@
 # Full87 → B 联合上下文：已执行八对象预检
 
+## 2026-12-08 最新跟进：B 字面接口已验收，A 候选身份已排除
+
+本轮基线：`447e60bfdf89087645d6ebd736a6a8e6faab6ccb`。
+原有 `ContractDefinitionalCheck.lean` 已在现有 B 环境严格运行成功：
+`historicalFirstTests` 和 `preservesFirst` 的两个匿名 `Iff.rfl` 例子均通过。
+源码仍是原 938 字节，未增加生产声明或编译对象。首次 80 秒超时后，45 秒纯导入诊断
+显示依赖读取仍在进行；一次有界重试返回 exit 0，观测用时 15.005 秒，日志为 import 12 秒、
+elaboration 6.03 毫秒。完整过程见
+[B 原接口验收回执](../full87_first_prefix_20261207/CONTRACT_CHECK.json)。
+
+原 A pin `ffa1886656a1bd9f47dde64fdddccabf60fbe898` 中的历史 source-binding
+收据现已为 `P4AUpperTaggedBetaAttachment` 绑定预期对象身份：166512 字节、SHA256
+`8abc4a3da7bd3aa4a9ac4e920c4a5b96b9389784830d445e22bd90273383d358`。
+三个现存候选实测分别是 166544、166544、166416 字节，全部哈希不匹配。
+因此上一轮“10 个名字未找到 + 1 个身份未绑定”已更新为
+**10 个名字未找到 + 1 个模块的三个候选均不匹配**。旧 62 项清单的 28/34 计数没有改变。
+
+只读取七个已有 A 相关归档的成员清单，未找到这些缺项的匹配对象；F035 归档仅含
+上述 166416 字节候选。代表性 `P1SavedSixthFirstKeyBlock0` 的原源码第一层就导入
+`P4AOriginalSavedSixthArchive`，并消费其九个私有 literal。因此没有把小对象尺寸当作
+轻量补编依据，也没有排队重建大 payload。确切来源、对象核验与停止条件见
+[DIRECT_IMPORT_IDENTITY_RESULT.json](DIRECT_IMPORT_IDENTITY_RESULT.json)。
+
+B 字面定义检查通过与 A/B 联合验证分开计账。原 A 上下文仍不完整，原样八对象联合门槛、
+Full87 实际上界应用、独立 kernel replay 均未在本轮完成；新数学供应者、完整冻结公式、
+S1 根、数值覆盖和依赖重编均为 0。没有更改原八项外部输入或 S1/S2 证明范围。
+缺失原缓存的恢复在有新可用归档或原 worker 恢复后继续；不重复无新增信息的全目录搜索。
+
+以下保留上一轮的恢复观察；其中“候选身份未绑定”已由本节的新核验结果更新。
+
 ## 2026-12-08 后续：七对象已恢复，真实直接导入缺口已测出
 
 本次基线：`847e180c7281ec897fd44ace888ea0c306392933`。

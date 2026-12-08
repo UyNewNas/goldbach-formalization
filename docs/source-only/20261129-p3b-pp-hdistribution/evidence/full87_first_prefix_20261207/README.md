@@ -37,9 +37,23 @@ These are the existing hfirst/htag interfaces required by
 `P3BWallPaidTerminal.eventually_RealB_le_densityConstant_log_of_tagged_high_conductor_above`.
 They were verified using the original A cache. The B predicates were read at
 the pinned B blob and their definition bodies match the two statements.
-The separate B-side `Iff.rfl` executable check did **not** run: the Slava
-connector returned `Session terminated` before a task ID was issued.
-See [CONTRACT_CHECK.json](CONTRACT_CHECK.json); it is not a PASS receipt.
+The separate B-side `Iff.rfl` executable check **passed on 2026-12-08** in the
+existing B upper environment. The exact original 938-byte source (SHA256
+`68a15695650cfb996c37de49dfc50827d18d028d82566f193923db4d4b185932`) was unchanged.
+Both anonymous examples passed pinned strict Lean checking with
+`Elab.async=false` and `warningAsError=true`; task
+`3e0513279ffb4a78a8acc46ff57d5d4b` exited 0. Observed wall time was 15.005 seconds;
+the profiler reported 12 seconds importing and 6.03 milliseconds elaborating.
+
+The original session-termination receipt, an 80-second timeout, and a 45-second
+import-only diagnostic are preserved in [CONTRACT_CHECK.json](CONTRACT_CHECK.json).
+The diagnostic showed active dependency I/O, not a reported proof-body error;
+the single bounded retry used the same source, context and memory request.
+It wrote no `.olean`, added no production declaration and rebuilt no dependency.
+This verifies the two existing B predicate literal definitions only. It does
+not import the original A prefix, establish A/B binary interchangeability,
+or validate the actual upper application. No independent kernel replay or
+new declaration-closure audit was run for these anonymous examples.
 
 A and B have a known FrozenRosserPolicy/FinitePrimeGeometryCore defining-module
 layout difference. This increment does not establish binary interchangeability
@@ -101,7 +115,11 @@ The same actual Above saving, matching numerical density endpoint, original
 `ClassicalInputs` applicability, common parameter selection, and remaining
 majorant/support/application conditions retain their existing scope. The next
 integration step must account explicitly for the A/B import layout while
-using these exact proved suppliers. The frozen 1106 scope and S1 `b=3/4`
+using these exact proved suppliers. The actual direct-import recovery frontier
+is recorded in [the identity follow-up](../full87_joint_context_preflight_20261208/DIRECT_IMPORT_IDENTITY_RESULT.json):
+ten dependency filenames were not found, and all three candidates for the
+remaining module fail the original A byte identity. The existing B-only
+predicate check is now complete and is not a reason to rebuild that A payload. The frozen 1106 scope and S1 `b=3/4`
 remain unchanged; no S2 or external analytic theorem-body proof is added.
 
 See [SCOPE.md](SCOPE.md), [SOURCE_REVIEW.md](SOURCE_REVIEW.md), and
