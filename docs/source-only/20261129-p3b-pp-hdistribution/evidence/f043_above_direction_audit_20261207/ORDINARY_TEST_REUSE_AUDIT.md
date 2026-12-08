@@ -2,6 +2,8 @@
 
 日期：2026-12-07。只读审计基线：`5a93693fc75782f6a4cf210e48c669ce2bcdfb9d`。
 
+**2026-12-08 补充：已核对原引用中的有限四阶变换条件，完成低段及 `Y₀ ≥ 1/2` 高段的实际适用性计算；小尺度高尾与完整 Lean 实例化仍 OPEN。详见第 9 节。原八字段合同、F041 与 S1 验收状态不变。**
+
 ## 结论与范围
 
 在该固定 HEAD 的原八字段 `ClassicalInputs` 合同、实际消费者、直接祖先和相关既有测试变换源码中，没有找到一个尚未接入、且能直接消除现有 F041 ordinary test 消费前提的已验收供应者。**本轮不新增 Lean helper，不新增数学假设，不改合同，不重证外部经典定理。数学证明增量和冻结公式 closure 增量均为 0。**
@@ -380,3 +382,180 @@ theorem moment_factorial (ell : D4 → ℤ) {Y : ℝ} (hY : 0<Y) :
 本审计结论是有限范围的供应者/消费者核对，不是对全部数学可能性的否定，也不是将外部定理未形式化本体改列为本轮待证工作。
 
 最终增量：新增审计记录 1 份；新增 Lean 声明 0；新增数学证明 0；新增冻结公式 closure 0。
+
+## 9. 2026-12-08 补充：原引用中的有限四阶应用与精确剩余范围
+
+本补充固定源码基线为 `543aee20a8493768f901efeac3df120da9fd55ca`。
+第 1–8 节的 Lean 供应者、原八字段合同及历史验收边界保持有效。
+本次新增的是**原外部输入的部分适用性推导**；不是新 Lean 供应者，不把整个
+`ClassicalInputs.test`、F041 或 S1 根结论标为 PASS。
+
+### 9.1 原文有限阶条件
+
+核对同一已登记 Drappeau 论文的 Lemma 4.4、(4.9)–(4.12)：
+[S. Drappeau, arXiv:1504.05549v4](https://arxiv.org/abs/1504.05549v4)，
+44 页排版的第 11–12 页（[PDF](https://arxiv.org/pdf/1504.05549v4)）。
+同时直接视觉核对既有[作者 PDF](https://drappeau.perso.math.cnrs.fr/documents/divtm-siegel.pdf)
+的第 13 页（48 页排版，SHA256
+`d729c2e418200873286c1e8365ca9f3c02affcbe45bba1a017c29e2b5d77443d`）。
+两份排版的上述公式与四阶条件相同；不将其声明为相同 PDF 二进制。
+这篇论文已用于原合同的迹公式和普通谱大筛；这里只补充 S08 的原应用说明，
+不增加第九个输入，不替换 Pascadi Lemma D 的原低段/高段目标。
+原文明确要求导数阶数 $0\le j\le4$，并在证明中说明衰减因子只需这四阶。
+
+固定支撑比较常数及上述导数上界后，令 $C_D>0$ 表示原引理的统一常数。
+对 $Y>0,T\ge0$，记其主界为
+
+$$
+D(Y,T)=\frac{1+|\log Y|}{1+Y}
+       \min\left\{1,\frac{1+Y^{3/2}}{1+T^3}\right\}.
+$$
+
+分母为 $1+T^3$。原文左侧包括
+$|\dot\varphi(t)|+|\widetilde\varphi(t)|/(1+|t|^{\kappa_D})
+ +|\check\varphi(t)|$；
+在当前平凡特征的 $\kappa_D=0$ 下，正号变换须吸收因子 $2$。
+这里 $\kappa_D$ 仅指原论文的奇偶参数，不改变 Medium 参数。
+
+### 9.2 直接复用实际测试的四阶预算
+
+令 $f=\texttt{spectralTest}\ \ell\ Y$、
+$W=1+|\ell_0|\ge1$，以及
+$M_4=1+\sum_{j=0}^{4}\texttt{testJetConstant}(j)>0$。
+第 5 节既有 `spectralTest_jet_bound` 给出
+
+$$
+Y^j\|f^{(j)}\|_\infty
+ \le \texttt{testJetConstant}(j)W^j
+ \le M_4W^4 \qquad(0\le j\le4).
+$$
+
+故 $f/(M_4W^4)$ 满足原引理的有限四阶条件，常数先于 $\ell,Y$ 固定。
+既有 `spectralTest_tsupport_strict` 给出固定比例支撑
+$(Y/16,16Y)$；该比例可统一吸收到 $C_D$，不依赖模式或尺度。
+光滑性、紧支撑及端点 jets 直接复用第 5 节供应者。
+这里没有要求以一个 $W^4$ 同时控制所有阶导数。
+
+实际三个普通谱分支与原文 (4.9)–(4.11) 的比较为：
+
+| 实际分支 | 与原文的关系及常数 |
+|---|---|
+| 正号 Maass | 非零谱参处为 $\widetilde\varphi(t)$，引理左侧的分母带来因子 $2$。零点复用 `printedPlus_tendsto_zero` 和 `plusTransform_zero`，将同一非零处低界取极限。 |
+| 异号 Maass | 为 $\check\varphi(t)$，无需新增归一化因子。 |
+| 连续谱 | 为相应实际 Maass 变换的 $1/4$，保持现有正测度与定义。 |
+| 全纯谱 | 异号时为零；同号范数为原文 $\dot\varphi(k')$ 范数的 $1/2$，其中 $k'=(k-1)_{\mathbb N}+1$。 |
+
+全纯分支取 $k'$ 是为匹配当前 `moment (k - 1)` 的自然数截断减法。
+有 $k'\ge |(k:\mathbb R)-1|$，包括 $k=0$ 时两者均为 $1$；
+可能不同的 $i$ 的相位只比较范数，不声称两个复值表达式恒等。
+由于 $D(Y,T)$ 随非负 $T$ 不增，可用消费者的原高度。
+以上归一化沿用现有 signed trace 和中心延拓源码，不改实际谱族。
+
+因此，在这项原文应用计算中，各实际分支具有共同主界
+
+$$
+\|\texttt{multiplier}\|
+ \le 2C_DM_4 W^4 D(Y,T),
+\quad T=|\texttt{regularHeight}|.
+$$
+
+`testWeight 4 (ell 0)` 正是 $W^4$。
+此处局部计算允许取 $J_0=4$，或任何 $J_0\ge4$；
+它不是整个八字段合同均能取 $J_0=4$ 的证明。
+
+### 9.3 已落实的低段与 $Y\ge1/2$ 高段计算
+
+实际阈值为 $\texttt{regularBase}(Y)=\max(1,2Y)$。
+
+定义依据是既有 `Part3RegularCumulativeShellPayment.lean` 源文件
+（本地内容 Git blob `5a5d0572e4db2a9825523f8cc8e89b92bfe2170b`）；
+当前基线的 `P3BM001ActualSquareE2W4RegularFiniteLoss.lean`
+（blob `27bb5b251bfd3937fb225a51f286b3faa87018d9`）在 `hK` 中直接
+展开此定义并按 `max 1 (2*Y₀)` 支付。这里分别记录既有定义来源与当前消费者，
+不声称已在当前树中定位前者的独立源码路径，也不新增其编译验收。
+`testWeight` 则直接核对当前基线的 `Part3ActualSampledFourierLattice.lean`
+（blob `2aee85f44d0e05011d133865cf746b1688e1c98e`）。
+
+低段直接由 $D(Y,T)\le(1+|\log Y|)/(1+Y)$ 得到；
+因此可保持第 2 节的原低段目标、统一常数和零值延拓。
+
+高段令
+$A(Y)=(1+|\log Y|)(1+Y^{3/2})/(1+Y)$。
+当 $Y\ge1$ 时，
+
+$$
+\frac{1+Y^{3/2}}{1+Y}\le\sqrt Y,\qquad
+1+\log Y\le2\sqrt Y,
+\quad\text{故 }A(Y)\le2Y.
+$$
+
+第二个不等式由 $\log u\le u-1$、$u=\sqrt Y$ 得到。
+当 $1/2\le Y\le1$ 时，第一个比值不超过 $1$，且
+$1+|\log Y|\le1+\log2<2\le4Y$。
+所以 $Y\ge1/2$ 时始终有 $A(Y)\le4Y$。
+在原高段 $T\ge\max(1,2Y)$ 上，
+
+$$
+D(Y,T)\le\frac{A(Y)}{T^3}
+ \le\frac{4Y}{T^3}
+ \le4\left(T^{-5/2}+YT^{-3}\right).
+$$
+
+因此共同常数 $8C_DM_4$ 支付本节低段及 $Y\ge1/2$ 的高段；
+对 $J_0\ge4$ 可直接用 $W^4\le W^{J_0}$。
+这是原实际测试族的定量应用计算，不是 Lean 编译或内核验收。
+
+### 9.4 剩余范围及不能使用的推断
+
+本路线尚未覆盖的尺度与谱高恰为
+
+$$
+0<Y<1/2,\qquad T\ge1.
+$$
+
+取 $T=1$（确实属于该范围的原高段），则
+
+$$
+D(Y,1)=\frac{(1+|\log Y|)(1+Y^{3/2})}{2(1+Y)}
+ \longrightarrow\infty\quad(Y\downarrow0),
+$$
+
+而原高段主界 $T^{-5/2}+YT^{-3}=1+Y$ 有界。
+所以不存在统一常数将这份印刷主界直接压入原高段主界。
+这只排除了该主界比较步骤，**不说明真实变换估计或原 `test` 字段为假**。
+
+现成的小参数供应者仍不能替代这一步：
+
+| 既有声明 | 不足 |
+|---|---|
+| `exists_generalJ_imaginary_small_q_bound` | 常数在固定 $t$ 后取得，没有对全部 $T\ge1$ 的统一衰减。 |
+| `actual_normalized_K_small_argument_bound` | 仍含 $1-\log(q/2)$；原实际变换还有 $\cosh(\pi t)$。 |
+| `exists_criticalJRealKernel_small_q_bound` | 保留有界高度窗的常数及对数因子。 |
+| `fixed_regular_decay` | 常数在固定 $\ell,Y$ 后取得，量词顺序不足以供应原共同 `Creg`。 |
+
+下一必要应用条件是：从原准入文献/既有供应者中落实这个小尺度范围的
+统一高谱尾及某一固定有限阶依赖 $J_*$，常数先于模式、尺度与谱点。
+不要求 $J_*=4$；若 $J_*>4$，已有任意固定阶实际 jet 预算仍可复用。
+不可额外假设实际 $Y\ge1/2$，不可改写原高段目标，也不可把所需结论
+新增为结构字段。外部 Bessel 估计的证明本体仍在原范围之外。
+
+### 9.5 本次验收边界与 terminal delta
+
+| 项目 | 本次结果 |
+|---|---|
+| Active phase/root | S1 $b=3/4$ 的 B 线实际上界；原冻结公式及 S2 不变。 |
+| Goal / real consumer | 原 S08 `ClassicalInputs.test` → `f041RestrictedMedium_of_classical_spectral_inputs`。 |
+| Missing before | 全模式/尺度/谱点统一测试界的实际实例化；现有接口缺少可直接调用的变换证明入口。 |
+| Reused accepted suppliers | 第 3–5 节中心延拓、原 actual multiplier、支撑、jets 与实际加权预算。 |
+| New source-application progress | 有限四阶依赖已核对；完成原低段和 $Y\ge1/2$ 高段的常数、归一化与量词计算。 |
+| New verified Lean ancestors / finite coverage | 0 / 0。 |
+| Missing after | 小尺度 $0<Y<1/2,T\ge1$ 的统一高尾应用及完整 Lean 输入构造；其他原八字段应用、`hAbove` 和原 A 上界整合义务未改变。 |
+| Root / F041 / S08 acceptance | 均不因本补充关闭；S08 维持 OPEN_OR_PARTIAL。 |
+| Build / axiom / kernel evidence | 本次没有新 Lean 源码、声明或编译对象；没有发起编译、公理审计或内核回放，也没有追加验收标签。 |
+| Next indispensable action | 精确落实原小尺度高尾的固定有限阶应用依据，并接回同一实际输入；不重证外部定理本体。 |
+
+剩余成本选择：直接复用现成实际 jets、中心值与 signed trace，补充原文适用性，
+无需重建任何依赖。单独新增“有统一非零界则有中心界”或归一化 wrapper
+不会减少缺失输入，仍不准入。把高尾改成只覆盖 $Y\ge1/2$ 也不能供应当前消费者。
+本次原冻结公式新增闭包 **0**，S1 根结论新增闭包 **0**。
+

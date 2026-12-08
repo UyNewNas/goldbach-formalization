@@ -2,6 +2,24 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
+## 2026-12-08: finite four-jet applicability in the original ordinary test input
+
+The original Drappeau Lemma 4.4 explicitly needs derivatives only through order
+four. Applying it to the existing actual `spectralTest` family, with its already
+proved support and jet budget, gives the original low bound and the high bound
+for `Y₀ ≥ 1/2`. The calculation preserves the signed transforms, central
+extension, holomorphic height, continuous factor and order of uniform constants.
+See [the exact calculation and remaining domain](evidence/f043_above_direction_audit_20261207/ORDINARY_TEST_REUSE_AUDIT.md#9-2026-12-08-补充原引用中的有限四阶应用与精确剩余范围).
+
+The printed estimate alone does not dominate the original high bound when
+`0 < Y₀ < 1/2`: at height one its logarithm diverges while the required majorant
+stays bounded. This rejects that comparison, not the transform theorem.
+The small-scale uniform high-tail application and complete Lean construction
+of the original `ClassicalInputs.test` remain open. The eight-field contract,
+other application obligations, actual `hAbove` and A/B integration status are
+unchanged. This is source-application progress only: no new Lean declarations,
+compiled objects, certified finite coverage, F041 closure or S1 root closure.
+
 ## 2026-12-08 follow-up: existing B predicate check compiled; original A imports blocked
 
 The original 938-byte `ContractDefinitionalCheck.lean` now passes strict pinned
@@ -1272,4 +1290,5 @@ S3 的清理与恢复、Poisson、E1/E2、真实 HB 族 SW 冷链及完整 F041/
 详见 [本轮证明审计](EXACT_PRODUCT_PAYMENT_PROOF_AUDIT_20261201.md)、
 [准确源码与证据清单](EXACT_PRODUCT_PAYMENT_SOURCE_MANIFEST_20261201.json) 和
 [独立证据复核](evidence/exact_product_payment_20261201/root_receipt_integrity.json)。
+
 
