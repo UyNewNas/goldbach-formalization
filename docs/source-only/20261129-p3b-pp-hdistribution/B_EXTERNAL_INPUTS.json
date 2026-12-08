@@ -262,9 +262,53 @@
       },
       "external_body": "OUTSIDE_FORMALIZATION_SCOPE",
       "application_status": "OPEN_OR_PARTIAL",
-      "application": "真实两 cusp 正测度，V≥1、L≥1/2、n∈(L,2L]，系数独立于谱高度；MemLp/可测性和常数预算。",
+      "application": "原两 cusp、同一 signed RM/RH/printedR、有限 J⊂(L,2L]、V≥1/L≥1/2、k−1 截断和局部 MemLp 的源层应用已核对。取 K=V+1、原 ε=δ>0，统一常数支付 (zLV)^δ(V²+L/z)；原实际谱族绑定及 Lean 字段证明项仍未构造。",
       "consumer": "ImbalancedChen.Part3.M001.F041Drappeau20261203.f041RestrictedMedium_of_classical_spectral_inputs",
-      "no_duplicate_formalization": true
+      "no_duplicate_formalization": true,
+      "source_application_review": {
+        "date": "2026-12-08",
+        "base_commit": "0289ea73dc96e19d079ed84e9725ad3b1e8c526c",
+        "status": "SOURCE_DERIVATION_COMPLETE",
+        "formal_status": "NOT_LEAN_ACCEPTED",
+        "evidence": "evidence/f041_sieve_applications_20261208/README.md",
+        "original_references": [
+          "Pascadi v3 Lemma H; Proposition E (3.25)–(3.27)",
+          "Drappeau v4 Proposition 4.7 (4.23)–(4.25)"
+        ],
+        "application_parameters": {
+          "cusp_mu": "1/z for infinity and 1",
+          "source_cutoff": "K=V+1 <= 2V",
+          "source_epsilon": "delta>0, supplied by actual F041 sigma>0 and kappa>=0",
+          "finite_support": "zero extension of original b on J, with J subset (L,2L]",
+          "normalization_factors": [
+            "1",
+            "1/(2*pi)",
+            "1/pi"
+          ],
+          "source_bound": "C_delta*(K^2+L^(1+delta)/z)*sum_norm_sq",
+          "constant": "DN=DM=4*2^delta*(1+1/(2*pi)+1/pi)*max(C_delta,1) is sufficient",
+          "small_base": "z*L*V>=1/2; do not assume >=1",
+          "negative_sign": "original signed Drappeau bound; equivalently conjugate ONB and symmetric continuous height interval",
+          "MemLp": "measurable actual rows plus finite nonnegative spectral energy; not inferred from a totalized Bochner inequality"
+        },
+        "common_constant_order": "DN/DM fixed after delta and before z,V,L,J,b,cusp,sign and all actual spectral labels",
+        "checked_endpoints": [
+          "L=1/2,n=1",
+          "V=1,k=2",
+          "z=1"
+        ],
+        "covered_clause": "both original MemLp and square-energy clauses of regularSieve",
+        "actual_spectral_family_binding": "OPEN",
+        "existing_consumer_adapters_changed": false,
+        "new_external_assumptions": 0,
+        "new_lean_declarations": 0,
+        "new_compilations": 0,
+        "new_kernel_acceptances": 0,
+        "new_frozen_formula_closures": 0,
+        "new_S1_root_closures": 0,
+        "new_certified_finite_coverage": 0,
+        "canonical_eight_field_contract_changed": false
+      }
     },
     {
       "id": "B-EXT-S06",
@@ -284,9 +328,48 @@
       },
       "external_body": "OUTSIDE_FORMALIZATION_SCOPE",
       "application_status": "OPEN_OR_PARTIAL",
-      "application": "真实 cusp 1、同一 z、L≥1/2、X=max(1,z/L) 在原允许范围内；原谱权、有限系数和统一 (zL)^δ 损失。",
+      "application": "原 cusp 1 的 μ=1/z、DI 行、任意有限支持、两个符号及 L≥1/2 的源层应用已核对。Pascadi A 取 X=max(1,z/L)、ε=δ>0，tau=2θ，有限 level=z 滤和保持原谱标签；CA 在全部实际数据之前固定。Lean 字段证明项及同族绑定仍未构造。",
       "consumer": "ImbalancedChen.Part3.M001.F041Drappeau20261203.f041RestrictedMedium_of_classical_spectral_inputs",
-      "no_duplicate_formalization": true
+      "no_duplicate_formalization": true,
+      "source_application_review": {
+        "date": "2026-12-08",
+        "base_commit": "0289ea73dc96e19d079ed84e9725ad3b1e8c526c",
+        "status": "SOURCE_DERIVATION_COMPLETE",
+        "formal_status": "NOT_LEAN_ACCEPTED",
+        "evidence": "evidence/f041_sieve_applications_20261208/README.md",
+        "original_references": [
+          "Pascadi v3 Theorem A (1.4)–(1.5), (3.6), (3.15)"
+        ],
+        "application_parameters": {
+          "q": "z",
+          "N": "L",
+          "X": "max(1,z/L) <= max(1,z/L,z^2/L^3)",
+          "source_epsilon": "delta>0",
+          "cusp": "1 with original scaling matrix; mu=1/z",
+          "tau": "2*sqrt(1/4-lambda)=2*theta on original exceptional spectrum",
+          "finite_support": "zero extension on J subset (L,2L]",
+          "negative_sign": "conjugate orthonormal basis and conjugate auxiliary coefficients, yielding the unchanged original-b target",
+          "level_filter": "empty if z not in levels, otherwise precisely the same E z sum",
+          "small_base": "use epsilon=delta directly; z*L may be below 1"
+        },
+        "common_constant_order": "CA fixed after delta and before levels,z,sign,L,J,b and all actual spectral labels",
+        "checked_endpoints": [
+          "L=1/2,n=1",
+          "1/2<=L<1",
+          "z=1"
+        ],
+        "covered_clause": "original exceptionalFixed at max(1,z/L), with both signed coefficient rows",
+        "actual_spectral_family_binding": "OPEN",
+        "existing_consumer_adapters_changed": false,
+        "new_external_assumptions": 0,
+        "new_lean_declarations": 0,
+        "new_compilations": 0,
+        "new_kernel_acceptances": 0,
+        "new_frozen_formula_closures": 0,
+        "new_S1_root_closures": 0,
+        "new_certified_finite_coverage": 0,
+        "canonical_eight_field_contract_changed": false
+      }
     },
     {
       "id": "B-EXT-S07",
@@ -306,9 +389,49 @@
       },
       "external_body": "OUTSIDE_FORMALIZATION_SCOPE",
       "application_status": "OPEN_OR_PARTIAL",
-      "application": "真实 infinity 谱行；固定共同完整频率区间、共同相位，真实 level 子集的正能量限制；Q,N≥1/2，X=threshold N Q，原级别尺度；局部区间转移和统一常数仍为稿内工作。",
+      "application": "原 infinity/DI 行、共同完整区间、共同相位、tau=2θ 和真实 level 子集的源层应用已核对。Pascadi J 直接允许 N,Q≥1/2，取 X=threshold N Q=max(N,Q²/N)、ε=δ>0；当前 classical scales 与端点代入已存在，后续共同子区间费用保持原样。Lean 字段证明项及同族绑定仍未构造。",
       "consumer": "ImbalancedChen.Part3.M001.F041Drappeau20261203.f041RestrictedMedium_of_classical_spectral_inputs",
-      "no_duplicate_formalization": true
+      "no_duplicate_formalization": true,
+      "source_application_review": {
+        "date": "2026-12-08",
+        "base_commit": "0289ea73dc96e19d079ed84e9725ad3b1e8c526c",
+        "status": "SOURCE_DERIVATION_COMPLETE",
+        "formal_status": "NOT_LEAN_ACCEPTED",
+        "evidence": "evidence/f041_sieve_applications_20261208/README.md",
+        "original_references": [
+          "Pascadi v3 Theorem J (3.34)–(3.35), Section 3.1"
+        ],
+        "application_parameters": {
+          "source_epsilon": "delta>0",
+          "N_Q": "both >=1/2",
+          "X": "threshold N Q=max(N,Q^2/N)>0",
+          "cusp": "infinity, scaling matrix identity",
+          "phase": "one common omega modulo 1, uniform across all levels and labels",
+          "frequency_interval": "J exactly (N,2N] intersect naturals",
+          "tau": "2*theta on the same original exceptional spectrum",
+          "level_filter": "nonnegative sub-sum of all Q<z<=2Q, no multiplicity factor",
+          "small_base": "use epsilon=delta directly; Q*N may be below 1",
+          "actual_scales": "N=2^r-1/2, Q=Z/2 or Z",
+          "extra_completion_loss": "none in the full-block field; existing downstream common-interval completion remains separate"
+        },
+        "common_constant_order": "CJ fixed after delta and before levels,J,N,Q,omega and all actual spectral labels",
+        "checked_endpoints": [
+          "N=1/2,m=1",
+          "Q=1/2,z=1",
+          "physical z=Z assigned to (Z/2,Z]"
+        ],
+        "covered_clause": "original exceptionalAverage at the exact full-block threshold and same common phase",
+        "actual_spectral_family_binding": "OPEN",
+        "existing_consumer_adapters_changed": false,
+        "new_external_assumptions": 0,
+        "new_lean_declarations": 0,
+        "new_compilations": 0,
+        "new_kernel_acceptances": 0,
+        "new_frozen_formula_closures": 0,
+        "new_S1_root_closures": 0,
+        "new_certified_finite_coverage": 0,
+        "canonical_eight_field_contract_changed": false
+      }
     },
     {
       "id": "B-EXT-S08",

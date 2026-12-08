@@ -6,6 +6,21 @@
 - 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
 - 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
 
+## 2026-12-08：S05–S07 原大筛三字段的源层应用已完整核对
+
+已核对原 `regularSieve`、`exceptionalFixed`、`exceptionalAverage` 的
+实际范围：原两 cusp 和归一化、有限零延拓、正负号、全纯 `k-1` 截断、
+局部 `MemLp`、`1/2` 端点、异常权、共同完整区间/相位和有限 level 限制。
+常规谱取 `K=V+1≤2V`，以固定常数支付原 `(zLV)^δ`；异常两项直接取
+原定理的 `ε=δ`，避免误用 `zL≥1` 或 `QN≥1`。
+现有 `classicalMScale`、`classicalLevelScale`、共同区间及权延拓保持原样。
+详见[完整应用、复用声明和端点核对](evidence/f041_sieve_applications_20261208/README.md)。
+
+三项记为 **SOURCE_DERIVATION_COMPLETE / NOT_LEAN_ACCEPTED**，正式状态
+仍为 `OPEN_OR_PARTIAL`。没有新 Lean 证明项、编译、kernel 验收、数值覆盖
+或完整 F/S1 根闭合。真实谱族绑定、原结构值构造、S01/S02 和实际 `hAbove`
+均未由本次记录解除；原八字段及外部本体边界不变。
+
 ## 2026-12-08：S03/S04 原 packet 两字段的源层应用已完整核对
 
 已沿冻结稿的单个 coprime packet 范数论证，核对原 `regularPacket` 和
@@ -53,9 +68,9 @@ packet 范数比较给出 `C*d(z)^3*d(A)^2*A^(7/32)`，对实际严格正的 `δ
 | B-EXT-S02 | `gap` | [Kim–Sarnak Appendix 2, Proposition 2](https://doi.org/10.1090/S0894-0347-02-00410-1) | 已有精确显式输入类型；实际实例化待核对 |
 | B-EXT-S03 | `regularPacket` | [Assing–Blomer–Li Lemmas 3.1–3.2, (3.3)](https://arxiv.org/abs/2005.13915v1) | 源层同系数/去相位/常数已核对；Lean 绑定与验收仍 OPEN_OR_PARTIAL |
 | B-EXT-S04 | `exceptionalPacket` | [Assing–Blomer–Li Lemmas 3.1–3.2, (3.3); Kim–Sarnak](https://arxiv.org/abs/2005.13915v1) | 源层 packet 与全部 W≥0 权已核对；Lean 绑定与验收仍 OPEN_OR_PARTIAL |
-| B-EXT-S05 | `regularSieve` | [Drappeau Proposition 4.7; Pascadi Lemma H](https://arxiv.org/abs/2404.04239v3) | 已有精确显式输入类型；实际实例化待核对 |
-| B-EXT-S06 | `exceptionalFixed` | [Pascadi Theorem A, (1.4)–(1.5)](https://arxiv.org/abs/2404.04239v3) | 已有精确显式输入类型；实际实例化待核对 |
-| B-EXT-S07 | `exceptionalAverage` | [Pascadi Theorem J](https://arxiv.org/abs/2404.04239v3) | 已有精确显式输入类型；实际实例化待核对 |
+| B-EXT-S05 | `regularSieve` | [Drappeau Proposition 4.7; Pascadi Lemma H](https://arxiv.org/abs/2404.04239v3) | 源层符号/截断/局部 L²/常数已核对；Lean 绑定与验收仍 OPEN_OR_PARTIAL |
+| B-EXT-S06 | `exceptionalFixed` | [Pascadi Theorem A, (1.4)–(1.5)](https://arxiv.org/abs/2404.04239v3) | 源层固定权/负号/端点已核对；Lean 绑定与验收仍 OPEN_OR_PARTIAL |
+| B-EXT-S07 | `exceptionalAverage` | [Pascadi Theorem J](https://arxiv.org/abs/2404.04239v3) | 源层共同相位/完整区间/level 限制已核对；Lean 绑定与验收仍 OPEN_OR_PARTIAL |
 | B-EXT-S08 | `test` | [Pascadi Lemma D, (3.20)–(3.21)](https://arxiv.org/abs/2404.04239v3) | 源层低/高应用已完整核对；Lean 实例化与验收仍 OPEN_OR_PARTIAL |
 
 上述八个字段的类型已经参与 F041 的已核验条件证明。外部定理证明本体不在本轮或后续 B 线工作范围内；不把已发表结果重新证明一遍。**登记不是文献陈述与 Lean 类型完全等价的自动证明，也不是八个假设已经实际成立。** 尤其 `trace`、`test` 和 packet/sieve 字段包含本项目归一化及实际适用性，仍须分清原外部定理结论与稿内桥接。完整类型取自固定源码，详见 JSON；不得在引用时扩大、削弱或删掉条件。

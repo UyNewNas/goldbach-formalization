@@ -2,6 +2,24 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
+## 2026-12-08 continuation: original large-sieve source applications completed
+
+The original S05 `regularSieve`, S06 `exceptionalFixed` and S07
+`exceptionalAverage` now have source applications matching their exact
+finite supports, signed rows, cusp normalizations, thresholds and uniform
+constants. The regular estimate retains the `k-1` cutoff and obtains local
+`MemLp` from measurable rows and finite nonnegative energy. The exceptional
+estimates directly cover the original half-unit endpoints and, for level
+averaging, one common full interval and phase. Existing scale, interval and
+weight adapters are reused without changes.
+See [the complete applications and precise formal boundary](evidence/f041_sieve_applications_20261208/README.md).
+
+All three entries are `SOURCE_DERIVATION_COMPLETE / NOT_LEAN_ACCEPTED`, with
+formal `application_status` still `OPEN_OR_PARTIAL`. There are no new Lean
+declarations, compilations, kernel acceptances, certified coverage or complete
+F/S1 roots. The original eight-field contract, actual spectral-family binding,
+remaining S01/S02 obligations and actual `hAbove` status are preserved.
+
 ## 2026-12-08 continuation: original packet source applications completed
 
 The original S03 `regularPacket` and S04 `exceptionalPacket` applications
