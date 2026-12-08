@@ -1,0 +1,128 @@
+[
+  {
+    "gate": "cache-backup",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-mesh-numeric-20261208/cache-tools/lean_cache.py",
+      "backup",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-mesh-numeric-20261208/lean-cache.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--output",
+      "/workspace/c-f086-w-mesh-numeric-20261208/cache-bundle",
+      "--chunk-mib",
+      "64",
+      "--report",
+      "/workspace/c-f086-w-mesh-numeric-20261208/cache-backup-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.48702073097229004,
+    "log_sha256": "0a75ca42c46d0e33d29a32ed190afa7ed28c829925a461ddce8ff485abde158e"
+  },
+  {
+    "gate": "cache-inspect",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-mesh-numeric-20261208/cache-tools/lean_cache.py",
+      "inspect",
+      "--bundle",
+      "/workspace/c-f086-w-mesh-numeric-20261208/cache-bundle",
+      "--manifest-sha256",
+      "eb11194e89c31ca6c1a53a434f28c8b884323f8d77aa7557b81d177d1f96c711",
+      "--report",
+      "/workspace/c-f086-w-mesh-numeric-20261208/cache-inspect-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.049402475357055664,
+    "log_sha256": "d92837e4f8ebaf9a0c7edaa2eb9cdb47719c31d42dd3ceaebe5ae83df85661f6"
+  },
+  {
+    "gate": "cache-restore",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-mesh-numeric-20261208/cache-tools/lean_cache.py",
+      "restore",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-mesh-numeric-20261208/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-mesh-numeric-20261208/cache-bundle",
+      "--manifest-sha256",
+      "eb11194e89c31ca6c1a53a434f28c8b884323f8d77aa7557b81d177d1f96c711",
+      "--report",
+      "/workspace/c-f086-w-mesh-numeric-20261208/cache-restore-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.3061392307281494,
+    "log_sha256": "f51eb5b76f8a59659567c38fa642f77ed99d243d662da17eead150ccedf8d4f4"
+  },
+  {
+    "gate": "cache-verify",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-mesh-numeric-20261208/cache-tools/lean_cache.py",
+      "verify",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-mesh-numeric-20261208/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-mesh-numeric-20261208/cache-bundle",
+      "--manifest-sha256",
+      "eb11194e89c31ca6c1a53a434f28c8b884323f8d77aa7557b81d177d1f96c711",
+      "--report",
+      "/workspace/c-f086-w-mesh-numeric-20261208/cache-verify-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.15609264373779297,
+    "log_sha256": "db68fc81f9c30a9898a902391844006ccb799acc3c2c4a609f6dcdc1ee57a18e"
+  },
+  {
+    "gate": "restored-resolution",
+    "command": [
+      "/opt/lean/bin/lean",
+      "--deps",
+      "ResolveWMeshNumericGatesImports.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-mesh-numeric-restore-20261208.zp33rbmy/src",
+    "exit": 0,
+    "seconds": 0.030683517456054688,
+    "log_sha256": "4e1fb1b479197eaf302849447e6fbfd00c2726412774f0cb5c8a3be7a45a4525"
+  },
+  {
+    "gate": "restored-audit",
+    "command": [
+      "/opt/lean/bin/lean",
+      "-DwarningAsError=true",
+      "AuditWMeshNumericGates.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-mesh-numeric-restore-20261208.zp33rbmy/src",
+    "exit": 0,
+    "seconds": 26.290764808654785,
+    "log_sha256": "e62e9a897592f783db078eed18ea2bc7d2fb2e713a30781875aeff1b2fb8d86c"
+  },
+  {
+    "gate": "restored-kernel",
+    "command": [
+      "/opt/lean/bin/leanchecker",
+      "--verbose",
+      "ImbalancedChen.P5OriginalWMeshNumericGates"
+    ],
+    "cwd": "/workspace/c-f086-w-mesh-numeric-restore-20261208.zp33rbmy/src",
+    "exit": 0,
+    "seconds": 29.750767469406128,
+    "log_sha256": "db1d043670d9a249f85997b4e2a25360eff8eb286f9c3a990d4bcdb2f917c311"
+  }
+]
