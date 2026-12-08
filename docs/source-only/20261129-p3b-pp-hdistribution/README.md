@@ -2,6 +2,24 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
+## 2026-12-08 continuation: original packet source applications completed
+
+The original S03 `regularPacket` and S04 `exceptionalPacket` applications
+now have a source derivation for their exact finite-support, same-coefficient
+and dephased forms. The frozen single-packet norm argument gives a bound by
+`C*d(z)^3*d(A)^2*A^(7/32)`, absorbed into the original `(z*A)^δ*A^(7/32)`
+at the strictly positive exponent already selected by F041. It introduces no
+frequency-length loss or common-eigenvalue assumption across dilations.
+The continuous `dt/π` conversion and all exceptional weights `W≥0`, including
+zero, are checked on the same original data.
+See [the derivation, exact sources and acceptance boundary](evidence/f041_packet_application_20261208/README.md).
+
+Both entries are `SOURCE_DERIVATION_COMPLETE / NOT_LEAN_ACCEPTED`; their formal
+`application_status` stays `OPEN_OR_PARTIAL`. The eight-field contract, actual
+callers and external-body scope are unchanged. No new Lean declarations,
+compilations, kernel acceptances, certified coverage or complete F/S1 roots
+were added. The actual spectral-family binding and `hAbove` remain open.
+
 ## 2026-12-08 continuation: ordinary test source application completed
 
 The remaining small-scale high tail is now covered at the source-application

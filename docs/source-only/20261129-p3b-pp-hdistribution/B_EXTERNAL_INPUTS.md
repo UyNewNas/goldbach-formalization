@@ -6,6 +6,21 @@
 - 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
 - 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
 
+## 2026-12-08：S03/S04 原 packet 两字段的源层应用已完整核对
+
+已沿冻结稿的单个 coprime packet 范数论证，核对原 `regularPacket` 和
+`exceptionalPacket` 的任意有限支持、同一系数、同一去相位及统一常数。
+ABL Lemma 3.1 在原 cusp `1`、`(A,z)=1` 下给出 `K=1`；(3.3) 的有限
+packet 范数比较给出 `C*d(z)^3*d(A)^2*A^(7/32)`，对实际严格正的 `δ`
+吸收到原 `(z*A)^δ*A^(7/32)`。不引入区间长度因子，不要求所有 dilation
+共用一个 Hecke 特征值。原连续测度转换及异常 `W≥0`（含零）均已核对。
+详见[完整应用推导和源身份](evidence/f041_packet_application_20261208/README.md)。
+
+两项记为 **SOURCE_DERIVATION_COMPLETE / NOT_LEAN_ACCEPTED**。
+正式 `application_status` 仍为 `OPEN_OR_PARTIAL`：实际谱族的 Lean 绑定及
+原八字段结构值尚未构造。没有新 Lean 声明、编译、kernel 验收或完整 F/S1
+根闭合；原外部本体边界、S08 已有源推导和实际 `hAbove` 状态不变。
+
 ## 2026-12-08：S08 原普通测试的源层应用已完整核对
 
 原 `test` 的低段与全尺度高尾现在都有统一的源层应用推导，可取共同
@@ -36,8 +51,8 @@
 |---|---|---|---|
 | B-EXT-S01 | `trace` | [Drappeau Lemmas 4.3, 4.5; Pascadi Proposition E, (3.24)–(3.27)](https://doi.org/10.1112/plms.12022) | 已有精确显式输入类型；实际实例化待核对 |
 | B-EXT-S02 | `gap` | [Kim–Sarnak Appendix 2, Proposition 2](https://doi.org/10.1090/S0894-0347-02-00410-1) | 已有精确显式输入类型；实际实例化待核对 |
-| B-EXT-S03 | `regularPacket` | [Assing–Blomer–Li Lemmas 3.1–3.2, (3.3)](https://arxiv.org/abs/2005.13915v1) | 已有精确显式输入类型；实际实例化待核对 |
-| B-EXT-S04 | `exceptionalPacket` | [Assing–Blomer–Li Lemmas 3.1–3.2, (3.3); Kim–Sarnak](https://arxiv.org/abs/2005.13915v1) | 已有精确显式输入类型；实际实例化待核对 |
+| B-EXT-S03 | `regularPacket` | [Assing–Blomer–Li Lemmas 3.1–3.2, (3.3)](https://arxiv.org/abs/2005.13915v1) | 源层同系数/去相位/常数已核对；Lean 绑定与验收仍 OPEN_OR_PARTIAL |
+| B-EXT-S04 | `exceptionalPacket` | [Assing–Blomer–Li Lemmas 3.1–3.2, (3.3); Kim–Sarnak](https://arxiv.org/abs/2005.13915v1) | 源层 packet 与全部 W≥0 权已核对；Lean 绑定与验收仍 OPEN_OR_PARTIAL |
 | B-EXT-S05 | `regularSieve` | [Drappeau Proposition 4.7; Pascadi Lemma H](https://arxiv.org/abs/2404.04239v3) | 已有精确显式输入类型；实际实例化待核对 |
 | B-EXT-S06 | `exceptionalFixed` | [Pascadi Theorem A, (1.4)–(1.5)](https://arxiv.org/abs/2404.04239v3) | 已有精确显式输入类型；实际实例化待核对 |
 | B-EXT-S07 | `exceptionalAverage` | [Pascadi Theorem J](https://arxiv.org/abs/2404.04239v3) | 已有精确显式输入类型；实际实例化待核对 |
