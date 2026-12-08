@@ -1,0 +1,68 @@
+ProjectionCandidate.lean:50:2: error: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+ProjectionCandidate.lean:109:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  G (embedCusp M H b s)
+in the target expression
+  (fun x => G (embedCusp M H b x) * 4) s = nativeContinuous b l Y₀ m n s
+
+M : Type u_1
+H : Type u_2
+E : Type u_3
+inst✝⁶ : Countable M
+inst✝⁵ : Countable H
+inst✝⁴ : MeasurableSpace M
+inst✝³ : MeasurableSingletonClass M
+inst✝² : MeasurableSpace H
+inst✝¹ : MeasurableSingletonClass H
+inst✝ : Fintype E
+z : ℕ+
+t : M → ℝ
+k : H → ℕ
+RM : Bool → M → ℤ → ℂ
+RH : Bool → H → ℕ → ℂ
+level : E → ℕ+
+lambda : E → ℝ
+RE : Bool → E → ℤ → ℂ
+l : D4 → ℤ
+Y₀ : ℝ
+m : ℤ
+hm : m ≠ 0
+n : ℕ
+hn : 0 < n
+hInt : Integrable (regularAtom t k RM RH (decide (m < 0)) l Y₀ m n) (regularMeasure t)
+hTrace :
+  let G := regularAtom t k RM RH (decide (m < 0)) l Y₀ m n;
+  geometry z l Y₀ m n =
+    (∑' (v : M), ↑(1 / Real.cosh (Real.pi * t v)) * G (Sum.inl v) +
+          ∑' (v : H), ↑(1 / (2 * Real.pi)) * G (Sum.inr (Sum.inl v)) +
+        ↑(1 / (4 * Real.pi)) * ∑ b, ∫ (s : ℝ), nativeContinuous b l Y₀ m n s) +
+      exceptionalSum level lambda RE z l Y₀ m n
+this : NeZero ↑z := { out := LT.lt.ne' z.property }
+G : Index (↑z) M H → ℂ := regularAtom t k RM RH (decide (m < 0)) l Y₀ m n
+μM : Measure (Index (↑z) M H) :=
+  Measure.sum fun v => ENNReal.ofReal (1 / Real.cosh (Real.pi * t v)) • Measure.dirac (Sum.inl v)
+μH : Measure (Index (↑z) M H) :=
+  Measure.sum fun v => ENNReal.ofReal (1 / (2 * Real.pi)) • Measure.dirac (Sum.inr (Sum.inl v))
+μE : Parameters ↑z → Measure (Index (↑z) M H) :=
+  fun b => Measure.map (embedCusp M H b) (ENNReal.ofReal (1 / Real.pi) • volume)
+hAll : Integrable G (μM + μH + Measure.sum μE)
+iM : Integrable G μM
+iH : Integrable G μH
+iEs : Integrable G (Measure.sum μE)
+hmp : ∀ (v : M), 0 ≤ 1 / Real.cosh (Real.pi * t v)
+hhp : 0 ≤ 1 / (2 * Real.pi)
+hM : Summable fun v => 1 / Real.cosh (Real.pi * t v) * ‖G (Sum.inl v)‖
+hH : Summable fun v => 1 / (2 * Real.pi) * ‖G (Sum.inr (Sum.inl v))‖
+hG : ∀ (b : Parameters ↑z) (s : ℝ), G (embedCusp M H b s) = nativeContinuous b l Y₀ m n s / 4
+b : Parameters ↑z
+iEb : Integrable G (μE b)
+iPull : Integrable (fun s => G (embedCusp M H b s)) (ENNReal.ofReal (1 / Real.pi) • volume)
+iLeb : Integrable (fun s => G (embedCusp M H b s)) volume
+s : ℝ
+⊢ (fun x => G (embedCusp M H b x) * 4) s = nativeContinuous b l Y₀ m n s

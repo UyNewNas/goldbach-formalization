@@ -1,3 +1,21 @@
+# 2026-12-08：原 sourceTrace 收敛由 S05/S08 形式化支付
+
+本轮补齐原 trace 所需的 Maass/hol 两项加权绝对可和及逐 cusp 连续谱可积性。
+新供应者直接复用原 subpower 积分器，保留 T^δ、原符号/rows/测度及所有常数。
+原 J/K 乘子的可测性也已独立证明；公共接口不新增可测性或可积性前提。
+trace 最后等式继续作为原外部输入。
+
+private 实际应用以原七字段和 trace 等式构造原 ClassicalInputs，调用原
+f041RestrictedMedium_of_classical_spectral_inputs。两个目标严格编译及独立
+leanchecker 通过；实际应用 type/value 闭包 91,112 个声明、零未解析引用、
+标准三公理，且新供应者与原 F041 根均被消费。
+
+新增 **1 个必要稿内收敛子项（覆盖 3 个条件）**；新增完整 F、S1 根及数值覆盖
+均为 **0**。实际谱族绑定、完整 ClassicalInputs、F041/F043/hUpper 仍 OPEN。
+原 Above(H_N,D_N) signed tail 与 S2 保留。
+
+[精确输入边界、实际消费、对象归档与验收](evidence/f041_trace_convergence_20261208/README.md)
+
 # 2026-12-08：同一 Maass 代表的全正高度 Fourier 行接入原 B15
 
 本轮在原主线 B 的同一 quotient U、basis 和 lambda 上，补齐 imaginary

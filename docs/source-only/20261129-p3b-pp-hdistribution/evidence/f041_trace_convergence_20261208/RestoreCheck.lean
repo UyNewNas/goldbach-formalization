@@ -1,0 +1,10 @@
+import TraceConvergenceApplicationCheck
+import Batteries.Tactic.OpenPrivate
+namespace ImbalancedChen.Part3.M001.F041Drappeau20261203
+open private checked_f041_from_classical_bounds_and_trace_equality
+  from TraceConvergenceApplicationCheck
+#check sourceTrace_of_classical_bounds
+#check checked_f041_from_classical_bounds_and_trace_equality
+#print axioms sourceTrace_of_classical_bounds
+#print axioms checked_f041_from_classical_bounds_and_trace_equality
+end ImbalancedChen.Part3.M001.F041Drappeau20261203

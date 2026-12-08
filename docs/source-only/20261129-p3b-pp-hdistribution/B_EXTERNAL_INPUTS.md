@@ -6,6 +6,22 @@
 - 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
 - 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
 
+## 2026-12-08：S01 的三项收敛已由原 S05/S08 在 Lean 中推出
+
+原 sourceTrace 中 Maass/hol 加权 Summable 和逐 cusp nativeContinuous Integrable
+已经由原 test/sieve 的精确内容证明；T^δ、0≤δ≤1/4、原 rows、正测度、dt/pi 与
+连续 /4 全部保留。J/K 乘子可测性已独立支付，公共供应者没有新增可测性或可积性
+假设。原 trace 最后等式仍是原稿已登记外部输入。
+
+验收应用独立接受原七字段和该等式，构造原 ClassicalInputs 并实际调用原 F041
+根。两个准确目标 strict/kernel 通过；传递 type/value 闭包 91,112 个声明，
+未解析 0，标准三公理。详见[收敛实际应用验收](evidence/f041_trace_convergence_20261208/README.md)。
+
+此处闭合的是一个必要稿内收敛推导，覆盖三项条件。原八字段类型、正式
+OPEN_OR_PARTIAL 状态及共同实际谱族的绑定义务保留；完整 F041/F043/hUpper/S1
+未闭合。其后各轮 SOURCE_ONLY 历史记录按原日期保留，不再将本子项重复计入未付。
+新增完整 F/S1 公式与数值覆盖均为 **0**。
+
 ## 2026-12-08：原 Maass B15 的全正高度 Fourier 行供应已验收
 
 同一原 quotient U 的 imaginary K 分类已由 y>Y 延伸到全部 y>0，并以

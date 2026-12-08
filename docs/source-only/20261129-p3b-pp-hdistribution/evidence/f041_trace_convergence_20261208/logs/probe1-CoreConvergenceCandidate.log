@@ -1,0 +1,77 @@
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+CoreConvergenceCandidate.lean:62:48: error: unsolved goals
+M H : Type
+inst✝⁵ : Countable M
+inst✝⁴ : Countable H
+inst✝³ : MeasurableSpace M
+inst✝² : MeasurableSingletonClass M
+inst✝¹ : MeasurableSpace H
+inst✝ : MeasurableSingletonClass H
+z : ℕ+
+t : M → ℝ
+k : H → ℕ
+RM : Bool → M → ℤ → ℂ
+RH : Bool → H → ℕ → ℂ
+Creg DN DM : ℝ≥0
+J₀ : ℕ
+δ : ℝ
+hδ : 0 ≤ δ
+hδ' : δ ≤ 1 / 4
+l : D4 → ℤ
+Y₀ : ℝ
+hY₀ : 0 < Y₀
+m : ℤ
+hm : m ≠ 0
+n : ℕ
+hn : 0 < n
+hMultiplier : Measurable (multiplier t k (decide (m < 0)) l Y₀)
+hTest :
+  ∀ (v : Index (↑z) M H),
+    (|regularHeight t k v| ≤ regularBase Y₀ →
+        ‖multiplier t k (decide (m < 0)) l Y₀ v‖ ≤ ↑Creg * testWeight J₀ (l 0) * (1 + |Real.log Y₀|) / (1 + Y₀)) ∧
+      (regularBase Y₀ ≤ |regularHeight t k v| →
+        ‖multiplier t k (decide (m < 0)) l Y₀ v‖ ≤
+          ↑Creg * testWeight J₀ (l 0) *
+            (1 / (|regularHeight t k v| ^ 2 * √|regularHeight t k v|) + Y₀ / |regularHeight t k v| ^ 3))
+hSieve :
+  ∀ (one : Bool) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (V L : ℝ),
+        1 ≤ V →
+          1 / 2 ≤ L →
+            ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+              (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+                let A := fun v => ∑ n ∈ J, b n * signedRow z RM RH one v (s * ↑n);
+                let C := spectralCut (regularHeight t k) V;
+                MemLp A 2 ((regularMeasure t).restrict C) ∧
+                  ∫ (v : Index (↑z) M H) in C, ‖A v‖ ^ 2 ∂regularMeasure t ≤
+                    (↑↑z * L * V) ^ δ * ((V ^ 2 + L / ↑↑z) * (↑(if one = true then DN else DM) * ∑ n ∈ J, ‖b n‖ ^ 2))
+μ : Measure (Index (↑z) M H) := regularMeasure t
+height : Index (↑z) M H → ℝ := regularHeight t k
+R : Bool → Index (↑z) M H → ℤ → ℂ := signedRow z RM RH
+L : ℤ → ℝ := fun a => ↑a.natAbs - 1 / 2
+D : Bool → ℝ := fun one => if one = true then ↑DN else ↑DM
+hz : 0 < ↑↑z
+hL : ∀ (a : ℤ), a ≠ 0 → 1 / 2 ≤ L a
+hD : ∀ (one : Bool), 0 ≤ D one
+one : Bool
+a : ℤ
+ha : a ≠ 0
+V : ℝ
+hV : 1 ≤ V
+hSign : a.sign = 1 ∨ a.sign = -1
+hsupp : ∀ j ∈ {a.natAbs}, ↑j ∈ Set.Ioc (L a) (2 * L a)
+h :
+  MemLp (fun v => signedRow z RM RH one v a) 2 ((regularMeasure t).restrict (spectralCut (regularHeight t k) V)) ∧
+    ∫ (v : Index (↑z) M H) in spectralCut (regularHeight t k) V, ‖signedRow z RM RH one v a‖ ^ 2 ∂regularMeasure t ≤
+      (↑↑z * L a * V) ^ δ * ((V ^ 2 + L a / ↑↑z) * ↑(if one = true then DN else DM))
+hLa : 0 ≤ L a
+⊢ L a * (↑↑z * L a) ^ δ * V ^ δ * (↑↑z)⁻¹ * ↑(if one = true then DN else DM) +
+      (↑↑z * L a) ^ δ * V ^ δ * V ^ 2 * ↑(if one = true then DN else DM) =
+    (L a * (↑↑z * L a) ^ δ * V ^ δ * (↑↑z)⁻¹ * if one = true then ↑DN else ↑DM) +
+      (↑↑z * L a) ^ δ * V ^ δ * V ^ 2 * if one = true then ↑DN else ↑DM
