@@ -1,0 +1,128 @@
+[
+  {
+    "gate": "cache-backup",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-coprime-20261208/cache-tools/lean_cache.py",
+      "backup",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-coprime-20261208/lean-cache.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--output",
+      "/workspace/c-f086-w-physical-coprime-20261208/cache-bundle",
+      "--chunk-mib",
+      "64",
+      "--report",
+      "/workspace/c-f086-w-physical-coprime-20261208/cache-backup-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.49431610107421875,
+    "log_sha256": "8f46002620e7cb94e2d3c77c164cc33b62e086227c35f74d7d0509362c29cd74"
+  },
+  {
+    "gate": "cache-inspect",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-coprime-20261208/cache-tools/lean_cache.py",
+      "inspect",
+      "--bundle",
+      "/workspace/c-f086-w-physical-coprime-20261208/cache-bundle",
+      "--manifest-sha256",
+      "0c34493f2713fa1d4a5d0b4995f2bb9f86ecef519e0e2ab3b5bb29263069121a",
+      "--report",
+      "/workspace/c-f086-w-physical-coprime-20261208/cache-inspect-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.04455876350402832,
+    "log_sha256": "75bb860ed56bcbfaef7ccbca97c7dd34ce561e31ea6c04a417a1b619e715674b"
+  },
+  {
+    "gate": "cache-restore",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-coprime-20261208/cache-tools/lean_cache.py",
+      "restore",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-coprime-20261208/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-physical-coprime-20261208/cache-bundle",
+      "--manifest-sha256",
+      "0c34493f2713fa1d4a5d0b4995f2bb9f86ecef519e0e2ab3b5bb29263069121a",
+      "--report",
+      "/workspace/c-f086-w-physical-coprime-20261208/cache-restore-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.28203749656677246,
+    "log_sha256": "7bf9848447b5898214b23d08c59f6e0e5147871035c73ee3672b8c1630587c06"
+  },
+  {
+    "gate": "cache-verify",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-physical-coprime-20261208/cache-tools/lean_cache.py",
+      "verify",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-physical-coprime-20261208/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-physical-coprime-20261208/cache-bundle",
+      "--manifest-sha256",
+      "0c34493f2713fa1d4a5d0b4995f2bb9f86ecef519e0e2ab3b5bb29263069121a",
+      "--report",
+      "/workspace/c-f086-w-physical-coprime-20261208/cache-verify-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.16218805313110352,
+    "log_sha256": "e22b29281f792aefd0c8a1c163f4a341f2149d89ec43e0b80b260b8a5541dd81"
+  },
+  {
+    "gate": "restored-resolution",
+    "command": [
+      "/opt/lean/bin/lean",
+      "--deps",
+      "ResolveWPhysicalCoprimeImports.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-coprime-restore-20261208.zwnc0zz5/src",
+    "exit": 0,
+    "seconds": 0.030976533889770508,
+    "log_sha256": "ce4093e118c238a656200c556f450bc223f3c8cd12858b557dbf07b2e70c0005"
+  },
+  {
+    "gate": "restored-audit",
+    "command": [
+      "/opt/lean/bin/lean",
+      "-DwarningAsError=true",
+      "AuditWPhysicalCoprime.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-coprime-restore-20261208.zwnc0zz5/src",
+    "exit": 0,
+    "seconds": 25.99175262451172,
+    "log_sha256": "912076a10a35baa4c32b0e6c951df5002ad1181343db907340caabac3ddd10ba"
+  },
+  {
+    "gate": "restored-kernel",
+    "command": [
+      "/opt/lean/bin/leanchecker",
+      "--verbose",
+      "ImbalancedChen.P5OriginalWPhysicalCoprime"
+    ],
+    "cwd": "/workspace/c-f086-w-physical-coprime-restore-20261208.zwnc0zz5/src",
+    "exit": 0,
+    "seconds": 27.047115802764893,
+    "log_sha256": "1680c558a48f3f3963753e86d55e21dcbb4193d8aa7756ce7c7c34425183bc6e"
+  }
+]
