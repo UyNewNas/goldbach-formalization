@@ -1,0 +1,3 @@
+import ImbalancedChen.P5OriginalWWholeAtomNormalized
+#print axioms ImbalancedChen.P5Z.OriginalWWholeAtomNormalized.actual_group_gamma
+#print axioms ImbalancedChen.P5Z.OriginalWWholeAtomNormalized.W_whole_atom_normalized_regroup

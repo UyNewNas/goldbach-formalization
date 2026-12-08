@@ -1,0 +1,128 @@
+[
+  {
+    "gate": "cache-backup",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/cache-tools/lean_cache.py",
+      "backup",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/lean-cache.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--output",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/cache-bundle",
+      "--chunk-mib",
+      "64",
+      "--report",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/cache-backup-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.4253370761871338,
+    "log_sha256": "21804080cbd2d0b5aedb612ad00c2d7c34db547ab9d2d1714bc840e5b2ccb6b7"
+  },
+  {
+    "gate": "cache-inspect",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/cache-tools/lean_cache.py",
+      "inspect",
+      "--bundle",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/cache-bundle",
+      "--manifest-sha256",
+      "d1c6205c154921fa30e3f1103685834fb1fa69b5a27d7f6e6b347e87ff2491b7",
+      "--report",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/cache-inspect-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.05152750015258789,
+    "log_sha256": "245042772957951209e73ea98d553efb845e6b32d20d34687b09f855d66ad5c1"
+  },
+  {
+    "gate": "cache-restore",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/cache-tools/lean_cache.py",
+      "restore",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/cache-bundle",
+      "--manifest-sha256",
+      "d1c6205c154921fa30e3f1103685834fb1fa69b5a27d7f6e6b347e87ff2491b7",
+      "--report",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/cache-restore-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.3606255054473877,
+    "log_sha256": "b2d9b219b33314cd29092a2e040f8152f572885d2ec9764c86cf44db6bb2f93c"
+  },
+  {
+    "gate": "cache-verify",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/cache-tools/lean_cache.py",
+      "verify",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/cache-bundle",
+      "--manifest-sha256",
+      "d1c6205c154921fa30e3f1103685834fb1fa69b5a27d7f6e6b347e87ff2491b7",
+      "--report",
+      "/workspace/c-f086-w-scalar-norm-20261208-v2/cache-verify-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.17073750495910645,
+    "log_sha256": "e3f4b690f75313be96c271471f6beac54933e39c38baedff6510a124d7e5afb4"
+  },
+  {
+    "gate": "restored-resolution",
+    "command": [
+      "/opt/lean/bin/lean",
+      "--deps",
+      "ResolveWScalarNormImports.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-scalar-norm-restore-20261208.ekbklfed/src",
+    "exit": 0,
+    "seconds": 0.034580230712890625,
+    "log_sha256": "9b400b08f04853d5d70d7054ed8a790fa63420b605ac60a2b54895090607a833"
+  },
+  {
+    "gate": "restored-audit",
+    "command": [
+      "/opt/lean/bin/lean",
+      "-DwarningAsError=true",
+      "AuditWScalarNorm.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-scalar-norm-restore-20261208.ekbklfed/src",
+    "exit": 0,
+    "seconds": 5.905199766159058,
+    "log_sha256": "202d4b991a53b2d893147c71d1f0184dcbbdaa3f94116d718ba1f12e62f4bd47"
+  },
+  {
+    "gate": "restored-kernel",
+    "command": [
+      "/opt/lean/bin/leanchecker",
+      "--verbose",
+      "ImbalancedChen.P5OriginalWScalarNorm"
+    ],
+    "cwd": "/workspace/c-f086-w-scalar-norm-restore-20261208.ekbklfed/src",
+    "exit": 0,
+    "seconds": 20.31639862060547,
+    "log_sha256": "c9a4b81816cb12aba8ebb66408f79b31f0851b300faf3a441274756da92c49ca"
+  }
+]
