@@ -6,6 +6,28 @@
 - 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
 - 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
 
+## 2026-12-09：S03 实际全纯 oldspace 的有限稿内推导已验收
+
+公共 holomorphic_oldspace_packet_le 作用于原实际
+OriginalHolomorphicPeterssonSpace20261112.Forms N (j+1) 的子空间，
+使用未缩放 Petersson 内积和原 cusp-one printed Fourier 系数。
+在原归一化 dilations、系数展开及逐频率 ABL 系数关系/Hecke 乘子界之下，
+证明原同一 J,b 的有限 Cauchy–Parseval 范数比较；没有把待证 packet
+能量界作为前提。原 ABL 关系保留 cusp-one 相位，取消步骤在 Lean 中证明。
+
+私有实际应用保留原 1/(2*pi) 权重及 k-1 高度截断。9/9 strict/kernel
+通过（7 个为原样旧源恢复）；应用 type/value 闭包 55,762 个声明、
+零未解析引用、标准三公理。新增一个必要有限范数祖先；旧源重验不计新数学。
+
+本增量不实例化全部 M/H 谱族，不关闭 hDiscretePacket，也未接入完整
+F041 根。原实际谱标签/oldspace/Fourier/Hecke 绑定、统一系数界实例与
+全谱合并仍开放；原八字段及 JSON 登记状态保持 OPEN_OR_PARTIAL。
+完整 F/S1 和数值覆盖增量为 0。详见[有限范数验收](evidence/f041_holomorphic_oldspace_packet_20261209/README.md)。
+
+本节修正前轮过严的实施门槛：外部谱定理本体不扩入范围；其已登记的精确
+低层结论可以继续显式保留，稿内实际 Fourier 线性、相位取消和有限范数
+推导应直接证明。后续不可重复本轮已付步骤，也不可将它记成全谱供应。
+
 ## 2026-12-09：S03 剩余 M/H 的实际 oldspace 绑定仍未定位
 
 本轮三项有界审查共读取 16 个不同源，并锁定原消费者

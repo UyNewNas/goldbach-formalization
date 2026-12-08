@@ -1,0 +1,64 @@
+ImbalancedChen.Part3.ActualHolomorphicPacket20261209.printedCoeffMap (N j : ℕ) [NeZero N] (n : ℕ) :
+  OriginalHolomorphicPeterssonSpace20261112.Forms N (j + 1) →ₗ[ℂ] ℂ
+ImbalancedChen.Part3.ActualHolomorphicPacket20261209.packetMap (N j A : ℕ) [NeZero N] (J : Finset ℕ) (b : ℕ → ℂ) :
+  OriginalHolomorphicPeterssonSpace20261112.Forms N (j + 1) →ₗ[ℂ] ℂ
+ImbalancedChen.Part3.ActualHolomorphicPacket20261209.holomorphic_oldspace_packet_le.{u_1, u_2} (N j : ℕ) [NeZero N]
+  {ι : Type u_1} {τ : Type u_2} [Fintype ι] [Fintype τ]
+  (S : Submodule ℂ (OriginalHolomorphicPeterssonSpace20261112.Forms N (j + 1))) (e : OrthonormalBasis ι ℂ ↥S)
+  (f : τ → ↥S) (hf : ∀ (d : τ), ‖f d‖ = 1) (ξ : ι → τ → ℂ) (hExpand : ∀ (i : ι), e i = ∑ d, ξ i d • f d) (A : ℕ)
+  (_hA : 0 < A) (_hAN : A.Coprime N) (lam : τ → ℂ) (Λ : ℝ) (hlam : ∀ (d : τ), ‖lam d‖ ≤ Λ)
+  (hABL :
+    ∀ (d : τ) (n : ℕ),
+      0 < n →
+        n.Coprime A →
+          OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1) (↑(f d))
+              Gamma0ActualCuspsSourceOnly.cuspOneMatrix (A * n) =
+            lam d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑N) *
+              OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1) (↑(f d))
+                Gamma0ActualCuspsSourceOnly.cuspOneMatrix n)
+  (J : Finset ℕ) (b : ℕ → ℂ) (hJ : ∀ n ∈ J, 0 < n ∧ n.Coprime A) :
+  ∑ i, ‖(packetMap N j A J b) ↑(e i)‖ ^ 2 ≤
+    (↑(Fintype.card τ) * ∑ i, ∑ d, ‖ξ i d‖ ^ 2) * Λ ^ 2 * ∑ i, ‖(packetMap N j 1 J b) ↑(e i)‖ ^ 2
+ImbalancedChen.Part3.ActualHolomorphicPacket20261209.checked_original_holomorphic_oldspace_cut✝.{u_1, u_2} (N j : ℕ)
+  [NeZero N] {ι : Type u_1} {τ : Type u_2} [Fintype ι] [Fintype τ]
+  (S : Submodule ℂ (OriginalHolomorphicPeterssonSpace20261112.Forms N (j + 1))) (e : OrthonormalBasis ι ℂ ↥S)
+  (f : τ → ↥S) (hf : ∀ (d : τ), ‖f d‖ = 1) (ξ : ι → τ → ℂ) (hExpand : ∀ (i : ι), e i = ∑ d, ξ i d • f d) (A : ℕ)
+  (hA : 0 < A) (hAN : A.Coprime N) (lam : τ → ℂ) (Λ : ℝ) (hlam : ∀ (d : τ), ‖lam d‖ ≤ Λ)
+  (hABL :
+    ∀ (d : τ) (n : ℕ),
+      0 < n →
+        n.Coprime A →
+          OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1) (↑(f d))
+              Gamma0ActualCuspsSourceOnly.cuspOneMatrix (A * n) =
+            lam d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑N) *
+              OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1) (↑(f d))
+                Gamma0ActualCuspsSourceOnly.cuspOneMatrix n)
+  (J : Finset ℕ) (b : ℕ → ℂ) (hJ : ∀ n ∈ J, 0 < n ∧ n.Coprime A) (V : ℝ) :
+  (if |2 * ↑j + 2 - 1| ≤ V then
+      1 / (2 * Real.pi) *
+        ∑ i,
+          ‖∑ n ∈ J,
+                b n * P3Period64NativeReconstructionSourceOnly.e (-↑(1 * ↑A * ↑n) / ↑N) *
+                  (↑√(↑(2 * j + 1).factorial / (4 * Real.pi) ^ (2 * j + 1)) *
+                    OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1) (↑(e i))
+                      Gamma0ActualCuspsSourceOnly.cuspOneMatrix (A * n))‖ ^
+            2
+    else 0) ≤
+    (↑(Fintype.card τ) * ∑ i, ∑ d, ‖ξ i d‖ ^ 2) * Λ ^ 2 *
+      if |2 * ↑j + 2 - 1| ≤ V then
+        1 / (2 * Real.pi) *
+          ∑ i,
+            ‖∑ n ∈ J,
+                  b n * P3Period64NativeReconstructionSourceOnly.e (-↑(1 * 1 * ↑n) / ↑N) *
+                    (↑√(↑(2 * j + 1).factorial / (4 * Real.pi) ^ (2 * j + 1)) *
+                      OriginalHolomorphicCuspFrames20261110.sieveCoeff N ⋯ (j + 1) (↑(e i))
+                        Gamma0ActualCuspsSourceOnly.cuspOneMatrix n)‖ ^
+              2
+      else 0
+'ImbalancedChen.Part3.ActualHolomorphicPacket20261209.holomorphic_oldspace_packet_le' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.HolomorphicOldspaceApplicationCheck.0.ImbalancedChen.Part3.ActualHolomorphicPacket20261209.checked_original_holomorphic_oldspace_cut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+elapsed=3.82 rss_kb=6745540 exit=0
