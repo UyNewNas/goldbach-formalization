@@ -2,6 +2,28 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
+## 2026-12-08 continuation: actual intermediate-conductor band paid
+
+The same physical Above remainder now has a proved payment for the original
+character-conductor window
+`floor(log(N)^2097178) < conductor <= floor(N^(191/384))`, even on physical
+moduli above `floor(N^(191/384))` and up to the original active cap `N^(3/5)`.
+The finite estimate keeps physical moduli and primitive conductors independent;
+it reuses the original actual coefficient energies and both inducing masks.
+
+The mode estimate pays the exact difference
+`modeHighRemainderAbove R D - modeHighRemainderAbove D D` at `N/log^17 N`,
+with the same rho/keep/tag, owner bank, signs, physical cuts and original
+logarithmic cutoff. An acceptance-only application feeds this estimate into
+the unchanged original upper consumer, preserving one chosen width for each
+precision and width ceiling. See the [proof and validation record](evidence/f043_conductor_band_20261208/README.md).
+
+The remaining analytic tail has both physical modulus and conductor greater
+than `D = floor(N^(191/384))`. This is a verified subrange payment, not a full
+F043 or hUpper closure. The original eight-field ClassicalInputs contract and
+all previous receipts remain unchanged. New complete frozen formulas, S1 roots
+and numerical certificate coverage are all zero.
+
 ## 2026-12-08 continuation: original trace and gap source applications completed
 
 S01 `trace` now has an exact source application for both physical signs,

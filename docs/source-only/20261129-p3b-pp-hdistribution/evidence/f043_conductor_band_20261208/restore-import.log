@@ -1,0 +1,56 @@
+'_private.UpperConductorBandApplicationCheck.0.ImbalancedChen.P3BWallPaidTerminal.checked_original_upper_from_conductor_tail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ImbalancedChen.P3BActualTaggedSmoothRemainder.highDiscrepancy_sub_eq_band (R D N : ℕ) (d : Part3.MediumAtom) (q : ℕ)
+  (hRD : R ≤ D) :
+  P3BActualTaggedSmoothRemainder.highDiscrepancy R N d q - P3BActualTaggedSmoothRemainder.highDiscrepancy D N d q =
+    (∑ χ ∈ AnalyticNumberTheory.LargeSieve.nonprincipalCharacters q with R < χ.conductor ∧ χ.conductor ≤ D,
+        χ ↑N * Part3.M001.bdhAmplitude d.alphaCarrier d.alpha 1 q χ *
+          Part3.M001.bdhAmplitude d.betaCarrier d.beta 1 q χ) /
+      ↑q.totient
+ImbalancedChen.P3BActualTaggedSmoothRemainder.highDiscrepancy_sub_norm_sum_le_four_terms (N Q R D U V : ℕ)
+  (d : Part3.MediumAtom) (Z : ℝ) (hR : 2 ≤ R) (hRD : R ≤ D) (ha : d.alphaCarrier ⊆ Finset.Icc 1 U)
+  (hb : d.betaCarrier ⊆ Finset.Icc 1 V) (hZ : 0 ≤ Z) (hEa : ∑ n ∈ d.alphaCarrier, ‖d.alpha n‖ ^ 2 ≤ ↑U)
+  (hEb : ∑ n ∈ d.betaCarrier, ‖d.beta n‖ ^ 2 ≤ Z ^ 2 * ↑V)
+  (hDN : ∀ j ∈ P3BSubhalfHighGlobal.shellBank D R, 2 * P3BSubhalfHighGlobal.dyadic j ≤ N) (hV : V ≤ N) (hQ : Q ≤ N)
+  (hlog : 1 ≤ Real.log ↑N) :
+  ∑ q ∈ Finset.Icc 1 Q,
+      ‖P3BActualTaggedSmoothRemainder.highDiscrepancy R N d q -
+          P3BActualTaggedSmoothRemainder.highDiscrepancy D N d q‖ ≤
+    ∑ j ∈ P3BSubhalfHighGlobal.shellBank D R,
+      2400 * Z * Real.log ↑N ^ 5 *
+        (↑U * ↑V / ↑(P3BSubhalfHighGlobal.dyadic j) + ↑U * √↑V + ↑V * √↑U +
+          ↑(P3BSubhalfHighGlobal.dyadic j) * √(↑U * ↑V))
+ImbalancedChen.P3BActualTaggedSmoothRemainder.eventually_owner_conductorBand_logAccuracy (P K : ℕ) (hK : 2 ≤ K)
+  {b trim width ζ κ : ℝ} (hwidth : 0 < width) (hζ : 0 < ζ) (hζmax : ζ ≤ 1 / 1000) (hκ : 0 < κ)
+  (hgap : 1 / (1 + κ) < 1 - trim - width) :
+  ∃ D,
+    0 < D ∧
+      ∀ᶠ (N : ℕ) in Filter.atTop,
+        ∀ (s : P3BActualMediumFamily.Row K b trim width ζ),
+          s.N = N →
+            ∀ owner ∈ s.ownerBank,
+              ∑ q ∈ Finset.Icc 1 ⌊↑N ^ (3 / 5)⌋₊,
+                  ‖P3BActualTaggedSmoothRemainder.highDiscrepancy
+                        ⌊Real.log ↑N ^ P3BActualTaggedSmoothRemainder.subhalfConductorExponent P⌋₊ N (s.ownerAtom owner)
+                        q -
+                      P3BActualTaggedSmoothRemainder.highDiscrepancy ⌊↑N ^ (191 / 384)⌋₊ N (s.ownerAtom owner) q‖ ≤
+                D * ↑N / Real.log ↑N ^ P
+ImbalancedChen.P3BActualTaggedSmoothRemainder.eventually_modeHighRemainderAbove_conductorBand_logAccuracy (P K : ℕ)
+  (hK : 2 ≤ K) {b trim width ζ κ : ℝ} (hwidth : 0 < width) (hζ : 0 < ζ) (hζmax : ζ ≤ 1 / 1000) (hκ : 0 < κ)
+  (hgap : 1 / (1 + κ) < 1 - trim - width) :
+  ∃ C,
+    0 < C ∧
+      ∀ᶠ (N : ℕ) in Filter.atTop,
+        ∀ (s : P3BActualMediumFamily.Row K b trim width ζ),
+          s.N = N →
+            ∀ (cap : ℕ) (w z tau L : ℝ) (keep : List ℕ → Bool) (tag : ℕ → List Bool),
+              (∀ q ∈ P4AUpperTaggedBetaAttachment.support N cap w z,
+                  P4AUpperTaggedBetaAttachment.rho keep tag N cap w z tau L q ≠ 0 → ↑q ≤ ↑N ^ (3 / 5)) →
+                ‖P3BActualTaggedSmoothRemainder.modeHighRemainderAbove
+                        ⌊Real.log ↑N ^ P3BActualTaggedSmoothRemainder.subhalfConductorExponent (P + 2)⌋₊
+                        ⌊↑N ^ (191 / 384)⌋₊ s cap w z tau L keep tag -
+                      P3BActualTaggedSmoothRemainder.modeHighRemainderAbove ⌊↑N ^ (191 / 384)⌋₊ ⌊↑N ^ (191 / 384)⌋₊ s
+                        cap w z tau L keep tag‖ ≤
+                  C * ↑N / Real.log ↑N ^ P
+elapsed=32.94 rss_kb=7626876 exit=0
