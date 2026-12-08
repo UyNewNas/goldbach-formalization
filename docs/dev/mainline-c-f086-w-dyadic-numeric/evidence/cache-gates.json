@@ -1,0 +1,128 @@
+[
+  {
+    "gate": "cache-backup",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/cache-tools/lean_cache.py",
+      "backup",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/lean-cache.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--output",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/cache-bundle",
+      "--chunk-mib",
+      "64",
+      "--report",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/cache-backup-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.5494658946990967,
+    "log_sha256": "02ac36532e94893c5e9fa40a183eaf748d88248a75eb2a611357f3832d50b298"
+  },
+  {
+    "gate": "cache-inspect",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/cache-tools/lean_cache.py",
+      "inspect",
+      "--bundle",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/cache-bundle",
+      "--manifest-sha256",
+      "580621864f923535b4c97a287b46df42a4226e2d46238bac7f9f9314077b7b96",
+      "--report",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/cache-inspect-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.06112384796142578,
+    "log_sha256": "2b5d7340683321bea92a83871eee135653c41324b34536c8bc3ebacad48f9ff8"
+  },
+  {
+    "gate": "cache-restore",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/cache-tools/lean_cache.py",
+      "restore",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/cache-bundle",
+      "--manifest-sha256",
+      "580621864f923535b4c97a287b46df42a4226e2d46238bac7f9f9314077b7b96",
+      "--report",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/cache-restore-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.5734961032867432,
+    "log_sha256": "b28278f90e6acadfcc609684e1a81050acbd7e81210ce4a4576b37fa40894831"
+  },
+  {
+    "gate": "cache-verify",
+    "command": [
+      "python3",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/cache-tools/lean_cache.py",
+      "verify",
+      "--project",
+      "/workspace/goldbach-line-c",
+      "--config",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/cache-restore-config.json",
+      "--lean",
+      "/opt/lean/bin/lean",
+      "--bundle",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/cache-bundle",
+      "--manifest-sha256",
+      "580621864f923535b4c97a287b46df42a4226e2d46238bac7f9f9314077b7b96",
+      "--report",
+      "/workspace/c-f086-w-dyadic-numeric-20261208-v2/cache-verify-report.json"
+    ],
+    "cwd": "/workspace/goldbach-line-c",
+    "exit": 0,
+    "seconds": 0.16606616973876953,
+    "log_sha256": "1b7de9214137f6cf9b713dcd8777d606b8706be60038a69bb0e15eb7580e0640"
+  },
+  {
+    "gate": "restored-resolution",
+    "command": [
+      "/opt/lean/bin/lean",
+      "--deps",
+      "ResolveWDyadicNumericGatesImports.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-dyadic-numeric-restore-20261208.kt85a3ud/src",
+    "exit": 0,
+    "seconds": 0.030220508575439453,
+    "log_sha256": "0b576c12e6d3e0bdc33b232004402cae0649020edb40408d3613853ad9ff0d91"
+  },
+  {
+    "gate": "restored-audit",
+    "command": [
+      "/opt/lean/bin/lean",
+      "-DwarningAsError=true",
+      "AuditWDyadicNumericGatesFullPrint.lean"
+    ],
+    "cwd": "/workspace/c-f086-w-dyadic-numeric-restore-20261208.kt85a3ud/src",
+    "exit": 0,
+    "seconds": 28.297224521636963,
+    "log_sha256": "28397227c5dc3be566ce1dac381ff28055bb721b546b4a2e17aba181f68219bb"
+  },
+  {
+    "gate": "restored-kernel",
+    "command": [
+      "/opt/lean/bin/leanchecker",
+      "--verbose",
+      "ImbalancedChen.P5OriginalWDyadicNumericGates"
+    ],
+    "cwd": "/workspace/c-f086-w-dyadic-numeric-restore-20261208.kt85a3ud/src",
+    "exit": 0,
+    "seconds": 31.196174383163452,
+    "log_sha256": "e1980472754c1dba6c9c976cf54f046168562e91982d4069421165350ac06718"
+  }
+]
