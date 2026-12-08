@@ -1,0 +1,31 @@
+{
+  "status": "MATCHED_REQUIRED_ORIGINAL_DEFINITIONS",
+  "actual_accepted_source_sha256": "c197735351e72d265bcda522ccb63f2f09d80740150373feaa33189e2aa6e5d7",
+  "actual_accepted_source_git_blob": "d9015557e57e1f71dbbc595b7567aa573ee792f9",
+  "working_branch_source_sha256": "4fcd2054fee91e1cdf50434ba060f8e4923780e95c0fab0589bd4a8e1a8c7d83",
+  "working_branch_source_git_blob": "c2ababe249940afa7d9f2a6713eda5fc7245886d",
+  "module_bytes_identical": false,
+  "reason": "Reuse the actual historically accepted donor, whose needed cap and eligibility definitions are unchanged. Do not rebind its object to the different working-branch source. Other differences are recorded in the source diff.",
+  "declarations": [
+    {
+      "declaration": "capLower",
+      "definition_identical_ignoring_whitespace": true,
+      "definition": "def capLower (p : Policy) (B : Box) : ℚ :=\n  if p.val < 15 then min ((1 + selectedMassQ p B.lo) / 2)\n    (57 / 64 - (3 / 2 : ℚ) * selectedMassQ p B.hi)\n  else 153 / 256 - (3 / 8 : ℚ) * B.hi 2\n\n"
+    },
+    {
+      "declaration": "wholeBoxEligibleTest",
+      "definition_identical_ignoring_whitespace": true,
+      "definition": "def wholeBoxEligibleTest (p : Policy) (B : Box) : Bool := decide (WholeBoxEligible p B)\n\n"
+    },
+    {
+      "declaration": "selectedMassQ",
+      "definition_identical_ignoring_whitespace": true,
+      "definition": "def selectedMassQ (p : Policy) (q : RationalPoint) : ℚ :=\n  ∑ i : Fin 4, if Selected p i then q i else 0\n\n"
+    },
+    {
+      "declaration": "WholeBoxEligible",
+      "definition_identical_ignoring_whitespace": true,
+      "definition": "def WholeBoxEligible (p : Policy) (B : Box) : Prop :=\n  (1 / 2 : ℚ) < capLower p B ∧\n    (∀ j : Fin 4, (fullSquarePiece j).upper B.lo B.hi < capLower p B) ∧\n    (if p.val < 15 then ∀ j : Fin 4, ¬Selected p j →\n      (selectedSquarePiece p j).upper B.lo B.hi < capLower p B\n    else wExtraPiece.upper B.lo B.hi < capLower p B ∧ B.hi 0 < (25 / 128 : ℚ))\n\ninstance (p : Policy) (B : Box) : Decidable (WholeBoxEligible p B) := by\n  unfold WholeBoxEligible Selected sourceId\n  infer_instance\n\n"
+    }
+  ]
+}

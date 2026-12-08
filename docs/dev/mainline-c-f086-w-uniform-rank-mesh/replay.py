@@ -56,6 +56,15 @@ assert not root.exists(), 'Use a fresh isolated output directory; inspect any pr
 (root / 'lib/ImbalancedChen').mkdir(parents=True)
 (root / 'logs').mkdir()
 shutil.copytree(args.source_dir, root / 'src')
+# Lean selects the first ImbalancedChen namespace directory. Reuse the
+# unchanged C6 namespace entries there, as the existing C6 restore does.
+# Otherwise the fresh output namespace hides C6 despite the later LEAN_PATH.
+linked = 0
+for dependency in (args.c6_root / 'lib/ImbalancedChen').iterdir():
+    target = root / 'lib/ImbalancedChen' / dependency.name
+    assert dependency.name not in {NAME + '.olean', NAME + '.ilean'}, dependency
+    target.symlink_to(dependency.resolve(), target_is_directory=dependency.is_dir())
+    linked += 1
 env = {**os.environ, 'LEAN_PATH': str(root / 'lib') + ':' + inherited_path}
 (root / 'lean-path.txt').write_text(env['LEAN_PATH'] + '\n')
 receipts = []
@@ -99,6 +108,7 @@ report = {'status': 'COMPILED_AUDITED_KERNEL_PASS_ARCHIVE_PENDING', 'module': MO
           'olean_sha256': sha(root / 'lib/ImbalancedChen' / (NAME + '.olean')),
           'ilean_sha256': sha(root / 'lib/ImbalancedChen' / (NAME + '.ilean')),
           'axioms': reports, 'direct_edges': len(edges), 'prior_modules_recompiled': 0,
+          'linked_preexisting_dependency_entries': linked,
           'original_formula_closures': 0, 'S1_terminal_closures': 0,
           'archive_restored': False, 'release_published': False}
 (root / 'replay-result.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')

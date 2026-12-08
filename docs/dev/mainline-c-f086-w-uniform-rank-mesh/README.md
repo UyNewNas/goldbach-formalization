@@ -1,101 +1,63 @@
-# 主线 C7：原 W 行在 N 前固定 rank 与 mesh
+# 主线 C7：原 retained rank 与先于 N 的共同 mesh
 
-**状态：SOURCE_ONLY / UNCOMPILED。** 本轮只有源码实现和源码层面的数学/范围复核；没有新的 Lean 编译、公理审计、内核或归档恢复 PASS。C6 已取得的历史验收记录保持不变，C6 对象归档仍为 UNCONFIRMED。
+**C7 已通过定向严格编译、公理审计、独立内核检查、10 个实际对象的来源绑定及增量归档恢复。** 验收了 3 个局部必要声明（1 个主消费者、2 个供应者）；原 F086 公式和 S1 终端新增闭合均为 **0**。
 
-## 本轮解决的源码缺口
+## 本轮闭合的精确局部步骤
 
-冻结 `coefficient-appendix.tex` 第255–257行要求先固定 rough-rank 上界 J，再使 `(J+2)τ` 小于剩余 reserve，最后让 N 变化。C6 已提供固定 rank 的实际 W 家族恒等式，但仍要求调用者交付当前 rank 的 `hmesh`。
+范围沿用已提交候选 `6031f6358111c5758add1e770a9caf035b2d8f0b`：在同一 selected original W row 与同一 retained rough support 上，原总乘积 cutoff 给出原 rankBound；随后选定一个 mesh，再量化所有 `N` 和不超过该 bound 的 rank；最后直接调用 C6 的完整固定 rank W 恒等式。
 
-本轮只对同一原 selected W row 实现这一参数顺序。新增 `P5OriginalWUniformRankMesh.lean` 一个模块，3个公开声明，0个新定义、0个私有 helper，直接 import 只有 C6。
+| 已验收声明 | 实际作用 |
+| --- | --- |
+| `selected_W_row_retained_rank_le` | 由实际 retained 支撑推出原有、与 N 无关的 rank bound |
+| `exists_selected_W_row_uniform_mesh_budget` | 一个先于所有 N 的 mesh 满足这些 rank 的原 reserve |
+| `exists_actual_outerSigma_uniform_rank_mesh_W` | 实际消费前两项和 C6 的 literal 固定 rank W 结论 |
 
-| 声明（namespace `ImbalancedChen.P5Z.OriginalWUniformRankMesh`） | 源码中的用途 |
-|---|---|
-| `selected_W_row_retained_rank_le` | 对原 retained rough 支撑证明原 J 足够，不新增 caller rank 假设。 |
-| `exists_selected_W_row_uniform_mesh_budget` | 在 N 之前选一个 mesh，为所有 `r≤J` 供应原 `(r+2)*meshStep≤delta`。 |
-| `exists_actual_outerSigma_uniform_rank_mesh_W` | 同时返回实际 rank 覆盖，并直接调用 C6 的完整固定-rank W 消费者。 |
+三个声明的名称、参数、假设、量词与完整结论和原候选逐字一致。修复只涉及证明体中的两处有理数到实数转换、一处同一加法不等式；主消费者证明体不变。回放脚本仅把旧 C6 namespace 条目链接到新目录，解决导入遮蔽；没有重编译旧模块。范围复核见 [scope-review.md](evidence/scope-review.md)。
 
-这些声明目前均为待 Lean 验收的源码候选。
+原 `Squarefree`、`retainedRoughTest`、符号、β parity、smooth 权、阶乘、prefix/xi/endpoint/A 条件全部保留。rank 0、d=1 和相等 cutoff 没有排除。
 
-## 采用的原推导
+## 实际验收
 
-令 `rho = nu * epsilon^2`，`ell = physicalResidual wPolicy B eta`，`L=N^ell`，使用原定义
+| 门槛 | 结果 |
+| --- | --- |
+| strict compile | PASS，6.987109 秒 |
+| 3 声明 axiom/type/value audit | PASS，4.531775 秒；均仅 `propext`、`Classical.choice`、`Quot.sound` |
+| C7 独立 kernel | PASS，16.635878 秒 |
+| 实际对象绑定 | 10 个 named modules 匹配；1 个新 C7 对象、9 个原供应对象 |
+| 真实消费者依赖 | 完整直接边 1079 条；11 条指定 value edges 全部核对，包括主声明直接使用两个供应者及 C6 |
+| 隔离恢复 | backup/inspect/restore/verify/resolution/audit/kernel 全部 exit 0 |
+| 恢复后 audit/kernel | audit 与原输出字节一致；kernel PASS，22.480853 秒 |
+| 下载与保存 | 实际 zip、manifest 和 50 个 bundle 条目校验通过，已保存真实对象包 |
 
-\[
-J=\operatorname{rankBound}(\nu,\epsilon)
- =\left\lfloor\frac{5/8}{\nu\epsilon^2}\right\rfloor_+.
-\]
+最终编译任务：`a81c2f48534c4bebb4fd6c4b7656dbb5`。绑定、归档与恢复任务：`f7ffe519bab040b28f80dae61cc1ea6a`。命令和退出状态见 [replay-receipts.json](evidence/replay-receipts.json)、[cache-gates.json](evidence/cache-gates.json) 与 [restore-acceptance.json](evidence/restore-acceptance.json)。两次失败尝试仍保存在 [task-provenance.json](evidence/task-provenance.json)。
 
-原 `canonicalSlots_original_upper_gates` 和 `canonicalSlots_prod` 给出同一个 retained d 的严格总积截止 `d<L`。原 `retained_pow_primeFactors_card_le` 给出粗糙素因子的乘积下界。W 行的原 cap、正的 reserve 与 `Tplus≥0` 保证 `ell≤5/8`，于是
+完整 pp.all audit 保存在已验证增量包中，精确路径和 SHA 见 `checkpoint.json`。Git 同时保留 [完整 1079 条直接边](evidence/direct-dependency-edges.json)、[11 条关键消费边](evidence/consumer-edge-check.json) 和 [依赖摘要](evidence/direct-edge-summary.json)。原 `replay-result.json` 是归档之前的阶段回执，其 `ARCHIVE_PENDING`/`archive_restored=false` 保持原义，最终恢复状态以本检查点为准。
 
-\[
-N^{\rho\,\omega(d)}\le d<L=N^\ell\le N^{5/8}
-\quad\Longrightarrow\quad
-\omega(d)\le J,
-\qquad \omega(d)=d.\mathrm{primeFactors.card}.
-\]
+## 依赖来源边界
 
-现有 `actual_rough_rank_bound` 要求真实 `t∈tuples`，C6 的加宽 prefix 行并不自动满足它，因此本补丁使用上述原总积条件完成必要适配。没有增加 tuple-membership、full-Dwell 或 caller `hRank` 前提。
+实际来源、对象哈希、历史回执与 resolver 路径见 [resolved-source-object-manifest.json](evidence/resolved-source-object-manifest.json)。**BoxCertificates 使用原已验收 donor，不能冒充当前分支模块的编译对象。**
 
-由原 `epsilonBudget` 与 `cutoffMin_le_cell` 得 `rho≤zeta`，再使用现有 `tendsto_logPrimeMeshStep` 选择一次
+- 实际已验收 source Git blob：`d9015557e57e1f71dbbc595b7567aa573ee792f9`。
+- 当前 C 分支 source Git blob：`c2ababe249940afa7d9f2a6713eda5fc7245886d`，整个模块字节不同。
+- 本目标所需 `capLower`、`wholeBoxEligibleTest`、`selectedMassQ`、`WholeBoxEligible` 四个原定义经比较相同；保留真实 donor 的精确源码与历史验收。见 [来源比较](evidence/box-donor-source-comparison.json)。
 
-\[
-(J+2)\operatorname{meshStep}\le\delta.
-\]
+`ActualRoughVectorEndpointBudget` 依据精确历史源码的编译来源和已验收 RoughRank 的直接导入对象哈希绑定，没有宣称本轮对该 donor 做了新的独立 kernel 检查。其他旧回执中“本轮/current”用语属于其原历史轮次；本次新编译对象只有 C7。10 项 named binding 不等于完整生产传递依赖从源码重建或接受。
 
-meshStep 非负，所以每个 `r≤J` 满足 C6 所需预算。源码的量词顺序明确为 `∃ mesh`，然后才是 `∀ N>1`、rank、prefix、A 和 smooth 参数。
+## 对象与归档身份
 
-## 保持的范围
+- 最终源 SHA256：`772a5fbc4e7b150e775f9c76776f4b831991fa6e14c8d0e2ccccf8736a0b8cd2`
+- `.olean` SHA256：`d6128db56eb830f7d0b889eb164002cd00385704bf023c014bd778e492f144e5`
+- `.ilean` SHA256：`1923fbc9e7fb0523c50c1bd19ed59f2d4df717df24b2a6b0ef928e575cdca31d`
+- 包名：`f086-w-uniform-rank-mesh-20261208.zip`，358810 bytes，50 个 bundle 条目。
+- 包 SHA256：`c080e356c9f343f2ee744f8bad4fa711244631bae096b2bfcedc8796ebed17a9`
+- manifest SHA256：`18ca8c1526b2648c942d4ced90ddba7dc881c95a3a766fa29992b404d2ee79f7`
 
-第三个声明最后的全部局部 `let`、逐 atom 三项一界和 literal `outerSigma`/W 求和结论，与 C6 在忽略缩进空白后完全一致。原 hsep、endpoint/xi reserves、A 区间、small/prefix/retained 支撑、`(-1)^r`、rank-parity β、smooth 权及 residual/group 阶乘因子都保留。尤其仍有
+包仅归档 C7 的一个实际 `.olean/.ilean` 对和源码/证据，继续依赖固定工具链及旧 C/B donor objects。C6 的实际增量包与恢复已补齐（包 SHA `5eec18e66018761463044b0c7b053a9dae3adae12cef0f96f61410836661992e`）；C6 和 C7 都不冒充完整传递依赖包。缓存工具仍为 `aa43d92eeedb77234f4ab1a4be7aad9dab27341e`，未修改或重新开发。
 
-```lean
-Fret q = if Squarefree q then retainedRoughTest N cap w Z L H q else 0
-```
+本轮只读 Release 通道检查确认编译环境公共 GitHub DNS 解析失败、没有 `gh`，连接器也没有 Release/资产写工具；没有尝试上传或重试登录。**Release 未发布**，保存对象包与 Release 发布状态分别记录。见 [本轮通道回执](evidence/release-channel-check-20261208.json)。
 
-`d=1`、rank=0 和 `rho=zeta` 的退化 mesh 没有被排除。本轮不对 rank 求和，不给家族总 scalar norm，不建立全 prefix/policy 覆盖，不消去全局 Squarefree，不证明 wall、SW、PP、density 或 h1011。
+## 终端变化与下一步
 
-## 复用与成本选择
+C7 的实际 retained-rank、先于 N 的共同 mesh 及其完整 C6 消费链由 SOURCE_ONLY 升为上述局部验收状态；新增必要局部祖先 3，新增有限证书覆盖 0，新增原 F 公式闭合 0，新增 S1 公式/终端闭合 0。
 
-基线：`7b1e17c71f6ba93bd84c31d7493e6a0a621e9e66`，分支 `codex/mainline-c-f072-20261201`。原公式锁 `short@3d34cbc3cd9982c6664e3666f6edf6299f45a458` 和论文 `b09e5791235ea2249ebc100db9d728251b276efa` 不变。
-
-采用 `MINIMAL_ADAPTER / INTEGRATE_OR_REUSE`：复用原 rank 定义、retained 总积支持、素因子乘积下界、mesh 收敛和 C6。没有重证 rank/mesh 理论，没有建立更强的 full-Dwell 接口，也没有把 padded prefix 强行归入真实 tuples。项目既有供应者足够支持这条源级推导，外部 PaperLib 检索在此停止。新模块的编译成本未知；没有重建整工程、重复编译旧模块或新增数值认证批次。
-
-## 验收与阻塞
-
-- 六个编译服务在2026-12-08本轮的有界可用性核查中均不可用：Slava/P1 为 `Session terminated`，其余四个返回429。本地没有 Lean/Lake。
-- 新 Lean 模块未编译；新公理/内核/真实 proof-value 依赖审计均未运行。准备的 audit 文件和 replay driver 不是验收结果。
-- 已完成源码数学/范围复核、C6结论的空白归一化比较、声明数量/禁止机制筛查；这些仅是静态检查。
-- C6 的完整对象归档仍未确认，本轮没有新对象包或 GitHub Release，未改写其历史验收状态。
-
-### 定向验收入口
-
-服务恢复后先检查 C6 工作目录中的 `archive-metadata.json`、`restore-acceptance.json`、`cache-gates.json`；上一轮归档提交未返回任务ID，不能盲目重放或声称失败/成功。保留最后可用对象。
-
-确认原缓存与工具链可用后，以下命令只针对一个新模块；`/path/to/checkout` 应替换为本提交的实际检出目录：
-
-```bash
-python3 /path/to/checkout/docs/dev/mainline-c-f086-w-uniform-rank-mesh/replay.py \
-  --source-dir /path/to/checkout/docs/source-only/20261208-f086-w-uniform-rank-mesh/src \
-  --c6-root /workspace/c-f086-w-physical-family-W-20261207 \
-  --project /workspace/goldbach-line-c \
-  --output-root /workspace/c-f086-w-uniform-rank-mesh-20261208
-```
-
-该入口先核对候选源SHA、C6源/对象SHA、Lean版本和mathlib/goldbach固定revision，再使用新的隔离输出目录做 strict compile、完整类型/公理/实际直接依赖审计与新模块 kernel。任何旧目录存在或前置不匹配都会停止，不自动删除或重建缓存。实际导入对象与源绑定仍须在正式验收时核对；C6历史归档缺口不由本脚本伪填。
-
-通过后继续复用已实现的 `lean_cache.py@aa43d92eeedb77234f4ab1a4be7aad9dab27341e` 归档实际 `.olean/.ilean`、核对checksum并在隔离目录恢复；Release上传及读回另记。这一步未执行，不以日志或manifest替代编译对象。
-
-## Terminal delta
-
-| 项目 | 本轮记录 |
-|---|---|
-| 活跃目标 | S1 的原 hLower 路径；F086 系数表示的必要祖先。 |
-| 直接消费者 | C6 `actual_outerSigma_fixed_rank_mesh_W` 的 `hmesh`。 |
-| 前置缺口 | C6行支撑的原rank上界适配，以及在N前选择一次共同mesh。 |
-| 源码变化 | 两项候选供应者和一个实际C6调用，保持原物理结论。 |
-| 已验证状态变化 | 0个新verified ancestor；待真实编译验收。 |
-| 原F／S1终端新增闭合 | 0／0。 |
-| 新认证有限覆盖 | 0。 |
-| 后继 | 先补C6归档状态并验收本候选；数学仍只沿原F086必要消费者推进。 |
-
-最终 `P5OriginalElevenEventualAssembly.eventual_mean_of_joint_suppliers` 的 `h₁₀₁₁` 仍未实例化。该候选不能作为联合 U10+U11 eventual 上界或完整 F086 闭合。
+all-rank 求和、total scalar norm、真实 prefix/policy 覆盖、crossing/order/rough-wall 预算及同一实际系数的 SW/PP/density/`h₁₀₁₁` 仍按原 F086 消费者的真实缺口处理。下一步先定位该消费者所缺的原 finite-rank 接入前提，直接复用 C7；不自动创建下一节点或扩大证明范围。

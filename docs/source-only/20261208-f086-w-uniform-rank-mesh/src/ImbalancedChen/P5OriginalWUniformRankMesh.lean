@@ -1,7 +1,7 @@
 import ImbalancedChen.P5OriginalWPhysicalAtomFamilyW
 
 /-!
-SOURCE_ONLY / UNCOMPILED / ZERO NEW FORMAL CREDIT.
+Acceptance evidence is recorded separately in the F086 C7 checkpoint.
 
 F086: choose the original rough-rank bound and one mesh before N on the
 same selected W row. The retained residual's original strict total cutoff
@@ -74,11 +74,16 @@ theorem selected_W_row_retained_rank_le
     linarith [hpars.2.1, hpars.2.2.1]
   have hell : ell ≤ (5 / 8 : ℝ) := by
     change (physicalResidual wPolicy B eta : ℝ) ≤ (5 / 8 : ℝ)
-    exact_mod_cast hellQ
+    simpa only [Rat.cast_div, Rat.cast_ofNat] using
+      (Rat.cast_le.mpr hellQ :
+        (physicalResidual wPolicy B eta : ℝ) ≤ ((5 / 8 : ℚ) : ℝ))
   have hL : 1 < L := by
     change 1 < (N : ℝ) ^ ell
     apply Real.one_lt_rpow hn
-    exact_mod_cast hpars.2.2.2.2.2.1
+    change (0 : ℝ) < (physicalResidual wPolicy B eta : ℝ)
+    simpa only [Rat.cast_zero] using
+      (Rat.cast_lt.mpr hpars.2.2.2.2.2.1 :
+        ((0 : ℚ) : ℝ) < (physicalResidual wPolicy B eta : ℝ))
   have hg := canonicalSlots_original_upper_gates hL hd
   have hdL : (d : ℝ) < L := by
     have hprod : ((canonicalSlots N (Nat.ceil Z) ((N : ℝ) ^ rho) Z d).reverse.prod : ℝ)
@@ -148,7 +153,8 @@ theorem exists_selected_W_row_uniform_mesh_budget
   refine ⟨mesh, ?_⟩
   intro r hr
   have hcast : (r : ℝ) ≤ (R : ℝ) := by exact_mod_cast hr
-  exact (mul_le_mul_of_nonneg_right (add_le_add_right hcast 2) hstep).trans hmeshR
+  have hsum : (r : ℝ) + 2 ≤ (R : ℝ) + 2 := by linarith
+  exact (mul_le_mul_of_nonneg_right hsum hstep).trans hmeshR
 
 /-- The original rank coverage and the literal C6 W identity share ONE
 mesh fixed before N. All prefix, A and smooth parameters retain their
