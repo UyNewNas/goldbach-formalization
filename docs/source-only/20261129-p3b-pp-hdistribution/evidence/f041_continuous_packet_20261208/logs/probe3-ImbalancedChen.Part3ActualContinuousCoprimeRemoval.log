@@ -1,0 +1,38 @@
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ImbalancedChen/Part3ActualContinuousCoprimeRemoval.lean:152:62: error: unsolved goals
+q : ℕ
+χ : DirichletCharacter ℂ q
+n : ℕ
+s : ℂ
+c : ℕ
+hc : c ∈ n.divisors
+hc0 : c ≠ 0
+hn0 : n ≠ 0
+hcdiv : c ∣ n
+hquot0 : n / c ≠ 0
+⊢ (ArithmeticFunction.pmul { toFun := fun n => if n = 0 then 0 else χ ↑n, map_zero' := ⋯ }
+          { toFun := fun n => if n = 0 then 0 else ↑n ^ (1 - s * 2), map_zero' := ⋯ })
+        c *
+      star (χ ↑(n / c)) =
+    star (χ ↑(n / c)) * χ ↑c * ↑c ^ (1 - s * 2)
+ImbalancedChen/Part3ActualContinuousCoprimeRemoval.lean:166:13: error: This simp argument is unused:
+  ArithmeticFunction.pmul_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [characterArithmetic, conjugateArithmetic, powerArithmetic, ArithmeticFunction.coe_mk, if_neg hc0,
+    if_neg hquot0, ← Int.natCast_ediv, Int.cast_natCast]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ImbalancedChen/Part3ActualContinuousCoprimeRemoval.lean:167:48: error: This simp argument is unused:
+  if_neg hc0
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ArithmeticFunction.pmul_apply, characterArithmetic, conjugateArithmetic, powerArithmetic,
+    ArithmeticFunction.coe_mk, if_neg hquot0, ← Int.natCast_ediv, Int.cast_natCast]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

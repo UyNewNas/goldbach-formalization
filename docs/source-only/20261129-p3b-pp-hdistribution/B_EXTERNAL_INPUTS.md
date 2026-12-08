@@ -6,6 +6,28 @@
 - 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
 - 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
 
+## 2026-12-08：S03 的实际连续 packet 分量已在 Lean 中支付
+
+原任意 J、同一 b、两符号和完整 Parameters cusp 族的 printedR 能量现有
+点态 d(A)^2 界。它从实际 principal/character 系数、完整有限 Gram 和已有
+临界线幅度界推出；原相位及所有互素条件保留。原 regularSieve 的 MemLp
+子句只供可积性，积分仍使用原 dt/pi 和 |t|≤V。
+
+公共 regularPacket_of_discrete 没有连续 packet 假设。固定指数 7/32
+给出统一 D，在全部谱族/level/packet 之前选 C=max CR D，结合原仍显式的
+Maass＋全纯离散 packet 界，得到原完整 regularPacket 类型。原八字段
+ClassicalInputs 的源码、类型和正式 OPEN_OR_PARTIAL 状态保持；这不是
+另立外部输入接口，也不宣称原离散外部应用或共同实际谱族已绑定。
+
+私有实际应用构造原 ClassicalInputs 并调用原 F041 根，同时复用前轮
+sourceTrace_of_classical_bounds。四个目标 strict/kernel 通过；type/value
+闭包 91,221 个声明，未解析 0，标准三公理；18 条实际 value 路径确认消费。
+详见[连续 packet 数学与验收](evidence/f041_continuous_packet_20261208/README.md)。
+
+此处计入一个必要稿内连续谱分量。完整 F041/F043/hUpper/S1 和数值覆盖
+增量均为 0，原 Above(H_N,D_N) signed tail、其余原字段和 S2 保留。
+下述此前 SOURCE_ONLY 审计按原时间保留，本分量不再重复计入未付。
+
 ## 2026-12-08：S01 的三项收敛已由原 S05/S08 在 Lean 中推出
 
 原 sourceTrace 中 Maass/hol 加权 Summable 和逐 cusp nativeContinuous Integrable

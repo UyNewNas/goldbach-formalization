@@ -1,0 +1,169 @@
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:71:4: error(lean.unknownIdentifier): Unknown identifier `sourceCuspPhase_neg_mul_self`
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:72:2: error: 'change' tactic failed, pattern
+  χ (-1) * infR χ e (ε * ↑A * ↑n) t = ?m.123
+is not definitionally equal to target
+  sourceCuspPhase N (-(ε * ↑A * ↑n)) * sourceCuspPhase N (ε * ↑A * ↑n) * χ (-1) *
+      infR χ (complement N q hN ⋯ d hle) (ε * ↑A * ↑n) t =
+    packetEigen χ A t * sourceCuspPhase N (-(ε * ↑n)) * sourceCuspPhase N (ε * ↑n) * χ (-1) *
+      infR χ (complement N q hN ⋯ d hle) (ε * ↑n) t
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:71:34: error: This simp argument is unused:
+  one_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [dilationR, if_true, cuspR, ← mul_assoc, sourceCuspPhase_neg_mul_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:78:34: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  NeZero (band N ↑i.fst)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:89:34: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  NeZero (band N ↑i.fst)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:89:2: error: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:124:2: error: Tactic `apply` failed: could not unify the conclusion of `native_energy_le_of_channel_rows N A t true J
+  (fun n => b n * sourceCuspPhase N (-(ε * ↑A * ↑n))) (fun n => b n * sourceCuspPhase N (-(ε * ↑n)))
+  (fun n => ε * ↑A * ↑n) (fun n => ε * ↑n) fun i => channelEigen i A t`
+  ∑ a ∈ @Finset.univ (Parameters N) Sigma.instFintype,
+      ‖markedRow J (fun n => b n * sourceCuspPhase N (-(ε * ↑A * ↑n))) (fun n => ε * ↑A * ↑n) fun n =>
+            nativeR a true n t‖ ^
+        2 ≤
+    ↑(#A.divisors) ^ 2 *
+      ∑ a,
+        ‖markedRow J (fun n => b n * sourceCuspPhase N (-(ε * ↑n))) (fun n => ε * ↑n) fun n => nativeR a true n t‖ ^ 2
+with the goal
+  ∑ a ∈ @Finset.univ (Parameters N) (ActualContinuousGeneratorColumns20261112.parameterFintype N),
+      ‖∑ n ∈ J, b n * sourceCuspPhase N (-(ε * ↑A * ↑n)) * nativeR a true (ε * ↑A * ↑n) t‖ ^ 2 ≤
+    ↑(#A.divisors) ^ 2 * ∑ a, ‖∑ n ∈ J, b n * sourceCuspPhase N (-(ε * ↑n)) * nativeR a true (ε * ↑n) t‖ ^ 2
+
+Note: The full type of `native_energy_le_of_channel_rows N A t true J
+  (fun n => b n * sourceCuspPhase N (-(ε * ↑A * ↑n))) (fun n => b n * sourceCuspPhase N (-(ε * ↑n)))
+  (fun n => ε * ↑A * ↑n) (fun n => ε * ↑n) fun i => channelEigen i A t` is
+  (∀ (i : CharacterSlots N),
+      (markedRow J (fun n => b n * sourceCuspPhase N (-(ε * ↑A * ↑n))) (fun n => ε * ↑A * ↑n) fun n =>
+          channelR i true n t) =
+        channelEigen i A t *
+          markedRow J (fun n => b n * sourceCuspPhase N (-(ε * ↑n))) (fun n => ε * ↑n) fun n => channelR i true n t) →
+    (∀ (i : CharacterSlots N), ‖channelEigen i A t‖ ≤ ↑(#A.divisors)) →
+      ∑ a,
+          ‖markedRow J (fun n => b n * sourceCuspPhase N (-(ε * ↑A * ↑n))) (fun n => ε * ↑A * ↑n) fun n =>
+                nativeR a true n t‖ ^
+            2 ≤
+        ↑(#A.divisors) ^ 2 *
+          ∑ a,
+            ‖markedRow J (fun n => b n * sourceCuspPhase N (-(ε * ↑n))) (fun n => ε * ↑n) fun n => nativeR a true n t‖ ^
+              2
+
+N : ℕ
+inst✝ : NeZero N
+ε : ℤ
+hε : ε = 1 ∨ ε = -1
+A : ℕ
+hA : 0 < A
+hAN : A.Coprime N
+J : Finset ℕ
+b : ℕ → ℂ
+hJ : ∀ n ∈ J, 0 < n ∧ n.Coprime A
+t : ℝ
+⊢ ∑ a, ‖∑ n ∈ J, b n * sourceCuspPhase N (-(ε * ↑A * ↑n)) * nativeR a true (ε * ↑A * ↑n) t‖ ^ 2 ≤
+    ↑(#A.divisors) ^ 2 * ∑ a, ‖∑ n ∈ J, b n * sourceCuspPhase N (-(ε * ↑n)) * nativeR a true (ε * ↑n) t‖ ^ 2
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:368:30: error: unsolved goals
+M H : Type
+inst✝⁵ : Countable M
+inst✝⁴ : Countable H
+inst✝³ : MeasurableSpace M
+inst✝² : MeasurableSingletonClass M
+inst✝¹ : MeasurableSpace H
+inst✝ : MeasurableSingletonClass H
+z : ℕ+
+t : M → ℝ
+k : H → ℕ
+V L : ℝ
+F G : Index (↑z) M H → ℂ
+hF : Integrable (fun v => ‖F v‖ ^ 2) ((regularMeasure t).restrict (spectralCut (regularHeight t k) V))
+hG : Integrable (fun v => ‖G v‖ ^ 2) ((regularMeasure t).restrict (spectralCut (regularHeight t k) V))
+hDiscrete :
+  ∫ (v : Index (↑z) M H) in spectralCut (regularHeight t k) V, ‖F v‖ ^ 2 ∂regularDiscreteMeasure t ≤
+    L * ∫ (v : Index (↑z) M H) in spectralCut (regularHeight t k) V, ‖G v‖ ^ 2 ∂regularDiscreteMeasure t
+hContinuous : ∀ (u : ℝ), ∑ c, ‖F (embedCusp M H c u)‖ ^ 2 ≤ L * ∑ c, ‖G (embedCusp M H c u)‖ ^ 2
+C : Set (Index (↑z) M H) := spectralCut (regularHeight t k) V
+hHeight : Measurable (regularHeight t k)
+hC : MeasurableSet C
+F₀ : Index (↑z) M H → ℝ := C.indicator fun v => ‖F v‖ ^ 2
+G₀ : Index (↑z) M H → ℝ := C.indicator fun v => ‖G v‖ ^ 2
+μD : Measure (Index (↑z) M H) := regularDiscreteMeasure t
+μE : Parameters ↑z → Measure (Index (↑z) M H) :=
+  fun c => Measure.map (embedCusp M H c) (ENNReal.ofReal (1 / Real.pi) • volume)
+iF : Integrable F₀ (μD + Measure.sum μE)
+iG : Integrable G₀ (μD + Measure.sum μE)
+iFD : Integrable F₀ μD
+iGD : Integrable G₀ μD
+iFC : Integrable F₀ (Measure.sum μE)
+iGC : Integrable G₀ (Measure.sum μE)
+iFS : Integrable (fun u => ∑ c, F₀ (embedCusp M H c u)) (ENNReal.ofReal (1 / Real.pi) • volume)
+eF :
+  (∫ (v : Index (↑z) M H),
+      F₀ v ∂Measure.sum fun c => Measure.map (embedCusp M H c) (ENNReal.ofReal (1 / Real.pi) • volume)) =
+    ∫ (u : ℝ), ∑ c, F₀ (embedCusp M H c u) ∂ENNReal.ofReal (1 / Real.pi) • volume
+iGS : Integrable (fun u => ∑ c, G₀ (embedCusp M H c u)) (ENNReal.ofReal (1 / Real.pi) • volume)
+eG :
+  (∫ (v : Index (↑z) M H),
+      G₀ v ∂Measure.sum fun c => Measure.map (embedCusp M H c) (ENNReal.ofReal (1 / Real.pi) • volume)) =
+    ∫ (u : ℝ), ∑ c, G₀ (embedCusp M H c u) ∂ENNReal.ofReal (1 / Real.pi) • volume
+hPoint : ∀ (u : ℝ), ∑ c, F₀ (embedCusp M H c u) ≤ L * ∑ c, G₀ (embedCusp M H c u)
+hCont : ∫ (v : Index (↑z) M H), F₀ v ∂Measure.sum μE ≤ L * ∫ (v : Index (↑z) M H), G₀ v ∂Measure.sum μE
+hDisc : ∫ (v : Index (↑z) M H), F₀ v ∂μD ≤ L * ∫ (v : Index (↑z) M H), G₀ v ∂μD
+⊢ L * ∫ (x : Index (↑z) M H) in C, ‖G x‖ ^ 2 ∂(μD + Measure.sum μE) =
+    L * ∫ (v : Index (↑z) M H) in spectralCut (regularHeight t k) V, ‖G v‖ ^ 2 ∂regularMeasure t
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:431:40: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  LE Type
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:432:10: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  LE Type
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:431:42: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat Type 0
+numerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is
+  Type
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:432:12: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat Type 0
+numerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is
+  Type
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:469:11: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  LE Type
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:469:13: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat Type 0
+numerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is
+  Type
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:470:10: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  LE Type
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+ImbalancedChen/P3BM001ActualContinuousPacket.lean:470:12: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  OfNat Type 0
+numerals are polymorphic in Lean, but the numeral `0` cannot be used in a context where the expected type is
+  Type
+due to the absence of the instance above
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.

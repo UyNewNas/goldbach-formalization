@@ -1,0 +1,212 @@
+ImbalancedChen.Part3.M001.F041Drappeau20261203.continuous_packet_pointwise (N : ℕ) [NeZero N] (ε : ℤ)
+  (hε : ε = 1 ∨ ε = -1) (A : ℕ) (hA : 0 < A) (hAN : A.Coprime N) (J : Finset ℕ) (b : ℕ → ℂ)
+  (hJ : ∀ n ∈ J, 0 < n ∧ n.Coprime A) (t : ℝ) :
+  ∑ a,
+      ‖∑ n ∈ J,
+            b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ ε A N n *
+              GeometricCriticalEisenstein20261123.printedR a true (ε * ↑A * ↑n) t‖ ^
+        2 ≤
+    ↑A.divisors.card ^ 2 *
+      ∑ a,
+        ‖∑ n ∈ J,
+              b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ ε 1 N n *
+                GeometricCriticalEisenstein20261123.printedR a true (ε * ↑n) t‖ ^
+          2
+ImbalancedChen.Part3.M001.F041Drappeau20261203.regularPacket_of_discrete (CR : NNReal) {δ : ℝ} (hδ : 0 ≤ δ) :
+  ∃ C,
+    CR ≤ C ∧
+      ∀ {M H : Type} [Countable M] [Countable H] [inst : MeasurableSpace M] [MeasurableSingletonClass M]
+        [inst_2 : MeasurableSpace H] [MeasurableSingletonClass H] (z : ℕ+) (t : M → ℝ) (k : H → ℕ)
+        (RM : Bool → M → ℤ → ℂ) (RH : Bool → H → ℕ → ℂ),
+        (∀ (s : ℤ),
+            s = 1 ∨ s = -1 →
+              ∀ (V L : ℝ),
+                1 ≤ V →
+                  1 / 2 ≤ L →
+                    ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                      (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+                        MeasureTheory.MemLp
+                          (fun v =>
+                            ∑ n ∈ J,
+                              b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.signedRow✝ z RM RH true v (s * ↑n))
+                          2
+                          ((regularMeasure t).restrict
+                            (RegularPositiveMeasureExhaustion20261102.spectralCut
+                              (ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ t k) V))) →
+          ∀ (s : ℤ),
+            s = 1 ∨ s = -1 →
+              ∀ (V : ℝ),
+                1 ≤ V →
+                  ∀ (A : ℕ),
+                    0 < A →
+                      A.Coprime ↑z →
+                        ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                          (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                            ∫ (v : Index (↑z) M H) in
+                                  RegularPositiveMeasureExhaustion20261102.spectralCut
+                                    (ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ t k) V,
+                                  ‖∑ n ∈ J,
+                                        b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ s A (↑z) n *
+                                          ImbalancedChen.Part3.M001.F041Drappeau20261203.signedRow✝ z RM RH true v
+                                            (s * ↑A * ↑n)‖ ^
+                                    2 ∂regularDiscreteMeasure t ≤
+                                ↑CR * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                                  ∫ (v : Index (↑z) M H) in
+                                    RegularPositiveMeasureExhaustion20261102.spectralCut
+                                      (ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ t k) V,
+                                    ‖∑ n ∈ J,
+                                          b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ s 1 (↑z) n *
+                                            ImbalancedChen.Part3.M001.F041Drappeau20261203.signedRow✝ z RM RH true v
+                                              (s * ↑n)‖ ^
+                                      2 ∂regularDiscreteMeasure t →
+                              ∫ (v : Index (↑z) M H) in
+                                  RegularPositiveMeasureExhaustion20261102.spectralCut
+                                    (ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ t k) V,
+                                  ‖∑ n ∈ J,
+                                        b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ s A (↑z) n *
+                                          ImbalancedChen.Part3.M001.F041Drappeau20261203.signedRow✝ z RM RH true v
+                                            (s * ↑A * ↑n)‖ ^
+                                    2 ∂regularMeasure t ≤
+                                ↑C * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                                  ∫ (v : Index (↑z) M H) in
+                                    RegularPositiveMeasureExhaustion20261102.spectralCut
+                                      (ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ t k) V,
+                                    ‖∑ n ∈ J,
+                                          b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ s 1 (↑z) n *
+                                            ImbalancedChen.Part3.M001.F041Drappeau20261203.signedRow✝ z RM RH true v
+                                              (s * ↑n)‖ ^
+                                      2 ∂regularMeasure t
+ImbalancedChen.Part3.M001.F041Drappeau20261203.checked_f041_from_discrete_packet_and_classical_bounds✝.{u_1}
+  {ι : Type u_1} (F : ι → MediumAtom) (B C₀ J₀ : ℕ) {σ κ c₀ : ℝ} (hJ : 2 ≤ J₀) (hσ : 0 < σ) (hσmax : σ < 1 / 100)
+  (hκ : 0 ≤ κ) (hκmax : κ ≤ σ / 100) (hc₀ : 0 < c₀) (hAdm : ∀ (i : ι), MediumAdmissible B σ κ c₀ (F i))
+  (hSW : UniformAuxiliarySW F C₀) {M H E : ℕ+ → Type} [∀ (z : ℕ+), Countable (M z)] [∀ (z : ℕ+), Countable (H z)]
+  [(z : ℕ+) → MeasurableSpace (M z)] [∀ (z : ℕ+), MeasurableSingletonClass (M z)] [(z : ℕ+) → MeasurableSpace (H z)]
+  [∀ (z : ℕ+), MeasurableSingletonClass (H z)] [(z : ℕ+) → Fintype (E z)] (t : (z : ℕ+) → M z → ℝ)
+  (khol : (z : ℕ+) → H z → ℕ) (RM : (z : ℕ+) → Bool → M z → ℤ → ℂ) (RH : (z : ℕ+) → Bool → H z → ℕ → ℂ)
+  (lambda : (z : ℕ+) → E z → ℝ) (RE : (z : ℕ+) → Bool → E z → ℤ → ℂ) (Creg CR CE CA CJ DN DM : NNReal) :
+  have δ := min (1 / 4) (σ / 280 / 8 / (44 * (κ + 120)));
+  (∀ (z : ℕ+) (opp : Bool) (l : P3NativePeriod64SamplingSourceOnly.D4 → ℤ) {Y₀ : ℝ},
+      0 < Y₀ →
+        ∀ (v : Index (↑z) (M z) (H z)),
+          (|ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ (t z) (khol z) v| ≤
+                RegularCumulativeShellPayment20261102.regularBase Y₀ →
+              ‖multiplier (t z) (khol z) opp l Y₀ v‖ ≤
+                ↑Creg * P3ActualSampledLatticeSourceOnly.testWeight J₀ (l 0) * (1 + |Real.log Y₀|) / (1 + Y₀)) ∧
+            (RegularCumulativeShellPayment20261102.regularBase Y₀ ≤
+                |ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ (t z) (khol z) v| →
+              ‖multiplier (t z) (khol z) opp l Y₀ v‖ ≤
+                ↑Creg * P3ActualSampledLatticeSourceOnly.testWeight J₀ (l 0) *
+                  (1 /
+                      (|ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ (t z) (khol z) v| ^ 2 *
+                        √|ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ (t z) (khol z) v|) +
+                    Y₀ / |ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ (t z) (khol z) v| ^ 3))) →
+    (∀ (z : ℕ+) (one : Bool) (s : ℤ),
+        s = 1 ∨ s = -1 →
+          ∀ (V L : ℝ),
+            1 ≤ V →
+              1 / 2 ≤ L →
+                ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                  (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+                    have A := fun v =>
+                      ∑ n ∈ J,
+                        b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.signedRow✝ z (RM z) (RH z) one v (s * ↑n);
+                    have C :=
+                      RegularPositiveMeasureExhaustion20261102.spectralCut
+                        (ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ (t z) (khol z)) V;
+                    MeasureTheory.MemLp A 2 ((regularMeasure (t z)).restrict C) ∧
+                      ∫ (v : Index (↑z) (M z) (H z)) in C, ‖A v‖ ^ 2 ∂regularMeasure (t z) ≤
+                        (↑↑z * L * V) ^ δ *
+                          ((V ^ 2 + L / ↑↑z) * (↑(if one = true then DN else DM) * ∑ n ∈ J, ‖b n‖ ^ 2))) →
+      (∀ (z : ℕ+) (s : ℤ),
+          s = 1 ∨ s = -1 →
+            ∀ (V : ℝ),
+              1 ≤ V →
+                ∀ (A : ℕ),
+                  0 < A →
+                    A.Coprime ↑z →
+                      ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                        (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                          have C :=
+                            RegularPositiveMeasureExhaustion20261102.spectralCut
+                              (ImbalancedChen.Part3.M001.F041Drappeau20261203.regularHeight✝ (t z) (khol z)) V;
+                          ∫ (v : Index (↑z) (M z) (H z)) in C,
+                              ‖∑ n ∈ J,
+                                    b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ s A (↑z) n *
+                                      ImbalancedChen.Part3.M001.F041Drappeau20261203.signedRow✝ z (RM z) (RH z) true v
+                                        (s * ↑A * ↑n)‖ ^
+                                2 ∂regularDiscreteMeasure (t z) ≤
+                            ↑CR * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                              ∫ (v : Index (↑z) (M z) (H z)) in C,
+                                ‖∑ n ∈ J,
+                                      b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ s 1 (↑z) n *
+                                        ImbalancedChen.Part3.M001.F041Drappeau20261203.signedRow✝ z (RM z) (RH z) true v
+                                          (s * ↑n)‖ ^
+                                  2 ∂regularDiscreteMeasure (t z)) →
+        (∀ (z : ℕ+) (v : E z), 975 / 4096 ≤ lambda z v ∧ lambda z v < 1 / 4) →
+          (∀ (levels : Finset ℕ+) (z : ℕ+) (s : ℤ),
+              s = 1 ∨ s = -1 →
+                ∀ (A : ℕ),
+                  0 < A →
+                    A.Coprime ↑z →
+                      ∀ (W : ℝ),
+                        0 ≤ W →
+                          ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                            (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                              have S := {v | ↑↑v.fst = ↑z};
+                              ∑ v ∈ S,
+                                  W ^ ExceptionalWeightExtension.tau (lambda (↑v.fst) v.snd) *
+                                    ‖∑ n ∈ J,
+                                          b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ s A (↑z) n *
+                                            RE (↑v.fst) true v.snd (s * ↑A * ↑n)‖ ^
+                                      2 ≤
+                                ↑CE * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                                  ∑ v ∈ S,
+                                    W ^ ExceptionalWeightExtension.tau (lambda (↑v.fst) v.snd) *
+                                      ‖∑ n ∈ J,
+                                            b n * ImbalancedChen.Part3.M001.F041Drappeau20261203.dephase✝ s 1 (↑z) n *
+                                              RE (↑v.fst) true v.snd (s * ↑n)‖ ^
+                                        2) →
+            (∀ (levels : Finset ℕ+) (z : ℕ+) (s : ℤ),
+                s = 1 ∨ s = -1 →
+                  ∀ (L : ℝ),
+                    1 / 2 ≤ L →
+                      ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                        (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+                          ∑ v with ↑↑v.fst = ↑z,
+                              max 1 (↑↑z / L) ^ ExceptionalWeightExtension.tau (lambda (↑v.fst) v.snd) *
+                                ‖∑ n ∈ J, b n * RE (↑v.fst) true v.snd (s * ↑n)‖ ^ 2 ≤
+                            ↑CA * (↑↑z * L) ^ δ * (1 + L / ↑↑z) * ∑ n ∈ J, ‖b n‖ ^ 2) →
+              (∀ (levels : Finset ℕ+) (J : Finset ℕ) (N Q ω : ℝ),
+                  1 / 2 ≤ N →
+                    1 / 2 ≤ Q →
+                      (∀ (m : ℕ), m ∈ J ↔ ↑m ∈ Set.Ioc N (2 * N)) →
+                        ExceptionalWeightGeometry.levelEnergy J ω (ExceptionalWeightExtension.threshold N Q)
+                            (fun v => ExceptionalWeightExtension.tau (lambda (↑v.fst) v.snd))
+                            (fun v n => RE (↑v.fst) false v.snd ↑n) (fun v => ↑↑v.fst) Q ≤
+                          ↑CJ * (Q * N) ^ δ * N * (N + Q)) →
+                (∀ (levels : Finset ℕ+),
+                    ∀ z ∈ levels,
+                      ∀ (l : P3NativePeriod64SamplingSourceOnly.D4 → ℤ) {Y₀ : ℝ},
+                        0 < Y₀ →
+                          ∀ (m : ℤ),
+                            m ≠ 0 →
+                              ∀ (n : ℕ),
+                                0 < n →
+                                  have G := regularAtom (t z) (khol z) (RM z) (RH z) (decide (m < 0)) l Y₀ m n;
+                                  geometry z l Y₀ m n =
+                                    (∑' (v : M z), ↑(1 / Real.cosh (Real.pi * t z v)) * G (Sum.inl v) +
+                                          ∑' (v : H z), ↑(1 / (2 * Real.pi)) * G (Sum.inr (Sum.inl v)) +
+                                        ↑(1 / (4 * Real.pi)) * ∑ b, ∫ (s : ℝ), nativeContinuous b l Y₀ m n s) +
+                                      exceptionalSum (fun v => ↑v.fst) (fun v => lambda (↑v.fst) v.snd)
+                                        (fun one v => RE (↑v.fst) one v.snd) z l Y₀ m n) →
+                  RestrictedMediumTarget F
+'ImbalancedChen.Part3.M001.F041Drappeau20261203.continuous_packet_pointwise' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.M001.F041Drappeau20261203.regularPacket_of_discrete' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.ContinuousPacketApplicationCheck.0.ImbalancedChen.Part3.M001.F041Drappeau20261203.checked_f041_from_discrete_packet_and_classical_bounds' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+elapsed=4.28 rss_kb=7308060 exit=0

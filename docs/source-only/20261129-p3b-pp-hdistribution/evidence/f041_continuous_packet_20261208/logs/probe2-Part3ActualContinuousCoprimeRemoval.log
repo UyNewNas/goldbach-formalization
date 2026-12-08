@@ -1,0 +1,92 @@
+ImbalancedChen/Part3ActualContinuousCoprimeRemoval.lean:154:4: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ i ∈ Nat.divisorsAntidiagonal ?n, ?f i.1 i.2
+in the target expression
+  ∑ x ∈ n.divisorsAntidiagonal,
+      ((characterArithmetic χ).pmul (powerArithmetic (2 * s))) x.1 * (conjugateArithmetic χ) x.2 =
+    weightedDivisor χ (↑n) s
+
+q : ℕ
+χ : DirichletCharacter ℂ q
+n : ℕ
+s : ℂ
+⊢ ∑ x ∈ n.divisorsAntidiagonal,
+      ((characterArithmetic χ).pmul (powerArithmetic (2 * s))) x.1 * (conjugateArithmetic χ) x.2 =
+    weightedDivisor χ (↑n) s
+ImbalancedChen/Part3ActualContinuousCoprimeRemoval.lean:173:56: error: Application type mismatch: The argument
+  Nat.cast_nonneg n
+has type
+  @OfNat.ofNat ?m.37 0 (@Zero.toOfNat0 ?m.37 instMulZeroClassOfSemiring.toZero) ≤ ↑n
+but is expected to have type
+  @OfNat.ofNat ?m.32 0 (@Zero.toOfNat0 ?m.32 SubtractionMonoid.toSubNegZeroMonoid.toNegZeroClass.toZero) ≤ ?m.35
+in the application
+  abs_of_nonneg (Nat.cast_nonneg n)
+ImbalancedChen/Part3ActualContinuousCoprimeRemoval.lean:171:80: error: unsolved goals
+q : ℕ
+χ : DirichletCharacter ℂ q
+n : ℕ
+s : ℂ
+⊢ ↑|↑n| ^ (s - 1 / 2) * weightedDivisor χ (↑n) s = ↑n ^ (s - 1 / 2) * weightedDivisor χ (↑n) s
+ImbalancedChen/Part3ActualContinuousCoprimeRemoval.lean:174:4: error: This simp argument is unused:
+  Complex.ofReal_natCast
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [amplitude, Int.cast_natCast, abs_of_nonneg (Nat.cast_nonneg n)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ImbalancedChen/Part3ActualContinuousCoprimeRemoval.lean:179:55: error: unsolved goals
+q : ℕ
+χ : DirichletCharacter ℂ q
+A n : ℕ
+hAn : A.Coprime n
+s : ℂ
+⊢ amplitude χ (↑A * ↑n) s =
+    ↑A ^ (-1 / 2 + s) * (weightedArithmetic χ s) A * ↑n ^ (-1 / 2 + s) * (weightedArithmetic χ s) n
+ImbalancedChen/Part3ActualContinuousCoprimeRemoval.lean:181:4: error: This simp argument is unused:
+  (weightedArithmetic_mult χ s).map_mul_of_coprime hAn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [amplitude_nat_eq, Nat.cast_mul, Complex.natCast_mul_natCast_cpow]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ImbalancedChen/Part3ActualContinuousCoprimeRemoval.lean:182:18: error: This simp argument is unused:
+  Complex.natCast_mul_natCast_cpow
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [amplitude_nat_eq, (weightedArithmetic_mult χ s).map_mul_of_coprime hAn, Nat.cast_mul]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ImbalancedChen/Part3ActualContinuousCoprimeRemoval.lean:231:2: error: unsolved goals
+case neg
+q : ℕ
+inst✝ : NeZero q
+χ : DirichletCharacter ℂ q
+e : ℕ+
+A n : ℕ
+hAe : A.Coprime ↑e
+hAn : A.Coprime n
+s : ℂ
+hgate : ↑e ∣ A * n ↔ ↑e ∣ n
+hen : ¬↑e ∣ n
+heAn : ¬↑e ∣ A * n
+⊢ (if ↑↑e ∣ ↑A * ↑n then 2 * ↑√↑↑e * uncompletionFactor χ s * amplitude χ (↑A * ↑n / ↑↑e) s else 0) =
+    if ↑↑e ∣ ↑n then amplitude χ (↑A) s * (2 * ↑√↑↑e * uncompletionFactor χ s * amplitude χ (↑n / ↑↑e) s) else 0
+ImbalancedChen/Part3ActualContinuousCoprimeRemoval.lean:232:21: error: This simp argument is unused:
+  hen
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [infinityK, heAn]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ImbalancedChen/Part3ActualContinuousCoprimeRemoval.lean:232:26: error: This simp argument is unused:
+  heAn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [infinityK, hen]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

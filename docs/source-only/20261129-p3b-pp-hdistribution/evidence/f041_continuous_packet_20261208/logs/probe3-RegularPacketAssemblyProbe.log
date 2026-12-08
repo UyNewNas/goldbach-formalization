@@ -1,0 +1,72 @@
+RegularPacketAssemblyProbe.lean:123:13: error: typeclass instance problem is stuck
+  MeasurableSpace ?m.325
+
+Note: Lean will not try to resolve this typeclass instance problem because the type argument to `MeasurableSpace` is a metavariable. This argument must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+RegularPacketAssemblyProbe.lean:152:11: error: don't know how to synthesize implicit argument `α`
+  @spectralCut (Index ?m.316 M H) (regularHeight t k) V
+context:
+M H : Type
+inst✝⁵ : Countable M
+inst✝⁴ : Countable H
+inst✝³ : MeasurableSpace M
+inst✝² : MeasurableSingletonClass M
+inst✝¹ : MeasurableSpace H
+inst✝ : MeasurableSingletonClass H
+z : ℕ+
+t : M → ℝ
+k : H → ℕ
+V L : ℝ
+F G : Index (↑z) M H → ℂ
+hF : Integrable (fun v => ‖F v‖ ^ 2) ((regularMeasure t).restrict (spectralCut (regularHeight t k) V))
+hG : Integrable (fun v => ‖G v‖ ^ 2) ((regularMeasure t).restrict (spectralCut (regularHeight t k) V))
+hDiscrete :
+  ∫ (v : Index (↑z) M H) in spectralCut (regularHeight t k) V, ‖F v‖ ^ 2 ∂regularDiscreteMeasure t ≤
+    L * ∫ (v : Index (↑z) M H) in spectralCut (regularHeight t k) V, ‖G v‖ ^ 2 ∂regularDiscreteMeasure t
+hContinuous : ∀ (u : ℝ), ∑ c, ‖F (embedCusp M H c u)‖ ^ 2 ≤ L * ∑ c, ‖G (embedCusp M H c u)‖ ^ 2
+⊢ Type
+RegularPacketAssemblyProbe.lean:152:24: error: don't know how to synthesize implicit argument `z`
+  @regularHeight M H ?m.316 t k
+context:
+M H : Type
+inst✝⁵ : Countable M
+inst✝⁴ : Countable H
+inst✝³ : MeasurableSpace M
+inst✝² : MeasurableSingletonClass M
+inst✝¹ : MeasurableSpace H
+inst✝ : MeasurableSingletonClass H
+z : ℕ+
+t : M → ℝ
+k : H → ℕ
+V L : ℝ
+F G : Index (↑z) M H → ℂ
+hF : Integrable (fun v => ‖F v‖ ^ 2) ((regularMeasure t).restrict (spectralCut (regularHeight t k) V))
+hG : Integrable (fun v => ‖G v‖ ^ 2) ((regularMeasure t).restrict (spectralCut (regularHeight t k) V))
+hDiscrete :
+  ∫ (v : Index (↑z) M H) in spectralCut (regularHeight t k) V, ‖F v‖ ^ 2 ∂regularDiscreteMeasure t ≤
+    L * ∫ (v : Index (↑z) M H) in spectralCut (regularHeight t k) V, ‖G v‖ ^ 2 ∂regularDiscreteMeasure t
+hContinuous : ∀ (u : ℝ), ∑ c, ‖F (embedCusp M H c u)‖ ^ 2 ≤ L * ∑ c, ‖G (embedCusp M H c u)‖ ^ 2
+⊢ ℕ
+RegularPacketAssemblyProbe.lean:152:6: error: failed to infer `let` declaration type
+RegularPacketAssemblyProbe.lean:151:28: error: unsolved goals
+M H : Type
+inst✝⁵ : Countable M
+inst✝⁴ : Countable H
+inst✝³ : MeasurableSpace M
+inst✝² : MeasurableSingletonClass M
+inst✝¹ : MeasurableSpace H
+inst✝ : MeasurableSingletonClass H
+z : ℕ+
+t : M → ℝ
+k : H → ℕ
+V L : ℝ
+F G : Index (↑z) M H → ℂ
+hF : Integrable (fun v => ‖F v‖ ^ 2) ((regularMeasure t).restrict (spectralCut (regularHeight t k) V))
+hG : Integrable (fun v => ‖G v‖ ^ 2) ((regularMeasure t).restrict (spectralCut (regularHeight t k) V))
+hDiscrete :
+  ∫ (v : Index (↑z) M H) in spectralCut (regularHeight t k) V, ‖F v‖ ^ 2 ∂regularDiscreteMeasure t ≤
+    L * ∫ (v : Index (↑z) M H) in spectralCut (regularHeight t k) V, ‖G v‖ ^ 2 ∂regularDiscreteMeasure t
+hContinuous : ∀ (u : ℝ), ∑ c, ‖F (embedCusp M H c u)‖ ^ 2 ≤ L * ∑ c, ‖G (embedCusp M H c u)‖ ^ 2
+⊢ ∫ (v : Index (↑z) M H) in spectralCut (regularHeight t k) V, ‖F v‖ ^ 2 ∂regularMeasure t ≤
+    L * ∫ (v : Index (↑z) M H) in spectralCut (regularHeight t k) V, ‖G v‖ ^ 2 ∂regularMeasure t
