@@ -2,6 +2,29 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
+## 2026-12-08 continuation: bounded attempts on the original double-high tail
+
+The B12 conductor-band payment remains accepted. The next original obligation
+is still `modeHighRemainderAbove D_N D_N = O(N/log^17 N)` with
+`D_N = floor(N^(191/384))`, the same actual coefficients and original width order.
+Three bounded candidates were checked: precise inducing cofactors/ordinary
+large-sieve moments, residual factorization after conductor-slot deletion, and
+reuse of existing tensor/Medium consumers.
+
+The deletion candidate requires selected-square conditions for the actual
+deleted set; a strict rational endpoint counterexample shows that the original
+full squares and a different admissible selected set do not imply them.
+The positive large-sieve majorant still has a power greater than one on the
+full physical pool, and the existing Medium estimates already cover only the
+eligible cells excluded from the current remainder. These are limitations of
+the listed proof routes, not a lower bound for the actual signed error.
+See the [derivations, exact checks and unchanged terminal obligations](evidence/f043_double_high_tail_attempt_20261208/README.md).
+
+This round adds no Lean declaration, compilation, kernel acceptance, numeric
+certificate coverage, necessary-ancestor closure or complete F/S1 closure.
+No original coefficient, cutoff, ClassicalInputs field/constant or external
+input was changed. The remaining analytic estimate stays OPEN.
+
 ## 2026-12-08 continuation: actual intermediate-conductor band paid
 
 The same physical Above remainder now has a proved payment for the original
