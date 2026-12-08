@@ -1,3 +1,28 @@
+# 2026-12-09：原 sourceTrace 的 H 同族归一化与全谱和已验收
+
+新增 `holomorphic_trace_sum`，在上轮同一 canonical H、完整
+`formsBasis`、原两个 observing cusp 与 printed Fourier 行上，支付原
+`sourceTrace` 的 H 加权范数可和与加权谱和身份。正物理 mark 对应
+`holSpectrum N n m.natAbs`，负号由原 H multiplier 归零；原 `1/(2*pi)`、
+Gamma 因子、共轭位置及频率次序均保留。全标签绝对可和直接复用既有
+`holomorphic_absolute`，随后才进行 sigma 重排。
+
+唯一私有实际应用用这两项构造原 `sourceTrace` 并调用 `termwise_trace`。
+原 Maass 可和、逐 cusp 连续项可积和完整 native 几何 trace 等式仍显式。
+本轮只计 **1 个必要稿内 H trace 绑定祖先**；完整 H 经典实例、完整 trace、
+Maass、M+H 和最终统一 CR，以及完整 S03/F041/F043/hUpper/S1 和数值覆盖
+增量均为 **0**。原八字段、外部登记与 S2 不变。
+
+新生产／私有应用 strict、kernel 各 **2/2**；加上四个原字节恢复模块，
+strict、kernel 各 **6/6**。26 个必需历史对象另行 direct leanchecker
+**26/26**，不计本轮编译或新增数学。实际应用完整闭包 **82,131** 声明，
+项目 **1,535** 声明／**152** 模块，未解析 0、标准三公理；
+**18** 条必需证明值路径、**5** 条观察项实际路径及 **35** 项既有供应
+源／对象身份全部通过。38 个真实对象的逐文件哈希与新目录恢复导入通过，
+恢复耗时 **4.4307 秒**，未重编恢复依赖。
+
+[H trace 绑定的准确范围、原消费者和对象验收](evidence/f041_holomorphic_trace_20261209/README.md)
+
 # 2026-12-09：原 H 截断原子积分与全权 packet 汇总已验收
 
 新增 `holomorphic_packet_integral_le` 把已接受的固定权完整 `formsBasis`

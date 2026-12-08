@@ -1,0 +1,127 @@
+ImbalancedChen/Part3ActualHolomorphicTrace.lean:47:28: error: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+ImbalancedChen/Part3ActualHolomorphicTrace.lean:108:9: error(lean.unknownIdentifier): Unknown identifier `conj`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ImbalancedChen/Part3ActualHolomorphicTrace.lean:111:61: error: unsolved goals
+N : ℕ
+inst✝ : NeZero N
+M : Type u_1
+t : M → ℝ
+RM : Bool → M → ℤ → ℂ
+ell : D4 → ℤ
+Y : ℝ
+m n : ℕ
+hm : 0 < m
+hn : 0 < n
+v : HolomorphicIndex N
+hmZ : 0 < ↑m
+hnZ : 0 < ↑n
+hfactorR : 1 / (2 * Real.pi) * 2 * holomorphicTraceScale v.fst ^ 2 = 4 * Real.Gamma (2 * ↑v.fst + 2)
+hfactor : ↑(1 / (2 * Real.pi)) * 2 * ↑(holomorphicTraceScale v.fst) ^ 2 = 4 * ↑(Real.Gamma (2 * ↑v.fst + 2))
+hgammaArg : 2 * ↑(v.fst + 1) = 2 * ↑v.fst + 2
+hweight : 2 * (v.fst + 1) = 2 * v.fst + 2
+horder : 2 * v.fst + 2 - 1 = 2 * v.fst + 1
+⊢ (↑(Real.pi⁻¹ * (1 / 2)) *
+            if false = true then 0 else I ^ 2 * I ^ (v.fst * 2) * moment (1 + v.fst * 2) (spectralTest ell Y) * 2) *
+          ↑(holomorphicTraceScale v.fst) ^ 2 *
+        frameR N ⋯ (v.fst + 1) ((formsBasis N (v.fst + 1)) v.snd) (if True then cuspOneMatrix else 1) m *
+      (starRingEnd ℂ)
+        (frameR N ⋯ (v.fst + 1) ((formsBasis N (v.fst + 1)) v.snd) (if false = true then cuspOneMatrix else 1) n) =
+    ↑(Real.pi⁻¹ * (1 / 2)) * I ^ 2 * I ^ (v.fst * 2) * moment (1 + v.fst * 2) (spectralTest ell Y) *
+            ↑(holomorphicTraceScale v.fst) ^ 2 *
+          sorry *
+        frameR N ⋯ (v.fst + 1) ((formsBasis N (v.fst + 1)) v.snd) cuspOneMatrix m *
+      2
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ImbalancedChen/Part3ActualHolomorphicTrace.lean:112:13: error: unsolved goals
+N : ℕ
+inst✝ : NeZero N
+M : Type u_1
+t : M → ℝ
+RM : Bool → M → ℤ → ℂ
+ell : D4 → ℤ
+Y : ℝ
+m n : ℕ
+hm : 0 < m
+hn : 0 < n
+v : HolomorphicIndex N
+hmZ : 0 < ↑m
+hnZ : 0 < ↑n
+hfactorR : 1 / (2 * Real.pi) * 2 * holomorphicTraceScale v.fst ^ 2 = 4 * Real.Gamma (2 * ↑v.fst + 2)
+hfactor : ↑(1 / (2 * Real.pi)) * 2 * ↑(holomorphicTraceScale v.fst) ^ 2 = 4 * ↑(Real.Gamma (2 * ↑v.fst + 2))
+hgammaArg : 2 * ↑(v.fst + 1) = 2 * ↑v.fst + 2
+hweight : 2 * (v.fst + 1) = 2 * v.fst + 2
+horder : 2 * v.fst + 2 - 1 = 2 * v.fst + 1
+⊢ ↑(Real.Gamma (2 + ↑v.fst * 2)) * I ^ 2 * I ^ (v.fst * 2) * moment (1 + v.fst * 2) (spectralTest ell Y) * sorry *
+        frameR N ⋯ (v.fst + 1) ((formsBasis N (v.fst + 1)) v.snd) cuspOneMatrix m *
+      4 =
+    ↑(Real.Gamma (2 + ↑v.fst * 2)) * I ^ 2 * I ^ (v.fst * 2) * moment (1 + v.fst * 2) (spectralTest ell Y) *
+          frameR N ⋯ (v.fst + 1) ((formsBasis N (v.fst + 1)) v.snd) cuspOneMatrix m *
+        (starRingEnd ℂ) (frameR N ⋯ (v.fst + 1) ((formsBasis N (v.fst + 1)) v.snd) 1 n) *
+      4
+ImbalancedChen/Part3ActualHolomorphicTrace.lean:170:28: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≤ -1
+  b ≥ 1
+where
+ b := ↑n
+ c := Int.ofNat a
+ImbalancedChen/Part3ActualHolomorphicTrace.lean:176:8: error: Type mismatch: After simplification, term
+  holomorphic_trace_atom_positive N t RM ell Y a n ha hn v
+ has type
+  @Eq ℂ
+    (↑(1 / (2 * Real.pi)) *
+      regularAtom t (holomorphicWeight N) RM (holomorphicRow N) false ell Y (↑a) n (Sum.inr (Sum.inl v)))
+    (basisTerm N n a (spectralTest ell Y) v.fst v.snd)
+but is expected to have type
+  @Eq ℂ
+    (↑(1 / (2 * Real.pi)) *
+      regularAtom t (holomorphicWeight N) RM (holomorphicRow N) (decide (Int.ofNat a < 0)) ell Y (Int.ofNat a) n
+        (Sum.inr (Sum.inl v)))
+    (basisTerm N n a (spectralTest ell Y) v.fst v.snd)
+ImbalancedChen/Part3ActualHolomorphicTrace.lean:190:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if 0 < ↑a then ?m.413 else ?m.414
+in the target expression
+  ∑' (v : HolomorphicIndex N), ↑(1 / (2 * Real.pi)) * G (Sum.inr (Sum.inl v)) =
+    if 0 < Int.ofNat a then holSpectrum N n (Int.ofNat a).natAbs (spectralTest ell Y) else 0
+
+case ofNat
+N : ℕ
+inst✝ : NeZero N
+M : Type u_1
+t : M → ℝ
+RM : Bool → M → ℤ → ℂ
+ell : D4 → ℤ
+Y : ℝ
+hY : 0 < Y
+n : ℕ
+hn : 0 < n
+hw : 0 ≤ 1 / (2 * Real.pi)
+a : ℕ
+hm : Int.ofNat a ≠ 0
+G : Index N M (HolomorphicIndex N) → ℂ :=
+  regularAtom t (holomorphicWeight N) RM (holomorphicRow N) (decide (Int.ofNat a < 0)) ell Y (Int.ofNat a) n
+ha : 0 < a
+haZ : 0 < ↑a
+hneg : ¬↑a < 0
+hAtom :
+  ∀ (v : HolomorphicIndex N),
+    ↑(1 / (2 * Real.pi)) * G (Sum.inr (Sum.inl v)) = basisTerm N n a (spectralTest ell Y) v.fst v.snd
+hNorm :
+  ∀ (v : HolomorphicIndex N),
+    1 / (2 * Real.pi) * ‖G (Sum.inr (Sum.inl v))‖ = ‖basisTerm N n a (spectralTest ell Y) v.fst v.snd‖
+hAbs : Summable fun v => ‖basisTerm N n a (spectralTest ell Y) v.fst v.snd‖
+hSum : Summable fun v => basisTerm N n a (spectralTest ell Y) v.fst v.snd
+⊢ ∑' (v : HolomorphicIndex N), ↑(1 / (2 * Real.pi)) * G (Sum.inr (Sum.inl v)) =
+    if 0 < Int.ofNat a then holSpectrum N n (Int.ofNat a).natAbs (spectralTest ell Y) else 0

@@ -1,0 +1,73 @@
+ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_trace_scale_sq✝ (j : ℕ) :
+  ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphicTraceScale✝ j ^ 2 = 4 * Real.pi * Real.Gamma (2 * ↑j + 2)
+ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_trace_row_scaled✝ (N : ℕ) [NeZero N] (one : Bool)
+  (v : HolomorphicIndex N) (n : ℕ) (hn : 0 < n) :
+  holomorphicRow N one v n =
+    ↑(ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphicTraceScale✝ v.fst) *
+      OriginalHolomorphicCuspFrames20261110.frameR N ⋯ (v.fst + 1)
+        ((OriginalHolomorphicPeterssonSpace20261112.formsBasis N (v.fst + 1)) v.snd)
+        (ActualContinuousPoincarePairing20261110.originalFrame one) n
+ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_trace_atom_positive.{u_1} (N : ℕ) [NeZero N] {M : Type u_1}
+  (t : M → ℝ) (RM : Bool → M → ℤ → ℂ) (ell : P3NativePeriod64SamplingSourceOnly.D4 → ℤ) (Y : ℝ) (m n : ℕ) (hm : 0 < m)
+  (hn : 0 < n) (v : HolomorphicIndex N) :
+  ↑(1 / (2 * Real.pi)) *
+      regularAtom t (holomorphicWeight N) RM (holomorphicRow N) false ell Y (↑m) n (Sum.inr (Sum.inl v)) =
+    OriginalHolomorphicWeightSum20261112.basisTerm N n m (P3Period64NativeReconstructionSourceOnly.spectralTest ell Y)
+      v.fst v.snd
+ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_trace_atom_negative.{u_1} (N : ℕ) [NeZero N] {M : Type u_1}
+  (t : M → ℝ) (RM : Bool → M → ℤ → ℂ) (ell : P3NativePeriod64SamplingSourceOnly.D4 → ℤ) (Y : ℝ) {m : ℤ} (hm : m < 0)
+  (n : ℕ) (v : HolomorphicIndex N) :
+  regularAtom t (holomorphicWeight N) RM (holomorphicRow N) (decide (m < 0)) ell Y m n (Sum.inr (Sum.inl v)) = 0
+ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_trace_sum.{u_1} (N : ℕ) [NeZero N] {M : Type u_1} (t : M → ℝ)
+  (RM : Bool → M → ℤ → ℂ) (ell : P3NativePeriod64SamplingSourceOnly.D4 → ℤ) {Y : ℝ} (hY : 0 < Y) {m : ℤ} (hm : m ≠ 0)
+  {n : ℕ} (hn : 0 < n) :
+  (Summable fun v =>
+      1 / (2 * Real.pi) *
+        ‖regularAtom t (holomorphicWeight N) RM (holomorphicRow N) (decide (m < 0)) ell Y m n (Sum.inr (Sum.inl v))‖) ∧
+    ∑' (v : HolomorphicIndex N),
+        ↑(1 / (2 * Real.pi)) *
+          regularAtom t (holomorphicWeight N) RM (holomorphicRow N) (decide (m < 0)) ell Y m n (Sum.inr (Sum.inl v)) =
+      if 0 < m then
+        OriginalHolomorphicWeightSum20261112.holSpectrum N n m.natAbs
+          (P3Period64NativeReconstructionSourceOnly.spectralTest ell Y)
+      else 0
+ImbalancedChen.Part3.M001.F041Drappeau20261203.checked_original_holomorphic_trace✝.{u_1, u_2} (N : ℕ) [NeZero N]
+  {M : Type u_1} {E : Type u_2} [Countable M] [MeasurableSpace M] [MeasurableSingletonClass M] [Fintype E] (t : M → ℝ)
+  (RM : Bool → M → ℤ → ℂ) (level : E → ℕ+) (lambda : E → ℝ) (RE : Bool → E → ℤ → ℂ)
+  (ell : P3NativePeriod64SamplingSourceOnly.D4 → ℤ) {Y : ℝ} (hY : 0 < Y) {m : ℤ} (hm : m ≠ 0) {n : ℕ} (hn : 0 < n) :
+  have z := ⟨N, ⋯⟩;
+  have G := regularAtom t (holomorphicWeight N) RM (holomorphicRow N) (decide (m < 0)) ell Y m n;
+  (Summable fun v => 1 / Real.cosh (Real.pi * t v) * ‖G (Sum.inl v)‖) →
+    (∀ (b : ActualCuspDenominatorClasses20261110.Parameters N),
+        MeasureTheory.Integrable (nativeContinuous b ell Y m n) MeasureTheory.volume) →
+      geometry z ell Y m n =
+          ((∑' (v : M), ↑(1 / Real.cosh (Real.pi * t v)) * G (Sum.inl v) +
+                if 0 < m then
+                  OriginalHolomorphicWeightSum20261112.holSpectrum N n m.natAbs
+                    (P3Period64NativeReconstructionSourceOnly.spectralTest ell Y)
+                else 0) +
+              ↑(1 / (4 * Real.pi)) * ∑ b, ∫ (s : ℝ), nativeContinuous b ell Y m n s) +
+            exceptionalSum level lambda RE z ell Y m n →
+        MeasureTheory.Integrable G (regularMeasure t) ∧
+          geometry z ell Y m n =
+            ∫ (v : Index (↑z) M (HolomorphicIndex N)), G v ∂regularMeasure t +
+              exceptionalSum level lambda RE z ell Y m n
+'_private.ImbalancedChen.Part3ActualHolomorphicTrace.0.ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_trace_scale_sq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.ImbalancedChen.Part3ActualHolomorphicTrace.0.ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_trace_row_scaled' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_trace_atom_positive' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_trace_atom_negative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.M001.F041Drappeau20261203.holomorphic_trace_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'_private.HolomorphicTraceApplicationCheck.0.ImbalancedChen.Part3.M001.F041Drappeau20261203.checked_original_holomorphic_trace' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+elapsed=4.42 rss_kb=6998448 exit=0

@@ -1,0 +1,24 @@
+Pinned environment: Lean 4.33.0-rc1, Mathlib e4c91783ca8e6a7c693ae624ade32fd22d4e43c1.
+
+1. CacheImportCheck.lean strictly imported exactly the restored cache frontier
+   plus the accepted canonical H measure module. Exit 0; 59.032484561 seconds.
+   Existing basisTerm and holSpectrum signatures printed successfully.
+
+2. After two normalization attempts exposed the same Int.ofNat/cast interface,
+   the root reduced it to TraceCastDiagnostic.lean. The final diagnostic used
+   -DElab.async=false -DwarningAsError=true; exit 0 in 3.294592798 seconds.
+   It checked a literal Int.ofNat a = (a : Int) equality and the exact atom
+   expression under the same level/rows. The current API is:
+   Int.ofNat_eq_natCast (n : Nat) : Int.ofNat n = (n : Int).
+   The older Int.ofNat_eq_coe name was rejected by warning-as-error when used
+   in production; it was replaced by the verified current name.
+
+3. The final proof explicitly normalizes the original decide mask and the
+   Int constructor, with no mathematical premise or scope change.
+   proof4 production strict exit 0; app1 private application strict exit 0.
+   All four restored source modules remain byte-identical to the baseline.
+
+The original diagnostic failure log is retained alongside the corrected
+diagnostic. No failed candidate is treated as an accepted object.
+Summable.tsum_sigma was already checked in accepted prior API evidence and
+is genuinely used after full-label absolute convergence in the final proof.

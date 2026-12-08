@@ -6,6 +6,28 @@
 - 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
 - 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
 
+## 2026-12-09：原 sourceTrace 的 H 全标签归一化与谱和已验收
+
+同一 canonical `Σ j, BasisIndex N (j+1)`、原 printed 行与两个 observing
+cusp 上，新增 `holomorphic_trace_sum` 支付原 H 加权范数可和及加权谱和。
+正 mark 的原子乘 `1/(2*pi)` 精确等于 `basisTerm N n m`；一般正整数
+mark 接到原 `holSpectrum N n m.natAbs`，负号由原 multiplier mask 归零。
+全标签绝对可和直接消费现有 `holomorphic_absolute`，再作 sigma 重排。
+主定理没有新增行匹配、目标能量、可和性或完整 trace 假设。
+
+唯一私有应用用上述两项构造原 `sourceTrace` 并调用 `termwise_trace`，
+保留原 Maass 加权可和、native 连续项逐 cusp 可积和完整 native 几何
+trace 等式。原 H 经典 packet 实例、Maass、M+H、最终 CR、完整
+S03/F041/F043/hUpper/S1 仍 OPEN；本轮不形式化外部谱定理本体。
+原八字段与 `B_EXTERNAL_INPUTS.json` 字节不变。
+
+六模块 strict/kernel **6/6**（其中四个为原字节恢复），26 个既有对象
+独立 kernel **26/26**。实际消费闭包 **82,131** 声明、未解析 0、标准三公理；
+**18** 必需 value-only 路径、**5** 观察项实际路径、**35** 项源／对象绑定
+均通过。38 个真实对象的归档哈希与 fresh restore 通过，恢复 4.4307 秒。
+只计 **1 个必要稿内 H trace 绑定祖先**；旧恢复和缓存复核不计新数学，
+完整根及数值覆盖增量 0。详见[本轮范围与验收](evidence/f041_holomorphic_trace_20261209/README.md)。
+
 ## 2026-12-09：S03 原 H 原子测度与全权有限截断汇总已验收
 
 新的 `holomorphic_packet_integral_le` 在既有 canonical

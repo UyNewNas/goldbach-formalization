@@ -1,0 +1,6 @@
+import ImbalancedChen.Part3OriginalHolomorphicProjectionMarks
+import ImbalancedChen.Part3OriginalPeterssonNormalizedOrbits
+import ImbalancedChen.Part3ActualHighStripChartMeasure
+import ImbalancedChen.Part3ActualHolomorphicPacketMeasure
+#check ImbalancedChen.Part3.OriginalHolomorphicWeightSum20261112.basisTerm
+#check ImbalancedChen.Part3.OriginalHolomorphicWeightSum20261112.holSpectrum
