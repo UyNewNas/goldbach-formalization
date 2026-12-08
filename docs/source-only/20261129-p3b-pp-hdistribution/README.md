@@ -1,3 +1,19 @@
+# 2026-12-08：原双高余项已支付到平方根／对数导子截止
+
+本轮在原主线 B 的同一 tagged coefficient 上，证明并验收了
+`Above(D_N,D_N)-Above(H_N,D_N)` 的 `N/log(N)^17` 估计，
+其中 `D_N=floor(N^(191/384))`、`H_N=floor(sqrt(N)/log(N)^2097177)`。
+物理 cutoff 仍为 D_N，原 keep/tag/rho、owner、符号和 width/delta 顺序不变。
+新增原上界 private check 直接消费 B12 已验收 check 与本轮差分。
+
+两个新模块严格编译及独立 leanchecker 均通过；原上界 type/value 闭包
+97,357 个声明、零未解析引用、标准三公理。B12 八个真实对象哈希匹配并直接复用，
+没有重建旧库。完整 F043/hAbove/hUpper/S1 仍 OPEN；新增闭合冻结公式 **0**，
+新必要数值覆盖 **0**。剩余为同一系数的 `Above(H_N,D_N)` 有符号估计，
+并保留原 actual spectrum/density 未付边界。
+
+[完整数学范围、验收与下一缺口](evidence/f043_conductor_loghalf_20261208/README.md)
+
 # Mainline B — actual smooth-outer signed PP path
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**

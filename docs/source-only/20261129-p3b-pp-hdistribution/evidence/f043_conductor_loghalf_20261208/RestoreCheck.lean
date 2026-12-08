@@ -1,0 +1,6 @@
+import UpperConductorLogHalfApplicationCheck
+import Batteries.Tactic.OpenPrivate
+namespace ImbalancedChen.P3BWallPaidTerminal
+open private checked_original_upper_from_logHalf_tail from UpperConductorLogHalfApplicationCheck
+#print axioms checked_original_upper_from_logHalf_tail
+end ImbalancedChen.P3BWallPaidTerminal
