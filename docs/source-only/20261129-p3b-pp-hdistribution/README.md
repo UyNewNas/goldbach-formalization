@@ -2,6 +2,27 @@
 
 **2026-12-07 external-input policy (read first): [B_EXTERNAL_INPUTS.md](B_EXTERNAL_INPUTS.md) and [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json). Reuse existing proven suppliers and the exact existing `ClassicalInputs` interface; do not re-formalize registered external theorem bodies or externalize manuscript application obligations.**
 
+## 2026-12-08 follow-up: original archive restored; actual direct imports measured
+
+The three previously size-only A objects now match their accepted SHA-256
+identities. The original seven-object prefix archive has been restored,
+verified and extracted into an isolated Slava directory. The existing pinned
+Lean header reader successfully decoded all seven compiled import headers.
+
+These headers expose eleven project imports outside the archive. A bounded
+exact-filename search found no files for ten names; one name has three old
+candidate paths without an accepted A identity binding in the current receipts.
+Eight of the eleven imports are outside the earlier 62-object declaration list.
+The fixed list now has 28 distinct hash-matched objects and 34 unmatched entries;
+neither list is a complete import closure or a rebuild schedule.
+
+Joint import, the existing actual upper application, and kernel replay remain
+unrun. Production Lean sources, the eight-object identity gate, frozen formulas,
+the S1/S2 boundary and original external inputs are unchanged. No dependency
+rebuild ran; new mathematical suppliers, formula closures and S1 roots are zero.
+See the [restoration result and exact direct-import blocker](evidence/full87_joint_context_preflight_20261208/README.md)
+and [machine-readable recovery receipts](evidence/full87_joint_context_preflight_20261208/CACHE_RECOVERY_RESULT.json).
+
 ## 2026-12-08 follow-up: joint-context preflight executed; exact cache frontier measured
 
 Slava is available again with the pinned Lean 4.33.0-rc1. The unchanged

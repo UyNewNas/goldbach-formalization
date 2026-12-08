@@ -1,5 +1,51 @@
 # Full87 → B 联合上下文：已执行八对象预检
 
+## 2026-12-08 后续：七对象已恢复，真实直接导入缺口已测出
+
+本次基线：`847e180c7281ec897fd44ace888ea0c306392933`。
+状态：**PARTIAL_CACHE_RECOVERED_JOINT_IMPORT_CONTEXT_BLOCKED**。
+完整任务、原样回执、工具身份与本轮 terminal delta 见
+[CACHE_RECOVERY_RESULT.json](CACHE_RECOVERY_RESULT.json)。
+
+三件原先仅尺寸相符的对象已用现有 `lean_cache_inventory.py` 完成 SHA-256 核验：
+`OriginalAscendingThirteenExportOwnershipJoin`、`OriginalAscendingThirteenLiteralAffineRows`、
+`OriginalDescendingFifteenLiteralAffineRows`，总计读取 95,967,992 字节。
+原 62 项声明清单现在是 **21 件现存对象身份匹配 + 7 件存档对象身份匹配 + 34 件无匹配对象**，
+仅尺寸相符项为 0。七件落地不再次增加不同对象总数。初次 2 MB 小对象哈希限额仍只属于旧盘点；
+本次补验只覆盖上述三件，不提高全局扫描上限。
+
+原 `full87-firstprefix-20261207.zip`（834343 字节，SHA-256
+`dc197ef6006146ab58ab3aeee282eac5cafc34fa0ac1a6f6cf6e6c425906dae9`）
+已恢复至 `/workspace/b-full87-incremental-restore-20261208-xkggltm7`。
+ZIP 的 29 个成员通过 CRC 检查，原 manifest 的 28 项 payload 全部匹配；七件 `.olean`
+提取后再次匹配原哈希，总计 2,185,976 字节。归档保持 `standalone_dependency_bundle=false`。
+
+现有 `lean_cache_imports.lean` 在 pinned Lean 4.33.0-rc1 下成功读取这七件对象的真实
+`ModuleData.imports`。包外直接项目依赖为：
+
+| 导入者 | 包外直接项目依赖 | 本轮实际观察 |
+|---|---|---|
+| `P1SavedSixthFirstKeyBinding` | `P1SavedSixthFirstKeyBlock0` 至 `Block5`；`P1HistoricalFifthFiniteFallbackLaterPreservation` | 七个文件名均未找到 |
+| `P4ACommonPolicyTaggedCompiler` | `P4AUpperTaggedBetaAttachment`；`P5OriginalCommonRefinedConstructor`；`P4AHistoricalPhysicalSavingsReserve` | 首项找到三个旧路径，但未绑定所需 A 验收哈希；另两项未找到 |
+| `P4AOriginalFull87FiniteEighthCap` | `P4AOriginalFull87StrictActionTrim` | 未找到 |
+
+上述所有模块均带 `ImbalancedChen.` 前缀。检查仅包括现有 B/C 包视图和一次
+`/workspace` 精确文件名搜索（11 个名字，exit 0，用时 5.33 秒）；未哈希候选替代对象，
+未递归构建 import 图。11 项中只有 LaterPreservation、CommonRefinedConstructor 和
+StrictActionTrim 三项在旧 62 项清单，其余八项不在。这证明旧声明清单不能充当完整导入清单；
+**34、11 或二者去重所得数量均不表示必须重编的对象数**。
+
+本轮完成的是对象身份、隔离恢复和直接导入头读取。目标联合导入、实际应用 elaboration、
+kernel replay 与新声明闭包均未运行；现有八对象门槛和 171 行匿名应用源码保持原字节。
+没有新增 Lean 生产声明、数学供应者、完整 frozen 公式、S1 根或数值覆盖，依赖重编为 0。
+
+当前下一步是恢复这组真实导入缺口所需的原 A 对象及匹配上下文，之后才运行原样联合检查。
+P1 仍返回 `Session terminated`；Slava 可用。共同原 A witness、相同 actual rho 的 density / Above、
+原八项 `ClassicalInputs` 的适用性仍开放。S1 `b=3/4` 与原稿/S2 边界保持。
+本轮未发布 Release：可用连接没有 Release 上传操作，Slava 上没有 `gh`；已验收原包已在 Slava 就位。
+
+## 上一轮预检记录（以下保留当时观察）
+
 日期：2026-12-08（Asia/Shanghai）。执行基线：`cc7664acf781a43bb62d51fb34cf490a675c0c6f`。
 状态：**VERIFICATION_BLOCKED_CACHE_FRONTIER_MEASURED**。
 
