@@ -1,3 +1,18 @@
+# 2026-12-08：同一 Maass 代表的全正高度 Fourier 行接入原 B15
+
+本轮在原主线 B 的同一 quotient U、basis 和 lambda 上，补齐 imaginary
+Fourier 表示由 y>Y 到全部 y>0 的唯一系数；原 R=rho/2 归一化保留。
+验收应用在所有算术分块参数之前固定 R，并实际调用旧 Maass 异号 B15。
+原 basis/native C²、周期和 PDE 条件仍显式；八字段 ClassicalInputs、完整
+sourceTrace 与 F041 production 根绑定仍 OPEN。
+
+新公开供应者和实际应用严格编译通过；与恢复的必要旧模块一起完成独立
+leanchecker。实际应用 type/value 闭包 84,943 个声明、零未解析引用、
+标准三公理。新增完整冻结公式、S1 终端、数值覆盖均为 **0**。
+原 Above(H_N,D_N) signed tail、hUpper 与 S2 边界保留。
+
+[精确数学范围、实际消费、兼容修复与验收](evidence/f041_maass_fourier_global_20261208/README.md)
+
 # 2026-12-08：原双高余项已支付到平方根／对数导子截止
 
 本轮在原主线 B 的同一 tagged coefficient 上，证明并验收了

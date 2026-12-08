@@ -1,0 +1,22 @@
+{
+  "new_mathematics": false,
+  "same_old_endpoint_definitions": true,
+  "canonical_shared_theorem": "ComplexOrderKBridgeSourceOnly.complexOrderK_real",
+  "canonical_supplier": "ImbalancedChen.Part3RealOrderKPositiveLaplace",
+  "changed_sources": [
+    {
+      "module": "ImbalancedChen.Part3ActualGeneralKRightEndpoint",
+      "base_git_blob": "d2e592d3fe381563abbbd7cbb2f8137622931672",
+      "base_source_sha256": "63ac229334526402f026d98075d5713c59b9adff1823feb7a56c4d701375f134",
+      "final_source_sha256": "9e631dcac38806c71a2392579d5b7429bfc240035c57eb616003ac9b6ecacdbc",
+      "patch": "--- base/Part3ActualGeneralKRightEndpoint.lean\n+++ final/Part3ActualGeneralKRightEndpoint.lean\n@@ -1,4 +1,4 @@\n-import ImbalancedChen.Part3ActualComplexOrderKEntire\n+import ImbalancedChen.Part3RealOrderKPositiveLaplace\n import Mathlib.MeasureTheory.Function.L2Space\n \n /-!\n@@ -27,12 +27,9 @@\n   simp only [complexOrderIntegrand, realOrderIntegrand, Complex.ofReal_mul,\n     Complex.ofReal_cosh]\n \n-/-- The actual complex-order integral at real order is the real integral. -/\n-theorem complexOrderK_real (\u03b1 q : \u211d) :\n-    complexOrderK (\u03b1 : \u2102) q = (realOrderK \u03b1 q : \u2102) := by\n-  unfold complexOrderK realOrderK\n-  simp_rw [complexOrderIntegrand_real]\n-  exact integral_complex_ofReal\n+-- Reuse complexOrderK_real from the positive Laplace module. Its\n+-- namespaced realOrderK is definitionally the same integral as the\n+-- root realization above, so the original endpoint statements stay intact.\n \n theorem realOrderIntegrand_integrable (\u03b1 : \u211d) {q : \u211d} (hq : 0 < q) :\n     IntegrableOn (realOrderIntegrand \u03b1 q) (Ioi (0 : \u211d)) := by\n@@ -58,7 +55,7 @@\n \n namespace ImbalancedChen.Part3.GeneralKRightEndpoint20261025a\n \n-open ComplexOrderKBridgeSourceOnly RealOrderKExceptionalSourceOnly\n+open ComplexOrderKBridgeSourceOnly _root_.RealOrderKExceptionalSourceOnly\n open ComplexOrderKRadialRegularitySourceOnly\n \n theorem actualRealOrderK_pos (\u03b1 : \u211d) {q : \u211d} (hq : 0 < q) : 0 < realOrderK \u03b1 q := by\n@@ -79,7 +76,9 @@\n   exact IsOpen.measure_pos volume hopen \u27e81, hmem\u27e9\n \n theorem radialK_real_re_pos (\u03b1 r : \u211d) : 0 < (radialK (\u03b1 : \u2102) r).re := by\n-  simpa only [radialK, complexOrderK_real, Complex.ofReal_re] using\n+  simpa only [radialK, complexOrderK_real, Complex.ofReal_re,\n+    _root_.RealOrderKExceptionalSourceOnly.realOrderK,\n+    ImbalancedChen.Part3.RealOrderKExceptionalSourceOnly.realOrderK] using\n     actualRealOrderK_pos \u03b1 (Real.exp_pos r)\n \n theorem radialK_real_im_zero (\u03b1 r : \u211d) : (radialK (\u03b1 : \u2102) r).im = 0 := by\n"
+    },
+    {
+      "module": "ImbalancedChen.Part3ActualImaginaryKNonzero",
+      "base_git_blob": "0dc8fa4a2b5955f2baf326c5b626e353f05f26d3",
+      "base_source_sha256": "0d0da4383842086ef70787ed2e92dea7938f2da556766831bec3ec6437301ce9",
+      "final_source_sha256": "56d90cfdfae4217c98e3468057912c2d3f733e33298d5bb0afe7edb0d2e1c85f",
+      "patch": "--- base/Part3ActualImaginaryKNonzero.lean\n+++ final/Part3ActualImaginaryKNonzero.lean\n@@ -14,7 +14,7 @@\n namespace ImbalancedChen.Part3.ImaginaryRadialCanonicalKSelection20261026b\n \n open ComplexOrderKBridgeSourceOnly ComplexOrderKRadialRegularitySourceOnly\n-open ComplexOrderKEntire20261025a RealOrderKExceptionalSourceOnly\n+open ComplexOrderKEntire20261025a _root_.RealOrderKExceptionalSourceOnly\n \n /-- The literal imaginary-order K mode in native logarithmic coordinates. -/\n def imaginaryK (tau r : \u211d) : \u2102 := radialK ((tau : \u2102) * Complex.I) r\n"
+    }
+  ]
+}

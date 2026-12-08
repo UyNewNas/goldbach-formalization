@@ -1,0 +1,12 @@
+import MaassFourierBasisApplicationCheck
+
+namespace ImbalancedChen.Part3.M001
+open private native_cusp_fourier_row checked_original_b15_from_native_cusp_PDE
+  from MaassFourierBasisApplicationCheck
+
+#check ImbalancedChen.Part3.ActualImaginaryMaassFourierK20261026b.actual_normalized_cusp_frameFourier_eq_unique_imaginaryK
+#check native_cusp_fourier_row
+#check checked_original_b15_from_native_cusp_PDE
+#print axioms checked_original_b15_from_native_cusp_PDE
+
+end ImbalancedChen.Part3.M001

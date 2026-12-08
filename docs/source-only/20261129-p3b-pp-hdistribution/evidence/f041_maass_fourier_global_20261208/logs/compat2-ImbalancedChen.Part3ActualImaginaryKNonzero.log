@@ -1,0 +1,23 @@
+ImbalancedChen/Part3ActualImaginaryKNonzero.lean:17:34: error: Ambiguous namespace `RealOrderKExceptionalSourceOnly`: it is interpreted as `_root_.ImbalancedChen.Part3.RealOrderKExceptionalSourceOnly` because this `open` occurs inside `namespace ImbalancedChen.Part3.ImaginaryRadialCanonicalKSelection20261026b`, while `_root_.RealOrderKExceptionalSourceOnly` is silently not opened. Specify the namespace unambiguously, e.g. `_root_.ImbalancedChen.Part3.RealOrderKExceptionalSourceOnly`. The warning can sometimes also be addressed by moving the `open` outside of the surrounding `namespace`.
+
+Note: This linter can be disabled with `set_option linter.ambiguousOpen false`
+ImbalancedChen/Part3ActualImaginaryKNonzero.lean:47:44: error: unsolved goals
+tau : ℝ
+hcos : ∀ᶠ (t : ℝ) in 𝓝 0, 1 / 2 < Real.cos (tau * t)
+δ : ℝ
+hδ : δ > 0
+hball : Metric.ball 0 δ ⊆ {x | (fun t => 1 / 2 < Real.cos (tau * t)) x}
+ε : ℝ := δ / 2
+hε : 0 < ε
+hfirst : ∀ {t : ℝ}, 0 ≤ t → t ≤ ε → 1 / 2 ≤ Real.cos (tau * t)
+E : ℝ → ℝ := fun t => Real.exp (-Real.cosh t)
+h : IntegrableOn (_root_.RealOrderKExceptionalSourceOnly.realOrderIntegrand 0 1) (Ioi 0) volume
+t : ℝ
+⊢ Real.exp (-Real.cosh t) = _root_.RealOrderKExceptionalSourceOnly.realOrderIntegrand 0 1 t
+ImbalancedChen/Part3ActualImaginaryKNonzero.lean:51:13: error: This simp argument is unused:
+  realOrderIntegrand
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [E]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

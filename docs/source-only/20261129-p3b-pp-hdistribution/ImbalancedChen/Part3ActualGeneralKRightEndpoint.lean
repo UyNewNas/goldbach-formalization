@@ -1,4 +1,4 @@
-import ImbalancedChen.Part3ActualComplexOrderKEntire
+import ImbalancedChen.Part3RealOrderKPositiveLaplace
 import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
@@ -27,12 +27,9 @@ private theorem complexOrderIntegrand_real (α q u : ℝ) :
   simp only [complexOrderIntegrand, realOrderIntegrand, Complex.ofReal_mul,
     Complex.ofReal_cosh]
 
-/-- The actual complex-order integral at real order is the real integral. -/
-theorem complexOrderK_real (α q : ℝ) :
-    complexOrderK (α : ℂ) q = (realOrderK α q : ℂ) := by
-  unfold complexOrderK realOrderK
-  simp_rw [complexOrderIntegrand_real]
-  exact integral_complex_ofReal
+-- Reuse complexOrderK_real from the positive Laplace module. Its
+-- namespaced realOrderK is definitionally the same integral as the
+-- root realization above, so the original endpoint statements stay intact.
 
 theorem realOrderIntegrand_integrable (α : ℝ) {q : ℝ} (hq : 0 < q) :
     IntegrableOn (realOrderIntegrand α q) (Ioi (0 : ℝ)) := by
@@ -58,7 +55,7 @@ end ImbalancedChen.Part3.ComplexOrderKRadialRegularitySourceOnly
 
 namespace ImbalancedChen.Part3.GeneralKRightEndpoint20261025a
 
-open ComplexOrderKBridgeSourceOnly RealOrderKExceptionalSourceOnly
+open ComplexOrderKBridgeSourceOnly _root_.RealOrderKExceptionalSourceOnly
 open ComplexOrderKRadialRegularitySourceOnly
 
 theorem actualRealOrderK_pos (α : ℝ) {q : ℝ} (hq : 0 < q) : 0 < realOrderK α q := by
@@ -79,7 +76,9 @@ theorem actualRealOrderK_pos (α : ℝ) {q : ℝ} (hq : 0 < q) : 0 < realOrderK 
   exact IsOpen.measure_pos volume hopen ⟨1, hmem⟩
 
 theorem radialK_real_re_pos (α r : ℝ) : 0 < (radialK (α : ℂ) r).re := by
-  simpa only [radialK, complexOrderK_real, Complex.ofReal_re] using
+  simpa only [radialK, complexOrderK_real, Complex.ofReal_re,
+    _root_.RealOrderKExceptionalSourceOnly.realOrderK,
+    ImbalancedChen.Part3.RealOrderKExceptionalSourceOnly.realOrderK] using
     actualRealOrderK_pos α (Real.exp_pos r)
 
 theorem radialK_real_im_zero (α r : ℝ) : (radialK (α : ℂ) r).im = 0 := by

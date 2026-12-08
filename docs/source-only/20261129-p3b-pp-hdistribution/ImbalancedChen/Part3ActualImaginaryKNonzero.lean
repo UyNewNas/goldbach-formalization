@@ -14,7 +14,7 @@ open scoped Topology
 namespace ImbalancedChen.Part3.ImaginaryRadialCanonicalKSelection20261026b
 
 open ComplexOrderKBridgeSourceOnly ComplexOrderKRadialRegularitySourceOnly
-open ComplexOrderKEntire20261025a RealOrderKExceptionalSourceOnly
+open ComplexOrderKEntire20261025a _root_.RealOrderKExceptionalSourceOnly
 
 /-- The literal imaginary-order K mode in native logarithmic coordinates. -/
 def imaginaryK (tau r : ℝ) : ℂ := radialK ((tau : ℂ) * Complex.I) r

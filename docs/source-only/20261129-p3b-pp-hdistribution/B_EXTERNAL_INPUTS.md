@@ -6,6 +6,20 @@
 - 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
 - 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
 
+## 2026-12-08：原 Maass B15 的全正高度 Fourier 行供应已验收
+
+同一原 quotient U 的 imaginary K 分类已由 y>Y 延伸到全部 y>0，并以
+R=rho/2 精确对齐原 orderRadial。验收应用复用旧实阶分支，在固定
+basis/U/lambda 后、全部算术分块之前选择一组 R，实际调用原 Maass 异号
+B15。严格编译、独立 kernel 与 84,943 声明的 type/value 闭包均通过；
+公理仅标准三项。详见[本轮实际应用](evidence/f041_maass_fourier_global_20261208/README.md)。
+
+该结果保留原 basis/hBasis 以及 native C²、周期和 PDE 条件。它只供应此
+局部 B15 应用的 hFourier；完整实际特征基、holomorphic/其余符号的
+sourceTrace，以及与八字段共同谱族的绑定仍 OPEN。当前 F041 production
+根未因此消费新供应者；原八项正式状态仍为 OPEN_OR_PARTIAL。
+本轮不重复文献本体，新增完整 F/S1 公式与数值覆盖均为 **0**。
+
 ## 2026-12-08：S01/S02 原 trace 与谱隙的源层应用已完整核对
 
 原 `trace` 的两符号、原 cusp 矩阵相位、全纯常数、连续 `/4`、
