@@ -1,3 +1,18 @@
+# 2026-12-09：原 S03 离散 packet 的实际绑定边界已核对
+
+三项各六源的有界复用核对共覆盖 16 个不同 Lean 源，未定位到把当前
+M/H 原谱基和同一 Fourier 行接到已登记 ABL oldspace 结论的可调用供应者。
+实际全纯 Petersson 空间、完整基和 Gram 已有源实现；后续缺口不应重新
+列成全局谱对象重建。物理 Hecke / PDE / Fourier 恒等式、绝对筛能量界
+及 Laplace 谱隙各有准确用途，均不能代替缺失的相对 packet 绑定。
+
+本轮仅记录精确复用边界，新增 Lean 证明、编译、kernel、必要祖先闭合、
+数值覆盖和完整 F041/F043/hUpper/S1 闭合均为 **0**。前轮连续 packet
+验收继续有效；八字段原合同、外部输入边界、原谱族、策略、cutoff 和 S2
+保留。没有扩展到外部定理本体或另造目标估计假设。
+
+[精确阻塞、16 源身份及零闭合记录](evidence/f041_discrete_packet_binding_audit_20261209/README.md)
+
 # 2026-12-08：原 regularPacket 连续谱分量已形式化支付
 
 本轮对同一实际 printedR、完整 Parameters cusp 族、任意原有限 J 和同一 b，

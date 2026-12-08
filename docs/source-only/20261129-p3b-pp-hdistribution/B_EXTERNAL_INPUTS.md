@@ -6,6 +6,23 @@
 - 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
 - 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
 
+## 2026-12-09：S03 剩余 M/H 的实际 oldspace 绑定仍未定位
+
+本轮三项有界审查共读取 16 个不同源，并锁定原消费者
+`regularPacket_of_discrete` 的同一 `hDiscretePacket` 前提。在这些源中，
+尚未找到原 M/H 指标、正交 oldspace、normalized dilations、原 Fourier 行
+及已登记 ABL 结论之间的完整实际绑定。本结论只覆盖所列固定源码，
+不声称全仓不存在供应者。实际全纯空间、完整基和 Gram 已有源实现，
+不应据此启动它们的重复构造。
+
+当前还须区分：绝对 regularSieve 能量与 S03 相对 packet 能量；异常
+Laplace gap 与有限素位 Hecke bound；连续分量的 δ≥0 与离散约数吸收
+所需 δ>0。原实际消费者已满足后一严格正条件，约数吸收直接复用。
+
+本轮未修改 Lean、原八字段或外部输入登记；没有新增编译、kernel、
+必要祖先、数值覆盖或完整 F/S1 闭合。前轮连续谱验收不回退、不重计。
+精确资料见[实际绑定有界审查](evidence/f041_discrete_packet_binding_audit_20261209/README.md)。
+
 ## 2026-12-08：S03 的实际连续 packet 分量已在 Lean 中支付
 
 原任意 J、同一 b、两符号和完整 Parameters cusp 族的 printedR 能量现有
