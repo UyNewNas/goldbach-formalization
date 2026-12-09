@@ -196,6 +196,7 @@ theorem saved_floor_le_literal_integral (raw : FifthWireRow) (saved : ℕ) (hf :
     (saved : ℝ)/2^80 ≤ ∫ t in raw.originalBox,
       P1OriginalFifthActualB13IntegralError.positiveKernel raw 0 t := by
   have hl (k : Fin 5) : 0 < parentLeft raw k := by
+    change (0 : ℝ) < (raw.lower k : ℝ)
     exact_mod_cast (lt_of_lt_of_le (by norm_num : (0 : ℚ) < 1/400) ((hf.2.1 k).1))
   have hF : IntegrableOn (frozenUpperPositiveKernel (sourcePicks raw) raw) raw.originalBox := by
     rw [← parent_box_eq_original]
@@ -203,8 +204,10 @@ theorem saved_floor_le_literal_integral (raw : FifthWireRow) (saved : ℕ) (hf :
   have hP := P1OriginalFifthActualB13IntegralError.positiveKernel_integrableOn_of_subset raw 0
     raw.originalBox (by
       intro t ht k _
-      exact ⟨(show (1/400 : ℝ) ≤ (raw.lower k : ℝ) by exact_mod_cast (hf.2.1 k).1).trans (ht k).1,
-        (ht k).2.le.trans (by exact_mod_cast (hf.2.1 k).2)⟩)
+      have hL := Rat.cast_le (K := ℝ).mpr (hf.2.1 k).1
+      have hU := Rat.cast_le (K := ℝ).mpr (hf.2.1 k).2
+      push_cast at hL hU
+      exact ⟨hL.trans (ht k).1, (ht k).2.le.trans hU⟩)
   exact (saved_floor_le_box_integral raw saved hf).trans
     (setIntegral_mono_on hF hP (P1FifthGrid400UnitBoxPartition.measurableSet_originalBox raw)
       (fun t ht => frozenUpperPositiveKernel_le_literalPositiveRawKernel (sourcePicks raw) raw t
