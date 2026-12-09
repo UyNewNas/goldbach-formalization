@@ -1,0 +1,4 @@
+import SameFamilyRootCandidate
+open private checked_f041_from_one_quotient_maass_family from SameFamilyRootCandidate
+set_option pp.fullNames true in
+#print axioms checked_f041_from_one_quotient_maass_family
