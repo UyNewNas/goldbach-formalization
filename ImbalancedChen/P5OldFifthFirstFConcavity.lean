@@ -38,10 +38,7 @@ theorem hasDerivAt_firstF {s : ℝ} (hs : 1 < s) :
   have h := (((hasDerivAt_id s).sub_const 1).log hs1).div
     (hasDerivAt_id s) hs0
   convert h using 1
-  · rfl
-  · dsimp [firstSlope]
-    field_simp [hs0, hs1]
-    <;> ring
+  all_goals first | rfl | (funext y; rfl) | (simp [firstSlope]; field_simp [hs0, hs1] <;> ring)
 
 theorem hasDerivAt_firstSlope {s : ℝ} (hs : 1 < s) :
     HasDerivAt firstSlope (firstCurvature s) s := by
@@ -53,10 +50,7 @@ theorem hasDerivAt_firstSlope {s : ℝ} (hs : 1 < s) :
   have h := (hquot.sub hlog).div (hasDerivAt_pow 2 s)
     (pow_ne_zero 2 hs0)
   convert h using 1
-  · rfl
-  · dsimp [firstCurvature]
-    field_simp [hs0, hs1]
-    <;> ring
+  all_goals first | rfl | (funext y; rfl) | (simp [firstCurvature]; field_simp [hs0, hs1] <;> ring)
 
 theorem firstCurvature_nonpos {s : ℝ}
     (hs2 : 2 ≤ s) (hs4 : s ≤ 4) : firstCurvature s ≤ 0 := by
@@ -106,9 +100,7 @@ theorem hasDerivAt_logarithmMajorantGap {x : ℝ} (hx : 0 < x) :
   have h := (((hasDerivAt_id x).sub hinv).div_const 2).sub
     (Real.hasDerivAt_log hx.ne')
   convert h using 1
-  · rfl
-  · field_simp [hx.ne']
-    <;> ring
+  all_goals first | rfl | (funext y; rfl) | (simp; field_simp [hx.ne'] <;> ring)
 
 theorem log_le_half_sub_inv {x : ℝ} (hx : 1 ≤ x) :
     Real.log x ≤ (x - 1 / x) / 2 := by
@@ -126,7 +118,7 @@ theorem log_le_half_sub_inv {x : ℝ} (hx : 1 ≤ x) :
         (by linarith)).hasDerivWithinAt
     · intro y _
       positivity
-  have h := hm (show (1 : ℝ) ∈ Ici (1 : ℝ) from le_rfl) hx hx
+  have h := hm (show (1 : ℝ) ∈ Ici (1 : ℝ) from Set.mem_Ici.mpr le_rfl) hx hx
   have hzero : logarithmMajorantGap 1 = 0 := by
     norm_num [logarithmMajorantGap]
   rw [hzero] at h
