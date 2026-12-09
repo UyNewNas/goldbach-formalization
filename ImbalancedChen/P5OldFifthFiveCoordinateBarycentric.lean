@@ -95,8 +95,10 @@ theorem integral_fraction_Ico {a b : ℝ} (hab : a < b) :
     (∫ x in Ico a b, (x - a) / (b - a)) = (b - a) / 2 := by
   rw [integral_Ico_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le hab.le,
-    intervalIntegral.integral_div,
-    intervalIntegral.integral_sub intervalIntegrable_id intervalIntegrable_const,
+    intervalIntegral.integral_div]
+  have hid : IntervalIntegrable (fun x : ℝ => x) volume a b :=
+    continuous_id.intervalIntegrable _ _
+  rw [intervalIntegral.integral_sub hid intervalIntegrable_const,
     integral_id, intervalIntegral.integral_const]
   have hne : b - a ≠ 0 := (sub_pos.mpr hab).ne'
   field_simp [hne]
