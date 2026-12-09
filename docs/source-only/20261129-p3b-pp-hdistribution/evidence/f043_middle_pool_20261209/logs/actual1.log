@@ -1,0 +1,92 @@
+ImbalancedChen/P3BActualFarLowBetaMiddleBDH.lean:57:34: error: Application type mismatch: The argument
+  Real.one_le_rpow hN1 (LT.lt.le ha)
+has type
+  1 ≤ ↑N ^ (ζ / (1 + κ))
+but is expected to have type
+  ↑1 ≤ ↑N ^ (ζ / (1 + κ))
+in the application
+  Nat.le_floor (Real.one_le_rpow hN1 (LT.lt.le ha))
+ImbalancedChen/P3BActualFarLowBetaMiddleBDH.lean:72:43: error: No goals to be solved
+ImbalancedChen/P3BActualFarLowBetaMiddleBDH.lean:72:7: error: unsolved goals
+K : ℕ
+hK : 2 ≤ K
+b trim width ζ κ : ℝ
+hwidth : 0 < width
+hζ : 0 < ζ
+hζmax : ζ ≤ 1 / 1000
+hκ : 0 < κ
+hgap : 1 / (1 + κ) < 1 - trim - width
+A : ℝ
+N₀ : ℕ
+left✝⁵ : UniformAuxiliarySW (fun s => (↑s).atom) 1
+hSrc :
+  ∀ (s : { s // N₀ ≤ s.N }),
+    have d := (↑s).atom;
+    1 ≤ d.U ∧
+      1 ≤ d.V ∧
+        Real.exp (Real.exp 1) < d.scale ∧
+          1 / (2048 * Real.exp width) * d.scale ≤ ↑d.residue.natAbs ∧
+            ↑d.residue.natAbs ≤ d.scale ^ (1 + κ) ∧
+              d.scale ^ (2 * ζ) ≤ d.U ∧
+                d.U ≤ d.scale ^ (1 / 3 + ζ / 2) ∧
+                  (∀ n ∈ d.alphaCarrier, ‖d.alpha n‖ ≤ 1) ∧
+                    (∀ n ∈ d.alphaCarrier,
+                        d.alpha n ≠ 0 →
+                          ∀ (p : ℕ), Nat.Prime p → p ∣ n → d.scale ^ (1 / Real.log (Real.log d.scale) ^ 3) < ↑p) ∧
+                      ∀ m ∈ d.betaCarrier, ‖d.beta m‖ ≤ ↑(#m.divisors) ^ 11
+N₁ : ℕ
+C : ℝ
+hC : 0 < C
+hBDH :
+  ∀ (s : Row K b trim width ζ),
+    N₁ ≤ s.N →
+      ∀ (r : ℕ) (Y : ℝ),
+        0 < r →
+          1 ≤ Y →
+            Y ≤ s.atom.U * s.atom.scale ^ (-(3 * ζ) / 3) →
+              ∑ ell ∈ Icc 1 ⌊8 * Y⌋₊, ↑(#ell.divisors) ^ 0 * centeredEnergy s.atom.alphaCarrier s.atom.alpha ell r ≤
+                C * ↑(#r.divisors) ^ 2 * s.atom.U ^ 2 / Real.log s.atom.scale ^ A
+N : ℕ
+hN₀ : N₀ ≤ N
+hN₁ : N₁ ≤ N
+hN : 2 ≤ N
+s : Row K b trim width ζ
+hs : s.N = N
+owner : P5Z.HBRightClosedDyadicRoles.Block
+ho : owner ∈ s.ownerBank
+d : MediumAtom := s.ownerAtom owner
+H : ℕ := middleDivisorCutoff N ζ κ
+u : Row K b trim width ζ
+huN : u.N = s.N
+hu : u.atom = s.ownerAtom owner
+huN' : u.N = N
+i : { s // N₀ ≤ s.N } := ⟨u, ⋯⟩
+left✝⁴ : Real.exp (Real.exp 1) < (↑i).atom.scale
+left✝³ : 1 / (2048 * Real.exp width) * (↑i).atom.scale ≤ ↑(↑i).atom.residue.natAbs
+left✝² : ∀ n ∈ (↑i).atom.alphaCarrier, ‖(↑i).atom.alpha n‖ ≤ 1
+left✝¹ :
+  ∀ n ∈ (↑i).atom.alphaCarrier,
+    (↑i).atom.alpha n ≠ 0 →
+      ∀ (p : ℕ), Nat.Prime p → p ∣ n → (↑i).atom.scale ^ (1 / Real.log (Real.log (↑i).atom.scale) ^ 3) < ↑p
+right✝ : ∀ m ∈ (↑i).atom.betaCarrier, ‖(↑i).atom.beta m‖ ≤ ↑(#m.divisors) ^ 11
+hU : 1 ≤ (s.ownerAtom owner).U
+hV : 1 ≤ (s.ownerAtom owner).V
+hMove : ↑N ≤ (s.ownerAtom owner).scale ^ (1 + κ)
+hUlow : (s.ownerAtom owner).scale ^ (2 * ζ) ≤ (s.ownerAtom owner).U
+hUhigh : (s.ownerAtom owner).U ≤ (s.ownerAtom owner).scale ^ (1 / 3 + ζ / 2)
+hN1 : 1 ≤ ↑N
+hNpos : 0 < ↑N
+hx : 1 ≤ d.scale
+hxpos : 0 < d.scale
+ha : 0 < ζ / (1 + κ)
+hH : 1 ≤ H
+hHr : ↑H ≤ ↑N ^ (ζ / (1 + κ))
+hpow : ↑N ^ (ζ / (1 + κ)) ≤ d.scale ^ ζ
+hmargin : ↑H ≤ d.U * d.scale ^ (-(3 * ζ) / 3)
+left✝ : ↑N ^ (2 * ζ / (1 + κ)) ≤ d.U
+hVlow : ↑N ^ (2 * ζ / (1 + κ)) ≤ d.V
+this : 0 < 1 + κ
+⊢ ζ / (1 + κ) ≤ 2 * ζ / (1 + κ)
+ImbalancedChen/P3BActualFarLowBetaMiddleBDH.lean:80:51: error: not a positivity goal
+Command exited with non-zero status 1
+elapsed=4.60 rss_kb=7569044 exit=1

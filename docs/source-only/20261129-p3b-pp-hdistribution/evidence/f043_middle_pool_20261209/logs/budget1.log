@@ -1,0 +1,32 @@
+ImbalancedChen/P3BActualFarLowBetaMiddleBudget.lean:47:4: error: Tactic `apply` failed: could not unify the conclusion of `@add_le_add_right`
+  ?a + ?b ≤ ?a + ?c
+with the goal
+  T * (√(∑ e ∈ Icc 1 H, centeredEnergy d.alphaCarrier d.alpha e k) * √(6 * d.V ^ 2 * L ^ 4)) + 2 * M * (↑H * L) ≤
+    3 * T * E * d.V * L ^ 2 * ↑(#k.divisors) + 2 * M * (↑H * L)
+
+Note: The full type of `@add_le_add_right` is
+  ∀ {α : Type ?u.453} [inst : Add α] [inst_1 : LE α] [AddLeftMono α] {b c : α}, b ≤ c → ∀ (a : α), a + b ≤ a + c
+
+R S H N Q W : ℕ
+d : MediumAtom
+T E : ℝ
+hQ : 1 ≤ Q
+hH : 1 ≤ H
+hV : 1 ≤ d.V
+hHV : ↑H ≤ d.V
+hT : 0 < T
+hE : 0 ≤ E
+hBDH : ∀ (k : ℕ), 0 < k → ∑ e ∈ Icc 1 H, centeredEnergy d.alphaCarrier d.alpha e k ≤ (E * ↑(#k.divisors)) ^ 2
+L : ℝ := 1 + Real.log ↑H
+M : ℝ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with (n * m).dist N ≤ W, ‖d.alpha n‖ * ‖lowBeta d T m‖
+hL : 0 ≤ L
+hV0 : 0 ≤ d.V
+hM : 0 ≤ M
+hB : √(6 * d.V ^ 2 * L ^ 4) ≤ 3 * d.V * L ^ 2
+ha : ∀ (k : ℕ), 0 < k → √(∑ e ∈ Icc 1 H, centeredEnergy d.alphaCarrier d.alpha e k) ≤ E * ↑(#k.divisors)
+k : ℕ
+hk : 0 < k
+⊢ T * (√(∑ e ∈ Icc 1 H, centeredEnergy d.alphaCarrier d.alpha e k) * √(6 * d.V ^ 2 * L ^ 4)) + 2 * M * (↑H * L) ≤
+    3 * T * E * d.V * L ^ 2 * ↑(#k.divisors) + 2 * M * (↑H * L)
+Command exited with non-zero status 1
+elapsed=6.30 rss_kb=7575672 exit=1
