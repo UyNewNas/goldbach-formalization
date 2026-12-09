@@ -1,5 +1,7 @@
 # 主线 A / F031 恢复入口
 
+GitHub 内容检查点：[`6c4f102a4c61d4d157bd4358c43aa306488be625`](https://github.com/UyNewNas/goldbach-formalization/commit/6c4f102a4c61d4d157bd4358c43aa306488be625)。已从远端读取并确认文件树与本地接受来源提交 `f873b8c7ec3df7bfb057146df9ede6815cf67a13` 完全一致。
+
 最新内容检查点为 [F031OriginalPythonCertificateAcceptance20261209](evidence/F031OriginalPythonCertificateAcceptance20261209/README.md)，对应 `codex/p1a-line-a-20261130` 分支。远端内容提交、本地来源提交与相同文件树的映射见 [F031_PUBLICATION.json](F031_PUBLICATION.json)；旧验证回执中的本地提交号仍保留为原始来源标识。
 
 ## 当前完成的主线
