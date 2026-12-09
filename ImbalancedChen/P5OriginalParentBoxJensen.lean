@@ -23,7 +23,7 @@ open P5OldFifthFirstFConcavity P5OldFifthChildQJensen
 abbrev Point := Fin 5 → ℝ
 
 def box (a b : Point) : Set Point := logPrimeBox a b
-def boxVolume (a b : Point) : ℝ := ∏ i : Fin 5, b i - a i
+def boxVolume (a b : Point) : ℝ := ∏ i : Fin 5, (b i - a i)
 def fraction (a b : Point) (i : Fin 5) (t : Point) : ℝ :=
   (t i - a i) / (b i - a i)
 def low (a : Point) (i : Fin 5) (t : Point) : Point := Function.update t i (a i)
@@ -145,7 +145,7 @@ theorem integrableOn_weight (a b : Point) (ε : VertexChoice) :
     IntegrableOn (weight a b ε) (box a b) := by
   unfold IntegrableOn weight box fraction logPrimeBox
   rw [volume_pi, Measure.restrict_pi_pi]
-  apply Integrable.fintype_prod
+  apply Integrable.fintype_prod (f := fun i (x : ℝ) => if ε i then (x - a i) / (b i - a i) else 1 - (x - a i) / (b i - a i))
   intro i
   have hc : Continuous (fun x : ℝ => if ε i then (x - a i) / (b i - a i)
       else 1 - (x - a i) / (b i - a i)) := by
@@ -157,7 +157,7 @@ parent volume; there is no child count or grid1600 scale in this identity. -/
 theorem integral_weight (a b : Point) (hab : ∀ i, a i < b i) (ε : VertexChoice) :
     (∫ t in box a b, weight a b ε t) = boxVolume a b / 32 := by
   unfold weight box fraction logPrimeBox
-  rw [volume_pi, Measure.restrict_pi_pi, integral_fintype_prod_eq_prod]
+  rw [volume_pi, Measure.restrict_pi_pi, integral_fintype_prod_eq_prod (fun i (x : ℝ) => if ε i then (x - a i) / (b i - a i) else 1 - (x - a i) / (b i - a i))]
   have hm : ∀ i : Fin 5,
       (∫ x in Ico (a i) (b i), if ε i then (x - a i) / (b i - a i)
         else 1 - (x - a i) / (b i - a i)) = (b i - a i) / 2 := by
@@ -167,6 +167,7 @@ theorem integral_weight (a b : Point) (hab : ∀ i, a i < b i) (ε : VertexChoic
     · simpa [hi] using integral_one_sub_fraction_Ico (hab i)
   simp_rw [hm]
   simp [boxVolume, Finset.prod_div_distrib, Fin.prod_univ_succ]
+  norm_num
 
 theorem integrableOn_gap (picks : ParentPicks) (raw : FifthWireRow) (a b : Point) :
     IntegrableOn (frozenGap picks raw) (box a b) :=
