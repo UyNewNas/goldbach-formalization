@@ -1,0 +1,1120 @@
+RegularPacketApplicationCheck.lean:201:21: error: unsolved goals
+case e'_3
+ι : Type u_1
+F : ι → MediumAtom
+B C₀ J₀ : ℕ
+σ κ c₀ : ℝ
+hJ : 2 ≤ J₀
+hσ : 0 < σ
+hσmax : σ < 1 / 100
+hκ : 0 ≤ κ
+hκmax : κ ≤ σ / 100
+hc₀ : 0 < c₀
+hAdm : ∀ (i : ι), MediumAdmissible B σ κ c₀ (F i)
+hSW : UniformAuxiliarySW F C₀
+M E : ℕ+ → Type
+inst✝⁶ : ∀ (z : ℕ+), Countable (M z)
+inst✝⁵ : (z : ℕ+) → MeasurableSpace (M z)
+inst✝⁴ : ∀ (z : ℕ+), MeasurableSingletonClass (M z)
+inst✝³ : (z : ℕ+) → Fintype (E z)
+t : (z : ℕ+) → M z → ℝ
+RM : (z : ℕ+) → Bool → M z → ℤ → ℂ
+lambda : (z : ℕ+) → E z → ℝ
+RE : (z : ℕ+) → Bool → E z → ℤ → ℂ
+ν : ℕ+ → ℕ → Type u_2
+inst✝² : (z : ℕ+) → (j : ℕ) → Fintype (ν z j)
+ιH : (z : ℕ+) → (j : ℕ) → ν z j → Type u_3
+τH : (z : ℕ+) → (j : ℕ) → ν z j → Type u_4
+inst✝¹ : (z : ℕ+) → (j : ℕ) → (a : ν z j) → Fintype (ιH z j a)
+inst✝ : (z : ℕ+) → (j : ℕ) → (a : ν z j) → Fintype (τH z j a)
+S : (z : ℕ+) → (j : ℕ) → ν z j → Submodule ℂ (Forms (↑z) (j + 1))
+e : (z : ℕ+) → (j : ℕ) → (a : ν z j) → OrthonormalBasis (ιH z j a) ℂ ↥(S z j a)
+f : (z : ℕ+) → (j : ℕ) → (a : ν z j) → τH z j a → ↥(S z j a)
+ξ : (z : ℕ+) → (j : ℕ) → (a : ν z j) → ιH z j a → τH z j a → ℂ
+lam : (z : ℕ+) → ℕ → (j : ℕ) → (a : ν z j) → τH z j a → ℂ
+Xi0 Creg CM CE CA CJ DN DM : ℝ≥0
+δ : ℝ := min (1 / 4) (σ / 280 / 8 / (44 * (κ + 120)))
+hOrth : ∀ (z : ℕ+) (j : ℕ), Orthonormal ℂ fun p => ↑((e z j p.fst) p.snd)
+hSpan : ∀ (z : ℕ+) (j : ℕ), Submodule.span ℂ (Set.range fun p => ↑((e z j p.fst) p.snd)) = ⊤
+hf : ∀ (z : ℕ+) (j : ℕ) (a : ν z j) (d : τH z j a), ‖f z j a d‖ = 1
+hExpand : ∀ (z : ℕ+) (j : ℕ) (a : ν z j) (i : ιH z j a), (e z j a) i = ∑ d, ξ z j a i d • f z j a d
+hCoeff : ∀ (z : ℕ+) (j : ℕ) (a : ν z j) (i : ιH z j a) (d : τH z j a), ‖ξ z j a i d‖ ≤ ↑Xi0 * ↑↑z ^ (δ / 4)
+hCardBasis : ∀ (z : ℕ+) (j : ℕ) (a : ν z j), Fintype.card (ιH z j a) ≤ #(↑z).divisors
+hCardDilations : ∀ (z : ℕ+) (j : ℕ) (a : ν z j), Fintype.card (τH z j a) ≤ #(↑z).divisors
+hLam : ∀ (z : ℕ+) (A : ℕ), 0 < A → A.Coprime ↑z → ∀ (j : ℕ) (a : ν z j) (d : τH z j a), ‖lam z A j a d‖ ≤ ↑(#A.divisors)
+hABL :
+  ∀ (z : ℕ+) (A : ℕ),
+    0 < A →
+      A.Coprime ↑z →
+        ∀ (j : ℕ) (a : ν z j) (d : τH z j a) (n : ℕ),
+          0 < n →
+            n.Coprime A →
+              sieveCoeff ↑z ⋯ (j + 1) (↑(f z j a d)) cuspOneMatrix (A * n) =
+                lam z A j a d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑↑z) *
+                  sieveCoeff ↑z ⋯ (j + 1) (↑(f z j a d)) cuspOneMatrix n
+hTest :
+  ∀ (z : ℕ+) (opp : Bool) (l : D4 → ℤ) {Y₀ : ℝ},
+    0 < Y₀ →
+      ∀ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)),
+        (|regularHeight (t z) (holomorphicWeight ↑z) v| ≤ regularBase Y₀ →
+            ‖multiplier (t z) (holomorphicWeight ↑z) opp l Y₀ v‖ ≤
+              ↑Creg * testWeight J₀ (l 0) * (1 + |Real.log Y₀|) / (1 + Y₀)) ∧
+          (regularBase Y₀ ≤ |regularHeight (t z) (holomorphicWeight ↑z) v| →
+            ‖multiplier (t z) (holomorphicWeight ↑z) opp l Y₀ v‖ ≤
+              ↑Creg * testWeight J₀ (l 0) *
+                (1 /
+                    (|regularHeight (t z) (holomorphicWeight ↑z) v| ^ 2 *
+                      √|regularHeight (t z) (holomorphicWeight ↑z) v|) +
+                  Y₀ / |regularHeight (t z) (holomorphicWeight ↑z) v| ^ 3))
+hSieve :
+  ∀ (z : ℕ+) (one : Bool) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (V L : ℝ),
+        1 ≤ V →
+          1 / 2 ≤ L →
+            ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+              (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+                let A := fun v => ∑ n ∈ J, b n * signedRow z (RM z) (holomorphicRow ↑z) one v (s * ↑n);
+                let C := spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V;
+                MemLp A 2 ((regularMeasure (t z)).restrict C) ∧
+                  ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C, ‖A v‖ ^ 2 ∂regularMeasure (t z) ≤
+                    (↑↑z * L * V) ^ δ * ((V ^ 2 + L / ↑↑z) * (↑(if one = true then DN else DM) * ∑ n ∈ J, ‖b n‖ ^ 2))
+hMaassPacket :
+  ∀ (z : ℕ+) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (V : ℝ),
+        1 ≤ V →
+          ∀ (A : ℕ),
+            0 < A →
+              A.Coprime ↑z →
+                ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                  (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                    let C := spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V;
+                    (∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+                        ‖∑ n ∈ J,
+                              b n * dephase s A (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑A * ↑n)‖ ^
+                          2 ∂Measure.sum fun v =>
+                          ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)) ≤
+                      ↑CM * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                        ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+                          ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑n)‖ ^
+                            2 ∂Measure.sum fun v =>
+                            ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)
+hGap : ∀ (z : ℕ+) (v : E z), 975 / 4096 ≤ lambda z v ∧ lambda z v < 1 / 4
+hExceptionalPacket :
+  ∀ (levels : Finset ℕ+) (z : ℕ+) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (A : ℕ),
+        0 < A →
+          A.Coprime ↑z →
+            ∀ (W : ℝ),
+              0 ≤ W →
+                ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                  (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                    let S := {v | ↑↑v.fst = ↑z};
+                    ∑ v ∈ S,
+                        W ^ tau (lambda (↑v.fst) v.snd) *
+                          ‖∑ n ∈ J, b n * dephase s A (↑z) n * RE (↑v.fst) true v.snd (s * ↑A * ↑n)‖ ^ 2 ≤
+                      ↑CE * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                        ∑ v ∈ S,
+                          W ^ tau (lambda (↑v.fst) v.snd) *
+                            ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * RE (↑v.fst) true v.snd (s * ↑n)‖ ^ 2
+hExceptionalFixed :
+  ∀ (levels : Finset ℕ+) (z : ℕ+) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (L : ℝ),
+        1 / 2 ≤ L →
+          ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+            (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+              ∑ v with ↑↑v.fst = ↑z,
+                  max 1 (↑↑z / L) ^ tau (lambda (↑v.fst) v.snd) * ‖∑ n ∈ J, b n * RE (↑v.fst) true v.snd (s * ↑n)‖ ^ 2 ≤
+                ↑CA * (↑↑z * L) ^ δ * (1 + L / ↑↑z) * ∑ n ∈ J, ‖b n‖ ^ 2
+hExceptionalAverage :
+  ∀ (levels : Finset ℕ+) (J : Finset ℕ) (N Q ω : ℝ),
+    1 / 2 ≤ N →
+      1 / 2 ≤ Q →
+        (∀ (m : ℕ), m ∈ J ↔ ↑m ∈ Set.Ioc N (2 * N)) →
+          levelEnergy J ω (threshold N Q) (fun v => tau (lambda (↑v.fst) v.snd)) (fun v n => RE (↑v.fst) false v.snd ↑n)
+              (fun v => ↑↑v.fst) Q ≤
+            ↑CJ * (Q * N) ^ δ * N * (N + Q)
+hTraceEq :
+  ∀ (levels : Finset ℕ+),
+    ∀ z ∈ levels,
+      ∀ (l : D4 → ℤ) {Y₀ : ℝ},
+        0 < Y₀ →
+          ∀ (m : ℤ),
+            m ≠ 0 →
+              ∀ (n : ℕ),
+                0 < n →
+                  let G :=
+                    regularAtom (t z) (holomorphicWeight ↑z) (RM z) (holomorphicRow ↑z) (decide (m < 0)) l Y₀ m n;
+                  geometry z l Y₀ m n =
+                    (∑' (v : M z), ↑(1 / Real.cosh (Real.pi * t z v)) * G (Sum.inl v) +
+                          ∑' (v : HolomorphicIndex ↑z), ↑(1 / (2 * Real.pi)) * G (Sum.inr (Sum.inl v)) +
+                        ↑(1 / (4 * Real.pi)) * ∑ b, ∫ (s : ℝ), nativeContinuous b l Y₀ m n s) +
+                      exceptionalSum (fun v => ↑v.fst) (fun v => lambda (↑v.fst) v.snd)
+                        (fun one v => RE (↑v.fst) one v.snd) z l Y₀ m n
+hδ : 0 < δ
+hδ' : δ ≤ 1 / 4
+CRFull : ℝ≥0
+_hCRFull : CM ≤ CRFull
+hPacket :
+  ∀ (N : ℕ) [inst : NeZero N] {ν : ℕ → Type u_2} [(j : ℕ) → Fintype (ν j)] {ι : (j : ℕ) → ν j → Type u_3}
+    {τ : (j : ℕ) → ν j → Type u_4} [inst_2 : (j : ℕ) → (a : ν j) → Fintype (ι j a)]
+    [inst_3 : (j : ℕ) → (a : ν j) → Fintype (τ j a)] (S : (j : ℕ) → ν j → Submodule ℂ (Forms N (j + 1)))
+    (e : (j : ℕ) → (a : ν j) → OrthonormalBasis (ι j a) ℂ ↥(S j a)),
+    (∀ (j : ℕ), Orthonormal ℂ fun p => ↑((e j p.fst) p.snd)) →
+      (∀ (j : ℕ), Submodule.span ℂ (Set.range fun p => ↑((e j p.fst) p.snd)) = ⊤) →
+        ∀ (f : (j : ℕ) → (a : ν j) → τ j a → ↥(S j a)),
+          (∀ (j : ℕ) (a : ν j) (d : τ j a), ‖f j a d‖ = 1) →
+            ∀ (ξ : (j : ℕ) → (a : ν j) → ι j a → τ j a → ℂ),
+              (∀ (j : ℕ) (a : ν j) (i : ι j a), (e j a) i = ∑ d, ξ j a i d • f j a d) →
+                (∀ (j : ℕ) (a : ν j) (i : ι j a) (d : τ j a), ‖ξ j a i d‖ ≤ ↑Xi0 * ↑N ^ (δ / 4)) →
+                  (∀ (j : ℕ) (a : ν j), Fintype.card (ι j a) ≤ #N.divisors) →
+                    (∀ (j : ℕ) (a : ν j), Fintype.card (τ j a) ≤ #N.divisors) →
+                      ∀ (A : ℕ),
+                        0 < A →
+                          A.Coprime N →
+                            ∀ (lam : (j : ℕ) → (a : ν j) → τ j a → ℂ),
+                              (∀ (j : ℕ) (a : ν j) (d : τ j a), ‖lam j a d‖ ≤ ↑(#A.divisors)) →
+                                (∀ (j : ℕ) (a : ν j) (d : τ j a) (n : ℕ),
+                                    0 < n →
+                                      n.Coprime A →
+                                        sieveCoeff N ⋯ (j + 1) (↑(f j a d)) cuspOneMatrix (A * n) =
+                                          lam j a d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑N) *
+                                            sieveCoeff N ⋯ (j + 1) (↑(f j a d)) cuspOneMatrix n) →
+                                  ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                                    (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                                      ∀ {M : Type} [Countable M] [inst_5 : MeasurableSpace M]
+                                        [MeasurableSingletonClass M] (t : M → ℝ) (RM : Bool → M → ℤ → ℂ),
+                                        (∀ (s : ℤ),
+                                            s = 1 ∨ s = -1 →
+                                              ∀ (V L : ℝ),
+                                                1 ≤ V →
+                                                  1 / 2 ≤ L →
+                                                    ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                                                      (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+                                                        MemLp
+                                                          (fun v =>
+                                                            ∑ n ∈ J,
+                                                              b n *
+                                                                signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v (s * ↑n))
+                                                          2
+                                                          ((regularMeasure t).restrict
+                                                            (spectralCut (regularHeight t (holomorphicWeight N)) V))) →
+                                          ∀ (V : ℝ),
+                                            1 ≤ V →
+                                              ∀ (s : ℤ),
+                                                s = 1 ∨ s = -1 →
+                                                  ((∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                        spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                        ‖∑ n ∈ J,
+                                                              b n * dephase s A N n *
+                                                                signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                  (s * ↑A * ↑n)‖ ^
+                                                          2 ∂Measure.sum fun u =>
+                                                          ENNReal.ofReal (1 / Real.cosh (Real.pi * t u)) •
+                                                            Measure.dirac (Sum.inl u)) ≤
+                                                      ↑CM * (↑N * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                                                        ∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                          spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                          ‖∑ n ∈ J,
+                                                                b n * dephase s 1 N n *
+                                                                  signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                    (s * ↑n)‖ ^
+                                                            2 ∂Measure.sum fun u =>
+                                                            ENNReal.ofReal (1 / Real.cosh (Real.pi * t u)) •
+                                                              Measure.dirac (Sum.inl u)) →
+                                                    ∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                        spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                        ‖∑ n ∈ J,
+                                                              b n * dephase s A N n *
+                                                                signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                  (s * ↑A * ↑n)‖ ^
+                                                          2 ∂regularMeasure t ≤
+                                                      ↑CRFull * (↑N * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                                                        ∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                          spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                          ‖∑ n ∈ J,
+                                                                b n * dephase s 1 N n *
+                                                                  signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                    (s * ↑n)‖ ^
+                                                            2 ∂regularMeasure t
+z : ℕ+
+s : ℤ
+hs : s = 1 ∨ s = -1
+V : ℝ
+hV : 1 ≤ V
+A : ℕ
+hA : 0 < A
+hAz : A.Coprime ↑z
+J : Finset ℕ
+b : ℕ → ℂ
+hJn : ∀ n ∈ J, 0 < n ∧ n.Coprime A
+hM :
+  let C := spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V;
+  (∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+      ‖∑ n ∈ J, b n * dephase s A (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑A * ↑n)‖ ^
+        2 ∂Measure.sum fun v => ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)) ≤
+    ↑CM * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+      ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+        ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑n)‖ ^
+          2 ∂Measure.sum fun v => ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)
+⊢ (∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V,
+      ‖∑ n ∈ J, b n * dephase s A (↑z) n * row (RM z) (holomorphicRow ↑z) true v (s * ↑A * ↑n)‖ ^
+        2 ∂Measure.sum fun u => ENNReal.ofReal (1 / Real.cosh (Real.pi * t z u)) • Measure.dirac (Sum.inl u)) =
+    ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V,
+      ‖∑ n ∈ J, b n * dephase s A (↑z) n * row (RM z) (holomorphicRow ↑z) true v (s * ↑A * ↑n)‖ ^
+        2 ∂Measure.sum fun v => ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)
+
+case e'_4
+ι : Type u_1
+F : ι → MediumAtom
+B C₀ J₀ : ℕ
+σ κ c₀ : ℝ
+hJ : 2 ≤ J₀
+hσ : 0 < σ
+hσmax : σ < 1 / 100
+hκ : 0 ≤ κ
+hκmax : κ ≤ σ / 100
+hc₀ : 0 < c₀
+hAdm : ∀ (i : ι), MediumAdmissible B σ κ c₀ (F i)
+hSW : UniformAuxiliarySW F C₀
+M E : ℕ+ → Type
+inst✝⁶ : ∀ (z : ℕ+), Countable (M z)
+inst✝⁵ : (z : ℕ+) → MeasurableSpace (M z)
+inst✝⁴ : ∀ (z : ℕ+), MeasurableSingletonClass (M z)
+inst✝³ : (z : ℕ+) → Fintype (E z)
+t : (z : ℕ+) → M z → ℝ
+RM : (z : ℕ+) → Bool → M z → ℤ → ℂ
+lambda : (z : ℕ+) → E z → ℝ
+RE : (z : ℕ+) → Bool → E z → ℤ → ℂ
+ν : ℕ+ → ℕ → Type u_2
+inst✝² : (z : ℕ+) → (j : ℕ) → Fintype (ν z j)
+ιH : (z : ℕ+) → (j : ℕ) → ν z j → Type u_3
+τH : (z : ℕ+) → (j : ℕ) → ν z j → Type u_4
+inst✝¹ : (z : ℕ+) → (j : ℕ) → (a : ν z j) → Fintype (ιH z j a)
+inst✝ : (z : ℕ+) → (j : ℕ) → (a : ν z j) → Fintype (τH z j a)
+S : (z : ℕ+) → (j : ℕ) → ν z j → Submodule ℂ (Forms (↑z) (j + 1))
+e : (z : ℕ+) → (j : ℕ) → (a : ν z j) → OrthonormalBasis (ιH z j a) ℂ ↥(S z j a)
+f : (z : ℕ+) → (j : ℕ) → (a : ν z j) → τH z j a → ↥(S z j a)
+ξ : (z : ℕ+) → (j : ℕ) → (a : ν z j) → ιH z j a → τH z j a → ℂ
+lam : (z : ℕ+) → ℕ → (j : ℕ) → (a : ν z j) → τH z j a → ℂ
+Xi0 Creg CM CE CA CJ DN DM : ℝ≥0
+δ : ℝ := min (1 / 4) (σ / 280 / 8 / (44 * (κ + 120)))
+hOrth : ∀ (z : ℕ+) (j : ℕ), Orthonormal ℂ fun p => ↑((e z j p.fst) p.snd)
+hSpan : ∀ (z : ℕ+) (j : ℕ), Submodule.span ℂ (Set.range fun p => ↑((e z j p.fst) p.snd)) = ⊤
+hf : ∀ (z : ℕ+) (j : ℕ) (a : ν z j) (d : τH z j a), ‖f z j a d‖ = 1
+hExpand : ∀ (z : ℕ+) (j : ℕ) (a : ν z j) (i : ιH z j a), (e z j a) i = ∑ d, ξ z j a i d • f z j a d
+hCoeff : ∀ (z : ℕ+) (j : ℕ) (a : ν z j) (i : ιH z j a) (d : τH z j a), ‖ξ z j a i d‖ ≤ ↑Xi0 * ↑↑z ^ (δ / 4)
+hCardBasis : ∀ (z : ℕ+) (j : ℕ) (a : ν z j), Fintype.card (ιH z j a) ≤ #(↑z).divisors
+hCardDilations : ∀ (z : ℕ+) (j : ℕ) (a : ν z j), Fintype.card (τH z j a) ≤ #(↑z).divisors
+hLam : ∀ (z : ℕ+) (A : ℕ), 0 < A → A.Coprime ↑z → ∀ (j : ℕ) (a : ν z j) (d : τH z j a), ‖lam z A j a d‖ ≤ ↑(#A.divisors)
+hABL :
+  ∀ (z : ℕ+) (A : ℕ),
+    0 < A →
+      A.Coprime ↑z →
+        ∀ (j : ℕ) (a : ν z j) (d : τH z j a) (n : ℕ),
+          0 < n →
+            n.Coprime A →
+              sieveCoeff ↑z ⋯ (j + 1) (↑(f z j a d)) cuspOneMatrix (A * n) =
+                lam z A j a d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑↑z) *
+                  sieveCoeff ↑z ⋯ (j + 1) (↑(f z j a d)) cuspOneMatrix n
+hTest :
+  ∀ (z : ℕ+) (opp : Bool) (l : D4 → ℤ) {Y₀ : ℝ},
+    0 < Y₀ →
+      ∀ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)),
+        (|regularHeight (t z) (holomorphicWeight ↑z) v| ≤ regularBase Y₀ →
+            ‖multiplier (t z) (holomorphicWeight ↑z) opp l Y₀ v‖ ≤
+              ↑Creg * testWeight J₀ (l 0) * (1 + |Real.log Y₀|) / (1 + Y₀)) ∧
+          (regularBase Y₀ ≤ |regularHeight (t z) (holomorphicWeight ↑z) v| →
+            ‖multiplier (t z) (holomorphicWeight ↑z) opp l Y₀ v‖ ≤
+              ↑Creg * testWeight J₀ (l 0) *
+                (1 /
+                    (|regularHeight (t z) (holomorphicWeight ↑z) v| ^ 2 *
+                      √|regularHeight (t z) (holomorphicWeight ↑z) v|) +
+                  Y₀ / |regularHeight (t z) (holomorphicWeight ↑z) v| ^ 3))
+hSieve :
+  ∀ (z : ℕ+) (one : Bool) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (V L : ℝ),
+        1 ≤ V →
+          1 / 2 ≤ L →
+            ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+              (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+                let A := fun v => ∑ n ∈ J, b n * signedRow z (RM z) (holomorphicRow ↑z) one v (s * ↑n);
+                let C := spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V;
+                MemLp A 2 ((regularMeasure (t z)).restrict C) ∧
+                  ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C, ‖A v‖ ^ 2 ∂regularMeasure (t z) ≤
+                    (↑↑z * L * V) ^ δ * ((V ^ 2 + L / ↑↑z) * (↑(if one = true then DN else DM) * ∑ n ∈ J, ‖b n‖ ^ 2))
+hMaassPacket :
+  ∀ (z : ℕ+) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (V : ℝ),
+        1 ≤ V →
+          ∀ (A : ℕ),
+            0 < A →
+              A.Coprime ↑z →
+                ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                  (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                    let C := spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V;
+                    (∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+                        ‖∑ n ∈ J,
+                              b n * dephase s A (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑A * ↑n)‖ ^
+                          2 ∂Measure.sum fun v =>
+                          ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)) ≤
+                      ↑CM * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                        ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+                          ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑n)‖ ^
+                            2 ∂Measure.sum fun v =>
+                            ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)
+hGap : ∀ (z : ℕ+) (v : E z), 975 / 4096 ≤ lambda z v ∧ lambda z v < 1 / 4
+hExceptionalPacket :
+  ∀ (levels : Finset ℕ+) (z : ℕ+) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (A : ℕ),
+        0 < A →
+          A.Coprime ↑z →
+            ∀ (W : ℝ),
+              0 ≤ W →
+                ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                  (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                    let S := {v | ↑↑v.fst = ↑z};
+                    ∑ v ∈ S,
+                        W ^ tau (lambda (↑v.fst) v.snd) *
+                          ‖∑ n ∈ J, b n * dephase s A (↑z) n * RE (↑v.fst) true v.snd (s * ↑A * ↑n)‖ ^ 2 ≤
+                      ↑CE * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                        ∑ v ∈ S,
+                          W ^ tau (lambda (↑v.fst) v.snd) *
+                            ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * RE (↑v.fst) true v.snd (s * ↑n)‖ ^ 2
+hExceptionalFixed :
+  ∀ (levels : Finset ℕ+) (z : ℕ+) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (L : ℝ),
+        1 / 2 ≤ L →
+          ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+            (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+              ∑ v with ↑↑v.fst = ↑z,
+                  max 1 (↑↑z / L) ^ tau (lambda (↑v.fst) v.snd) * ‖∑ n ∈ J, b n * RE (↑v.fst) true v.snd (s * ↑n)‖ ^ 2 ≤
+                ↑CA * (↑↑z * L) ^ δ * (1 + L / ↑↑z) * ∑ n ∈ J, ‖b n‖ ^ 2
+hExceptionalAverage :
+  ∀ (levels : Finset ℕ+) (J : Finset ℕ) (N Q ω : ℝ),
+    1 / 2 ≤ N →
+      1 / 2 ≤ Q →
+        (∀ (m : ℕ), m ∈ J ↔ ↑m ∈ Set.Ioc N (2 * N)) →
+          levelEnergy J ω (threshold N Q) (fun v => tau (lambda (↑v.fst) v.snd)) (fun v n => RE (↑v.fst) false v.snd ↑n)
+              (fun v => ↑↑v.fst) Q ≤
+            ↑CJ * (Q * N) ^ δ * N * (N + Q)
+hTraceEq :
+  ∀ (levels : Finset ℕ+),
+    ∀ z ∈ levels,
+      ∀ (l : D4 → ℤ) {Y₀ : ℝ},
+        0 < Y₀ →
+          ∀ (m : ℤ),
+            m ≠ 0 →
+              ∀ (n : ℕ),
+                0 < n →
+                  let G :=
+                    regularAtom (t z) (holomorphicWeight ↑z) (RM z) (holomorphicRow ↑z) (decide (m < 0)) l Y₀ m n;
+                  geometry z l Y₀ m n =
+                    (∑' (v : M z), ↑(1 / Real.cosh (Real.pi * t z v)) * G (Sum.inl v) +
+                          ∑' (v : HolomorphicIndex ↑z), ↑(1 / (2 * Real.pi)) * G (Sum.inr (Sum.inl v)) +
+                        ↑(1 / (4 * Real.pi)) * ∑ b, ∫ (s : ℝ), nativeContinuous b l Y₀ m n s) +
+                      exceptionalSum (fun v => ↑v.fst) (fun v => lambda (↑v.fst) v.snd)
+                        (fun one v => RE (↑v.fst) one v.snd) z l Y₀ m n
+hδ : 0 < δ
+hδ' : δ ≤ 1 / 4
+CRFull : ℝ≥0
+_hCRFull : CM ≤ CRFull
+hPacket :
+  ∀ (N : ℕ) [inst : NeZero N] {ν : ℕ → Type u_2} [(j : ℕ) → Fintype (ν j)] {ι : (j : ℕ) → ν j → Type u_3}
+    {τ : (j : ℕ) → ν j → Type u_4} [inst_2 : (j : ℕ) → (a : ν j) → Fintype (ι j a)]
+    [inst_3 : (j : ℕ) → (a : ν j) → Fintype (τ j a)] (S : (j : ℕ) → ν j → Submodule ℂ (Forms N (j + 1)))
+    (e : (j : ℕ) → (a : ν j) → OrthonormalBasis (ι j a) ℂ ↥(S j a)),
+    (∀ (j : ℕ), Orthonormal ℂ fun p => ↑((e j p.fst) p.snd)) →
+      (∀ (j : ℕ), Submodule.span ℂ (Set.range fun p => ↑((e j p.fst) p.snd)) = ⊤) →
+        ∀ (f : (j : ℕ) → (a : ν j) → τ j a → ↥(S j a)),
+          (∀ (j : ℕ) (a : ν j) (d : τ j a), ‖f j a d‖ = 1) →
+            ∀ (ξ : (j : ℕ) → (a : ν j) → ι j a → τ j a → ℂ),
+              (∀ (j : ℕ) (a : ν j) (i : ι j a), (e j a) i = ∑ d, ξ j a i d • f j a d) →
+                (∀ (j : ℕ) (a : ν j) (i : ι j a) (d : τ j a), ‖ξ j a i d‖ ≤ ↑Xi0 * ↑N ^ (δ / 4)) →
+                  (∀ (j : ℕ) (a : ν j), Fintype.card (ι j a) ≤ #N.divisors) →
+                    (∀ (j : ℕ) (a : ν j), Fintype.card (τ j a) ≤ #N.divisors) →
+                      ∀ (A : ℕ),
+                        0 < A →
+                          A.Coprime N →
+                            ∀ (lam : (j : ℕ) → (a : ν j) → τ j a → ℂ),
+                              (∀ (j : ℕ) (a : ν j) (d : τ j a), ‖lam j a d‖ ≤ ↑(#A.divisors)) →
+                                (∀ (j : ℕ) (a : ν j) (d : τ j a) (n : ℕ),
+                                    0 < n →
+                                      n.Coprime A →
+                                        sieveCoeff N ⋯ (j + 1) (↑(f j a d)) cuspOneMatrix (A * n) =
+                                          lam j a d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑N) *
+                                            sieveCoeff N ⋯ (j + 1) (↑(f j a d)) cuspOneMatrix n) →
+                                  ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                                    (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                                      ∀ {M : Type} [Countable M] [inst_5 : MeasurableSpace M]
+                                        [MeasurableSingletonClass M] (t : M → ℝ) (RM : Bool → M → ℤ → ℂ),
+                                        (∀ (s : ℤ),
+                                            s = 1 ∨ s = -1 →
+                                              ∀ (V L : ℝ),
+                                                1 ≤ V →
+                                                  1 / 2 ≤ L →
+                                                    ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                                                      (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+                                                        MemLp
+                                                          (fun v =>
+                                                            ∑ n ∈ J,
+                                                              b n *
+                                                                signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v (s * ↑n))
+                                                          2
+                                                          ((regularMeasure t).restrict
+                                                            (spectralCut (regularHeight t (holomorphicWeight N)) V))) →
+                                          ∀ (V : ℝ),
+                                            1 ≤ V →
+                                              ∀ (s : ℤ),
+                                                s = 1 ∨ s = -1 →
+                                                  ((∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                        spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                        ‖∑ n ∈ J,
+                                                              b n * dephase s A N n *
+                                                                signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                  (s * ↑A * ↑n)‖ ^
+                                                          2 ∂Measure.sum fun u =>
+                                                          ENNReal.ofReal (1 / Real.cosh (Real.pi * t u)) •
+                                                            Measure.dirac (Sum.inl u)) ≤
+                                                      ↑CM * (↑N * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                                                        ∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                          spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                          ‖∑ n ∈ J,
+                                                                b n * dephase s 1 N n *
+                                                                  signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                    (s * ↑n)‖ ^
+                                                            2 ∂Measure.sum fun u =>
+                                                            ENNReal.ofReal (1 / Real.cosh (Real.pi * t u)) •
+                                                              Measure.dirac (Sum.inl u)) →
+                                                    ∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                        spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                        ‖∑ n ∈ J,
+                                                              b n * dephase s A N n *
+                                                                signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                  (s * ↑A * ↑n)‖ ^
+                                                          2 ∂regularMeasure t ≤
+                                                      ↑CRFull * (↑N * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                                                        ∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                          spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                          ‖∑ n ∈ J,
+                                                                b n * dephase s 1 N n *
+                                                                  signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                    (s * ↑n)‖ ^
+                                                            2 ∂regularMeasure t
+z : ℕ+
+s : ℤ
+hs : s = 1 ∨ s = -1
+V : ℝ
+hV : 1 ≤ V
+A : ℕ
+hA : 0 < A
+hAz : A.Coprime ↑z
+J : Finset ℕ
+b : ℕ → ℂ
+hJn : ∀ n ∈ J, 0 < n ∧ n.Coprime A
+hM :
+  let C := spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V;
+  (∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+      ‖∑ n ∈ J, b n * dephase s A (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑A * ↑n)‖ ^
+        2 ∂Measure.sum fun v => ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)) ≤
+    ↑CM * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+      ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+        ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑n)‖ ^
+          2 ∂Measure.sum fun v => ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)
+⊢ (↑CM * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+      ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V,
+        ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * row (RM z) (holomorphicRow ↑z) true v (s * ↑n)‖ ^
+          2 ∂Measure.sum fun u => ENNReal.ofReal (1 / Real.cosh (Real.pi * t z u)) • Measure.dirac (Sum.inl u)) =
+    ↑CM * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+      ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V,
+        ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * row (RM z) (holomorphicRow ↑z) true v (s * ↑n)‖ ^
+          2 ∂Measure.sum fun v => ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)
+RegularPacketApplicationCheck.lean:190:23: error: unsolved goals
+case e'_3
+ι : Type u_1
+F : ι → MediumAtom
+B C₀ J₀ : ℕ
+σ κ c₀ : ℝ
+hJ : 2 ≤ J₀
+hσ : 0 < σ
+hσmax : σ < 1 / 100
+hκ : 0 ≤ κ
+hκmax : κ ≤ σ / 100
+hc₀ : 0 < c₀
+hAdm : ∀ (i : ι), MediumAdmissible B σ κ c₀ (F i)
+hSW : UniformAuxiliarySW F C₀
+M E : ℕ+ → Type
+inst✝⁶ : ∀ (z : ℕ+), Countable (M z)
+inst✝⁵ : (z : ℕ+) → MeasurableSpace (M z)
+inst✝⁴ : ∀ (z : ℕ+), MeasurableSingletonClass (M z)
+inst✝³ : (z : ℕ+) → Fintype (E z)
+t : (z : ℕ+) → M z → ℝ
+RM : (z : ℕ+) → Bool → M z → ℤ → ℂ
+lambda : (z : ℕ+) → E z → ℝ
+RE : (z : ℕ+) → Bool → E z → ℤ → ℂ
+ν : ℕ+ → ℕ → Type u_2
+inst✝² : (z : ℕ+) → (j : ℕ) → Fintype (ν z j)
+ιH : (z : ℕ+) → (j : ℕ) → ν z j → Type u_3
+τH : (z : ℕ+) → (j : ℕ) → ν z j → Type u_4
+inst✝¹ : (z : ℕ+) → (j : ℕ) → (a : ν z j) → Fintype (ιH z j a)
+inst✝ : (z : ℕ+) → (j : ℕ) → (a : ν z j) → Fintype (τH z j a)
+S : (z : ℕ+) → (j : ℕ) → ν z j → Submodule ℂ (Forms (↑z) (j + 1))
+e : (z : ℕ+) → (j : ℕ) → (a : ν z j) → OrthonormalBasis (ιH z j a) ℂ ↥(S z j a)
+f : (z : ℕ+) → (j : ℕ) → (a : ν z j) → τH z j a → ↥(S z j a)
+ξ : (z : ℕ+) → (j : ℕ) → (a : ν z j) → ιH z j a → τH z j a → ℂ
+lam : (z : ℕ+) → ℕ → (j : ℕ) → (a : ν z j) → τH z j a → ℂ
+Xi0 Creg CM CE CA CJ DN DM : ℝ≥0
+δ : ℝ := min (1 / 4) (σ / 280 / 8 / (44 * (κ + 120)))
+hOrth : ∀ (z : ℕ+) (j : ℕ), Orthonormal ℂ fun p => ↑((e z j p.fst) p.snd)
+hSpan : ∀ (z : ℕ+) (j : ℕ), Submodule.span ℂ (Set.range fun p => ↑((e z j p.fst) p.snd)) = ⊤
+hf : ∀ (z : ℕ+) (j : ℕ) (a : ν z j) (d : τH z j a), ‖f z j a d‖ = 1
+hExpand : ∀ (z : ℕ+) (j : ℕ) (a : ν z j) (i : ιH z j a), (e z j a) i = ∑ d, ξ z j a i d • f z j a d
+hCoeff : ∀ (z : ℕ+) (j : ℕ) (a : ν z j) (i : ιH z j a) (d : τH z j a), ‖ξ z j a i d‖ ≤ ↑Xi0 * ↑↑z ^ (δ / 4)
+hCardBasis : ∀ (z : ℕ+) (j : ℕ) (a : ν z j), Fintype.card (ιH z j a) ≤ #(↑z).divisors
+hCardDilations : ∀ (z : ℕ+) (j : ℕ) (a : ν z j), Fintype.card (τH z j a) ≤ #(↑z).divisors
+hLam : ∀ (z : ℕ+) (A : ℕ), 0 < A → A.Coprime ↑z → ∀ (j : ℕ) (a : ν z j) (d : τH z j a), ‖lam z A j a d‖ ≤ ↑(#A.divisors)
+hABL :
+  ∀ (z : ℕ+) (A : ℕ),
+    0 < A →
+      A.Coprime ↑z →
+        ∀ (j : ℕ) (a : ν z j) (d : τH z j a) (n : ℕ),
+          0 < n →
+            n.Coprime A →
+              sieveCoeff ↑z ⋯ (j + 1) (↑(f z j a d)) cuspOneMatrix (A * n) =
+                lam z A j a d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑↑z) *
+                  sieveCoeff ↑z ⋯ (j + 1) (↑(f z j a d)) cuspOneMatrix n
+hTest :
+  ∀ (z : ℕ+) (opp : Bool) (l : D4 → ℤ) {Y₀ : ℝ},
+    0 < Y₀ →
+      ∀ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)),
+        (|regularHeight (t z) (holomorphicWeight ↑z) v| ≤ regularBase Y₀ →
+            ‖multiplier (t z) (holomorphicWeight ↑z) opp l Y₀ v‖ ≤
+              ↑Creg * testWeight J₀ (l 0) * (1 + |Real.log Y₀|) / (1 + Y₀)) ∧
+          (regularBase Y₀ ≤ |regularHeight (t z) (holomorphicWeight ↑z) v| →
+            ‖multiplier (t z) (holomorphicWeight ↑z) opp l Y₀ v‖ ≤
+              ↑Creg * testWeight J₀ (l 0) *
+                (1 /
+                    (|regularHeight (t z) (holomorphicWeight ↑z) v| ^ 2 *
+                      √|regularHeight (t z) (holomorphicWeight ↑z) v|) +
+                  Y₀ / |regularHeight (t z) (holomorphicWeight ↑z) v| ^ 3))
+hSieve :
+  ∀ (z : ℕ+) (one : Bool) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (V L : ℝ),
+        1 ≤ V →
+          1 / 2 ≤ L →
+            ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+              (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+                let A := fun v => ∑ n ∈ J, b n * signedRow z (RM z) (holomorphicRow ↑z) one v (s * ↑n);
+                let C := spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V;
+                MemLp A 2 ((regularMeasure (t z)).restrict C) ∧
+                  ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C, ‖A v‖ ^ 2 ∂regularMeasure (t z) ≤
+                    (↑↑z * L * V) ^ δ * ((V ^ 2 + L / ↑↑z) * (↑(if one = true then DN else DM) * ∑ n ∈ J, ‖b n‖ ^ 2))
+hMaassPacket :
+  ∀ (z : ℕ+) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (V : ℝ),
+        1 ≤ V →
+          ∀ (A : ℕ),
+            0 < A →
+              A.Coprime ↑z →
+                ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                  (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                    let C := spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V;
+                    (∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+                        ‖∑ n ∈ J,
+                              b n * dephase s A (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑A * ↑n)‖ ^
+                          2 ∂Measure.sum fun v =>
+                          ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)) ≤
+                      ↑CM * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                        ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+                          ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑n)‖ ^
+                            2 ∂Measure.sum fun v =>
+                            ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)
+hGap : ∀ (z : ℕ+) (v : E z), 975 / 4096 ≤ lambda z v ∧ lambda z v < 1 / 4
+hExceptionalPacket :
+  ∀ (levels : Finset ℕ+) (z : ℕ+) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (A : ℕ),
+        0 < A →
+          A.Coprime ↑z →
+            ∀ (W : ℝ),
+              0 ≤ W →
+                ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                  (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                    let S := {v | ↑↑v.fst = ↑z};
+                    ∑ v ∈ S,
+                        W ^ tau (lambda (↑v.fst) v.snd) *
+                          ‖∑ n ∈ J, b n * dephase s A (↑z) n * RE (↑v.fst) true v.snd (s * ↑A * ↑n)‖ ^ 2 ≤
+                      ↑CE * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                        ∑ v ∈ S,
+                          W ^ tau (lambda (↑v.fst) v.snd) *
+                            ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * RE (↑v.fst) true v.snd (s * ↑n)‖ ^ 2
+hExceptionalFixed :
+  ∀ (levels : Finset ℕ+) (z : ℕ+) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (L : ℝ),
+        1 / 2 ≤ L →
+          ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+            (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+              ∑ v with ↑↑v.fst = ↑z,
+                  max 1 (↑↑z / L) ^ tau (lambda (↑v.fst) v.snd) * ‖∑ n ∈ J, b n * RE (↑v.fst) true v.snd (s * ↑n)‖ ^ 2 ≤
+                ↑CA * (↑↑z * L) ^ δ * (1 + L / ↑↑z) * ∑ n ∈ J, ‖b n‖ ^ 2
+hExceptionalAverage :
+  ∀ (levels : Finset ℕ+) (J : Finset ℕ) (N Q ω : ℝ),
+    1 / 2 ≤ N →
+      1 / 2 ≤ Q →
+        (∀ (m : ℕ), m ∈ J ↔ ↑m ∈ Set.Ioc N (2 * N)) →
+          levelEnergy J ω (threshold N Q) (fun v => tau (lambda (↑v.fst) v.snd)) (fun v n => RE (↑v.fst) false v.snd ↑n)
+              (fun v => ↑↑v.fst) Q ≤
+            ↑CJ * (Q * N) ^ δ * N * (N + Q)
+hTraceEq :
+  ∀ (levels : Finset ℕ+),
+    ∀ z ∈ levels,
+      ∀ (l : D4 → ℤ) {Y₀ : ℝ},
+        0 < Y₀ →
+          ∀ (m : ℤ),
+            m ≠ 0 →
+              ∀ (n : ℕ),
+                0 < n →
+                  let G :=
+                    regularAtom (t z) (holomorphicWeight ↑z) (RM z) (holomorphicRow ↑z) (decide (m < 0)) l Y₀ m n;
+                  geometry z l Y₀ m n =
+                    (∑' (v : M z), ↑(1 / Real.cosh (Real.pi * t z v)) * G (Sum.inl v) +
+                          ∑' (v : HolomorphicIndex ↑z), ↑(1 / (2 * Real.pi)) * G (Sum.inr (Sum.inl v)) +
+                        ↑(1 / (4 * Real.pi)) * ∑ b, ∫ (s : ℝ), nativeContinuous b l Y₀ m n s) +
+                      exceptionalSum (fun v => ↑v.fst) (fun v => lambda (↑v.fst) v.snd)
+                        (fun one v => RE (↑v.fst) one v.snd) z l Y₀ m n
+hδ : 0 < δ
+hδ' : δ ≤ 1 / 4
+CRFull : ℝ≥0
+_hCRFull : CM ≤ CRFull
+hPacket :
+  ∀ (N : ℕ) [inst : NeZero N] {ν : ℕ → Type u_2} [(j : ℕ) → Fintype (ν j)] {ι : (j : ℕ) → ν j → Type u_3}
+    {τ : (j : ℕ) → ν j → Type u_4} [inst_2 : (j : ℕ) → (a : ν j) → Fintype (ι j a)]
+    [inst_3 : (j : ℕ) → (a : ν j) → Fintype (τ j a)] (S : (j : ℕ) → ν j → Submodule ℂ (Forms N (j + 1)))
+    (e : (j : ℕ) → (a : ν j) → OrthonormalBasis (ι j a) ℂ ↥(S j a)),
+    (∀ (j : ℕ), Orthonormal ℂ fun p => ↑((e j p.fst) p.snd)) →
+      (∀ (j : ℕ), Submodule.span ℂ (Set.range fun p => ↑((e j p.fst) p.snd)) = ⊤) →
+        ∀ (f : (j : ℕ) → (a : ν j) → τ j a → ↥(S j a)),
+          (∀ (j : ℕ) (a : ν j) (d : τ j a), ‖f j a d‖ = 1) →
+            ∀ (ξ : (j : ℕ) → (a : ν j) → ι j a → τ j a → ℂ),
+              (∀ (j : ℕ) (a : ν j) (i : ι j a), (e j a) i = ∑ d, ξ j a i d • f j a d) →
+                (∀ (j : ℕ) (a : ν j) (i : ι j a) (d : τ j a), ‖ξ j a i d‖ ≤ ↑Xi0 * ↑N ^ (δ / 4)) →
+                  (∀ (j : ℕ) (a : ν j), Fintype.card (ι j a) ≤ #N.divisors) →
+                    (∀ (j : ℕ) (a : ν j), Fintype.card (τ j a) ≤ #N.divisors) →
+                      ∀ (A : ℕ),
+                        0 < A →
+                          A.Coprime N →
+                            ∀ (lam : (j : ℕ) → (a : ν j) → τ j a → ℂ),
+                              (∀ (j : ℕ) (a : ν j) (d : τ j a), ‖lam j a d‖ ≤ ↑(#A.divisors)) →
+                                (∀ (j : ℕ) (a : ν j) (d : τ j a) (n : ℕ),
+                                    0 < n →
+                                      n.Coprime A →
+                                        sieveCoeff N ⋯ (j + 1) (↑(f j a d)) cuspOneMatrix (A * n) =
+                                          lam j a d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑N) *
+                                            sieveCoeff N ⋯ (j + 1) (↑(f j a d)) cuspOneMatrix n) →
+                                  ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                                    (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                                      ∀ {M : Type} [Countable M] [inst_5 : MeasurableSpace M]
+                                        [MeasurableSingletonClass M] (t : M → ℝ) (RM : Bool → M → ℤ → ℂ),
+                                        (∀ (s : ℤ),
+                                            s = 1 ∨ s = -1 →
+                                              ∀ (V L : ℝ),
+                                                1 ≤ V →
+                                                  1 / 2 ≤ L →
+                                                    ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                                                      (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+                                                        MemLp
+                                                          (fun v =>
+                                                            ∑ n ∈ J,
+                                                              b n *
+                                                                signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v (s * ↑n))
+                                                          2
+                                                          ((regularMeasure t).restrict
+                                                            (spectralCut (regularHeight t (holomorphicWeight N)) V))) →
+                                          ∀ (V : ℝ),
+                                            1 ≤ V →
+                                              ∀ (s : ℤ),
+                                                s = 1 ∨ s = -1 →
+                                                  ((∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                        spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                        ‖∑ n ∈ J,
+                                                              b n * dephase s A N n *
+                                                                signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                  (s * ↑A * ↑n)‖ ^
+                                                          2 ∂Measure.sum fun u =>
+                                                          ENNReal.ofReal (1 / Real.cosh (Real.pi * t u)) •
+                                                            Measure.dirac (Sum.inl u)) ≤
+                                                      ↑CM * (↑N * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                                                        ∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                          spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                          ‖∑ n ∈ J,
+                                                                b n * dephase s 1 N n *
+                                                                  signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                    (s * ↑n)‖ ^
+                                                            2 ∂Measure.sum fun u =>
+                                                            ENNReal.ofReal (1 / Real.cosh (Real.pi * t u)) •
+                                                              Measure.dirac (Sum.inl u)) →
+                                                    ∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                        spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                        ‖∑ n ∈ J,
+                                                              b n * dephase s A N n *
+                                                                signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                  (s * ↑A * ↑n)‖ ^
+                                                          2 ∂regularMeasure t ≤
+                                                      ↑CRFull * (↑N * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                                                        ∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                          spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                          ‖∑ n ∈ J,
+                                                                b n * dephase s 1 N n *
+                                                                  signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                    (s * ↑n)‖ ^
+                                                            2 ∂regularMeasure t
+z : ℕ+
+s : ℤ
+hs : s = 1 ∨ s = -1
+V : ℝ
+hV : 1 ≤ V
+A : ℕ
+hA : 0 < A
+hAz : A.Coprime ↑z
+J : Finset ℕ
+b : ℕ → ℂ
+hJn : ∀ n ∈ J, 0 < n ∧ n.Coprime A
+hM :
+  let C := spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V;
+  (∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+      ‖∑ n ∈ J, b n * dephase s A (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑A * ↑n)‖ ^
+        2 ∂Measure.sum fun v => ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)) ≤
+    ↑CM * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+      ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+        ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑n)‖ ^
+          2 ∂Measure.sum fun v => ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)
+h :
+  ∫ (v : Index (↑⟨↑z, ⋯⟩) (M z) (HolomorphicIndex ↑z)) in spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V,
+      ‖∑ n ∈ J, b n * dephase s A (↑z) n * signedRow ⟨↑z, ⋯⟩ (RM z) (holomorphicRow ↑z) true v (s * ↑A * ↑n)‖ ^
+        2 ∂regularMeasure (t z) ≤
+    ↑CRFull * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+      ∫ (v : Index (↑⟨↑z, ⋯⟩) (M z) (HolomorphicIndex ↑z)) in
+        spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V,
+        ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * signedRow ⟨↑z, ⋯⟩ (RM z) (holomorphicRow ↑z) true v (s * ↑n)‖ ^
+          2 ∂regularMeasure (t z)
+⊢ ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V,
+      ‖∑ n ∈ J, b n * dephase s A (↑z) n * row (RM z) (holomorphicRow ↑z) true v (s * ↑A * ↑n)‖ ^
+        2 ∂regularMeasure (t z) =
+    ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V,
+      ‖∑ n ∈ J, b n * dephase s A (↑z) n * row (RM z) (holomorphicRow ↑z) true v (s * ↑A * ↑n)‖ ^
+        2 ∂regularMeasure (t z)
+
+case e'_4
+ι : Type u_1
+F : ι → MediumAtom
+B C₀ J₀ : ℕ
+σ κ c₀ : ℝ
+hJ : 2 ≤ J₀
+hσ : 0 < σ
+hσmax : σ < 1 / 100
+hκ : 0 ≤ κ
+hκmax : κ ≤ σ / 100
+hc₀ : 0 < c₀
+hAdm : ∀ (i : ι), MediumAdmissible B σ κ c₀ (F i)
+hSW : UniformAuxiliarySW F C₀
+M E : ℕ+ → Type
+inst✝⁶ : ∀ (z : ℕ+), Countable (M z)
+inst✝⁵ : (z : ℕ+) → MeasurableSpace (M z)
+inst✝⁴ : ∀ (z : ℕ+), MeasurableSingletonClass (M z)
+inst✝³ : (z : ℕ+) → Fintype (E z)
+t : (z : ℕ+) → M z → ℝ
+RM : (z : ℕ+) → Bool → M z → ℤ → ℂ
+lambda : (z : ℕ+) → E z → ℝ
+RE : (z : ℕ+) → Bool → E z → ℤ → ℂ
+ν : ℕ+ → ℕ → Type u_2
+inst✝² : (z : ℕ+) → (j : ℕ) → Fintype (ν z j)
+ιH : (z : ℕ+) → (j : ℕ) → ν z j → Type u_3
+τH : (z : ℕ+) → (j : ℕ) → ν z j → Type u_4
+inst✝¹ : (z : ℕ+) → (j : ℕ) → (a : ν z j) → Fintype (ιH z j a)
+inst✝ : (z : ℕ+) → (j : ℕ) → (a : ν z j) → Fintype (τH z j a)
+S : (z : ℕ+) → (j : ℕ) → ν z j → Submodule ℂ (Forms (↑z) (j + 1))
+e : (z : ℕ+) → (j : ℕ) → (a : ν z j) → OrthonormalBasis (ιH z j a) ℂ ↥(S z j a)
+f : (z : ℕ+) → (j : ℕ) → (a : ν z j) → τH z j a → ↥(S z j a)
+ξ : (z : ℕ+) → (j : ℕ) → (a : ν z j) → ιH z j a → τH z j a → ℂ
+lam : (z : ℕ+) → ℕ → (j : ℕ) → (a : ν z j) → τH z j a → ℂ
+Xi0 Creg CM CE CA CJ DN DM : ℝ≥0
+δ : ℝ := min (1 / 4) (σ / 280 / 8 / (44 * (κ + 120)))
+hOrth : ∀ (z : ℕ+) (j : ℕ), Orthonormal ℂ fun p => ↑((e z j p.fst) p.snd)
+hSpan : ∀ (z : ℕ+) (j : ℕ), Submodule.span ℂ (Set.range fun p => ↑((e z j p.fst) p.snd)) = ⊤
+hf : ∀ (z : ℕ+) (j : ℕ) (a : ν z j) (d : τH z j a), ‖f z j a d‖ = 1
+hExpand : ∀ (z : ℕ+) (j : ℕ) (a : ν z j) (i : ιH z j a), (e z j a) i = ∑ d, ξ z j a i d • f z j a d
+hCoeff : ∀ (z : ℕ+) (j : ℕ) (a : ν z j) (i : ιH z j a) (d : τH z j a), ‖ξ z j a i d‖ ≤ ↑Xi0 * ↑↑z ^ (δ / 4)
+hCardBasis : ∀ (z : ℕ+) (j : ℕ) (a : ν z j), Fintype.card (ιH z j a) ≤ #(↑z).divisors
+hCardDilations : ∀ (z : ℕ+) (j : ℕ) (a : ν z j), Fintype.card (τH z j a) ≤ #(↑z).divisors
+hLam : ∀ (z : ℕ+) (A : ℕ), 0 < A → A.Coprime ↑z → ∀ (j : ℕ) (a : ν z j) (d : τH z j a), ‖lam z A j a d‖ ≤ ↑(#A.divisors)
+hABL :
+  ∀ (z : ℕ+) (A : ℕ),
+    0 < A →
+      A.Coprime ↑z →
+        ∀ (j : ℕ) (a : ν z j) (d : τH z j a) (n : ℕ),
+          0 < n →
+            n.Coprime A →
+              sieveCoeff ↑z ⋯ (j + 1) (↑(f z j a d)) cuspOneMatrix (A * n) =
+                lam z A j a d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑↑z) *
+                  sieveCoeff ↑z ⋯ (j + 1) (↑(f z j a d)) cuspOneMatrix n
+hTest :
+  ∀ (z : ℕ+) (opp : Bool) (l : D4 → ℤ) {Y₀ : ℝ},
+    0 < Y₀ →
+      ∀ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)),
+        (|regularHeight (t z) (holomorphicWeight ↑z) v| ≤ regularBase Y₀ →
+            ‖multiplier (t z) (holomorphicWeight ↑z) opp l Y₀ v‖ ≤
+              ↑Creg * testWeight J₀ (l 0) * (1 + |Real.log Y₀|) / (1 + Y₀)) ∧
+          (regularBase Y₀ ≤ |regularHeight (t z) (holomorphicWeight ↑z) v| →
+            ‖multiplier (t z) (holomorphicWeight ↑z) opp l Y₀ v‖ ≤
+              ↑Creg * testWeight J₀ (l 0) *
+                (1 /
+                    (|regularHeight (t z) (holomorphicWeight ↑z) v| ^ 2 *
+                      √|regularHeight (t z) (holomorphicWeight ↑z) v|) +
+                  Y₀ / |regularHeight (t z) (holomorphicWeight ↑z) v| ^ 3))
+hSieve :
+  ∀ (z : ℕ+) (one : Bool) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (V L : ℝ),
+        1 ≤ V →
+          1 / 2 ≤ L →
+            ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+              (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+                let A := fun v => ∑ n ∈ J, b n * signedRow z (RM z) (holomorphicRow ↑z) one v (s * ↑n);
+                let C := spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V;
+                MemLp A 2 ((regularMeasure (t z)).restrict C) ∧
+                  ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C, ‖A v‖ ^ 2 ∂regularMeasure (t z) ≤
+                    (↑↑z * L * V) ^ δ * ((V ^ 2 + L / ↑↑z) * (↑(if one = true then DN else DM) * ∑ n ∈ J, ‖b n‖ ^ 2))
+hMaassPacket :
+  ∀ (z : ℕ+) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (V : ℝ),
+        1 ≤ V →
+          ∀ (A : ℕ),
+            0 < A →
+              A.Coprime ↑z →
+                ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                  (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                    let C := spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V;
+                    (∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+                        ‖∑ n ∈ J,
+                              b n * dephase s A (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑A * ↑n)‖ ^
+                          2 ∂Measure.sum fun v =>
+                          ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)) ≤
+                      ↑CM * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                        ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+                          ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑n)‖ ^
+                            2 ∂Measure.sum fun v =>
+                            ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)
+hGap : ∀ (z : ℕ+) (v : E z), 975 / 4096 ≤ lambda z v ∧ lambda z v < 1 / 4
+hExceptionalPacket :
+  ∀ (levels : Finset ℕ+) (z : ℕ+) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (A : ℕ),
+        0 < A →
+          A.Coprime ↑z →
+            ∀ (W : ℝ),
+              0 ≤ W →
+                ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                  (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                    let S := {v | ↑↑v.fst = ↑z};
+                    ∑ v ∈ S,
+                        W ^ tau (lambda (↑v.fst) v.snd) *
+                          ‖∑ n ∈ J, b n * dephase s A (↑z) n * RE (↑v.fst) true v.snd (s * ↑A * ↑n)‖ ^ 2 ≤
+                      ↑CE * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                        ∑ v ∈ S,
+                          W ^ tau (lambda (↑v.fst) v.snd) *
+                            ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * RE (↑v.fst) true v.snd (s * ↑n)‖ ^ 2
+hExceptionalFixed :
+  ∀ (levels : Finset ℕ+) (z : ℕ+) (s : ℤ),
+    s = 1 ∨ s = -1 →
+      ∀ (L : ℝ),
+        1 / 2 ≤ L →
+          ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+            (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+              ∑ v with ↑↑v.fst = ↑z,
+                  max 1 (↑↑z / L) ^ tau (lambda (↑v.fst) v.snd) * ‖∑ n ∈ J, b n * RE (↑v.fst) true v.snd (s * ↑n)‖ ^ 2 ≤
+                ↑CA * (↑↑z * L) ^ δ * (1 + L / ↑↑z) * ∑ n ∈ J, ‖b n‖ ^ 2
+hExceptionalAverage :
+  ∀ (levels : Finset ℕ+) (J : Finset ℕ) (N Q ω : ℝ),
+    1 / 2 ≤ N →
+      1 / 2 ≤ Q →
+        (∀ (m : ℕ), m ∈ J ↔ ↑m ∈ Set.Ioc N (2 * N)) →
+          levelEnergy J ω (threshold N Q) (fun v => tau (lambda (↑v.fst) v.snd)) (fun v n => RE (↑v.fst) false v.snd ↑n)
+              (fun v => ↑↑v.fst) Q ≤
+            ↑CJ * (Q * N) ^ δ * N * (N + Q)
+hTraceEq :
+  ∀ (levels : Finset ℕ+),
+    ∀ z ∈ levels,
+      ∀ (l : D4 → ℤ) {Y₀ : ℝ},
+        0 < Y₀ →
+          ∀ (m : ℤ),
+            m ≠ 0 →
+              ∀ (n : ℕ),
+                0 < n →
+                  let G :=
+                    regularAtom (t z) (holomorphicWeight ↑z) (RM z) (holomorphicRow ↑z) (decide (m < 0)) l Y₀ m n;
+                  geometry z l Y₀ m n =
+                    (∑' (v : M z), ↑(1 / Real.cosh (Real.pi * t z v)) * G (Sum.inl v) +
+                          ∑' (v : HolomorphicIndex ↑z), ↑(1 / (2 * Real.pi)) * G (Sum.inr (Sum.inl v)) +
+                        ↑(1 / (4 * Real.pi)) * ∑ b, ∫ (s : ℝ), nativeContinuous b l Y₀ m n s) +
+                      exceptionalSum (fun v => ↑v.fst) (fun v => lambda (↑v.fst) v.snd)
+                        (fun one v => RE (↑v.fst) one v.snd) z l Y₀ m n
+hδ : 0 < δ
+hδ' : δ ≤ 1 / 4
+CRFull : ℝ≥0
+_hCRFull : CM ≤ CRFull
+hPacket :
+  ∀ (N : ℕ) [inst : NeZero N] {ν : ℕ → Type u_2} [(j : ℕ) → Fintype (ν j)] {ι : (j : ℕ) → ν j → Type u_3}
+    {τ : (j : ℕ) → ν j → Type u_4} [inst_2 : (j : ℕ) → (a : ν j) → Fintype (ι j a)]
+    [inst_3 : (j : ℕ) → (a : ν j) → Fintype (τ j a)] (S : (j : ℕ) → ν j → Submodule ℂ (Forms N (j + 1)))
+    (e : (j : ℕ) → (a : ν j) → OrthonormalBasis (ι j a) ℂ ↥(S j a)),
+    (∀ (j : ℕ), Orthonormal ℂ fun p => ↑((e j p.fst) p.snd)) →
+      (∀ (j : ℕ), Submodule.span ℂ (Set.range fun p => ↑((e j p.fst) p.snd)) = ⊤) →
+        ∀ (f : (j : ℕ) → (a : ν j) → τ j a → ↥(S j a)),
+          (∀ (j : ℕ) (a : ν j) (d : τ j a), ‖f j a d‖ = 1) →
+            ∀ (ξ : (j : ℕ) → (a : ν j) → ι j a → τ j a → ℂ),
+              (∀ (j : ℕ) (a : ν j) (i : ι j a), (e j a) i = ∑ d, ξ j a i d • f j a d) →
+                (∀ (j : ℕ) (a : ν j) (i : ι j a) (d : τ j a), ‖ξ j a i d‖ ≤ ↑Xi0 * ↑N ^ (δ / 4)) →
+                  (∀ (j : ℕ) (a : ν j), Fintype.card (ι j a) ≤ #N.divisors) →
+                    (∀ (j : ℕ) (a : ν j), Fintype.card (τ j a) ≤ #N.divisors) →
+                      ∀ (A : ℕ),
+                        0 < A →
+                          A.Coprime N →
+                            ∀ (lam : (j : ℕ) → (a : ν j) → τ j a → ℂ),
+                              (∀ (j : ℕ) (a : ν j) (d : τ j a), ‖lam j a d‖ ≤ ↑(#A.divisors)) →
+                                (∀ (j : ℕ) (a : ν j) (d : τ j a) (n : ℕ),
+                                    0 < n →
+                                      n.Coprime A →
+                                        sieveCoeff N ⋯ (j + 1) (↑(f j a d)) cuspOneMatrix (A * n) =
+                                          lam j a d * P3Period64NativeReconstructionSourceOnly.e ((↑A - 1) * ↑n / ↑N) *
+                                            sieveCoeff N ⋯ (j + 1) (↑(f j a d)) cuspOneMatrix n) →
+                                  ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                                    (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
+                                      ∀ {M : Type} [Countable M] [inst_5 : MeasurableSpace M]
+                                        [MeasurableSingletonClass M] (t : M → ℝ) (RM : Bool → M → ℤ → ℂ),
+                                        (∀ (s : ℤ),
+                                            s = 1 ∨ s = -1 →
+                                              ∀ (V L : ℝ),
+                                                1 ≤ V →
+                                                  1 / 2 ≤ L →
+                                                    ∀ (J : Finset ℕ) (b : ℕ → ℂ),
+                                                      (∀ n ∈ J, ↑n ∈ Set.Ioc L (2 * L)) →
+                                                        MemLp
+                                                          (fun v =>
+                                                            ∑ n ∈ J,
+                                                              b n *
+                                                                signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v (s * ↑n))
+                                                          2
+                                                          ((regularMeasure t).restrict
+                                                            (spectralCut (regularHeight t (holomorphicWeight N)) V))) →
+                                          ∀ (V : ℝ),
+                                            1 ≤ V →
+                                              ∀ (s : ℤ),
+                                                s = 1 ∨ s = -1 →
+                                                  ((∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                        spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                        ‖∑ n ∈ J,
+                                                              b n * dephase s A N n *
+                                                                signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                  (s * ↑A * ↑n)‖ ^
+                                                          2 ∂Measure.sum fun u =>
+                                                          ENNReal.ofReal (1 / Real.cosh (Real.pi * t u)) •
+                                                            Measure.dirac (Sum.inl u)) ≤
+                                                      ↑CM * (↑N * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                                                        ∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                          spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                          ‖∑ n ∈ J,
+                                                                b n * dephase s 1 N n *
+                                                                  signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                    (s * ↑n)‖ ^
+                                                            2 ∂Measure.sum fun u =>
+                                                            ENNReal.ofReal (1 / Real.cosh (Real.pi * t u)) •
+                                                              Measure.dirac (Sum.inl u)) →
+                                                    ∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                        spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                        ‖∑ n ∈ J,
+                                                              b n * dephase s A N n *
+                                                                signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                  (s * ↑A * ↑n)‖ ^
+                                                          2 ∂regularMeasure t ≤
+                                                      ↑CRFull * (↑N * ↑A) ^ δ * ↑A ^ (7 / 32) *
+                                                        ∫ (v : Index (↑⟨N, ⋯⟩) M (HolomorphicIndex N)) in
+                                                          spectralCut (regularHeight t (holomorphicWeight N)) V,
+                                                          ‖∑ n ∈ J,
+                                                                b n * dephase s 1 N n *
+                                                                  signedRow ⟨N, ⋯⟩ RM (holomorphicRow N) true v
+                                                                    (s * ↑n)‖ ^
+                                                            2 ∂regularMeasure t
+z : ℕ+
+s : ℤ
+hs : s = 1 ∨ s = -1
+V : ℝ
+hV : 1 ≤ V
+A : ℕ
+hA : 0 < A
+hAz : A.Coprime ↑z
+J : Finset ℕ
+b : ℕ → ℂ
+hJn : ∀ n ∈ J, 0 < n ∧ n.Coprime A
+hM :
+  let C := spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V;
+  (∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+      ‖∑ n ∈ J, b n * dephase s A (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑A * ↑n)‖ ^
+        2 ∂Measure.sum fun v => ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)) ≤
+    ↑CM * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+      ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in C,
+        ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * signedRow z (RM z) (holomorphicRow ↑z) true v (s * ↑n)‖ ^
+          2 ∂Measure.sum fun v => ENNReal.ofReal (1 / Real.cosh (Real.pi * t z v)) • Measure.dirac (Sum.inl v)
+h :
+  ∫ (v : Index (↑⟨↑z, ⋯⟩) (M z) (HolomorphicIndex ↑z)) in spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V,
+      ‖∑ n ∈ J, b n * dephase s A (↑z) n * signedRow ⟨↑z, ⋯⟩ (RM z) (holomorphicRow ↑z) true v (s * ↑A * ↑n)‖ ^
+        2 ∂regularMeasure (t z) ≤
+    ↑CRFull * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+      ∫ (v : Index (↑⟨↑z, ⋯⟩) (M z) (HolomorphicIndex ↑z)) in
+        spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V,
+        ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * signedRow ⟨↑z, ⋯⟩ (RM z) (holomorphicRow ↑z) true v (s * ↑n)‖ ^
+          2 ∂regularMeasure (t z)
+⊢ ↑CRFull * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+      ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V,
+        ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * row (RM z) (holomorphicRow ↑z) true v (s * ↑n)‖ ^ 2 ∂regularMeasure (t z) =
+    ↑CRFull * (↑↑z * ↑A) ^ δ * ↑A ^ (7 / 32) *
+      ∫ (v : Index (↑z) (M z) (HolomorphicIndex ↑z)) in spectralCut (regularHeight (t z) (holomorphicWeight ↑z)) V,
+        ‖∑ n ∈ J, b n * dephase s 1 (↑z) n * row (RM z) (holomorphicRow ↑z) true v (s * ↑n)‖ ^ 2 ∂regularMeasure (t z)
+RegularPacketApplicationCheck.lean:203:46: error: This simp argument is unused:
+  mediumCuspMeasurable
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [signedRow, PNat.val, cuspMeasurable]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+RegularPacketApplicationCheck.lean:203:68: error: This simp argument is unused:
+  cuspMeasurable
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [signedRow, PNat.val, mediumCuspMeasurable]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+RegularPacketApplicationCheck.lean:205:42: error: This simp argument is unused:
+  mediumCuspMeasurable
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [signedRow, PNat.val, cuspMeasurable]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+RegularPacketApplicationCheck.lean:205:64: error: This simp argument is unused:
+  cuspMeasurable
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [signedRow, PNat.val, mediumCuspMeasurable]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`

@@ -1,3 +1,29 @@
+# 2026-12-09：原 regular packet 汇总与统一 CR 已接入 F041 验收
+
+`regularPacket_of_maass` 复用已验收 canonical H 与连续谱供应者，支付原 H
+系数的 level-subpower 损失、约数吸收及原 M+H 正测度相加。私有实际应用
+由仍显式的 Maass-only 界与原 H 低层经典适用条件构造原
+`ClassicalInputs.regularPacket`，实际调用既有
+`f041RestrictedMedium_of_classical_spectral_inputs`。
+原符号、同一 J,b、去相位、谱权与截断保持不变，统一常数在所有 level、
+谱数据与 packet 参数之前选择。
+
+两个目标的 strict 成功记录已按最终源／对象验真：生产复用相同字节的
+既有记录，私有应用本轮新编译；本轮独立 kernel **2/2**。
+实际 type/value 闭包 **94,961** 声明，项目 **4,381** 声明／**377** 模块，
+未解析 **0**，仅标准三公理；**12** 条必要 value-only 路径、**7** 组有序
+消费链、8 条可选别名实际路径及 **8** 项既有源／对象绑定通过。
+旧依赖重编 **0**。
+四个真实 `.olean/.ilean` 对象完成归档，逐文件哈希与新目录恢复导入通过，
+恢复 **16.0684 秒**。该增量继续依赖精确匹配的父缓存，未重复打包父对象。
+
+只新增 **1 个必要稿内汇总祖先**。原实际 Maass packet、统一 H
+oldspace/Hecke/ABL 实例、其余经典输入与 native 几何 trace、Above signed
+remainder 及剩余实际 hUpper 供应仍 OPEN；完整 S03/F041/F043/hUpper/S1
+及数值覆盖新增闭合均为 **0**。原八字段、外部登记与 S2 不变。
+
+[本轮精确范围、实际消费与对象验收](evidence/f041_regular_packet_20261209/README.md)
+
 # 2026-12-09：原 sourceTrace 的 H 同族归一化与全谱和已验收
 
 新增 `holomorphic_trace_sum`，在上轮同一 canonical H、完整

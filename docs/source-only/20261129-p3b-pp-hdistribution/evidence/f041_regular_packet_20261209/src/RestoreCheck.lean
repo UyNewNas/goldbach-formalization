@@ -1,0 +1,12 @@
+import ImbalancedChen.Part3ActualRegularPacketAssembly
+import RegularPacketApplicationCheck
+import Batteries.Tactic.OpenPrivate
+
+namespace ImbalancedChen.Part3.M001.F041Drappeau20261203
+open private checked_f041_from_maass_and_original_holomorphic_bounds
+  from RegularPacketApplicationCheck
+
+#check regularPacket_of_maass
+#check checked_f041_from_maass_and_original_holomorphic_bounds
+
+end ImbalancedChen.Part3.M001.F041Drappeau20261203
