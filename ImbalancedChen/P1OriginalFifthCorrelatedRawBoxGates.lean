@@ -216,7 +216,9 @@ theorem selectedGate_eval (I : Finset (Fin 5)) (j : Fin 5) (t : Point5) :
 
 theorem correlatedRawBoxGateCheck_sound (e : ℚ) (raw : FifthWireRow)
     (hc : correlatedRawBoxGateCheck e raw = true) : correlatedRawBoxRows e raw := by
-  exact of_decide_eq_true hc
+  unfold correlatedRawBoxGateCheck at hc
+  exact @of_decide_eq_true (correlatedRawBoxRows e raw)
+    (by unfold correlatedRawBoxRows; infer_instance) hc
 
 theorem gateMarginQ_pos (e : ℚ) (raw : FifthWireRow)
     (hc : correlatedRawBoxGateCheck e raw = true) : 0 < gateMarginQ e raw := by
