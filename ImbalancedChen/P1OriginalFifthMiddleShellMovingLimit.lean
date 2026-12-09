@@ -65,7 +65,7 @@ theorem eventually_moving_shell_endpoint (omega a : ℝ)
   filter_upwards [herr,eventually_moving_scale_budgets omega homega] with N he hb
   have hN : 1<N := by have := hb.1; omega
   have hlogN : 0<Real.log (N:ℝ) := Real.log_pos (by exact_mod_cast hN)
-  have hd : 0<movingCutoff omega N := hb.2.1
+  have hd : 0 < movingCutoff omega N := hb.2.1
   have hden : 0<a/movingCutoff omega N+1 := by positivity
   have hmul : Real.log 2*(a/movingCutoff omega N+1) ≤ a*Real.log (N:ℝ) := by
     have hh := (div_le_div_iff₀ hlogN hlog2).mp he.le
@@ -154,9 +154,9 @@ theorem exists_original_moving_middle_shell_quadratic_Oa
     intro p hp
     have hp1 : (1:ℝ)<p := by exact_mod_cast (mem_roughPrimeFinset.mp hp).2.1.one_lt
     positivity
-  have hB : 0≤scalarShellBudget K omega a N := by
+  have hB : 0 ≤ scalarShellBudget K omega a N := by
     have hK0 : 0≤K := by linarith
-    have hd : 0<movingCutoff omega N := hlegal.2.1
+    have hd : 0 < movingCutoff omega N := hlegal.2.1
     have hlogN : 0<Real.log (N:ℝ) := Real.log_pos (by exact_mod_cast hN)
     unfold scalarShellBudget
     positivity
