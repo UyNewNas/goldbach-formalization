@@ -90,7 +90,10 @@ theorem row_gate (i : Position) (e z : ℚ) (hze : z ≤ e) (hcap : e ≤ 1/6400
   apply all_decoded_gateCheck_eq_true_of_uniform_margin z (1/1600 - 2*z) _ _ (by linarith)
   intro t ht
   have H := (correlatedRawBoxGateCheck_uniform_margin 0 _ hg).2 t ht
-  have hdelta : (1/1600 : ℝ) ≤ (gateMarginQ 0 (rawRow i) : ℝ) := by exact_mod_cast hm
+  have hdelta : (1/1600 : ℝ) ≤ (gateMarginQ 0 (rawRow i) : ℝ) := by
+    have h := Rat.cast_le (K := ℝ).mpr hm
+    push_cast at h
+    exact h
   have hc : candidate (z : ℝ) (maskSlots 5 (rawRow i).mask.toNat) t =
       candidate 0 (maskSlots 5 (rawRow i).mask.toNat) t - 2*(z : ℝ) := by simp [candidate]
   simp only [Rat.cast_zero] at H
