@@ -156,7 +156,7 @@ theorem exists_eventually_smallRemainder_abs_le_linear
       |P1OriginalFifthLimit.smallRemainder e chi m omega (movingCutoff omega N)
         J4 cap4 J5 cap5 N (cap N)| < a := by
     have hh := hdelta.abs
-    simpa only [abs_zero] using hh.eventually (gt_mem_nhds ha)
+    exact hh.eventually (gt_mem_nhds (show |(0 : ℝ)| < a by simpa only [abs_zero] using ha))
   filter_upwards [hdeltaAbs,
     ((movingCutoff_tendsto_zero omega).eventually (gt_mem_nhds ha)).filter_mono inf_le_left,
     hpoint e chi m omega homega J4 cap4 J5 cap5 h34 h45 a haomega,
@@ -184,7 +184,7 @@ theorem exists_eventually_smallRemainder_abs_le_linear
         J4 cap4 J5 cap5 N (cap N) hN' hc)
     _ ≤ |P1OriginalFifthLimit.smallRemainder e chi m omega (movingCutoff omega N)
         J4 cap4 J5 cap5 N (cap N)| + |signedShell e chi m omega (movingCutoff omega N) a
-          J4 cap4 J5 cap5 N (cap N)| := abs_add _ _
+          J4 cap4 J5 cap5 N (cap N)| := abs_add_le _ _
     _ ≤ a + q * (n * (M * a)) := add_le_add hsmall.le hshell
     _ = D * a := by dsimp [D]; ring
 
