@@ -1,0 +1,37 @@
+# F043 — centered divisor representation of the original far-low-beta tail
+
+2026-12-09. S1 b=3/4; original F043 -> hUpper. Baseline 93bdd450d17dcc3ea933498a11e962b562169643. Original frozen coefficient-appendix.tex at b09e5791235ea2249ebc100db9d728251b276efa: coef:induced-characters, coef:large-conductors, coef:prime-product-insertion, coef:rough-SW. No new external theorem or change to rho, physical cuts, owner bank, weights, Brun predicates, H=floor(sqrt N/log^2097177 N), D=floor(N^(191/384)), W=floor(N^(9/10)), T=log(N)^(2^46+23), original target and S2.
+
+## Accepted declarations
+
+highFarLowBeta_eq_restricted identifies the old atom-level subtraction (highDiscrepancy minus exact, near and high-beta terms) with the literal sum over W<dist(nm,N) and lowBeta(m). Uses exact pair/image reindexing; no estimate on its magnitude. highProductKernel_eq_centered retains both physical q unit masks and f>R>=1. On units, K=1/phi(q) sum_{f|q,f>R} sum_{e|f} mu(f/e)[phi(e)1_{x=N mod e}-1], by previous primitiveProductKernel_eq_moebius and Moebius inversion of the unit delta. centeredDivisorKernel_one is zero. centeredDivisor_alpha_eq_auxSW uses the actual auxiliary coprimality level q, e|q and m,N units at q; there exists a unit residue a=N/m mod e with
+sum_{n in alphaCarrier,(n,q)=1} alpha(n)[phi(e)1_{nm=N mod e}-1] = phi(e)*d.auxSWError q e a.
+The proof constructs the residue via ZMod.unitOfCoprime and uses (n,qe)=1 iff (n,q)=1. The compiled centeredDivisor_alpha_norm_le immediately applies the original auxiliary SW discrepancy bound E*d(q). This is a real application to the same coefficients, not a new character theorem.
+
+## New manuscript-level small-divisor payment (not yet fully Lean verified)
+
+Keep all original cutoffs. For any fixed B>0, choose S=floor(log(N)^B), for example the earlier logarithmic conductor cutoff exponent 2097192. S is an INTERNAL divisor index in the centered expansion, not a changed high-conductor cutoff H. Define K_small by restricting e<=S in the centered formula, and K_large=K-K_small. Preserve both physical unit masks and mu signs.
+
+For the full product before far restriction, with literal low beta, fix q and m coprime q; apply the accepted centeredDivisor_alpha_norm_le at each e|f|q, e<=S. The actual family auxiliary SW licence supplies E=O_A(U/log(N)^A) uniformly for fixed B and arbitrary A (with original local scale comparable to N). N nonunit gives zero. Sum over m with Bmass=sum|lowBeta|<=sum|beta|=O(V log(N)^C0), from fixed divisor order. For each q, there are at most d(q)^2 pairs (f,e), phi(e)<=S, and |mu|<=1. Consequently the norm of the full small-divisor product at q is at most S E Bmass d(q)^3/phi(q). Summing the actual active moduli costs at most the full q<=Q pool. By q/phi(q)<=d(q) and d(q)^4<=d_16(q), sum_{q<=Q} d(q)^3/phi(q)<=L_Q^16, L_Q harmonic. Thus full small-divisor cost <=S E Bmass L_Q^16. After original at most 13 owners and 36 log^2 N scalar, use UV=O(N); choose SW precision A>B+C0+16+2+17. This pays the FULL product small-divisor part, without improperly applying SW to a moving n-dependent far restriction.
+
+To return to the far product, use a NEW bound for the restricted centered kernel, not the previous bound for K (which cannot be blindly applied to K_small). By triangle inequality inside the e sum and two applications of the same directConductorWeight_le, sum_{q<=Q}|K_small(N,x)| <= L_Q^4 [#{e<=min(S,Q): e divides |N-x|} + sum_{e<=min(S,Q)} 1/phi(e)]. The second sum <=L_Q^2 by the reciprocal totient bound. For x!=N the count <=d(|N-x|), so the bound is d(|N-x|)L_Q^4+L_Q^6. For x=N the count <=S, giving S L_Q^4+L_Q^6. Proof: after dropping high cutoff in the nonnegative upper bound, sum_{q<=Q:f|q}1/phi(q)<=L_Q^2/phi(f); then sum_{f<=Q:e|f}1/phi(f)<=L_Q^2/phi(e). This cancels the phi(e) term; the centered constant contributes reciprocal phi(e). The unchanged unit masks can only decrease this absolute upper bound.
+
+Use literal product coefficient bound d(x)^12 for lowBeta, because |lowBeta|<=|beta|. On 0<|x-N|<=W, x<=2N, with divisor subpower exponents 1/100 each, the first term is O(N^(23/25) log^4 N); second is O(N^(91/100) log^6 N). The exact x=N term is O(N^(1/100)(S L_Q^4+L_Q^6)). Multiplication by original mode scalar and owner count preserves fixed power savings. Apply the original active-pool inequality to these three contributions, including the physical modulus and both eligibility masks. Thus mathematically the small-e slice of the far-low-beta remainder admits arbitrary fixed logarithmic accuracy; no claim of a Lean-accepted mode bound yet. Remaining large-e slice retains the original signed sum and needs real non-diagonal cancellation. This argument does not pay large e, change the thresholds, or prove F043.
+
+## Receipts
+
+| Module | Commit | Blob | strict seconds |
+|---|---|---|---:|
+| P3BActualFarLowBetaExpansion | 171c29a8bc31ca36744f4aa240ff1359df1d6ee2 | ed4471629aa752b3094f57e80481ab4bc46dead9 | 5.2827 |
+| P3BActualCenteredConductorKernel | 5022f2f88639d5a5ea1198f93c23e4d152138ac9 | 9ff11c5de926e442b27319a9c8be17c81f49b482 | 4.2048 |
+| P3BActualCenteredDivisorSW | 6e75b61729ca8157262113d6e0f313f040555245 | 378612ba01d00dc6ce1941a15be7f016eed03808 | 3.9243 |
+
+All exact GitHub source readbacks matched. Lean 4.33.0-rc1, -DElab.async=false -DwarningAsError=true. Successful expansion and kernel task 33d1f20c040c41fd9cc9dff18cc8eca4. SW and independent leanchecker task a38b568f7c424cfcb1bbc7c83f0d048c succeeded; kernel 10.09/9.76/10.00s. Four print axioms lists exactly propext, Classical.choice, Quot.sound. Source SHA256 781ce7e14cf5aa9fc8c61bc694abe9df445c338fe36f0d58269f559e53861e16, 1be83831ae81911b5d1dd780932ab0a31d300cf4bd0858f4935fe3017f621aac, ff87900b09a8f73b846937a2af60bc9eef835ea05c601261853f5427b8e46207. Object SHA256 1ccdb6adba78a3ff9b9191489db228f8c233a83a2afe62f758d4f51b4e402e4c, 74a1048c2f74d81b42f0b0ebc826e4dece38483d0a94d19ae93255e9fc043334, 32f1b265eb1eb1984a0be21ee296c4a5bc34713f71dad10eba9aa2177b95828d. No dependency rebuild.
+
+Incremental archive /workspace/b-f043-centered-far-20261209-r1/f043-centered-far-20261209.zip, 220765 bytes, 19 entries, SHA256 9e2af65eb64c8fce189ba433262027c600337c76f37e353a9422dba332ed84f1. Restore task 76616384be8c4996866699efc668dc1c succeeded, 9/9 hashes and four axiom lists checked. Not standalone; no Release upload or full declaration DAG census.
+
+Unaccepted candidate P3BActualFarLowBetaLiteral.lean retained only in isolated workspace: two attempts 05d5d1cb38364a4584937e00a20a6faa and e93942855af54c969ec122450ccf11af exhausted 200k and 1M heartbeats when unfolding full mode definitions. Do not repeat this expensive reduction; use explicit linearity of the original mode functional in its atom-level error rather than broad unfolding. No old source replaced, no candidate promoted.
+
+## Terminal delta
+
+Before: far-low-beta tail bound, actual F041 applicability and matching density. After: identical formal terminal missing set; three accepted local suppliers expose exact original low beta, centered kernel and per-m SW payment; small-e global payment has source derivation but no accepted full mode consumer. No new full F formula, S1 terminal closure or numerical certificate coverage. Next indispensable action is small-e finite pool and near/exact subtraction through actual owner accounting; only then narrow the formal tail to large e. No claim of full terminal progress from identities alone. Supporting skill references unavailable on previous attempts. S1/S2 and original external input policy unchanged.
