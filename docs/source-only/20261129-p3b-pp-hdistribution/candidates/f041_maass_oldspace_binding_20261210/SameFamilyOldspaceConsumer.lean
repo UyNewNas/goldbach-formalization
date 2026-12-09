@@ -14,7 +14,7 @@ import Batteries.Tactic.OpenPrivate
 
 /-! SOURCE-ONLY candidate joint same-family application with Maass oldspace consumers.
 Not compiled or accepted. The two raw packet energy premises are derived
-from the original classical oldspace data instead; remaining classical
+from rowwise classical single-newform dilation data instead; remaining classical
 inputs unchanged. Scratch import MaassOldspacePacket is the sibling file.
 Candidate acceptance application of the already checked strongest F041
 consumer to one classical quotient Maass family. All original raw classical
@@ -79,37 +79,28 @@ private theorem candidate_f041_from_one_quotient_maass_oldspace_family
           partialY (partialY (chartPullback (U z r ∘ normalizedCuspQuotientMap z.val (NeZero.pos z.val) (originalFrame one)))) p) =
         (eigenvalue z r : ℂ) *
           chartPullback (U z r ∘ normalizedCuspQuotientMap z.val (NeZero.pos z.val) (originalFrame one)) p)
-    {MB : ℕ+ → Type*}
-    {MI MD : ∀ z, MB z → Type*}
-    [∀ z k, Fintype (MI z k)] [∀ z k, Fintype (MD z k)]
-    (mIdx : ∀ z, (Σ k, MI z k) ≃ JMaass z)
-    (mLambda : ∀ z, MB z → ℝ)
-    (hmLambda : ∀ z k i, eigenvalue z (mIdx z ⟨k,i⟩) = mLambda z k)
-    (mS : ∀ z, MB z → Submodule ℂ (QuotientL2 z.val))
-    (me : ∀ z k, OrthonormalBasis (MI z k) ℂ (mS z k))
-    (mf : ∀ z k, MD z k → mS z k)
-    (mξ : ∀ z k, MI z k → MD z k → ℂ)
-    (hmExpand : ∀ z k i, me z k i = ∑ d, mξ z k i d • mf z k d)
-    (mF : ∀ z k, MD z k → Gamma0OrbitSpace z.val → ℂ)
-    (hmF : ∀ z k d, MemLp (mF z k d) 2 (carrierPushforward z.val))
-    (hmE : ∀ z k i, (me z k i : QuotientL2 z.val) =
-      (hU z (mIdx z ⟨k,i⟩)).toLp (U z (mIdx z ⟨k,i⟩)))
-    (hmD : ∀ z k d, (mf z k d : QuotientL2 z.val) = (hmF z k d).toLp (mF z k d))
-    (mRD : ∀ z k, MD z k → ℤ → ℂ)
-    (hmRowD : ∀ z k d m, m ≠ 0 → ∀ y : ℝ, 0 < y →
-      frameFourier z.val (NeZero.pos z.val) (originalFrame true) (mF z k d) m y =
-        orderRadial m (maassOrderAt (mLambda z k)) y * mRD z k d m)
-    (mLam : ∀ z, ℤ → ℕ → MB z → ℂ)
+    {MD : ∀ z, JMaass z → Type*}
+    [∀ z i, Fintype (MD z i)]
+    (mF : ∀ z i, MD z i → Gamma0OrbitSpace z.val → ℂ)
+    (hmF : ∀ z i d, MemLp (mF z i d) 2 (carrierPushforward z.val))
+    (mξ : ∀ z i, MD z i → ℂ)
+    (hmExpand : ∀ z i, (hU z i).toLp (U z i) =
+      ∑ d, mξ z i d • (hmF z i d).toLp (mF z i d))
+    (mRD : ∀ z i, MD z i → ℤ → ℂ)
+    (hmRowD : ∀ z i d m, m ≠ 0 → ∀ y : ℝ, 0 < y →
+      frameFourier z.val (NeZero.pos z.val) (originalFrame true) (mF z i d) m y =
+        orderRadial m (maassOrderAt (eigenvalue z i)) y * mRD z i d m)
+    (mLam : ∀ z, ℤ → ℕ → JMaass z → ℂ)
     (hmLam : ∀ (z : ℕ+) (s : ℤ), s = 1 ∨ s = -1 →
-      ∀ (A : ℕ), 0 < A → A.Coprime z.val → ∀ k,
-        ‖mLam z s A k‖ ≤ (A.divisors.card : ℝ) * (A : ℝ) ^ (7/64 : ℝ))
+      ∀ (A : ℕ), 0 < A → A.Coprime z.val → ∀ i,
+        ‖mLam z s A i‖ ≤ (A.divisors.card : ℝ) * (A : ℝ) ^ (7/64 : ℝ))
     (hmABL : ∀ (z : ℕ+) (s : ℤ), s = 1 ∨ s = -1 →
-      ∀ (A : ℕ), 0 < A → A.Coprime z.val → ∀ k d (n : ℕ),
+      ∀ (A : ℕ), 0 < A → A.Coprime z.val → ∀ i d (n : ℕ),
       0 < n → n.Coprime A →
-        mRD z k d (s * (A : ℤ) * (n : ℤ)) =
-          mLam z s A k * P3Period64NativeReconstructionSourceOnly.e
+        mRD z i d (s * (A : ℤ) * (n : ℤ)) =
+          mLam z s A i * P3Period64NativeReconstructionSourceOnly.e
             ((s : ℝ) * ((A : ℝ) - 1) * (n : ℝ) / z.val) *
-            mRD z k d (s * (n : ℤ)))
+            mRD z i d (s * (n : ℤ)))
     {ν : ℕ+ → ℕ → Type*} [∀ z j, Fintype (ν z j)]
     {ιH τH : ∀ z j, ν z j → Type*}
     [∀ z j a, Fintype (ιH z j a)] [∀ z j a, Fintype (τH z j a)]
@@ -247,9 +238,8 @@ private theorem candidate_f041_from_one_quotient_maass_oldspace_family
             (‖∑ n ∈ J, b n * dephase s 1 z n *
               R z true i (s * (n : ℤ))‖ ^ 2)) := by
       have h := F041MaassOldspaceCandidate20261210.actual_maass_weighted_oldspace_packet_le
-        z.val (mIdx z) (eigenvalue z) (mLambda z) (hmLambda z)
-        (mS z) (me z) (mf z) (mξ z) (hmExpand z)
-        (U z) (mF z) (hU z) (hmF z) (hmE z) (hmD z)
+        z.val (eigenvalue z)
+        (U z) (mF z) (hU z) (hmF z) (mξ z) (hmExpand z)
         (R z) (mRD z) (hRows z) (hmRowD z)
         s hs A hA hAz (mLam z s A) (hmLam z s hs A hA hAz)
         (fun hz => hmABL z s hs A hA hz) J b hJ weight
