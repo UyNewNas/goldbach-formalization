@@ -130,26 +130,35 @@ theorem support_geometry (i : Position) (e z : ℚ) (q : ℕ) (a : ℝ) (hs : Sc
   have hx := (decodeFifthRows_source_geometry _ _ _ hr t ht).2.2.2
   obtain ⟨_,hlo,hmax,horder,_,_,_,_,_,_,hthird⟩ := geometry i
   have zR : 0 ≤ (z : ℝ) := by exact_mod_cast hz
-  have eR : (e : ℝ) ≤ 1/64000 := by exact_mod_cast hs.2.1
+  have eR : (e : ℝ) ≤ 1/64000 := by
+    have h := Rat.cast_le (K := ℝ).mpr hs.2.1
+    push_cast at h
+    exact h
   have zeR : (z : ℝ) ≤ (e : ℝ) := by exact_mod_cast hze
   have hb : b.InBox (t 0) (t 1) (t 2) := by
     have hp := mem_logPrimeMeshCell_historicalPrefixProject (by decide : 3 ≤ 5) ht
-    simpa only [b,thirdOwner,historicalPrefixProject] using inBox_of_cell hp
+    exact inBox_of_cell hp
   have hw : (b.width : ℝ) ≤ (e : ℝ)/20 := by
     simpa only [b,m,P2OriginalSaving16HistoricalMesh.mesh_box_width] using hs.2.2.2.1
   have hux : b.ux ≤ 39/200 := (hc 0).2.trans hmax
-  have hxR : (b.ux : ℝ) ≤ 39/200 := by exact_mod_cast hux
+  have hxR : (b.ux : ℝ) ≤ 39/200 := by
+    have h := Rat.cast_le (K := ℝ).mpr hux
+    push_cast at h
+    exact h
   have hly : b.uz ≤ b.ly := (hc 2).2.trans ((horder 1).trans (hc 1).1)
   have hlx : b.uy ≤ b.lx := (hc 1).2.trans ((horder 0).trans (hc 0).1)
   have hlz : (1/50 : ℚ) ≤ b.lz := (hlo 2).trans (hc 2).1
-  have hlzR : (1/50 : ℝ) ≤ (b.lz : ℝ) := by exact_mod_cast hlz
+  have hlzR : (1/50 : ℝ) ≤ (b.lz : ℝ) := by
+    have h := Rat.cast_le (K := ℝ).mpr hlz
+    push_cast at h
+    exact h
   have hmu : (b.ux : ℝ) ≤ mu - 4 * (z : ℝ) := by dsimp [mu]; linarith
   have hstop : (b.ux : ℝ) ≤ extendedFirstStop - 4 * (z : ℝ) := by dsimp [extendedFirstStop]; linarith
   have hstop' : firstStopCellCheck (z : ℝ) m j = true := by
     apply (firstStopCellCheck_iff _ _ _).mpr
     have hv := congrFun (cast_qLogPrimeMeshHi 0 (19/96) m j) 0
     change (qLogPrimeMeshHi 0 (19/96) m j 0 : ℝ) ≤ _ at hstop
-    simpa only [hv] using hstop
+    simpa only [hv, Rat.cast_zero, Rat.cast_div, Rat.cast_ofNat] using hstop
   have hphys : thirdOwner j ∈ cells (z : ℝ) ((e : ℝ)/20) m :=
     (mem_cells _ _ _ _).mpr ⟨RationalBox.wellFormed_of_inBox hb, by linarith,
       hly,hlx,hstop,hw⟩
@@ -164,7 +173,10 @@ theorem support_geometry (i : Position) (e z : ℚ) (q : ℕ) (a : ℝ) (hs : Sc
     exact ((hx k.succ).2.trans_le hR).trans_le (hx k.castSucc).1
   have hpos (k : Fin 5) : 0 < t k :=
     (by norm_num : (0 : ℝ) < 1/50).trans_le ((show (1/50 : ℝ) ≤ ((rawRow i).lower k : ℝ)
-      by exact_mod_cast hlo k).trans (hx k).1)
+      by
+        have h := Rat.cast_le (K := ℝ).mpr (hlo k)
+        push_cast at h
+        exact h).trans (hx k).1)
   have hord : Ordered (t 0) (t 1) (t 2) := ⟨(hpos 2).le,
     (hanti (by decide : (1 : Fin 5) < 2)).le,(hanti (by decide : (0 : Fin 5) < 1)).le,
     by linarith [hb.2.1]⟩
