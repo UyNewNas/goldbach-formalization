@@ -115,7 +115,11 @@ private theorem old_cell_le (e : ℚ) (q : ℕ) (a : ℝ) (he : 0 ≤ e) (ha : 0
       actualNext5 e chi m a j originalRows4 originalAdmission4 (data e q a).rows5 t := by
     apply finiteMax_le
     · exact finiteMax_seed_le _ _ _ _
-    · exact fun r hr hel => finiteMax_row_le _ _ _ _ r (Finset.mem_union_left _ hr) hel
+    · intro r hr hel
+      have hr' : r ∈ (data e q a).rows5 := Finset.mem_union_left _ hr
+      exact finiteMax_row_le _ (ownerEligible e m j)
+        (fun r => candidate (e : ℝ) r.selected t)
+        (originalVariableFourthProfile e chi a m j originalRows4 originalAdmission4 t) r hr' hel
   exact mul_le_mul_of_nonneg_right (sub_le_sub_right (p1PrimeOwnCubeGatedProfile_mono t (ht.1 _) hcap) _)
     (Finset.prod_nonneg (fun k _ => (one_div_pos.mpr (ht.1 k)).le))
 
