@@ -6,6 +6,26 @@
 - 冻结稿 [analytic-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L942) 和 [coefficient-appendix.tex](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/coefficient-appendix.tex#L494)。公式锁 short@3d34cbc3cd9982c6664e3666f6edf6299f45a458。
 - 机器可读 [B_EXTERNAL_INPUTS.json](B_EXTERNAL_INPUTS.json) 保存八项原结构字段的完整 Lean 源类型、原 blob、文献定位、调用条件和状态。它是登记表，不是生成新公理的文件。
 
+## 2026-12-09 用户优先级修正：集中原 F041 真实非对角谱估计
+
+后续 B 线优先处理原 signed packet、同一实际谱族和跨 cusp 的非对角谱估计。
+当前 Maass oldspace 能量拼装候选暂停，未通过严格编译、未验收、未提交；
+不再为已经解决的对角、有限 Cauchy–Parseval、区间补全或纯汇总步骤增加引理。
+此前已验收证据保留，条件性祖先不得计成 F041 非对角估计或根闭合。
+
+原 f041ActualFullCusp_packet_estimate_of_native_classical_losses 及其 F041 消费者
+已有条件证明。当前优先核对的实际 cut 是同一谱族上的 sourceTrace 最后几何等式、
+regularSieve、exceptionalFixed、exceptionalAverage；test、packet 等原条件也仍须
+按原合同真实供给。本轮有界复用核查未找到可以直接支付上述完整谱输入的新供应者。
+不把相同的待证估计换名为 raw 假设，不扩入已登记外部定理的证明本体。
+
+原变换后的 trace 没有另一个待补独立对角项，包括 z=1、m=n。
+下一项只在能直接减少上述真实非对角 cut 时准入。原八字段、外部登记、
+冻结公式及 S1/S2 边界不变。本次方向修正的 Lean／编译／必要祖先／F041／S1
+新增验收均为 0。
+
+[真实目标、复用边界与暂停记录](evidence/f041_offdiagonal_priority_20261209/README.md)
+
 ## 2026-12-09：原 regular packet 汇总与统一 CR 已接入 F041 验收
 
 `regularPacket_of_maass` 复用已验收 canonical H 与连续谱供应者，支付原 H
