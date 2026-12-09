@@ -1,0 +1,6 @@
+import LargeDivisorApplicationCheck
+open private checked_wide_brun_upper_from_largeDivisor_tail from LargeDivisorApplicationCheck
+set_option pp.fullNames true in
+#print axioms ImbalancedChen.P3BActualTaggedSmoothRemainder.modeHighFarLowBetaAbove_eq_small_add_large
+set_option pp.fullNames true in
+#print axioms checked_wide_brun_upper_from_largeDivisor_tail
