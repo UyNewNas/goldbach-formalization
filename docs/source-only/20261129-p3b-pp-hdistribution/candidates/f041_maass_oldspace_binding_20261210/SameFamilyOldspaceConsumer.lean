@@ -93,7 +93,6 @@ private theorem candidate_f041_from_one_quotient_maass_oldspace_family
     (hmExpand : ∀ z k i, me z k i = ∑ d, mξ z k i d • mf z k d)
     (mXi : ℝ≥0)
     (hmCoeff : ∀ z k i d, ‖mξ z k i d‖ ≤ (mXi : ℝ))
-    (hmCardBasis : ∀ z k, Fintype.card (MI z k) ≤ z.val.divisors.card)
     (hmCardDilations : ∀ z k, Fintype.card (MD z k) ≤ z.val.divisors.card)
     (mF : ∀ z k, MD z k → Gamma0OrbitSpace z.val → ℂ)
     (hmF : ∀ z k d, MemLp (mF z k d) 2 (carrierPushforward z.val))
@@ -254,7 +253,7 @@ private theorem candidate_f041_from_one_quotient_maass_oldspace_family
       have h := F041MaassOldspaceCandidate20261210.actual_maass_weighted_oldspace_packet_le
         z.val (mIdx z) (eigenvalue z) (mLambda z) (hmLambda z)
         (mS z) (me z) (mf z) (hmf z) (mξ z) (hmExpand z)
-        (mXi : ℝ) mXi.coe_nonneg (hmCoeff z) (hmCardBasis z) (hmCardDilations z)
+        (mXi : ℝ) mXi.coe_nonneg (hmCoeff z) (hmCardDilations z)
         (U z) (mF z) (hU z) (hmF z) (hmE z) (hmD z)
         (R z) (mRD z) (hRows z) (hmRowD z)
         s hs A hA hAz (mLam z s A) (hmLam z s hs A hA hAz)
