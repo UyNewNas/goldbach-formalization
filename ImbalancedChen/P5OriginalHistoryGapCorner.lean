@@ -50,8 +50,9 @@ theorem gapMerge_add (a : Fin 11 → ℝ) (b : ℝ) :
 theorem gapMerge_eval (t : Fin 5 → ℝ) :
     gapMerge (fun k => (historyGapPlane k).eval t) =
       six (t 0) (t 1) (t 2) - thirdCube t := by
-  simp only [gapMerge, historyGapPlane_eval,
-    Matrix.cons_val_zero, Matrix.cons_val_succ]
+  unfold gapMerge
+  simp only [historyGapPlane_eval]
+  change max (min (A (t 0) - thirdCube t) (C (t 0) - thirdCube t)) (max (min (A (t 0 + t 1) - thirdCube t) (C (t 0 + t 1) - thirdCube t)) (max (min (A (t 0 + t 1 + t 2) - thirdCube t) (C (t 0 + t 1 + t 2) - thirdCube t)) (max (B (t 2) - thirdCube t) (max (min (A (t 0 + t 2) - thirdCube t) (C (t 0 + t 2) - thirdCube t)) (min (A (t 1 + t 2) - thirdCube t) (C (t 1 + t 2) - thirdCube t)))))) = _
   simp only [six, v_eq_min, min_sub_sub_right, max_sub_sub_right]
 
 def upperPoint (raw : FifthWireRow) : Fin 5 → ℝ := fun k => (raw.upper k : ℝ)
@@ -136,7 +137,7 @@ theorem rawThirdGapQ_attained_minimum (raw : FifthWireRow) (hg : 0 < raw.grid) :
     dsimp only [cornerEscape] at hm
     linarith
   · intro k
-    exact ⟨by exact_mod_cast raw_endpoints_ordered raw hg k, le_rfl⟩
+    exact ⟨by change (raw.lower k : ℝ) ≤ (raw.upper k : ℝ); exact_mod_cast raw_endpoints_ordered raw hg k, le_rfl⟩
 
 /-- Strictness comes from the genuine half-open source box. A zero
 corner gap is harmless inside that box; no open equality region is cut. -/
