@@ -260,7 +260,7 @@ theorem Q_average_ge_vertex_input (picks : ParentPicks) (raw : FifthWireRow)
     intro hz
     have hh : volume.real C = 0 := by simp [hz, Measure.real]
     linarith
-  have htop : volume C ≠ ∞ := by
+  have htop : volume C ≠ ⊤ := by
     intro hz
     have hh : volume.real C = 0 := by simp [hz, Measure.real]
     linarith
@@ -287,10 +287,15 @@ theorem Q_average_ge_vertex_input (picks : ParentPicks) (raw : FifthWireRow)
   have hlower : V * e ≤ ∫ t in C, Y t := by
     have hh := div_le_div_of_nonneg_right hvertex hT.le
     rw [heq]
-    convert hh.trans hgapY using 1 <;> ring
+    calc
+      _ = ((boxVolume a b / 32) *
+          (∑ w : Word, frozenGap picks raw (vertex a b (wordChoice w)))) / T := by
+        dsimp [V, T]
+        ring
+      _ ≤ _ := hh.trans hgapY
   have hmean : e ≤ ⨍ t in C, Y t := by
     calc
-      e = V⁻¹ * (V * e) := by field_simp [hV.ne']; ring
+      e = V⁻¹ * (V * e) := by field_simp [hV.ne'] <;> ring
       _ ≤ V⁻¹ * (∫ t in C, Y t) :=
         mul_le_mul_of_nonneg_left hlower (inv_nonneg.mpr hV.le)
       _ = _ := by rw [setAverage_eq, hmass]; simp [smul_eq_mul]
