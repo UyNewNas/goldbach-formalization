@@ -113,7 +113,7 @@ theorem reciprocal_remainder_exact (m : ℕ) {x : ℝ} (hx : 2 + x ≠ 0) :
         _ = (-x / 2) ^ m / (2 + x) - (1 / 2 : ℝ) * (-x / 2) ^ m := by rw [ih]
         _ = (-x / 2) ^ (m + 1) / (2 + x) := by
           rw [pow_succ]
-          field_simp [hx] <;> ring
+          (field_simp [hx]; ring)
 
 theorem approximant_eq_product (n m : ℕ) (x : ℝ) :
     approximant n m x = logPolynomial n x * reciprocalPolynomial m x := by
@@ -264,11 +264,11 @@ def errorQ (n m : ℕ) : ℚ :=
 def radiusQ (n m : ℕ) : ℚ := (2000 / 299) * (errorQ n m * dQ)
 
 theorem centerQ_cast (n m : ℕ) : (centerQ n m : ℝ) = (4 / theta) * center n m := by
-  simp [centerQ, center, coefficientQ, coefficient, logCoeff, reciprocalCoeff, dQ, d, theta] <;> ring_nf <;> simp
+  (simp [centerQ, center, coefficientQ, coefficient, logCoeff, reciprocalCoeff, dQ, d, theta]; ring_nf; simp)
 
 theorem radiusQ_cast (n m : ℕ) :
     (radiusQ n m : ℝ) = (4 / theta) * (uniformError n m * d) := by
-  simp [radiusQ, errorQ, dQ, uniformError, logError, reciprocalError, d, theta] <;> ring_nf <;> simp
+  (simp [radiusQ, errorQ, dQ, uniformError, logError, reciprocalError, d, theta]; ring_nf; simp)
 
 /-- Fully rational enclosure of the actual first integral at every pair of
 orders, with no finite rational-function integral left to evaluate. -/
