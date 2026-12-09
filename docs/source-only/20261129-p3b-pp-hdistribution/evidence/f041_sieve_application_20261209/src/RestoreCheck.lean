@@ -1,0 +1,24 @@
+import ImbalancedChen.Part3ActualContinuousCoefficientMeasurable
+import ImbalancedChen.Part3ActualRegularSieveApplication
+import SieveApplicationCheck
+import Batteries.Tactic.OpenPrivate
+
+namespace ImbalancedChen.Part3.M001.F041Drappeau20261203
+open ActualContinuousCoefficientMeasurable20261209 (printedR_measurable)
+open private s05_original_scalar_budget native_signed_energy_eq_printed
+  original_cut_energy_decomposition
+  from ImbalancedChen.Part3ActualRegularSieveApplication
+open private checked_f041_from_original_sieve_components
+  from SieveApplicationCheck
+
+#check printedR_measurable
+#check s05_original_scalar_budget
+#check native_signed_energy_eq_printed
+#check original_cut_energy_decomposition
+#check regularSieve_of_classical_components
+#check checked_f041_from_original_sieve_components
+#check regularPacket_of_maass
+#check sourceTrace_of_classical_bounds
+#check f041RestrictedMedium_of_classical_spectral_inputs
+
+end ImbalancedChen.Part3.M001.F041Drappeau20261203
