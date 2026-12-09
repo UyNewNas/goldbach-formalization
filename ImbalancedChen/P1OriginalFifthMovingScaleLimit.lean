@@ -132,7 +132,7 @@ theorem harmonicFactor_bounds (N : ℕ) (hN : 2 ≤ N)
       (Real.rpow_nonneg (Nat.cast_nonneg N) (19 / 96 : ℝ))).le
     have hNsq : (N : ℝ) + 1 ≤ (N : ℝ) ^ 2 := by
       nlinarith [sq_nonneg ((N : ℝ) - 2)]
-    exact hc.trans ((add_le_add_right hpow 1).trans hNsq)
+    exact hc.trans ((add_le_add hpow (le_refl (1 : ℝ))).trans hNsq)
   have hceilLog : Real.log (Nat.ceil ((N : ℝ) ^ (19 / 96 : ℝ)) : ℝ) ≤
       2 * Real.log (N : ℝ) := by
     have hh := Real.log_le_log (lt_of_lt_of_le zero_lt_one hceil1) hceil
@@ -146,7 +146,9 @@ theorem harmonicFactor_bounds (N : ℕ) (hN : 2 ≤ N)
 /-- Exact suppression paid by the chosen moving source parameter. -/
 theorem exp_neg_movingBudget (N : ℕ) (hlog : 0 < Real.log (N : ℝ)) :
     Real.exp (-movingBudget N) = 1 / (Real.log (N : ℝ)) ^ 8 := by
-  simp only [movingBudget, Real.exp_neg, Real.exp_nat_mul, Real.exp_log hlog, one_div]
+  rw [movingBudget, Real.exp_neg, one_div]
+  change (Real.exp (((8 : ℕ) : ℝ) * Real.log (Real.log (N : ℝ))))⁻¹ = _
+  rw [Real.exp_nat_mul, Real.exp_log hlog]
 
 /-- The actual singular series is bounded below by twinPrimeConstant>0.
 Together with five harmonic losses, exp(-8 loglogN) leaves log(N)^(-2). -/
