@@ -27,7 +27,7 @@ def wordChoice (w : Word) : VertexChoice :=
   ![w.1, w.2.1, w.2.2.1, w.2.2.2.1, w.2.2.2.2]
 
 theorem tree_eq_word_sum (picks : ParentPicks) (raw : FifthWireRow)
-    (c : ChildIndex) (t : Point) :
+    (c : ChildIndex) (t : P5OldFifthFrozenGapConcavity.Point) :
     weightedVertexTree picks raw c allFiveCoordinates t =
       ∑ w : Word, vertexWeight raw c (wordChoice w) t *
         frozenGap picks raw (vertexPoint raw c (wordChoice w)) := by
@@ -59,11 +59,22 @@ private theorem finiteMax_insert_all {ι : Type*} (rows : Finset ι)
     (f : ι → ℝ) (a : ℝ) (r : ι) :
     finiteMax (insert r rows) (fun _ => True) f a =
       max (f r) (finiteMax rows (fun _ => True) f a) := by
-  simp [finiteMax, finiteValues, Finset.image_insert,
-    Finset.insert_comm, Finset.max'_insert]
+  apply le_antisymm
+  · apply finiteMax_le
+    · exact le_sup_of_le_right (finiteMax_seed_le rows _ _ _)
+    · intro x hx _
+      rcases Finset.mem_insert.mp hx with rfl | hx
+      · exact le_max_left _ _
+      · exact (finiteMax_row_le rows (fun _ => True) f a x hx trivial).trans (le_max_right _ _)
+  · apply max_le
+    · exact finiteMax_row_le (insert r rows) (fun _ => True) f a r (Finset.mem_insert_self _ _) trivial
+    · apply finiteMax_le
+      · exact finiteMax_seed_le _ _ _ _
+      · intro x hx _
+        exact finiteMax_row_le (insert r rows) (fun _ => True) f a x (Finset.mem_insert_of_mem hx) trivial
 
 private theorem continuous_finiteMax_moving {ι : Type*} (rows : Finset ι)
-    (f : ι → Point → ℝ) (a : Point → ℝ) (ha : Continuous a) :
+    (f : ι → P5OldFifthFrozenGapConcavity.Point → ℝ) (a : P5OldFifthFrozenGapConcavity.Point → ℝ) (ha : Continuous a) :
     (∀ r ∈ rows, Continuous (f r)) →
       Continuous (fun t => finiteMax rows (fun _ => True)
         (fun r => f r t) (a t)) := by
@@ -84,20 +95,32 @@ theorem continuous_frozenParentUpper (picks : ParentPicks) :
   · unfold VariableEnvelope.B
     fun_prop
   · intro I _
-    have hs : Continuous (fun t : Point => oldSubsetSum I t) := by
+    have hs : Continuous (fun t : P5OldFifthFrozenGapConcavity.Point => oldSubsetSum I t) := by
       unfold oldSubsetSum
       fun_prop
     have hp : Continuous (pickedUpperPlane (picks I)) := by
-      fin_cases (picks I) <;>
-        simp [pickedUpperPlane, VariableEnvelope.A,
-          VariableEnvelope.C, VariableEnvelope.cap] <;> fun_prop
+      change Continuous (fun x : ℝ => pickedUpperPlane (picks I) x)
+      by_cases h0 : (picks I).val = 0
+      · simp only [pickedUpperPlane, h0, if_true]
+        unfold VariableEnvelope.A
+        fun_prop
+      · by_cases h1 : (picks I).val = 1
+        · simp only [pickedUpperPlane, h0, h1, if_false, if_true]
+          norm_num [VariableEnvelope.C]
+          fun_prop
+        · simp only [pickedUpperPlane, h0, h1, if_false]
+          exact continuous_const
     exact hp.comp hs
 
 theorem continuous_frozenGap (picks : ParentPicks)
     (raw : FifthWireRow) : Continuous (frozenGap picks raw) := by
   have hnew : Continuous (rawCandidate 0 raw) := by
-    simp only [rawCandidate, mul_zero, sub_zero]
-    apply continuous_v.comp
+    unfold rawCandidate
+    simp only [mul_zero, sub_zero]
+    have hv : Continuous VariableEnvelope.v := by
+      unfold VariableEnvelope.v VariableEnvelope.A VariableEnvelope.C
+      fun_prop
+    apply hv.comp
     fun_prop
   have hthreshold : Continuous ownCubeThreshold := by
     unfold ownCubeThreshold
@@ -122,7 +145,7 @@ theorem integral_frozenGap_ge_32_vertex_mean
       ∫ t in childBox raw c, frozenGap picks raw t := by
   let C := childBox raw c
   have hword : ∀ w : Word, IntegrableOn
-      (fun t : Point => vertexWeight raw c (wordChoice w) t *
+      (fun t : P5OldFifthFrozenGapConcavity.Point => vertexWeight raw c (wordChoice w) t *
         frozenGap picks raw (vertexPoint raw c (wordChoice w))) C := by
     intro w
     exact (integrableOn_vertexWeight raw c (wordChoice w)).mul_const _
