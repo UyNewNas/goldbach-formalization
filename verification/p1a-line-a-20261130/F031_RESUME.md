@@ -1,5 +1,7 @@
 # 主线 A / F031 恢复入口
 
+GitHub 内容检查点：`a9d3000c65712b00d73d4660cc4707d2eb4ff96a`。五轮本地提交与 GitHub 提交的逐项对应及相同文件树哈希见 [F031_PUBLICATION.json](F031_PUBLICATION.json)；旧验证回执中的本地提交号仍作为原始来源标识保留。
+
 最新检查点：[F031PythonCertificateHandoff20261209](evidence/F031PythonCertificateHandoff20261209/README.md)。用户已明确授权将当前成果上传 GitHub 并保存恢复记录；本检查点对应 `codex/p1a-line-a-20261130` 分支，保存截至 2026-12-09（Asia/Shanghai）的完成状态和后续路线。
 
 ## 先读三份文件
