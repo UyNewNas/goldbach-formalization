@@ -1,12 +1,16 @@
 import ImbalancedChen.Part3ActualMaassPacketApplication
 import ImbalancedChen.P3BM001ActualSquareE2W4B15OppositeMaassTrace
 import ImbalancedChen.Part3ActualHolomorphicPacketAssembly
+import ImbalancedChen.Part3ActualImaginaryKNonzero
+import ImbalancedChen.Part3ActualGeneralKRightEndpoint
+import ImbalancedChen.Part3ComplexOrderKQCalculus
 import Batteries.Tactic.OpenPrivate
 
 /-! SOURCE-ONLY candidate. One actual fixed-eigenvalue oldspace block.
 Baseline b27ed200a7596b066659a02d90c776f38e3c4f1a.
 Not compiled; not imported by any accepted root.
-The common nonzero probe remains an explicit INTERNAL proof obligation.
+The common nonzero probe is constructed inside the candidate;
+its Lean acceptance is pending.
 The classical oldspace decomposition and signed low-level ABL relation
 are the original registered inputs, not new spectral assumptions.
 No aggregate hABL energy is assumed.
@@ -30,6 +34,147 @@ open private finite_cauchy_parseval_packet
   from ImbalancedChen.Part3ActualHolomorphicOldspacePacket
 open private oldspace_divisor_loss
   from ImbalancedChen.Part3ActualHolomorphicPacketAssembly
+
+/-- A real nonnegative tent on a sufficiently high compact interval has
+strictly positive probe real part for either branch of the actual Maass
+order. No independent nonvanishing or completeness input is introduced.
+Source-only until the candidate is compiled. -/
+private theorem exists_actual_maass_nonzero_probe (lambda : ℝ) :
+    ∃ ψ : ℝ → ℂ, Continuous ψ ∧ HasCompactSupport ψ ∧
+      tsupport ψ ⊆ Ioi (0 : ℝ) ∧
+      orderProbe 1 ψ (maassOrderAt lambda) ≠ 0 := by
+  let ν := maassOrderAt lambda
+  have hTail : ∃ Q : ℝ, ∀ q : ℝ, Q ≤ q →
+      0 < (ComplexOrderKBridgeSourceOnly.complexOrderK ν q).re := by
+    by_cases h : 1 / 4 ≤ lambda
+    · have hh := ImaginaryRadialCanonicalKSelection20261026b.actual_imaginary_orderK_eventually_re_pos
+        (Real.sqrt (lambda - 1 / 4))
+      obtain ⟨Q, hQ⟩ := Filter.eventually_atTop.mp hh
+      exact ⟨Q, fun q hq => by simpa only [ν, maassOrderAt, if_pos h] using hQ q hq⟩
+    · refine ⟨1, fun q hq => ?_⟩
+      have hq0 : 0 < q := lt_of_lt_of_le zero_lt_one hq
+      have hh := ComplexOrderKBridgeSourceOnly.radialK_real_re_pos
+        (Real.sqrt (1 / 4 - lambda)) (Real.log q)
+      simpa only [ComplexOrderKBridgeSourceOnly.radialK, Real.exp_log hq0,
+        ν, maassOrderAt, if_neg h] using hh
+  obtain ⟨Q, hQ⟩ := hTail
+  let a : ℝ := max 1 (Q / (2 * Real.pi)) + 1
+  let c : ℝ := a + 1
+  let b : ℝ := a + 2
+  have ha : 0 < a := by
+    dsimp [a]
+    have hh : (1 : ℝ) ≤ max 1 (Q / (2 * Real.pi)) := le_max_left _ _
+    linarith
+  let T (y : ℝ) := max 0 (1 - |y - c|)
+  let ψ (y : ℝ) : ℂ := (T y : ℂ)
+  have hT : Continuous T := by dsimp [T]; fun_prop
+  have hψ : Continuous ψ := Complex.continuous_ofReal.comp hT
+  have hZero (y : ℝ) (hy : y ∉ Icc a b) : T y = 0 := by
+    have hdist : 1 ≤ |y-c| := by
+      rw [Set.mem_Icc, not_and_or] at hy
+      rcases hy with h | h
+      · rw [abs_of_nonpos (by dsimp [c]; linarith)]
+        dsimp [c]; linarith
+      · rw [abs_of_nonneg (by dsimp [b] at h; dsimp [c]; linarith)]
+        dsimp [b] at h
+        dsimp [c]; linarith
+    exact max_eq_left (sub_nonpos.mpr hdist)
+  have hSupp : Function.support ψ ⊆ Icc a b := by
+    intro y hy
+    by_contra hn
+    exact hy (by simp [ψ, hZero y hn])
+  have hTS : tsupport ψ ⊆ Icc a b :=
+    closure_minimal hSupp isClosed_Icc
+  have hc : HasCompactSupport ψ := isCompact_Icc.of_isClosed_subset isClosed_closure hTS
+  have hp : tsupport ψ ⊆ Ioi (0 : ℝ) :=
+    hTS.trans (fun y hy => ha.trans_le hy.1)
+  have hRad (y : ℝ) (hy : a ≤ y) : 0 < (orderRadial 1 ν y).re := by
+    have hy0 : 0 < y := ha.trans_le hy
+    have hpi : 0 < 2 * Real.pi := by positivity
+    have hdiv : Q / (2 * Real.pi) ≤ y := by
+      have hh := le_max_right (1 : ℝ) (Q / (2 * Real.pi))
+      dsimp [a] at hy
+      linarith
+    have harg : Q ≤ 2 * Real.pi * y := by
+      simpa only [mul_comm] using (div_le_iff₀ hpi).mp hdiv
+    have hpos := hQ (2 * Real.pi * y) harg
+    unfold orderRadial
+    simp only [Int.cast_one, abs_one, mul_one, Complex.mul_re, Complex.ofReal_re,
+      Complex.ofReal_im, Complex.re_ofNat, Complex.im_ofNat, zero_mul, mul_zero,
+      sub_zero, add_zero]
+    exact mul_pos (mul_pos (by norm_num) (Real.sqrt_pos.mpr hy0)) hpos
+  let F (y : ℝ) : ℂ :=
+    ((y⁻¹)^2 : ℝ) • (star (ψ y) * orderRadial 1 ν y)
+  have hRadCont : ContinuousOn (orderRadial 1 ν) (Ioi (0 : ℝ)) := by
+    intro y hy
+    have hy0 : 0 < y := hy
+    have hK := (ComplexOrderKQCalculus.complexOrderK_hasDerivAt_q ν
+      (show 0 < 2 * Real.pi * y by positivity)).continuousAt
+    have harg : ContinuousAt (fun t : ℝ => 2 * Real.pi * t) y := by fun_prop
+    have hprod := (show ContinuousAt (fun t : ℝ => 2 * (Real.sqrt t : ℂ)) y by fun_prop).mul
+      (hK.comp harg)
+    simpa only [orderRadial, Int.cast_one, abs_one, mul_one, Function.comp_def] using
+      hprod.continuousWithinAt
+  have hFCont : ContinuousOn F (Ioi (0 : ℝ)) := by
+    intro y hy
+    have hy0 : 0 < y := hy
+    have hInv : ContinuousAt (fun t : ℝ => (t⁻¹)^2) y :=
+      (continuousAt_id.inv₀ hy0.ne').pow 2
+    have hStar : ContinuousAt (fun t => star (ψ t)) y :=
+      continuous_star.continuousAt.comp hψ.continuousAt
+    exact hInv.continuousWithinAt.smul (hStar.continuousWithinAt.mul (hRadCont y hy))
+  have hIntC : IntegrableOn F (Icc a b) :=
+    (hFCont.mono (fun y hy => ha.trans_le hy.1)).integrableOn_compact isCompact_Icc
+  have hInd : (Icc a b).indicator F = F := by
+    funext y
+    by_cases hy : y ∈ Icc a b
+    · exact indicator_of_mem hy _
+    · rw [indicator_of_notMem hy]
+      simp [F, ψ, hZero y hy]
+  have hInt : Integrable F := by
+    rw [← hInd]
+    exact (integrable_indicator_iff measurableSet_Icc).mpr hIntC
+  have hRe (y : ℝ) : (F y).re = (y⁻¹)^2 * T y * (orderRadial 1 ν y).re := by
+    simp [F, ψ, Complex.real_smul, Complex.mul_re, mul_assoc]
+  have hNonneg : ∀ y : ℝ, 0 ≤ (F y).re := by
+    intro y
+    rw [hRe]
+    by_cases hy : y ∈ Icc a b
+    · exact mul_nonneg (mul_nonneg (sq_nonneg _) (le_max_left _ _)) (hRad y hy.1).le
+    · simp [hZero y hy]
+  have hPositive (y : ℝ) (hy : y ∈ Ioo a b) : 0 < (F y).re := by
+    rw [hRe]
+    have hy0 : 0 < y := ha.trans hy.1
+    have hdist : |y-c| < 1 := by
+      apply abs_lt.mpr
+      dsimp [c]
+      have h1 := hy.1
+      have h2 := hy.2
+      dsimp [b] at h2
+      constructor <;> linarith
+    have hTpos : 0 < T y := lt_of_lt_of_le (sub_pos.mpr hdist) (le_max_right _ _)
+    exact mul_pos (mul_pos (sq_pos_of_ne_zero (inv_ne_zero hy0.ne')) hTpos) (hRad y hy.1.le)
+  have hSubset : Ioo a b ⊆ Function.support (fun y => (F y).re) ∩ Ioi (0 : ℝ) := by
+    intro y hy
+    exact ⟨(hPositive y hy).ne', ha.trans hy.1⟩
+  have hab : a < b := by dsimp [b]; linarith
+  have hMass : 0 < volume (Function.support (fun y => (F y).re) ∩ Ioi (0 : ℝ)) := by
+    apply lt_of_lt_of_le ?_ (measure_mono hSubset)
+    rw [Real.volume_Ioo]
+    exact ENNReal.ofReal_pos.mpr (sub_pos.mpr hab)
+  have hIntO : IntegrableOn F (Ioi (0 : ℝ)) := hInt.integrableOn
+  have hRealPos : 0 < ∫ y in Ioi (0 : ℝ), (F y).re :=
+    (setIntegral_pos_iff_support_of_nonneg_ae
+      (Filter.Eventually.of_forall hNonneg) hIntO.re).mpr hMass
+  have hP : 0 < (orderProbe 1 ψ ν).re := by
+    change 0 < (∫ y in Ioi (0 : ℝ), F y).re
+    rw [← integral_re hIntO]
+    exact hRealPos
+  refine ⟨ψ, hψ, hc, hp, ?_⟩
+  intro hz
+  change orderProbe 1 ψ ν = 0 at hz
+  rw [hz] at hP
+  simp at hP
 
 /-- Literal original cusp-one packet on the SAME quotient L² oldspace.
 The Poincare inner product transports the Fourier rows of the supplied
@@ -60,9 +205,6 @@ theorem actual_maass_oldspace_packet_le
     (hRowD : ∀ d m, m ≠ 0 → ∀ y : ℝ, 0 < y →
       frameFourier z (NeZero.pos z) (originalFrame true) (F d) m y =
         orderRadial m (maassOrderAt lambda) y * RD d m)
-    (ψ : ℝ → ℂ) (hψ : Continuous ψ)
-    (hc : HasCompactSupport ψ) (hp : tsupport ψ ⊆ Ioi (0 : ℝ))
-    (hProbe : orderProbe 1 ψ (maassOrderAt lambda) ≠ 0)
     (s : ℤ) (hs : s = 1 ∨ s = -1)
     (A : ℕ) (hA : 0 < A)
     (lam : τ → ℂ)
@@ -81,6 +223,7 @@ theorem actual_maass_oldspace_packet_le
       (∑ i, ‖∑ n ∈ J, b n * dephase s 1 z n *
         RE i (s * (n : ℤ))‖ ^ 2) := by
   classical
+  obtain ⟨ψ, hψ, hc, hp, hProbe⟩ := exists_actual_maass_nonzero_probe lambda
   let c := orderProbe 1 ψ (maassOrderAt lambda)
   let w (a n : ℕ) := b n * dephase s a z n
   let ind (a n : ℕ) : ℤ := s * (a : ℤ) * (n : ℤ)
