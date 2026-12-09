@@ -31,7 +31,7 @@ def high (b : Point) (i : Fin 5) (t : Point) : Point := Function.update t i (b i
 def vertex (a b : Point) (ε : VertexChoice) : Point :=
   fun i => if ε i then b i else a i
 def weight (a b : Point) (ε : VertexChoice) (t : Point) : ℝ :=
-  ∏ i : Fin 5, if ε i then fraction a b i t else 1 - fraction a b i t
+  ∏ i : Fin 5, (if ε i then fraction a b i t else 1 - fraction a b i t)
 
 theorem box_subset_closed (a b : Point) : box a b ⊆ Icc a b := by
   intro t ht
@@ -67,7 +67,7 @@ theorem mix_endpoints (a b : Point) (hab : ∀ i, a i < b i)
   funext k
   by_cases hk : k = i
   · subst k
-    simp only [mix, low, high, Function.update_same, fraction]
+    simp only [mix, low, high, Function.update_self, fraction]
     field_simp [(sub_pos.mpr (hab i)).ne']
     <;> ring
   · simp [mix, low, high, hk, Ne.symm hk]
@@ -124,12 +124,13 @@ theorem tree_eq_nested (picks : ParentPicks) (raw : FifthWireRow)
 theorem corner_eq_vertex (a b : Point) (e₀ e₁ e₂ e₃ e₄ : Bool) (t : Point) :
     corner a b e₀ e₁ e₂ e₃ e₄ t = vertex a b (![e₀, e₁, e₂, e₃, e₄]) := by
   funext i
-  fin_cases i <;> simp [corner, endpoint, vertex, low, high, Function.update]
+  cases e₀ <;> cases e₁ <;> cases e₂ <;> cases e₃ <;> cases e₄ <;>
+    fin_cases i <;> simp [corner, endpoint, vertex, low, high, Function.update]
 
 theorem wordWeight_eq_weight (a b : Point) (e₀ e₁ e₂ e₃ e₄ : Bool) (t : Point) :
     wordWeight a b e₀ e₁ e₂ e₃ e₄ t = weight a b (![e₀, e₁, e₂, e₃, e₄]) t := by
-  simp [wordWeight, weight, factor, Fin.prod_univ_succ]
-  ring
+  cases e₀ <;> cases e₁ <;> cases e₂ <;> cases e₃ <;> cases e₄ <;>
+    simp [wordWeight, weight, factor, Fin.prod_univ_succ] <;> ring
 
 /-- Literal 32 leaves, in the already used original Word order. -/
 theorem tree_eq_word_sum (picks : ParentPicks) (raw : FifthWireRow)
