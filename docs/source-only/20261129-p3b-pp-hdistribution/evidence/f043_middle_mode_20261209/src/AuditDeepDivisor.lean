@@ -1,0 +1,8 @@
+import DeepDivisorApplicationCheck
+open private checked_wide_brun_upper_from_deepDivisor_tail from DeepDivisorApplicationCheck
+set_option pp.fullNames true in
+#print axioms ImbalancedChen.P3BActualTaggedSmoothRemainder.eventually_modeHighFarMiddleDivisor_logAccuracy
+set_option pp.fullNames true in
+#print axioms ImbalancedChen.P3BActualTaggedSmoothRemainder.modeHighFarLargeDivisorAbove_eq_middle_add_deep
+set_option pp.fullNames true in
+#print axioms checked_wide_brun_upper_from_deepDivisor_tail
