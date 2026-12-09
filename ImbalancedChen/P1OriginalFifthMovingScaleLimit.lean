@@ -83,7 +83,7 @@ theorem eventually_moving_scale_budgets (omega : ℝ) (homega : 0 < omega) :
     have h : Tendsto (fun x : ℝ => (Real.log x) ^ 13 / x)
         atTop (𝓝 0) := by
       simpa using Real.tendsto_pow_log_div_mul_add_atTop 1 0 13 one_ne_zero
-    convert h.const_mul ((8 : ℝ) ^ 13) using 1 <;> simp only [mul_zero]
+    convert h.const_mul ((8 : ℝ) ^ 13) using 1 <;> try simp only [mul_zero]
     funext x
     ring
   have hpower := (hp.comp tendsto_log_nat).eventually
