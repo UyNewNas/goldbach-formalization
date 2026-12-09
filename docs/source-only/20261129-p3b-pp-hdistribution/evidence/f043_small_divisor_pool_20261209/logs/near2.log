@@ -1,0 +1,26 @@
+ImbalancedChen/P3BActualFarLowBetaNearMass.lean:63:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ x ∈ ?s, if x = ?a then ?b x else 0
+in the target expression
+  (∑ x ∈ Icc (N - W) (N + W), if n * m = x then ‖d.alpha n‖ * ‖lowBeta d T m‖ else 0) =
+    if (n * m).dist N ≤ W then ‖d.alpha n‖ * ‖lowBeta d T m‖ else 0
+
+N W : ℕ
+d : MediumAtom
+T : ℝ
+hW : W < N
+ha : ∀ n ∈ d.alphaCarrier, ‖d.alpha n‖ ≤ 1
+hb : ∀ m ∈ d.betaCarrier, ‖d.beta m‖ ≤ ↑(#m.divisors) ^ 11
+a : MediumAtom := ⋯
+ha' : ∀ n ∈ a.alphaCarrier, ‖a.alpha n‖ ≤ 1
+hb' : ∀ m ∈ a.betaCarrier, ‖a.beta m‖ ≤ ↑(#m.divisors) ^ 11
+C : ℕ → ℝ := ⋯
+hC : ∀ (x : ℕ), 0 < x → C x ≤ ↑(#x.divisors) ^ 12
+hdist : ∀ (n m : ℕ), (n * m).dist N ≤ W ↔ n * m ∈ Icc (N - W) (N + W)
+n : ℕ
+a✝¹ : n ∈ d.alphaCarrier
+m : ℕ
+a✝ : m ∈ d.betaCarrier
+⊢ (∑ x ∈ Icc (N - W) (N + W), if n * m = x then ‖d.alpha n‖ * ‖lowBeta d T m‖ else 0) =
+    if (n * m).dist N ≤ W then ‖d.alpha n‖ * ‖lowBeta d T m‖ else 0
+Command exited with non-zero status 1
+elapsed=4.36 rss_kb=7726376 exit=1

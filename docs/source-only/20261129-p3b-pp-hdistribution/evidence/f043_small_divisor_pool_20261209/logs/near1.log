@@ -1,0 +1,27 @@
+ImbalancedChen/P3BActualFarLowBetaNearMass.lean:58:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ x ∈ ?m.449, ∑ y ∈ ?m.450, ?m.451 x y
+in the target expression
+  ∑ m ∈ d.betaCarrier with (n * m).dist N ≤ W, ‖d.alpha n‖ * ‖lowBeta d T m‖ =
+    ∑ x ∈ Icc (N - W) (N + W), ∑ m ∈ d.betaCarrier with n * m = x, ‖d.alpha n‖ * ‖lowBeta d T m‖
+
+N W : ℕ
+d : MediumAtom
+T : ℝ
+hW : W < N
+ha : ∀ n ∈ d.alphaCarrier, ‖d.alpha n‖ ≤ 1
+hb : ∀ m ∈ d.betaCarrier, ‖d.beta m‖ ≤ ↑(#m.divisors) ^ 11
+a : MediumAtom :=
+  { U := d.U, V := d.V, Q1 := d.Q1, Q2 := d.Q2, Q3 := d.Q3, residue := d.residue, intervalLo := d.intervalLo,
+    intervalHi := d.intervalHi, alpha := fun n => ↑‖d.alpha n‖, beta := fun m => ↑‖lowBeta d T m‖, gamma1 := d.gamma1,
+    gamma2 := d.gamma2, gamma3 := d.gamma3 }
+ha' : ∀ n ∈ a.alphaCarrier, ‖a.alpha n‖ ≤ 1
+hb' : ∀ m ∈ a.betaCarrier, ‖a.beta m‖ ≤ ↑(#m.divisors) ^ 11
+C : ℕ → ℝ := fun x => ∑ n ∈ d.alphaCarrier, ∑ m ∈ d.betaCarrier with n * m = x, ‖d.alpha n‖ * ‖lowBeta d T m‖
+hC : ∀ (x : ℕ), 0 < x → C x ≤ ↑(#x.divisors) ^ 12
+hdist : ∀ (n m : ℕ), (n * m).dist N ≤ W ↔ n * m ∈ Icc (N - W) (N + W)
+n : ℕ
+a✝ : n ∈ d.alphaCarrier
+⊢ ∑ m ∈ d.betaCarrier with (n * m).dist N ≤ W, ‖d.alpha n‖ * ‖lowBeta d T m‖ =
+    ∑ x ∈ Icc (N - W) (N + W), ∑ m ∈ d.betaCarrier with n * m = x, ‖d.alpha n‖ * ‖lowBeta d T m‖
+Command exited with non-zero status 1
+elapsed=4.28 rss_kb=7725920 exit=1
