@@ -82,8 +82,14 @@ private theorem positive_cube (i : Position) :
     (rawRow i).originalBox ⊆ P1LiteralVariableFifthCompactSupplier.positiveCube (1/400 : ℝ) (19/96 : ℝ) := by
   intro t ht k _
   have h := (facts i).2.1 k
-  exact ⟨(show (1/400 : ℝ) ≤ ((rawRow i).lower k : ℝ) by exact_mod_cast h.1).trans (ht k).1,
-    (ht k).2.le.trans (by exact_mod_cast h.2)⟩
+  exact ⟨(show (1/400 : ℝ) ≤ ((rawRow i).lower k : ℝ) by
+      have hR := Rat.cast_le (K := ℝ).mpr h.1
+      push_cast at hR
+      exact hR).trans (ht k).1,
+    (ht k).2.le.trans (by
+      have hR := Rat.cast_le (K := ℝ).mpr h.2
+      push_cast at hR
+      exact hR)⟩
 
 private theorem box_finite (i : Position) : volume (rawRow i).originalBox < ⊤ :=
   (measure_mono (positive_cube i)).trans_lt (isCompact_univ_pi (fun _ : Fin 5 => isCompact_Icc)).measure_lt_top
