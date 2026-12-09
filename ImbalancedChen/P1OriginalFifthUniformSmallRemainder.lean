@@ -118,7 +118,8 @@ theorem exists_eventually_cellDifference_quadratic :
         actualSmallRosserMinusDensity N cap (p 4 : ℝ)
           ((N : ℝ) ^ (old5 e chi m omega J4 cap4 j : ℝ) / (∏ i, p i : ℕ))) *
           Real.log (N : ℝ) / singularSeries N := by
-    simp only [cellDifference, actualPrimeTupleOwnCubeMinus, if_pos hgateNew, if_pos hgateOld]
+    simp only [cellDifference, actualPrimeTupleOwnCubeMinus,
+      show (Fin.last 4 : Fin 5) = 4 by decide, if_pos hgateNew, if_pos hgateOld]
     ring
   rw [heq]
   simpa only [logCoordinate, actualPrimeTupleLog] using hb
