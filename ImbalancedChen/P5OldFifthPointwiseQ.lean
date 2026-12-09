@@ -18,12 +18,12 @@ open P5OldFifthFrozenGapConcavity
 abbrev Point := Fin 5 → ℝ
 
 def sum5 (t : Point) : ℝ := ∑ i : Fin 5, t i
-def residual (λ : ℝ) (t : Point) : ℝ := (λ - sum5 t) / t 4
+def residual (lam : ℝ) (t : Point) : ℝ := (lam - sum5 t) / t 4
 def firstF (s : ℝ) : ℝ := Real.log (s - 1) / s
 def Q (b u : ℝ) : ℝ := firstF b - firstF (b - u)
 
 theorem firstF_two : firstF 2 = 0 := by
-  simp [firstF]
+  norm_num [firstF]
 
 /-- Concavity makes backward increments decrease as their right
 endpoint moves right. This is the precise comparison needed for Q. -/
@@ -36,15 +36,14 @@ theorem backward_increment_of_concave
   · have hbs : b = s := by linarith
     have hu0 : u = 0 := by linarith
     simp [Q, hbs, hu0]
-  · have hD : 0 < b - s + u := by linarith
+  · have hD : 0 < b - s + u := lt_of_le_of_ne (by linarith) (Ne.symm hzero)
     let α := (b - s) / (b - s + u)
     let β := u / (b - s + u)
     have hα : 0 ≤ α := div_nonneg (sub_nonneg.mpr hsb) hD.le
     have hβ : 0 ≤ β := div_nonneg hu hD.le
     have hsum : α + β = 1 := by
       dsimp [α, β]
-      field_simp [hD.ne']
-      ring
+      field_simp [hD.ne'] <;> ring
     have ha : s - u ∈ Icc (2 : ℝ) 4 :=
       ⟨hs2, by linarith⟩
     have hb : b ∈ Icc (2 : ℝ) 4 :=
@@ -53,12 +52,10 @@ theorem backward_increment_of_concave
     have hsecond := hconc.2 ha hb hβ hα (by linarith [hsum])
     have hm1 : α * (s - u) + β * b = s := by
       dsimp [α, β]
-      field_simp [hD.ne']
-      ring
+      field_simp [hD.ne'] <;> ring
     have hm2 : β * (s - u) + α * b = b - u := by
       dsimp [α, β]
-      field_simp [hD.ne']
-      ring
+      field_simp [hD.ne'] <;> ring
     simp only [smul_eq_mul, hm1] at hfirst
     simp only [smul_eq_mul, hm2] at hsecond
     have heq :
@@ -73,35 +70,36 @@ theorem backward_increment_of_concave
 
 /-- The literal strict own-cube gate agrees with the clamped first
 Rosser interval profile, including equality at the threshold. -/
-theorem gatedProfile_eq_first (λ : ℝ) (t : Point)
+theorem gatedProfile_eq_first (lam : ℝ) (t : Point)
     (ht : 0 < t 4)
-    (hfour : max 2 (residual λ t) ≤ 4) :
-    primeOwnCubeGatedProfile λ t =
-      (4 / t 4) * firstF (max 2 (residual λ t)) := by
-  have htwo : 2 ≤ max 2 (residual λ t) := le_max_left _ _
-  by_cases hg : ownCubeThreshold t < λ
-  · have hg' : primeTupleOwnCubeForm t < λ := by
+    (hfour : max 2 (residual lam t) ≤ 4) :
+    primeOwnCubeGatedProfile lam t =
+      (4 / t 4) * firstF (max 2 (residual lam t)) := by
+  have htwo : 2 ≤ max 2 (residual lam t) := le_max_left _ _
+  by_cases hg : ownCubeThreshold t < lam
+  · have hg' : primeTupleOwnCubeForm t < lam := by
       simpa [primeTupleOwnCubeForm, ownCubeThreshold, sum5] using hg
-    have hres : 2 < residual λ t := by
+    have hres : 2 < residual lam t := by
       apply (lt_div_iff₀ ht).2
       dsimp [residual, sum5, ownCubeThreshold] at *
       linarith
-    have hmax : max 2 (residual λ t) = residual λ t :=
+    have hmax : max 2 (residual lam t) = residual lam t :=
       max_eq_right hres.le
     simp only [primeOwnCubeGatedProfile, if_pos hg',
       primeTupleMinusProfile]
+    change (2 * Real.exp (-Real.eulerMascheroniConstant) / t 4) * suzukiContinuousLowerFactor (max 2 (residual lam t)) = _
     rw [suzukiContinuousLowerFactor_firstInterval_eq
-      (max 2 (residual λ t)) htwo hfour]
-    simp only [firstF, residual, sum5, Real.exp_neg]
-    field_simp [ht.ne', Real.exp_ne_zero]
-    ring
-  · have hng : ¬ primeTupleOwnCubeForm t < λ := by
+      (max 2 (residual lam t)) htwo hfour]
+    have hmax0 : max 2 (residual lam t) ≠ 0 := by linarith
+    simp only [firstF, Real.exp_neg]
+    field_simp [ht.ne', Real.exp_ne_zero, hmax0] <;> ring
+  · have hng : ¬ primeTupleOwnCubeForm t < lam := by
       simpa [primeTupleOwnCubeForm, ownCubeThreshold, sum5] using hg
-    have hres : residual λ t ≤ 2 := by
+    have hres : residual lam t ≤ 2 := by
       apply (div_le_iff₀ ht).2
       dsimp [residual, sum5, ownCubeThreshold] at *
       linarith
-    have hmax : max 2 (residual λ t) = 2 := max_eq_left hres
+    have hmax : max 2 (residual lam t) = 2 := max_eq_left hres
     simp [primeOwnCubeGatedProfile, hng, hmax, firstF_two]
 
 /-- Original strict-gate pointwise bridge for the positive-part
