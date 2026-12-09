@@ -1,0 +1,23 @@
+ImbalancedChen/P3BActualFarLowBetaSmallDivisor.lean:90:4: error: unsolved goals
+case neg
+N q e W : ℕ
+d : MediumAtom
+T E : ℝ
+he : 0 < e
+heq : e ∣ q
+hN : N.Coprime q
+hE : 0 ≤ E
+hSW : ∀ (a : ℕ), a.Coprime e → ‖d.auxSWError q e a‖ ≤ E * ↑(#q.divisors)
+A : ℕ → ℕ → ℂ := fun n m => if n.Coprime q then d.alpha n * centeredDivisorKernel N (n * m) e else 0
+F : ℕ → ℂ := fun m => ∑ n ∈ d.alphaCarrier with W < (n * m).dist N, A n m
+G : ℕ → ℂ := fun m => ∑ n ∈ d.alphaCarrier with (n * m).dist N ≤ W, A n m
+hphi : ↑e.totient ≠ 0
+hEq : ↑e.totient * lowBetaFarCentered N q e W d T = ∑ m ∈ d.betaCarrier, if m.Coprime q then F m * lowBeta d T m else 0
+hSplit : ∀ (m : ℕ), F m + G m = ∑ n ∈ d.alphaCarrier, A n m
+hK : ∀ (x : ℕ), ‖centeredDivisorKernel N x e‖ ≤ ↑e.totient + 1
+m n : ℕ
+a✝ : n ∈ {n ∈ d.alphaCarrier | (n * m).dist N ≤ W}
+h✝ : ¬n.Coprime q
+⊢ 0 ≤ (↑e.totient + 1) * ‖d.alpha n‖
+Command exited with non-zero status 1
+elapsed=34.17 rss_kb=7708392 exit=1

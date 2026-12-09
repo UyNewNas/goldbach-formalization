@@ -1,0 +1,44 @@
+ImbalancedChen/P3BActualFarLowBetaSmallDivisor.lean:162:35: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  LE (ℝ → BoundedContinuousFunction ℝ ℂ)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+ImbalancedChen/P3BActualFarLowBetaSmallDivisor.lean:186:63: error: unsolved goals
+R S N q W : ℕ
+d : MediumAtom
+T E : ℝ
+hq : 0 < q
+hE : 0 ≤ E
+hSW : ∀ (e : ℕ), 0 < e → e ∣ q → e ≤ S → ∀ (a : ℕ), a.Coprime e → ‖d.auxSWError q e a‖ ≤ E * ↑(#q.divisors)
+B : ℝ := ∑ m ∈ d.betaCarrier, ‖lowBeta d T m‖
+A : ℝ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with (n * m).dist N ≤ W, ‖d.alpha n‖ * ‖lowBeta d T m‖
+C : ℝ := ↑S * (E * ↑(#q.divisors)) * B + (↑S + 1) * A
+hB : 0 ≤ B
+hA : 0 ≤ A
+hC : 0 ≤ C
+hN : N.Coprime q
+f : ℕ
+hf : f ∈ {f ∈ q.divisors | R < f}
+hfq : f ∣ q
+⊢ #(if sorry () then f.divisors else ∅) = #({e ∈ f.divisors | e ≤ S}) ∨ C = 0
+ImbalancedChen/P3BActualFarLowBetaSmallDivisor.lean:194:37: error(lean.unknownIdentifier): Unknown identifier `f`
+ImbalancedChen/P3BActualFarLowBetaSmallDivisor.lean:196:83: error: unsolved goals
+R S N q W : ℕ
+d : MediumAtom
+T E : ℝ
+hq : 0 < q
+hE : 0 ≤ E
+hSW : ∀ (e : ℕ), 0 < e → e ∣ q → e ≤ S → ∀ (a : ℕ), a.Coprime e → ‖d.auxSWError q e a‖ ≤ E * ↑(#q.divisors)
+B : ℝ := ∑ m ∈ d.betaCarrier, ‖lowBeta d T m‖
+A : ℝ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with (n * m).dist N ≤ W, ‖d.alpha n‖ * ‖lowBeta d T m‖
+C : ℝ := ↑S * (E * ↑(#q.divisors)) * B + (↑S + 1) * A
+hB : 0 ≤ B
+hA : 0 ≤ A
+hC : 0 ≤ C
+hN : N.Coprime q
+hfbound :
+  ∀ f ∈ {f ∈ q.divisors | R < f},
+    ‖∑ e ∈ f.divisors with e ≤ S, ↑(ArithmeticFunction.moebius (f / e)) * ↑e.totient * lowBetaFarCentered N q e W d T‖ ≤
+      ↑(#q.divisors) * C
+⊢ #(if R < sorry () then q.divisors else ∅) = #({f ∈ q.divisors | R < f}) ∨ q = 0 ∨ C = 0
+Command exited with non-zero status 1
+elapsed=7.01 rss_kb=7742052 exit=1

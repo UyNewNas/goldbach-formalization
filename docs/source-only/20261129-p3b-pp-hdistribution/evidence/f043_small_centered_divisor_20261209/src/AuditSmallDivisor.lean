@@ -1,0 +1,3 @@
+import ImbalancedChen.P3BActualFarLowBetaSmallDivisor
+#print axioms ImbalancedChen.P3BActualTaggedSmoothRemainder.lowBetaFarCentered_weighted_norm_le
+#print axioms ImbalancedChen.P3BActualTaggedSmoothRemainder.lowBetaFarSmallDivisor_norm_le
