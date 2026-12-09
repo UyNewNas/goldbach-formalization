@@ -96,3 +96,12 @@ F043 Above signed remainder 和其余 hUpper 前提也不由此关闭。
 
 原 `B_EXTERNAL_INPUTS.json`、八字段源、冻结公式与 S2 保持字节不变。
 此次提交只更新工作优先级及边界记录，没有宣称新证明。
+
+
+## 同日续轮：实际对象查询与 Gaussian 整段下界诊断
+
+在固定头 fb3d2dd5814c01de2dafbf3f63514830ce0c8639 上，已实际检查最近验收环境的 28 个 LEAN_PATH 目录；所查 canonical eigenbasis 供应链未找到可复用对象。对原 δ=0 未截断物理探针，进一步得到 W_K(t)≤π³t coth(πt)，t=0 的值为 π²，排除了整个累计谱截断上统一 cK 下界的这一具体捷径。此结果不否定原 F041/S05、谱壳或其他探针方案，也未识别该标量权与 limitEnergy。
+
+新原 F、必要证明祖先、Lean 编译和内核验收均为 0；原八字段及外部边界不变。
+
+[精确推导、对象查询与可复现核查](../f041_offdiagonal_binding_20261209/README.md)
