@@ -1,0 +1,152 @@
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:104:8: error: unsolved goals
+case pos
+N e k W : ℕ
+d : MediumAtom
+T : ℝ
+he : 0 < e
+hN : N.Coprime (e * k)
+hT : 0 < T
+K : ℕ → ℂ := fun x => if x.Coprime (e * k) then (if x ≡ N [MOD e] then 1 else 0) - 1 / ↑e.totient else 0
+F : ℕ → ℕ → ℂ := fun n m => d.alpha n * lowBeta d T m * K (n * m)
+A : ℂ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with W < (n * m).dist N, F n m
+G : ℂ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with (n * m).dist N ≤ W, F n m
+hNe : N.Coprime e
+hphi : ↑e.totient ≠ 0
+m : ℕ
+a✝¹ : m ∈ d.betaCarrier
+n : ℕ
+a✝ : n ∈ d.alphaCarrier
+h : W < (n * m).dist N
+hu : (n * m).Coprime (e * k)
+hc : n * m ≡ N [MOD e]
+⊢ (if (n * m).Coprime (e * k) ∧ True then d.alpha n * lowBeta d T m else 0) -
+      (if (n * m).Coprime (e * k) then d.alpha n * lowBeta d T m else 0) * (↑e.totient)⁻¹ =
+    d.alpha n * lowBeta d T m * if (n * m).Coprime (e * k) then 1 - (↑e.totient)⁻¹ else 0
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:106:8: error: unsolved goals
+case neg
+N e k W : ℕ
+d : MediumAtom
+T : ℝ
+he : 0 < e
+hN : N.Coprime (e * k)
+hT : 0 < T
+K : ℕ → ℂ := fun x => if x.Coprime (e * k) then (if x ≡ N [MOD e] then 1 else 0) - 1 / ↑e.totient else 0
+F : ℕ → ℕ → ℂ := fun n m => d.alpha n * lowBeta d T m * K (n * m)
+A : ℂ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with W < (n * m).dist N, F n m
+G : ℂ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with (n * m).dist N ≤ W, F n m
+hNe : N.Coprime e
+hphi : ↑e.totient ≠ 0
+m : ℕ
+a✝¹ : m ∈ d.betaCarrier
+n : ℕ
+a✝ : n ∈ d.alphaCarrier
+h : W < (n * m).dist N
+hu : (n * m).Coprime (e * k)
+hc : ¬n * m ≡ N [MOD e]
+⊢ (if (n * m).Coprime (e * k) ∧ False then d.alpha n * lowBeta d T m else 0) -
+      (if (n * m).Coprime (e * k) then d.alpha n * lowBeta d T m else 0) * (↑e.totient)⁻¹ =
+    d.alpha n * lowBeta d T m * if (n * m).Coprime (e * k) then -(↑e.totient)⁻¹ else 0
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:146:8: error: unsolved goals
+case neg
+N e k W : ℕ
+d : MediumAtom
+T : ℝ
+he : 0 < e
+hN : N.Coprime (e * k)
+hT : 0 < T
+K : ℕ → ℂ := fun x => if x.Coprime (e * k) then (if x ≡ N [MOD e] then 1 else 0) - 1 / ↑e.totient else 0
+F : ℕ → ℕ → ℂ := fun n m => d.alpha n * lowBeta d T m * K (n * m)
+A : ℂ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with W < (n * m).dist N, F n m
+G : ℂ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with (n * m).dist N ≤ W, F n m
+hNe : N.Coprime e
+hphi : ↑e.totient ≠ 0
+hfar : lowBetaFarCentered N (e * k) e W d T = A
+hsum : A + G = ∑ n ∈ d.alphaCarrier, ∑ m ∈ d.betaCarrier, F n m
+n : ℕ
+a✝¹ : n ∈ (cofactorLowAtom d N k T).alphaCarrier
+m : ℕ
+a✝ : m ∈ (cofactorLowAtom d N k T).betaCarrier
+hmod : n * m ≡ N [MOD e] → (n * m).Coprime e
+hn : n.Coprime k
+hm : m.Coprime k
+hk : (n * m).Coprime k
+hu : ¬(n * m).Coprime e
+hp : ¬(n * m).Coprime (e * k)
+⊢ n * m ≡ N [MOD e] → m.Coprime k → n.Coprime k → T = 0 ∨ d.alpha n = 0 ∨ lowBeta d T m = 0 ∨ T = 0
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:104:25: error: This simp argument is unused:
+  hu
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [F, K, hc, true_and, if_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:104:31: error: This simp argument is unused:
+  true_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [F, K, hu, hc, if_true]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:106:25: error: This simp argument is unused:
+  hu
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [F, K, hc, true_and, if_true, if_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:106:31: error: This simp argument is unused:
+  true_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [F, K, hu, hc, if_true, if_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:106:40: error: This simp argument is unused:
+  if_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [F, K, hu, hc, true_and, if_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:147:16: error: This simp argument is unused:
+  hn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hm, hu, hp, fun h => hu (hmod h)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:147:19: error: This simp argument is unused:
+  hm
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hn, hu, hp, fun h => hu (hmod h)]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:147:28: error: This simp argument is unused:
+  fun h => hu (hmod h)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hn, hm, hu, hp]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:150:14: error: This simp argument is unused:
+  hn
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hm, hk]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Command exited with non-zero status 1
+elapsed=10.14 rss_kb=7504340 exit=1

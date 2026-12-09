@@ -1,0 +1,66 @@
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:104:32: error: Invalid `⟨...⟩` notation: The expected type of this term could not be determined
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:104:8: error: unsolved goals
+case pos
+N e k W : ℕ
+d : MediumAtom
+T : ℝ
+he : 0 < e
+hN : N.Coprime (e * k)
+hT : 0 < T
+K : ℕ → ℂ := fun x => if x.Coprime (e * k) then (if x ≡ N [MOD e] then 1 else 0) - 1 / ↑e.totient else 0
+F : ℕ → ℕ → ℂ := fun n m => d.alpha n * lowBeta d T m * K (n * m)
+A : ℂ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with W < (n * m).dist N, F n m
+G : ℂ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with (n * m).dist N ≤ W, F n m
+hNe : N.Coprime e
+hphi : ↑e.totient ≠ 0
+m : ℕ
+a✝¹ : m ∈ d.betaCarrier
+n : ℕ
+a✝ : n ∈ d.alphaCarrier
+h : W < (n * m).dist N
+hu : (n * m).Coprime (e * k)
+hc : n * m ≡ N [MOD e]
+⊢ (-(d.alpha n * lowBeta d T m * (↑e.totient)⁻¹) +
+      if (n * m).Coprime (e * k) ∧ n * m ≡ N [MOD e] then d.alpha n * lowBeta d T m else 0) =
+    d.alpha n * lowBeta d T m - d.alpha n * lowBeta d T m * (↑e.totient)⁻¹
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:106:45: error: Invalid projection: Type of
+  h
+is not known; cannot resolve projection `2`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:106:8: error: unsolved goals
+case neg
+N e k W : ℕ
+d : MediumAtom
+T : ℝ
+he : 0 < e
+hN : N.Coprime (e * k)
+hT : 0 < T
+K : ℕ → ℂ := fun x => if x.Coprime (e * k) then (if x ≡ N [MOD e] then 1 else 0) - 1 / ↑e.totient else 0
+F : ℕ → ℕ → ℂ := fun n m => d.alpha n * lowBeta d T m * K (n * m)
+A : ℂ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with W < (n * m).dist N, F n m
+G : ℂ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with (n * m).dist N ≤ W, F n m
+hNe : N.Coprime e
+hphi : ↑e.totient ≠ 0
+m : ℕ
+a✝¹ : m ∈ d.betaCarrier
+n : ℕ
+a✝ : n ∈ d.alphaCarrier
+h : W < (n * m).dist N
+hu : (n * m).Coprime (e * k)
+hc : ¬n * m ≡ N [MOD e]
+⊢ (-(d.alpha n * lowBeta d T m * (↑e.totient)⁻¹) +
+      if (n * m).Coprime (e * k) ∧ n * m ≡ N [MOD e] then d.alpha n * lowBeta d T m else 0) =
+    -(d.alpha n * lowBeta d T m * (↑e.totient)⁻¹)
+Command exited with non-zero status 1
+elapsed=9.85 rss_kb=7516976 exit=1

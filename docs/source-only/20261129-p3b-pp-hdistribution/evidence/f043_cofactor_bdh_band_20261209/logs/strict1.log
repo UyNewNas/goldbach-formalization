@@ -1,0 +1,54 @@
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:13:28: error: unexpected identifier; expected '}'
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:38:2: error: 'change' tactic failed, pattern
+  ‖(∑ χ ∈ C,
+          χ ↑N * bdhAmplitude d.alphaCarrier (fun n => if n.Coprime k then d.alpha n else 0) 1 e χ *
+            bdhAmplitude d.betaCarrier (fun m => if m.Coprime k then lowBeta d T m / ↑T else 0) 1 e χ) /
+        ↑e.totient‖ ≤
+    ?m.97
+is not definitionally equal to target
+  ‖(∑ chi ∈ univ.erase 1,
+          chi ↑N * bdhAmplitude (cofactorLowAtom d N k T).alphaCarrier (cofactorLowAtom d N k T).alpha 1 e chi *
+            bdhAmplitude (cofactorLowAtom d N k T).betaCarrier (cofactorLowAtom d N k T).beta 1 e chi) /
+        ↑e.totient‖ ≤
+    √(centeredEnergy d.alphaCarrier d.alpha e k) * √(centeredEnergy d.betaCarrier (fun m => lowBeta d T m / ↑T) e k)
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:93:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ a ∈ ?m.206 with ?p a, ?f a
+in the target expression
+  ∑ x ∈ d.alphaCarrier,
+      ∑ x_1 ∈ d.betaCarrier,
+        ((if W < (x * x_1).dist N then
+            if (x * x_1).Coprime (e * k) ∧ x * x_1 ≡ N [MOD e] then d.alpha x * lowBeta d T x_1 else 0
+          else 0) -
+          (if W < (x * x_1).dist N then if (x * x_1).Coprime (e * k) then d.alpha x * lowBeta d T x_1 else 0 else 0) /
+            ↑e.totient) =
+    ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with W < (n * m).dist N, F n m
+
+N e k W : ℕ
+d : MediumAtom
+T : ℝ
+he : 0 < e
+hN : N.Coprime (e * k)
+hT : 0 < T
+K : ℕ → ℂ := fun x => if x.Coprime (e * k) then (if x ≡ N [MOD e] then 1 else 0) - 1 / ↑e.totient else 0
+F : ℕ → ℕ → ℂ := fun n m => d.alpha n * lowBeta d T m * K (n * m)
+A : ℂ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with W < (n * m).dist N, F n m
+G : ℂ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with (n * m).dist N ≤ W, F n m
+hNe : N.Coprime e
+hphi : ↑e.totient ≠ 0
+⊢ ∑ x ∈ d.alphaCarrier,
+      ∑ x_1 ∈ d.betaCarrier,
+        ((if W < (x * x_1).dist N then
+            if (x * x_1).Coprime (e * k) ∧ x * x_1 ≡ N [MOD e] then d.alpha x * lowBeta d T x_1 else 0
+          else 0) -
+          (if W < (x * x_1).dist N then if (x * x_1).Coprime (e * k) then d.alpha x * lowBeta d T x_1 else 0 else 0) /
+            ↑e.totient) =
+    ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with W < (n * m).dist N, F n m
+ImbalancedChen/P3BActualFarLowBetaCofactorBDH.lean:132:4: error: 'change' tactic failed, pattern
+  ↑T *
+      (((if n.Coprime k then d.alpha n else 0) * if m.Coprime k then lowBeta d T m / ↑T else 0) *
+        finiteProductKernel e N (n * m)) =
+    ?m.414
+is not definitionally equal to target
+  ↑T * ((cofactorLowAtom d N k T).alpha n * (cofactorLowAtom d N k T).beta m * finiteProductKernel e N (n * m)) = F n m
+Command exited with non-zero status 1
+elapsed=13.60 rss_kb=7511312 exit=1

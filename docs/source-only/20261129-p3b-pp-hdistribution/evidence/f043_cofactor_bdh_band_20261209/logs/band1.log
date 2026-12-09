@@ -1,0 +1,43 @@
+ImbalancedChen/P3BActualFarLowBetaCofactorBand.lean:78:26: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ x ∈ ?m.1032, ?m.1034 x + ∑ x ∈ ?m.1032, ?m.1035 x
+in the target expression
+  ∑ e ∈ I,
+      ↑(#e.divisors) *
+        (T * (√(a e) * √(b e)) +
+          ∑ i ∈ d.betaCarrier, 2 * ∑ n ∈ d.alphaCarrier with (n * i).dist N ≤ W, ‖d.alpha n‖ * ‖lowBeta d T i‖) =
+    ∑ i ∈ I, T * (↑(#i.divisors) * (√(a i) * √(b i))) +
+      (∑ i ∈ d.betaCarrier, 2 * ∑ n ∈ d.alphaCarrier with (n * i).dist N ≤ W, ‖d.alpha n‖ * ‖lowBeta d T i‖) *
+        ∑ e ∈ I, ↑(#e.divisors)
+
+N k S H W : ℕ
+d : MediumAtom
+T : ℝ
+hT : 0 < T
+hH : 1 ≤ H
+hV : 1 ≤ d.V
+hHV : ↑H ≤ d.V
+I : Finset ℕ := Icc 1 H
+J : Finset ℕ := {e ∈ I | S < e ∧ N.Coprime (e * k)}
+a : ℕ → ℝ := fun e => centeredEnergy d.alphaCarrier d.alpha e k
+b : ℕ → ℝ := fun e => centeredEnergy d.betaCarrier (fun m => lowBeta d T m / ↑T) e k
+M : ℝ := ∑ m ∈ d.betaCarrier, ∑ n ∈ d.alphaCarrier with (n * m).dist N ≤ W, ‖d.alpha n‖ * ‖lowBeta d T m‖
+ha : ∀ (e : ℕ), 0 ≤ a e
+hb : ∀ (e : ℕ), 0 ≤ b e
+hM : 0 ≤ M
+hnorm : ∀ m ∈ d.betaCarrier, ‖lowBeta d T m / ↑T‖ ≤ 1
+hI : Ioc 0 H = I
+hbeta : ∑ e ∈ I, ↑(#e.divisors) ^ 2 * b e ≤ 6 * d.V ^ 2 * (1 + Real.log ↑H) ^ 4
+hcs : (∑ i ∈ I, √(a i) * (↑(#i.divisors) * √(b i))) ^ 2 ≤ (∑ i ∈ I, √(a i) ^ 2) * ∑ i ∈ I, (↑(#i.divisors) * √(b i)) ^ 2
+hleft : 0 ≤ ∑ e ∈ I, √(a e) * (↑(#e.divisors) * √(b e))
+hcross : ∑ e ∈ I, √(a e) * (↑(#e.divisors) * √(b e)) ≤ √((∑ x ∈ I, a x) * ∑ x ∈ I, ↑(#x.divisors) ^ 2 * b x)
+hcs' : ∑ e ∈ I, ↑(#e.divisors) * (√(a e) * √(b e)) ≤ √(∑ e ∈ I, a e) * √(6 * d.V ^ 2 * (1 + Real.log ↑H) ^ 4)
+hmass : ∑ e ∈ I, ↑(#e.divisors) ≤ ↑H * (1 + Real.log ↑H)
+⊢ ∑ e ∈ I,
+      ↑(#e.divisors) *
+        (T * (√(a e) * √(b e)) +
+          ∑ i ∈ d.betaCarrier, 2 * ∑ n ∈ d.alphaCarrier with (n * i).dist N ≤ W, ‖d.alpha n‖ * ‖lowBeta d T i‖) =
+    ∑ i ∈ I, T * (↑(#i.divisors) * (√(a i) * √(b i))) +
+      (∑ i ∈ d.betaCarrier, 2 * ∑ n ∈ d.alphaCarrier with (n * i).dist N ≤ W, ‖d.alpha n‖ * ‖lowBeta d T i‖) *
+        ∑ e ∈ I, ↑(#e.divisors)
+Command exited with non-zero status 1
+elapsed=9.30 rss_kb=7570848 exit=1
