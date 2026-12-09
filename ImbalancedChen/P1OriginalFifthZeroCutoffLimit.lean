@@ -104,7 +104,8 @@ theorem cauchy_selectedIntegral_at_zero
   refine ⟨I '' Ioo 0 delta, ?_, ?_⟩
   · apply Filter.mem_map.2
     filter_upwards [self_mem_nhdsWithin,
-      (Iio_mem_nhds hdelta).filter_mono nhdsWithin_le_nhds] with a ha haD
+      (show ∀ᶠ a : ℝ in 𝓝[Ioi 0] (0 : ℝ), a < delta from
+        Filter.Eventually.filter_mono nhdsWithin_le_nhds (Iio_mem_nhds hdelta))] with a ha haD
     exact ⟨a, ⟨ha, haD⟩, rfl⟩
   · intro x hx y hy
     obtain ⟨a, ⟨ha, had⟩, rfl⟩ := hx
