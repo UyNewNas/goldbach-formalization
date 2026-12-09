@@ -88,12 +88,8 @@ private theorem candidate_f041_from_one_quotient_maass_oldspace_family
     (mS : ∀ z, MB z → Submodule ℂ (QuotientL2 z.val))
     (me : ∀ z k, OrthonormalBasis (MI z k) ℂ (mS z k))
     (mf : ∀ z k, MD z k → mS z k)
-    (hmf : ∀ z k d, ‖mf z k d‖ = 1)
     (mξ : ∀ z k, MI z k → MD z k → ℂ)
     (hmExpand : ∀ z k i, me z k i = ∑ d, mξ z k i d • mf z k d)
-    (mXi : ℝ≥0)
-    (hmCoeff : ∀ z k i d, ‖mξ z k i d‖ ≤ (mXi : ℝ))
-    (hmCardDilations : ∀ z k, Fintype.card (MD z k) ≤ z.val.divisors.card)
     (mF : ∀ z k, MD z k → Gamma0OrbitSpace z.val → ℂ)
     (hmF : ∀ z k d, MemLp (mF z k d) 2 (carrierPushforward z.val))
     (hmE : ∀ z k i, (me z k i : QuotientL2 z.val) =
@@ -103,15 +99,15 @@ private theorem candidate_f041_from_one_quotient_maass_oldspace_family
     (hmRowD : ∀ z k d m, m ≠ 0 → ∀ y : ℝ, 0 < y →
       frameFourier z.val (NeZero.pos z.val) (originalFrame true) (mF z k d) m y =
         orderRadial m (maassOrderAt (mLambda z k)) y * mRD z k d m)
-    (mLam : ∀ z, ℤ → ℕ → ∀ k, MD z k → ℂ)
+    (mLam : ∀ z, ℤ → ℕ → MB z → ℂ)
     (hmLam : ∀ (z : ℕ+) (s : ℤ), s = 1 ∨ s = -1 →
-      ∀ (A : ℕ), 0 < A → A.Coprime z.val → ∀ k d,
-        ‖mLam z s A k d‖ ≤ (A.divisors.card : ℝ) * (A : ℝ) ^ (7/64 : ℝ))
+      ∀ (A : ℕ), 0 < A → A.Coprime z.val → ∀ k,
+        ‖mLam z s A k‖ ≤ (A.divisors.card : ℝ) * (A : ℝ) ^ (7/64 : ℝ))
     (hmABL : ∀ (z : ℕ+) (s : ℤ), s = 1 ∨ s = -1 →
       ∀ (A : ℕ), 0 < A → A.Coprime z.val → ∀ k d (n : ℕ),
       0 < n → n.Coprime A →
         mRD z k d (s * (A : ℤ) * (n : ℤ)) =
-          mLam z s A k d * P3Period64NativeReconstructionSourceOnly.e
+          mLam z s A k * P3Period64NativeReconstructionSourceOnly.e
             ((s : ℝ) * ((A : ℝ) - 1) * (n : ℝ) / z.val) *
             mRD z k d (s * (n : ℤ)))
     {ν : ℕ+ → ℕ → Type*} [∀ z j, Fintype (ν z j)]
@@ -237,7 +233,7 @@ private theorem candidate_f041_from_one_quotient_maass_oldspace_family
       intro z
       exact Classical.choose_spec (actual_maass_basis_fourier_rows_of_quotient z.val
         (eigenvalue z) (U z) (hU z) (hu z) (hPDE z))
-    let K : ℝ≥0 := mXi ^ 2
+    let K : ℝ≥0 := 1
     have hRaw (z : ℕ+) (s : ℤ) (hs : s = 1 ∨ s = -1)
         (A : ℕ) (hA : 0 < A) (hAz : A.Coprime z.val)
         (J : Finset ℕ) (b : ℕ → ℂ) (hJ : ∀ n ∈ J, 0 < n ∧ n.Coprime A)
@@ -252,13 +248,12 @@ private theorem candidate_f041_from_one_quotient_maass_oldspace_family
               R z true i (s * (n : ℤ))‖ ^ 2)) := by
       have h := F041MaassOldspaceCandidate20261210.actual_maass_weighted_oldspace_packet_le
         z.val (mIdx z) (eigenvalue z) (mLambda z) (hmLambda z)
-        (mS z) (me z) (mf z) (hmf z) (mξ z) (hmExpand z)
-        (mXi : ℝ) mXi.coe_nonneg (hmCoeff z) (hmCardDilations z)
+        (mS z) (me z) (mf z) (mξ z) (hmExpand z)
         (U z) (mF z) (hU z) (hmF z) (hmE z) (hmD z)
         (R z) (mRD z) (hRows z) (hmRowD z)
         s hs A hA hAz (mLam z s A) (hmLam z s hs A hA hAz)
         (fun hz => hmABL z s hs A hA hz) J b hJ weight
-      simpa only [K, NNReal.coe_pow, Nat.cast_one, mul_one] using h
+      simpa only [K, NNReal.coe_one, one_mul, Nat.cast_one, mul_one] using h
     have hMaassPacket : ∀ (z : ℕ+) (s : ℤ), s = 1 ∨ s = -1 →
         ∀ (V : ℝ), 1 ≤ V → ∀ (A : ℕ), 0 < A → A.Coprime z.val →
         ∀ (J : Finset ℕ) (b : ℕ → ℂ), (∀ n ∈ J, 0 < n ∧ n.Coprime A) →
