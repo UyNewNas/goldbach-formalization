@@ -72,7 +72,8 @@ theorem author_fraction_le_Q (b u : ℚ) (hb : 2 < b) (hu : 0 ≤ u) (hub : u �
   have hz : (1+z)/(1-z) = ((b : ℝ)-1)/(a-1) := by
     have hn : 1-z ≠ 0 := by linarith
     dsimp [z,a] at *
-    field_simp [hd.ne', ham.ne', hn] <;> ring
+    apply (div_eq_iff hn).2
+    field_simp [hd.ne', ham.ne'] <;> ring
   have hy : (1+y)/(1-y) = a-1 := by
     have hn : 1-y ≠ 0 := by linarith
     dsimp [y] at *
@@ -95,7 +96,8 @@ theorem author_fraction_le_Q (b u : ℚ) (hb : 2 < b) (hu : 0 ≤ u) (hub : u �
     rw [Real.log_div hbm.ne' ham.ne']
     unfold Q firstF
     dsimp [a]
-    field_simp [ha0.ne', (show 0 < (b : ℝ) by linarith).ne'] <;> ring
+    have hba : (b : ℝ) - (u : ℝ) ≠ 0 := by linarith
+    field_simp [hba, (show 0 < (b : ℝ) by linarith).ne'] <;> ring
   rw [hq]
   simpa [fractionBound, oddSumQ, oddSum, a, z, y] using
     (div_le_div_of_nonneg_right hnum (mul_pos ha0 (by linarith : 0 < (b : ℝ))).le)
