@@ -105,14 +105,16 @@ theorem actualNext5_le_initial_on_owner (e : ℚ) (he : 0 ≤ e) (chi : ℝ) (m 
     actualNext5 e chi m omega j rows4 licensed4 rows5 t ≤ initial (e : ℝ) := by
   have heR : (0 : ℝ) ≤ (e : ℝ) := by exact_mod_cast he
   have hs := ((mem_selectedFifthCells e chi m omega J5 j).mp hj).2.1
-  have hseed := (P1ActualCoarseLevelCeiling.selected_levelExponent_lt_initial
-    (e : ℝ) chi heR m _ hs).le
+  have hs' : HistoricalThirdCoarse.P1OriginalCoarseFifth.thirdOwner j ∈ cells (e : ℝ) chi m := hs
+  have hseed : P1ActualVariableFourthFifthCellTestLimit.selectedSeed e m j ≤ initial (e : ℝ) :=
+    (P1ActualCoarseLevelCeiling.selected_levelExponent_lt_initial
+      (e : ℝ) chi heR m _ hs').le
   have hcap : VariableEnvelope.cap - 2 * (e : ℝ) ≤ initial (e : ℝ) := by
     dsimp [VariableEnvelope.cap, initial, extendedDistributionCap]
     linarith
   have hthird : HistoricalThirdCoarse.P1OriginalCoarseFifth.thirdCellExponent
       (e : ℝ) chi m j = P1ActualVariableFourthFifthCellTestLimit.selectedSeed e m j := by
-    simp only [HistoricalThirdCoarse.P1OriginalCoarseFifth.thirdCellExponent, if_pos hs,
+    simp only [HistoricalThirdCoarse.P1OriginalCoarseFifth.thirdCellExponent, if_pos hs',
       P1ActualVariableFourthFifthCellTestLimit.selectedSeed]
   have hh := (actualNext5_mem_interval e chi m omega j rows4 licensed4 rows5 t).2
   simpa only [upperLevel, hthird, max_eq_left hseed, max_eq_left hcap] using hh
@@ -144,7 +146,8 @@ theorem actualKernel_domination (e : ℚ) (he : 0 ≤ e) (chi : ℝ) (m : ℕ)
   constructor
   · exact mul_nonneg (sub_nonneg.mpr hmono) hW
   · change (_ - _) * (∏ i : Fin 5, 1 / t i) ≤ (_ - _) * (∏ i : Fin 5, 1 / t i)
-    exact mul_le_mul_of_nonneg_right (by linarith) hW
+    exact mul_le_mul_of_nonneg_right
+      (sub_le_sub hnewmono holdmono) hW
 
 /-- The constructed majorant and actual local atom integrability imply
 full integrability by the same exact exhaustion. No full integral is an
