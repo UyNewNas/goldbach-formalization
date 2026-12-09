@@ -93,7 +93,8 @@ theorem integrableOn_coarseMajorant (e : ℚ) (he : 0 ≤ e) (chi : ℝ) (m : �
   have h := P1OriginalFifthUntruncatedIntegral.integrableOn_kernel_fullCell
     e chi m omega homega homegaRho Finset.univ (coarseCap4 e m) J5 (coarseCap5 e)
     (coarse_h34 e chi m omega) (coarse_h45 e he chi m omega J5) j hj
-  simpa only [coarse_old5_eq_seed, coarseCap5_cast, coarseMajorant] using h
+  rw [coarse_old5_eq_seed, coarseCap5_cast] at h
+  exact h
 
 /-- All selected raw seeds and actual fifth candidates are below initial.
 The actual old4 floor and every eligible fifth row remain present. -/
@@ -222,7 +223,7 @@ theorem tendsto_positive_cut_integral_of_integrable
     intro t
     by_cases ht : t ∈ truncatedCell e chi m omega a j
     · rw [indicator_of_mem ht]
-    · rw [indicator_of_not_mem ht]
+    · rw [indicator_of_notMem ht]
       simp
   have hpoint : ∀ᵐ t ∂volume.restrict K,
       Tendsto (fun a : ℝ => (truncatedCell e chi m omega a j).indicator f t)
