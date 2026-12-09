@@ -1,6 +1,5 @@
 import ImbalancedChen.Part3ActualMaassPacketApplication
 import ImbalancedChen.P3BM001ActualSquareE2W4B15OppositeMaassTrace
-import ImbalancedChen.Part3ActualHolomorphicPacketAssembly
 import ImbalancedChen.Part3ActualImaginaryKNonzero
 import ImbalancedChen.Part3ActualGeneralKRightEndpoint
 import ImbalancedChen.Part3ComplexOrderKQCalculus
@@ -14,6 +13,19 @@ its Lean acceptance is pending.
 The classical oldspace decomposition and signed low-level ABL relation
 are the original registered inputs, not new spectral assumptions.
 No aggregate hABL energy is assumed.
+At the literal cusp 1 (s_cusp=1), ABL arXiv:2005.13915v1,
+Lemma 3.1 proof, (3.5)-(3.6): d1=1,d2=d,P1=1,P2=d*ell,
+so P2/d2=ell for ALL dilations of a fixed newform of level ell.
+The transformed newform g depends only on that newform and ell, not d.
+For gcd(A,z)=1 and gcd(A,n)=1, the local ABL factor K=1 and
+lambda_g(A) is common within this single-newform block. The dilation
+normalization is frequency independent and cancels in the row relation.
+Do not apply this to an arbitrary entire Laplace eigenspace containing
+different newforms. The actual newform block partition and low-level
+Hecke relation remain registered classical input. Consequently the exact
+packet identity follows by linearity alone: no norm, coefficient-size,
+or divisor-count premise for dilations. Retain the original weaker
+consumer loss d(z)^3 and uniform K=1, not a changed target.
 -/
 
 namespace ImbalancedChen.Part3.M001.F041MaassOldspaceCandidate20261210
@@ -30,10 +42,6 @@ open private maass_packet_inner maassOrderAt
   from ImbalancedChen.P3BM001ActualSquareE2W4B15OppositeMaassTrace
 open private dephase
   from ImbalancedChen.P3BM001ActualMediumClassicalSpectralReturn
-open private finite_cauchy_parseval_packet
-  from ImbalancedChen.Part3ActualHolomorphicOldspacePacket
-open private oldspace_divisor_loss
-  from ImbalancedChen.Part3ActualHolomorphicPacketAssembly
 
 /-- A real nonnegative tent on a sufficiently high compact interval has
 strictly positive probe real part for either branch of the actual Maass
@@ -185,11 +193,7 @@ theorem actual_maass_oldspace_packet_le
     (z : ℕ) [NeZero z] {ι τ : Type*} [Fintype ι] [Fintype τ]
     (S : Submodule ℂ (QuotientL2 z))
     (e : OrthonormalBasis ι ℂ S) (f : τ → S)
-    (hf : ∀ d, ‖f d‖ = 1)
     (ξ : ι → τ → ℂ) (hExpand : ∀ i, e i = ∑ d, ξ i d • f d)
-    (Xi : ℝ) (hXi : 0 ≤ Xi)
-    (hCoeff : ∀ i d, ‖ξ i d‖ ≤ Xi)
-    (hCardDilations : Fintype.card τ ≤ z.divisors.card)
     (lambda : ℝ)
     (U : ι → Gamma0OrbitSpace z → ℂ)
     (F : τ → Gamma0OrbitSpace z → ℂ)
@@ -206,18 +210,18 @@ theorem actual_maass_oldspace_packet_le
         orderRadial m (maassOrderAt lambda) y * RD d m)
     (s : ℤ) (hs : s = 1 ∨ s = -1)
     (A : ℕ) (hA : 0 < A)
-    (lam : τ → ℂ)
-    (hLam : ∀ d, ‖lam d‖ ≤ (A.divisors.card : ℝ) * (A : ℝ) ^ (7/64 : ℝ))
+    (lam : ℂ)
+    (hLam : ‖lam‖ ≤ (A.divisors.card : ℝ) * (A : ℝ) ^ (7/64 : ℝ))
     (hABL : ∀ d (n : ℕ), 0 < n → n.Coprime A →
       RD d (s * (A : ℤ) * (n : ℤ)) =
-        lam d * P3Period64NativeReconstructionSourceOnly.e
+        lam * P3Period64NativeReconstructionSourceOnly.e
           ((s : ℝ) * ((A : ℝ) - 1) * (n : ℝ) / z) *
           RD d (s * (n : ℤ)))
     (J : Finset ℕ) (b : ℕ → ℂ)
     (hJ : ∀ n ∈ J, 0 < n ∧ n.Coprime A) :
     (∑ i, ‖∑ n ∈ J, b n * dephase s A z n *
         RE i (s * (A : ℤ) * (n : ℤ))‖ ^ 2) ≤
-      (Xi ^ 2 * (z.divisors.card : ℝ) ^ 3 * (A.divisors.card : ℝ) ^ 2 *
+      ((z.divisors.card : ℝ) ^ 3 * (A.divisors.card : ℝ) ^ 2 *
         (A : ℝ) ^ (7/32 : ℝ)) *
       (∑ i, ‖∑ n ∈ J, b n * dephase s 1 z n *
         RE i (s * (n : ℤ))‖ ^ 2) := by
@@ -268,7 +272,7 @@ theorem actual_maass_oldspace_packet_le
     rw [h, ← mul_assoc, inv_mul_cancel₀ (show c ≠ 0 from hProbe), one_mul]
     rfl
   have hOne : 0 < (1 : ℕ) := by decide
-  have hRemove (d : τ) : L A hA (f d) = lam d * L 1 hOne (f d) := by
+  have hRemove (d : τ) : L A hA (f d) = lam * L 1 hOne (f d) := by
     rw [hEvalD A hA d, hEvalD 1 hOne d, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro n hn
@@ -284,45 +288,51 @@ theorem actual_maass_oldspace_packet_le
     rw [hABL d n (hJ n hn).1 (hJ n hn).2]
     simp only [Nat.cast_one, mul_one]
     calc
-      _ = lam d * (b n * (dephase s A z n *
+      _ = lam * (b n * (dephase s A z n *
           P3Period64NativeReconstructionSourceOnly.e
             ((s : ℝ) * ((A : ℝ) - 1) * (n : ℝ) / z)) * RD d (s * (n : ℤ))) := by ring
       _ = _ := by rw [hPhase]
+  have hExact (i : ι) : L A hA (e i) = lam * L 1 hOne (e i) := by
+    rw [hExpand i]
+    simp only [map_sum, map_smul, smul_eq_mul, hRemove]
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro d _
+    ring
   let Λ := (A.divisors.card : ℝ) * (A : ℝ) ^ (7/64 : ℝ)
-  have hBound := finite_cauchy_parseval_packet e f hf ξ hExpand
-    (L A hA) (L 1 hOne) lam Λ hLam hRemove
   have hPower : Λ ^ 2 = (A.divisors.card : ℝ) ^ 2 *
       (A : ℝ) ^ (7/32 : ℝ) := by
     dsimp [Λ]
     rw [mul_pow, ← Real.rpow_mul_natCast (Nat.cast_nonneg A)]
     congr 1
     norm_num
-  -- The actual expansion implies the dilations span this block; the
-  -- cardinality of the basis is not an independent classical input.
-  have hSpan : Submodule.span ℂ (Set.range f) = ⊤ := by
-    apply (Submodule.eq_top_iff_forall_basis_mem e.toBasis).mpr
-    intro i
-    change e i ∈ Submodule.span ℂ (Set.range f)
-    rw [hExpand i]
-    exact Submodule.sum_mem _ (fun d _ =>
-      Submodule.smul_mem _ _ (Submodule.subset_span ⟨d, rfl⟩))
-  have hDim : Module.finrank ℂ S ≤ Fintype.card τ :=
-    finrank_le_of_span_eq_top hSpan
-  have hCardBasis : Fintype.card ι ≤ z.divisors.card := by
-    rw [← Module.finrank_eq_card_basis e.toBasis]
-    exact hDim.trans hCardDilations
-  have hScale := oldspace_divisor_loss Xi hXi z A ξ hCoeff hCardBasis hCardDilations
-  have hScale' :
-      (Fintype.card τ : ℝ) * (∑ i, ∑ d, ‖ξ i d‖ ^ 2) * Λ ^ 2 ≤
-        Xi ^ 2 * (z.divisors.card : ℝ) ^ 3 * (A.divisors.card : ℝ) ^ 2 *
-          (A : ℝ) ^ (7/32 : ℝ) := by
+  have hDiv : 1 ≤ z.divisors.card :=
+    Finset.card_pos.mpr ⟨1, Nat.mem_divisors.mpr ⟨one_dvd _, NeZero.ne z⟩⟩
+  have hDivR : (1 : ℝ) ≤ z.divisors.card := by exact_mod_cast hDiv
+  have hLoss : Λ ^ 2 ≤
+      (z.divisors.card : ℝ) ^ 3 * (A.divisors.card : ℝ) ^ 2 *
+        (A : ℝ) ^ (7/32 : ℝ) := by
     rw [hPower]
+    have hh : (1 : ℝ) ≤ (z.divisors.card : ℝ) ^ 3 := by
+      exact one_le_pow₀ hDivR
     calc
-      _ = ((Fintype.card τ : ℝ) * (∑ i, ∑ d, ‖ξ i d‖ ^ 2) *
-        (A.divisors.card : ℝ) ^ 2) * (A : ℝ) ^ (7/32 : ℝ) := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right hScale (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-  have hFinal := hBound.trans (mul_le_mul_of_nonneg_right hScale'
-    (Finset.sum_nonneg (fun i _ => sq_nonneg ‖L 1 hOne (e i)‖)))
+      _ = 1 * (A.divisors.card : ℝ) ^ 2 * (A : ℝ) ^ (7/32 : ℝ) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_right hh (sq_nonneg _))
+        (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+  have hScale : ‖lam‖ ^ 2 ≤
+      (z.divisors.card : ℝ) ^ 3 * (A.divisors.card : ℝ) ^ 2 *
+        (A : ℝ) ^ (7/32 : ℝ) :=
+    (pow_le_pow_left₀ (norm_nonneg _) hLam 2).trans hLoss
+  have hFinal :
+      (∑ i, ‖L A hA (e i)‖ ^ 2) ≤
+        ((z.divisors.card : ℝ) ^ 3 * (A.divisors.card : ℝ) ^ 2 *
+          (A : ℝ) ^ (7/32 : ℝ)) * ∑ i, ‖L 1 hOne (e i)‖ ^ 2 := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro i _
+    rw [hExact i, norm_mul, mul_pow]
+    exact mul_le_mul_of_nonneg_right hScale (sq_nonneg _)
   simp only [hEvalE, w, ind, Nat.cast_one, mul_one] at hFinal
   exact hFinal
 
@@ -353,12 +363,8 @@ theorem actual_maass_weighted_oldspace_packet_le
     (S : B → Submodule ℂ (QuotientL2 z))
     (e : ∀ k, OrthonormalBasis (iota k) ℂ (S k))
     (f : ∀ k, dil k → S k)
-    (hf : ∀ k d, ‖f k d‖ = 1)
     (ξ : ∀ k, iota k → dil k → ℂ)
     (hExpand : ∀ k i, e k i = ∑ d, ξ k i d • f k d)
-    (Xi : ℝ) (hXi : 0 ≤ Xi)
-    (hCoeff : ∀ k i d, ‖ξ k i d‖ ≤ Xi)
-    (hCardDilations : ∀ k, Fintype.card (dil k) ≤ z.divisors.card)
     (U : I → Gamma0OrbitSpace z → ℂ)
     (F : ∀ k, dil k → Gamma0OrbitSpace z → ℂ)
     (hU : ∀ i, MemLp (U i) 2 (carrierPushforward z))
@@ -375,11 +381,11 @@ theorem actual_maass_weighted_oldspace_packet_le
         orderRadial m (maassOrderAt (lambdaBlock k)) y * RD k d m)
     (s : ℤ) (hs : s = 1 ∨ s = -1)
     (A : ℕ) (hA : 0 < A) (hAz : A.Coprime z)
-    (lam : ∀ k, dil k → ℂ)
-    (hLam : ∀ k d, ‖lam k d‖ ≤ (A.divisors.card : ℝ) * (A : ℝ) ^ (7/64 : ℝ))
+    (lam : B → ℂ)
+    (hLam : ∀ k, ‖lam k‖ ≤ (A.divisors.card : ℝ) * (A : ℝ) ^ (7/64 : ℝ))
     (hABL : A.Coprime z → ∀ k d (n : ℕ), 0 < n → n.Coprime A →
       RD k d (s * (A : ℤ) * (n : ℤ)) =
-        lam k d * P3Period64NativeReconstructionSourceOnly.e
+        lam k * P3Period64NativeReconstructionSourceOnly.e
           ((s : ℝ) * ((A : ℝ) - 1) * (n : ℝ) / z) *
           RD k d (s * (n : ℤ)))
     (J : Finset ℕ) (b : ℕ → ℂ)
@@ -388,13 +394,13 @@ theorem actual_maass_weighted_oldspace_packet_le
     (∑' i : I, weight (lambda i) * ENNReal.ofReal
       (‖∑ n ∈ J, b n * dephase s A z n *
         R true i (s * (A : ℤ) * (n : ℤ))‖ ^ 2)) ≤
-      ENNReal.ofReal (Xi ^ 2 * (z.divisors.card : ℝ) ^ 3 *
+      ENNReal.ofReal ((z.divisors.card : ℝ) ^ 3 *
         (A.divisors.card : ℝ) ^ 2 * (A : ℝ) ^ (7/32 : ℝ)) *
       (∑' i : I, weight (lambda i) * ENNReal.ofReal
         (‖∑ n ∈ J, b n * dephase s 1 z n *
           R true i (s * (n : ℤ))‖ ^ 2)) := by
   classical
-  let C : ℝ := Xi ^ 2 * (z.divisors.card : ℝ) ^ 3 *
+  let C : ℝ := (z.divisors.card : ℝ) ^ 3 *
     (A.divisors.card : ℝ) ^ 2 * (A : ℝ) ^ (7/32 : ℝ)
   have hC : 0 ≤ C := by dsimp [C]; positivity
   let P (a : ℕ) (i : I) : ℝ := ‖∑ n ∈ J, b n * dephase s a z n *
@@ -407,8 +413,8 @@ theorem actual_maass_weighted_oldspace_packet_le
           orderRadial m (maassOrderAt (lambdaBlock k)) y * R true (idx ⟨k,i⟩) m := by
       rw [← hLambda k i]
       exact hRows (idx ⟨k,i⟩) true m hm y hy
-    have h := actual_maass_oldspace_packet_le z (S k) (e k) (f k) (hf k)
-      (ξ k) (hExpand k) Xi hXi (hCoeff k) (hCardDilations k)
+    have h := actual_maass_oldspace_packet_le z (S k) (e k) (f k)
+      (ξ k) (hExpand k)
       (lambdaBlock k) (fun i => U (idx ⟨k,i⟩)) (F k)
       (fun i => hU (idx ⟨k,i⟩)) (hF k) (hE k) (hD k)
       (fun i => R true (idx ⟨k,i⟩)) (RD k) hRowE (hRowD k)
