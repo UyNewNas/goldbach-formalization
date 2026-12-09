@@ -188,7 +188,9 @@ theorem support_geometry (i : Position) (e z : ℚ) (q : ℕ) (a : ℝ) (hs : Sc
   have hGap := (P5OriginalHistoryGapCorner.rawThirdGapQ_attained_minimum (rawRow i) (facts i).1).1 t
     (fun k => ⟨(hx k).1, (hx k).2.le⟩)
   have hgap : (1/1600 : ℝ) ≤ (P5OriginalHistoryGapCorner.rawThirdGapQ (rawRow i) : ℝ) := by
-    exact_mod_cast hthird
+    have h := Rat.cast_le (K := ℝ).mpr hthird
+    push_cast at h
+    exact h
   have hfirst : v (t 0) ≤ six (t 0) (t 1) (t 2) := le_max_left _ _
   rw [v_eq_A hord.2.2.2] at hfirst
   have htop : t 0 ≤ 39/200 := hb.2.1.trans hxR
