@@ -317,6 +317,7 @@ theorem continuousOn_movingProfile (a b : Point) (ha : ∀ i, 0 < a i)
     (continuousOn_const.mul hfactor).div hlast (fun t ht' => (ht t ht').ne')
   apply hc.congr
   intro t ht'
+  change primeOwnCubeGatedProfile (level t) t = _
   rw [p1PrimeOwnCubeGatedProfile_eq_profile _ t (ht t ht'),
     p1PrimeTupleMinusProfile_eq_lowerFactor _ t (ht t ht')]
 
@@ -369,7 +370,9 @@ theorem integral_frozenKernel_ge_Jensen (picks : ParentPicks) (raw : FifthWireRo
         · intro i _; exact div_le_div_of_nonneg_left (by norm_num) (htp i) (hc.2 i)
       · exact Finset.prod_nonneg (fun i _ => one_div_nonneg.mpr (hb i).le)
       · exact div_nonneg (by norm_num) (htp 4).le
-    have hlocal0 : 0 ≤ (4 / t 4) * ∏ i : Fin 5, 1 / t i := by positivity
+    have hlocal0 : 0 ≤ (4 / t 4) * ∏ i : Fin 5, 1 / t i :=
+      mul_nonneg (div_nonneg (by norm_num) (htp 4).le)
+        (Finset.prod_nonneg (fun i _ => one_div_nonneg.mpr (htp i).le))
     calc
       _ ≤ ((4 / t 4) * ∏ i : Fin 5, 1 / t i) * Q s (X picks raw b t) :=
         mul_le_mul_of_nonneg_right hweight (Q_nonneg hs2.le hs4 hX)
