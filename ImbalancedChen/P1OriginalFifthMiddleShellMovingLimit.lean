@@ -71,8 +71,10 @@ theorem eventually_moving_shell_endpoint (omega a : ℝ)
     have hh := (div_le_div_iff₀ hlogN hlog2).mp he.le
     nlinarith
   have hexp : Real.log 2≤(a/(a/movingCutoff omega N+1))*Real.log (N:ℝ) := by
-    have hh := (le_div_iff₀ hden).mpr hmul
-    convert hh using 1 <;> ring
+    calc
+      Real.log 2 ≤ (a*Real.log (N:ℝ))/(a/movingCutoff omega N+1) :=
+        (le_div_iff₀ hden).mpr hmul
+      _ = _ := by ring
   have hn : (0:ℝ)<N := by exact_mod_cast (show 0<N by omega)
   calc
     (2:ℝ) = Real.exp (Real.log 2) := (Real.exp_log (by norm_num)).symm
@@ -89,10 +91,14 @@ theorem scalarShellBudget_tendsto (K omega a : ℝ) (homega : 0<omega) :
   have hh := (moving_index_error_tendsto_zero omega a homega).mul_const (6*K)
   have hh' : Tendsto (fun N : ℕ =>
       (a/movingCutoff omega N+1)*(6*K/Real.log (N:ℝ))) atTop (𝓝 0) := by
-    convert hh using 1 <;> simp only [zero_mul]
-    funext N
-    ring
-  simpa only [scalarShellBudget,add_zero] using hh'.const_add (4*a)
+    have heq : (fun N : ℕ => (a/movingCutoff omega N+1)*(6*K/Real.log (N:ℝ))) =
+        (fun N : ℕ => ((a/movingCutoff omega N+1)/Real.log (N:ℝ))*(6*K)) := by
+      funext N
+      ring
+    rw [heq]
+    simpa only [zero_mul] using hh
+  change Tendsto (fun N : ℕ => 4*a+(a/movingCutoff omega N+1)*(6*K/Real.log (N:ℝ))) atTop (𝓝 (4*a))
+  simpa only [add_zero] using hh'.const_add (4*a)
 
 theorem eventually_scalarShellBudget_le_five_a (K omega a : ℝ)
     (homega : 0<omega) (ha : 0<a) :
