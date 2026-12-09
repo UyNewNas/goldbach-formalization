@@ -1,0 +1,7 @@
+import ImbalancedChen.P3BActualFarLowBetaLowProjection
+set_option pp.fullNames true in
+#print axioms ImbalancedChen.P3BActualTaggedSmoothRemainder.eventually_owner_lowBeta_logHalfBand
+set_option pp.fullNames true in
+#print axioms ImbalancedChen.P3BActualTaggedSmoothRemainder.eventually_owner_lowBeta_smallConductor
+set_option pp.fullNames true in
+#print axioms ImbalancedChen.P3BActualTaggedSmoothRemainder.eventually_owner_lowBeta_lowProjection_logAccuracy
