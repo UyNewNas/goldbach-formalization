@@ -151,6 +151,7 @@ theorem frozenUpperPositiveKernel_ge_Q
         rw [max_eq_left hsU, huEq]
         dsimp [sM, sU, residual, g, frozenGap,
           frozenCeiling, M, U, H, ownCubeThreshold, sum5]
+        dsimp [U, H, ownCubeThreshold] at hmax
         rw [hmax]
         field_simp [ht4.ne']
         ring
