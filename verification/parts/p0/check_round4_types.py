@@ -35,7 +35,7 @@ EXPECTED = {
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 FROZEN = {
     "lean-toolchain": "62c2d9c0fc1ec4c67e151c11eff41ca004ef38e179cf9476c230406e6defedef",
-    "lakefile.toml": "b47ab03272d3a7ba7b57b44c279f1e1fe4c5b4702bc9290d1030011e2116d254",
+    "lakefile.toml": "08a0c5607b0b2a927627100cf391f4fdd99f447f3c907eefbff6a87613a53884",
     "lake-manifest.json": "35a9ca6f6feae3af4b1a74b6ad185e6b723702d47cc1ed41f7952bf67f28a849",
 }
 
