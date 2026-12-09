@@ -184,8 +184,10 @@ theorem integral_gap_ge_vertex_mean (picks : ParentPicks) (raw : FifthWireRow)
   have hi : ∀ w : Word, IntegrableOn (fun t => weight a b (wordChoice w) t *
       frozenGap picks raw (vertex a b (wordChoice w))) (box a b) :=
     fun w => (integrableOn_weight a b (wordChoice w)).mul_const _
+  have hfun : tree picks raw a b allFiveCoordinates = fun t => ∑ w : Word, weight a b (wordChoice w) t * frozenGap picks raw (vertex a b (wordChoice w)) := by
+    funext t; exact tree_eq_word_sum picks raw a b t
   have htree : IntegrableOn (tree picks raw a b allFiveCoordinates) (box a b) := by
-    simp only [tree_eq_word_sum]
+    rw [hfun]
     exact integrable_finset_sum _ (fun w _ => hi w)
   have hm := setIntegral_mono_on htree (integrableOn_gap picks raw a b)
     (measurableSet_logPrimeBox a b)
@@ -193,7 +195,7 @@ theorem integral_gap_ge_vertex_mean (picks : ParentPicks) (raw : FifthWireRow)
   have heq : (∫ t in box a b, tree picks raw a b allFiveCoordinates t) =
       (boxVolume a b / 32) *
         ∑ w : Word, frozenGap picks raw (vertex a b (wordChoice w)) := by
-    rw [tree_eq_word_sum, integral_finset_sum _ (fun w _ => hi w)]
+    rw [hfun, integral_finset_sum _ (fun w _ => hi w)]
     simp_rw [integral_mul_const, integral_weight a b hab]
     rw [Finset.mul_sum]
   exact heq.symm.trans_le hm
