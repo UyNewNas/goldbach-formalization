@@ -1,0 +1,30 @@
+ImbalancedChen/P3BActualFarLowBetaDeepMobius.lean:47:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ i ∈ Nat.divisorsAntidiagonal ?n, ?f i.1 i.2
+in the target expression
+  ∑ i ∈ (q / e).divisorsAntidiagonal, ↑(ArithmeticFunction.moebius i.1) =
+    ∑ k ∈ (q / e).divisors, ↑(ArithmeticFunction.moebius (q / e / k))
+
+q e : ℕ
+hq : 0 < q
+heq : e ∣ q
+he : 0 < e
+hk : 0 < q / e
+h : e * (q / e) = q
+hsum :
+  ∑ f ∈ q.divisors with e ∣ f, ↑(ArithmeticFunction.moebius (f / e)) =
+    ∑ k ∈ (q / e).divisors, ↑(ArithmeticFunction.moebius k)
+hEq : ¬e = q
+hk1 : 1 < q / e
+⊢ ∑ i ∈ (q / e).divisorsAntidiagonal, ↑(ArithmeticFunction.moebius i.1) =
+    ∑ k ∈ (q / e).divisors, ↑(ArithmeticFunction.moebius (q / e / k))
+ImbalancedChen/P3BActualFarLowBetaDeepMobius.lean:104:4: error: 'change' tactic failed, pattern
+  (∑ f ∈ q.divisors with R < f, ∑ e ∈ f.divisors with S < e, ↑(ArithmeticFunction.moebius (f / e)) * F e) / ↑q.totient =
+    ?m.437
+is not definitionally equal to target
+  (∑ f ∈ q.divisors with R < f,
+        ∑ e ∈ f.divisors with S < e,
+          ↑(ArithmeticFunction.moebius (f / e)) * ↑e.totient * lowBetaFarCentered N q e W d T) /
+      ↑q.totient =
+    if N.Coprime q ∧ S < q then lowBetaFarCentered N q q W d T else 0
+Command exited with non-zero status 1
+elapsed=5.59 rss_kb=7713752 exit=1

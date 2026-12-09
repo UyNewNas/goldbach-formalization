@@ -1,0 +1,10 @@
+import SignedDeepPhysicalApplicationCheck
+open private checked_wide_brun_upper_from_signed_deep_physical_tail from SignedDeepPhysicalApplicationCheck
+set_option pp.fullNames true in
+#print axioms ImbalancedChen.P3BActualTaggedSmoothRemainder.lowBetaFarLargeDivisor_above_conductor_eq
+set_option pp.fullNames true in
+#print axioms ImbalancedChen.P3BActualTaggedSmoothRemainder.lowBetaFarLargeDivisor_eq_middle_conductor_add_physical
+set_option pp.fullNames true in
+#print axioms ImbalancedChen.P3BActualTaggedSmoothRemainder.modeHighFarDeepDivisorAbove_eq_below_add_physical
+set_option pp.fullNames true in
+#print axioms checked_wide_brun_upper_from_signed_deep_physical_tail
