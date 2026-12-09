@@ -568,7 +568,15 @@ theorem source_lookup (i : Position) :
       (i.1.1 = true → (ownersOn (false,i.1.2)).get? (parentKey i.1.1 (rawRow i)) = none) := by
   have hm : (packed i,i.2.val) ∈ indexedRows i.1 := by
     simpa only [indexedRows,packed,Nat.zero_add] using mem_numbered (block i.1).words.list 0 i.2.val i.2.isLt
-  exact of_decide_eq_true ((List.all_eq_true.mp (all_lookups i.1)) _ hm)
+  have hall : (indexedRows i.1).all
+      (fun x => decide (Lookup i.1 (ownersOn i.1)
+        (ownersOn (false,i.1.2)) oldKeys x)) = true :=
+    all_lookups i.1
+  have hdec := (List.all_eq_true.mp hall) (packed i,i.2.val) hm
+  have hrow : Lookup i.1 (ownersOn i.1)
+      (ownersOn (false,i.1.2)) oldKeys
+      (packed i,i.2.val) := of_decide_eq_true hdec
+  exact hrow
 
 theorem same_grid_key_unique (i j : Position) (hg : i.1.1 = j.1.1)
     (hk : key (rawRow i) = key (rawRow j)) : i = j := by
