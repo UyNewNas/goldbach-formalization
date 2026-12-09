@@ -216,7 +216,8 @@ theorem complete_owner (i : Position) (e : ℚ) (q : ℕ) (a : ℝ) (hs : Schedu
   have h0 := support_geometry i e 0 q a hs le_rfl hs.1 j t hr hj
   have he := support_geometry i e e q a hs hs.1 le_rfl j t hr hj
   have hown : j ∈ adoptedOwners (rawRow i) e q ((e : ℝ)/20) a :=
-    Finset.mem_filter.mpr ⟨Finset.mem_inter.mpr ⟨h0.1,he.1⟩,h0.2.1,he.2.1⟩
+    Finset.mem_filter.mpr ⟨Finset.mem_inter.mpr ⟨h0.1,he.1⟩,
+      by simpa only [Rat.cast_zero] using h0.2.1,he.2.1⟩
   exact ⟨Finset.mem_filter.mpr ⟨hown,row_gate i e 0 hs.1 hs.2.1 q hs.2.2.2.1 _ hr,
     row_gate i e e le_rfl hs.2.1 q hs.2.2.2.1 _ hr⟩,he.2.2⟩
 
@@ -231,7 +232,10 @@ theorem source_box_eq_full_owner_union (i : Position) (e : ℚ) (q : ℕ) (a : �
       have hc := ((facts i).2.1 k)
       exact ⟨(show (0 : ℝ) ≤ ((rawRow i).lower k : ℝ) by
           exact_mod_cast (le_trans (by norm_num : (0 : ℚ) ≤ 1/400) hc.1)).trans (ht k).1,
-        (ht k).2.trans_le (by exact_mod_cast hc.2)⟩
+        (ht k).2.trans_le (by
+          have h := Rat.cast_le (K := ℝ).mpr hc.2
+          push_cast at h
+          exact h)⟩
     obtain ⟨j,hj⟩ := exists_logPrimeMeshCell 0 (19/96) (refinedMesh q) hamb
     obtain ⟨ho,hcell⟩ := complete_owner i e q a hs t ht j hj
     exact mem_iUnion₂.mpr ⟨j,ho,hcell⟩
