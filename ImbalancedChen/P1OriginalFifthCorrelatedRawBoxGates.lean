@@ -134,7 +134,7 @@ theorem Affine5.lower_le_eval (a : Affine5) (lo hi : Endpoint5) (t : Point5)
         else a.coefficient i * hi i : ℚ) : ℝ) := by
           simp only [Affine5.lower, Rat.cast_add, Rat.cast_sum]
     _ ≤ (a.constant : ℝ) + ∑ i, (a.coefficient i : ℝ) * t i :=
-      add_le_add_left (Finset.sum_le_sum (fun i _ => hs i)) _
+      add_le_add_right (Finset.sum_le_sum (fun i _ => hs i)) _
     _ = a.eval t := rfl
 
 /-- The coefficient-sign lower bound is exact at its own minimizing corner. -/
