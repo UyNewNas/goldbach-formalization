@@ -1,43 +1,57 @@
 # 主线 A / F031 恢复入口
 
-GitHub 内容检查点：[`a658197c80e40b4cf35c05be794b78a95374bcc0`](https://github.com/UyNewNas/goldbach-formalization/commit/a658197c80e40b4cf35c05be794b78a95374bcc0)。已从远端读取并确认文件树与本地接受来源提交 `4b4b590ea153e323e2bebdba6b09226421fd1472` 完全一致。
+GitHub 内容检查点：[`9239115d44d4034d5d95ad2101dd9ffba7069631`](https://github.com/UyNewNas/goldbach-formalization/commit/9239115d44d4034d5d95ad2101dd9ffba7069631)。远端提交已独立读回，文件树与本地接受来源提交 `f21596bc78475ec4e18253a0f8759fecc03ea4c4` 完全一致。
 
-最新检查点为 [F031OriginalFourCostCertificate20261209](evidence/F031OriginalFourCostCertificate20261209/README.md)，分支 `codex/p1a-line-a-20261130`。提交与文件树映射见 [F031_PUBLICATION.json](F031_PUBLICATION.json)；历史验证回执中的本地提交号保留为原始来源标识。
+最新检查点为 [F031OriginalFiniteEndpointCertificate20261209](evidence/F031OriginalFiniteEndpointCertificate20261209/README.md)，分支 `codex/p1a-line-a-20261130`。八轮提交映射保存在 [F031_PUBLICATION.json](F031_PUBLICATION.json)。历史回执中的本地提交号保留为来源标识；本文件所在文档提交跟随上列内容提交。
 
 ## 当前完成的主线
 
-**Python ORIGINAL 冻结证书 → 通用 Lean 验收 → 原实际 compact 积分 → 原 F031 四项实际成本 `U0`** 已完成条件接线。本轮复用真实第一积分上界、完整尾项上界及原四槽预算，在相同四项有限前提下得到：
+**Python ORIGINAL 冻结证书 → 通用 Lean 验收 → 原实际 compact 积分 → 原四项成本 `U0` → 原 ordinary-root 精确身份 → 实际有限正成本接口** 已完成条件接线。
+
+当前根为 `ImbalancedChen.P4AOriginalCertificateFiniteEndpoint.exists_original_certificate_finite_positive_endpoint`。在原四项证书前提下，存在同一组 `0 < e0 ≤ 1/384`、`m0 : ℕ`，对全部 `0 ≤ e ≤ e0` 和 `m0 ≤ m` 同时有：
 
 \[
-4/\Theta+\operatorname{originalFirstIntegral}
-+\operatorname{actualExtendedThirdIdealFunctional}
-\leq \frac{5285728388805867881866768249097336653}{776248380350956730465309201218404352}
-<\frac{680932614173843}{10^{14}}=6.80932614173843.
+\operatorname{finiteThird}(e,m)\leq
+\operatorname{originalCompactThirdCorrection}+T_{\mathrm{new}}+u/4,
 \]
 
-新增 **1 个数学模块 + 1 个诊断模块**，strict 与独立 kernel 四阶段 **37.293 秒**全部通过。为恢复真实第一积分供应链，另外重编接受 **7 个历史模块**，接受阶段 **212.816 秒**；这些恢复产物均已保存实体对象。原 compact 的 **98 个对象原样复用、0 重编**，另外借用 **44 个对象**。本轮没有 Python 导出或 box 重算，数值覆盖没有变化。
+\[
+\operatorname{originalOrdinaryRoot}+\operatorname{finiteThird}(e,m)
+\leq \sum_i\operatorname{currentUpperEighteenPositive}(i)+u/4.
+\]
 
-最终依赖图为 **2102 个项目声明 / 5 个验收根 / 0 项目公理 / 0 禁用入口**；实际到达原第一积分、完整尾项、通用 compact 验收、prefix18 和原固定分区。9 个本轮普通对象已归档，新目录恢复后的对象哈希与实际条件根导入通过。增量包仍依赖锁定的 142 个借用对象及相同工具链，不是完整独立环境。
+同一统一近似 witness 支付同一个原 density reserve 的 `u/4`；两个 conjunct 不相加。完整尾项只计一次，compiler reserve 未消耗。原四槽和仍为
+
+\[
+\frac{5285728388805867881866768249097336653}
+{776248380350956730465309201218404352}<6.80932614173843.
+\]
+
+本轮为 **1 个新数学消费者、1 个定义抽取模块、1 个旧精确身份的 import 适配重验、1 个诊断模块**。8 个 strict/kernel 接受阶段共 **100.822 秒**，全部通过；两次失败共 33.134 秒，单列保留。151 个旧缓存对象核对哈希后复用，旧依赖重编数为 0。实际项目导入为 154，诊断对象另列。
+
+实际 DAG 为 **2188 个项目声明、5 个验收根、0 项目公理、0 禁用入口**。4 个新普通对象已归档，实际新目录恢复后的对象哈希与有限根导入通过。增量包依赖锁定的 151 个借用对象及相同工具链，不是完整独立环境。
 
 ## 先读四份文件
 
-1. [README.md](evidence/F031OriginalFourCostCertificate20261209/README.md)：原实际四成本结论、精确预算、验收与恢复入口。
-2. [VALIDATION.json](evidence/F031OriginalFourCostCertificate20261209/VALIDATION.json)：接受源码、对象、strict/kernel、实际根依赖及公理。
-3. [CHECKPOINT.json](evidence/F031OriginalFourCostCertificate20261209/CHECKPOINT.json)：归档 manifest、新目录恢复和实际定理导入结果。
-4. [NEXT_ACTION.md](evidence/F031OriginalFourCostCertificate20261209/NEXT_ACTION.md)：原 S1 消费者的必要下一步与留待 S2 的大表义务。
+1. [README.md](evidence/F031OriginalFiniteEndpointCertificate20261209/README.md)：完整有限接口、四项前提与 reserve 记账。
+2. [VALIDATION.json](evidence/F031OriginalFiniteEndpointCertificate20261209/VALIDATION.json)：最终源码/对象身份、实际 strict/kernel 与依赖审计。
+3. [CHECKPOINT.json](evidence/F031OriginalFiniteEndpointCertificate20261209/CHECKPOINT.json)：对象归档、新目录恢复和实际有限根导入。
+4. [NEXT_ACTION.md](evidence/F031OriginalFiniteEndpointCertificate20261209/NEXT_ACTION.md)：同政策 parent-six/G3 与 retained gains 的必要下一步。
 
 ## 接受边界
 
-当前条件根为 `ImbalancedChen.P4AOriginalCertificateBaseCost.original_four_costs_lt_readable_bound`。它直接证明原稿字面 `U0`；本轮没有宣称重新接通 All22 ordinary-root 别名链或 F037 same-rho 物理密度链。完整尾项只计一次，两个后续独立 reserves 不在此 `U0` 上界中。
+**具体 Lean `rows` 未实例化，`hSource / hGeometry / hNumeric / hSum` 四项有限前提均未解除。** 当前类别为 `LEAN_CONDITIONAL_CERTIFICATE`；`LEAN_CONDITIONAL_NUMERIC` 分类保留全部四项具名前提。实际无条件 prefix 仍为 **18**，原余积分仍 **11290**，新增无条件数值覆盖 **0**。F031/F037 保持 **OPEN/OPEN**，新增冻结 F / S1 主根闭合 **0/0**。
 
-**具体 Lean `rows` 尚未实例化，`hSource / hGeometry / hNumeric / hSum` 四项有限前提均未解除。** 验收类别为 `LEAN_CONDITIONAL_CERTIFICATE`；政策标签 `LEAN_CONDITIONAL_NUMERIC` 同时保留四项具名前提。实际无条件 prefix 仍为 **18**，余积分仍 **11290**，新增无条件数值覆盖 **0**。F031/F037 仍 **OPEN/OPEN**，新增冻结 F / S1 主根闭合 **0/0**。
+原 Python 证书仍为 11290 行、91161 个原 z 分段。本轮仅重验冻结载荷哈希，未重新导出或重算 box。较强混合 Q80 端点仍为 `144431295236735014372135 / 2^80`；旧 producer 的 `0.11947` 内部目标不能标为已满足。完整 Lean 大表按用户指示留待 S2。
 
-上一轮原证书仍为 **11290 行、91161 个原 z 分段**，载荷与回执哈希未变。复用的是较强混合 Q80 端点 `144431295236735014372135 / 2^80`；它能放入原四槽 compact 预算，但不能把旧 producer 的 `0.11947` 内部停止目标标为已满足。
+`originalOrdinaryRoot` 已精确迁入 `P4AOriginalOrdinaryRootCore`，名称、类型、定义体不变，旧积分身份全部证明体不变。canonical `P4ACompactBaselineLimit` 仅作对应源码兼容修改，**本轮未编译**；它不在接受依赖图内。后续确需导入该旧模块时，必须在新 core owner 环境下按需重建，不能混入旧 owner 对象。
 
 ## 下一步
 
-优先审查并复用现成实际 same-rho 收益、parent-six 净成本、保留积分、误差与源对应供应者，再将本 `U0` 接到原 S1 消费者。保留四项有限前提，不将真实解析/密度义务伪装成数值输入。完整 Lean 大表按用户指示留待 S2，不重新变成 S1 默认阻塞。
+优先对齐同一 `rho`、同一政策下的 parent-six 与 G3 第五层 union 收益。原普通 `sourceData` 不含 `P4AOriginalNewFifthUnion.data` 的 `J5/rows5` 扩展，因此不能直接在它的 parent-six 上扣完整 G1–G14。先复用现成任意 `OriginalData` 的实际收益及 archive-preservation 供应者，再核对 retained/ascending 下界、finite/compiler 误差与物理 majorant。G16 的分解恒等式和实际数值下界分别追踪。
 
-原域、核系数 **4**、Q80、Theta/rho/delta、完整尾项、两个独立 reserves、S1/S2 与稿内/稿外边界均冻结。只推进主线 A。本轮为避免额外 58 个历史包装导入，采用只需恢复 7 个供应模块的同一字面 `U0` 路线；下一轮不要默认重开整个 All22 缓存恢复或整项目构建。
+本有限接口与原联合 schedule 所需 `hthird` 的结论及量词一致，但整个 schedule、parent-six 和 F037 尚未集成。old3 直接导入恢复仅作有界静态扫描后暂停，本轮没有编译；扫描阈值不是最小依赖闭包下界。不要默认重开 All22、整条 old3 或整项目构建。
 
-[上一轮 ORIGINAL compact 检查点](evidence/F031OriginalPythonCertificateAcceptance20261209/README.md) 继续作为原证书与通用验收依据。[更早 PythonCertificateHandoff](evidence/F031PythonCertificateHandoff20261209/README.md) 的 Local256 候选和原 block443 几何结果保留为历史，未验收候选不能用作已接受数值端点。
+只推进主线 A。原域、核系数 4、Q80、Theta/rho/delta、符号、完整尾项、两个独立 reserves、S1/S2 与稿内/稿外边界均冻结。
+
+[上一轮原四成本检查点](evidence/F031OriginalFourCostCertificate20261209/README.md) 保留真实第一积分与完整尾项的验收；[原证书检查点](evidence/F031OriginalPythonCertificateAcceptance20261209/README.md) 保留 Python 冻结载荷与通用 Lean 验收。未验收的历史 Local256、block443 或 old3 候选不能作为已接受数值端点。
