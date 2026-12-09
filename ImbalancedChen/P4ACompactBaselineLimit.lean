@@ -1,3 +1,4 @@
+import ImbalancedChen.P4AOriginalOrdinaryRootCore
 import ImbalancedChen.P4ASameRhoCompact
 import ImbalancedChen.RosserContinuousSourceUniformity
 
@@ -16,10 +17,6 @@ namespace ImbalancedChen.P4ASameRhoCompact
 noncomputable section
 open Filter Topology
 open MathlibNt.SieveTheory
-
-def originalOrdinaryRoot : ℝ :=
-  (2 * Real.exp (-Real.eulerMascheroniConstant) / thirdPrefixRho) *
-    suzukiContinuousUpperFactor (thirdPrefixTheta / thirdPrefixRho)
 
 theorem initial_stop_floor_error {e : ℝ} (he0 : 0 < e) (he : e ≤ 1 / 384) (m : ℕ) :
     0 ≤ thirdPrefixRho - 4 * e - actualExtendedThirdInitialStopExponent e m ∧
