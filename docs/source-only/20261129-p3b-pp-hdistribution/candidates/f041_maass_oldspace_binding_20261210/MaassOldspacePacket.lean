@@ -315,5 +315,130 @@ theorem actual_maass_oldspace_packet_le
 
 #print axioms actual_maass_oldspace_packet_le
 
+/-- Aggregate the actual fixed-eigenvalue packet comparison over an exact
+partition of the SAME selected quotient labels. The classical oldspace
+decomposition supplies idx, lambda agreement, normalized dilations and
+expansion. No relative-energy bound, summability, or independent row
+identification is assumed. The weights may be any nonnegative function of
+the common eigenvalue; both original S03 and S04 use precisely this form.
+
+S03: I is the original regular subtype, weight l is zero outside the
+height cut and otherwise ofReal (1 / cosh (pi * sqrt(l-1/4))).
+S04: I is the original exceptional subtype, weight l is ofReal (W ^ tau l).
+For S04 finite I, unfold tsum_fintype and ofReal_sum_of_nonneg, then use
+ofReal_le_ofReal_iff with the nonnegative right side. No W>0 is required.
+
+These are exact consumer instantiations, not a new external input.
+The present declaration is SOURCE-ONLY and does not yet construct the
+classical block data or the two original field values. -/
+theorem actual_maass_weighted_oldspace_packet_le
+    (z : ℕ) [NeZero z] {I B : Type*}
+    {iota dil : B → Type*} [∀ k, Fintype (iota k)] [∀ k, Fintype (dil k)]
+    (idx : (Σ k, iota k) ≃ I)
+    (lambda : I → ℝ) (lambdaBlock : B → ℝ)
+    (hLambda : ∀ k i, lambda (idx ⟨k,i⟩) = lambdaBlock k)
+    (S : B → Submodule ℂ (QuotientL2 z))
+    (e : ∀ k, OrthonormalBasis (iota k) ℂ (S k))
+    (f : ∀ k, dil k → S k)
+    (hf : ∀ k d, ‖f k d‖ = 1)
+    (ξ : ∀ k, iota k → dil k → ℂ)
+    (hExpand : ∀ k i, e k i = ∑ d, ξ k i d • f k d)
+    (Xi : ℝ) (hXi : 0 ≤ Xi)
+    (hCoeff : ∀ k i d, ‖ξ k i d‖ ≤ Xi)
+    (hCardBasis : ∀ k, Fintype.card (iota k) ≤ z.divisors.card)
+    (hCardDilations : ∀ k, Fintype.card (dil k) ≤ z.divisors.card)
+    (U : I → Gamma0OrbitSpace z → ℂ)
+    (F : ∀ k, dil k → Gamma0OrbitSpace z → ℂ)
+    (hU : ∀ i, MemLp (U i) 2 (carrierPushforward z))
+    (hF : ∀ k d, MemLp (F k d) 2 (carrierPushforward z))
+    (hE : ∀ k i, (e k i : QuotientL2 z) =
+      (hU (idx ⟨k,i⟩)).toLp (U (idx ⟨k,i⟩)))
+    (hD : ∀ k d, (f k d : QuotientL2 z) = (hF k d).toLp (F k d))
+    (R : Bool → I → ℤ → ℂ) (RD : ∀ k, dil k → ℤ → ℂ)
+    (hRows : ∀ i one m, m ≠ 0 → ∀ y : ℝ, 0 < y →
+      frameFourier z (NeZero.pos z) (originalFrame one) (U i) m y =
+        orderRadial m (maassOrderAt (lambda i)) y * R one i m)
+    (hRowD : ∀ k d m, m ≠ 0 → ∀ y : ℝ, 0 < y →
+      frameFourier z (NeZero.pos z) (originalFrame true) (F k d) m y =
+        orderRadial m (maassOrderAt (lambdaBlock k)) y * RD k d m)
+    (s : ℤ) (hs : s = 1 ∨ s = -1)
+    (A : ℕ) (hA : 0 < A) (hAz : A.Coprime z)
+    (lam : ∀ k, dil k → ℂ)
+    (hLam : ∀ k d, ‖lam k d‖ ≤ (A.divisors.card : ℝ) * (A : ℝ) ^ (7/64 : ℝ))
+    (hABL : A.Coprime z → ∀ k d (n : ℕ), 0 < n → n.Coprime A →
+      RD k d (s * (A : ℤ) * (n : ℤ)) =
+        lam k d * P3Period64NativeReconstructionSourceOnly.e
+          ((s : ℝ) * ((A : ℝ) - 1) * (n : ℝ) / z) *
+          RD k d (s * (n : ℤ)))
+    (J : Finset ℕ) (b : ℕ → ℂ)
+    (hJ : ∀ n ∈ J, 0 < n ∧ n.Coprime A)
+    (weight : ℝ → ℝ≥0∞) :
+    (∑' i : I, weight (lambda i) * ENNReal.ofReal
+      (‖∑ n ∈ J, b n * dephase s A z n *
+        R true i (s * (A : ℤ) * (n : ℤ))‖ ^ 2)) ≤
+      ENNReal.ofReal (Xi ^ 2 * (z.divisors.card : ℝ) ^ 3 *
+        (A.divisors.card : ℝ) ^ 2 * (A : ℝ) ^ (7/32 : ℝ)) *
+      (∑' i : I, weight (lambda i) * ENNReal.ofReal
+        (‖∑ n ∈ J, b n * dephase s 1 z n *
+          R true i (s * (n : ℤ))‖ ^ 2)) := by
+  classical
+  let C : ℝ := Xi ^ 2 * (z.divisors.card : ℝ) ^ 3 *
+    (A.divisors.card : ℝ) ^ 2 * (A : ℝ) ^ (7/32 : ℝ)
+  have hC : 0 ≤ C := by dsimp [C]; positivity
+  let P (a : ℕ) (i : I) : ℝ := ‖∑ n ∈ J, b n * dephase s a z n *
+      R true i (s * (a : ℤ) * (n : ℤ))‖ ^ 2
+  have hP (a : ℕ) (i : I) : 0 ≤ P a i := sq_nonneg _
+  have hBlock (k : B) :
+      (∑ i, P A (idx ⟨k,i⟩)) ≤ C * ∑ i, P 1 (idx ⟨k,i⟩) := by
+    have hRowE (i : iota k) (m : ℤ) (hm : m ≠ 0) (y : ℝ) (hy : 0 < y) :
+        frameFourier z (NeZero.pos z) (originalFrame true) (U (idx ⟨k,i⟩)) m y =
+          orderRadial m (maassOrderAt (lambdaBlock k)) y * R true (idx ⟨k,i⟩) m := by
+      rw [← hLambda k i]
+      exact hRows (idx ⟨k,i⟩) true m hm y hy
+    have h := actual_maass_oldspace_packet_le z (S k) (e k) (f k) (hf k)
+      (ξ k) (hExpand k) Xi hXi (hCoeff k) (hCardBasis k) (hCardDilations k)
+      (lambdaBlock k) (fun i => U (idx ⟨k,i⟩)) (F k)
+      (fun i => hU (idx ⟨k,i⟩)) (hF k) (hE k) (hD k)
+      (fun i => R true (idx ⟨k,i⟩)) (RD k) hRowE (hRowD k)
+      s hs A hA (lam k) (hLam k) (hABL hAz k) J b hJ
+    simpa only [P, C, Nat.cast_one, mul_one] using h
+  have hBlockENN (k : B) :
+      (∑ i, ENNReal.ofReal (P A (idx ⟨k,i⟩))) ≤
+        ENNReal.ofReal C * (∑ i, ENNReal.ofReal (P 1 (idx ⟨k,i⟩))) := by
+    have h := ENNReal.ofReal_le_ofReal (hBlock k)
+    rw [ENNReal.ofReal_mul hC,
+      ENNReal.ofReal_sum_of_nonneg (fun i _ => hP A (idx ⟨k,i⟩)),
+      ENNReal.ofReal_sum_of_nonneg (fun i _ => hP 1 (idx ⟨k,i⟩))] at h
+    exact h
+  let E (a : ℕ) (k : B) : ℝ≥0∞ :=
+    weight (lambdaBlock k) * ∑ i, ENNReal.ofReal (P a (idx ⟨k,i⟩))
+  have hSum (a : ℕ) :
+      (∑' i : I, weight (lambda i) * ENNReal.ofReal (P a i)) = ∑' k : B, E a k := by
+    calc
+      _ = ∑' p : Σ k, iota k, weight (lambda (idx p)) *
+          ENNReal.ofReal (P a (idx p)) := (idx.tsum_eq _).symm
+      _ = ∑' k : B, ∑' i : iota k, weight (lambda (idx ⟨k,i⟩)) *
+          ENNReal.ofReal (P a (idx ⟨k,i⟩)) := ENNReal.tsum_sigma' _
+      _ = ∑' k : B, E a k := by
+        apply tsum_congr
+        intro k
+        simp only [hLambda, ENNReal.tsum_mul_left, tsum_fintype, E]
+  have hWeighted (k : B) : E A k ≤ ENNReal.ofReal C * E 1 k := by
+    dsimp only [E]
+    calc
+      _ ≤ weight (lambdaBlock k) * (ENNReal.ofReal C *
+          ∑ i, ENNReal.ofReal (P 1 (idx ⟨k,i⟩))) :=
+        mul_le_mul_left' (hBlockENN k) _
+      _ = _ := by ac_rfl
+  have hAll : (∑' k : B, E A k) ≤ ENNReal.ofReal C * ∑' k : B, E 1 k := by
+    rw [← ENNReal.tsum_mul_left]
+    exact ENNReal.tsum_le_tsum hWeighted
+  have h := hAll
+  rw [← hSum A, ← hSum 1] at h
+  simpa only [P, C, Nat.cast_one, mul_one] using h
+
+#print axioms actual_maass_weighted_oldspace_packet_le
+
+
 end
 end ImbalancedChen.Part3.M001.F041MaassOldspaceCandidate20261210
