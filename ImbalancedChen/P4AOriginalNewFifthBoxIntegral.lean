@@ -134,6 +134,7 @@ theorem saved_floor_le_box_integral (raw : FifthWireRow) (saved : ℕ) (hf : Row
   obtain ⟨hg, hcoord, hd, hratio, hb, hb4, hu, hub, hfloor⟩ := hf
   have hgR : (0 : ℝ) < (raw.grid : ℝ) := by exact_mod_cast hg
   have hleft (i : Fin 5) : 0 < parentLeft raw i := by
+    change (0 : ℝ) < (raw.lower i : ℝ)
     exact_mod_cast (lt_of_lt_of_le (by norm_num : (0 : ℚ) < 1/400) (hcoord i).1)
   have hspan (i : Fin 5) : parentLeft raw i < parentRight raw i := by
     simp only [parentLeft, parentRight, FifthWireRow.lower, FifthWireRow.upper]
@@ -156,8 +157,11 @@ theorem saved_floor_le_box_integral (raw : FifthWireRow) (saved : ℕ) (hf : Row
         (vertex (parentLeft raw) (parentRight raw) (wordChoice w))) := by
     rw [Finset.mul_sum]
     have hz := congrArg (fun q : ℚ => (q : ℝ)) hd
-    simpa [vertexSum, cast_gapQ, cast_parentVertexQ, vertex, parentLeft, parentRight,
-      P5OriginalParentJensenGeometry.parentVertex] using hz
+    have hv (w : Word) : P5OriginalParentJensenGeometry.parentVertex raw (wordChoice w) =
+        vertex (parentLeft raw) (parentRight raw) (wordChoice w) := by
+      funext i
+      rfl
+    simpa [vertexSum, cast_gapQ, cast_parentVertexQ, hv] using hz
   have heq : (parentEQ raw : ℝ) = (∑ w : Word, frozenGap (sourcePicks raw) raw
       (vertex (parentLeft raw) (parentRight raw) (wordChoice w))) / 32 / parentRight raw 4 := by
     simp only [parentEQ, parentRight, FifthWireRow.upper]
@@ -180,7 +184,9 @@ theorem saved_floor_le_box_integral (raw : FifthWireRow) (saved : ℕ) (hf : Row
       (by linarith [hrawlo 4]))
   have hfloorR : (saved : ℝ) / 2^80 ≤
       (parentPrefactorQ raw : ℝ) * (fractionBound (parentBQ raw) (parentEQ raw) : ℝ) := by
-    exact_mod_cast hfloor
+    have hh := Rat.cast_le (K := ℝ).mpr hfloor
+    push_cast at hh
+    exact hh
   exact hfloorR.trans ((mul_le_mul_of_nonneg_left (author_fraction_le_Q _ _ hb hu hub) hpr).trans hj)
 
 /-- Remove the row's auxiliary frozen fourth majorant.  This is the
