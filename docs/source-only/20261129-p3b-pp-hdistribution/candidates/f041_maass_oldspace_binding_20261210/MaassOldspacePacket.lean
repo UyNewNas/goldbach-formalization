@@ -189,7 +189,6 @@ theorem actual_maass_oldspace_packet_le
     (ξ : ι → τ → ℂ) (hExpand : ∀ i, e i = ∑ d, ξ i d • f d)
     (Xi : ℝ) (hXi : 0 ≤ Xi)
     (hCoeff : ∀ i d, ‖ξ i d‖ ≤ Xi)
-    (hCardBasis : Fintype.card ι ≤ z.divisors.card)
     (hCardDilations : Fintype.card τ ≤ z.divisors.card)
     (lambda : ℝ)
     (U : ι → Gamma0OrbitSpace z → ℂ)
@@ -295,9 +294,23 @@ theorem actual_maass_oldspace_packet_le
   have hPower : Λ ^ 2 = (A.divisors.card : ℝ) ^ 2 *
       (A : ℝ) ^ (7/32 : ℝ) := by
     dsimp [Λ]
-    rw [mul_pow, ← Real.rpow_natCast_mul (Nat.cast_nonneg A)]
+    rw [mul_pow, ← Real.rpow_mul_natCast (Nat.cast_nonneg A)]
     congr 1
     norm_num
+  -- The actual expansion implies the dilations span this block; the
+  -- cardinality of the basis is not an independent classical input.
+  have hSpan : Submodule.span ℂ (Set.range f) = ⊤ := by
+    apply (Submodule.eq_top_iff_forall_basis_mem e.toBasis).mpr
+    intro i
+    change e i ∈ Submodule.span ℂ (Set.range f)
+    rw [hExpand i]
+    exact Submodule.sum_mem _ (fun d _ =>
+      Submodule.smul_mem _ _ (Submodule.subset_span ⟨d, rfl⟩))
+  have hDim : Module.finrank ℂ S ≤ Fintype.card τ :=
+    finrank_le_of_span_eq_top hSpan
+  have hCardBasis : Fintype.card ι ≤ z.divisors.card := by
+    rw [← Module.finrank_eq_card_basis e.toBasis]
+    exact hDim.trans hCardDilations
   have hScale := oldspace_divisor_loss Xi hXi z A ξ hCoeff hCardBasis hCardDilations
   have hScale' :
       (Fintype.card τ : ℝ) * (∑ i, ∑ d, ‖ξ i d‖ ^ 2) * Λ ^ 2 ≤
@@ -345,7 +358,6 @@ theorem actual_maass_weighted_oldspace_packet_le
     (hExpand : ∀ k i, e k i = ∑ d, ξ k i d • f k d)
     (Xi : ℝ) (hXi : 0 ≤ Xi)
     (hCoeff : ∀ k i d, ‖ξ k i d‖ ≤ Xi)
-    (hCardBasis : ∀ k, Fintype.card (iota k) ≤ z.divisors.card)
     (hCardDilations : ∀ k, Fintype.card (dil k) ≤ z.divisors.card)
     (U : I → Gamma0OrbitSpace z → ℂ)
     (F : ∀ k, dil k → Gamma0OrbitSpace z → ℂ)
@@ -396,7 +408,7 @@ theorem actual_maass_weighted_oldspace_packet_le
       rw [← hLambda k i]
       exact hRows (idx ⟨k,i⟩) true m hm y hy
     have h := actual_maass_oldspace_packet_le z (S k) (e k) (f k) (hf k)
-      (ξ k) (hExpand k) Xi hXi (hCoeff k) (hCardBasis k) (hCardDilations k)
+      (ξ k) (hExpand k) Xi hXi (hCoeff k) (hCardDilations k)
       (lambdaBlock k) (fun i => U (idx ⟨k,i⟩)) (F k)
       (fun i => hU (idx ⟨k,i⟩)) (hF k) (hE k) (hD k)
       (fun i => R true (idx ⟨k,i⟩)) (RD k) hRowE (hRowD k)
