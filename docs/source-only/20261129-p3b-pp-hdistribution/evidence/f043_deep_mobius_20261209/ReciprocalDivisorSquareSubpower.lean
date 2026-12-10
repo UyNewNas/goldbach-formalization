@@ -1,3 +1,5 @@
+import MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryTauPointwise
+
 /-!
 F043 adapter for the actual ordinary divisor count.
 Reuses the pinned goldbach-lean dependency at commit
@@ -7,7 +9,7 @@ Reuses the pinned goldbach-lean dependency at commit
   fouvryTau_le_const_rpow
 No PaperLib import, no toolchain upgrade, no new analytic assumption.
 -/
-import MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryTauPointwise
+
 
 namespace ImbalancedChen.Part3
 noncomputable section
