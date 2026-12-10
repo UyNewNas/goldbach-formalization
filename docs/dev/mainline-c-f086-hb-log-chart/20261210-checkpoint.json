@@ -1,0 +1,76 @@
+{
+  "formula": "F086",
+  "phase": "S1 b=3/4",
+  "status": "COMPACT_EXTENSION_TIMEOUT_GROUP_MAP_CANDIDATE",
+  "previous_accepted": "11a001d977bde6925429b1ce6e3f12bdf80ba6fb",
+  "source_commit": "232979f9229f078ad9d10f5bc1f759e3baaeab3a",
+  "source_blob": "3a7c10050417797f80235c1eae4f87530fc4a9d7",
+  "full_candidate": {
+    "path": "/workspace/c-f086-hb-log-chart-20261210.AWa3yF/src/ImbalancedChen/P5HBLogChartExtension.lean",
+    "sha256": "2b96568d8d5f730b12c128d0732f5014136c0fbf18ee44faeb75de477befbc0c",
+    "blob": "ba84d7391724f1447a4552a4ab98091179f08155",
+    "status": "timed_out_exit137",
+    "source_uploaded": false
+  },
+  "tasks": [
+    {
+      "state": {
+        "task_id": "7aa11633d9274884acd62f8a2b6692c5",
+        "state": "timed_out",
+        "cwd": "/workspace",
+        "timeout_seconds": 150,
+        "cpus": 2,
+        "memory_mib": 6144,
+        "created": 1796867611.5355792,
+        "started": 1796867626.0404341,
+        "ended": 1796867776.4933193,
+        "exit_code": 137,
+        "cancel": 0,
+        "truncated": 0
+      },
+      "log": "WORKDIR=/workspace/c-f086-hb-log-chart-20261210.AWa3yF\n2b96568d8d5f730b12c128d0732f5014136c0fbf18ee44faeb75de477befbc0c  src/ImbalancedChen/P5HBLogChartExtension.lean\nba84d7391724f1447a4552a4ab98091179f08155\n"
+    },
+    {
+      "state": {
+        "task_id": "b03e23965d0a4daa8a52644bb6cb36e7",
+        "state": "succeeded",
+        "cwd": "/workspace",
+        "timeout_seconds": 20,
+        "cpus": 1,
+        "memory_mib": 512,
+        "created": 1796867742.9040256,
+        "started": 1796867927.5178905,
+        "ended": 1796867927.6608238,
+        "exit_code": 0,
+        "cancel": 0,
+        "truncated": 0
+      },
+      "log": "SOURCE_BEGIN\nimport ImbalancedChen.P5HBLogFourierSlots\nimport ImbalancedChen.P5ActualHBSelectedGroupProduct\nimport Mathlib.Analysis.Calculus.BumpFunction.InnerProduct\nimport Mathlib.Analysis.SpecialFunctions.SmoothTransition\n\nnamespace ImbalancedChen.P5Z.HBLogChartExtension\nnoncomputable section\nopen Classical MeasureTheory\nopen scoped BigOperators ContDiff SchwartzMap\nopen HBLogFourierSlots SmoothChartHBDyadicPartition\n\n/-- The real original-group product, keeping each HB occurrence labelled. -/\ndef groupValue {m k : ℕ} (owner : Fin m → Fin k) (U : Fin m → ℝ)\n    (u : EuclideanSpace ℝ (Fin m)) (a : Fin k) : ℝ :=\n  ∏ b ∈ Finset.univ.filter (fun b => owner b = a), U b * Real.exp (u b)\n\nprivate theorem groupValue_contDiff {m k : ℕ} (owner : Fin m → Fin k)\n    (U : Fin m → ℝ) (a : Fin k) :\n    ContDiff ℝ ∞ (fun u : EuclideanSpace ℝ (Fin m) => groupValue owner U u a) := by\n  unfold groupValue\n  apply contDiff_prod\n  intro b hb\n  exact contDiff_const.mul (Real.contDiff_exp.comp\n    ((PiLp.proj 2 ℝ (fun _ : Fin m => ℝ) b).contDiff))\n\nprivate theorem groupValue_logPoint {m k : ℕ} (owner : Fin m → Fin k)\n    (U : Fin m → ℝ) (p : Fin m → ℕ) (hU : ∀ b, 0 < U b) (hp : ∀ b, 0 < p b)\n    (a : Fin k) :\n    groupValue owner U (logPoint U p) a =\n      ((∏ b ∈ Finset.univ.filter (fun b => owner b = a), p b : ℕ) : ℝ) := by\n  unfold groupValue\n  push_cast\n  apply Finset.prod_congr rfl\n  intro b hb\n  change U b * Real.exp (Real.log ((p b : ℝ) / U b)) = _\n  rw [Real.exp_log (div_pos (by exact_mod_cast hp b) (hU b))]\n  field_simp\n\nprivate theorem logPoint_norm {m : ℕ} (U : Fin m → ℝ) (p : Fin m → ℕ)\n    (hU : ∀ b, 0 < U b)\n    (hrect : ∀ b, U b ≤ (p b : ℝ) ∧ (p b : ℝ) ≤ 2 * U b) :\n    ‖logPoint U p‖ ≤ (m : ℝ) + 1 := by\n  have hcoord (b : Fin m) : ‖(logPoint U p) b‖ ≤ 1 := by\n    change |Real.log ((p b : ℝ) / U b)| ≤ 1\n    have hlow : 1 ≤ (p b : ℝ) / U b := (le_div_iff₀ (hU b)).2 (by simpa using (hrect b).1)\n    have hhigh : (p b : ℝ) / U b ≤ 2 := (div_le_iff₀ (hU b)).2 (hrect b).2\n    rw [abs_of_nonneg (Real.log_nonneg hlow)]\n    exact (Real.log_le_log (zero_lt_one.trans_le hlow) hhigh).trans\n      (by have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num); linarith)\n  rw [EuclideanSpace.norm_eq]\n  apply (Real.sqrt_le_iff (by positivity : 0 ≤ (m : ℝ) + 1)).2\n  calc\n    _ ≤ ∑ _b : Fin m, (1 : ℝ) := Finset.sum_le_sum (fun b _ =>\n      (pow_le_pow_left₀ (norm_nonneg _) (hcoord b) 2).trans_eq (one_pow 2))\n    _ = (m : ℝ) := by simp\n    _ ≤ ((m : ℝ) + 1)^2 := by nlinarith [sq_nonneg (m : ℝ), Nat.cast_nonneg (α := ℝ) m]\n\n/-- The original group chart factors and complete smooth trim pulled back\nto the individual HB logarithmic coordinates. A fixed bump is identically\none on the entire retained dyadic rectangle. The real profiles here must\nbe instantiated by the production W chart (including its reciprocal-log\nextension); the equality does not assert arbitrary integer weights smooth. -/\ntheorem exists_chart_log_extension {m k : ℕ}\n    (owner : Fin m → Fin k) (U : Fin m → ℝ) (hU : ∀ b, 0 < U b)\n    (R : Fin k → ℝ) (psi w : Fin k → ℝ → ℂ)\n    (hpsi : ∀ a, ContDiff ℝ ∞ (psi a))\n    (hw : ∀ a, ContDiff ℝ ∞ (w a))\n    (G : (Fin k → ℝ) → ℂ) (hG : ContDiff ℝ ∞ G)\n    (T : ℝ) :\n    ∃ f : 𝓢(EuclideanSpace ℝ (Fin m), ℂ),\n      tsupport f ⊆ Metric.closedBall 0 ((m : ℝ) + 2) ∧\n      ∀ p : Fin m → ℕ,\n        (∀ b, U b ≤ (p b : ℝ) ∧ (p b : ℝ) ≤ 2 * U b) →\n        let n := fun a => ∏ b ∈ Finset.univ.filter (fun b => owner b = a), p b\n        f (logPoint U p) =\n          (∏ a : Fin k, chartWeight (psi a) (R a) (fun l => w a (l : ℝ)) (n a)) *\n            G (fun a => (n a : ℝ)) *\n            (Real.smoothTransition ((∏ a : Fin k, (n a : ℝ)) / T - 1) : ℂ) := by\n  let E := EuclideanSpace ℝ (Fin m)\n  let bump : ContDiffBump (0 : E) :=\n    ⟨(m : ℝ)+1,(m : ℝ)+2,by positivity,by linarith⟩\n  let v := fun u : E => groupValue owner U u\n  let prof := fun u : E =>\n    (∏ a : Fin k, psi a (v u a / R a) * w a (v u a)) *\n      G (v u) * (Real.smoothTransition ((∏ a : Fin k, v u a) / T - 1) : ℂ)\n  have hv : ∀ a, ContDiff ℝ ∞ (fun u => v u a) := groupValue_contDiff owner U\n  have hvc : ContDiff ℝ ∞ v := contDiff_pi.mpr hv\n  have hprod : ContDiff ℝ ∞ (fun u => ∏ a : Fin k, v u a) :=\n    contDiff_prod (fun a _ => hv a)\n  have htrim : ContDiff ℝ ∞ (fun u : E =>\n      (Real.smoothTransition ((∏ a : Fin k, v u a) / T - 1) : ℂ)) :=\n    Complex.ofRealCLM.contDiff.comp (Real.smoothTransition.contDiff.comp\n      ((hprod.div_const T).sub contDiff_const))\n  have hprof : ContDiff ℝ ∞ prof :=\n    ((contDiff_prod (fun a _ => (hpsi a |>.comp ((hv a).div_const (R a))).mul\n      (hw a |>.comp (hv a)))).mul (hG.comp hvc)).mul htrim\n  let F := fun u : E => (bump u : ℂ) * prof u\n  have hF : ContDiff ℝ ∞ F :=\n    (Complex.ofRealCLM.contDiff.comp bump.contDiff).mul hprof\n  have hsub : Function.support F ⊆ Metric.closedBall (0 : E) ((m : ℝ)+2) := by\n    intro u hu\n    by_contra hn\n    have hd : bump.rOut ≤ dist u 0 := by\n      change (m : ℝ)+2 ≤ dist u 0\n      exact le_of_lt (lt_of_not_ge (fun hh => hn (Metric.mem_closedBall.mpr hh)))\n    exact hu (by simp [F,bump.zero_of_le_dist hd])\n  have hc : HasCompactSupport F :=\n    HasCompactSupport.of_support_subset_isCompact isCompact_closedBall hsub\n  refine ⟨hc.toSchwartzMap hF, ?_, ?_⟩\n  · exact closure_minimal hsub isClosed_closedBall\n  · intro p hp\n    have hpos (b : Fin m) : 0 < p b := by\n      exact_mod_cast (hU b).trans_le (hp b).1\n    have hb : bump (logPoint U p) = 1 := bump.one_of_mem_closedBall\n      (by simpa [Metric.mem_closedBall,dist_zero_right,bump] using logPoint_norm U p hU hp)\n    have he : v (logPoint U p) = fun a =>\n        ((∏ b ∈ Finset.univ.filter (fun b => owner b = a), p b : ℕ) : ℝ) := by\n      funext a\n      exact groupValue_logPoint owner U p hU hpos a\n    change F (logPoint U p) = _\n    simp only [F,prof,hb,Complex.ofReal_one,one_mul,he,chartWeight]\n\nend\nend ImbalancedChen.P5Z.HBLogChartExtension\nSOURCE_END\n"
+    },
+    {
+      "state": {
+        "task_id": "bcd15898166647daa56743b343fb3aab",
+        "state": "timed_out",
+        "cwd": "/workspace",
+        "timeout_seconds": 60,
+        "cpus": 2,
+        "memory_mib": 4096,
+        "created": 1796867837.0074303,
+        "started": 1796867928.7202795,
+        "ended": 1796867989.0064719,
+        "exit_code": 137,
+        "cancel": 0,
+        "truncated": 0
+      },
+      "log": "WORKDIR=/workspace/c-f086-hb-group-logmap-20261210.pr3RQC\nSOURCE_BEGIN\nimport ImbalancedChen.P5HBLogFourierSlots\nimport Mathlib.Analysis.Calculus.ContDiff.Operations\n\nnamespace ImbalancedChen.P5Z.HBGroupLogMap\nnoncomputable section\nopen Classical\nopen scoped BigOperators ContDiff\nopen HBLogFourierSlots\n\n/-- The real original-group product, keeping each HB occurrence labelled. -/\ndef groupValue {m k : ℕ} (owner : Fin m → Fin k) (U : Fin m → ℝ)\n    (u : EuclideanSpace ℝ (Fin m)) (a : Fin k) : ℝ :=\n  ∏ b ∈ Finset.univ.filter (fun b => owner b = a), U b * Real.exp (u b)\n\ntheorem groupValue_contDiff {m k : ℕ} (owner : Fin m → Fin k)\n    (U : Fin m → ℝ) (a : Fin k) :\n    ContDiff ℝ ∞ (fun u : EuclideanSpace ℝ (Fin m) => groupValue owner U u a) := by\n  unfold groupValue\n  apply contDiff_prod\n  intro b hb\n  exact contDiff_const.mul (Real.contDiff_exp.comp\n    ((PiLp.proj 2 ℝ (fun _ : Fin m => ℝ) b).contDiff))\n\ntheorem groupValue_logPoint {m k : ℕ} (owner : Fin m → Fin k)\n    (U : Fin m → ℝ) (p : Fin m → ℕ) (hU : ∀ b, 0 < U b) (hp : ∀ b, 0 < p b)\n    (a : Fin k) :\n    groupValue owner U (logPoint U p) a =\n      ((∏ b ∈ Finset.univ.filter (fun b => owner b = a), p b : ℕ) : ℝ) := by\n  unfold groupValue\n  push_cast\n  apply Finset.prod_congr rfl\n  intro b hb\n  change U b * Real.exp (Real.log ((p b : ℝ) / U b)) = _\n  rw [Real.exp_log (div_pos (by exact_mod_cast hp b) (hU b))]\n  field_simp\n\nend\nend ImbalancedChen.P5Z.HBGroupLogMap\nSOURCE_END\n5a94a25c92374cec4cad06d2a10241f8e58d3c11d66f697e15ddc202c6307012  src/ImbalancedChen/P5HBGroupLogMap.lean\n3a7c10050417797f80235c1eae4f87530fc4a9d7\n"
+    }
+  ],
+  "scope": "Original group product pullback in individual HB log slots; compact bump equals one on retained rectangles, exact chart weights and smooth trim retained. Real smooth profiles and reciprocal-log extension, actual W identification and uniform mixed derivative budget remain to be proved. No new mathematical assumption authorized as terminal input.",
+  "next": "check isolated group map task; verify source blob matches compiled postimage, then compact-support bound in separate smallest module and actual W smooth profile binding. Do not rerun full timed-out module unchanged.",
+  "new_local_verified_candidate_ancestors": 0,
+  "new_frozen_formula_closures": 0,
+  "new_production_ancestor_closures": 0,
+  "new_S1_terminal_closures": 0,
+  "new_math_assumptions": 0,
+  "release_published": false
+}
