@@ -64,6 +64,15 @@
       "requires": [
         "PointPrefixProvider"
       ]
+    },
+    {
+      "module": "Historical72Adapter",
+      "commit": "65642caeb0693bd0488be5c250db619b94be5a03",
+      "audit_targets": 12,
+      "requires": [
+        "HistoricalTileBinding",
+        "Block0071 (existing accepted chain)"
+      ]
     }
   ],
   "resume": {
@@ -71,7 +80,7 @@
     "steps": [
       "recover original compiler and inspect prior RootGeneric task 47d3ebca0282453aacc890bed15fe70c",
       "verify accepted dependency object hashes; copy each *_DESIGN_DRAFT.lean into workspace using its bare module name, preserving source hash",
-      "compile in order ProviderCatalog, HistoricalTileBinding, QueryIntegralProvider, PointPrefixProvider, PrefixLocalAdvance, RootAssembly, SourceBinding; strict + independent kernel + axiom audit; record any correction",
+      "compile in dependency order ProviderCatalog, HistoricalTileBinding, Historical72Adapter, QueryIntegralProvider, PointPrefixProvider, PrefixLocalAdvance, RootAssembly, SourceBinding; validate real Block443 pilot after SourceBinding; strict + independent kernel + axiom audit",
       "bind actual historic tile arrays and prove local prefix recurrence and address bindings; no new per-node table theorem",
       "run actual data representative pilots including multi-tile boundary, all provider branches and source/row checks",
       "finish typed per-ID coverage and freeze only after gates pass",
@@ -86,8 +95,8 @@
           "frozen actual tile selector"
         ],
         "output": "∀ k, k < 128 → reader_b (idx b k) = lookup (tiles b) k",
-        "deduction": "Use actual extendRows branch equation with i=idx b k, prove lower/upper branch inequalities and offset equals k, bind tiles b to accepted rows_b using actual equality. Apply historicalTile_of_reader. No guessed source equation or new premise.",
-        "status": "BLOCKED_SOURCE_RECOVERY"
+        "deduction": "From actual extendRows n prev rows i = if i ≤ n then prev i else rows[i-n-1]?.getD initial. Set n=32768+128*b, i=idx b k. omega: ¬i≤n and i-n-1=k. Rewrite extendRows and lookup. Apply accepted prefix_b with bound i≤n+128. historical72Tiles directly references existing rows0000..0071; finite range dispatch in 9 groups, no recurrence replay. Verify exact object identities; missing 8 Batch8 receipts must be recovered, no claim that all 72 adapter branches typecheck.",
+        "status": "SOURCE_RECOVERED_EXACT_ADAPTER_DRAFT_UNCOMPILED"
       },
       {
         "id": "B.A1.LOCAL_ADVANCE",
@@ -126,7 +135,7 @@
     ]
   },
   "remaining": [
-    "recover actual CheckedRows extendRows source and historical reader identities (B.T1)",
+    "restore all historical objects and missing Batch8 receipts; validate historical72 adapter and newer 27 tile literal identities; recovered extendRows exact definition now available",
     "recover frozen V3 full DAG and exact binding data (B.COV)",
     "strict+kernel validate all 7 draft modules (48 named targets, no acceptance claimed)",
     "concrete historical tile identities and 99-tile hPast assembly",
@@ -138,11 +147,11 @@
   "blockers": [
     "Slava compile Session terminated",
     "Workspace compile SSE HTTP 429",
-    "CheckedRows.extendRows original source and full V3 graph not recovered; original Fast and source partition recovered",
+    "full frozen V3 graph unavailable; 8 Batch8 historical receipts and live compiled objects not verified",
     "no local Lean"
   ],
   "note": "Seven uncompiled design prototypes. No new production table nodes, no new kernel accepted declarations. No workspace write confirmed. Source archive extraction and schedule audit not proof; original source/object hashes must be verified against actual accepted objects before reuse.",
-  "uncompiled_design_targets": 48,
+  "uncompiled_design_targets": 60,
   "recovered_source": {
     "original_partition": {
       "ref": "6c4f102a4c61d4d157bd4358c43aa306488be625",
@@ -158,6 +167,33 @@
       "source": "recovered-source/P2OriginalCompactPrimitive2DFast.lean",
       "proof_design_commit": "fbcf914091b9d134a4fc5ce9544e9c97d609f7c0",
       "audit": "Actual original endpointWith/midWith/advance recovered; prefixStepO uses three exact rawPointO calls and original integer rounding. No source SHA-256 recomputation or accepted-object identity checked in this turn."
+    },
+    "checkedRows": {
+      "archive_ref": "87b4f86d5233f87f5dfc6721a63d0a660060dff1",
+      "archive_dir": "verification/p1a-line-a-20261130/evidence/F031CheckedPrefix20261207/",
+      "source_commit": "abb1c188670806aad4cd5f710584bb4f2ccca363",
+      "source": "recovered-source/P2OriginalCompactPrimitive2DCheckedRows.lean",
+      "generator_commit": "7c9d28b0cd3b30688ead51093c40f489dc0f81db",
+      "source_sha256_from_receipt": "343f683757e9a82592771ddc94c6729179ac8b76de91b3c9dcad0f56de701466",
+      "object_sha256_from_receipt": "a0fc058493a2c9b6626bd6e33b360e880021d5f73b78fd66c232e42b655c67fb",
+      "source_recovery_checks": [
+        "7 part git blobs and sizes match",
+        "gzip CRC32 ea31bad4",
+        "member length checked"
+      ],
+      "live_object_verified": false,
+      "source_sha256_recomputed": false,
+      "historical_receipt_index": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/HISTORICAL_PREFIX_RECEIPT_INDEX.json",
+      "missing_receipts": [
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47
+      ]
     }
   },
   "source_identity_audit": {
@@ -202,5 +238,5 @@
     ],
     "warning": "No geometry/numeric proof or unconditional row acceptance; CRC and exact data sum checked outside Lean. Full V3 graph and live object identity still needed."
   },
-  "status_detail": "Original partition source identity linked to historical acceptance; first real source/sum pilot data instantiated. CheckedRows.extendRows and full V3 graph still unrecovered, both compilers unavailable. No new generic proof credit."
+  "status_detail": "All previously missing original mathematical definitions recovered (extendRows, advance, original partition). Exact historical72 adapter draft and original source/sum pilot archived. Full V3 graph coverage, live object restore, all draft compilation and representative pilot tests outstanding. No production rollout."
 }
