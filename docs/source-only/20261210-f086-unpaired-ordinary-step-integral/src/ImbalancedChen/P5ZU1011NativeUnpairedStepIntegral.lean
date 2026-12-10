@@ -34,12 +34,10 @@ theorem ordinaryNativeMass_eq_unpaired_step {n N : ℕ} (eta : ℚ) (hN : 1 < N)
     ordinaryNativeMass n N eta (fun _ => False) =
       nativeUnpaired N (ordinaryStep n eta) := by
   unfold ordinaryNativeMass nativeUnpaired
-  change (∑ t ∈ (jointSelector N (fun _ => False)).filter (ordinaryKeep n N),
-    ownerLimit n eta (coordinates N t) / (Nat.totient (fullPrefix t) : ℝ)) = _
-  rw [Finset.sum_filter]
+  rw [U1011OriginalSixteenJointNativeCompiler.ordinaryTuples, Finset.sum_filter]
   apply Finset.sum_congr rfl
   intro t ht
-  rw [ordinaryStep_at_native_tuple eta hN ht, ordinaryKeep]
+  rw [ordinaryStep_at_native_tuple eta hN ht]
   by_cases hz : tupleTag n N t = 0 <;> simp [hz]
 
 theorem tendsto_unpaired_ordinaryNativeMass (n : ℕ) (eta : ℚ) :
