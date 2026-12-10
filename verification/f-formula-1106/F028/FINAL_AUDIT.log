@@ -1,0 +1,120 @@
+--- /workspace/goldbach-line-a/ImbalancedChen/Part3ActualPrefixWinnerComplement.lean	2026-12-01 12:16:36.617908894 +0800
++++ ImbalancedChen/Part3ActualPrefixWinnerComplement.lean	2026-12-10 19:19:16.016431949 +0800
+@@ -55,7 +55,7 @@
+   rw [hself]
+   funext i
+   fin_cases i <;> simp [primeHistoryLogCoordinates, primeHistoryTuple,
+-    actualPrimeTupleLog, actualSelectedPrimeCoordinates]
++    actualSelectedPrimeCoordinates]
+ 
+ /-- An explicit elementary attachment loss after a selected block.  The
+ real branch consumer below proves both the selected-product ceiling and
+--- /workspace/goldbach-line-a/ImbalancedChen/Part3ActualWGapInitialization.lean	2026-12-01 12:16:36.625908901 +0800
++++ ImbalancedChen/Part3ActualWGapInitialization.lean	2026-12-10 19:20:16.134216291 +0800
+@@ -155,7 +155,7 @@
+     have hPupper : A ≤ P := hAupper.trans
+       (Real.rpow_le_rpow_of_exponent_le hN.le (by dsimp [theta]; linarith))
+     have hC : 1 ≤ Ccap := (le_div_iff₀ hApos).mpr (by simpa using hPupper)
+-    have hAC : A * Ccap = P := by dsimp [Ccap]; field_simp [hApos.ne'] <;> ring
++    have hAC : A * Ccap = P := by dsimp [Ccap]; field_simp [hApos.ne']
+     have hsupport : actualDwellSupport (A * Ccap) [p 1] := by
+       intro i hi
+       have hi0 : i = 0 := by simp only [List.length_singleton] at hi; omega
+--- /workspace/goldbach-line-a/ImbalancedChen/Part3ActualWSameKeyMonomials.lean	2026-12-01 12:16:36.625908901 +0800
++++ ImbalancedChen/Part3ActualWSameKeyMonomials.lean	2026-12-10 19:22:17.399543183 +0800
+@@ -185,7 +185,14 @@
+           (N : ℝ) ^ (theta - 2 * (e / 64)) := by
+         have hh := (le_div_iff₀ (mul_pos hApos hb)).mp hright
+         rw [hdelta]
+-        simpa only [mul_assoc, mul_comm, mul_left_comm] using hh
++        change A * wp key out.middle * wp key out.right ≤
++          (N : ℝ) ^ (actualExtendedThirdRescueParameter e m j t - e / 32)
++        change wp key out.right * (A * wp key out.middle) ≤
++          (N : ℝ) ^ (actualExtendedThirdRescueParameter e m j t - e / 32) at hh
++        calc
++          A * wp key out.middle * wp key out.right =
++            wp key out.right * (A * wp key out.middle) := by ring
++          _ ≤ _ := hh
+       refine ⟨hleft, ?_⟩
+       simpa only [Monomials, mul_one] using selectedPair_monomials (α := 1)
+         hNr hApos ha hb hc hproduct hlower.le hupper' hleft
+--- /workspace/goldbach-line-a/ImbalancedChen/Part3ActualWCloseSameKeyMonomials.lean	2026-12-01 12:16:36.625908901 +0800
++++ ImbalancedChen/Part3ActualWCloseSameKeyMonomials.lean	2026-12-10 19:23:09.791610820 +0800
+@@ -52,7 +52,8 @@
+   refine ⟨?_, ?_, ?_⟩
+   · apply Real.le_rpow_of_log_le hx0
+     rw [Real.log_mul (pow_ne_zero 2 hA.ne') hb.ne', Real.log_pow]
+-    nlinarith only [hlogcap, hlogA, htL, hdL]
++    push_cast
++    linarith only [hlogcap, hlogA, htL, hdL]
+   · apply Real.le_rpow_of_log_le hx0
+     rw [Real.log_mul (by positivity) (by positivity),
+       Real.log_mul (by positivity) ha.ne', Real.log_mul (by positivity) hA.ne',
+@@ -150,10 +151,14 @@
+         exact hheadCeiling
+       have hproduct : A * wp key out.middle * wp key out.right ≤
+           (N : ℝ) ^ (theta - 2 * (e / 64)) := by
++        change wp key out.right ≤ (N : ℝ) ^ (theta - e / 32) / (A * key label) at hright
+         rw [← hmiddleKey] at hright
+         have hh := (le_div_iff₀ (mul_pos hApos hb)).mp hright
+         rw [hdelta]
+-        simpa only [mul_assoc, mul_comm, mul_left_comm] using hh
++        calc
++          A * wp key out.middle * wp key out.right =
++            wp key out.right * (A * wp key out.middle) := by ring
++          _ ≤ _ := hh
+       simpa only [Monomials, mul_one] using selectedPair_monomials (α := 1)
+         hNr hApos ha hb hc hproduct hblower hbupper hleft
+     · have hcOne : wp key out.right = 1 := by rw [hrightEmpty]; simp [wp]
+ROOT:ActualExtendedThirdActionParameters
+5e2f50f87434149f7f40537860f05d21ecf6304eeff089570aa219602602b258  /workspace/f028-exact-root-source-bind-20261210.K1i1aF/lib/ImbalancedChen/ActualExtendedThirdActionParameters.olean
+ROOT:ActualExtendedThirdWholeCellActions
+eed6945e6a8aa511f2ba1a11b212ed1f554f6e1daaba9853f8a72aeca5e5bc98  /workspace/f028-exact-root-source-bind-20261210.K1i1aF/lib/ImbalancedChen/ActualExtendedThirdWholeCellActions.olean
+ROOT:ActualSelectedPairFactorization
+0fbbd764a29c917e6bc732fdc4c9ee43a72dec4f59ec648459e75699b828f080  /workspace/f028-exact-root-source-bind-20261210.K1i1aF/lib/ImbalancedChen/ActualSelectedPairFactorization.olean
+ROOT:ActualExtendedThirdPhysicalCell
+a3c7e60f64be7e2e28b32b3523645fc12942117817ebceed1ecb2775ea20256c  /workspace/f028-exact-root-source-bind-20261210.K1i1aF/lib/ImbalancedChen/ActualExtendedThirdPhysicalCell.olean
+ROOT:ActualExtendedThirdIdealCap
+f935c949aa75a451937ef8d7ed7215d80b2aaa40c1f929c4fe6027388bc5cc75  /workspace/f028-exact-root-source-bind-20261210.K1i1aF/lib/ImbalancedChen/ActualExtendedThirdIdealCap.olean
+ROOT:ActualExtendedThirdLeastWinningIndex
+20b3d08af863a9bcd94bd9c2e9015a82421807ca369fc6bd467b27a9da6d47bc  /workspace/f028-exact-root-source-bind-20261210.K1i1aF/lib/ImbalancedChen/ActualExtendedThirdLeastWinningIndex.olean
+ROOT:VariableEnvelope
+8b239644f3b7cd298b7db627343ecf74d5c0b950294af51f1829f2e5b8326b25  /workspace/f028-exact-root-source-bind-20261210.K1i1aF/lib/ImbalancedChen/VariableEnvelope.olean
+ROOT:Part3ActualPrefixWinnerComplement
+d410b4a0f88112d32b275569a70a241f8df08b2166f7217fcd49e3c98ca9f4e3  /workspace/f028-exact-root-source-bind-20261210.K1i1aF/lib/ImbalancedChen/Part3ActualPrefixWinnerComplement.olean
+ROOT:Part3ActualWGapInitialization
+1b0ca1ea3d216e63f750f874d8e5967b6fb3d36aff3a7497db9adc58986e8413  /workspace/f028-exact-root-source-bind-20261210.K1i1aF/lib/ImbalancedChen/Part3ActualWGapInitialization.olean
+ROOT:Part3ActualWSameKeyMonomials
+faf2890564c7b5a21c15060ca80a4eda40d5de4a125b9564457efb46225c0bcd  /workspace/f028-exact-root-source-bind-20261210.K1i1aF/lib/ImbalancedChen/Part3ActualWSameKeyMonomials.olean
+ROOT:Part3ActualWCloseSameKeyMonomials
+3e6e3e069cd56bf340460afd40392c88cedb9a9aecd5a75994022316d4a185f5  /workspace/f028-exact-root-source-bind-20261210.K1i1aF/lib/ImbalancedChen/Part3ActualWCloseSameKeyMonomials.olean
+'ImbalancedChen.VariableEnvelope.original_eq_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.actualExtendedThirdEnvelope_eq_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.actualExtendedThirdIdealCap_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.actualExtendedThirdLeastWinningIndex_pairXZ_wholeCell' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.actualExtendedThirdLeastWinningIndex_pairYZ_wholeCell' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.actualExtendedThirdSelectedRescue_wholeCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.actualExtendedThirdSelectedPair_wholeCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ImbalancedChen.actualExtendedThirdSelectedPair_factorization' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.ActualPrefixWinnerComplement.actual_attached_ne_zero_prefix_complement' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.ActualWGapInitialization.actual_full_winner_six_cases' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.ActualWSameKeyMonomials.actual_W_gap_same_key_monomials' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'ImbalancedChen.Part3.ActualWCloseSameKeyMonomials.actual_W_close_same_key_monomials' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+replaying F028FinalAudit
+3d89d152e581f34ff6648ea8c4f33874fa68f077cac8d9ec06f45a3c5d6de3cf  F028FinalAudit.lean
+fe9c77999191b6d37359dfec57a2e22065de6d2e201c0df3e22642b018a3a2ca  /workspace/f028-exact-root-source-bind-20261210.K1i1aF/lib/F028FinalAudit.olean
+PASS_FINAL_AUDIT
