@@ -23,7 +23,7 @@ open private dephase from ImbalancedChen.P3BM001ActualMediumClassicalSpectralRet
 open private oldspace_divisor_loss from ImbalancedChen.Part3ActualHolomorphicPacketAssembly
 local notation "phase" => P3Period64NativeReconstructionSourceOnly.e
 
-/-- Literal S04 local hABL inequality, for the original family E supplied
+/- Literal S04 local hABL inequality, for the original family E supplied
 with its classical single-newform oldspace partition. Uniform Xi is fixed
 before the level by the original ABL bound. -/
 set_option maxHeartbeats 800000 in
