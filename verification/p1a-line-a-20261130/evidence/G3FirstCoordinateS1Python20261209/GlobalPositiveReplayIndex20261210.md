@@ -1,6 +1,6 @@
 # G3 S1 global positive replay index — 2026-12-10
 
-Evidence index only. Binary archives are NOT included in this commit. Isolated original declaration compilation succeeded (exit 0) for the eight objects below. All listed theorems reported only propext, Classical.choice, Quot.sound. This does not establish complete original module, transitive restore or F031 root acceptance.
+Evidence index only. Binary archives are NOT included in this commit. Isolated original declaration compilation succeeded (exit 0) for the eleven objects below. All listed theorems reported only propext, Classical.choice, Quot.sound. This does not establish complete original module, transitive restore or F031 root acceptance.
 
 Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed binary handoff: 56b88364785d80c75cbfe022a84fd49f43fc1da9.
 
@@ -71,6 +71,49 @@ Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed b
 - Accepted: tupleHistory_primeHistoryTuple; original dictionary blob 1bbd01ad874e9d2bfeab2ced9669ebdab18972ad.
 - Local handoff archive: pending receipt.
 
+## TupleHistoryInverse
+
+- Local compiler directory: `/workspace/g3-s1-tuple-history-inverse-20261210.t3w0sP`
+- Task: `55937a8f51074ee7adaff522ee4c400a` (exit 0; wall 29.53 s)
+- Source SHA-256: `4a5ec77c7c580c4642296868042b2f2a9d12b3f4bd406dca354d1c2d4ba9c485`
+- Object SHA-256: `27dc98df81d275e689e3102dc2294c73b930cfac7ca4b2c8fd33a58bed426088`
+- Local handoff archive SHA-256: `cd65264273e45f4a198cf380021933e6fe443e5d5a1dac197a6bf6680358e372`; bytes: 2649
+- Accepted: tupleHistory_primeHistoryTuple; original dictionary blob 1bbd01ad874e9d2bfeab2ced9669ebdab18972ad.
+
+## LiteralHistoryDifference
+
+- Local compiler directory: `/workspace/g3-s1-literal-history-20261210.zRxTMf`
+- Task: `56d936b4a38343b3948dea62f8245536` (exit 0; wall 47.26 s)
+- Source SHA-256: `97f22e0bedfad64a6595902ef5c604489426c0c1c2bedaef3bf40e9b2d496f11`
+- Object SHA-256: `c5fdea486f95d8fdf858f2fd41f93866a14411801f2a7f27edd25a5a3ac2c45a`
+- Local handoff archive SHA-256: `37386eb2608c25e7215f06593ccdc5babb7a18ec69f56c6bf25bc4837dc41474`; bytes: 5994
+- Accepted: literalTupleDifference_history.
+
+## SavingDictionaryOriginal
+
+- Local compiler directory: `/workspace/g3-s1-saving-dictionary-20261210.tpaoCx`
+- Task: `a221d87e39b74443afb769441db33f74` (exit 0; wall 17.32 s)
+- Source SHA-256: `b38a68abf9a55e7e6525d44fbd5e9ce4c60d6500c37ac68fff6747e21ae2fea0`
+- Object SHA-256: `e46dcb25b6393c82063a6b590d9a1c7d984a004c53f2ac4c3a412a9d6c3473be`
+- Local handoff archive SHA-256: `68e27da7e5bb2d027cf03e2792c74ed7199bb66b47aee67af638ca48613bf3f1`; bytes: 37266
+- Accepted: actualHistoricalFifthSaving_eq_literalTupleSum.
+
+## NormalizedSavingOriginal
+
+- Local compiler directory: `/workspace/g3-s1-normalized-saving-final-20261210.l0FV68`
+- Task: `2c13f5a5f70549d58e2cb8e7f454d0b5` (exit 0; wall 18.62 s)
+- Source SHA-256: `bbe8b4ab4573f5dfecd601a9133e2b940a555192b9fbcac0f38430dfd556441f`
+- Object SHA-256: `0b5f80351389dc656cddfebb36fe4d646abfa7f9d62b68b6c5733f26a032b4b6`
+- Local handoff archive: pending receipt.
+- Accepted: actualFifthSaving and normalizedSaving (definitions); normalizedSaving_eq_fullTupleCharge.
+
+## Current queued node
+
+- Task: `5052d7b5a38e4d5086dba2c2f6f0ff42`
+- Source modules: `P1ActualVariableFifthGlobalSourceDefinitions` blob `847bc57e37ddced70b31d91b762820d5fabdcf1e`; `P1ActualVariableFifthGlobalSourceAssembly` blob `dbcdd82282caded9e07fa1c3afcba430ddcd6b24`.
+- Target: `smallCellRemainder` definition and `fullCellCharge_eq_positive_add_small` theorem.
+- Current status: QUEUED; no acceptance claimed.
+
 ## Boundaries and next node
 
-NormalizedSavingOriginal task cfd4b177c7894b969c19b83e98c9e63e failed (exit 1): missing actualHistoricalFifthSaving_eq_literalTupleSum. Error-recovery sorryAx is not accepted. LiteralHistoryDifference task 56d936b4a38343b3948dea62f8245536 queued, no acceptance claimed. Next: literalTupleDifference_history, then original saving dictionary and normalized saving. The untruncated domination source differs between local blob e0c152c0e5ec58c1edc7cf459a91f085aa69bb3b and repository reference 2010d63a0e7b271cf58523de390887df62f7b549, not merely LF/CRLF; keep isolated until declaration-level reconciliation. No G19 changes, no added assumptions, no PaperLib migration. Binary upload and independent restore remain outstanding.
+The first `NormalizedSavingOriginal` draft (`cfd4b177c7894b969c19b83e98c9e63e`) failed because its supplier import was missing; the corrected source added only the already-accepted `SavingDictionaryOriginal` import and passed. The next exact finite partition is still queued. `normalizedSaving_eq_positive_add_smallRemainder` and the small-remainder limit remain OPEN. The untruncated domination source still differs between local blob `e0c152c0e5ec58c1edc7cf459a91f085aa69bb3b` and repository reference `2010d63a0e7b271cf58523de390887df62f7b549`; keep isolated until declaration-level reconciliation. No G19 changes, no added assumptions, no PaperLib migration. Binary upload and independent restore remain outstanding.
