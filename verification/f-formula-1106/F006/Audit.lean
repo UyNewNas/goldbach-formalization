@@ -1,0 +1,14 @@
+-- Optional replay recipe. NOT executed by this acceptance commit.
+import ImbalancedChen.Counting
+import ImbalancedChen.RationalPowers
+import ImbalancedChen.OrderedBad
+import ImbalancedChen.CurrentMainTheorem
+
+#check ImbalancedChen.realBadReceiver_iff_realOrderedBadReceiver
+#print axioms ImbalancedChen.realBadReceiver_iff_realOrderedBadReceiver
+#check ImbalancedChen.realOrderedBadReceiver_factors_unique
+#print axioms ImbalancedChen.realOrderedBadReceiver_factors_unique
+#check ImbalancedChen.realBadPrimes_eq_realOrderedBadPrimes
+#print axioms ImbalancedChen.realBadPrimes_eq_realOrderedBadPrimes
+#check ImbalancedChen.RealB_eq_realOrderedBadPrimes_card
+#print axioms ImbalancedChen.RealB_eq_realOrderedBadPrimes_card
