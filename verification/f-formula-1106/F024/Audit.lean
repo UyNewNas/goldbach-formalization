@@ -1,0 +1,10 @@
+-- Optional unexecuted recipe; restore matching historical environment first.
+import ImbalancedChen.ActualSmallRosserDensity
+import ImbalancedChen.RosserEndpointBridge
+import ImbalancedChen.ActualRosserCompactLimits
+import ImbalancedChen.RosserContinuousSourceUniformity
+
+#check ImbalancedChen.tendstoUniformlyOn_actualSmallRosserPlusDensity_ratio
+#print axioms ImbalancedChen.tendstoUniformlyOn_actualSmallRosserPlusDensity_ratio
+#check ImbalancedChen.tendstoUniformlyOn_actualSmallRosserMinusDensity_ratio
+#print axioms ImbalancedChen.tendstoUniformlyOn_actualSmallRosserMinusDensity_ratio
