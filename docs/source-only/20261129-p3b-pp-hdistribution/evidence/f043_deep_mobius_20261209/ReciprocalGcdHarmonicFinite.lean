@@ -58,9 +58,10 @@ theorem reciprocal_pair_gcd_harmonic_finite_le (A U : ℕ) (hA : 0 < A) :
           rw [← Nat.cast_mul,hrec a ha]
         calc
           (d : ℝ)/a = (d : ℝ)/((d : ℝ)*(G a : ℝ)) := by rw [hc]
+          _ = ((d : ℝ)*1)/((d : ℝ)*(G a : ℝ)) := by rw [mul_one]
+          _ = ((d : ℝ)/d)*((1 : ℝ)/(G a : ℝ)) := by rw [div_mul_div_comm]
           _ = (1 : ℝ)/(G a : ℕ) := by
-            conv_lhs => rw [← mul_one (d : ℝ)]
-            rw [← div_mul_div_comm, div_self (ne_of_gt (Nat.cast_pos.mpr hdpos)), one_mul]
+            rw [div_self (ne_of_gt (Nat.cast_pos.mpr hdpos)), one_mul]
       _ = ∑ k ∈ S.image G, (1 : ℝ)/k := (sum_image (f := fun k : ℕ => (1 : ℝ)/k) hinj).symm
       _ ≤ _ := sum_le_sum_of_subset_of_nonneg hsub
         (fun k _ _ => div_nonneg zero_le_one (Nat.cast_nonneg _))
