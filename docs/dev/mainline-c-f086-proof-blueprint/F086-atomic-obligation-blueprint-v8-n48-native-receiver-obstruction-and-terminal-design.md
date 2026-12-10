@@ -1,0 +1,75 @@
+# F086 V8 — n48 semantic receiver audit; ordinary native Rosser is not the H248 estimator
+
+Baseline fd4f826309c2f28134131ba1d5b7ad97d01630d2. Design only, no numerical replay, no Lean writes/builds. Preserve original B48=408427750921032759710349/2^79=savedU1011, K0=67619/10000, the original full 16 alternatives and H248 table. V1 n48 rational reference enclosure remains valid for its stated reference integral only. This round identifies a concrete missing receiver and supplies the correct terminal proof implication, not an assumption of endpoint equality.
+
+## 1. Exact existing receiver audit
+
+Current branch:
+- P5ZU1011OriginalCountIntegral.lean b417d4701707b1919219e387e450d6bf5a5e32aa: exists_S1_joint_count_le_saved requires hendpoint : fixedJointIntegral empty n eta + harmonicIntegral n K0 <= savedU1011. Its proof uses the actual same-rho nativeMean and ordinary jointAP at beta picked before PP; delta/4 payments.
+- P5ZU1011SameRhoFixedCellPolyhedralIntegral.lean be374c0effaa82f15b104e303d864950ff1375ba: cellValue = 0 when chosenTag=0, else ordinaryLimit (boxPolicy B) B eta; ordinaryStep sums literal half-open cells. No H factor.
+- P5ZU1011SameRhoNativePrimeBoxDensity.lean ef4fa6c59531cabcb4d489d76f860b2ac1c28dc3: ordinaryLimit = (2 exp(-gamma)/cutoffExponent)*suzukiContinuousUpperFactor(physicalResidual/cutoffExponent). Native reciprocal-totient density is the OWN coefficient's exact density. The code explicitly disclaims H248 license.
+- P5ZU1011OriginalSixteenJointNearCapCompiler.lean eaf485a11b94bb3a6cdcc7ffe9259715d64785f0: rowCoefficient is actualSmallRosserPlus, rowSupport actualSmallRosserSupport. P5ZU1011OriginalSixteenJointNearCapModulusConvolution.lean 326da01d6a391e7d4a20e764ec0f3a4d335eacb5: sigma exactly this native coefficient, no enhanced signed sum.
+- P5ZU1011OriginalSixteenNearCapBoxProfiles.lean fc82222ff5366acb27562951519cfe920950ffc8: nativeCost = 4*(1-H248(physicalResidual/cutoffExponent))/physicalResidual, a different scalar. The profile identity and uniform_buffer_bound_of_coordinate_side show geometric approximation, not identity with ordinaryLimit.
+- P5ZU1011OriginalSixteenStaticCellWinner.lean 0d38476cd2a25b3f5bb4f5ac5318f578dc09f8de: chosenTag is least winner at rational lower corner using frozen H248 atom. This is not the original n48 integrated-row winner. Grid n uses ONE cube [a,d]^4, Grid n=Fin4→Fin(n+1), while n48 uses 48 separate low and high meshes with weak ordered tuples. n=48 is NOT original n48 row geometry. One cannot plug original integral certificate into this hendpoint by simp or rewriting.
+
+Write lambda=physicalResidual>0, k=cutoffExponent>0, s=lambda/k>=2. With the original ordinary Suzuki normalization A(s)=sF(s)/(2e^gamma), ordinaryLimit=4 A(s)/lambda, nativeCost=4(1-H248(s))/lambda. On 2<=s<=3, ordinary A(s)=1. Thus the gap is EXACTLY 4 H248(s)/lambda, strictly positive wherever H248(s)>0. No pointwise inequality ordinaryLimit<=nativeCost on all eligible cells. This is not a proof that the total integral hendpoint fails for every n,eta; it refutes an identification/pointwise transfer of the numerical certificate. It also does not refute the manuscript enhanced count theorem.
+
+## 2. Explicit rational interior counterexample to the proposed pointwise bridge
+
+Take v=(90,88,86,84)/1000, in the unmasked low ordered domain a=417/5000 < w<z<y<x<h=19/125. Choose selected mask sourceId=3 (first two slots, p.val=2). Then T=348/1000, selectedMass=178/1000. First cap (1+selectedMass)/2=589/1000; second cap=57/64-3*178/2000=4989/8000=0.623625, hence first cap wins. Full square values at j0..3 are 180,266,350,432 /1000. Unselected j2,j3 selected squares are 350,432 /1000. All <589/1000, cap>1/2. Residual lambda0=241/1000, original query s0=241/84 lies strictly between g93=143/50=2.86 and g94=72/25=2.88. Read exact H248Numerators[93]=12139720831670263839706 from serialized source (200 entries verified count), hence H248(s0)=that integer/2^80>0 (conditional on source atom lookup, no kernel receipt). At zero buffer:
+ 4 A(s0)/lambda0 - 4(1-H248(s0))/lambda0
+ = 4000*12139720831670263839706/(241*2^80)>0.
+As cell diameter and eta decrease to zero, existing uniform_buffer_bound and physical_profile_dictionary imply lambda->lambda0 and k->84/1000 (since lambda0/2>w), and s stays within same open table atom and (2,3). Therefore for sufficiently small certified actual boxes containing v and all eta small, the same STRICT gap remains, not a vanishing geometric buffer error. Strict eligibility persists by affine inequalities. Source ordinaryLimit uses same actual unenhanced Rosser row, so passing to smaller boxes cannot repair it. This supplies an explicit witness, not just warning about names. No claim that p is actual chosenTag on all such boxes is necessary to disprove the universal per-policy scalar bridge; to refute any chosenTag-specific theorem would need separately verify that winner.
+
+## 3. Correct mathematical terminal receiver (enhanced real count, not density rewriting)
+
+Let D=D_low disjoint union D_high, source ordered four-slot domains; measure dmu=prod dv_i/v_i. For original policy p, cap L_p=cap(p,v)-sum v. On eligible chart original scalar E_p=4(1-H248(max(2,L_p/w)))/L_p. Switched E_0=K0*omega((1-T)/z)/z. Pointwise original envelope E=min admitted E_p and E_0. Preserve all count occurrences and original masks. For each epsilon>0:
+
+(1) Fix a finite positive chart partition using full-domain and policy gate affine walls and scalar table atoms. Choose small strips around nonstructural walls, account for their dmu mass using existing P5ZU1011OriginalSixteenKnotPayment and wall strip sources. On D all w>=a; eligible L_p>w>=a. E_0<=K0*C/a by t>=77/38>2 (V1); use this full switched upper for strip/fallback pieces, not unlicensed ordinary. On compact interiors all proper strict gates have positive slack and source caps continuous; finite union of rational subboxes covers up to arbitrary mu reserve. Keep structural clamp (L_p<=2w) as a whole actual region, never delete it. For nonempty retained box select finite original least-cost eligible branch at corner, not sum all candidates. By source staticKernel_abs_sub_le and stable table atom away knots, ordinary and switched scores approximate original envelope uniformly as mesh shrinks. For actual static winner proof: any minimizing p(v) on a compact off-wall region remains eligible throughout sufficiently small B and has corner score within omega(h) of its v score; actual winner corner <= this candidate; move back using winner oscillation. Thus selected cost <=E(v)+2omega(h). On discarded strips use switched globally, not arbitrary static winner if no enhanced licence there. This is a design for original actual fixed-family counting; if an alternative compiler uses original n48 chosen certified row, subdivide that row preserving branch and prove its upper rather than recalculate minimizer.
+
+(2) Ordinary option: for actual selected p and B with full/selected gate margin, choose same near-cap total level before N. Existing profiles give physical residual lambda and cutoff k (slightly below true w), s=lambda/k>=2. Actual enhanced count licence BC29 (V7), W1/W2 old-generation signed ordinary and positive switched suppliers, applies to the marked chart at this same level and ceiling. Need check source actual parent alpha>=2: cap<=153/256 and old four-prefix total T>=4a=0.3336, so 2cap<=306/256=1.1953125 <1+4a=1.3336<=1+T. Thus 2nu<=1+T for any buffered nu<=cap; alpha=(1-T)/(nu-T)>=2. If using physical residual lambda fixed from Tplus etc as actual lower level, define total Q_B' at each actual prefix as B*N^lambda only if fixed family proof allows variable level; better use fixed total Q=N^nu and actual residual nu-T, bound it against lambda by geometric reserve, and verify physical cutoff admits actual query. DO NOT infer H248 count at same coefficient actualSmallRosserPlus. BC29 gives actual marked count upper of ordinary normalized multiplier A(s)-H248(s). To use E_p as original, verify A(s)=1 on whole eligible four-prefix domain (indeed cap<=153/256, T>=4a, w>=a gives L_p/w <= (153/256-4a)/a = (numerically ~3.159) >3, so this crude bound is insufficient; use original stronger selected cap/ordered floor or exact source proof of A=1; see section4 below for the actual sharp bound). The physical buffer may move a boundary argument >3; bound A(s)-1 by its continuity and appropriate small reserve when original s<=3. In addition use the existing entire-clamp proof BufferedOrdinaryClamp.physical_cost_upper_on_clamp for H248 and positive residual; away clamp use stable lookup and denominator difference. At high knots, remove only proper affine strips; actual knot min remains for structural clamp.
+
+(3) Switched option: V3 genuine U on exact marked product family (not arbitrary compact third-only policy), exact harmonic mass bound on same source chart and K_U<=K0. Count <=(int chart E_0 dmu+reserve)*H_N. Use positive labels, exact ordered cutoff z, strict product, old mark/mask restrictions. For original fixed mask choose exact kept region or use unmasked overestimate only for S1; no masked subtraction inferred.
+
+(4) Sum over disjoint finite chart partition. Each chart belongs to exactly one option, do not add competing ordinary/switched bounds for same tuple. Choose all eps payments before N, common max of finite thresholds. Result:
+ for every eps>0, eventually even N,
+ U10(N)+U11(N,False) <= (integral_D E dmu+eps)*H_N.
+This is the correct real-count interface for S1 terminal. It needs actual H248 (BC29) and shared U, and every ordinary signed PP on actual descendant leaves (the real source distribution theorem; no new axioms). For ordinary branch the old jointAP on a single static Rosser coefficient is not sufficient to license all double-sieve children; reuse it only where the actual leaf matches. Do not subtract an unproved enhancement from nativeMean. Keep existing conditional exists_S1_joint_count_le_saved unchanged as valid alternative IF its own hendpoint actually proven. New theorem must have actual real count proof, not hendpoint/nativeCost equality.
+
+(5) Numeric inequality: V1 reference bound C0 and original aggregate saving certificate S48 (or independent actual same-cell verification) imply integral_D E dmu<=B48 by directed difference. Combine (4) with this exact B48 to get the frozen S1 count target. No need to identify grid n=48 with original two-band mesh. If retaining full original masked joint terminal, keep actual paired-mask obligations separately; no claim that unmasked S1 proves them.
+
+## 4. Additional analytic issue: ordinary multiplier A(s) exact guard
+
+The global cap-only bound is not enough for A=1. However for any eligible policy, cap<=153/256 and all four coordinates >=a, so L_p<=153/256-4a=0.26405625. If w>= (153/256)/7=153/1792 then T>=4w gives L_p/w<=3. For w in [a,153/1792), require sharper cap by selectedMass. At the rational witness above s<3. In general consider selected subset cardinality k. With all coordinates>=w and sum T>=4w:
+ k=1: selected mass m<=T-3w, cap<=(1+m)/2. Thus cap-T <=1/2 - m/2 -3w <=1/2-3.5w. To ensure <=3w would need w>=1/13; since w>=a>1/13 yes. More direct cap-T<=1/2 - T/2 -1.5w <=1/2-3.5w. (First bound uses T>=m+3w.) 
+ k=2: T>=m+2w, cap-T<= min(1/2-m/2,57/64-5m/2)-2w <=1/2-3w since m>=2w. Need w>=1/12; a=417/5000>1/12 by 1/15000. Hence L_p<=3w with strict uniform margin (6a-1/2=1/2500).
+ k=3 or 4: T>=m+(4-k)w, m>=kw, cap-T<=1/2-m/2-(4-k)w<=1/2-(4-k/2)w. For k=3 need w>=1/11, not guaranteed by first affine cap alone; instead second cap: cap-T<=57/64-(5/2)m-(4-k)w<=57/64-(4+1.5k)w. For k=3 need w>= (57/64)/(23/2)=57/736< a; k=4 need w>=57/832<a. Both strict.
+ W: cap=153/256-3z/8, T>=4w,z>=w, so L_p<=153/256-(35/8)w; require w>= (153/256)/(59/8)=153/1888<a. Strict.
+Thus all 16 original eligible policies have L_p<3w uniformly, using only ordered floor and original cap. For k=1 exact inequality 1/2-3.5w<=3w iff w>=1/13; for k=2 exact minimum gap 6a-1/2=1/2500. For k=3,4,W gaps larger. Clamp max(2,L_p/w)<3. Choose buffered profile using existing uniform_buffer_bound and denominator k>=a/constant, with error small enough to keep s<3. Consequently A(s)=1 on actual near-cap option (also at 2). This resolves the actual baseline guard WITHOUT using 16M numerical vertex checks. Check k=1 bound equality and selected sums by Finset cardinality; k=3/4 second cap; W separate. Exact direct rational checks only, no new assumptions. The early insufficient cap-only bound is superseded by these correct formulas.
+
+## 5. Atomic closure list
+
+| ID | direct inputs | output |
+|---|---|---|
+| NT01 | actual cellValue, ordinaryLimit, rowCoefficient | exact Rosser scalar receiver, no H |
+| NT02 | original Suzuki normalization and A=1 interval | gap 4H/lambda |
+| NT03 | v rational, mask3, full/selected gate formulas | strict eligible interior witness and L=241/1000 |
+| NT04 | H248 entry93 and atom interval | strictly positive H at s=241/84 |
+| NT05 | NT02–04, uniform_buffer_bound, profile dictionary | strict gap persists under small actual buffers |
+| NT06 | actual grid/cell definitions and original two-band n48 | distinct partitions, no equality by n=48 |
+| NT07 | selected cardinality 1, T>=m+3w, cap first piece | L<=1/2-3.5w<3w |
+| NT08 | cardinality 2, T>=m+2w, cap first piece | L<=1/2-3w<3w |
+| NT09 | cardinality 3, T>=m+w, cap second piece | L<=57/64-8.5w<3w |
+| NT10 | cardinality 4, T=m, cap second piece | L<=57/64-10w<3w |
+| NT11 | W cap, T>=4w,z>=w | L<=153/256-35w/8<3w |
+| NT12 | NT07–11, actual positive w floor, nearcap buffers | A(physicalQuery)=1 with uniform reserve |
+| NT13 | T>=4a, nu<=153/256 | actual alpha>=2 |
+| NT14 | existing proper wall/knot strip measure and original positive fallback | finite strip count payment (U still open) |
+| NT15 | compact off-wall charts, wholeBox gates, snapped H248 and oscillation | selected corner score approximates original min, one winner |
+| NT16 | actual physical state NT12–13, BC29 and true descendant PP | enhanced ordinary count licence on actual chart |
+| NT17 | same labels, V3 U and harmonic mass limit | switched chart bound |
+| NT18 | NT14–17, finite disjoint partition, arbitrary eps | actual joint count <=(int E+eps)H_N |
+| NT19 | V1 reference integral semantic proofs and directed S48 certificate | int E<=B48; original aggregate still unverified here |
+| NT20 | NT18–19 and exact savedU1011 | S1 frozen count, distinct from original paired-mask result |
+
+Design status: n48 root receiver defect found and explicit repaired terminal route derived. NT07–13 arithmetic/geometry complete at mathematical level; NT15 detailed source strip/partition binding, NT16/17 genuine analytic suppliers, NT19 numeric semantic binding remain. No new Lean code or proof receipts. Original and S1 F086 OPEN, construction LOCKED. Original hendpoint conditional is not removed or weakened; it is not certified by original n48 envelope without a separate proof. No numerical replay and no claim that actual native endpoint is globally impossible. No new axiom/sorry/admit/native_decide/unsafe.
