@@ -63,3 +63,11 @@ One narrower diagnostic c38d0db3a373474083da8bebb85f3c2e: extracts exact ordinar
 
 ```
 No production source changes. If this fails without diagnostic, stop the current compiler path and inspect environment/cache, not more retries; if actual error appears, repair the corresponding original call. S03/S04 accepted comparison objects remain intact; no new production proof, finite coverage, original or S1 formula closure. F041/F043 OPEN, no A/C/G19 changes.
+
+
+## Minimum-import S03 actual binder diagnostic and production repair
+Task c38d0db3a373474083da8bebb85f3c2e failed exit1, 53.26s, RSS7073420 KiB, user16.48s system35.19s, major faults5615, no swap. Work /workspace/b-f041-same-family-maass-binding-min-20261210.AxupSv. Both direct imports resolved. Actual Lean diagnostic at MaassBindingMin.lean:91:51: invalid field Coprime, n inferred as Int. The failed diagnostic's sorryAx output is not accepted proof. The same untyped binder is present in production obABL. Exact source repair 9f8c406b6af7f0068ee8191ff3927db80af7ac81, blob 1b629bbcff6eb253d97d4378763c613e515e3bdf: replace forall a d n with forall a d (n : Nat) in obABL, consistent with original positive natural n and separate signed s. No altered arithmetic, new premises, or other source changes. Corrected the same single binder in scratch, task e64a23e61aaf41fa9cad46872805acd8, timeout60s lean -DElab.async=false -DwarningAsError=true MaassBindingMin.lean. State at receipt {"task_id":"e64a23e61aaf41fa9cad46872805acd8","state":"queued","cwd":"/workspace","timeout_seconds":75,"cpus":4,"memory_mib":10000,"created":1796874765.22855,"started":null,"ended":null,"exit_code":null,"cancel":0,"truncated":0}.
+```
+
+```
+Next: actual diagnostic or PASS of this one repaired ordinary application; only then verify exceptional and final root. No duplicate full compile queued. No new accepted declarations or S1/frozen closures yet. Previously accepted S03/S04 aggregations preserved; no external inputs or A/C/G19 edits.
