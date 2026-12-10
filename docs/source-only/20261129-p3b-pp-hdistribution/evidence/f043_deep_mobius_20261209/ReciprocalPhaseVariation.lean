@@ -15,7 +15,7 @@ theorem reciprocal_phase_Ioc_variation_le
     let f (q : ℕ) := Complex.exp
       (2 * Real.pi * Complex.I * (C : ℂ) / ((L : ℂ)*(q : ℂ)))
     ‖f u‖ + ∑ q ∈ Ioc l (u-1), ‖f (q+1)-f q‖ ≤
-      1 + (2*Real.pi*|(C : ℝ)| / (L : ℝ))/(l+1 : ℕ) := by
+      1 + (2*Real.pi * |(C : ℝ)| / (L : ℝ))/(l+1 : ℕ) := by
   let T : ℝ := 2*Real.pi*(C : ℝ)/(L : ℝ)
   let f (q : ℕ) := Complex.exp
     (2 * Real.pi * Complex.I * (C : ℂ) / ((L : ℂ)*(q : ℂ)))
@@ -28,7 +28,7 @@ theorem reciprocal_phase_Ioc_variation_le
     rw [hf, Complex.norm_exp]
     simp [Complex.mul_re]
   have hstep (q : ℕ) (hq : 0 < q) :
-      ‖f (q+1)-f q‖ ≤ |T|*((1 : ℝ)/q - (1 : ℝ)/(q+1 : ℕ)) := by
+      ‖f (q+1)-f q‖ ≤ |T| * ((1 : ℝ)/q - (1 : ℝ)/(q+1 : ℕ)) := by
     let x : ℝ := T/(q+1 : ℕ)
     let y : ℝ := T/q
     have he : f (q+1) = f q * Complex.exp (Complex.I * ((x-y : ℝ) : ℂ)) := by
@@ -65,7 +65,7 @@ theorem reciprocal_phase_Ioc_variation_le
       _ = _ := by
         rw [sum_Ico_sub (fun q : ℕ => (1 : ℝ)/q) (by omega : l+1 ≤ u)]
         ring
-  have hT : |T| = 2*Real.pi*|(C : ℝ)|/(L : ℝ) := by
+  have hT : |T| = 2*Real.pi * |(C : ℝ)|/(L : ℝ) := by
     unfold T
     rw [abs_div, abs_mul, abs_of_nonneg (by positivity : 0 ≤ (2 : ℝ)*Real.pi),
       abs_of_nonneg (Nat.cast_pos.mpr hL).le]
@@ -73,10 +73,10 @@ theorem reciprocal_phase_Ioc_variation_le
   rw [hn, hI]
   apply add_le_add_left
   calc
-    _ ≤ ∑ q ∈ Ico (l+1) u, |T|*((1 : ℝ)/q-(1 : ℝ)/(q+1 : ℕ)) :=
+    _ ≤ ∑ q ∈ Ico (l+1) u, |T| * ((1 : ℝ)/q-(1 : ℝ)/(q+1 : ℕ)) :=
       sum_le_sum (fun q hq => hstep q (by have := (mem_Ico.mp hq).1; omega))
-    _ = |T|*((1 : ℝ)/(l+1 : ℕ)-(1 : ℝ)/u) := by rw [← mul_sum, htel]
-    _ ≤ |T|*((1 : ℝ)/(l+1 : ℕ)) :=
+    _ = |T| * ((1 : ℝ)/(l+1 : ℕ)-(1 : ℝ)/u) := by rw [← mul_sum, htel]
+    _ ≤ |T| * ((1 : ℝ)/(l+1 : ℕ)) :=
       mul_le_mul_of_nonneg_left (sub_le_self _ (by positivity)) (abs_nonneg T)
     _ = _ := by rw [hT]; ring
 
