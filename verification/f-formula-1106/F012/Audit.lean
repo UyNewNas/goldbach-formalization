@@ -1,0 +1,13 @@
+-- Optional unexecuted replay recipe.
+import ImbalancedChen.SieveSourceCoprimality
+import ImbalancedChen.FiniteSieveModel
+import ImbalancedChen.FiniteSieveEuler
+import ImbalancedChen.ActualSmallRosserDensity
+import ImbalancedChen.ActualSmallEulerNormalization
+
+#check ImbalancedChen.finiteSieveDensity_eq_boundingSieve_product
+#print axioms ImbalancedChen.finiteSieveDensity_eq_boundingSieve_product
+#check ImbalancedChen.actualSmallEulerProduct_eq_source
+#print axioms ImbalancedChen.actualSmallEulerProduct_eq_source
+#check ImbalancedChen.actualSmallEulerProduct_eq_finiteSieveDensity
+#print axioms ImbalancedChen.actualSmallEulerProduct_eq_finiteSieveDensity
