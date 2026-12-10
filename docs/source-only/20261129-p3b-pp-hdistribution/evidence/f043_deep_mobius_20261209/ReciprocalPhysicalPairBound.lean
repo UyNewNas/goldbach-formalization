@@ -41,7 +41,7 @@ theorem norm_reciprocalPhysicalPair_Ioc_le
   let C := (N : ℤ)*k*((b : ℤ)-(a : ℤ))
   have hL0 : L ≠ 0 := Nat.lcm_ne_zero (Nat.mul_ne_zero hd.ne' hn.ne')
     (Nat.mul_ne_zero hd.ne' hn'.ne')
-  haveI : NeZero L := ⟨hL0⟩
+  have : NeZero L := ⟨hL0⟩
   have hL : 2 ≤ L := by
     have hp : 0 < L := Nat.pos_of_ne_zero hL0
     have h1 : d*n ≤ L := Nat.le_of_dvd hp (Nat.dvd_lcm_left _ _)
@@ -58,7 +58,7 @@ theorem norm_reciprocalPhysicalPair_Ioc_le
     apply sum_congr rfl
     intro q hq
     have hq0 : q ≠ 0 := by have := (mem_Ioc.mp hq).1; omega
-    letI : NeZero q := ⟨hq0⟩
+    let : NeZero q := ⟨hq0⟩
     simp only [reciprocalPhysicalPair, dif_pos hq0]
     exact reciprocal_actual_pair_masked_phase q d n n' N k hd hn hn'
   change ‖∑ q ∈ Ioc l u, reciprocalPhysicalPair q d n n' N k‖ ≤ _
