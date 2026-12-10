@@ -1,0 +1,829 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-10",
+  "formula": "F031",
+  "status": "DESIGN_REVIEW_NOT_CONSTRUCTION_READY",
+  "source_parent_commit": "1ecde459cc9010d9805af755cd9dac0f14b52e56",
+  "paper_commit": "b09e5791235ea2249ebc100db9d728251b276efa",
+  "counts": {
+    "design_nodes": 44,
+    "edges": 85,
+    "rows_total": 11308,
+    "accepted_prefix": 18,
+    "remaining_rows": 11290,
+    "stored_remaining_piece_count": 91161
+  },
+  "contracts": {
+    "L": "冻结稿 b09e5791235ea2249ebc100db9d728251b276efa numerical-appendix.tex 196–299；short/docs/FORMULA_LOCK_1106.md；F013 Theta=299/500, rho=19/96, mu=25/128, delta=1/100；F033 完整尾域；U0 原四项，不含 G 或两个 u。",
+    "D": "/workspace/f031-slava-fallback-20261206/primitive-2d-screen-20261206/trial2.json SHA256 32ea962dc334a34f639bdcaeb3d8e2a74ca5099beb58eb340328ab62e7160edf；leaves[i]=[X0,X1,Y0,Y1,U_Q80,piece_count]；DEN=805306368000,Q=2^80；整数/有理数；Python 数据不是证明。",
+    "T": "/workspace/f031-concrete-partition-20261208.ucf4n151/SOURCE_MAP.json SHA256 a3e0840b052055a7514cb3f6b959f8e21976f00f389069114145e5c1dcb1335d；依 chunk_details 原顺序展平 source_row_ids_dfs；11308 唯一行，前18=[0,1,2,3,4,5,7,8,9,6,10,11,17,13,53,14,54,15]；原 partition fixedRows，toRect z0=z1=0；不可用 trial2 原顺序代替 DFS。",
+    "P": "原 certify_compact_2d.py:59–185；冻结 certify_extended_prefix.py SHA256 1b77aa5deb90e0f39e06c776847a7e9fff27e23d584036955741b015ca05ad29，certify_conservative_chen.py SHA256 67b9429667e18786058e0fe58676fbe09d556868468f1281166cac2b55f8604e；Primitive(n=16384, end=12*n)，分支 chord、max_hull、zcore 切分；每行恢复完整 ZPiece（stop, plane(a,b,c,d), witness），不能从存储 piece_count 推断其值。Python 允许生成候选但不作为可信供应。",
+    "G": "P2OriginalCompactPrimitive2DLeaf.lean:19–65；Rect(x0,x1,y0,y1,z0,z1), ZPiece(stop,plane,witness), withZ, zmax=min(y1,(Theta-x0-y0)/3), zcore=min(y0,(Theta-x1-y1)/3,zmax), diag=(x0=y0 ∧ x1=y1), core=(stop≤zcore)；leafGuard、chain、innerTotal、boxCharge；logGuard=(0<logWidth.lo ∧ lo≤hi)。",
+    "C": "P2OriginalCompactPrimitive2DCap.lean:145–168；Witness=.tent s/.base/.above；check=decide(p.b≤1 ∧ p.c≤1 ∧ upper R p≤Theta ∧ sourceGate R p w)；upper 为仿射每系数按符号取端点；tent s: x1≤mu 且 upper(p-rise s)≤0 且 upper(p-fall s)≤0；base: x1≤mu 且 upper(p-basePlane)≤0；above: mu≤x0 且 upper(p-fall .x)≤0；对角 above 须 b=c。tent 枚举严格使用 Lean Tent 构造子，禁止默认 Python 的 y 分支合法。",
+    "N": "P2OriginalCompactPrimitive2DCore/FringeOuter/Outer/LogMoments/Fast；pieceCharge=if core then actualCoreCharge else fringeCharge；innerTotal 依次加；roundedBoxCharge=ceilDiv(total*logWidth(x).hi*logWidth(y).hi*(diag?2:4),Q^2)；boxCharge=if zmax≤delta then 0 else roundedBoxCharge。各函数按实际 Lean 定义闭式求值，不以 Python 值代替；如不可 kernel reduce 须返回设计门。",
+    "R": "/workspace/f031-row15-d9-20261209.abgq2iw4/VALIDATION.json、P4AOriginalCompactPrefix18Split.lean；/workspace/f031-concrete-partition-20261208.ucf4n151/VALIDATION.json、CHECKPOINT.json；/workspace/f031-original-certificate-20261209.g1uajzoq/VALIDATION.json、CHECKPOINT.json；/workspace/f031-original-basecost-20261209.d4sm7i61/VALIDATION.json、CHECKPOINT.json；/workspace/f031-original-finite-endpoint-20261209.z2st2uzt/VALIDATION.json、CHECKPOINT.json；只复用匹配源/对象/闭包。",
+    "E": "Lean4.33.0-rc1@62eed1db4d67327ec8120be05f1a1b0847d74561；Mathlib e4c91783ca8e6a7c693ae624ade32fd22d4e43c1；goldbach 09b97db5764ade1246bfb77206baa1b124760958；严格 warningAsError、独立 leanchecker、reimport/#print axioms、type/value closure、源/olean/ilean/依赖 SHA256；白名单 propext Classical.choice Quot.sound；禁止 sorry/admit/new axiom/native_decide/unsafe。"
+  },
+  "nodes": [
+    {
+      "id": "B00",
+      "kind": "GATE",
+      "deps": [],
+      "contracts": [
+        "L",
+        "R",
+        "E"
+      ],
+      "output": "锁定根及源版本",
+      "derivation": "原式与 P4AOriginalCertificateBaseCost 两声明 type；实际对象路径核对",
+      "atomic_audit": "一个根身份；尚未全生产闭包",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "来源、对象及条件审计"
+    },
+    {
+      "id": "B01",
+      "kind": "REUSE_AUDIT",
+      "deps": [
+        "B00"
+      ],
+      "contracts": [
+        "R",
+        "E"
+      ],
+      "output": "已验收前缀18及固定分割",
+      "derivation": "核对 strict/kernel 源/对象/闭包；复用 originalCompactThird_le_prefix18_add_fixed_dfs_drop18；不再重证积分可加性",
+      "atomic_audit": "逐声明引用，不把历史条件声明当无条件",
+      "construction_ready": false,
+      "status": "HISTORICAL_CONDITIONAL_OR_REUSE_PENDING_IDENTITY",
+      "acceptance": "来源、对象及条件审计"
+    },
+    {
+      "id": "B02",
+      "kind": "REUSE_AUDIT",
+      "deps": [
+        "B00"
+      ],
+      "contracts": [
+        "R",
+        "E",
+        "L"
+      ],
+      "output": "I1 与完整尾域供应",
+      "derivation": "originalFirstIntegral_le_budget_base_one；idealFunctional_le_compact_add_Tnew；对照原 four costs proof；F033 共享尾界只审实际依赖",
+      "atomic_audit": "若实际类型不匹配，另列 F033 缺口，不擅改 F031",
+      "construction_ready": false,
+      "status": "HISTORICAL_CONDITIONAL_OR_REUSE_PENDING_IDENTITY",
+      "acceptance": "来源、对象及条件审计"
+    },
+    {
+      "id": "B03",
+      "kind": "REUSE_AUDIT",
+      "deps": [
+        "B00"
+      ],
+      "contracts": [
+        "R",
+        "E",
+        "G",
+        "C",
+        "N"
+      ],
+      "output": "通用证书 soundness",
+      "derivation": "row_sound, batch_sound, box_sound, chain_integral_sound；cap_sound；已有积分证明只调用",
+      "atomic_audit": "逐已验收声明审计，未付调用不得算完成",
+      "construction_ready": false,
+      "status": "HISTORICAL_CONDITIONAL_OR_REUSE_PENDING_IDENTITY",
+      "acceptance": "来源、对象及条件审计"
+    },
+    {
+      "id": "B04",
+      "kind": "REUSE_AUDIT",
+      "deps": [
+        "B00"
+      ],
+      "contracts": [
+        "R",
+        "E",
+        "L"
+      ],
+      "output": "原四项及 finite endpoint 消费者",
+      "derivation": "original_four_costs_le_baseUpper_sum; original_four_costs_lt_readable_bound; original_root_add_ideal_le_original_positive_sum; exists_original_certificate_finite_positive_endpoint",
+      "atomic_audit": "条件内核验收，与卸载前提严格区分",
+      "construction_ready": false,
+      "status": "HISTORICAL_CONDITIONAL_OR_REUSE_PENDING_IDENTITY",
+      "acceptance": "来源、对象及条件审计"
+    },
+    {
+      "id": "D00",
+      "kind": "DATA_AUDIT",
+      "deps": [
+        "B00"
+      ],
+      "contracts": [
+        "D",
+        "T"
+      ],
+      "output": "验证输入字节和 DFS census",
+      "derivation": "sha256；展平 chunk_details；检查长度11308、排列 0..11307、前18；冻结 remainder i=18..11307",
+      "atomic_audit": "仅数据审计，不是 Lean 证明",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "来源、对象及条件审计"
+    },
+    {
+      "id": "D01",
+      "kind": "DATA_AUDIT",
+      "deps": [
+        "D00"
+      ],
+      "contracts": [
+        "D",
+        "T"
+      ],
+      "output": "行 i 的唯一原索引 k、四个整数和 U_i",
+      "derivation": "取 k=ids[i]；从 trial2.leaves[k] 原样读入；禁止改变上界",
+      "atomic_audit": "每行一次数据读取；11290 实例",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "来源、对象及条件审计"
+    },
+    {
+      "id": "D02",
+      "kind": "SOURCE",
+      "deps": [
+        "D01"
+      ],
+      "contracts": [
+        "D",
+        "G",
+        "T"
+      ],
+      "output": "构造 Row.rect",
+      "derivation": "R_i=⟨X0/DEN,X1/DEN,Y0/DEN,Y1/DEN,0,0⟩；Row.upper=U_i",
+      "atomic_audit": "定义，不证明新几何；每行一实例",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "来源、对象及条件审计"
+    },
+    {
+      "id": "D03",
+      "kind": "FRONTIER",
+      "deps": [
+        "D02"
+      ],
+      "contracts": [
+        "D",
+        "P",
+        "G",
+        "C"
+      ],
+      "output": "恢复每行完整 ZPiece 列表",
+      "derivation": "按 certify_compact_2d.py pieces 与 zcore 分割，以原候选 plane 及 witness 生成 stop；校验 piece count、全链；无合法 witness 则停",
+      "atomic_audit": "当前仅有 91161 个存储 piece_count；未枚举具体 endpoints/planes/witness，禁止称原子完成",
+      "construction_ready": false,
+      "status": "DESIGN_BLOCKED",
+      "acceptance": "补齐精确实例/供应者后重新设计，不施工"
+    },
+    {
+      "id": "D04",
+      "kind": "GATE",
+      "deps": [
+        "D03",
+        "B03"
+      ],
+      "contracts": [
+        "P",
+        "C",
+        "N",
+        "E"
+      ],
+      "output": "锁定有限求值器及查询前沿",
+      "derivation": "枚举每 piece 实际 primitive/log 查询、所需网格节点、已有 checked-prefix；逐输入与 Lean 定义一致；若 closed decide 超资源，只使用现有已证 query/block 接口拆成有限等式",
+      "atomic_audit": "查询全集/实际求值接口尚未绑定；不是笼统的施工任务",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "来源、对象及条件审计"
+    },
+    {
+      "id": "S01",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "D02",
+        "B01"
+      ],
+      "contracts": [
+        "T",
+        "G",
+        "E"
+      ],
+      "output": "第 i 个 Rect 身份",
+      "derivation": "证明 Row.rect r_i = toRect (fixedRows[i])，用原 chunk literal/pathBounds equality 与四坐标归约；单行 `rfl` 或 `decide +kernel`",
+      "atomic_audit": "每行一次封闭等式；i 与 chunk 实际索引绑定前不 ready",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "S02",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "S01"
+      ],
+      "contracts": [
+        "T",
+        "E"
+      ],
+      "output": "拼接 source list equality",
+      "derivation": "叶块 map cons/append 等式；用 congrArg₂ List.append 合并已证左右子块；根 RHS 精确 fixedRows.drop 18.map toRect",
+      "atomic_audit": "一次 concat 合并为一个节点；树按已证 61 chunks，前缀裁剪固定",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "G01",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "D02"
+      ],
+      "contracts": [
+        "G",
+        "D"
+      ],
+      "output": "四个坐标正/宽度条件",
+      "derivation": "分别证明 0<x0、x0<x1、0<y0、y0<y1；封闭有理比较",
+      "atomic_audit": "四个独立原子，每行",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "G02",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "D02"
+      ],
+      "contracts": [
+        "G",
+        "D"
+      ],
+      "output": "x1≤19/96",
+      "derivation": "有理交叉乘（正 DEN）/kernel decide",
+      "atomic_audit": "一个不等式",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "G03",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "D02"
+      ],
+      "contracts": [
+        "G",
+        "D"
+      ],
+      "output": "diag R=true 或 y1≤x0",
+      "derivation": "diag=true 分别等 x0=y0,x1=y1 后 decide；非对角走右支有理比较",
+      "atomic_audit": "按实际 row 分支固定，不搜索数学",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "G04",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "D02",
+        "D04"
+      ],
+      "contracts": [
+        "G",
+        "N"
+      ],
+      "output": "logGuard x、y",
+      "derivation": "每轴分别证明 0<lo、lo≤hi；lo/hi 由 Lean logWidth 闭式或既有 log query equality 供给",
+      "atomic_audit": "四个整数比较；查询必须先绑定",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "G05",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "G01",
+        "G02",
+        "G03",
+        "G04"
+      ],
+      "contracts": [
+        "G"
+      ],
+      "output": "leafGuard R",
+      "derivation": "按定义用 And.intro 串接各字段",
+      "atomic_audit": "每次 And.intro 一节点；无额外数学",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "Z00",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "D02"
+      ],
+      "contracts": [
+        "G"
+      ],
+      "output": "固定 zmax/zcore/diag 值",
+      "derivation": "分别以定义归约为精确有理数/Bool，min 比较选择固定分支",
+      "atomic_audit": "三个独立等式，每行",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "Z01",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "D03",
+        "Z00"
+      ],
+      "contracts": [
+        "G"
+      ],
+      "output": "zmax≤delta 或 delta<zmax",
+      "derivation": "一个有理比较；若空行，GeometryOK 的 implication 用 False.elim；boxCharge=0",
+      "atomic_audit": "分支证据，禁止遗漏空行",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "Z02",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "D03",
+        "Z00",
+        "Z01"
+      ],
+      "contracts": [
+        "G"
+      ],
+      "output": "piece j 的 l<stop",
+      "derivation": "l=delta 或前 piece.stop；一个有理比较",
+      "atomic_audit": "每非空 piece 一条",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "Z03",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "Z02"
+      ],
+      "contracts": [
+        "G"
+      ],
+      "output": "piece.stop≤zmax",
+      "derivation": "一个有理比较",
+      "atomic_audit": "每 piece 一条",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "Z04",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "Z02",
+        "Z00"
+      ],
+      "contracts": [
+        "G"
+      ],
+      "output": "stop≤zcore 或 zcore≤l",
+      "derivation": "按实际数值选支；一个有理比较",
+      "atomic_audit": "每 piece 一条",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "Z05",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "D03",
+        "Z02"
+      ],
+      "contracts": [
+        "G",
+        "C"
+      ],
+      "output": "withZ rect 与 plane 参数",
+      "derivation": "定义归约；p.b≤1 和 p.c≤1 分别 kernel decide",
+      "atomic_audit": "两个独立不等式 + rect 等式",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "Z06",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "Z05"
+      ],
+      "contracts": [
+        "C",
+        "G"
+      ],
+      "output": "upper(withZ R l stop,p)≤Theta",
+      "derivation": "按各系数符号选端点，封闭有理比较",
+      "atomic_audit": "一条 cap 上界",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "Z07",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "Z05"
+      ],
+      "contracts": [
+        "C",
+        "G"
+      ],
+      "output": "sourceGate 分支",
+      "derivation": "tent: x1≤mu、upper(p-rise s)≤0、upper(p-fall s)≤0 分别验；base: x1≤mu、upper(p-basePlane)≤0；above: mu≤x0、upper(p-fall .x)≤0",
+      "atomic_audit": "每实际 witness 的每个比较独立节点",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "Z08",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "Z05",
+        "Z06",
+        "Z07"
+      ],
+      "contracts": [
+        "C"
+      ],
+      "output": "check=true",
+      "derivation": "用已证 conjunct 构造 sourceGate/check，decide 等价",
+      "atomic_audit": "单次定义消费",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "Z09",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "Z00",
+        "Z05"
+      ],
+      "contracts": [
+        "C",
+        "G"
+      ],
+      "output": "diag=true → witness=.above → p.b=p.c",
+      "derivation": "对实际 Bool/构造子分支；若皆真用有理等式，否则消去假前提",
+      "atomic_audit": "单个闭式命题",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "Z10",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "D03",
+        "Z00"
+      ],
+      "contracts": [
+        "G"
+      ],
+      "output": "最终 stop=zmax",
+      "derivation": "最后 piece 的 stop（空列表起点 delta）与 zmax 有理相等",
+      "atomic_audit": "链基例",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "Z11",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "Z02",
+        "Z03",
+        "Z04",
+        "Z08",
+        "Z09",
+        "Z10"
+      ],
+      "contracts": [
+        "G"
+      ],
+      "output": "chain R delta zmax pieces",
+      "derivation": "从尾向头；每 j 用已证比较/check/对角/后缀链，按 chain cons 定义 And.intro；空尾用 Z10",
+      "atomic_audit": "每 cons 组装一个已知命题，不作积分推导",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "G06",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "G05",
+        "Z01",
+        "Z11"
+      ],
+      "contracts": [
+        "G"
+      ],
+      "output": "GeometryOK r_i",
+      "derivation": "And.intro leafGuard；非空支 fun _ => chain；空支用反证，空支不依赖 Z11",
+      "atomic_audit": "一条结构组装，每行",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "N01",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "D04",
+        "Z00",
+        "Z05"
+      ],
+      "contracts": [
+        "G",
+        "N"
+      ],
+      "output": "core R stop 的 Bool 与实际 pieceCharge 分支",
+      "derivation": "用 stop≤zcore 或其否；rw [pieceCharge, hcore]",
+      "atomic_audit": "单个分支等式；fringe/core 不混用",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "N02",
+      "kind": "FRONTIER",
+      "deps": [
+        "N01",
+        "D04"
+      ],
+      "contracts": [
+        "N",
+        "P",
+        "E"
+      ],
+      "output": "全部实际 pieceCharge 闭式证据",
+      "derivation": "对实际选定 core/fringe charge 逐 primitive integral/logWidth 查询调用已证等式，展开精确 max/min/ceilDiv，给出整数 v_ij；尚无实际完整查询目录",
+      "atomic_audit": "当前不能把「计算全部 charge」称已可执行原子；每个查询、一次整数运算必须列定值与供应者",
+      "construction_ready": false,
+      "status": "DESIGN_BLOCKED",
+      "acceptance": "补齐精确实例/供应者后重新设计，不施工"
+    },
+    {
+      "id": "N03",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "N02",
+        "Z10"
+      ],
+      "contracts": [
+        "G",
+        "N"
+      ],
+      "output": "innerTotal 的每个后缀整数和",
+      "derivation": "空尾=0；innerTotal R l (p::ps)=v_ij+tail；rw 定义及两条已证等式",
+      "atomic_audit": "一次整数加法，每 piece",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "N04",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "N03",
+        "G04",
+        "Z00",
+        "Z01"
+      ],
+      "contracts": [
+        "N",
+        "G"
+      ],
+      "output": "boxCharge 的确切整数",
+      "derivation": "空行=0；非空按 roundedBoxCharge 代入 total、Lx、Ly、diag 因子、Q^2；一次整数 ceilDiv 等式（乘积各步分开）",
+      "atomic_audit": "无额外积分；每行数值须锁定",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "N05",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "N04",
+        "D02"
+      ],
+      "contracts": [
+        "D",
+        "G",
+        "N"
+      ],
+      "output": "NumericOK r_i",
+      "derivation": "将 boxCharge=v_i 重写；证明 v_i≤U_i（有理候选失败则 DESIGN_BLOCKED，不能修改原 U_i）",
+      "atomic_audit": "单个整数不等式，每行",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "H01",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "G06"
+      ],
+      "contracts": [
+        "G",
+        "E"
+      ],
+      "output": "每块全称 GeometryOK",
+      "derivation": "List.mem_cons 分解，head 用 G06，tail 用已证 suffix；或已验收等价的 List.Forall 适配",
+      "atomic_audit": "一次 cons 构造；平衡块拼接",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "H02",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "N05"
+      ],
+      "contracts": [
+        "G",
+        "E"
+      ],
+      "output": "每块全称 NumericOK",
+      "derivation": "同 H01，head 用 N05",
+      "atomic_audit": "一次 cons 构造",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "H03",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "D02"
+      ],
+      "contracts": [
+        "D",
+        "E"
+      ],
+      "output": "每块 Row.upper 精确和",
+      "derivation": "空=0；cons 用 U_i 与 suffix 和，拼接用 List.sum_append；根=144428569432343675334761",
+      "atomic_audit": "一次整数加法/拼接；不是 Python sum 的可信化",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "H04",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "H01",
+        "H02",
+        "H03",
+        "S02"
+      ],
+      "contracts": [
+        "R",
+        "G",
+        "E"
+      ],
+      "output": "四个显式前提卸载",
+      "derivation": "固定同一 rows，hSource,hGeometry,hNumeric,hSum 分别取 S02/H01/H02/H03",
+      "atomic_audit": "逐字段已证；不增加假设",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "F01",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "H04",
+        "B03",
+        "B04"
+      ],
+      "contracts": [
+        "R",
+        "L"
+      ],
+      "output": "originalCompactThirdCorrection≤11960259849166/10^14",
+      "derivation": "exact originalCompactThird_le_frozen_compact_upper rows hSource hGeometry hNumeric hSum",
+      "atomic_audit": "一次现成定理应用",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "F02",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "H04",
+        "B02",
+        "B04"
+      ],
+      "contracts": [
+        "R",
+        "L"
+      ],
+      "output": "真实 U0 ≤ 原精确 baseUpper sum",
+      "derivation": "exact original_four_costs_le_baseUpper_sum rows hSource hGeometry hNumeric hSum",
+      "atomic_audit": "一次现成定理应用",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "F03",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "H04",
+        "B04"
+      ],
+      "contracts": [
+        "R",
+        "L"
+      ],
+      "output": "真实 U0 < 680932614173843/10^14",
+      "derivation": "exact original_four_costs_lt_readable_bound rows hSource hGeometry hNumeric hSum",
+      "atomic_audit": "一次现成定理应用",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "F04",
+      "kind": "ATOM_SCHEMA",
+      "deps": [
+        "H04",
+        "B04"
+      ],
+      "contracts": [
+        "R",
+        "L"
+      ],
+      "output": "真实 finite positive endpoint 的原 e0/m0 量词",
+      "derivation": "exact exists_original_certificate_finite_positive_endpoint rows hSource hGeometry hNumeric hSum",
+      "atomic_audit": "一次应用；下游接口，不重做 uniform approx",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "实例化全部输入及目标后 strict + independent kernel；原子性复核"
+    },
+    {
+      "id": "F05",
+      "kind": "GATE",
+      "deps": [
+        "F01",
+        "F02",
+        "F03",
+        "F04"
+      ],
+      "contracts": [
+        "E",
+        "L",
+        "R"
+      ],
+      "output": "F031 最终原式及消费接口验收",
+      "derivation": "审 type/value DAG，四个 finite premise 不再是 caller assumption；strict/kernel/reimport/axioms；登记 F032/F037 消费，不施工其本体",
+      "atomic_audit": "最终验收门，非原子证明",
+      "construction_ready": false,
+      "status": "DESIGN_REVIEW",
+      "acceptance": "来源、对象及条件审计"
+    }
+  ],
+  "blocked": [
+    "D03 exact ZPiece enumeration",
+    "D04 actual query and accepted prefix census",
+    "N02 actual primitive/log query/charge instances"
+  ],
+  "validation": "Design DAG IDs/references/acyclic checked; actual instantiated DAG and math closure not established."
+}
