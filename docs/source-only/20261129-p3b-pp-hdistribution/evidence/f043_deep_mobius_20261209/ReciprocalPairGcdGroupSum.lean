@@ -59,7 +59,7 @@ theorem reciprocal_pair_gcd_group_sum_le (A U : ℕ) :
     _ ≤ ∑ z ∈ R.product (R.product R), W z :=
       sum_le_sum_of_subset_of_nonneg hsub (fun z _ _ => hW z)
     _ = ∑ _g ∈ R, ∑ a ∈ R, ∑ b ∈ R, F a * F b := by
-      rw [sum_product]
+      refine (sum_product R (R.product R) W).trans ?_
       apply sum_congr rfl
       intro g _
       exact sum_product R R (fun p => F p.1 * F p.2)
