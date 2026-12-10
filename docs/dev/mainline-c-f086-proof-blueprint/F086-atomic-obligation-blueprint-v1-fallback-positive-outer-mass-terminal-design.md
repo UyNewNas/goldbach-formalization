@@ -1,0 +1,96 @@
+# F086 v1 — original positive-product fallback, fixed outer mass approximation and terminal binding
+
+Baseline e5a74af2555e2ec175aef722a0c1d6d1c29e6fdd. DESIGN ONLY. No Lean edits, compile jobs or acceptance credit. Preserve the original joint U10+U11 positive receiver, literal zero-tag family, K0=67619/10000, savedU1011 and full frozen endpoint (including original masks when required). S1 empty-mask endpoint is not the full frozen endpoint. This is an alternative local realization of the ORIGINAL positive-product consequence, not a new analytic theorem or authorization to relax the formula.
+
+## 1. Correct supplier boundary
+
+Frozen paper b09e5791235ea2249ebc100db9d728251b276efa, paper/source/manuscript-body.tex lines 461–557, prop:current-positive-product: fixed nonnegative bounded-rank labelled products, positive prime exponent floor, product O(N), admitted fixed geometric restrictions; if limsup (log N/N) X_W <= J, the count of m<N with N-m prime has normalized limsup <=K J. The proof uses the SAME physical rho in majorization, density and signed PP; handles fixed geometric boundaries by positive smooth outer approximations, N first then approximation precision. K=6.7617368<K0. This proposition, not a historical third-only compact construction, is the original F086 switched positive supplier. It is not a new external input and cannot be assumed in the final proof. The source formula lock marks F038–F044 shared signed PP; F045–F051 retain shared positive switching estimates.
+
+Actual full upper sources inspected on codex/p1a-line-a-20261130:
+* P4AOriginalNewFifthPaidDensity.lean blob 16d3cbb8f41f6047f863922055ca34d6ed95bda8, exists_paid_density_and_count: one actual rho witness, density < upper, support <N^(599/1000), NOT automatically density <= K0.
+* P4AOriginalNewFifthCounting.lean 684ecfda58e692048709814ecde11343f458ec8e, actual_majorant: original cutoff and actual coefficient with exact tags.
+* P4AUpperTaggedBetaAttachment.lean 89c76973d097f420d1ae56753c1af4dab83f1360: rho_abs_le_one, support_squarefree, support_coprime_target, rho_majorant.
+* Historical source-only P4AFull87UnionMediumSupportObstruction.lean 0e21caa0fa09128b9d6b873da654bc675fb70f85, paid_union_outside_medium: cofinal nonzero actual paid union coefficient outside every original M carrier under the stated small-e/small-omega premises. This is stronger than mere compact support screening. Exact source proof and kernel receipt still must be audited. It does not refute signed PP itself, but rules out claiming its literal M-only insertion on those parameters. The one/two-long branches are selected by the actual HB lengths; they do NOT rescue an arbitrary unlicensed medium chart. Do not silently replace full rho with compact rho, take a larger K, or assume the shared theorem. The original full upper density and signed PP remain real shared A/B blockers.
+
+The local F086 fallback consumer need not prove signedAP for the rejected historical compact rho at all. Keep historical theorem unchanged; use the ORIGINAL positive product theorem with an actual licensed full-upper coefficient once that shared DAG is proved. New terminal adapter below consumes only its actual conclusion for the literal finite fallback family. This removes a spurious local requirement, not the shared analytic obstruction.
+
+## 2. Exact actual word dictionary
+
+Read P5ZU1011OriginalFallbackPositive.lean a555dac2cb58eec86ad28cda870ae371141caae5 (rankWeight, rank_support, rank_product_sum, fallback_count_le_product, mass, signedAP), P5ZU1011OriginalFallbackMass.lean 8bb94ece6a837d030d78f1fab8adfdd6af4e4600 (eventually_unmasked_mass_le_harmonicIntegral), CurrentChenUpsilon1011JointOverlapFiniteMean.lean c463a24e57d01724d0f25de449c7042e599d21a5 (joint_carrier_order, joint_band_and_mask), P5ZU1011OriginalSixteenJointNativeCompiler.lean 67d27e1672ed982039e72924ded70f8f1a100748 (fallbackTuples), P5ZU1011OriginalFifteenNativeGridCells.lean ce5833bee7b3497e2b4ed90c3314d1f1c6681feb (owner_mem, owner_eq_of_mem), StaticNativeCompiler 7058189ccf1ff279fc9794e59507c0a69e547878 (tupleTag). Use the JOINT compiler, not the U11-only selector. Note actual word order is increasing first four positions, opposite to coordinates: word p0,p1,p2,p3; physical cutoff is p1; coordinates = reversed first four log exponents. Tail is nondecreasing primeFactorsList with repetitions. n and mask fixed before N. Empty E is the S1 actual mask; for full R02 use the literal finite original paired mask dictionary, not arbitrary E.
+
+Let a=417/5000, h0=19/125,d=59/250, u_i=log(p_i)/log N, m=prod p_i. At k>=4 the exact gate circuit on prime words is: a<=u0<u1<u2<u3, u2<h0, u3<d, (u3<h0 OR not E(p2,p3)), zero-tag owner cell on reversed four coordinates, tail weak ascending and every tail u_i>=u1, m<N, original marked prime carrier (p not dividing N). The product<N implies each prime<=N and tail product<=N/fullPrefix. For actual fixed paired masks their log-space representation is a further input; do not drop original arithmetic restrictions. Rank k<4 has no labels; k<=11. For k=4, m<N^(d+3h0)=N^(173/250); even with a fixed sufficiently small widening of all gates the exponent remains <1. This rank is power-small and need not enter PP.
+
+| ID | Direct inputs | Single output / explicit derivation |
+|---|---|---|
+| F086.FP.01 | rankWeight definition, private primeWord, labels | nonzero word has length>=4; else contradiction from List.length_cons |
+| F086.FP.02 | rank_support, N>1 | original W_k in {0,1}, k<=11, every p>=N^a, m<N |
+| F086.FP.03 | joint_carrier_order, joint_band_and_mask, original t positions | first4 gates above in word order; translate via log/rpow monotonicity |
+| F086.FP.04 | jointNativeCompiler.fallbackTuples, actual tupleTag/owner, owner_eq_of_mem, fixed Grid n | zero-tag condition equivalent to union of exact half-open cells with chosenTag=0; no arbitrary owner test |
+| F086.FP.05 | actual cofactor roughNumbers, primeFactorsList product and sorting | tail weakly ordered, all tail primes>=p1, r=tail.prod |
+| F086.FP.06 | k>=4, all primes, exact gates FP03–05 and m<N, original carrier | reconstruct t,r; r>0, r<=N/fullPrefix, every prime divisor of r is a tail member, hence r rough; sorted primeFactorsList r=tail by unique factorization (including r=1) |
+| F086.FP.07 | FP06, joint selector definition, labels/rankWeight | converse weight=1; exact sharp dictionary. Paired mask binding separate; no arbitrary E assertion |
+| F086.FP.08 | FP02–03, k=4 | m<N^(d+3h0); count <=N^(d+3h0)*(1+log N)^3 using all integer tuples with product bound |
+| F086.FP.09 | FP08, positive singular-series lower bound | rank4 count=o(H_N) and unsifted mass=o(N/log N), since d+3h0<1 |
+| F086.FP.10 | rank_product_sum with F=1 | sum_{k<12} X_k = mass n N E, literal unsifted mass |
+| F086.FP.11 | fallback_count_le_product | original fallback weight sum <= sum_{k<12} P_k, original prime indicator, same labelled source |
+
+## 3. New fixed-width OUTER mass estimate, not sharp signed PP
+
+This replaces the fallback-only shrinking-width plan P07.F04–F19 when using the positive terminal. Does not change ordinary sharp jointAP. The needed error is an upper bound on UNSIFTED nonnegative word mass of order o_{precision}(N/log N), NOT an estimate for AP(R). A wall parallel to total log product cannot be paid by a log-width strip near sum u=1 (a fixed-width strip contains essentially all main mass). Handle the product wall in physical ratio m/N instead.
+
+For fixed k in [5,11], first expand the finite Boolean circuit into a finite union of conjunctions of affine inequalities (negations replaced by exact reversed inequalities). Keep constant rows exact, do not include p|N as geometric tests. Every actual geometric gate except full-product wall is nonparallel to the all-ones vector: first-four/order/owner/mask rows use only first four coordinates (k>4), tail ordering and tail cutoff comparisons are differences. Check paired mask rows on the actual finite mask dictionary before using this claim. For any remaining parallel row lambda=c*ones, reduce exactly at product<N when b=c, or separate by fixed gap when b!=c; no nonzero-strip lemma for projected zero forms. Choose fixed small width t>0 and physical ratio width d0>0. Smooth each literal gate with outer step g(1+(b-lambda.u)/t), with g=0 at <=0, g=1 at >=1, 0<=g<=1. Product per conjunction, 1-product(1-W_clause) for union. Add fixed compact coordinate envelope equal 1 on [a,1]^k, supported in [a/2,2]^k, and smooth ratio factor equal 1 for m/N<=1 and 0 for m/N>=1+d0. Thus Wplus>=original W (on prime words with m<N), 0<=Wplus<=1. Off original source for m<N must be in fixed O(t) wall strips or an excluded marked prime dividing N. If a compact envelope admits a prime p<=N not in original carrier, verify its actual extra arithmetic condition and pay it; no silent removal. Keep product O(N), prime floor N^(a/2). The original prime word may be counted on cap 2N for outer approximation; all original words embed; no endpoint truncation or rank enlargement.
+
+For integer tuple products <=Y, elementary harmonic summation gives #words <=Y(1+log Y)^(k-1), uniformly. Fix s>0 before N. Discard product <=N^(1-s) at this power cost. On N^(1-s)<m<N we have sum u in (1-s,1). For a nonparallel row lambda.u=b choose coordinate k0 to eliminate and a remaining j with lambda_j != lambda_k0 (possible for any k0 when row nonparallel). Substitute u_k0=1-sum_{i!=k0}u_i+e, abs(e)<=s. Wall becomes nonzero affine strip on k-1 remaining exponents:
+ abs(sum_{i!=k0}(lambda_i-lambda_k0)u_i-(b-lambda_k0)) <= C*t+abs(lambda_k0)*s.
+For fixed other primes product P, the eliminated prime is <=N/P and >=N^(a/2). By original PNT upper bound, #choices <=C_a N/(P log N) (zero if upper < lower). The reciprocal mass of the remaining primes in compact strip is small as t,s->0. Use AffinePrimeWallReserve.lean 68a60733bdb819724149054b9debf4da390c840a exists_actualPrimeAffineWallStrip_mass_lt and ActualPrimeBoxMass.lean fffdce1e09dca02e34656cd9e3296aa63cde30e7 tendsto_actualPrimeBoxMass. These mass suppliers exclude primes dividing N, so first pay all exceptional slots p|N; remaining sum 1/P <= sum prod 1/(p-1). All gate offsets fixed, finite n and mask, rank k fixed. No PNT in shrinking intervals.
+
+For extra words N<=m<=(1+d0)N, use physical product shell. Given P, possible eliminated primes lie in [N/P,(1+d0)N/P], with upper >=N^(a/2), hence N/P>=N^(a/2)/(1+d0). Original PNT in the form pi(y)=Li(y)+o(y/log y) uniformly for y>=that growing floor gives for fixed d0:
+ #choices <= C_a(d0+o(1))*N/(P log N).
+Indeed Li interval length <=d0 N/P divided by log(N/P) and PNT endpoint errors are uniform above the floor; an endpoint +1 is o(N/(P log N)). Remaining reciprocal mass bounded by fixed prime-box limit. Therefore the extra shell costs O(d0) N/log N+o(N/log N), including exact m=N. No erroneous log-scale wall estimate at sum u=1. For each excluded prime p|N with p>=N^(a/2), fix p and count remaining integer tuples by (2N/p)(1+log(2N))^(k-2); sum reciprocals <= (log N/log 2)N^(-a/2), cost o(N/log N).
+
+| ID | Direct inputs | Single output / explicit derivation |
+|---|---|---|
+| F086.FP.12 | FP07, finite actual fixed owner/mask gates | finite union of conjunctions of oriented affine literals, constant rows evaluated; exact for m<N and admitted arithmetic carrier |
+| F086.FP.13 | k>4, actual first4 and tail rows | each nonconstant row except product wall has nonzero projection lambda_i-lambda_k0; inspect each actual paired-mask literal |
+| F086.FP.14 | fixed t>0, smooth step g | outer literal equals 1 on original weak or strict gate, zero outside relaxed gate, lies in [0,1] |
+| F086.FP.15 | FP12,FP14, finite products and union | smooth outer circuit W_geom>=I_geom, bounded [0,1]; extra geometric support lies on finite wall strips, by selecting one positive clause and violated literal |
+| F086.FP.16 | compact coordinate envelope, ratio cutoff d0 in (0,1), FP15 | Wplus>=W_k, 0<=Wplus<=1, p>=N^(a/2), m<=(1+d0)N; all fixed parameters precede N |
+| F086.FP.17 | FP16, original geometric/source equivalence | excess for m<N lies in proper strips or actual omitted arithmetic conditions; m>=N separate physical shell |
+| F086.FP.18 | fixed Y, k>=1, choose first k-1 integers | integer product count <=Y*(1+log Y)^(k-1), using floor(Y/P) and harmonic bound |
+| F086.FP.19 | FP16,FP18, s>0 | total low product mass m<=N^(1-s) is o(N/log N) |
+| F086.FP.20 | p|N, p>=N^(a/2), positive integer count FP18 | excluded prime mass <=C N^(1-a/2)*(1+log N)^(k-1)=o(N/log N); sum over k slots |
+| F086.FP.21 | FP13, m in (N^(1-s),N), proper row strip width C*t | substitute log product identity, projected strip radius C*t+abs(lambda_k0)*s, nonzero projected form |
+| F086.FP.22 | FP16, fixed remaining primes product P, m<N | eliminated prime range [N^(a/2),N/P]; empty if N/P too small |
+| F086.FP.23 | FP22, original uniform eventual pi(y)<=C*y/log y | number of choices <=C_a*N/(P log N), including endpoint; exact pinned PNT supplier type/receipt still to bind |
+| F086.FP.24 | FP20,FP21,FP23, affine prime wall mass theorem on compact [a/2,2]^(k-1) | normalized strip raw mass <=C_a*harmonicStripMass; reciprocal weights dominated by 1/(p-1); no use of signed PP |
+| F086.FP.25 | fixed desired reserve r>0, finite ranks/walls, FP24 | choose projected strip width sufficiently small BEFORE N; then s,t sufficiently small to fit it; eventual total strip mass <=r*N/log N |
+| F086.FP.26 | FP16, m in [N,(1+d0)N], other product P | eliminated interval [N/P,(1+d0)N/P], base >=N^(a/2)/(1+d0) when nonempty |
+| F086.FP.27 | FP26, original PNT pi(y)=Li(y)+o(y/log y), fixed d0 | prime count of interval <=C_a*(d0+o(1))*N/(P log N), uniform in P; endpoint 1 absorbed |
+| F086.FP.28 | FP27, fixed compact reciprocal-prime-box limit, FP20 | extra shell mass <=C*d0*N/log N+o(N/log N) |
+| F086.FP.29 | FP19–20,FP25,FP28, choose d0 after requested reserve | for any r>0 choose fixed outer precision giving eventually (log N/N)*sum_k(Xplus_k-X_k)<=r; all constants fixed before N |
+| F086.FP.30 | FP16, fixed t,d0, compact log profiles, dyadic retained product O(N) | Euler derivatives of log gates bounded by fixed powers of 1/t, logN^-1; physical ratio derivatives bounded by fixed d0 constants on its support; verify original smooth chart profile licence. No growing mesh or signed sharp residual needed |
+| F086.FP.31 | FP16, original prime indicator>=0 | P_k<=Pplus_k, with original m<N count embedded into enlarged cap, no negative feedback or termwise signed inequality |
+
+FP29 is a mathematical mass derivation on stated inputs; not yet a Lean declaration or formal closure. Exact gate dictionary, PNT and affine harmonic theorem type/receipt remain to bind. Rank4 may simply be paid separately; no artificial rank4 outer atom is required. Outer PP theorem must admit literal smooth product O(N), as the manuscript says; if implementation restricts m<N, it must implement the original outer-product statement rather than dropping the shell. At m=N, at most k! labelled prime words by unique prime factorization; if a signed PP implementation isolates this center, active q<N^Theta, |rho|<=1 imply cost <=k!*N^Theta=o(H_N) for fixed Theta<1. Do not invoke divisor moment at N-m=0. Count itself has prime indicator zero there.
+
+## 4. Exact local terminal, without historical compact coefficient premise
+
+For S1 E=False, fix n, K0>0, J=harmonicIntegral n K0/K0. The existing mass theorem for every delta>0 gives limsup (log N/N)*mass <=J. Also J>=0 since mass>=0 and N>1; if J<0 choose delta=-K0*J/2 and contradict nonnegative left side. No division by J. By FP29, choose fixed Wplus with normalized mass eventual upper J+r (split the requested r between mass theorem and excess). By ORIGINAL smooth positive-product conclusion, Pplus/H_N eventually <=K(J+r)+r for desired r>0. Then since J>=0 and K<=K0, K(J+r)+r <=harmonicIntegral n K0+(K0+1)*r. Rank4 separately paid. Choose r=delta/(4*(K0+1)) and allow delta/4 for rank4; enough slack, no changed K or integral.
+
+| ID | Direct inputs | Single output / explicit derivation |
+|---|---|---|
+| F086.FP.32 | eventually_unmasked_mass_le_harmonicIntegral, K0>0 | for every r>0 eventual normalized original mass <=J+r, using delta=K0*r |
+| F086.FP.33 | FP32, mass nonnegative, K0>0 | J>=0 by contradiction using r=-J/2 |
+| F086.FP.34 | FP29,FP32, reserve r/2 each, FP10 | eventual sum smooth normalized mass <=J+r, with no arbitrary-mask inference |
+| F086.FP.35 | FP16,FP30,FP34, literal original smooth positive product theorem on finite ranks, same full-upper rho with K<=K0 | eventual smooth prime count <=(K*(J+r)+r)*H_N; SHARED BLOCKER, not an assumed new input; exact A/B theorem types and genuine PP proof required |
+| F086.FP.36 | FP33,FP35,K<=K0,r>0 | upper <=(harmonicIntegral n K0+(K0+1)*r)*H_N, by positive multiplication and K0*J=integral |
+| F086.FP.37 | FP09,FP11,FP31,FP36, r=delta/(4*(K0+1)) | eventual original fallback count <=(harmonicIntegral n K0+delta)*H_N; local mathematical implication, conditional on FP35 and mass suppliers |
+| F086.FP.38 | FP37, original same-beta native reduction, eventual trueLi ordinary mean, original jointAP bound | reuse exact four-way delta/4 budget in exists_S1_joint_count_le_saved; replace ONLY historical compact fallback consumer by FP37 |
+| F086.FP.39 | FP38, original hendpoint fixedJointIntegral+harmonicIntegral<=savedU1011, H_N>=0 | original S1 terminal <=(savedU1011+delta)*H_N; hendpoint still requires actual n48 witness/adequate directed certificate |
+| F086.FP.40 | FP39, grouped count actual consumer | S1 local output, never full F086 until actual H248 and original paired-mask terminal proven |
+
+FP35 is explicitly the only analytic positive-product input of this local alternative, not a generic theorem for arbitrary sharp W. It must be supplied by the shared original A/B proof DAG with same-rho majorization, density, PP and boundary handling, or original smooth chart-specific admissibility proof. The compact-root universal partition counterexample and full87 source obstruction remain. No call to that unproved theorem was made as if accepted. The local positive boundary mass estimate does not solve ordinary signed P07 or shared P15.M14.
+
+## 5. Acceptance and decision
+
+40 new design nodes; only mathematical implications and source mapping; no new verified Lean objects or formula credit. F01–F04 historical source suppliers reused, no construction. Reuse original fallback mass theorem, or its actual compiled isolated descendants after exact-type and object audit. Do not count the same theorem twice. The alternative local route is not yet frozen because FP07 exact mask dictionary, FP23/27 pinned PNT, FP35 true shared analytic provider, original ordinary signed AP, H248 real actions and n48 directed endpoint remain. For the frozen full target, repeat the same nonnegative mass argument on the actual original finite paired masks with THEIR corresponding harmonic limits, not E=False. No extra scope. DESIGN_OPEN / CONSTRUCTION_LOCKED.
