@@ -2,7 +2,6 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Data.Finset.NatDivisors
 
 import Mathlib.Algebra.Order.Ring.Pow
-import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
