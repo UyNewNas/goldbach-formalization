@@ -1,0 +1,550 @@
+{
+  "schema_version": 1,
+  "baseline": "fcf0c7d71a9715523e66a4765799b78e6b47a8bd",
+  "design_only": true,
+  "scope": [
+    "F041",
+    "F043"
+  ],
+  "previous_blueprint": "F041_F043_ATOMIC_PROOF_BLUEPRINT_20261210.json",
+  "previous_addendum": "F041_F043_ATOMIC_REVIEW_ADDENDUM_20261210.md",
+  "nodes": [
+    {
+      "id": "B2-M01",
+      "parents": [
+        "A10"
+      ],
+      "inputs": [
+        "z positive, U, hU, hZero, hOrth, hComplete; actual quotient measure and allFrameCuspSubspace"
+      ],
+      "output": "HilbertBasis on exactly original cusp subspace with basis r=hU.toLp U",
+      "derivation": "Apply actual_cuspidal_hilbertBasis_of_complete_family; do not infer hComplete from existence of theorem",
+      "source": "Part3ActualMaassBasisBinding.lean",
+      "state": "REUSE_AUDIT",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-M02",
+      "parents": [
+        "A14"
+      ],
+      "inputs": [
+        "registered ABL (3.3), Q=z, Q_f|z, g|z/Q_f,d|g, theta=7/64, epsilon=1/8"
+      ],
+      "output": "Xi bound independent of z",
+      "derivation": "theta-1/2+epsilon=-17/64; g/d>=1; bound by uniform C; zero extend on remaining divisors",
+      "source": "SAME_FAMILY_OLDSPACE_ROOT_DIAGNOSTIC_20261210.md",
+      "state": "EXTERNAL_APPLICATION",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-M03",
+      "parents": [
+        "A14",
+        "B2-M02"
+      ],
+      "inputs": [
+        "same normalized dilation, A>0, gcd(A,z)=1, n>0, gcd(A,n)=1, s=±1, ABL Lemma 3.1, same Fourier normalization"
+      ],
+      "output": "signed row relation RD(sAn)=lambda_d(A)e(s(A-1)n/z)RD(sn)",
+      "derivation": "z/gcd(dQ_f,z)|z so gcd with A^infinity is 1; apply signed lemma",
+      "source": "same diagnostic; F041 packet application README",
+      "state": "EXTERNAL_APPLICATION",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-M04",
+      "parents": [
+        "B2-M03"
+      ],
+      "inputs": [
+        "same row equation, finite J,b, exponential additive law"
+      ],
+      "output": "L_A(f_d)=lambda_d(A)L_1(f_d)",
+      "derivation": "multiply e(-sAn/z), combine phases, distribute finite sum",
+      "source": "evidence/f041_packet_application_20261208/README.md",
+      "state": "SOURCE_DERIVED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-M05",
+      "parents": [
+        "B2-M04"
+      ],
+      "inputs": [
+        "oldspace expansion e_g=sum_d xi_g(d)f_d, Fourier linearity on identical representatives"
+      ],
+      "output": "L_A(e_g)=sum_d xi_g(d)lambda_d(A)L_1(f_d)",
+      "derivation": "apply finite linear functional to expansion",
+      "source": "same README; actual oldspace candidate",
+      "state": "SOURCE_DERIVED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-M06",
+      "parents": [
+        "B2-M05"
+      ],
+      "inputs": [
+        "finite Cauchy Schwarz, |lambda_d|<=Lambda, F²=sum_g,d |xi|²"
+      ],
+      "output": "sum_g |L_A(e_g)|²<=Lambda² F² sum_d |L_1(f_d)|²",
+      "derivation": "Cauchy per g then sum",
+      "source": "same README",
+      "state": "SOURCE_DERIVED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-M07",
+      "parents": [
+        "B2-M05"
+      ],
+      "inputs": [
+        "unit f_d, same orthonormal e_g basis, linear L_1"
+      ],
+      "output": "|L_1(f_d)|²<=sum_g |L_1(e_g)|²",
+      "derivation": "expand f_d in basis, Parseval coefficient norm 1, Cauchy",
+      "source": "same README",
+      "state": "SOURCE_DERIVED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-M08",
+      "parents": [
+        "B2-M06",
+        "B2-M07",
+        "B2-M02"
+      ],
+      "inputs": [
+        "D<=tau(z), number of basis elements<=tau(z), Lambda<=tau(A)A^(7/64)"
+      ],
+      "output": "packet energy comparison with Xi² tau(z)^3 tau(A)^2 A^(7/32)",
+      "derivation": "sum M07 over d, F²<=Xi² tau(z)^2, multiply and square Hecke bound",
+      "source": "same README",
+      "state": "SOURCE_DERIVED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-M09",
+      "parents": [
+        "B2-M08",
+        "A12",
+        "A14"
+      ],
+      "inputs": [
+        "same lambda in each oldspace, original ordinary height and measure, exceptional W>=0"
+      ],
+      "output": "ordinary and exceptional weighted packet comparisons",
+      "derivation": "multiply nonnegative block-constant weights; reindex via obIdx; sum over same blocks",
+      "source": "ActualRegularOldspaceApplicationCandidate; ActualExceptionalOldspaceApplicationCandidate",
+      "state": "VERIFY_BLOCKED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-M10",
+      "parents": [
+        "B2-M09"
+      ],
+      "inputs": [
+        "delta>0, uniform divisor subpower for powers 3 and 2"
+      ],
+      "output": "uniform packet constants CR/CE with (zA)^delta A^(7/32)",
+      "derivation": "choose constants before z,A,J,b,V,W; multiply divisor estimates",
+      "source": "maassPacket_of_classical; exceptionalPacket_of_local_ABL",
+      "state": "REUSE_AUDIT",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-C01",
+      "parents": [
+        "A21"
+      ],
+      "inputs": [
+        "z>0,s=±1,A>0,gcd(A,z)=1, finite J,b, n>0,gcd(A,n)=1, real t, actual printedR and Parameters z"
+      ],
+      "output": "arbitrary-J continuous pointwise all-cusp packet comparison",
+      "derivation": "call continuous_packet_pointwise; do not substitute historical fixed-row theorem",
+      "source": "P3BM001ActualContinuousPacket.lean",
+      "state": "REUSE_AUDIT",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-C02",
+      "parents": [
+        "B2-C01",
+        "A27"
+      ],
+      "inputs": [
+        "same RM/RH, hSieve MemLp, original cut, discrete packet, uniform divisor power"
+      ],
+      "output": "full continuous+discrete regularPacket",
+      "derivation": "regularPacket_of_discrete obtains constant first and calls C01, sums cusps before integration",
+      "source": "P3BM001ActualContinuousPacket.lean",
+      "state": "REUSE_AUDIT",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-C03",
+      "parents": [
+        "B2-C02",
+        "B2-M10",
+        "A19"
+      ],
+      "inputs": [
+        "actual holomorphic data, same Maass packet, same hSieve, delta>0"
+      ],
+      "output": "full S03 regularPacket",
+      "derivation": "regularPacket_of_maass already invokes regularPacket_of_discrete",
+      "source": "Part3ActualRegularPacketAssembly.lean",
+      "state": "REUSE_AUDIT",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-C04",
+      "parents": [
+        "A21"
+      ],
+      "inputs": [
+        "actual classical continuous energy bound _hRawContinuous, actual local _hTraceEq, native/printed normalizations"
+      ],
+      "output": "S05/S01 actual continuous field application",
+      "derivation": "regularSieve_of_classical_components and traceEq_of_local_classical require raw input; C01 does not supply them",
+      "source": "Part3ActualRegularSieveApplication.lean; OrdinaryTestApplicationCheck.lean",
+      "state": "PROVIDER_MISSING",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-H01",
+      "parents": [
+        "P13"
+      ],
+      "inputs": [
+        "key in H=highCells, R=physicalRegularBox, L=Nonempty LegalPartition"
+      ],
+      "output": "eligible iff R∧L",
+      "derivation": "unfold physicalEligibleCells and mem_filter",
+      "source": "P3BActualTaggedRegularSum.lean",
+      "state": "SOURCE_DERIVED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-H02",
+      "parents": [
+        "B2-H01"
+      ],
+      "inputs": [
+        "H and R,L predicates"
+      ],
+      "output": "H=H0 disjoint H1 disjoint H2 with H0=R∧L,H1=not R,H2=R∧not L, all restricted to H",
+      "derivation": "case split R then L, membership equivalence and pairwise contradiction",
+      "source": "same source",
+      "state": "SOURCE_DERIVED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-H03",
+      "parents": [
+        "B2-H02"
+      ],
+      "inputs": [
+        "finite sum over H, exact term F(key)"
+      ],
+      "output": "sum_H F=sum_H0 F+sum_H1 F+sum_H2 F",
+      "derivation": "filter sum identities twice; preserve term and sign",
+      "source": "same source",
+      "state": "SOURCE_DERIVED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-H04",
+      "parents": [
+        "B2-H01",
+        "A35"
+      ],
+      "inputs": [
+        "exact parameters of eventually_physical_eligible_cells_occupied_medium_modes; actual ClassicalInputs"
+      ],
+      "output": "uniform H0 signed owner aggregate",
+      "derivation": "call existing theorem, not arbitrary q-mask subset",
+      "source": "P3BActualTaggedRegularSum.lean",
+      "state": "REUSE_AUDIT",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-Q01",
+      "parents": [
+        "B2-H02",
+        "P23"
+      ],
+      "inputs": [
+        "actual Row s, ownerAtom d, H1∪H2, actual small/rough support a,r, label r, N^.21<a*r, no unitSlotLegal, C<a*r, rho!=0"
+      ],
+      "output": "finite actual active pair domain T(s,owner)",
+      "derivation": "unfold modeHighRemainderAbove 0 C and discard zero terms only",
+      "source": "P3BActualTaggedHighConductorAbove.lean",
+      "state": "SOURCE_DERIVED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-Q02",
+      "parents": [
+        "B2-Q01"
+      ],
+      "inputs": [
+        "smallRough_mul_injOn, key=label tag N tau r"
+      ],
+      "output": "injective map (key,a,r)→q=a*r on T",
+      "derivation": "unique small/rough factorization implies a,r equal; label implies key equal",
+      "source": "SmallRoughAttachment; P3BActualTaggedLowConductor.lean",
+      "state": "REUSE_AUDIT",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-Q03",
+      "parents": [
+        "B2-Q02"
+      ],
+      "inputs": [
+        "rho_at_product, coefficient_eq_rank_sign, label consistency, original support, hCap"
+      ],
+      "output": "literal original signed coefficient for each image q, 0<q<=floor N^.6, gcd(q,N)=1, |rho(q)|<=1",
+      "derivation": "reindex using injectivity, apply original rho support and cap only after nonzero test",
+      "source": "ownerHighAbove_zero_eq_signed_physical candidate",
+      "state": "VERIFY_BLOCKED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-Q04",
+      "parents": [
+        "B2-Q03"
+      ],
+      "inputs": [
+        "d.residue=N, q>0, gcd(q,N)=1, nonprincipal conductor positive"
+      ],
+      "output": "highDiscrepancy 0 N d q=d.discrepancy q",
+      "derivation": "unfold conductor-zero filter and apply discrepancy_eq_nonprincipal_characters",
+      "source": "P3BActualTaggedConductorSplit.lean",
+      "state": "REUSE_AUDIT",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-Q05",
+      "parents": [
+        "B2-Q04"
+      ],
+      "inputs": [
+        "modeScalar, original ownerBank, fixed finite image Q_d"
+      ],
+      "output": "E_d(T)=sum_{q∈T} rho(q)*d.discrepancy(q); original mode=modeScalar*sum_owner E_d(Q_d)",
+      "derivation": "finite reindex and factor outside sum",
+      "source": "same sources; owner reindex candidate",
+      "state": "VERIFY_BLOCKED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-R01",
+      "parents": [
+        "B2-Q05",
+        "P56"
+      ],
+      "inputs": [
+        "same actual Row, fixed original .12/.32/.56 slot predicate incl occupancy and owner proof, all-moduli estimate"
+      ],
+      "output": "pay entire row at fixed A",
+      "derivation": "apply P55/P56 on full Q_d; no subtraction of old raw slice",
+      "source": "SMOOTHING_ROW_ACTUAL_CONSUMER_HANDOFF_20261210.md",
+      "state": "SOURCE_DERIVED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-R02",
+      "parents": [
+        "B2-Q05"
+      ],
+      "inputs": [
+        "row outside R01, Q_d finite, actual paid predicates P_low,P_cluster,P_sparse"
+      ],
+      "output": "disjoint first-match sets T1=P_low, T2=not P_low∧P_cluster, T3=not P_low∧not P_cluster∧P_sparse, T4=not all three",
+      "derivation": "filter sequentially inside Q_d; equality, pairwise disjointness by case split",
+      "source": "owner two-long/rough cluster/sparse notes",
+      "state": "SOURCE_DERIVED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-R03",
+      "parents": [
+        "B2-R02"
+      ],
+      "inputs": [
+        "actual two-free one/log slot and short mass exponent s, theta>0, s+3theta/2<1, original owner mask and profile suppliers"
+      ],
+      "output": "T1 estimate uniformly for any original mask",
+      "derivation": "invoke owner two-long band source derivation, preserve both primitive mean and owner strip",
+      "source": "OWNER_TWO_LONG_BAND_PAYMENT_20261210.md",
+      "state": "SOURCE_DERIVED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-R04",
+      "parents": [
+        "B2-R02"
+      ],
+      "inputs": [
+        "target owner precision B=19, actual rough d12 moment p=64, fixed a>0, fixed polylog ratio, S22 membership"
+      ],
+      "output": "T2 saving at owner precision 19",
+      "derivation": "sum reciprocal q = O(log^-20 N (loglog N)^22); Holder exponent -1237/64<-19; mean and collision separately",
+      "source": "ROUGH_CLUSTER_22_PAYMENT_20261210.md",
+      "state": "SOURCE_DERIVED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-R05",
+      "parents": [
+        "B2-R02"
+      ],
+      "inputs": [
+        "actual rough moment, h(T3)<<log^-46 N (thin divisor or exceptional total rank)"
+      ],
+      "output": "T3 owner precision 19",
+      "derivation": "Holder bound N^.61+N h(T3)^.5 log²N polyloglog; strict reserve",
+      "source": "ACTUAL_SPARSE_PHYSICAL_MODULI_PAYMENT_20261210.md",
+      "state": "SOURCE_DERIVED",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-R06",
+      "parents": [
+        "B2-R02",
+        "B2-R03",
+        "B2-R04",
+        "B2-R05"
+      ],
+      "inputs": [
+        "T4 exact retained support, actual rho,d,original hCap and row scope"
+      ],
+      "output": "uniform signed E_d(T4) at owner precision 19, OR an alternative joint estimate across owners for same remaining mode",
+      "derivation": "No proof found. Need actual nonclustered dense correlation or exact row-specific replacement. Owner bound sufficient not necessary; preserve cancellation if only joint estimate possible.",
+      "source": "NONCLUSTERED_FALLBACK_OBSTRUCTION_20261210.md",
+      "state": "MATH_GAP",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-R07",
+      "parents": [
+        "B2-R01",
+        "B2-R06"
+      ],
+      "inputs": [
+        "uniform row branches, at most 13 owners, modeScalar<=36 log² N, common constants"
+      ],
+      "output": "original hTail at 17",
+      "derivation": "finite sum triangle on established pieces; whole row and remaining row separated; use existing full projection consumer",
+      "source": "FULL_PROJECTION_UPPER_ACCEPTANCE_20261210.md",
+      "state": "GATE",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-U01",
+      "parents": [
+        "P01",
+        "P62"
+      ],
+      "inputs": [
+        "frozen actual consumers, actual cap,Q,rho,W, rank, masks, policy, exact goal per caller"
+      ],
+      "output": "complete upper/lower/marked/ordinary descendants/switched inventory",
+      "derivation": "No exhaustive dependency census; search branch source / root type+value DAG needed; never infer all16 small trim is full PP",
+      "source": "short/docs/FORMULA_SUPPLIER_MAP.tsv",
+      "state": "FRONTIER",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    },
+    {
+      "id": "B2-U02",
+      "parents": [
+        "B2-R07",
+        "B2-U01"
+      ],
+      "inputs": [
+        "arbitrary real A>0, all actual families; B=ceil A+2 and all subpower costs, uniform before N"
+      ],
+      "output": "original F043 all-A quantifier",
+      "derivation": "fixed A=17 bound not enough. Generalize sparse precision and cluster rank only when admitted row predicates/actual provider cover, or use other proven routes.",
+      "source": "Part3DistributionTargets.lean",
+      "state": "GATE",
+      "atomicity": "Review against exact local type and actual provider; no independent undisclosed lemma may remain.",
+      "inputs_complete": false,
+      "construction_ready": false
+    }
+  ],
+  "notes": [
+    "All inputs_complete=false pending exact elaborated source/provider audit.",
+    "No source changes or compiler submissions.",
+    "H1 and H2 structural partition only; not a new estimate. T4 gap is not a proof of failure or a counterexample.",
+    "S03 continuous packet already exists as arbitrary finite-J source; separate actual S01 and S05 raw inputs remain.",
+    "T1/T2/T3 are sufficient source estimates; overlap resolved by first match only where suppliers tolerate arbitrary physical mask. For sums requiring whole-family cancellation don't restrict.",
+    "No all-family census; no frozen atom total or construction authorization."
+  ]
+}
