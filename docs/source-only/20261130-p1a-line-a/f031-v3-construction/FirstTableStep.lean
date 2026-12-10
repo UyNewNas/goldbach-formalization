@@ -1,0 +1,21 @@
+import ImbalancedChen.P4AOriginalCertificateFiniteEndpoint
+import Block0071
+open ImbalancedChen
+open P2HistoricSieveTableSemantics P2OriginalCompactPrimitive2DFast
+open P2OriginalCompactPrimitive2DCheckedRows
+namespace F031V3Construction
+theorem lookup_25600 : lookup tableArray 25600 = (HistoricNode.mk (0 : ℤ) (0 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)) := initial_prefix 25600 (by decide +kernel)
+theorem lookup_25601 : lookup tableArray 25601 = (HistoricNode.mk (0 : ℤ) (0 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)) := initial_prefix 25601 (by decide +kernel)
+theorem lookup_41984 : lookup tableArray 41984 = (HistoricNode.mk (539528001127864820702193 : ℤ) (539528001550077285780465 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)) :=
+  (F031CheckedRows.prefix0071 41984 (by decide +kernel)).trans (by decide +kernel)
+theorem table_41985 : lookup tableArray 41985 = (HistoricNode.mk (539575223870346527874060 : ℤ) (539575224292604805936824 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)) := by
+  have hgt : (32768:ℕ)<41985 := by decide +kernel
+  have hmax : (41985:ℕ)≤196608 := by decide +kernel
+  have hc : HistoricNode.mk (max (HistoricNode.mk (539528001127864820702193 : ℤ) (539528001550077285780465 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)).ll ((HistoricNode.mk (539528001127864820702193 : ℤ) (539528001550077285780465 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)).ll + trapLo 16384 25601 (HistoricNode.mk (0 : ℤ) (0 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)).hl (HistoricNode.mk (0 : ℤ) (0 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)).hl - errL 16384)) ((HistoricNode.mk (539528001127864820702193 : ℤ) (539528001550077285780465 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)).lh+trapHi 16384 25601 (HistoricNode.mk (0 : ℤ) (0 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)).hh (HistoricNode.mk (0 : ℤ) (0 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)).hh) (if (41985:ℕ)≤3*16384 then scale else (HistoricNode.mk (539528001127864820702193 : ℤ) (539528001550077285780465 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)).hl+trapLo 16384 25601 (HistoricNode.mk (0 : ℤ) (0 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)).ll (HistoricNode.mk (0 : ℤ) (0 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)).ll) (if (41985:ℕ)≤3*16384 then scale else (HistoricNode.mk (539528001127864820702193 : ℤ) (539528001550077285780465 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)).hh+trapHi 16384 25601 (HistoricNode.mk (0 : ℤ) (0 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)).lh (HistoricNode.mk (0 : ℤ) (0 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)).lh+errH 16384) = (HistoricNode.mk (539575223870346527874060 : ℤ) (539575224292604805936824 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)) := by decide +kernel
+  have hp : lookup tableArray (41985-1) = (HistoricNode.mk (539528001127864820702193 : ℤ) (539528001550077285780465 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)) := lookup_41984
+  have hu : lookup tableArray (41985-16384-1) = (HistoricNode.mk (0 : ℤ) (0 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)) := lookup_25600
+  have hv : lookup tableArray (41985-16384) = (HistoricNode.mk (0 : ℤ) (0 : ℤ) (1208925819614629174706176 : ℤ) (1208925819614629174706176 : ℤ)) := lookup_25601
+  rw [table_step 41985 (by decide +kernel) hmax]
+  simpa only [update, if_neg (show ¬ (41985:ℕ) ≤ 2*16384 from by decide +kernel), hp, hu, hv] using hc
+#print axioms F031V3Construction.table_41985
+end F031V3Construction
