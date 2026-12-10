@@ -68,10 +68,10 @@ theorem reciprocal_phase_Ioc_variation_le
   have hT : |T| = 2*Real.pi * |(C : ℝ)|/(L : ℝ) := by
     unfold T
     rw [abs_div, abs_mul, abs_of_nonneg (by positivity : 0 ≤ (2 : ℝ)*Real.pi),
-      abs_of_nonneg (Nat.cast_pos.mpr hL).le]
+      abs_of_nonneg (show (0 : ℝ) ≤ (L : ℝ) from (Nat.cast_pos.mpr hL).le)]
   change ‖f u‖ + ∑ q ∈ Ioc l (u-1), ‖f (q+1)-f q‖ ≤ _
   rw [hn, hI]
-  apply add_le_add_left
+  refine add_le_add (le_refl (1 : ℝ)) ?_
   calc
     _ ≤ ∑ q ∈ Ico (l+1) u, |T| * ((1 : ℝ)/q-(1 : ℝ)/(q+1 : ℕ)) :=
       sum_le_sum (fun q hq => hstep q (by have := (mem_Ico.mp hq).1; omega))
