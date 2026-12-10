@@ -1,0 +1,9 @@
+# Formula acceptance status (1106)
+
+Historical evidence reuse at the locked baseline; no new compilation.
+
+| Formula | Partial code | Complete code (scoped) | Accepted | Mode |
+|---|---|---|---|---|
+| F001 | yes | yes | yes | [historical reuse](F001/ACCEPTANCE.json) |
+
+All other formulas: not assessed in this branch. Main theorem remains open.
