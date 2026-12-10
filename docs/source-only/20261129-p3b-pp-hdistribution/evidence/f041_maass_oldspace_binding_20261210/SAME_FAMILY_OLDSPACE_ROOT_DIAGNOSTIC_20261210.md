@@ -1,0 +1,48 @@
+# F041 same-family oldspace root — targeted diagnostic and original input boundary
+
+Source commit 6ef5a0e89862d5fa403d2aa8589604ee8d3a64a7, Git blob 3278f90b2139d57519063077abdf23b45d2dea68, SHA256 db1e53f69ebb71df2d7b9bda5fc5e7f703743126ebe77f0a7c8c83d171e39d7c. S1 b=3/4; frozen S2/F041/F043 unchanged.
+
+Full candidate task d5b9900e268b42f5a58e1dfd165c8dda failed exit124, 80.36s, RSS7121612 KiB, work /workspace/b-f041-same-family-oldspace-root-20261210.zIg639, exact source Git hash and SHA confirmed. Command timeout80s lean -DElab.async=false -DwarningAsError=true -o SameFamilyOldspaceRootCandidate.olean -i SameFamilyOldspaceRootCandidate.ilean SameFamilyOldspaceRootCandidate.lean. No Lean diagnostic, no accepted object. Do not infer actual proof error or exclusive I/O bottleneck. No source edit.
+
+Isolated exceptional label task e3132dfdfccc459fa429541de41e5785 succeeded exit0, 17.39s, RSS7051284 KiB, work /workspace/b-f041-same-family-exceptional-label-20261210.ysqyPf. Lean -DElab.async=false -DwarningAsError=true LabelCheck.lean; exact generic predicate restriction of oldspace index equivalence, then Fintype.ofInjective via one element of each nonempty block into original finite exceptional label set. Prior ordinary restriction e6ff7f1aaf304a9dbe45ed4f62d007fd passed 45.23s. Scratch examples only, not new production declarations or independent kernel acceptance. Nonemptiness is structural for single-newform blocks (empty blocks can be omitted), not a new analytic estimate.
+
+## Source-boundary verification
+Frozen paper commit b09e5791235ea2249ebc100db9d728251b276efa, exact path paper/release-20261106/en/analytic-appendix.tex, blob 7cf3bbb16cd8924565eb439e474e0674f04631da. https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/analytic-appendix.tex#L951-L978 . Lines 951–978 explicitly register trivial character, level z, cusps infinity/1, gcd(a,z)=1, DI Fourier normalization, ABL Lems 3.1–3.2 on each normalized dilation, coprime n, exact phase and Frobenius coefficient cost, Kim–Sarnak exponent. Lines 984–1028 specify the ordinary measure; 1030–1059 exceptional fixed/average weights. Rechecked original ABL arXiv:2005.13915v1 PDF p.8, (3.3) and Lemma 3.1 (https://arxiv.org/pdf/2005.13915#page=8). ABL chooses newforms normalized in Gamma0(Q) and an orthonormal basis of each oldspace indexed by g|Q/Q1. Expansion over d|g; xi_g(d) <<_eps (g/d)^(theta-1/2+eps) <<_eps 1. Extend coefficients by zero on other d|Q/Q1. Taking eps=1/8 and theta=7/64 gives exponent -17/64, hence an absolute uniform Xi_M for fixed eps. Both counts bounded by d(Q). This confirms the stronger uniform coefficient input has an explicit already-registered source, rather than following from the weaker z^eps manuscript summary alone. No new external theorem. No claim of constructing actual newforms or proving all representative/Hecke applicability. One oldspace has one eigenvalue; distinct blocks need not have the same Hecke eigenvalue. ABL normalization must be preserved at level Q. Same-family root still has other raw classical inputs. Earlier attempts to fetch manuscript without release path returned 404; corrected exact path succeeded.
+
+## Next isolated packet-binding diagnostic
+Task e5255c38703c4b39b9918280e2cd7b2d: same source SHA verified; extracts exact same-family selected R/RD, oldspace partition and both hABL calls, removes unrelated holomorphic/arithmetic/root hypotheses and final root invocation, goal conjunction of original two packet inequalities. No added packet inequality premise. Scratch only, lower local heartbeat 240000, linter.unusedVariables disabled only for scratch removed context. Command /usr/bin/time -v timeout65s lean -DElab.async=false -DwarningAsError=true PacketBindingCheck.lean. State at receipt {"task_id":"e5255c38703c4b39b9918280e2cd7b2d","state":"failed","cwd":"/workspace","timeout_seconds":80,"cpus":4,"memory_mib":10000,"created":1796874236.8469157,"started":1796874236.9062355,"ended":1796874247.9731054,"exit_code":1,"cancel":0,"truncated":0}.
+Output:
+```
+WORK=/workspace/b-f041-same-family-packet-binding-20261210.cVvywo
+PHASE_PACKET_BINDING
+PacketBindingCheck.lean:131:5: error: unexpected token '∀'; expected '_' or identifier
+PacketBindingCheck.lean:234:14: error(lean.unknownIdentifier): Unknown constant `checked_f041_packet_binding_diagnostic`
+Command exited with non-zero status 1
+	Command being timed: "timeout 65s lean -DElab.async=false -DwarningAsError=true PacketBindingCheck.lean"
+	User time (seconds): 8.71
+	System time (seconds): 2.21
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:10.99
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 7067808
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 21
+	Minor (reclaiming a frame) page faults: 241613
+	Voluntary context switches: 571
+	Involuntary context switches: 58
+	Swaps: 0
+	File system inputs: 3680
+	File system outputs: 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1
+
+```
+Next inspect actual diagnostic. If passes, isolate final root invocation/strict full source; if error repair exact local issue. If another timeout without diagnostic, stop repeated full builds and inspect import cost or compatible environment. No speculative additional proof wrappers.
+
+Terminal delta: S1 hUpper/F041 | root same-family hMaassPacket/hExceptionalPacket | checked_f041_from_one_quotient_maass_family | before conditional accepted aggregations, unaccepted root candidate | after exceptional block finite restriction check PASS, exact original ABL boundary reverified, isolated packet binding pending | accepted production declarations 0, certified finite coverage 0, new S1/frozen formulas closed 0 | F041/F043 OPEN. No A/C/G19 changes, no new external inputs, no frozen source modifications. Fast-feedback skill reread.
