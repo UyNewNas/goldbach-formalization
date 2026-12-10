@@ -1,0 +1,10 @@
+-- Optional unexecuted recipe; restore matching historical environment first.
+import ImbalancedChen.FirstExitTree
+import ImbalancedChen.FirstExitGenericModuli
+
+#check ImbalancedChen.oddFirstExitRetainedLeaves_sum_eq_product_add_exits
+#print axioms ImbalancedChen.oddFirstExitRetainedLeaves_sum_eq_product_add_exits
+#check ImbalancedChen.oddFirstExitRetainedPolynomial_eq_product_add_exits
+#print axioms ImbalancedChen.oddFirstExitRetainedPolynomial_eq_product_add_exits
+#check ImbalancedChen.firstExitRetainedPolynomial_eq_retainedModuli_sum
+#print axioms ImbalancedChen.firstExitRetainedPolynomial_eq_retainedModuli_sum
