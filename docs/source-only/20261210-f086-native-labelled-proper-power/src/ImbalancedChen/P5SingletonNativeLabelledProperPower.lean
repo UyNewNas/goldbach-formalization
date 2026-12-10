@@ -58,11 +58,13 @@ theorem eventually_native_labelledProperPowerResidual_paid
     by_cases hp : IsPrimePow b ∧ ¬b.Prime
     · have hp' : properPrimePower b := hp
       simp [hp, hp', vonMangoldtOverLog, finiteProductKernel,
-        Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_natCast]
+        Complex.ofReal_mul, Complex.ofReal_div]
         <;> split_ifs <;> ring
     · have hp' : ¬ properPrimePower b := hp
       simp [hp, hp']
-  rw [heq, Complex.norm_real, Real.norm_eq_abs]
+  rw [heq]
+  simp only [← Complex.ofReal_mul, ← Complex.ofReal_sum,
+    Complex.norm_real, Real.norm_eq_abs]
   exact hpaid n eta heta E
 
 end
