@@ -1,0 +1,10 @@
+-- Optional unexecuted recipe; restore matching source/import environment first. No joint replay asserted.
+import ImbalancedChen.PrimeHistoryLogCoordinates
+import ImbalancedChen.OrdinaryRosserContinuation
+import ImbalancedChen.FirstExitHistoricalLevels
+import ImbalancedChen.Part3ActualCompactAllRankSupport
+
+#check ImbalancedChen.Part3.ActualCompactAllRankSupport.upper_set_indexed_cubes
+#print axioms ImbalancedChen.Part3.ActualCompactAllRankSupport.upper_set_indexed_cubes
+#check ImbalancedChen.Part3.ActualCompactAllRankSupport.upper_set_numerical_admissible
+#print axioms ImbalancedChen.Part3.ActualCompactAllRankSupport.upper_set_numerical_admissible
