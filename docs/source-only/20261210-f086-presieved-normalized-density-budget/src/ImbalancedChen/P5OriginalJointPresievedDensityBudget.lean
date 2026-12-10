@@ -96,7 +96,7 @@ theorem exists_actual_presieved_normalized_density_upper
         physicalDensitySum (modulusSupport n N eta E) (sigma n N eta E) := by
       simp only [physicalDensitySum, div_eq_mul_inv, one_mul]
     rw [heq] at hp
-    rw [hp]
+    rw [← hp]
     apply Finset.sum_congr rfl
     intro t ht
     exact (hrow t ht).symm
@@ -147,7 +147,7 @@ theorem exists_actual_presieved_normalized_density_upper
         (Real.log (N : ℝ)/singularSeries N) = (reserve/M)*H := by
     field_simp [hlog.ne', hS.ne']
   rw [add_mul, hnorm] at hmul
-  simpa only [mul_div_assoc] using hmul.trans (add_le_add_left hpay _)
+  simpa only [mul_div_assoc] using hmul.trans (add_le_add (le_refl _) hpay)
 
 end
 end ImbalancedChen.P5Z.OriginalJointPresievedDensityBudget
