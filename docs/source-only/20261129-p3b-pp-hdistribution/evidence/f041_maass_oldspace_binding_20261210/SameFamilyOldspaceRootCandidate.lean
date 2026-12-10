@@ -185,7 +185,7 @@ private theorem checked_f041_from_one_oldspace_adapted_maass_family
       0 < A → A.Coprime z.val →
       ∀ a d, ‖obLam z s A a d‖ ≤ (A.divisors.card : ℝ) * (A : ℝ) ^ (7/64 : ℝ))
     (_obABL : ∀ (z : ℕ+) (s : ℤ), s = 1 ∨ s = -1 → ∀ A : ℕ,
-      0 < A → A.Coprime z.val → ∀ a d n, 0 < n → n.Coprime A →
+      0 < A → A.Coprime z.val → ∀ a d (n : ℕ), 0 < n → n.Coprime A →
       RD z true ⟨a,d⟩ (s * (A : ℤ) * (n : ℤ)) =
         obLam z s A a d * P3Period64NativeReconstructionSourceOnly.e
           ((s : ℝ) * ((A : ℝ)-1) * n / z.val) * RD z true ⟨a,d⟩ (s * (n : ℤ)))
