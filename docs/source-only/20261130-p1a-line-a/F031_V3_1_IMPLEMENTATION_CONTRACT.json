@@ -1,0 +1,212 @@
+{
+  "formula": "F031",
+  "revision": "V3.1-implementation",
+  "math_design_commit": "60011c39aeb16ba4ccb09fce9974411823cbcb5b",
+  "status": "IMPLEMENTATION_DESIGN_SPECIFIED_PILOT_REQUIRED",
+  "frozen_graph_sha256": "753e8b46bd6d127cf01ccbccab2162d8af11e42e208f223e93012e6051a4e472",
+  "legacy_per_node_construction": "STOP at T.045440; no TableBatch0099*",
+  "historical_accepted_table_nodes": 12672,
+  "prior_anchor": 41984,
+  "latest_accepted": 45440,
+  "remaining_table_values": 151168,
+  "rule_ownership": {
+    "REUSE": [
+      "EXACT_HISTORICAL_REFERENCE"
+    ],
+    "T": [
+      "INITIAL_PREFIX_LITERAL",
+      "HISTORICAL_BLOCK_READ",
+      "T01_DIRECT_TABLE_STEP"
+    ],
+    "P": [
+      "W0_ZERO",
+      "W1_MESH",
+      "W2_PARTIAL",
+      "P_FASTPOINT"
+    ],
+    "A": [
+      "A_SINGLE_STEP"
+    ],
+    "Q": [
+      "Q0_ZERO",
+      "Q1_PARTIAL",
+      "Q2_TAIL"
+    ],
+    "I": [
+      "I2_ZERO_SUPPORT",
+      "I3_SORTED",
+      "I1_CONSTANT",
+      "I4_NEGATIVE",
+      "I5_POSITIVE"
+    ],
+    "L": [
+      "ODDSTATE_BY_FIELDS",
+      "LOG_LOOP_CONS",
+      "LOG_ATANH",
+      "UNFOLD_LOG_TWO",
+      "LOG_REDUCED",
+      "LOG_POINT_REDUCTION",
+      "LOG_I80"
+    ],
+    "LOCAL": [
+      "DECIDE_CLOSED",
+      "RFL",
+      "REWRITE_DECIDE",
+      "REWRITE_LOCAL_DECIDE",
+      "REWRITE_EXACT_INTEGRAL",
+      "REWRITE_EXACT",
+      "AND_INTRO",
+      "OR_LEFT",
+      "OR_RIGHT",
+      "EXACT"
+    ],
+    "G": [
+      "CHAIN_NIL",
+      "SOURCE_GATE_AND_INTRO",
+      "CAP_DECIDE_EQ_TRUE",
+      "DIAG_FALSE_IMPLICATION",
+      "WITNESS_NOT_ABOVE_IMPLICATION",
+      "DIAG_ABOVE_EQUALITY",
+      "CORE_BOOL_TRUE",
+      "CORE_BOOL_FALSE",
+      "CHAIN_CONS",
+      "LEAF_GUARD",
+      "GEOMETRY_OK",
+      "ROW_LOG_WIDTH"
+    ],
+    "N": [
+      "RAW_CHARGE",
+      "PAIRED_PIECE",
+      "PAIRED_UPPER_UNSPLIT",
+      "PAIRED_UPPER_SPLIT",
+      "FRINGE_CHARGE",
+      "PIECE_FRINGE",
+      "PIECE_CORE",
+      "OLD_PIECE_MIXED",
+      "OLD_PIECE_SINGLE",
+      "OLD_CHARGE_UNSPLIT",
+      "OLD_CHARGE_SPLIT",
+      "CORE_CHARGE",
+      "ACTUAL_CORE_MOMENTS",
+      "INNER_CONS",
+      "ROUNDED_BOX",
+      "BOX_NONEMPTY",
+      "NUMERIC_OK"
+    ],
+    "S": [
+      "EMPTY_MEM",
+      "FORALL_CONS_GEOMETRY",
+      "FORALL_CONS_NUMERIC",
+      "MAP_CONS_SOURCE",
+      "SUM_CONS",
+      "DECIDE_BOUNDED_BOUNDS_LIST",
+      "FORALL_APPEND_GEOMETRY",
+      "FORALL_APPEND_NUMERIC",
+      "MAP_APPEND_SOURCE",
+      "SUM_APPEND",
+      "SOURCE_JOIN_APPEND",
+      "SOURCE_JOIN_DROP_LEFT",
+      "ROOT_SOURCE_TRANSPORT",
+      "UNFOLD_EXACT_REMAINDER"
+    ],
+    "ROOT": [
+      "EXACT_ORIGINAL_COMPACT_CONSUMER",
+      "EXACT_ORIGINAL_COST_CONSUMER",
+      "EXACT_ORIGINAL_FINITE_CONSUMER"
+    ]
+  },
+  "local_rule_dispatch": "LOCAL inherits exact parent family checker; no standalone proof production; verify all local checks by same soundness lemma or explicit finite proposition; do not claim literal equalities from upper-only results",
+  "roots": [
+    "ROOT.compact",
+    "ROOT.U0_exact",
+    "ROOT.U0_readable",
+    "ROOT.finite"
+  ],
+  "gates": [
+    "D0 data identity and schema",
+    "D1 generic checker soundness and key binding",
+    "D2 strict pilot including lag branch >49152, interpolation, tail, split, all row witness kinds",
+    "D3 independent block validation with bounded kernel computation",
+    "D4 global consistency and complete source binding",
+    "D5 four original consumer roots and axiom/closure audit"
+  ],
+  "acceptance": "strict lean warningAsError; leanchecker target new declarations, exact imported object hashes; standard axioms only; no sorry/admit/native_decide/unsafe/new axioms; Python results and hashes are not proof",
+  "implementation_atoms": [
+    [
+      "D0.1",
+      "Frozen inputs and source identity",
+      "Exact manifests + source SHA; independently validate counts, DFS and exact integer sum; no proof credit"
+    ],
+    [
+      "D0.2",
+      "Typed data transport",
+      "Generate Lean literal bounded chunks; canonical keys; checked source binding and length"
+    ],
+    [
+      "T.1",
+      "Reader addressing",
+      "Prove index to chunk/offset bounds, selection equations for same/previous/lag chunks; initial/tail cases"
+    ],
+    [
+      "T.2",
+      "Local recurrence",
+      "For every local index use original update with three inputs; decide bounded batch; no tableArray reduction"
+    ],
+    [
+      "T.3",
+      "Global table agreement",
+      "Assemble local recurrence with addressing; strong induction using table_step; initial_prefix; exact bounded TReader agreement"
+    ],
+    [
+      "T.4",
+      "Historical reuse",
+      "Reuse prefix0071 and accepted literal table_i; prove slice equality via finite case/lookup; never recompile originals"
+    ],
+    [
+      "P.1",
+      "Point evaluator",
+      "Transport original pointWith via table agreement; zero/mesh/interpolation/tail cases; exact key check"
+    ],
+    [
+      "A.1",
+      "Primitive evaluator",
+      "Local prefix recurrence against advance certified reader; prove block/global equality via primitive_block_sound and induction; reuse anchors"
+    ],
+    [
+      "Q.1",
+      "Query evaluator",
+      "Transport original query using point/prefix/tail exact results, all branch/key equalities"
+    ],
+    [
+      "I.1",
+      "Affine evaluator",
+      "Transport integral/sortedIntegral via Q/P values; width/constant/support/slope cases; exact key binding"
+    ],
+    [
+      "L.1",
+      "Log evaluator",
+      "Bounded original logI per query or 32-step atanh blocks; exact integer results; no real log evaluation"
+    ],
+    [
+      "G.1",
+      "Geometry checker",
+      "Compute leafGuard, z-chain and cap witness boolean; reflection; exact row/piece order and all guard cases"
+    ],
+    [
+      "N.1",
+      "Charge interpreter",
+      "Parameterize original charge with exact I/L lookup; prove each source definition by congruence; check row integer inequality"
+    ],
+    [
+      "S.1",
+      "Source/assembly",
+      "61 source chunks and 60 joins; original drop18, exact geometry/numeric for all rows; exact sum"
+    ],
+    [
+      "ROOT.1",
+      "Root closure",
+      "Apply four existing conditional consumers to four proven premises; strict and independent kernel, axiom closure"
+    ]
+  ],
+  "note": "This design contract is not implementation acceptance. Coverage of rule names is verified; per-ID semantic coverage must be verified before bulk rollout. No new proofs constructed during design revision."
+}
