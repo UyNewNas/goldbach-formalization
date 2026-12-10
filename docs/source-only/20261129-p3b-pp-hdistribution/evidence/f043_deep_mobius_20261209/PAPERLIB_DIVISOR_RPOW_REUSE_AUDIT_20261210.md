@@ -51,3 +51,24 @@ No F043 closure, no F041 closure, no new assumptions. No A/C/G19 edits.
 - First strict attempt on that fixed source timed out at the 90s inner limit before producing a proof diagnostic: user CPU 0.68s, system CPU 86.66s, peak RSS 303,368 KiB. This is an import/I/O bottleneck, not a failed theorem proof. The unused `Mathlib.Analysis.Complex.ExponentialBounds` import was removed in `524a50c74c2d96ed7cd120f85f2ebcf936ff77b8`; unused `Mathlib.Tactic.FieldSimp` was then removed in `2542003fe4676ae092a152eca8e5c6f0a016b64d`.
 - Current minimal-import strict/kernel/import task: `8126800d1dc146028b36d3e295dbe0d6`, queued in the shared Slava compiler at this checkpoint. It uses the exact committed blob `f32d167910d6028f7d21d422e48c398cf64230b1`, strict 180s, kernel 90s, reimport 60s. Do not count the source candidate as accepted until this exact task completes successfully.
 - No third mathematical proof candidate has been tried. If the 180s strict build still times out, stop repeating the whole backport unchanged; isolate the smallest imported supplier needed by the actual declaration and reduce the import closure. Do not upgrade Lean/Mathlib or rebuild accepted F043 objects.
+
+
+## Superseded by an already-pinned Goldbach supplier
+
+Before accepting the PaperLib backport, a more direct existing supplier was found in the repository's already-pinned `goldbach-lean` package at commit `09b97db5764ade1246bfb77206baa1b124760958`:
+
+- `MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryDivisorMean.fouvryTau_two`: `fouvryTau 2 n = n.divisors.card`.
+- `MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryDivisorMean.fouvryTau_sq_le`: `fouvryTau 2 n ^ 2 ≤ fouvryTau 4 n`.
+- `MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvryTauPointwise.fouvryTau_le_const_rpow`: for every fixed order (k≥1) and ε>0, there is (C>0) with `fouvryTau k n ≤ C*n^ε` for every positive (n).
+
+Together these give the exact required stronger adapter in one step:
+[
+(L.divisors.card)^2 = (fouvryTau\ 2\ L)^2
+\le fouvryTau\ 4\ L
+\le C_{4,\varepsilon} L^{\varepsilon}.
+]
+For ε=1/100 and the actual (L≤N^{.76+o(1)}), this costs only (N^{.0076+o(1)}) in the pair bound, rather than squaring a k=2 bound. The proof-bearing supplier is already part of the pinned project dependency, and avoids importing or backporting PaperLib 4.36 into the Lean 4.33 project.
+
+The three upstream Fouvry modules were source-audited at the exact pinned commit; none contains `axiom`, `sorry`, `admit`, `native_decide`, `unsafe`, or `@[megatheorem]`. Local transitive `#print axioms` and independent kernel replay remain required and are being run in the target compiler.
+
+The earlier PaperLib backport candidate is therefore superseded and must not be imported or counted as accepted. Its source file is removed from the active branch; this audit note preserves the investigation and upstream provenance. The new exact adapter candidate is `ReciprocalDivisorSquareSubpower.lean`, commit `1c0d0afb3158542e6f152d79a919c4f61e51790f`, currently source-only pending strict build/kernel/axiom audit (task `503bf3c3da104d5891badbc216e2b23d`).
