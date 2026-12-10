@@ -1,0 +1,290 @@
+{
+  "schema_version": 2,
+  "formula": "F031",
+  "date": "2026-12-10",
+  "status": "FULL_CANDIDATE_CENSUS_AND_DETERMINISTIC_RECIPE_DESIGN_REVIEW",
+  "construction_ready": false,
+  "baseline_v1": "89399058020e8a699c8be2e718e7156ed10afd5a",
+  "data_root": "/workspace/f031-atomic-blueprint-20261210",
+  "statistics": {
+    "rows": 11290,
+    "pieces": 91161,
+    "core": 79307,
+    "fringe": 11854,
+    "geometry_comparisons": 946542,
+    "geometry_breakdown": {
+      "row_coordinate": 56450,
+      "row_order": 11434,
+      "row_log": 45160,
+      "row_nonempty": 11290,
+      "piece_common": 546966,
+      "piece_source_gate": 263948,
+      "row_chain_end": 11290,
+      "piece_diag": 4
+    },
+    "historical_table_end": 41984,
+    "historical_primitive_anchor": 9216,
+    "new_table_nodes_from_confirmed_anchor": 154624,
+    "new_blocks_from_confirmed_anchor": 1208,
+    "prefix_steps": 163760,
+    "prefix_old_interior": 9136,
+    "prefix_new": 154624,
+    "requested_prefix_indices": 84117,
+    "point_queries": 465568,
+    "primitive_queries": 230432,
+    "integral_queries": 255357,
+    "log_queries": 490,
+    "source_chunks": 61,
+    "source_joins": 60,
+    "matched_original_charges": 11290,
+    "source_charge_sum": "144428569432343675334761"
+  },
+  "records": [
+    {
+      "id": "V2-B00",
+      "kind": "REUSE_GATE",
+      "inputs": "R,E",
+      "output": "原 F031 生产根、版本、四前提及旧对象身份",
+      "derivation": "冻结 V1 B00–B04；逐一核验 actual type/value DAG、source/object hashes、历史 strict/kernel/reimport。旧定理调用不重复证明。",
+      "atomic_audit": "身份审计门；未确认的对象不能计作已验收",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-D03",
+      "kind": "DATA_PASS",
+      "inputs": "D,T,P,G,C",
+      "output": "全部 11290 行的 91161 个具体 ZPiece",
+      "derivation": "读取 F031_D03_GEOMETRY_CENSUS 与 F031_D03_PIECES；逐行位置、端点、plane、witness、core 一致，失败为零。",
+      "atomic_audit": "数据已完全枚举；不是 Lean GeometryOK",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-T00",
+      "kind": "REUSE_AUDIT",
+      "inputs": "R,E",
+      "output": "PrefixOK 41984 reader0071；fastPrimitive 9216=anchor",
+      "derivation": "Block0071.kernel.log EXIT=0；BLOCK_PUBLICATION.json 中 source SHA/anchor；核对实际缓存身份。",
+      "atomic_audit": "已确认历史锚点，非当前重新验收",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-T01",
+      "kind": "INSTANCE",
+      "inputs": "T00,table_nodes,block_schedule",
+      "output": "逐新 i 的 update 16384 i reader = literal HistoricNode",
+      "derivation": "使用 i、j=i−16384、三个已给定 predecessor 值和本行 ll/lh/hl/hh；展开 update/trapLo/trapHi/errL/errH，保留每层 floor/ceil；`decide +kernel` 或 exact 整数等式。",
+      "atomic_audit": "一次封闭 recurrence equality；154624 个候选新行",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-T02",
+      "kind": "INSTANCE",
+      "inputs": "T01,前块PrefixOK",
+      "output": "BlockOK n prev rows",
+      "derivation": "对 Fin 128 的每个 index 使用该行 T01；复用 BlockOK Decidable，必要时分项组成，不重造数学。",
+      "atomic_audit": "一个结构汇总节点/块；新块1208",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-T03",
+      "kind": "INSTANCE",
+      "inputs": "T02,前块PrefixOK",
+      "output": "PrefixOK (n+128) (extendRows n prev rows)",
+      "derivation": "exact extendRows_sound n prev rows hp hb (by norm_num)",
+      "atomic_audit": "一次已验收定理应用/块",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-A01",
+      "kind": "INSTANCE",
+      "inputs": "prefix_step_schedule,table_nodes,T03 或历史块",
+      "output": "fastPrimitive n = (L_n,H_n)",
+      "derivation": "输入 n−1 的精确前缀、块 reader、PrefixOK 限制、相邻两个表值；调用 primitive_block_sound reader (n−1) 1，展开 runFrom/advance，再核验两项有向整数累加。",
+      "atomic_audit": "一个真实 cell 的前缀转换；163760 个，旧内部9136，新154624；不重算旧锚点",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-Q01",
+      "kind": "INSTANCE",
+      "inputs": "point_queries,已证 lookup 表节点",
+      "output": "(fastPoint q).lo=L ∧ (fastPoint q).hi=H",
+      "derivation": "冻结 q=a/b,b>0；按 q≤2、q>12、整数 mesh、非整数 mesh 分支，展开 pointWith/numerator，核验 queryIndex/queryResidual；只重写记录的0/1/2个 lookup 等式，再做封闭整数除法/ceil。",
+      "atomic_audit": "一条具体单点查询；465568",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-Q02",
+      "kind": "INSTANCE",
+      "inputs": "primitive_queries,A01,Q01,tail表节点",
+      "output": "query q=(L,H)",
+      "derivation": "zero: if q≤2 直接归约；partial: 固定 n=⌊16384q⌋−32768、a=grid n，rw 已证 prefix 及 fastPoint a,q,(a+q)/2；tail: 使用 fastPrimitive 163840 与 node196608 的 ll/hh，逐 floor/ceil。",
+      "atomic_audit": "一条具体原函数查询；230432",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-Q03",
+      "kind": "INSTANCE",
+      "inputs": "integrals,Q01,Q02",
+      "output": "integral A C l h=(L,H)",
+      "derivation": "按 l=h、A=0、A<0、A>0 和 t≤2；实际 sorted endpoints 在 census；非零斜率用两 query 值作差、除正 slope、floor/ceil 后 max0；零斜率用 fastPoint C 与 width。",
+      "atomic_audit": "一次 affine integral 的封闭求值；255357",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-Q04",
+      "kind": "INSTANCE",
+      "inputs": "log_queries,原 logI",
+      "output": "(logI q).lo=L ∧ (logI q).hi=H",
+      "derivation": "q=h/l>1，输入精确分数和两个整数；先 `decide +kernel` 分别检查两投影；资源拆分则按 I80.point、logPoint、sourceShift/RL/RH、reducedLogBounds、integerScale 的原定义归约。严禁把 Python log 值当公理。",
+      "atomic_audit": "490 个唯一精确对数；原 series soundness 已有供应",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-G01",
+      "kind": "INSTANCE",
+      "inputs": "atomic_comparisons,Q04,row/segment literal",
+      "output": "逐个封闭比较为真",
+      "derivation": "使用记录 lhs/op/rhs，坐标/plane 比较用 norm_num 或 decide +kernel；logGuard 先 rewrite Q04，再比较。cap upper/rise/fall 的仿射端点按定义化为记录值。",
+      "atomic_audit": "946542 个具体比较；各有稳定 ID",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-G02",
+      "kind": "INSTANCE",
+      "inputs": "G01,逐分段、下一段 chain",
+      "output": "chain R l zmax (p::ps)",
+      "derivation": "先证 check=true：b,c≤1、upper≤Theta、witness 的 sourceGate；由实际分支构造 diag implication，逐个 And.intro；从尾部 l=zmax 开始，每段仅一次 cons。",
+      "atomic_audit": "91161 个 cons；不再研究几何",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-G03",
+      "kind": "INSTANCE",
+      "inputs": "G01,G02,row data",
+      "output": "GeometryOK r_i",
+      "derivation": "leafGuard 的固定7类条件按定义构造；真实非空 delta<zmax 已证，implication 使用完整 chain。",
+      "atomic_audit": "11290 个具体行；无空行",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-N01",
+      "kind": "INSTANCE",
+      "inputs": "pieces,Q03,Q04,row moment literals",
+      "output": "pieceCharge (withZ R l stop) p core=U",
+      "derivation": "core：展开 actualCoreCharge/coreCharge/oldCharge，按固定 split/weight 选择 oldPiece，rw trace 中各 integral 与两个 log 值，计算 floor、max。fringe：展开 rawCharge/pairedUpper/chosen/piece，按固定 split 计算 raw/paired，再 min。所有值/role/interval/weight/old或paired步骤在数据记录；每个独立 old/paired 子段先单独等式。",
+      "atomic_audit": "91161 个 piece charge；不包含分析估计",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-N02",
+      "kind": "INSTANCE",
+      "inputs": "suffix_values,N01,next suffix",
+      "output": "innerTotal R l suffix=S",
+      "derivation": "空尾=0；从尾向前，rw [innerTotal,hPiece,hTail] 后核验 U+S_after=S_before；数据含 exact suffix。",
+      "atomic_audit": "91161 次递归 cons",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-N03",
+      "kind": "INSTANCE",
+      "inputs": "N02,Q04,row charges",
+      "output": "boxCharge R pieces=C",
+      "derivation": "非空行使用 roundedBoxCharge，固定 diag 因子 2 或4，Q=2^80，代入 exact inner/log_hi，ceilDiv 分母 Q²。",
+      "atomic_audit": "11290 次封闭整数等式",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-N04",
+      "kind": "INSTANCE",
+      "inputs": "N03,原 U_i",
+      "output": "NumericOK row",
+      "derivation": "unfold NumericOK; rw [hBox]; exact le_of_eq 已证 C=U_i，或 norm_num；全部候选 C=U_i。",
+      "atomic_audit": "11290 个具体整数比较",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-S01",
+      "kind": "INSTANCE",
+      "inputs": "source_chunks,row census,实际固定 rows_ref",
+      "output": "每个 Row.rect 的原 source 身份",
+      "derivation": "Row.rect 构造为 toRect 对应原四整数 Bounds（第五第六坐标为0），逐字段 exact rational equality；不能把 ZPiece z 区间写入 parent Rect。",
+      "atomic_audit": "11290 个具体 source 绑定",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-S02",
+      "kind": "INSTANCE",
+      "inputs": "S01,source_chunks",
+      "output": "map Row.rect certChunk=(rows_ref.drop d).map toRect",
+      "derivation": "61 个原始 chunk，首 chunk 丢18项，后续 d=0；用逐行 eq/cons 合并，再按原60个 rows_ref=rows_left++rows_right 连接，drop18 仅作用原左侧前缀。",
+      "atomic_audit": "固定原树结构；一次 list append 或 cons 推导",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-H01",
+      "kind": "INSTANCE",
+      "inputs": "G03,各 chunk literal list",
+      "output": "∀ row∈rows,GeometryOK row",
+      "derivation": "从空列表到 cons，List.mem_cons 的 head/tail 两支；chunk 以 append 合并。",
+      "atomic_audit": "每行一次有限全称汇入",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-H02",
+      "kind": "INSTANCE",
+      "inputs": "N04,各 chunk literal list",
+      "output": "∀ row∈rows,NumericOK row",
+      "derivation": "同 H01，不能以 GeometryOK 代替 NumericOK。",
+      "atomic_audit": "每行一次有限全称汇入",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-H03",
+      "kind": "INSTANCE",
+      "inputs": "原 row upper,source_chunks",
+      "output": "(rows.map Row.upper).sum=originalRemainderUpper",
+      "derivation": "原顺序逐 cons 整数加法或按61块与60 join 组合；目标 144428569432343675334761；不能用哈希或 Python sum 作 Lean proof。",
+      "atomic_audit": "固定整数求和",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-F01",
+      "kind": "ROOT",
+      "inputs": "S02,H01,H02,H03,B04",
+      "output": "原紧域上界与四成本上界",
+      "derivation": "同一 rows 代入 originalCompactThird_le_frozen_compact_upper、original_four_costs_le_baseUpper_sum、original_four_costs_lt_readable_bound，各一次调用。",
+      "atomic_audit": "旧条件消费者卸载四前提",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-F02",
+      "kind": "ROOT",
+      "inputs": "F01,同四前提,B04",
+      "output": "原 finite positive endpoint",
+      "derivation": "exact exists_original_certificate_finite_positive_endpoint rows hSource hGeometry hNumeric hSum；原 e0,m0、reserve/4 不改。",
+      "atomic_audit": "旧条件定理一次调用；不扩大到 F037",
+      "construction_ready": false
+    },
+    {
+      "id": "V2-F03",
+      "kind": "GATE",
+      "inputs": "F01,F02,E",
+      "output": "F031 actual root strict/kernel/axiom/reimport",
+      "derivation": "独立内核复核、实际 type/value DAG、无未许可假设，正式记录 F032/F037 消费接口。",
+      "atomic_audit": "仅实际验收后可称 F031 完成",
+      "construction_ready": false
+    }
+  ],
+  "proof_data_manifest": "F031_V2_DATA_MANIFEST.json",
+  "remaining_review": [
+    "具体 Lean equality 模板、source chunk root 的 exact type/名称及对象 SHA 绑定尚未试编译；设计阶段不启动施工",
+    "审查历史锚点以后是否有同源已验收对象可替换新节点",
+    "若有限 proof recipe 需要额外数学推导或实际定义不等于候选，返回设计层，不新增假设"
+  ],
+  "not_claimed": [
+    "全部 Lean 内核验收",
+    "严格最终原子总数",
+    "F031 closed",
+    "F037/G3/其他公式的施工"
+  ]
+}
