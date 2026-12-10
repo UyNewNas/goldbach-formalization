@@ -148,7 +148,7 @@ Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed b
 - Axioms: propext, Classical.choice, Quot.sound.
 - Original source blob: `76a5904d0fbeb9fc98dc8ddd922ec95aea7905d6`.
 - First task `799e51345ad14d2399e2824d327eb682` failed because rw did not match under lambda application. Retry inserted only a definitional `change` before the original rewrite; unchanged mathematical statement.
-- Local archive SHA-256: `aa7e68003140f61f03aedc6f3517d72fa70e27f5b76220a36f807456ac653946`; bytes: 11305; source and object hash checks PASS; GitHub upload pending.
+- Local archive SHA-256: `aa7e68003140f61f03aedc6f3517d72fa70e27f5b76220a36f807456ac653946`; bytes: 11305; source and object hash checks PASS; GitHub binary commit `3ad8bb56d8dae80525ddadff5dad6be0a63c3edd`; blob `32bdb54955906c68f72cd7a7687a3486fa04b1ad`; exact base64 readback PASS.
 
 ## SourceLogOrder
 
@@ -171,7 +171,7 @@ Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed b
 - Accepted: original terminalCellRemainder definition and smallCellRemainder_eq_terminal theorem.
 - Axioms: propext, Classical.choice, Quot.sound.
 - Original source blob: `dbcdd82282caded9e07fa1c3afcba430ddcd6b24`.
-- Local archive SHA-256: `b69614bad02514ef9400a14dc3d2768d0c64cde31eaec6f4b95d2f938bbbcef9`; bytes: 16910; source and object hash checks PASS; GitHub upload pending.
+- Local archive SHA-256: `b69614bad02514ef9400a14dc3d2768d0c64cde31eaec6f4b95d2f938bbbcef9`; bytes: 16910; source and object hash checks PASS; GitHub binary commit `3ad8bb56d8dae80525ddadff5dad6be0a63c3edd`; blob `bb811b506f953e80f78ac93dedb4332001808cf2`; exact base64 readback PASS.
 
 ## TerminalMassBound
 
@@ -185,11 +185,12 @@ Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed b
 - First task `9b600480600244af99c2fb37e4beb559` failed with residual goal 0 ≤ 0. Retry added only `exact le_rfl` in the negative branch; original statement unchanged.
 - Binary archive: pending.
 
-## Current queued node
+## Moving-tail supplier audit
 
-- Task: `9f6bfa4bd9424dfab0103ad3978bfa7d`
-- Read-only supplier audit: terminalPrimeMass_le_moving_harmonic_bound, eventually_moving_scale_budgets, normalizedMovingMajorant_tendsto_zero, exists_variable5_tupleDifference_exp_bound.
-- Status at submission: QUEUED; no new acceptance claimed.
+- Joint audit task: `9f6bfa4bd9424dfab0103ad3978bfa7d`, exit 124, wall 180.29 s, no declaration result.
+- This timeout does not establish absence of any supplier.
+- Replacement read-only object location task: `abc1a99197f64d71abbbc8ec3222e04e`, QUEUED at observation. Locate original module objects before minimal import / axiom audit; no rebuilding.
+- Consumer `actual_smallRemainder_movingCutoff_tendsto_zero`, original source blob `e8a042b8f9701ad4c642f30e14e025ccfa1705f3`, uses exactly the four audited direct suppliers: `exists_variable5_tupleDifference_exp_bound`, `normalizedMovingMajorant_tendsto_zero`, `eventually_moving_scale_budgets`, `terminalPrimeMass_le_moving_harmonic_bound`, plus accepted terminal mass domination. Original proof body inspected. Preserve the original evenTargets filter and cap hypothesis.
 
 ## Boundaries and next node
 
