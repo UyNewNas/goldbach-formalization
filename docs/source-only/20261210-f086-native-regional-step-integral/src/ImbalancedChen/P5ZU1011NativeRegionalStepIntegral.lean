@@ -1,5 +1,5 @@
 import ImbalancedChen.P5ZU1011NativeFixedCellDensityLimit
-import ImbalancedChen.P5ZU1011OriginalSixteenMixedGatePrimeTests
+import ImbalancedChen.P5ZU1011MixedRegionPrimeCore
 
 /-! F086 S1 isolated historical regional fixed-cell integral. Retain the original exact cell gates, ordinaryStep, and all regional integral proof bodies. Omit only the nativeJoint transport declaration that imports the missing paired harmonic stack; its arithmetic attachment remains a separate obligation. Do not coimport with the original complete module before unique-provider migration. -/
 
