@@ -1,17 +1,18 @@
 # Formula acceptance status (1106)
 
-Historical evidence reuse at the locked baseline; no new compilation.
+Scoped historical evidence reuse; no fresh compilation. Part A, A4-208 and Batch23 are separate historical environments, not a joint current-root build.
 
-| Formula | Partial code | Complete code (scoped) | Accepted | Mode |
+| Formula | Partial code | Complete code (scoped) | Accepted (historical) | Mode |
 |---|---|---|---|---|
-| F001 | yes | yes | yes | [historical reuse](F001/ACCEPTANCE.json) |
-| F002 | yes | yes | yes | [historical reuse](F002/ACCEPTANCE.json) |
-| F003 | yes | yes | yes | [historical reuse](F003/ACCEPTANCE.json) |
-| F004 | yes | yes | yes | [historical reuse](F004/ACCEPTANCE.json) |
-| F005 | yes | yes | yes | [historical reuse](F005/ACCEPTANCE.json) |
-| F006 | yes | yes | yes | [historical reuse](F006/ACCEPTANCE.json) |
-| F007 | yes | yes | yes | [historical reuse](F007/ACCEPTANCE.json) |
-| F011 | yes | yes | yes | [historical reuse](F011/ACCEPTANCE.json) |
-| F012 | yes | yes | yes | [historical reuse](F012/ACCEPTANCE.json) |
+| F001 | yes | yes | yes | [HISTORICAL_EVIDENCE_REUSE](F001/ACCEPTANCE.json) |
+| F002 | yes | yes | yes | [HISTORICAL_EVIDENCE_REUSE](F002/ACCEPTANCE.json) |
+| F003 | yes | yes | yes | [HISTORICAL_EVIDENCE_REUSE](F003/ACCEPTANCE.json) |
+| F004 | yes | yes | yes | [HISTORICAL_EVIDENCE_REUSE](F004/ACCEPTANCE.json) |
+| F005 | yes | yes | yes | [HISTORICAL_EVIDENCE_REUSE](F005/ACCEPTANCE.json) |
+| F006 | yes | yes | yes | [HISTORICAL_EVIDENCE_REUSE](F006/ACCEPTANCE.json) |
+| F007 | yes | yes | yes | [HISTORICAL_EVIDENCE_REUSE](F007/ACCEPTANCE.json) |
+| F011 | yes | yes | yes | [HISTORICAL_EVIDENCE_REUSE](F011/ACCEPTANCE.json) |
+| F012 | yes | yes | yes | [HISTORICAL_EVIDENCE_REUSE](F012/ACCEPTANCE.json) |
+| F013 | yes | yes | yes | [HISTORICAL_A4_208_EVIDENCE_REUSE](F013/ACCEPTANCE.json) |
 
-All other formulas: not assessed in this branch. Main theorem remains open.
+Other formulas are not assessed in this branch. F019 whole-table instantiation is not accepted here. Main theorem remains open.
