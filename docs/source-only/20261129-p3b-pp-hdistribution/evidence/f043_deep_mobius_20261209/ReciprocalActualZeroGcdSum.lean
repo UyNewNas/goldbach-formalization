@@ -42,9 +42,9 @@ theorem reciprocal_actual_pair_zero_ratio_le
         div_le_div_of_nonneg_right (Nat.cast_le.mpr hnum) hden
       _ = _ := by
         change L = (d*g)*(a*b) at hL
-        rw [hL, Nat.cast_mul, Nat.cast_mul (d*g), mul_div_mul_left₀ _ _
-          (ne_of_gt (Nat.cast_pos.mpr hk : (0 : ℝ) < ((d*g : ℕ) : ℝ))),
-          Nat.cast_mul, Nat.cast_mul, div_mul_div_comm]
+        rw [hL, Nat.cast_mul, Nat.cast_mul (d*g), ← div_mul_div_comm,
+          div_self (ne_of_gt (Nat.cast_pos.mpr hk : (0 : ℝ) < ((d*g : ℕ) : ℝ))),
+          one_mul, Nat.cast_mul, Nat.cast_mul, div_mul_div_comm]
   let g := n.gcd n'
   let a := n/g
   let b := n'/g
