@@ -1,6 +1,6 @@
 # G3 S1 global positive replay index — 2026-12-10
 
-Evidence index only. Binary archives are NOT included in this commit. Isolated original declaration compilation succeeded (exit 0) for the fourteen objects below. All listed theorems reported only propext, Classical.choice, Quot.sound. This does not establish complete original module, transitive restore or F031 root acceptance.
+Evidence index only. Binary archives are NOT included in this commit. Isolated original declaration compilation succeeded (exit 0) for the fifteen distinct objects below. All listed theorems reported only propext, Classical.choice, Quot.sound. This does not establish complete original module, transitive restore or F031 root acceptance.
 
 Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed binary handoff: 56b88364785d80c75cbfe022a84fd49f43fc1da9.
 
@@ -68,15 +68,6 @@ Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed b
 - Task: `55937a8f51074ee7adaff522ee4c400a` (exit 0; wall 29.53 s)
 - Source SHA-256: `4a5ec77c7c580c4642296868042b2f2a9d12b3f4bd406dca354d1c2d4ba9c485`
 - Object SHA-256: `27dc98df81d275e689e3102dc2294c73b930cfac7ca4b2c8fd33a58bed426088`
-- Accepted: tupleHistory_primeHistoryTuple; original dictionary blob 1bbd01ad874e9d2bfeab2ced9669ebdab18972ad.
-- Local handoff archive SHA-256: `f6e99f44fadfb3b5f790ba8bb300f0540239746b0dd4d4cf32437d88352c8623`; bytes: 10994.
-
-## TupleHistoryInverse
-
-- Local compiler directory: `/workspace/g3-s1-tuple-history-inverse-20261210.t3w0sP`
-- Task: `55937a8f51074ee7adaff522ee4c400a` (exit 0; wall 29.53 s)
-- Source SHA-256: `4a5ec77c7c580c4642296868042b2f2a9d12b3f4bd406dca354d1c2d4ba9c485`
-- Object SHA-256: `27dc98df81d275e689e3102dc2294c73b930cfac7ca4b2c8fd33a58bed426088`
 - Local handoff archive SHA-256: `cd65264273e45f4a198cf380021933e6fe443e5d5a1dac197a6bf6680358e372`; bytes: 2649
 - Accepted: tupleHistory_primeHistoryTuple; original dictionary blob 1bbd01ad874e9d2bfeab2ced9669ebdab18972ad.
 
@@ -118,13 +109,6 @@ Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed b
 - Accepted: smallCellRemainder (definition); fullCellCharge_eq_positive_add_small (theorem).
 - Axioms: propext, Classical.choice, Quot.sound. One deprecation warning for push_neg; no compile error.
 
-## Binary archive commit
-
-- Commit: `fa732908d911acb565507c264ffa0a8dcf0387b4`
-- `CellSmallSplit-handoff.tar.gz` Git blob: `de51566ba43234d33b850caacb1a3d29101e72fa`
-- `NormalizedSavingOriginal-handoff.tar.gz` Git blob: `9c88670d965f1533aa8a9d162bdf689592bbab13`
-- Both archives were fetched back from the commit as base64 and matched the uploaded payloads exactly.
-
 ## SmallRemainderAggregate
 
 - Local compiler directory: `/workspace/g3-s1-small-remainder-aggregate-20261210.YpFnN3`
@@ -144,20 +128,35 @@ Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed b
 - Axioms: propext, Classical.choice, Quot.sound.
 - Initial task `16f94bab85f64c00a73c7c1beb532f79` failed because the isolated replay omitted original `smallRemainder`; the exact original definition was then compiled separately and the unchanged theorem body passed.
 
-## Binary archive commit
+## Binary archive commits
 
 - Commit: `fa732908d911acb565507c264ffa0a8dcf0387b4`
 - `CellSmallSplit-handoff.tar.gz` Git blob: `de51566ba43234d33b850caacb1a3d29101e72fa`; exact base64 readback PASS.
 - `NormalizedSavingOriginal-handoff.tar.gz` Git blob: `9c88670d965f1533aa8a9d162bdf689592bbab13`; exact base64 readback PASS.
 
+- Commit: `b0cad0619761bbec9f507ea208accffbc201f636`
+- `SmallRemainderAggregate-handoff.tar.gz` Git blob: `044eeeb0888cfc5c3e088cb0158ecc57d82713fd`; SHA-256 `fb14da6622d38a200df2d5454f69be5a026b310ddcdb0975e05794aecb2393f1`; bytes: 3985; exact base64 readback PASS.
+- `NormalizedPositiveSmallSplit-handoff.tar.gz` Git blob: `a7d49029f208759c6ed2ed6b38b2563f860c73e5`; SHA-256 `dceecb9ef6755678dcc7765b37371df1927a92b5f5e064d4e36cdb8d68603de8`; bytes: 8779; exact base64 readback PASS.
+
+## NormalizedMinusSmallLimit
+
+- Local compiler directory: `/workspace/g3-s1-normalized-minus-small-limit-beta-20261210.ZenXvX`
+- Task: `e447173ec0ca4e0686d5d4517ea36dba` (exit 0; wall 20.02 s)
+- Source SHA-256: `44f5c99817fc6a02fa10a7e1e665a4f5b26f0bc8e1aaa2cd8d5bafbcf6ce1aac`
+- Object SHA-256: `70172e5eb34affe01dccdd4535dd420a7a9bb6d3f10e763a5f796916d2d7c07d`
+- Accepted: tendsto_normalizedSaving_sub_smallRemainder.
+- Axioms: propext, Classical.choice, Quot.sound.
+- Original source blob: `76a5904d0fbeb9fc98dc8ddd922ec95aea7905d6`.
+- First task `799e51345ad14d2399e2824d327eb682` failed because rw did not match under lambda application. Retry inserted only a definitional `change` before the original rewrite; unchanged mathematical statement.
+- Local binary archive: pending.
+
 ## Current queued node
 
-- Task: `799e51345ad14d2399e2824d327eb682`
-- Target: original `tendsto_normalizedSaving_sub_smallRemainder` fixed-cutoff limit theorem.
-- Original source: `P1ActualVariableFifthGlobalPositiveLimit` blob `76a5904d0fbeb9fc98dc8ddd922ec95aea7905d6`.
-- Uses the accepted `tendsto_positiveCharge_selectedIntegral` supplier plus the newly accepted exact decomposition.
-- Status: QUEUED; no acceptance claimed.
+- Task: `9280d540ceac4dbb8116795de6190708`
+- Target: original `source_log_strictAnti` theorem, source blob `dbcdd82282caded9e07fa1c3afcba430ddcd6b24`.
+- Status at submission: QUEUED; no acceptance claimed.
+- Next original dependency: `terminalCellRemainder` and `smallCellRemainder_eq_terminal`, before the terminal mass bound.
 
 ## Boundaries and next node
 
-The fixed-cutoff theorem `tendsto_normalizedSaving_sub_smallRemainder` is now queued. The moving-cutoff remainder limit is a separate original obligation: `actual_smallRemainder_movingCutoff_tendsto_zero` in `P1ActualVariableFifthUniformTail` (blob `e8a042b8f9701ad4c642f30e14e025ccfa1705f3`); it remains OPEN and must not be inferred from the fixed-cutoff result. The untruncated domination source still differs between local blob `e0c152c0e5ec58c1edc7cf459a91f085aa69bb3b` and repository reference `2010d63a0e7b271cf58523de390887df62f7b549`; keep isolated until declaration-level reconciliation. No G19 changes, no added assumptions, no PaperLib migration. Binary upload for the two newest modules and independent restore remain outstanding.
+The fixed-cutoff theorem is accepted in isolated replay. Moving-cutoff remainder limit `actual_smallRemainder_movingCutoff_tendsto_zero` in `P1ActualVariableFifthUniformTail` (blob `e8a042b8f9701ad4c642f30e14e025ccfa1705f3`) remains OPEN; its pointwise and mass suppliers must be verified. The untruncated domination source still differs between local blob `e0c152c0e5ec58c1edc7cf459a91f085aa69bb3b` and repository reference `2010d63a0e7b271cf58523de390887df62f7b549`; keep isolated until declaration-level reconciliation. No G19 changes, no added assumptions, no PaperLib migration. Binary persistence for the newest replay and earlier indexed-only objects, independent restore, and root closure remain outstanding.
