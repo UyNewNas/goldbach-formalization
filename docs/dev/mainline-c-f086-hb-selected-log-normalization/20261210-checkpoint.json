@@ -1,0 +1,105 @@
+{
+  "phase": "S1 b=3/4",
+  "formula": "F086",
+  "status": "ISOLATED_COMPILE_PUBLIC_AXIOMS_DIRECT_DEPENDENCY_KERNEL_PASS",
+  "source_commit": "b795687029a88613b99fa980b76ba32be9d8854d",
+  "source_blob": "cf35be652d79c2135f41dcbbdd561d4780a83846",
+  "source_sha256": "660c67784247b26247e39d04511015e9ac6a64e9a929efab6046f9d5330d7a64",
+  "declaration": "ImbalancedChen.P5Z.ActualHBSelectedLogNormalization.selected_log_normalization",
+  "source_anchor": "1106 coefficient-appendix.tex coef:HB and coef:rough-SW, original log role with bounded profile and external scalar",
+  "consumer": "actual HB tensor separation, MediumAtom alpha profile, subsequent UniformAuxiliarySW and joint h1011",
+  "before": "selected actual interval and role proven, logarithmic profile not normalized",
+  "after": "positive log(2U), bounded normalized profile on actual interval, pointwise exact original coefficient equals scalar times profile rough slot; actual tensor scalar retention and aggregate logarithmic budget remain open",
+  "reused_object": {
+    "P5ActualHBSelectedMediumRole": "4cee08e7acdde836a7d8e2aa91cf5b288e6f23db3eaddf70f2d48268c319567e"
+  },
+  "compile_seconds": 4.216,
+  "axiom_audit_seconds": 3.001,
+  "kernel_seconds": 5.531,
+  "direct_audit_seconds": 3.911,
+  "type_edges": 64,
+  "value_edges": 189,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "olean_sha256": "21423c03651802186b98849c36ea703eee2f681c1a7f2d4e6c0235d08f4d7f75",
+  "ilean_sha256": "58a9fa8dba1810e87a132fe7011bec61e42d10ddf85128b9cb04110f42d2982a",
+  "archive": {
+    "path": "/workspace/c-f086-hb-log-normalized-20261210.WHdN0F/f086-hb-log-normalized.tar.gz",
+    "sha256": "d16a408b590e11bbadfd58362d2dff4991e2108126f5ecb298a6241c393f3454",
+    "bytes": 60422,
+    "restore_hash_and_resolution": "PASS",
+    "release_published": false
+  },
+  "tasks": [
+    {
+      "state": {
+        "task_id": "f7557bd654f74ea9b6328e4ac1f46ee9",
+        "state": "failed",
+        "cwd": "/workspace",
+        "timeout_seconds": 150,
+        "cpus": 2,
+        "memory_mib": 6144,
+        "created": 1796863177.5765576,
+        "started": 1796863177.5837255,
+        "ended": 1796863182.0949473,
+        "exit_code": 1,
+        "cancel": 0,
+        "truncated": 0
+      },
+      "log": "WORKDIR=/workspace/c-f086-hb-log-normalized-20261210.WHdN0F\n1a994ed5d67cf1eb55a8c3bfa3bfd8d6d9ccd7380ab9cab6c1181b536c7a3501  src/ImbalancedChen/P5ActualHBSelectedLogNormalization.lean\n4cbd3e7eb53480c0ee88d3f5b5b1367e9e890cb3\nsrc/ImbalancedChen/P5ActualHBSelectedLogNormalization.lean:45:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ‖↑?r‖\nin the target expression\n  ‖↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1)))‖ ≤ 1\n\ncase refine_1\nS : Finset ℕ\nN j i : ℕ\npsi : ℝ → ℂ\nR z y A B : ℝ\nw : ℕ → ℂ\nbs : List Block\nhret : bs ∈ retained S N psi R z y w j\nhA : 1 < A\nhsel : firstMedium A B bs = some i\nhi : i < bs.length\nhr : i < (roles j).length\nk : ℕ\nhk : bs[i] = Block.dyadic k\nhm : Medium A B bs[i]\nhcoeff :\n  ∀ (p : ℕ),\n    blockValue z y (roles j)[i] bs[i] p =\n      match (roles j)[i] with\n      | Role.mobius => if 2 ^ k < p ∧ ↑p ≤ min (↑(2 ^ (k + 1))) y then roughMoebiusSlot z p else 0\n      | Role.one => if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then roughOneSlot z p else 0\n      | Role.logarithm => if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then roughLog z p else 0\nhpow : 1 < 2 ^ (k + 1)\nhlog : 0 < Real.log ↑(2 ^ (k + 1))\np : ℕ\nhlo : 2 ^ k < p\nhhi : p ≤ 2 ^ (k + 1)\nhp : 1 ≤ p\nhl : 0 ≤ Real.log ↑p\nhle : Real.log ↑p ≤ Real.log ↑(2 ^ (k + 1))\n⊢ ‖↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1)))‖ ≤ 1\nsrc/ImbalancedChen/P5ActualHBSelectedLogNormalization.lean:51:10: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  Real.log ↑(2 ^ (k + 1)) * (?m.453 / Real.log ↑(2 ^ (k + 1)))\nin the target expression\n  ↑(Real.log ↑p) * roughOneSlot z p =\n    ↑(Real.log ↑(2 ^ (k + 1))) * (↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1)))) * roughOneSlot z p\n\ncase pos\nS : Finset ℕ\nN j i : ℕ\npsi : ℝ → ℂ\nR z y A B : ℝ\nw : ℕ → ℂ\nbs : List Block\nhret : bs ∈ retained S N psi R z y w j\nhA : 1 < A\nhsel : firstMedium A B bs = some i\nhi : i < bs.length\nhr : i < (roles j).length\nk : ℕ\nhk : bs[i] = Block.dyadic k\nhm : Medium A B bs[i]\nhcoeff :\n  ∀ (p : ℕ),\n    blockValue z y (roles j)[i] bs[i] p =\n      match (roles j)[i] with\n      | Role.mobius => if 2 ^ k < p ∧ ↑p ≤ min (↑(2 ^ (k + 1))) y then roughMoebiusSlot z p else 0\n      | Role.one => if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then roughOneSlot z p else 0\n      | Role.logarithm => if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then roughLog z p else 0\nhpow : 1 < 2 ^ (k + 1)\nhlog : 0 < Real.log ↑(2 ^ (k + 1))\nhrole : (roles j)[i] = Role.logarithm\np : ℕ\nhI : 2 ^ k < p ∧ p ≤ 2 ^ (k + 1)\n⊢ ↑(Real.log ↑p) * roughOneSlot z p =\n    ↑(Real.log ↑(2 ^ (k + 1))) * (↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1)))) * roughOneSlot z p\nsrc/ImbalancedChen/P5ActualHBSelectedLogNormalization.lean:50:51: error: This simp argument is unused:\n  ← Complex.ofReal_mul\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [if_pos hI, roughLog, ← mul_assoc]\n\nNote: Simp arguments with `←` have the additional effect of removing the other direction from the simp set, even if the simp argument itself is unused. If the hint above does not work, try replacing `←` with `-` to only get that effect and silence this warning.\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n\nreal\t0m4.091s\nuser\t0m3.040s\nsys\t0m1.139s\n"
+    },
+    {
+      "state": {
+        "task_id": "9df0ee8d516049538fcecf1018c4f8c7",
+        "state": "succeeded",
+        "cwd": "/workspace",
+        "timeout_seconds": 120,
+        "cpus": 2,
+        "memory_mib": 6144,
+        "created": 1796863201.7537625,
+        "started": 1796863201.760364,
+        "ended": 1796863214.5861292,
+        "exit_code": 0,
+        "cancel": 0,
+        "truncated": 0
+      },
+      "log": "660c67784247b26247e39d04511015e9ac6a64e9a929efab6046f9d5330d7a64  src/ImbalancedChen/P5ActualHBSelectedLogNormalization.lean\ncf35be652d79c2135f41dcbbdd561d4780a83846\n\nreal\t0m4.216s\nuser\t0m3.109s\nsys\t0m1.132s\nSTRICT_COMPILE_PASS\n'ImbalancedChen.P5Z.ActualHBSelectedLogNormalization.selected_log_normalization' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n\nreal\t0m3.001s\nuser\t0m2.138s\nsys\t0m0.846s\nreplaying ImbalancedChen.P5ActualHBSelectedLogNormalization\n\nreal\t0m5.531s\nuser\t0m2.132s\nsys\t0m3.374s\nKERNEL_PASS\n21423c03651802186b98849c36ea703eee2f681c1a7f2d4e6c0235d08f4d7f75  lib/ImbalancedChen/P5ActualHBSelectedLogNormalization.olean\n58a9fa8dba1810e87a132fe7011bec61e42d10ddf85128b9cb04110f42d2982a  lib/ImbalancedChen/P5ActualHBSelectedLogNormalization.ilean\nd16a408b590e11bbadfd58362d2dff4991e2108126f5ecb298a6241c393f3454  f086-hb-log-normalized.tar.gz\n"
+    },
+    {
+      "state": {
+        "task_id": "33c8462c19dc4298a10dcb9e5bbccca8",
+        "state": "succeeded",
+        "cwd": "/workspace",
+        "timeout_seconds": 60,
+        "cpus": 2,
+        "memory_mib": 4096,
+        "created": 1796863241.8968399,
+        "started": 1796863241.9034934,
+        "ended": 1796863245.9178734,
+        "exit_code": 0,
+        "cancel": 0,
+        "truncated": 0
+      },
+      "log": "ARCHIVE_HASH_RESTORE_PASS /workspace/c-f086-hb-log-normalized-restore-20261210.0Ljrib\n60422 /workspace/c-f086-hb-log-normalized-20261210.WHdN0F/f086-hb-log-normalized.tar.gz\n/workspace/c-f086-hb-log-normalized-restore-20261210.0Ljrib/lib/ImbalancedChen/P5ActualHBSelectedLogNormalization.olean\nRESTORE_RESOLUTION_PASS\n\nreal\t0m3.911s\nuser\t0m2.431s\nsys\t0m1.145s\nTYPE_EDGES 64\nVALUE_EDGES 189\nACTUAL_SUPPLIER_EDGE_PASS\n09f891699cece1723bc034f62cfa0dff7b0d77e0d41d50dd4911d50e17291144  AuditDeps.lean\n4cbf46f1010aff79496ea22a8fa10b83e5f1d4c57b16b5c941b195cb266d47ec  logs/deps.log\n"
+    }
+  ],
+  "new_local_verified_candidate_ancestors": 1,
+  "new_production_ancestor_closures": 0,
+  "new_frozen_formula_closures": 0,
+  "new_S1_terminal_closures": 0,
+  "new_unique_finite_coverage": 0,
+  "new_math_assumptions": 0,
+  "old_modules_recompiled": 0,
+  "full_transitive_production_audit": false,
+  "remaining": [
+    "exact ordered tensor separation at selected occurrence retaining scalar",
+    "actual complementary coefficient and divisor bound",
+    "common rough cutoff and Mellin profile variation",
+    "UniformAuxiliarySW and MediumAdmissible actual instantiation",
+    "Fret-discrepancy, signed Medium/PP, density and independent error payments",
+    "joint h1011 and hLower"
+  ]
+}
