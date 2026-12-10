@@ -21,7 +21,7 @@ private theorem actual_radial_anchor (lambda : ℝ) :
     let a := q/(2*Real.pi)
     have ha : 0 < a := div_pos hq (by positivity)
     refine ⟨a,ha,?_⟩
-    have harg : 2*Real.pi*|((1 : ℤ) : ℝ)|*a = q := by
+    have harg : 2*Real.pi*(abs ((1 : ℤ) : ℝ))*a = q := by
       simp only [Int.cast_one,abs_one,mul_one,a]
       field_simp [Real.pi_ne_zero]
     have hk : complexOrderK ((Real.sqrt (lambda-1/4) : ℂ)*I) q ≠ 0 := by
@@ -49,12 +49,12 @@ theorem actual_maass_common_probe_exists (lambda : ℝ) :
     have hK : ContinuousOn (complexOrderK ν) (Ioi (0:ℝ)) := by
       intro x hx
       exact (complexOrderK_hasDerivAt_q ν hx).continuousAt.continuousWithinAt
-    have hm : Continuous (fun y : ℝ => 2*Real.pi*|((1 : ℤ) : ℝ)|*y) :=
+    have hm : Continuous (fun y : ℝ => 2*Real.pi*(abs ((1 : ℤ) : ℝ))*y) :=
       continuous_const.mul continuous_id
-    have hmap : MapsTo (fun y : ℝ => 2*Real.pi*|((1 : ℤ) : ℝ)|*y) (Ioi 0) (Ioi 0) := by
+    have hmap : MapsTo (fun y : ℝ => 2*Real.pi*(abs ((1 : ℤ) : ℝ))*y) (Ioi 0) (Ioi 0) := by
       intro y hy
       change 0 < y at hy
-      change 0 < 2*Real.pi*|((1 : ℤ) : ℝ)|*y
+      change 0 < 2*Real.pi*(abs ((1 : ℤ) : ℝ))*y
       simp only [Int.cast_one,abs_one,mul_one]
       positivity
     exact (continuous_const.mul (Complex.continuous_ofReal.comp Real.continuous_sqrt)).continuousOn.mul
