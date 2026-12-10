@@ -59,7 +59,8 @@ theorem eventually_original_joint_upper_trim_vonMangoldt
       (fun q => (rho q : ℂ)) (labelledProperPowerResidual 1 N W)).re ≤
         (reserve/3) * singularNormalization N := by
     dsimp only [W]
-    rw [hresEq, Complex.ofReal_re]
+    rw [hresEq]
+    simp only [← Complex.ofReal_mul, ← Complex.ofReal_sum, Complex.ofReal_re]
     exact (neg_le_abs _).trans hp
   have hB : ∀ t ∈ labelledPrimeTuples 1 N, W t ≠ 0 →
       labelledProduct t ∈ Finset.range (N+1) := by
