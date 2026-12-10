@@ -19,13 +19,7 @@ theorem reciprocal_pair_common_denominator_zmod
       (hv : (n : ZMod q)*(v : ZMod q) = 1) :
       (v : ZMod q) = (n : ZMod q)⁻¹ := by
     have hu := (ZMod.isUnit_iff_coprime n q).2 hn
-    apply hu.mul_right_inj.mp
-    rw [hv]
-    symm
-    first
-    | exact ZMod.mul_inv_of_unit _ hu
-    | exact ZMod.mul_inv_of_unit hu
-    | exact?
+    exact hu.mul_right_inj.mp (hv.trans (ZMod.coe_mul_inv_eq_one n hn).symm)
   have hv1 : (B : ZMod q)*((-(x*j) : ℤ) : ZMod q) = 1 := by
     simpa only [Int.cast_mul, Int.cast_natCast, Int.cast_sub, Int.cast_one,
       ZMod.natCast_self, zero_mul, sub_zero] using
@@ -43,13 +37,7 @@ theorem reciprocal_pair_common_denominator_zmod
       simpa only [Int.cast_mul, Int.cast_add, Int.cast_natCast, Int.cast_one,
         ZMod.natCast_self, zero_mul, add_zero] using
           congrArg (fun z : ℤ => (z : ZMod L)) ht
-    apply hu.mul_right_inj.mp
-    rw [hv]
-    symm
-    first
-    | exact ZMod.mul_inv_of_unit _ hu
-    | exact ZMod.mul_inv_of_unit hu
-    | exact?
+    exact hu.mul_right_inj.mp (hv.trans (ZMod.coe_mul_inv_eq_one q hqL).symm)
 
 end ImbalancedChen.Part3
 #print axioms ImbalancedChen.Part3.reciprocal_pair_common_denominator_zmod
