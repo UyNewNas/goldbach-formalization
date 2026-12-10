@@ -106,27 +106,34 @@ theorem actual_regular_packet_of_oldspace_partition
   have hsum (d : ℕ) :
       classicalMaassPacketEnergy (fun i => Real.sqrt (lambda i - 1/4)) R z s V d J b =
         ∑' a : B, w a * ∑ i : ι a, ENNReal.ofReal (P d (idx ⟨a,i⟩)) := by
-    unfold classicalMaassPacketEnergy
-    rw [← idx.tsum_eq]
-    rw [ENNReal.tsum_sigma]
+    let Q (i : E) : ℝ≥0∞ := if |Real.sqrt (lambda i - 1/4)| ≤ V then
+      ENNReal.ofReal (1 / Real.cosh (Real.pi * Real.sqrt (lambda i - 1/4))) *
+        ‖∑ n ∈ J, b n * dephase s d z.val n * R true i (s * (d : ℤ) * (n : ℤ))‖ₑ ^ (2 : ℕ)
+      else 0
+    change (∑' i : E, Q i) = _
+    rw [← idx.tsum_eq Q]
+    have hSigma : (∑' p : Σ a, ι a, Q (idx p)) =
+        ∑' a : B, ∑' i : ι a, Q (idx ⟨a,i⟩) :=
+      ENNReal.tsum_sigma (fun a i => Q (idx ⟨a,i⟩))
+    rw [hSigma]
     apply tsum_congr
     intro a
     rw [tsum_fintype, Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _
+    dsimp [Q,w,P]
     rw [hEigen a i]
-    dsimp [w,P]
     by_cases h : |Real.sqrt (ell a - 1/4)| ≤ V
     · rw [if_pos h,if_pos h]
       congr 1
-      rw [ENNReal.ofReal_pow (norm_nonneg _)]; simp
+      rw [ENNReal.ofReal_pow (norm_nonneg _), ofReal_norm]
     · rw [if_neg h,if_neg h,zero_mul]
   rw [hsum A,hsum 1,← ENNReal.tsum_mul_left]
   apply ENNReal.tsum_le_tsum
   intro a
   calc
     _ ≤ w a * (ENNReal.ofReal C * ∑ i : ι a, ENNReal.ofReal (P 1 (idx ⟨a,i⟩))) :=
-      mul_le_mul_left' (hfinite a) _
+      by gcongr; exact hfinite a
     _ = _ := by simp only [C]; ac_rfl
 
 end
