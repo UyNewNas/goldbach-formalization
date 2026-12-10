@@ -1,0 +1,24 @@
+# F043 — fixed .5978 two-long reserve: candidate and focused build diagnostic
+
+Baseline 87e5de26e863185a0b905ecfcbb8d84e6645698a. Candidate commit de23d14028bd82453b92038f7a31d9aae0714ce0, GitHub blob f66b63e94d7d33c6436cda4a96d2f1c556f70bc6. S1 b=3/4; frozen F041/F043 and S2 unchanged. No new accepted Lean declaration. No new external input or modified accepted source.
+
+## Minimize the remaining owner payment
+
+For the actual even raw word family in ACTUAL_DENSE_TWO_LONG_BAND_OCCUPANCY_20261210.md, q>N^.5977, rank>=3, a=1 and rho=1, the existing eventually_large_raw_word_in_owner_complement supplies original complementary high-cell and unit-slot exclusion membership for EVERY actual owner. Q is a finite set consisting only of such original retained moduli, restricted to q<=floor(N^.5978) and q>max(D,R). They are coprime to N. The small/rough factorization is unique; hence this part of the exact original signed sum has the same modulus coefficient for all owners. No assumptions on arbitrary other q or on an owner-dependent physical mask. The existing Row.mode_error_eq_sum_medium_discrepancies (from P3BActualMediumAtomSum) recombines the sum over owner atoms into the finiteProductSignedError on the same modeBlockMass, with original scalar and widenedCarrier. Reuse Row.sum_ownerAtom_mass and discrepancy_eq_nonprincipal_characters at positive coprime q, or the existing high/low split and vanishing of conductor <=0. This eliminates the proposed rectangle-grid and thin-boundary work for precisely this common-owner slice. Still need to implement and check exact reindexing of the restricted original high-cell sum, the a=1 support, q positivity/coprimality, same rho, and existing hCaps/hU side conditions. The mathematical reuse route is not yet a compiled binding; no claim that all moduli in the band have owner-independent masks.
+
+## New source candidate
+
+P3BActualTwoLongBand5978Candidate.lean, 409 lines including audit commands, in evidence only. It transplants the already existing proof bodies of P3BSharpTwoLongReserve and P3BActualBrunEligibleRetainedModes to the single needed band, not a new Brun theorem. Former .6 source and interfaces remain unchanged. Two declarations are attempted:
+- eventually_twoLongJointSignedError_logAccuracy_band5978: fixed physical cap theta=5978/10000; s<1033/10000; completion exponent 8967/10000; same rough factorial/variation/primitive mean requirements.
+- eventually_occupied_band5978_retainedMode_logAccuracy: actual blockPairWeight, role tests and original finite product signed kernel; frozen lower product <=N^(102/1000); retain old log loss by paying exponent 1/2000, so s=41/400 and s+8967/10000=9992/10000. Reserve remaining .0008 before further internal eta choice. No new root premise, only a sufficient paid slice.
+
+## Actual focused build attempt
+Slava Compile Env, Lean 4.33.0-rc1, isolated /workspace/b-f043-band5978-20261210-wRRRON. Parent /workspace/b-f043-low-projection-20261209-r1/lib plus its parent-lean-path.txt. Reused 1131 symlinks; no large rebuild or accepted cache modification.
+Task 72c3e6cb0dc847b18fb1661435e30872: exit 1; elapsed 24.14 s; peak RSS 7492384 KiB. Attempted source SHA256 e6eff16e6203ccc9597c0b29612ca03a698851d02fa97b59f1d0fc1c2fa527dd. Line 39 ambiguous eventually_const_mul_log_rpow_le_rpow due to Part3 and BrunScalarBounds both opened; both attempted #print axioms reports contain sorryAx from failed elaboration. No accepted object. This must never be counted as verified. The candidate archived on GitHub explicitly qualifies Part3.BrunScalarBounds.eventually_const_mul_log_rpow_le_rpow and has no explicit forbidden proof placeholder in source; its bytes are not the failed-build source because of this correction and candidate comment. A corrected compile request was blocked by the tool safety check; no attempt to bypass, no successful corrected compilation or independent kernel replay, no Release archive. Supporting skill references not independently loaded this turn; main/reuse/bounded/feedback/audit skills inspected.
+
+## Next minimum nodes and terminal delta
+
+1. Focused compile of corrected candidate under an available authorized environment; independent leanchecker and #print axioms, then promote only if passed.
+2. Exact common-owner restriction of the original high cell expression and direct use of Row.mode_error_eq_sum_medium_discrepancies at the actual Q. Preserve original hTail quantifier order and complete modeScalar. No generic rectangle library.
+3. Integrate only this common-owner dense slice if verified. Keep other masks and high modulus/row complements as the real open obligation. Do not repeat global diagonal lemmas or claim the whole .5978 band, F041, F043 or root closed.
+New compiled/accepted nodes 0/0, source-only candidates 2, frozen formula closures 0, numerical coverage 0. No modifications to A/C/G19 or old sources.
