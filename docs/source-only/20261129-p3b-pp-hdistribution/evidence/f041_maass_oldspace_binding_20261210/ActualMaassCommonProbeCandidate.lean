@@ -119,12 +119,16 @@ theorem actual_maass_common_probe_exists (lambda : ℝ) :
         change ((y⁻¹)^2 : ℝ) • (star (ψ y)*R y) = (F y : ℂ)
         rw [← he]
         dsimp only [ψ,F]
-        simp only [Complex.real_smul,star_mul,Complex.star_def,map_mul,Complex.conj_ofReal,
+        simp only [Complex.real_smul,star_mul,Complex.star_def,Complex.conj_ofReal,
           ← Complex.ofReal_mul]
-        rw [show starRingEnd ℂ (C y) * C y = (Complex.normSq (C y) : ℂ) by rw [mul_comm,Complex.mul_conj]]
-        push_cast
-        field_simp [hypos.ne']
-        ring
+        calc
+          _ = ((↑(y⁻¹ ^ 2) : ℂ) * ↑(g y * y ^ 2)) *
+              (C y * starRingEnd ℂ (C y)) := by ring
+          _ = (F y : ℂ) := by
+            rw [Complex.mul_conj, ← Complex.ofReal_mul, ← Complex.ofReal_mul]
+            congr 1
+            dsimp only [F]
+            field_simp [hypos.ne']
       · have hz : g y = 0 := by
           by_contra hne
           exact hclip (hgs hne).1
