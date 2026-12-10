@@ -32,10 +32,17 @@ theorem norm_boxSmoothedIntervalCoeff_le
     congr 1
     ring
   have hProd : (∑ n ∈ Ico lo hi, ∑ h ∈ Ico 0 H, phaseAt a (n+h)) = S*T := by
-    simp_rw [hAdd, ← mul_sum]
-    exact (sum_mul _ _ _).symm
+    calc
+      _ = ∑ n ∈ Ico lo hi, phaseAt a n * T := by
+        apply sum_congr rfl
+        intro n _
+        simp only [hAdd,T,mul_sum]
+      _ = S*T := (sum_mul _ _ _).symm
   have hqr : (0 : ℝ) < q := by exact_mod_cast (show 0 < q by omega)
   have hHr : (0 : ℝ) < H := by exact_mod_cast hH
+  have ht : 0 < t := by
+    dsimp [t]
+    exact_mod_cast (show 0 < min r (q-r) by omega)
   have hS : ‖S‖/(q : ℝ) ≤ min (((hi-lo : ℕ) : ℝ)/q) (1/(2*t)) :=
     normalized_interval_fourier_coeff_bound q r lo hi hq hr hrq hlo
   have hT : ‖T‖/(q : ℝ) ≤ min ((H : ℝ)/q) (1/(2*t)) := by
@@ -44,15 +51,15 @@ theorem norm_boxSmoothedIntervalCoeff_le
   have hT' : ‖T‖/(H : ℝ) ≤ min 1 ((q : ℝ)/(2*t*(H : ℝ))) := by
     apply le_min
     · calc
-        _ = (‖T‖/(q : ℝ))*((q : ℝ)/H) := by field_simp
+        _ = (‖T‖/(q : ℝ))*((q : ℝ)/H) := by field_simp [hqr.ne', hHr.ne']
         _ ≤ ((H : ℝ)/q)*((q : ℝ)/H) :=
           mul_le_mul_of_nonneg_right ((le_min_iff.mp hT).1) (by positivity)
-        _ = 1 := by field_simp
+        _ = 1 := by field_simp [hqr.ne', hHr.ne']
     · calc
-        _ = (‖T‖/(q : ℝ))*((q : ℝ)/H) := by field_simp
+        _ = (‖T‖/(q : ℝ))*((q : ℝ)/H) := by field_simp [hqr.ne', hHr.ne']
         _ ≤ (1/(2*t))*((q : ℝ)/H) :=
           mul_le_mul_of_nonneg_right ((le_min_iff.mp hT).2) (by positivity)
-        _ = _ := by ring
+        _ = _ := by field_simp [ht.ne', hHr.ne'] <;> ring
   change ‖(q : ℂ)⁻¹ * (H : ℂ)⁻¹ *
     (∑ n ∈ Ico lo hi, ∑ h ∈ Ico 0 H, phaseAt a (n+h))‖ ≤ _
   rw [hProd]
@@ -60,7 +67,8 @@ theorem norm_boxSmoothedIntervalCoeff_le
     _ = (‖S‖/(q : ℝ))*(‖T‖/(H : ℝ)) := by
       simp only [norm_mul, norm_inv, Complex.norm_natCast]
       ring
-    _ ≤ _ := mul_le_mul hS hT' (by positivity) ((norm_nonneg _).trans' (by positivity))
+    _ ≤ _ := mul_le_mul hS hT' (by positivity)
+      ((show 0 ≤ ‖S‖/(q : ℝ) by positivity).trans hS)
 
 end
 end ImbalancedChen.Part3
