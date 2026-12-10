@@ -1,0 +1,128 @@
+{
+  "phase": "S1 b=3/4",
+  "formula": "F086",
+  "status": "ISOLATED_COMPILE_AXIOMS_DIRECT_DEPENDENCY_KERNEL_PASS",
+  "source_commit": "944584e9124f1f7cd1295b155d4c09889d879490",
+  "source_blob": "d2a6968189cd3ad72323a1e331373838bcc029a2",
+  "source_sha256": "80809d198a89aaa6fa8cad4e5721f8d5c4b939af0de0211b70da1c82976f627d",
+  "declaration": "ImbalancedChen.P5Z.ActualHBNormalizedConvolution.selected_normalized_convolution",
+  "source_anchor": "1106 coefficient-appendix.tex coef:HB, coef:tensor-identity, coef:rough-SW",
+  "consumer": "actual MediumAtom alpha normalization and eventual joint h1011",
+  "before": "raw selected convolution and per-role log normalization proven separately",
+  "after": "all three selected roles combined into exact normalized actual convolution, strictly positive external L and global alpha norm <=1; actual complementary coefficient unchanged",
+  "reuse": {
+    "P5ActualHBComplementFibres": "612e03338b9b798092c8e4dc36179e32787da0fef2f65072ff6bf1a5f1f4c0b9",
+    "suppliers": [
+      "selected_medium_role_interval",
+      "selected_log_normalization",
+      "selected_actual_convolution",
+      "roughOneSlot_norm_le",
+      "roughMoebiusSlot_norm_le"
+    ]
+  },
+  "compile_seconds": 5.123,
+  "axiom_audit_seconds": 3.214,
+  "kernel_seconds": 6.573,
+  "direct_audit_seconds": 5.283,
+  "type_edges": 84,
+  "value_edges": 191,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "olean_sha256": "632a4b33a06356d454412b8b032691950d0d41dbbe5cd8dad1e8380bd88ed485",
+  "ilean_sha256": "245619cc732cfbb88006d0c4766d2c67b892a64de78f0574e5be23332ad1a5b7",
+  "archive": {
+    "path": "/workspace/c-f086-hb-normalized-convolution-20261210.SshDt4/f086-hb-normalized-convolution.tar.gz",
+    "sha256": "0ad54db7506e08bf597397b68621fc4f627d431c55a69f72d4413a24ca1ed0ba",
+    "bytes": 87865,
+    "restore_hash_and_resolution": "PASS",
+    "release_published": false
+  },
+  "tasks": [
+    {
+      "state": {
+        "task_id": "ed090ff056f34c12a771db54c473ccc4",
+        "state": "failed",
+        "cwd": "/workspace",
+        "timeout_seconds": 150,
+        "cpus": 2,
+        "memory_mib": 6144,
+        "created": 1796864034.2412121,
+        "started": 1796864050.222129,
+        "ended": 1796864063.609413,
+        "exit_code": 1,
+        "cancel": 0,
+        "truncated": 0
+      },
+      "log": "WORKDIR=/workspace/c-f086-hb-normalized-convolution-20261210.SshDt4\n088bc87427f70cda3bfdf683f95ba263d145e6a694c03d39789b798931e2e8f6  src/ImbalancedChen/P5ActualHBNormalizedConvolution.lean\na77b3bc2e337984f6bd602518c5f8e9d884d69ba\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:64:6: error: Type mismatch: After simplification, term\n  hcoeff p\n has type\n  blockValue z y Role.mobius bs[i] p = if 2 ^ k < p ∧ ↑p ≤ min (↑(2 ^ (k + 1))) y then roughMoebiusSlot z p else 0\nbut is expected to have type\n  blockValue z y Role.mobius bs[i] p =\n    ↑(if Role.mobius = Role.logarithm then Real.log ↑(2 ^ (k + 1)) else 1) *\n      if 2 ^ k < p ∧ ↑p ≤ min (↑(2 ^ (k + 1))) y then roughMoebiusSlot z p else 0\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:66:18: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ↑1\nin the target expression\n  ∑ d ∈ n.divisorsAntidiagonal,\n      blockValue z y (roles j)[i] bs[i] d.1 *\n        ∑ qs ∈ factorTuples (2 * (j + 1) - 1) d.2, assignedWeight z y ((roles j).eraseIdx i) (bs.eraseIdx i) qs =\n    ↑(if Role.mobius = Role.logarithm then Real.log ↑(2 ^ (k + 1)) else 1) *\n      ∑ x ∈ n.divisorsAntidiagonal,\n        (if 2 ^ k < x.1 ∧ ↑x.1 ≤ min (↑(2 ^ (k + 1))) y then roughMoebiusSlot z x.1 else 0) *\n          ∑ qs ∈ factorTuples (2 * (j + 1) - 1) x.2, assignedWeight z y ((roles j).eraseIdx i) (bs.eraseIdx i) qs\n\ncase mobius.refine_3\nS : Finset ℕ\nN j i : ℕ\npsi : ℝ → ℂ\nR z y A B : ℝ\nw : ℕ → ℂ\nbs : List Block\nhret : bs ∈ retained S N psi R z y w j\nhA : 1 < A\nhsel : firstMedium A B bs = some i\nhi : i < bs.length\nhr : i < (roles j).length\nk : ℕ\nhk : bs[i] = Block.dyadic k\nleft✝ : Medium A B bs[i]\nhcoeff :\n  ∀ (p : ℕ),\n    blockValue z y (roles j)[i] bs[i] p =\n      match (roles j)[i] with\n      | Role.mobius => if 2 ^ k < p ∧ ↑p ≤ min (↑(2 ^ (k + 1))) y then roughMoebiusSlot z p else 0\n      | Role.one => if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then roughOneSlot z p else 0\n      | Role.logarithm => if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then roughLog z p else 0\nhi' : i < bs.length\nhr' : i < (roles j).length\nhlog : Medium A B bs[i]\nhk' : bs[i] = Block.dyadic k\nhprofile : 0 < Real.log ↑(2 ^ (k + 1))\nhnorm :\n  (∀ (p : ℕ), 2 ^ k < p → p ≤ 2 ^ (k + 1) → ‖↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1)))‖ ≤ 1) ∧\n    ((roles j)[i] = Role.logarithm →\n      ∀ (p : ℕ),\n        blockValue z y (roles j)[i] bs[i] p =\n          ↑(Real.log ↑(2 ^ (k + 1))) *\n            if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then ↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1))) * roughOneSlot z p else 0)\nhi'' : i < bs.length\nhr'' : i < (roles j).length\nhconv :\n  ∀ (n : ℕ),\n    blockCoefficient z y j n bs =\n      ∑ d ∈ n.divisorsAntidiagonal,\n        blockValue z y (roles j)[i] bs[i] d.1 *\n          ∑ qs ∈ factorTuples (2 * (j + 1) - 1) d.2, assignedWeight z y ((roles j).eraseIdx i) (bs.eraseIdx i) qs\nhrole : (roles j)[i] = Role.mobius\nn : ℕ\n⊢ ∑ d ∈ n.divisorsAntidiagonal,\n      blockValue z y (roles j)[i] bs[i] d.1 *\n        ∑ qs ∈ factorTuples (2 * (j + 1) - 1) d.2, assignedWeight z y ((roles j).eraseIdx i) (bs.eraseIdx i) qs =\n    ↑(if Role.mobius = Role.logarithm then Real.log ↑(2 ^ (k + 1)) else 1) *\n      ∑ x ∈ n.divisorsAntidiagonal,\n        (if 2 ^ k < x.1 ∧ ↑x.1 ≤ min (↑(2 ^ (k + 1))) y then roughMoebiusSlot z x.1 else 0) *\n          ∑ qs ∈ factorTuples (2 * (j + 1) - 1) x.2, assignedWeight z y ((roles j).eraseIdx i) (bs.eraseIdx i) qs\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:78:6: error: Type mismatch: After simplification, term\n  hcoeff p\n has type\n  blockValue z y Role.one bs[i] p = if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then roughOneSlot z p else 0\nbut is expected to have type\n  blockValue z y Role.one bs[i] p =\n    ↑(if Role.one = Role.logarithm then Real.log ↑(2 ^ (k + 1)) else 1) *\n      if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then roughOneSlot z p else 0\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:80:18: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern\n  ↑1\nin the target expression\n  ∑ d ∈ n.divisorsAntidiagonal,\n      blockValue z y (roles j)[i] bs[i] d.1 *\n        ∑ qs ∈ factorTuples (2 * (j + 1) - 1) d.2, assignedWeight z y ((roles j).eraseIdx i) (bs.eraseIdx i) qs =\n    ↑(if Role.one = Role.logarithm then Real.log ↑(2 ^ (k + 1)) else 1) *\n      ∑ x ∈ n.divisorsAntidiagonal,\n        (if 2 ^ k < x.1 ∧ x.1 ≤ 2 ^ (k + 1) then roughOneSlot z x.1 else 0) *\n          ∑ qs ∈ factorTuples (2 * (j + 1) - 1) x.2, assignedWeight z y ((roles j).eraseIdx i) (bs.eraseIdx i) qs\n\ncase one.refine_3\nS : Finset ℕ\nN j i : ℕ\npsi : ℝ → ℂ\nR z y A B : ℝ\nw : ℕ → ℂ\nbs : List Block\nhret : bs ∈ retained S N psi R z y w j\nhA : 1 < A\nhsel : firstMedium A B bs = some i\nhi : i < bs.length\nhr : i < (roles j).length\nk : ℕ\nhk : bs[i] = Block.dyadic k\nleft✝ : Medium A B bs[i]\nhcoeff :\n  ∀ (p : ℕ),\n    blockValue z y (roles j)[i] bs[i] p =\n      match (roles j)[i] with\n      | Role.mobius => if 2 ^ k < p ∧ ↑p ≤ min (↑(2 ^ (k + 1))) y then roughMoebiusSlot z p else 0\n      | Role.one => if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then roughOneSlot z p else 0\n      | Role.logarithm => if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then roughLog z p else 0\nhi' : i < bs.length\nhr' : i < (roles j).length\nhlog : Medium A B bs[i]\nhk' : bs[i] = Block.dyadic k\nhprofile : 0 < Real.log ↑(2 ^ (k + 1))\nhnorm :\n  (∀ (p : ℕ), 2 ^ k < p → p ≤ 2 ^ (k + 1) → ‖↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1)))‖ ≤ 1) ∧\n    ((roles j)[i] = Role.logarithm →\n      ∀ (p : ℕ),\n        blockValue z y (roles j)[i] bs[i] p =\n          ↑(Real.log ↑(2 ^ (k + 1))) *\n            if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then ↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1))) * roughOneSlot z p else 0)\nhi'' : i < bs.length\nhr'' : i < (roles j).length\nhconv :\n  ∀ (n : ℕ),\n    blockCoefficient z y j n bs =\n      ∑ d ∈ n.divisorsAntidiagonal,\n        blockValue z y (roles j)[i] bs[i] d.1 *\n          ∑ qs ∈ factorTuples (2 * (j + 1) - 1) d.2, assignedWeight z y ((roles j).eraseIdx i) (bs.eraseIdx i) qs\nhrole : (roles j)[i] = Role.one\nn : ℕ\n⊢ ∑ d ∈ n.divisorsAntidiagonal,\n      blockValue z y (roles j)[i] bs[i] d.1 *\n        ∑ qs ∈ factorTuples (2 * (j + 1) - 1) d.2, assignedWeight z y ((roles j).eraseIdx i) (bs.eraseIdx i) qs =\n    ↑(if Role.one = Role.logarithm then Real.log ↑(2 ^ (k + 1)) else 1) *\n      ∑ x ∈ n.divisorsAntidiagonal,\n        (if 2 ^ k < x.1 ∧ x.1 ≤ 2 ^ (k + 1) then roughOneSlot z x.1 else 0) *\n          ∑ qs ∈ factorTuples (2 * (j + 1) - 1) x.2, assignedWeight z y ((roles j).eraseIdx i) (bs.eraseIdx i) qs\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:86:12: error: Application type mismatch: The argument\n  hlog\nhas type\n  Medium A B bs[i]\nbut is expected to have type\n  0 < if True then Real.log ↑(2 ^ (k + 1)) else 1\nin the application\n  And.intro hlog\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:90:27: error: Function expected at\n  hprofile\nbut this term has type\n  0 < Real.log ↑(2 ^ (k + 1))\n\nNote: Expected a function because this term is being applied to the argument\n  p\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:94:31: error: Function expected at\n  hnorm\nbut this term has type\n  (∀ (p : ℕ), 2 ^ k < p → p ≤ 2 ^ (k + 1) → ‖↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1)))‖ ≤ 1) ∧\n    ((roles j)[i] = Role.logarithm →\n      ∀ (p : ℕ),\n        blockValue z y (roles j)[i] bs[i] p =\n          ↑(Real.log ↑(2 ^ (k + 1))) *\n            if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then ↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1))) * roughOneSlot z p else 0)\n\nNote: Expected a function because this term is being applied to the argument\n  hrole\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:99:10: error: Function expected at\n  hnorm\nbut this term has type\n  (∀ (p : ℕ), 2 ^ k < p → p ≤ 2 ^ (k + 1) → ‖↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1)))‖ ≤ 1) ∧\n    ((roles j)[i] = Role.logarithm →\n      ∀ (p : ℕ),\n        blockValue z y (roles j)[i] bs[i] p =\n          ↑(Real.log ↑(2 ^ (k + 1))) *\n            if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then ↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1))) * roughOneSlot z p else 0)\n\nNote: Expected a function because this term is being applied to the argument\n  hrole\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:57:15: error: This simp argument is unused:\n  Role.noConfusion\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [if_false]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:57:33: error: This simp argument is unused:\n  if_false\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [Role.noConfusion]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:71:15: error: This simp argument is unused:\n  Role.noConfusion\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [if_false]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:71:33: error: This simp argument is unused:\n  if_false\n\nHint: Omit it from the simp argument list.\n  [apply] simp only [Role.noConfusion]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:85:15: error: This simp argument is unused:\n  if_pos rfl\n\nHint: Omit it from the simp argument list.\n  [apply] simp only\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n\nreal\t0m12.789s\nuser\t0m8.116s\nsys\t0m3.689s\n"
+    },
+    {
+      "state": {
+        "task_id": "1597b89c8a8746b58eacfd40633370c3",
+        "state": "failed",
+        "cwd": "/workspace",
+        "timeout_seconds": 120,
+        "cpus": 2,
+        "memory_mib": 6144,
+        "created": 1796864088.2846437,
+        "started": 1796864091.5013433,
+        "ended": 1796864096.04711,
+        "exit_code": 1,
+        "cancel": 0,
+        "truncated": 0
+      },
+      "log": "20a15f1e57f983a462ced51f6c5fbbb10e740c80c7e3d21954be60cec1ffca9b  src/ImbalancedChen/P5ActualHBNormalizedConvolution.lean\n29d42c984a32c99a3c78852190c3c2e9625f24bb\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:94:6: error: Type mismatch: After simplification, term\n  hnorm hrole p\n has type\n  @Eq ℂ (blockValue z y Role.logarithm bs[i] p)\n    (↑(Real.log ↑(2 ^ (k + 1))) *\n      if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then ↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1))) * roughOneSlot z p else 0)\nbut is expected to have type\n  @Eq ℂ (blockValue z y Role.logarithm bs[i] p)\n    (↑(if True then Real.log ↑(2 ^ (k + 1)) else 1) *\n      if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then ↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1))) * roughOneSlot z p else 0)\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:95:4: error: unsolved goals\ncase logarithm.refine_3\nS : Finset ℕ\nN j i : ℕ\npsi : ℝ → ℂ\nR z y A B : ℝ\nw : ℕ → ℂ\nbs : List Block\nhret : bs ∈ retained S N psi R z y w j\nhA : 1 < A\nhsel : firstMedium A B bs = some i\nhi : i < bs.length\nhr : i < (roles j).length\nk : ℕ\nhk : bs[i] = Block.dyadic k\nleft✝¹ : Medium A B bs[i]\nhcoeff :\n  ∀ (p : ℕ),\n    blockValue z y (roles j)[i] bs[i] p =\n      match (roles j)[i] with\n      | Role.mobius => if 2 ^ k < p ∧ ↑p ≤ min (↑(2 ^ (k + 1))) y then roughMoebiusSlot z p else 0\n      | Role.one => if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then roughOneSlot z p else 0\n      | Role.logarithm => if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then roughLog z p else 0\nhi' : i < bs.length\nhr' : i < (roles j).length\nleft✝ : Medium A B bs[i]\nhk' : bs[i] = Block.dyadic k\nhlog : 0 < Real.log ↑(2 ^ (k + 1))\nhprofile : ∀ (p : ℕ), 2 ^ k < p → p ≤ 2 ^ (k + 1) → ‖↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1)))‖ ≤ 1\nhnorm :\n  (roles j)[i] = Role.logarithm →\n    ∀ (p : ℕ),\n      blockValue z y (roles j)[i] bs[i] p =\n        ↑(Real.log ↑(2 ^ (k + 1))) *\n          if 2 ^ k < p ∧ p ≤ 2 ^ (k + 1) then ↑(Real.log ↑p) / ↑(Real.log ↑(2 ^ (k + 1))) * roughOneSlot z p else 0\nhi'' : i < bs.length\nhr'' : i < (roles j).length\nhconv :\n  ∀ (n : ℕ),\n    blockCoefficient z y j n bs =\n      ∑ d ∈ n.divisorsAntidiagonal,\n        blockValue z y (roles j)[i] bs[i] d.1 *\n          ∑ qs ∈ factorTuples (2 * (j + 1) - 1) d.2, assignedWeight z y ((roles j).eraseIdx i) (bs.eraseIdx i) qs\nhrole : (roles j)[i] = Role.logarithm\nn : ℕ\nd : ℕ × ℕ\nhd : d ∈ n.divisorsAntidiagonal\n⊢ ↑(Real.log ↑(2 ^ (k + 1))) *\n      ((if 2 ^ k < d.1 ∧ d.1 ≤ 2 ^ (k + 1) then ↑(Real.log ↑d.1) / ↑(Real.log ↑(2 ^ (k + 1))) * roughOneSlot z d.1\n        else 0) *\n        ∑ qs ∈ factorTuples (2 * (j + 1) - 1) d.2, assignedWeight z y ((roles j).eraseIdx i) (bs.eraseIdx i) qs) =\n    ↑(if True then Real.log ↑(2 ^ (k + 1)) else 1) *\n      ((if 2 ^ k < d.1 ∧ d.1 ≤ 2 ^ (k + 1) then ↑(Real.log ↑d.1) / ↑(Real.log ↑(2 ^ (k + 1))) * roughOneSlot z d.1\n        else 0) *\n        ∑ qs ∈ factorTuples (2 * (j + 1) - 1) d.2, assignedWeight z y ((roles j).eraseIdx i) (bs.eraseIdx i) qs)\nsrc/ImbalancedChen/P5ActualHBNormalizedConvolution.lean:85:15: error: This simp argument is unused:\n  if_pos (show Role.logarithm = Role.logarithm from rfl)\n\nHint: Omit it from the simp argument list.\n  [apply] simp only\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n\nreal\t0m4.479s\nuser\t0m2.778s\nsys\t0m1.750s\n"
+    },
+    {
+      "state": {
+        "task_id": "728c6422539d493b8775ab5b0951e48a",
+        "state": "succeeded",
+        "cwd": "/workspace",
+        "timeout_seconds": 120,
+        "cpus": 2,
+        "memory_mib": 6144,
+        "created": 1796864109.3340566,
+        "started": 1796864109.3404284,
+        "ended": 1796864124.303737,
+        "exit_code": 0,
+        "cancel": 0,
+        "truncated": 0
+      },
+      "log": "80809d198a89aaa6fa8cad4e5721f8d5c4b939af0de0211b70da1c82976f627d  src/ImbalancedChen/P5ActualHBNormalizedConvolution.lean\nd2a6968189cd3ad72323a1e331373838bcc029a2\n\nreal\t0m5.123s\nuser\t0m3.700s\nsys\t0m1.352s\nSTRICT_COMPILE_PASS\n'ImbalancedChen.P5Z.ActualHBNormalizedConvolution.selected_normalized_convolution' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n\nreal\t0m3.214s\nuser\t0m2.284s\nsys\t0m0.933s\nreplaying ImbalancedChen.P5ActualHBNormalizedConvolution\n\nreal\t0m6.573s\nuser\t0m2.314s\nsys\t0m4.001s\nKERNEL_PASS\n632a4b33a06356d454412b8b032691950d0d41dbbe5cd8dad1e8380bd88ed485  lib/ImbalancedChen/P5ActualHBNormalizedConvolution.olean\n245619cc732cfbb88006d0c4766d2c67b892a64de78f0574e5be23332ad1a5b7  lib/ImbalancedChen/P5ActualHBNormalizedConvolution.ilean\n0ad54db7506e08bf597397b68621fc4f627d431c55a69f72d4413a24ca1ed0ba  f086-hb-normalized-convolution.tar.gz\n"
+    },
+    {
+      "state": {
+        "task_id": "e3f3f85940e54e2e8c8834cdfc3dd62c",
+        "state": "succeeded",
+        "cwd": "/workspace",
+        "timeout_seconds": 60,
+        "cpus": 2,
+        "memory_mib": 4096,
+        "created": 1796864150.9635968,
+        "started": 1796864195.9366267,
+        "ended": 1796864201.3355737,
+        "exit_code": 0,
+        "cancel": 0,
+        "truncated": 0
+      },
+      "log": "ARCHIVE_HASH_RESTORE_PASS /workspace/c-f086-hb-normalized-convolution-restore-20261210.5bFoNR\n87865 /workspace/c-f086-hb-normalized-convolution-20261210.SshDt4/f086-hb-normalized-convolution.tar.gz\n/workspace/c-f086-hb-normalized-convolution-restore-20261210.5bFoNR/lib/ImbalancedChen/P5ActualHBNormalizedConvolution.olean\nRESTORE_RESOLUTION_PASS\n\nreal\t0m5.283s\nuser\t0m3.128s\nsys\t0m2.054s\nTYPE_EDGES 84\nVALUE_EDGES 191\nACTUAL_SUPPLIER_EDGES_PASS\nc04394f3a15b41701d9e0408dd6dc9f5aa0dff1465ba2517589070c974a30b59  AuditDeps.lean\n290450e5fb37c5f1db4d366aff16ecfb4763f5793010f1d6537097c39ad7804f  logs/deps.log\n"
+    }
+  ],
+  "new_local_verified_candidate_ancestors": 1,
+  "new_production_ancestor_closures": 0,
+  "new_frozen_formula_closures": 0,
+  "new_S1_terminal_closures": 0,
+  "new_unique_finite_coverage": 0,
+  "new_math_assumptions": 0,
+  "old_modules_recompiled": 0,
+  "full_transitive_production_audit": false,
+  "remaining": [
+    "complementary beta fixed divisor power and support; MediumAdmissible requires coefficient norm <= tau(m)^B, raw log may require separate scalar",
+    "actual common rough cutoff and Mellin profile variation",
+    "actual UniformAuxiliarySW and MediumAdmissible",
+    "Fret discrepancy and signed Medium/PP/density and independent errors",
+    "joint h1011 and hLower"
+  ]
+}
