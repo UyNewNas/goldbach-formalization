@@ -1,0 +1,14 @@
+-- Optional unexecuted recipe; restore matching source/import environment first. No joint replay asserted.
+import ImbalancedChen.PrimeHistoryLogCoordinates
+import ImbalancedChen.Part3ActualCompactAllRankSupport
+import ImbalancedChen.ActualTwoCapacityGreedy
+import MathlibNt.SieveTheory.LiLiuPrereqWFAdmissibility
+
+#check ImbalancedChen.Part3.ActualCompactAllRankSupport.upper_set_dwell_support
+#print axioms ImbalancedChen.Part3.ActualCompactAllRankSupport.upper_set_dwell_support
+#check ImbalancedChen.Part3.ActualCompactAllRankSupport.actual_compact_frontier_all_rank_support
+#print axioms ImbalancedChen.Part3.ActualCompactAllRankSupport.actual_compact_frontier_all_rank_support
+#check MathlibNt.SieveTheory.LiLiuPrereqWFAdmissibility.Admissible.prefix_square_lt
+#print axioms MathlibNt.SieveTheory.LiLiuPrereqWFAdmissibility.Admissible.prefix_square_lt
+#check MathlibNt.SieveTheory.LiLiuPrereqWFAdmissibility.Admissible.prefixSquareBound
+#print axioms MathlibNt.SieveTheory.LiLiuPrereqWFAdmissibility.Admissible.prefixSquareBound
