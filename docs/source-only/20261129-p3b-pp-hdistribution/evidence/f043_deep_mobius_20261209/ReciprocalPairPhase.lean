@@ -14,7 +14,7 @@ theorem reciprocal_pair_common_denominator_phase
     (ht : (q : ℤ)*t = 1+(L : ℤ)*j)
     (hx : (B : ℤ)*x = L) (hy : (B' : ℤ)*y = L) :
     ZMod.stdAddChar ((A : ZMod q) * ((B : ZMod q)⁻¹ - (B' : ZMod q)⁻¹)) =
-      ZMod.stdAddChar ((-(A*(x-y)) : ℤ) * (q : ZMod L)⁻¹) *
+      ZMod.stdAddChar (((-(A*(x-y)) : ℤ) : ZMod L) * (q : ZMod L)⁻¹) *
         Complex.exp (2 * Real.pi * Complex.I * ((A*(x-y) : ℤ) : ℂ) /
           ((L : ℂ)*(q : ℂ))) := by
   obtain ⟨hZq,hZL⟩ := reciprocal_pair_common_denominator_zmod
@@ -37,7 +37,7 @@ theorem reciprocal_pair_common_denominator_phase
         push_cast
         field_simp [hq0,hL0] <;> ring
   change ZMod.stdAddChar ((A : ZMod q) * ((B : ZMod q)⁻¹ - (B' : ZMod q)⁻¹)) =
-      ZMod.stdAddChar ((-C : ℤ) * (q : ZMod L)⁻¹) *
+      ZMod.stdAddChar (((-C : ℤ) : ZMod L) * (q : ZMod L)⁻¹) *
         Complex.exp (2 * Real.pi * Complex.I * (C : ℂ) / ((L : ℂ)*(q : ℂ)))
   rw [hZq, ← hZL, ← Int.cast_mul, ZMod.stdAddChar_coe, ZMod.stdAddChar_coe,
     ← Complex.exp_add]
