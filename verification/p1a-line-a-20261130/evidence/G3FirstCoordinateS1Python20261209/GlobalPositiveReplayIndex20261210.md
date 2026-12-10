@@ -148,7 +148,7 @@ Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed b
 - Axioms: propext, Classical.choice, Quot.sound.
 - Original source blob: `76a5904d0fbeb9fc98dc8ddd922ec95aea7905d6`.
 - First task `799e51345ad14d2399e2824d327eb682` failed because rw did not match under lambda application. Retry inserted only a definitional `change` before the original rewrite; unchanged mathematical statement.
-- Local binary archive: pending.
+- Local archive SHA-256: `aa7e68003140f61f03aedc6f3517d72fa70e27f5b76220a36f807456ac653946`; bytes: 11305; source and object hash checks PASS; GitHub upload pending.
 
 ## SourceLogOrder
 
@@ -171,15 +171,26 @@ Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed b
 - Accepted: original terminalCellRemainder definition and smallCellRemainder_eq_terminal theorem.
 - Axioms: propext, Classical.choice, Quot.sound.
 - Original source blob: `dbcdd82282caded9e07fa1c3afcba430ddcd6b24`.
+- Local archive SHA-256: `b69614bad02514ef9400a14dc3d2768d0c64cde31eaec6f4b95d2f938bbbcef9`; bytes: 16910; source and object hash checks PASS; GitHub upload pending.
+
+## TerminalMassBound
+
+- Local compiler directory: `/workspace/g3-s1-terminal-mass-bound-retry-20261210.tfLY6y`
+- Task: `022328de1dfa4c8ba9d70a722d4417d3` (exit 0; wall 23.23 s)
+- Source SHA-256: `72eb5cba18e362de6f2a9ba6776da29bbc55bd5def4ceaba42016313224b05b2`
+- Object SHA-256: `db197f50a127dc6c479d92466ee0f3f751f6e4723dbef4183e5af7ef8bb20228`
+- Accepted: smallRemainder_abs_le_bound_mul_terminalMass.
+- Axioms: propext, Classical.choice, Quot.sound.
+- Original bound blob: `e8a042b8f9701ad4c642f30e14e025ccfa1705f3`. Original terminalPrimeMass supplier reused from existing imports.
+- First task `9b600480600244af99c2fb37e4beb559` failed with residual goal 0 ≤ 0. Retry added only `exact le_rfl` in the negative branch; original statement unchanged.
 - Binary archive: pending.
 
 ## Current queued node
 
-- Task: `9b600480600244af99c2fb37e4beb559`
-- Target: original `smallRemainder_abs_le_bound_mul_terminalMass` with `terminalPrimeMass` supplier check before replay.
-- Original blobs: `8af7d9a1aa21c632103c4986538aa53760f30c43` (terminal mass), `e8a042b8f9701ad4c642f30e14e025ccfa1705f3` (bound).
-- Status at submission: QUEUED; no acceptance claimed.
+- Task: `9f6bfa4bd9424dfab0103ad3978bfa7d`
+- Read-only supplier audit: terminalPrimeMass_le_moving_harmonic_bound, eventually_moving_scale_budgets, normalizedMovingMajorant_tendsto_zero, exists_variable5_tupleDifference_exp_bound.
+- Status at submission: QUEUED; no new acceptance claimed.
 
 ## Boundaries and next node
 
-The fixed-cutoff theorem and strict source-log ordering are accepted in isolated replay. The exact reduction of the small-cell source filter to the last-coordinate terminal filter is now accepted; terminal mass domination is next. Moving-cutoff remainder limit `actual_smallRemainder_movingCutoff_tendsto_zero` in `P1ActualVariableFifthUniformTail` (blob `e8a042b8f9701ad4c642f30e14e025ccfa1705f3`) remains OPEN; its pointwise and mass suppliers must be verified. The untruncated domination source still differs between local blob `e0c152c0e5ec58c1edc7cf459a91f085aa69bb3b` and repository reference `2010d63a0e7b271cf58523de390887df62f7b549`; keep isolated until declaration-level reconciliation. No G19 changes, no added assumptions, no PaperLib migration. Binary persistence for the newest replay and earlier indexed-only objects, independent restore, and root closure remain outstanding.
+The fixed-cutoff theorem and strict source-log ordering are accepted in isolated replay. The exact reduction of the small-cell source filter to the last-coordinate terminal filter is now accepted; terminal mass domination is now accepted; direct moving-tail suppliers are under audit. Moving-cutoff remainder limit `actual_smallRemainder_movingCutoff_tendsto_zero` in `P1ActualVariableFifthUniformTail` (blob `e8a042b8f9701ad4c642f30e14e025ccfa1705f3`) remains OPEN; its pointwise and mass suppliers must be verified. The untruncated domination source still differs between local blob `e0c152c0e5ec58c1edc7cf459a91f085aa69bb3b` and repository reference `2010d63a0e7b271cf58523de390887df62f7b549`; keep isolated until declaration-level reconciliation. No G19 changes, no added assumptions, no PaperLib migration. Binary persistence for the newest replay and earlier indexed-only objects, independent restore, and root closure remain outstanding.
