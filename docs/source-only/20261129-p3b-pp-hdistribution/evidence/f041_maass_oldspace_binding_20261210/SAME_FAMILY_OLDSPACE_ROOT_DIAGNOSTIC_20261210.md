@@ -53,3 +53,13 @@ First packet-binding scratch failed due to missing comma after extracted forall 
 
 ```
 No acceptance claimed without successful exact source build and independent kernel check.
+
+
+## Signed ABL check and minimum-import ordinary binding diagnostic
+Rechecked ABL arXiv:2005.13915v1 p.8 Lemma 3.1, p.9 proof (screenshots inspected this round). Lemma explicitly covers signed ±nm. At Q=z, s_cusp=1, Q1|z, d|z/Q1, A coprime z and n, its K=(z/(dQ1),A^infinity)=1, yielding exactly the raw signed row relation in obABL with phase ±(A-1)n/z and original DI normalization. Eq. (3.3) supplies uniform Xi. No added negative-frequency input. This verifies the already registered external source, not its formal applicability on arbitrary quotient representatives.
+Joint packet scratch task 3e7e45ef7b4d47ce978b8bc856296d81 failed exit124 after 65.67s, user6.70s system54.43s, RSS5843732 KiB, major faults6865, file-system inputs2774088, swaps0. Work /workspace/b-f041-same-family-packet-binding-r2-20261210.iSnZ66. No Lean diagnostic; no accepted declaration. Stop repeated joint/full builds. Large system/read overhead is evidence, not proof of exclusive cause.
+One narrower diagnostic c38d0db3a373474083da8bebb85f3c2e: extracts exact ordinary hMaassPacket application from corrected scratch, removes exceptional comparison and final root entirely, drops direct imports to only ActualRegularOldspaceApplicationCandidate and Part3ActualQuotientMaassPeriod (no SameFamilyRootCandidate), keeps selected R/RD and original raw ABL inputs. No additional energy premise. lean --deps then timeout55s lean -DElab.async=false -DwarningAsError=true MaassBindingMin.lean. State at receipt {"task_id":"c38d0db3a373474083da8bebb85f3c2e","state":"queued","cwd":"/workspace","timeout_seconds":70,"cpus":4,"memory_mib":10000,"created":1796874620.0332048,"started":null,"ended":null,"exit_code":null,"cancel":0,"truncated":0}.
+```
+
+```
+No production source changes. If this fails without diagnostic, stop the current compiler path and inspect environment/cache, not more retries; if actual error appears, repair the corresponding original call. S03/S04 accepted comparison objects remain intact; no new production proof, finite coverage, original or S1 formula closure. F041/F043 OPEN, no A/C/G19 changes.
