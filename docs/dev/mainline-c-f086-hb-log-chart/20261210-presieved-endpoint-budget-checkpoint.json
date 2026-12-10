@@ -1,0 +1,73 @@
+{
+  "formula": "F086",
+  "phase": "S1 b=3/4",
+  "status": "PRESIEVED_ENDPOINT_BUDGET_SOURCE_AND_COMPILE_CHECKPOINT",
+  "previous_checkpoint": "fa7a54b37670824af35fd8bb0b20f9913f1ef019",
+  "review": {
+    "slot_affine": {
+      "blob": "8185963c0a64ec7feec95c6afac4c60e65c9f240",
+      "decl": "actual_jointSigma_slot_affine_realization",
+      "role": "actual coefficient gives original t,e,d, rank, affine region and signed slots"
+    },
+    "fine_box": {
+      "blob": "295bfe8b96e33183e1b3daab465cd9dfbeafb706",
+      "decl": "original_upper_on_fine_box",
+      "boundary": "whole box requires total/cube strict upper gates and label separation"
+    },
+    "fixed_group": {
+      "blob": "4e624bea908ffc5617f7e190540cbc29b5f5cb1a",
+      "decl": "exists_actual_coefficient_fixed_box_length_threshold",
+      "boundary": "assignment equality and budget ell+(4+r)*mesh<=endpointTau remain inputs"
+    },
+    "common_beta": {
+      "blob": "5f36a73b7b1adcbf479cd4413d55ee25dfa6338d",
+      "decl": "exists_original_joint_common_beta_model",
+      "boundary": "original choice only bounds epsilonBudget, does not enforce endpointTau"
+    },
+    "parity": {
+      "blob": "062a935a81b24f3a5c92cebc38147c2057f5d6a6",
+      "boundary": "commonSmallWeight depends on sign of retained rough coefficient; preserve sign and rank; cannot assume arbitrary-mask factorability"
+    }
+  },
+  "candidate": {
+    "source_commit": "965c9e5c2f7a436e20ec705ad07068bcbeaf2923",
+    "decl": "ImbalancedChen.P5Z.OriginalJointCommonBetaEndpointBudget.exists_original_joint_common_beta_model_with_endpoint_budget",
+    "method": "same original density comparison, replace epsilonMax by min(epsilonBudget, endpointTau/(2*nu)), prove nu*epsilon<endpointTau/2 before N; original count, density and row conclusions unchanged",
+    "next_mesh": "choose mesh <= endpointTau/(2*(4+rankBound nu epsilon)), then all actual ranks have required budget; still must prove actual fine-box gluing and group assignment",
+    "task": "3325e182db5343a1a352ddccc1b780cd"
+  },
+  "tasks": [
+    {
+      "id": "1d08cdb9038d49eba7e699c5230ea34b",
+      "state": "failed",
+      "exit": 124,
+      "log": "WORKSPACE=/workspace/c-f086-presieved-vm-20261210.Cpz9Ph\nlib/ImbalancedChen/P5OriginalJointPresievedPrimitivePP.ilean: OK\nlib/ImbalancedChen/P5OriginalJointPresievedPrimitivePP.olean: OK\nsrc/ImbalancedChen/P5OriginalJointPresievedPrimitivePP.lean: OK\naae0107da82a66013cc9159ecd43299c0d15677e7c0f8ab5ab09920d1b060803  /workspace/c-f086-presieved-vm-20261210.Cpz9Ph/src/ImbalancedChen/P5OriginalJointPresievedVM.lean\nPRESIEVED_VM_COMPILE_BEGIN\nCommand exited with non-zero status 124\nelapsed=100.25 rss=7154000\n",
+      "eof": true
+    },
+    {
+      "id": "ce73323eafd64cb1980941a4a2feae14",
+      "state": "queued",
+      "exit": null,
+      "log": "",
+      "eof": false
+    },
+    {
+      "id": "3325e182db5343a1a352ddccc1b780cd",
+      "state": "queued",
+      "exit": null,
+      "log": "",
+      "eof": false
+    }
+  ],
+  "remaining": [
+    "VM and HB compile and audit",
+    "endpoint budget compile and audit",
+    "actual finite-rank mesh, gluing, fixed group assignment and original mask",
+    "roughness/SW and signed analytic bound",
+    "density/fallback and canonical root"
+  ],
+  "new_math_assumptions": 0,
+  "new_frozen_formula_closures": 0,
+  "new_S1_terminal_closures": 0,
+  "release_published": false
+}
