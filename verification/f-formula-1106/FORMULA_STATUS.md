@@ -10,5 +10,6 @@ Historical evidence reuse at the locked baseline; no new compilation.
 | F004 | yes | yes | yes | [historical reuse](F004/ACCEPTANCE.json) |
 | F005 | yes | yes | yes | [historical reuse](F005/ACCEPTANCE.json) |
 | F006 | yes | yes | yes | [historical reuse](F006/ACCEPTANCE.json) |
+| F007 | yes | yes | yes | [historical reuse](F007/ACCEPTANCE.json) |
 
 All other formulas: not assessed in this branch. Main theorem remains open.

@@ -1,0 +1,16 @@
+-- Optional replay recipe. NOT executed by this acceptance commit.
+import ImbalancedChen.Counting
+import ImbalancedChen.RationalPowers
+import ImbalancedChen.OrderedBad
+import ImbalancedChen.CurrentMainTheorem
+
+#check ImbalancedChen.realImbalancedPrimes_disjoint_realBadPrimes
+#print axioms ImbalancedChen.realImbalancedPrimes_disjoint_realBadPrimes
+#check ImbalancedChen.chenPrimes_eq_real_union
+#print axioms ImbalancedChen.chenPrimes_eq_real_union
+#check ImbalancedChen.D12_eq_RealDb_add_RealB
+#print axioms ImbalancedChen.D12_eq_RealDb_add_RealB
+#check ImbalancedChen.RealDb_cast_eq_D12_sub_RealB
+#print axioms ImbalancedChen.RealDb_cast_eq_D12_sub_RealB
+#check ImbalancedChen.Db_eq_D12_sub_B
+#print axioms ImbalancedChen.Db_eq_D12_sub_B
