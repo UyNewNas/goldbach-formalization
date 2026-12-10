@@ -47,8 +47,8 @@ a=417/5000,h=19/125,d=59/250,n=48,K=67619/10000,C=70893/125000, Q=2^80. C must b
 | D14.W11 | W09,W10 | inverse bijection, substitution |
 | D14.W12 | W11,k=4,n=48 | U10 tuple count=choose 51 4=249900 |
 | D14.W13 | W11,k=3,n=48 | U11 tuple count=48*choose 50 3=940800 |
-| D14.W14 | W08 parser indices,W12/W13 | each witness tuple belongs to correct family |
-| D14.W15 | W08,canonical rank function from generator | witness indices injective (strictly increasing rank or explicit uniqueness) |
+| D14.W14 | D13.W08 parser indices,W12/W13 | each witness tuple belongs to correct family |
+| D14.W15 | D13.W08,canonical rank function from generator | witness indices injective (strictly increasing rank or explicit uniqueness) |
 | D14.W16 | W14,W15, equal cardinalities | witness rows exhaust family (finite injection onto) |
 | D14.W17 | positive endpoints, log change of variable | dt/t=du on [log l,log u]; need exact measure substitution theorem |
 | D14.W18 | W17,m equal-coordinate block | product log measure invariant under permutations |
@@ -80,7 +80,7 @@ a=417/5000,h=19/125,d=59/250,n=48,K=67619/10000,C=70893/125000, Q=2^80. C must b
 | D14.W44 | W43, actual saved q_B/Q <= max(...) | integral min <= R_B - q_B/Q |
 | D14.W45 | W16, measure partition, boundary null, integrability | finite additivity of integral min across rows; continuous boundary only, not arithmetic boundary payment |
 | D14.W46 | W44,W45 | integral min <= sum reference - sum q_B/Q |
-| D14.W47 | W08,W11, actual integer total | sum q_B/Q = 5008990161747276788863/75557863725914323419136 (check, not trust JSON) |
+| D14.W47 | D13.W08,D13.W11, actual integer total | sum q_B/Q = 5008990161747276788863/75557863725914323419136 (check, not trust JSON) |
 | D14.W48 | actual original uniform baseline certificate | sum reference <= C0upper (must use exact original endpoint) |
 | D14.W49 | W46–48 | bound <= C0upper - saved total |
 | D14.W50 | W49,exact rational baseline identity | <= original B10,11; source endpoint plus ring/linarith |
