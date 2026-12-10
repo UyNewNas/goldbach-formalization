@@ -1,0 +1,18 @@
+# F043 — targeted sharp reciprocal prefix verification
+
+Baseline 9779789f7cfe9fca2d8d85521918eac8ef5bda41. S1 hUpper b=3/4; frozen S2/F041/F043 unchanged. Next real consumer: ordinary reciprocal prefix in the actual modulus second moment, after accepted reciprocal_actual_pair_phase. No new source or auxiliary lemma. Existing SharpReciprocalPrefixCandidate.lean source commit 86dba39de24322b32cceaca5d3fa9afc9fce1bd7 blob 368b72e37e3ac2019d65555307d8b080f63de0d9; theorem ImbalancedChen.Part3.norm_reciprocal_Ioc_le. Target for q>=2: norm(sum_{l<n<=u} reciprocalPhase q a n) <= 2 tau(q)^2 sqrt(q)(1+log q) + ((u-l)_+/q) gcd(q,abs a). Retains exact zero coefficient even for intervals longer than q. At actual common modulus L, this gives nonzero sqrt(L) cost plus (prefix length/L) gcd(L,abs C). The previous checked zero gcd log budget applies to the second part; Abel factor and full second moment still pending.
+
+Reuse audit at pinned repository baseline: docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BSharpTwoLongCompletion.lean blob 73b2b8716af6cb76568573d674966354acddbfc3, private sharpCoeff_eq_sum (line30), intervalResidues_eq_centered_add (78), sum_sharpCoeff_norm_mul_divisorWeight_le (169), public norm_twoLongProductError_Ioc_one_le (330). ImbalancedChen/Part3TwoLongSmooth.lean blob e493103b213788a27b912b64701bc8e84c78fdb8, longResidueMass (22). ImbalancedChen/Part3CompletedReciprocalWeil.lean blob 43c2ce0883694f1c5230de154be551c4a8d64589, private norm_completeKloosterman_le_divisor_weight (71), public completeKloosterman_zero_left_norm_le_gcd (303). All are existing source providers, no new analytic theorem assumed. Complete Weil transitive axiom audit must be checked in actual compiler output; direct attempt to fetch MathlibNt/AnalyticNumberTheory/LargeSieve/LiLiuPrereqFouvryCompleteWeil.lean at root repository path returned 404, so not claiming independent verification of that upstream source path. Existing candidate uses private declarations via Batteries.OpenPrivate. Earlier numeric regression claims in source notes not newly run or credited here.
+
+Task d3d07700c33647a399de3f78da9a25d2: {"task_id":"d3d07700c33647a399de3f78da9a25d2","state":"running","cwd":"/workspace","timeout_seconds":465,"cpus":2,"memory_mib":8000,"created":1796884220.15016,"started":1796884287.6604145,"ended":null,"exit_code":null,"cancel":0,"truncated":0}
+```
+WORK=/workspace/b-f043-sharp-reciprocal-prefix-20261210.yMuUKV
+PHASE_DEPS
+/opt/lean/lib/lean/Init.olean
+/opt/lean/lib/lean/Init.olean
+/workspace/b-f043-deep-mobius-20261209-r1/lib/ImbalancedChen/P3BSharpTwoLongCompletion.olean
+/workspace/p2-migration-20261207/p0-replay-20261207/native-facets-20261207/official/batteries/.lake/build/lib/lean/Batteries/Tactic/OpenPrivate.olean
+PHASE_IMPORT_ONLY
+
+```
+Exact source blob check; existing dependency paths; lean --deps, import-only180s, strict90s, independent kernel120s, reimport60s, total465s, 2cpu8000MiB. Larger bounded import based on successful previous log/phase recovery. No recompilation of accepted arithmetic modules or original dependency closure requested. If failure, use first actual diagnostic; no repeated identical imports. Main, reuse and fast-feedback skills read. Terminal delta: F043 S1 | reciprocal prefix | actual modulus second moment | before prefix uncompiled | reuse original sharp DFT/Weil suppliers | after targeted verification submitted, acceptance pending | newly verified declarations 0, certified finite coverage 0 | missing prefix, Abel variation, signed-log instantiation, actual second moment/owner consumer | S1/frozen closures 0. F041/F043 OPEN. No new external assumption, no A/C/G19 edits, no scope expansion.
