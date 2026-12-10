@@ -1,0 +1,11 @@
+-- Optional unexecuted replay recipe.
+import ImbalancedChen.SieveSourceCoprimality
+import ImbalancedChen.FiniteSieveModel
+import ImbalancedChen.FiniteSieveEuler
+
+#check ImbalancedChen.mem_sievePrimes
+#print axioms ImbalancedChen.mem_sievePrimes
+#check ImbalancedChen.halfProductDensity_prime
+#print axioms ImbalancedChen.halfProductDensity_prime
+#check ImbalancedChen.sievePrimes_eq_oddPrimesBelowCap_filter
+#print axioms ImbalancedChen.sievePrimes_eq_oddPrimesBelowCap_filter
