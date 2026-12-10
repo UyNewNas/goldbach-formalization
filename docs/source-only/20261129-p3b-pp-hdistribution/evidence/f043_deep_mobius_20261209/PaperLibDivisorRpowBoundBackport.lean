@@ -1,3 +1,15 @@
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Data.Finset.NatDivisors
+
+import Mathlib.Algebra.Order.Ring.Pow
+import Mathlib.Analysis.Complex.ExponentialBounds
+import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
 /-!
 Apache-2.0 backport of the explicit multiplicative divisor bound from
 Google DeepMind Formal Papers / PaperLib,
@@ -10,17 +22,7 @@ Only the exact multiplicative bound and its proof dependencies are backported;
 the later Wigert-threshold results are not imported. No upstream build status
 is assumed in this environment; this file must pass the local pinned build.
 -/
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Finset.NatDivisors
 
-import Mathlib.Algebra.Order.Ring.Pow
-import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 /-!
 # Explicit Multiplicative and Wigert Upper Bounds on the Divisor Function
