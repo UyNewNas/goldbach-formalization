@@ -1,6 +1,6 @@
 # G3 S1 global positive replay index — 2026-12-10
 
-Evidence index only. Binary archives are NOT included in this commit. Isolated original declaration compilation succeeded (exit 0) for the eleven objects below. All listed theorems reported only propext, Classical.choice, Quot.sound. This does not establish complete original module, transitive restore or F031 root acceptance.
+Evidence index only. Binary archives are NOT included in this commit. Isolated original declaration compilation succeeded (exit 0) for the twelve objects below. All listed theorems reported only propext, Classical.choice, Quot.sound. This does not establish complete original module, transitive restore or F031 root acceptance.
 
 Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed binary handoff: 56b88364785d80c75cbfe022a84fd49f43fc1da9.
 
@@ -69,7 +69,7 @@ Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed b
 - Source SHA-256: `4a5ec77c7c580c4642296868042b2f2a9d12b3f4bd406dca354d1c2d4ba9c485`
 - Object SHA-256: `27dc98df81d275e689e3102dc2294c73b930cfac7ca4b2c8fd33a58bed426088`
 - Accepted: tupleHistory_primeHistoryTuple; original dictionary blob 1bbd01ad874e9d2bfeab2ced9669ebdab18972ad.
-- Local handoff archive: pending receipt.
+- Local handoff archive SHA-256: `f6e99f44fadfb3b5f790ba8bb300f0540239746b0dd4d4cf32437d88352c8623`; bytes: 10994.
 
 ## TupleHistoryInverse
 
@@ -107,13 +107,30 @@ Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed b
 - Local handoff archive: pending receipt.
 - Accepted: actualFifthSaving and normalizedSaving (definitions); normalizedSaving_eq_fullTupleCharge.
 
+## CellSmallSplit
+
+- Local compiler directory: `/workspace/g3-s1-cell-small-split-20261210.U7lEQ6`
+- Task: `5052d7b5a38e4d5086dba2c2f6f0ff42` (exit 0; wall 234.16 s)
+- Source SHA-256: `3350f9debcf54744ce3491b643705423f142adddb3f9ad8034353e0805129dbf`
+- Object SHA-256: `f68fbde21f51b0cc92e258c8da9412a8743de3c03d1f9e834666825add0967f7`
+- Local handoff archive SHA-256: `21d2ebd197572bbdf46b37689975d08e1b261469fb435efc3bf2a3fc75156098`; bytes: 20869
+- Accepted: smallCellRemainder (definition); fullCellCharge_eq_positive_add_small (theorem).
+- Axioms: propext, Classical.choice, Quot.sound. One deprecation warning for push_neg; no compile error.
+
+## Binary archive commit
+
+- Commit: `fa732908d911acb565507c264ffa0a8dcf0387b4`
+- `CellSmallSplit-handoff.tar.gz` Git blob: `de51566ba43234d33b850caacb1a3d29101e72fa`
+- `NormalizedSavingOriginal-handoff.tar.gz` Git blob: `9c88670d965f1533aa8a9d162bdf689592bbab13`
+- Both archives were fetched back from the commit as base64 and matched the uploaded payloads exactly.
+
 ## Current queued node
 
-- Task: `5052d7b5a38e4d5086dba2c2f6f0ff42`
-- Source modules: `P1ActualVariableFifthGlobalSourceDefinitions` blob `847bc57e37ddced70b31d91b762820d5fabdcf1e`; `P1ActualVariableFifthGlobalSourceAssembly` blob `dbcdd82282caded9e07fa1c3afcba430ddcd6b24`.
-- Target: `smallCellRemainder` definition and `fullCellCharge_eq_positive_add_small` theorem.
-- Current status: QUEUED; no acceptance claimed.
+- Task: `e8fe63fdb35c4dbf99c2529582c70a08`
+- Target: original `smallRemainder` aggregate definition only.
+- Source: `P1ActualVariableFifthGlobalSourceDefinitions` blob `847bc57e37ddced70b31d91b762820d5fabdcf1e`.
+- Status: QUEUED; no acceptance claimed.
 
 ## Boundaries and next node
 
-The first `NormalizedSavingOriginal` draft (`cfd4b177c7894b969c19b83e98c9e63e`) failed because its supplier import was missing; the corrected source added only the already-accepted `SavingDictionaryOriginal` import and passed. The next exact finite partition is still queued. `normalizedSaving_eq_positive_add_smallRemainder` and the small-remainder limit remain OPEN. The untruncated domination source still differs between local blob `e0c152c0e5ec58c1edc7cf459a91f085aa69bb3b` and repository reference `2010d63a0e7b271cf58523de390887df62f7b549`; keep isolated until declaration-level reconciliation. No G19 changes, no added assumptions, no PaperLib migration. Binary upload and independent restore remain outstanding.
+The first attempt at `normalizedSaving_eq_positive_add_smallRemainder` (`16f94bab85f64c00a73c7c1beb532f79`) failed because the isolated replay omitted the original `smallRemainder` aggregate definition. The finite cell partition itself is accepted in `CellSmallSplit`. Next: compile only the missing `smallRemainder` definition, then replay the unchanged aggregate theorem. The small-remainder limit remains OPEN. The untruncated domination source still differs between local blob `e0c152c0e5ec58c1edc7cf459a91f085aa69bb3b` and repository reference `2010d63a0e7b271cf58523de390887df62f7b549`; keep isolated until declaration-level reconciliation. No G19 changes, no added assumptions, no PaperLib migration. Independent restore remains outstanding.
