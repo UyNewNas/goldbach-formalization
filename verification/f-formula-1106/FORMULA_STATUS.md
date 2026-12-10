@@ -14,5 +14,6 @@ Scoped historical evidence reuse; no fresh compilation. Part A, A4-208 and Batch
 | F011 | yes | yes | yes | [HISTORICAL_EVIDENCE_REUSE](F011/ACCEPTANCE.json) |
 | F012 | yes | yes | yes | [HISTORICAL_EVIDENCE_REUSE](F012/ACCEPTANCE.json) |
 | F013 | yes | yes | yes | [HISTORICAL_A4_208_EVIDENCE_REUSE](F013/ACCEPTANCE.json) |
+| F014 | yes | yes | yes | [HISTORICAL_A4_208_EVIDENCE_REUSE](F014/ACCEPTANCE.json) |
 
 Other formulas are not assessed in this branch. F019 whole-table instantiation is not accepted here. Main theorem remains open.

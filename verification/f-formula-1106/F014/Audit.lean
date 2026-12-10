@@ -1,0 +1,16 @@
+-- Optional unexecuted recipe; restore the matching historical staging environment first.
+import ImbalancedChen.FinitePrimeGeometryCore
+import ImbalancedChen.PrimeHistoryLogCoordinates
+
+#check ImbalancedChen.rpow_primeHistoryLogCoordinates
+#print axioms ImbalancedChen.rpow_primeHistoryLogCoordinates
+#check ImbalancedChen.primeHistoryLogCoordinates_pos
+#print axioms ImbalancedChen.primeHistoryLogCoordinates_pos
+#check ImbalancedChen.primeHistoryLogCoordinates_strictAnti
+#print axioms ImbalancedChen.primeHistoryLogCoordinates_strictAnti
+#check ImbalancedChen.rpow_sum_primeHistoryLogCoordinates
+#print axioms ImbalancedChen.rpow_sum_primeHistoryLogCoordinates
+#check ImbalancedChen.primeHistoryLogCoordinates_frontier
+#print axioms ImbalancedChen.primeHistoryLogCoordinates_frontier
+#check ImbalancedChen.primeHistoryLogCoordinates_candidate
+#print axioms ImbalancedChen.primeHistoryLogCoordinates_candidate
