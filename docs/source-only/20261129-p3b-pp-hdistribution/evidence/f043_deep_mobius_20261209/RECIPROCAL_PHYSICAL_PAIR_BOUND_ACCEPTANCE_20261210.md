@@ -21,3 +21,8 @@ Next indispensable mathematical gap is the sum over the actual retained n,n' pai
 Terminal delta: S1 hUpper/F043 | actual .12-row middle-band physical pair | original full weighted prime-product consumer | before actual pair summand was not formally connected | reused accepted actual masked phase and weighted reciprocal bound | exact physical pair interval estimate compiled, kernel-replayed and re-imported | new certified finite coverage 0; newly closed active S1 terminal formulas 0; newly closed frozen formulas 0 | after: actual n,n' aggregate, uniform divisor subpower estimate, exact row/owner summation, all other original rows/families and final F043 consumer remain open | root closed? NO | next: locate pinned divisor-function subpower supplier and prove the actual aggregate without duplicating accepted zero-frequency work.
 
 Archive status: object hashes and source are committed; a binary Release asset/clean restore has not yet been verified. Preserve the local build directory and all previously accepted dependency archives.
+
+
+## Binary object archive
+
+The accepted source, `.olean`, `.ilean`, and manifest were packaged in a 50,631-byte ZIP, SHA-256 `ea0d8774d6aaac7a347daf730496b8f4d3ce4c845da6539d2ab6ae93011a80e5`. GitHub fallback archive is committed as Base64 at `ReciprocalPhysicalPairBound-accepted.zip.b64` in commit `6c5146f31677115dc5fc9b6be0814f94cadb3141`; 67,508 Base64 characters were read back and matched exactly. This is a repository-stored archive, not a GitHub Release Asset. A clean independent restore has not yet been run.
