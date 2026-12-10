@@ -1,0 +1,36 @@
+{
+  "formula": "F086",
+  "phase": "S1 b=3/4",
+  "status": "IMPORT_PATH_FAILURE_REPAIR_QUEUED",
+  "source_commits": {
+    "native": "0bbee5539a27b65ac14dd6f53dbd021d3596f03d",
+    "fibre": "a233d4e26957e584d5d41d348a52bdbe08b816a5"
+  },
+  "failed_task": {
+    "id": "d28cdc3ea4f84c71b99384fbc12a978a",
+    "exit_code": 1,
+    "elapsed_seconds": 1.74,
+    "source_sha256": "f61f198be48e6ee9f6b8d3e1497d40ecb16e4fd0309f4c93ce7f0cd27ffb0a07",
+    "error": "object file '/workspace/c-f086-native-proper-power-payment-20261210.WdlmB7/lib/ImbalancedChen/P5SingletonProperPowerPayment.olean' of module ImbalancedChen.P5SingletonProperPowerPayment does not exist",
+    "verified_existing_objects": {
+      "P5SingletonProperPowerPayment": "b6645876671fa4c1679412550a8e3a3564f57ce859572d115d9b7f0d19960f1b",
+      "P5ZU1011OriginalSixteenJointNearCapModulusConvolution": "693201e1eb3cb30263400e2ca72323fe280d2563aaadb023993775e79b84d45e"
+    }
+  },
+  "diagnosis": "Observed path points to newly created empty ImbalancedChen namespace, not the verified objects. Hypothesis: first package-root shadowing; not yet experimentally confirmed.",
+  "repair": {
+    "task_id": "3fd2c19e33044f92a4df7ae4909e1194",
+    "status": "QUEUED",
+    "approach": "Use read-only symlink mirror of prior accepted namespace into fresh output root, verify object hashes, run exact import probe, then compile unchanged source and query axioms. No old object writes or recompilation."
+  },
+  "fibre_task": {
+    "id": "5dd2835ede404cb8b6b59622715abacd",
+    "status": "QUEUED",
+    "note": "May share path issue; wait for actual result before retrying."
+  },
+  "next": "Inspect both receipts; if import succeeds, resolve only actual Lean diagnostics. Do not add signed-error bridge until fibre/native suppliers compile.",
+  "new_frozen_formula_closures": 0,
+  "new_accepted_declarations": 0,
+  "new_math_assumptions": 0,
+  "old_modules_recompiled": 0
+}
