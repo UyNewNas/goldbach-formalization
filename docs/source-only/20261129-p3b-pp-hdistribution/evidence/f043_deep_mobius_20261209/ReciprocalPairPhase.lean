@@ -35,7 +35,8 @@ theorem reciprocal_pair_common_denominator_phase
       _ = _ := by
         rw [hC]
         push_cast
-        field_simp [hq0,hL0] <;> ring
+        field_simp [hq0,hL0]
+        ring
   change ZMod.stdAddChar ((A : ZMod q) * ((B : ZMod q)⁻¹ - (B' : ZMod q)⁻¹)) =
       ZMod.stdAddChar (((-C : ℤ) : ZMod L) * (q : ZMod L)⁻¹) *
         Complex.exp (2 * Real.pi * Complex.I * (C : ℂ) / ((L : ℂ)*(q : ℂ)))
