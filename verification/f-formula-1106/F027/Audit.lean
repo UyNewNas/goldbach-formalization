@@ -1,0 +1,10 @@
+-- Reproduction recipe for scoped replay; #check lines were not part of current audit.
+import ImbalancedChen.ActualExtendedThirdOrderedIntegral
+import ImbalancedChen.ActualExtendedThirdFunctionalConvergence
+
+#check ImbalancedChen.actualExtendedThirdIdealFunctional_eq_gated
+#print axioms ImbalancedChen.actualExtendedThirdIdealFunctional_eq_gated
+#check ImbalancedChen.actualExtendedThirdFiniteFunctional_uniform_approx
+#print axioms ImbalancedChen.actualExtendedThirdFiniteFunctional_uniform_approx
+#check ImbalancedChen.integrableOn_actualExtendedThirdGatedKernel_full
+#print axioms ImbalancedChen.integrableOn_actualExtendedThirdGatedKernel_full
