@@ -1,7 +1,7 @@
 import ImbalancedChen.P5OriginalJointPresievedPrimitivePP
 import ImbalancedChen.P5U1011SingletonTrimAsymptotic
 import ImbalancedChen.P5SingletonProperPowerPayment
-import ImbalancedChen.P5SingletonProperPowerFibre
+import ImbalancedChen.P5OriginalJointPresievedProperPowerIdentity
 
 /-! F086 S1: bind the existing trim and proper-power payments to the
 same active common-beta presieved coefficient. No signed analytic bound. -/
@@ -10,10 +10,10 @@ noncomputable section
 open Classical Filter
 open scoped BigOperators Topology
 open Part3 U1011SingletonPrimeTrimCharts U1011SingletonTrimAsymptotic
-open SingletonProperPowerPayment SingletonProperPowerFibre
+open SingletonProperPowerPayment
 open OriginalCommonBetaActualParameters OriginalJointPresievedCompiler
 open OriginalJointPresievedCentrePayment OriginalJointPresievedArithmeticSupport
-open OriginalJointPresievedPrimitivePP
+open OriginalJointPresievedPrimitivePP OriginalJointPresievedProperPowerIdentity
 
 theorem eventually_original_joint_upper_trim_vonMangoldt
     (κ reserve : ℝ) (hk : 0 < κ) (hk1 : κ < 1) (hr : 0 < reserve) :
@@ -54,37 +54,11 @@ theorem eventually_original_joint_upper_trim_vonMangoldt
   have hunit : ∀ q ∈ Q, |rho q| ≤ 1 := fun q hq => (hprofile q hq).2.2.2.1
   have ht := (le_abs_self _).trans (htrim Q rho hQ hunit)
   have hp := hpower Q rho (fun q hq => ⟨(hprofile q hq).1,(hprofile q hq).2.2.2.2⟩) hunit
-  have hresEq :
-      finiteProductSignedError (Finset.range (N+1)) Q N
-        (fun q => (rho q : ℂ)) (labelledProperPowerResidual 1 N W) =
-      ((∑ q ∈ Q, rho q *
-        ∑ b ∈ (Finset.range (N+1)).filter (fun b => IsPrimePow b ∧ ¬b.Prime),
-        ((if Nat.ModEq q b N then
-          primeTrim N κ (b : ℝ) * (ArithmeticFunction.vonMangoldt b / Real.log (b : ℝ))
-          else 0) -
-          (primeTrim N κ (b : ℝ) * (ArithmeticFunction.vonMangoldt b / Real.log (b : ℝ))) *
-            ((if Nat.Coprime b q then (1 : ℝ) else 0) / (q.totient : ℝ)))) : ℂ) := by
-    unfold finiteProductSignedError
-    simp only [Complex.ofReal_sum, Complex.ofReal_mul, Complex.ofReal_sub,
-      Complex.ofReal_div, Complex.ofReal_natCast, apply_ite Complex.ofReal,
-      Complex.ofReal_zero, Complex.ofReal_one]
-    apply Finset.sum_congr rfl
-    intro q _
-    congr 1
-    rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro b hb
-    dsimp only [W]
-    rw [properPowerResidual_one_eq N κ b hb]
-    by_cases hp : IsPrimePow b ∧ ¬b.Prime
-    · have hp' : properPrimePower b := hp
-      simp [hp, hp', vonMangoldtOverLog, finiteProductKernel,
-        Complex.ofReal_mul, Complex.ofReal_div] <;> split_ifs <;> ring
-    · have hp' : ¬ properPrimePower b := hp
-      simp [hp, hp']
+  have hresEq := trim_properPowerResidual_eq_real N κ Q rho
   have hres : -(finiteProductSignedError (Finset.range (N+1)) Q N
       (fun q => (rho q : ℂ)) (labelledProperPowerResidual 1 N W)).re ≤
         (reserve/3) * singularNormalization N := by
+    dsimp only [W]
     rw [hresEq, Complex.ofReal_re]
     exact (neg_le_abs _).trans hp
   have hB : ∀ t ∈ labelledPrimeTuples 1 N, W t ≠ 0 →
