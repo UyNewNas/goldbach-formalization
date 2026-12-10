@@ -1,0 +1,17 @@
+# F043 — pinned Weil supplier audit and narrow recovery
+
+Baseline 7abf64c3f307a331b6cc4aa5e590e29dabe78afa. S1 hUpper b=3/4; frozen S2/F041/F043 unchanged. Prior sharp prefix task d3d07700c33647a399de3f78da9a25d2 stopped at import-only180.52s (sys170.78s). Do not repeat same heavy import. Read pinned lake-manifest.json blob 86cb11a7a4b1c8ee3cd1d583985b4c7877933a4f: actual upstream subfish-zhou/goldbach-lean rev 09b97db5764ade1246bfb77206baa1b124760958, not project root. Located exact source MathlibNt/AnalyticNumberTheory/LargeSieve/LiLiuPrereqFouvryCompleteWeil.lean blob 3b1af103aaaecb3cb38358c23ed2cc3cbbd86a20, lines19–43 primitive prime-power dispatch and full completeKloosterman_weil/completeKloosterman_weil_zmod. Full bound tau(q)*sqrt(gcd(q,gcd(abs a,abs d)))*sqrt(q), arbitrary positive modulus and signed frequencies, no extra premise in statement. Imports OddPrimePower, TwoPower, LocalGlobalBridge. Source inspection is not transitive axiom acceptance. Upstream ArithmeticPoisson blob f3274e17c64ddbd68ce467a5c6c1b50653deeb00 is a separate import of Part3CompletedReciprocalWeil, and not a mathematical prerequisite of the complete Weil theorem itself. Original weighted envelope in project root Part3CompletedReciprocalWeil.lean line71 uses this exact complete theorem. Existing reciprocalInterval_fouvry (lines45–54) gives sqrt(gcd(q,abs d)) q^(1/2+eps) for interval length<=q; it does NOT supply the required sharp gcd zero term plus frequency-independent nonzero term, so no replacement of current budget. No source edits, new theorem, or additional mathematical assumption.
+
+Narrow read-only task 7c792797b76d42338b020d922321610f imports only original upstream CompleteWeil, resolves exact direct path, hashes selected object, looks for exact local source in package ancestors and reports blob if present, #check and #print axioms for both original declarations. Timeout120s (total145),2cpu6000MiB. Different dependency root, no project rebuild. If narrow import works, use actual axiom audit to distinguish upstream supplier vs heavier two-long closure; if fails, stop and locate compatible cache before proof modifications. No assertion of accepted transitive closure before receipt. No source migration yet. Existing private Fourier coefficients and original Ramanujan bound still needed; do not duplicate them merely to optimize import. Signed log task still pending unless receipt below says otherwise.
+
+Task 6379835d62ae4f0f899cc3f09882cd90: {"task_id":"6379835d62ae4f0f899cc3f09882cd90","state":"queued","cwd":"/workspace","timeout_seconds":375,"cpus":2,"memory_mib":6000,"created":1796884486.2400615,"started":null,"ended":null,"exit_code":null,"cancel":0,"truncated":0}
+```
+(no output yet)
+```
+
+Task 7c792797b76d42338b020d922321610f: {"task_id":"7c792797b76d42338b020d922321610f","state":"queued","cwd":"/workspace","timeout_seconds":145,"cpus":2,"memory_mib":6000,"created":1796884741.0091753,"started":null,"ended":null,"exit_code":null,"cancel":0,"truncated":0}
+```
+(no output yet)
+```
+
+Terminal delta: S1 hUpper/F043 | sharp reciprocal prefix | actual modulus second moment | before heavy import blocked, signed log pending | reuse pinned complete Weil source located, narrow audit submitted | verified mathematical declarations 0 unless receipt passes, certified finite coverage 0 | signed log, prefix, Abel variation, second moment and original owner consumer remain open | S1/frozen root closures 0. Main and reuse skills read. No external new input or A/C/G19 edits.
