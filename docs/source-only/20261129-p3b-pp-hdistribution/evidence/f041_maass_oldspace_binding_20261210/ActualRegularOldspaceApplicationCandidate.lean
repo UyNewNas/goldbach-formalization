@@ -22,7 +22,7 @@ local notation "phase" => P3Period64NativeReconstructionSourceOnly.e
 open F041Drappeau20261203 (classicalMaassPacketEnergy)
 set_option maxHeartbeats 800000 in
 theorem actual_regular_packet_of_oldspace_partition
-    (z : ℕ+) [NeZero z.val] {E B : Type*} [Countable E] [Countable B]
+    (z : ℕ+) [NeZero z.val] {E : Type} {B : Type*} [Countable E] [Countable B]
     {ι τ : B → Type*} [∀ a, Fintype (ι a)] [∀ a, Fintype (τ a)]
     (idx : (Σ a, ι a) ≃ E)
     (lambda : E → ℝ) (ell : B → ℝ)
