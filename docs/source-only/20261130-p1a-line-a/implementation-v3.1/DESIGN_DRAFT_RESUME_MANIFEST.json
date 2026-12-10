@@ -48,6 +48,14 @@
         "QueryIntegralProvider",
         "HistoricalTileBinding"
       ]
+    },
+    {
+      "module": "SourceBinding",
+      "commit": "34941c2577827e60250685ab99d990b70145dbce",
+      "audit_targets": 9,
+      "requires": [
+        "RootAssembly"
+      ]
     }
   ],
   "resume": {
@@ -55,23 +63,74 @@
     "steps": [
       "recover original compiler and inspect prior RootGeneric task 47d3ebca0282453aacc890bed15fe70c",
       "verify accepted dependency object hashes; copy each *_DESIGN_DRAFT.lean into workspace using its bare module name, preserving source hash",
-      "compile in order ProviderCatalog, HistoricalTileBinding, QueryIntegralProvider, PointPrefixProvider, RootAssembly; strict + independent kernel + axiom audit; record any correction",
+      "compile in order ProviderCatalog, HistoricalTileBinding, QueryIntegralProvider, PointPrefixProvider, RootAssembly, SourceBinding; strict + independent kernel + axiom audit; record any correction",
       "bind actual historic tile arrays and prove local prefix recurrence and address bindings; no new per-node table theorem",
       "run actual data representative pilots including multi-tile boundary, all provider branches and source/row checks",
       "finish typed per-ID coverage and freeze only after gates pass"
+    ],
+    "source_dependent_gate": [
+      {
+        "id": "B.T1.LOCAL_READ",
+        "input": [
+          "actual P2OriginalCompactPrimitive2DCheckedRows.lean extendRows definition",
+          "accepted historical prefix_b reader and rows_b declarations",
+          "frozen actual tile selector"
+        ],
+        "output": "∀ k, k < 128 → reader_b (idx b k) = lookup (tiles b) k",
+        "deduction": "Use actual extendRows branch equation with i=idx b k, prove lower/upper branch inequalities and offset equals k, bind tiles b to accepted rows_b using actual equality. Apply historicalTile_of_reader. No guessed source equation or new premise.",
+        "status": "BLOCKED_SOURCE_RECOVERY"
+      },
+      {
+        "id": "B.A1.LOCAL_ADVANCE",
+        "input": [
+          "actual advance, endpointWith, midWith definitions from accepted original module",
+          "point_local_congr",
+          "canonical table and prefix readers",
+          "129-value prefix tile with actual adjacent boundary"
+        ],
+        "output": "∀ k, k < 128 → a (128*b+k+1) = advance r (128*b+k) (a (128*b+k))",
+        "deduction": "Recover exact three point arguments from advance. For each original call use actual queryIndex/queryResidual and point_local_congr with certified table read equalities. Rewrite advance by the three proven point equalities; check local exact arithmetic and candidate prefix pair; transport actual canonical prefix endpoints; join prefix ranges. Exact argument formulas must be fixed from source before design freeze, not guessed.",
+        "status": "BLOCKED_SOURCE_RECOVERY"
+      },
+      {
+        "id": "B.S1.ACTUAL_CHUNK",
+        "input": [
+          "actual P4AOriginalCompactConcretePartition original source definitions and F031_V3_SOURCE_BINDINGS.json",
+          "frozen row payload",
+          "SourceBinding draft after acceptance"
+        ],
+        "output": "for each actual chunk c, candidate bounds map = original rows_ref (ref229 drop18 for first chunk); final source map = (fixedRows.drop 18).map toRect",
+        "deduction": "Use boundRows and sourceCheck with genuine original imported chunk; check equality on same actual candidate definitions. Replay all 60 original joins with source_append/source_drop_left and group joins; transport final actual sum. Exact source bindings required before any production acceptance.",
+        "status": "BLOCKED_SOURCE_RECOVERY"
+      },
+      {
+        "id": "B.COV.CONCRETE",
+        "input": [
+          "frozen 15,474,677-new-obligation graph and mandatory type patch",
+          "typed source/checker mapping",
+          "all proof schemes and pilot receipts"
+        ],
+        "output": "complete ID-to-exact-proposition mapping with explicit coverage evidence or blocked status",
+        "deduction": "Stream actual frozen graph; validate every record and role against exact typed schemas. Do not credit generic soundness or final inequality as proof of unrelated exact trace.",
+        "status": "BLOCKED_DATA_ACCESS_AND_VALIDATION"
+      }
     ]
   },
   "remaining": [
-    "concrete historical tile identities and 99-tile hPast assembly",
-    "prefix local advance read-address correctness and 129-value tile checks",
-    "actual source chunk identity and drop18 transport",
+    "recover original definitions and manifests identified in resume.source_dependent_gate",
+    "strict+kernel validate all 6 draft modules (44 named targets, no acceptance claimed)",
+    "actual historical tile bindings and 99-tile assembly",
+    "prefix local advance and actual source binding pilots",
     "multi-tile and full row performance pilots",
     "per-ID exact proposition mapping and coverage",
     "four unconditional original roots"
   ],
   "blockers": [
     "Slava compile Session terminated",
-    "Workspace compile SSE HTTP 429"
+    "Workspace compile SSE HTTP 429",
+    "original advance/endpointWith/midWith/extendRows sources and actual source-binding data not retrieved from GitHub or prior context this round",
+    "local runtime has no Lean executable"
   ],
-  "note": "Draft declarations are uncompiled, not proof credit. All five draft modules are intended validation prototypes, not production data proof. No workspace write confirmed."
+  "note": "All six draft modules are uncompiled design prototypes; no new production table values, no new kernel accepted declarations. No workspace write confirmed. Do not add further generic wrappers solely to increase counts; exact source-dependent gates must be resolved first.",
+  "uncompiled_design_targets": 44
 }
