@@ -82,7 +82,7 @@ theorem actual_maass_oldspace_block_packet
       maass_packet_inner N true J (w a) (ind a) (hn a ha) ψ hψ hc hp
         (F d) (hF d) ν (RD d) (hRF d)
   have hRemove (d : τ) : L A hA (f d) = lam d * L 1 (by decide) (f d) := by
-    rw [hEvalD, hEvalD]
+    rw [hEvalD A hA d, hEvalD 1 (by decide) d]
     have hP : P A (RD d) = lam d * P 1 (RD d) := by
       dsimp only [P, w, ind]
       rw [Finset.mul_sum]
@@ -90,7 +90,7 @@ theorem actual_maass_oldspace_block_packet
       intro n hnJ
       have hh := hDilation d n hnJ
       push_cast at hh ⊢
-      simp only [Int.ofNat_one, mul_one] at hh ⊢
+      simp only [mul_one] at hh ⊢
       calc
         _ = b n * (dephase s A N n * RD d (s * (A : ℤ) * (n : ℤ))) := by ring
         _ = b n * (lam d * (dephase s 1 N n * RD d (s * (n : ℤ)))) := by rw [hh]
@@ -104,14 +104,16 @@ theorem actual_maass_oldspace_block_packet
     rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _
-    rw [hEvalE, norm_mul, mul_pow]
-  rw [hEnergy, hEnergy] at hBound
+    rw [hEvalE a ha i, norm_mul, mul_pow]
+  rw [hEnergy A hA, hEnergy 1 (by decide)] at hBound
   have hcpos : 0 < ‖c‖ ^ 2 := pow_pos (norm_pos_iff.mpr hProbe) 2
   have hResult : (∑ i, ‖P A (R i)‖ ^ 2) ≤
       (Fintype.card τ : ℝ) * (∑ i, ∑ d, ‖ξ i d‖ ^ 2) * Λ ^ 2 *
         ∑ i, ‖P 1 (R i)‖ ^ 2 := by
-    apply (mul_le_mul_left₀ hcpos).mp
-    exact hBound.trans_eq (by ring)
+    apply le_of_not_gt
+    intro hbad
+    have hbad' := mul_lt_mul_of_pos_left hbad hcpos
+    exact (not_lt_of_ge (hBound.trans_eq (by ring))) hbad'
   simpa only [P, w, ind, Nat.cast_one, mul_one] using hResult
 
 end
