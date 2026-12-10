@@ -1,0 +1,15 @@
+# F043 — active raw source identity and bounded compiler blocker
+
+Baseline 6899a380562de6c959e444131b885a98090a5daa, S1 b=3/4; original F041/F043 and S2 unchanged. No source proof or frozen formula modifications.
+
+## Verified source identity
+
+Original candidate RawBandActiveParityCeilingCandidate.lean, GitHub blob 522a7ea49d9c18693a1779c59ab6120c499ef0c0. Retrieved using base64, decoded directly into /workspace/b-f043-active-parity-exact-20261210.MXvcy0/RawBandActiveParityCeilingCandidate.lean. git hash-object matched exactly; SHA256 9cc3ff2450b63d8374539c08bec882a037fd2ef6930bf35bf9c8208c8710c5f3. Task 7fa1bef190d54307a9f80a955269c3bc emitted matching hash and diff before its subsequent overly broad file search timed out (exit 137). Diff: only extra terminal empty line in prior candidate copy. Do not classify entire diagnostic task PASS. Source identity subcheck PASS; Lean theorem remains SOURCE_ONLY.
+
+## Actual bounded build result
+
+Task aec3b80cd893490d91daf5a25b70518a, Lean 4.33.0-rc1, 4 CPU, 10000 MiB, command timeout 100s lean -o RawBandActiveParityCeilingCandidate.olean RawBandActiveParityCeilingCandidate.lean with inherited B cache overlay. Exit 124, elapsed 100.43 s, user 12.33s, system 85.79s, peak RSS 6363636 KiB, filesystem inputs 2530872 (as reported by time), 3739 major faults, no swaps, no Lean diagnostic. The previous import-only task also timed out at 35s. These are bounded resource/latency observations, not proof errors, not OOM evidence, and not a kernel audit. No accepted new objects. Stop repeating the same build; first check the direct import and actual reusable provider overlay, then choose an evidence-based import budget or narrow reuse path. A focused read-only diagnostic (direct object path, existing 5978 source consumer, cache directories, lean --deps) task 0874deca5bd4443e9efdf933e3749660 was queued at checkpoint; no verdict inferred.
+
+## Terminal delta
+
+Active S1 root hUpper; goal F043 active raw owner-complement, actual subsequent consumer P3BActualRawBand5978.eventually_modeHighRawBandSlice_logAccuracy (accepted even slice; application to active odd remains unverified). Before: corrected active geometry not compiled; exact source identity uncertain; actual signed residual still unproved. After: exact source identity established; same mathematical cut and proof status. Reuse prior even-band proof and existing coefficient abs <= 1, retain literal active condition and actual raw membership. Do not replace inner by outer or infer nonzero odd coefficients from raw membership. No new mathematical assumptions, no new declarations, no new finite coverage, no new closed formulas. No A/C/G19 changes. No archive created because no accepted new object. Next indispensable action: resolve import latency, check the exact candidate and axioms, then apply existing band estimate to the exact active raw slice; remaining .12 occupied row and twisted non-diagonal correlation are OPEN. Supporting plugin reference documents were unavailable in preceding turn; no change of scope.
