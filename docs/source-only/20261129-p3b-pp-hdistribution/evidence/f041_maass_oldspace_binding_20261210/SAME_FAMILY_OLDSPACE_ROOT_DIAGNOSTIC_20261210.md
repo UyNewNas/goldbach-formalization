@@ -46,3 +46,10 @@ Command exited with non-zero status 1
 Next inspect actual diagnostic. If passes, isolate final root invocation/strict full source; if error repair exact local issue. If another timeout without diagnostic, stop repeated full builds and inspect import cost or compatible environment. No speculative additional proof wrappers.
 
 Terminal delta: S1 hUpper/F041 | root same-family hMaassPacket/hExceptionalPacket | checked_f041_from_one_quotient_maass_family | before conditional accepted aggregations, unaccepted root candidate | after exceptional block finite restriction check PASS, exact original ABL boundary reverified, isolated packet binding pending | accepted production declarations 0, certified finite coverage 0, new S1/frozen formulas closed 0 | F041/F043 OPEN. No A/C/G19 changes, no new external inputs, no frozen source modifications. Fast-feedback skill reread.
+
+## Scratch-only correction
+First packet-binding scratch failed due to missing comma after extracted forall binders (line 131); this was introduced during scratch generation, not an error in the original production candidate. Fixed only the scratch copy. Task 3e7e45ef7b4d47ce978b8bc856296d81; exact same two packet applications, same bounded flags, no production changes. State at receipt {"task_id":"3e7e45ef7b4d47ce978b8bc856296d81","state":"queued","cwd":"/workspace","timeout_seconds":80,"cpus":4,"memory_mib":10000,"created":1796874304.6327856,"started":null,"ended":null,"exit_code":null,"cancel":0,"truncated":0}.
+```
+
+```
+No acceptance claimed without successful exact source build and independent kernel check.
