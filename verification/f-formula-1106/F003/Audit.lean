@@ -1,0 +1,9 @@
+-- Optional replay recipe. NOT executed by the formula acceptance commit.
+import ImbalancedChen.SingularSeries
+
+#check ImbalancedChen.tendsto_singularNormalization_atTop
+#print axioms ImbalancedChen.tendsto_singularNormalization_atTop
+#check ImbalancedChen.eventually_singularNormalization_pos
+#print axioms ImbalancedChen.eventually_singularNormalization_pos
+#check ImbalancedChen.eventuallyEven_singularNormalization_unit_absorption
+#print axioms ImbalancedChen.eventuallyEven_singularNormalization_unit_absorption
