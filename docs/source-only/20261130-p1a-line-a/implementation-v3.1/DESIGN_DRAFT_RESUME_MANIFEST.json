@@ -1,0 +1,77 @@
+{
+  "formula": "F031",
+  "implementation": "V3.1",
+  "state": "DESIGN_SPECIFIED_VALIDATION_BLOCKED",
+  "production_allowed": false,
+  "legacy_stop": "T.045440",
+  "accepted_generic_theorems": 44,
+  "new_production_nodes": 0,
+  "uncompiled_design_modules": [
+    {
+      "module": "ProviderCatalog",
+      "commit": "480c40d2c258c2e45d137a0aadea06e17ca47be2",
+      "audited_targets": 7,
+      "requires": [
+        "NGeneric"
+      ]
+    },
+    {
+      "module": "RootAssembly",
+      "commit": "eced664838efc9367df2f7fb9f104322be12a6cc",
+      "audited_targets": 7,
+      "requires": [
+        "ProviderCatalog",
+        "original root consumers"
+      ]
+    },
+    {
+      "module": "QueryIntegralProvider",
+      "commit": "abd7cf8bbc4b0535a87be9c6aed354c965c1539a",
+      "audit_targets": 6,
+      "requires": [
+        "ProviderCatalog"
+      ]
+    },
+    {
+      "module": "HistoricalTileBinding",
+      "commit": "375c7a97e0218acae12ec9c59cec19b87dfee78a",
+      "audit_targets": 7,
+      "requires": [
+        "TGeneric"
+      ]
+    },
+    {
+      "module": "PointPrefixProvider",
+      "commit": "d7b2944860743b91b0f6466e625a7db0d663a99c",
+      "audit_targets": 8,
+      "requires": [
+        "QueryIntegralProvider",
+        "HistoricalTileBinding"
+      ]
+    }
+  ],
+  "resume": {
+    "stage": "P0/P1",
+    "steps": [
+      "recover original compiler and inspect prior RootGeneric task 47d3ebca0282453aacc890bed15fe70c",
+      "verify accepted dependency object hashes; copy each *_DESIGN_DRAFT.lean into workspace using its bare module name, preserving source hash",
+      "compile in order ProviderCatalog, HistoricalTileBinding, QueryIntegralProvider, PointPrefixProvider, RootAssembly; strict + independent kernel + axiom audit; record any correction",
+      "bind actual historic tile arrays and prove local prefix recurrence and address bindings; no new per-node table theorem",
+      "run actual data representative pilots including multi-tile boundary, all provider branches and source/row checks",
+      "finish typed per-ID coverage and freeze only after gates pass"
+    ]
+  },
+  "remaining": [
+    "concrete historical tile identities and 99-tile hPast assembly",
+    "prefix local advance read-address correctness and 129-value tile checks",
+    "actual source chunk identity and drop18 transport",
+    "multi-tile and full row performance pilots",
+    "per-ID exact proposition mapping and coverage",
+    "four unconditional original roots"
+  ],
+  "blockers": [
+    "Slava compile Session terminated",
+    "Workspace compile SSE HTTP 429"
+  ],
+  "note": "Draft declarations are uncompiled, not proof credit. All five draft modules are intended validation prototypes, not production data proof. No workspace write confirmed."
+}
