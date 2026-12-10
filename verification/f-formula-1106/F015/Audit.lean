@@ -1,0 +1,12 @@
+-- Optional unexecuted recipe; restore the matching historical staging environment first.
+import ImbalancedChen.PrimeHistoryLogCoordinates
+import ImbalancedChen.SelectedPrefixBoxCap
+
+#check ImbalancedChen.selectedSquareExpr
+#print axioms ImbalancedChen.selectedSquareExpr
+#check ImbalancedChen.selectedCapUpper
+#print axioms ImbalancedChen.selectedCapUpper
+#check ImbalancedChen.naturalSubproduct_le_rpow_sum
+#print axioms ImbalancedChen.naturalSubproduct_le_rpow_sum
+#check ImbalancedChen.selectedSquareExpr_actual_gate
+#print axioms ImbalancedChen.selectedSquareExpr_actual_gate
