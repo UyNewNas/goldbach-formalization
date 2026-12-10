@@ -150,13 +150,24 @@ Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed b
 - First task `799e51345ad14d2399e2824d327eb682` failed because rw did not match under lambda application. Retry inserted only a definitional `change` before the original rewrite; unchanged mathematical statement.
 - Local binary archive: pending.
 
+## SourceLogOrder
+
+- Local compiler directory: `/workspace/g3-s1-source-log-order-20261210.OK3NJD`
+- Task: `9280d540ceac4dbb8116795de6190708` (exit 0; wall 9.92 s)
+- Source SHA-256: `da9f0ccc0d4e08253d6f142fa2c287b8a634ff50c35797b8bcf0e86bb80de51f`
+- Object SHA-256: `dbc3b54d66a432cc498b221f879099902047049f93decf12ef12b1a06e7daec6`
+- Accepted: source_log_strictAnti.
+- Axioms: propext, Classical.choice, Quot.sound.
+- Original source blob: `dbcdd82282caded9e07fa1c3afcba430ddcd6b24`.
+- Local binary archive: pending.
+
 ## Current queued node
 
-- Task: `9280d540ceac4dbb8116795de6190708`
-- Target: original `source_log_strictAnti` theorem, source blob `dbcdd82282caded9e07fa1c3afcba430ddcd6b24`.
+- Task: `d1e0983d2db0455caab27acbf9d2465d`
+- Target: original `terminalCellRemainder` definition and `smallCellRemainder_eq_terminal` theorem, extracted unchanged from source blob `dbcdd82282caded9e07fa1c3afcba430ddcd6b24`.
 - Status at submission: QUEUED; no acceptance claimed.
-- Next original dependency: `terminalCellRemainder` and `smallCellRemainder_eq_terminal`, before the terminal mass bound.
+- Separate archive task: `f393018287c34184875737e3e702656e` for the SourceLogOrder source/object handoff.
 
 ## Boundaries and next node
 
-The fixed-cutoff theorem is accepted in isolated replay. Moving-cutoff remainder limit `actual_smallRemainder_movingCutoff_tendsto_zero` in `P1ActualVariableFifthUniformTail` (blob `e8a042b8f9701ad4c642f30e14e025ccfa1705f3`) remains OPEN; its pointwise and mass suppliers must be verified. The untruncated domination source still differs between local blob `e0c152c0e5ec58c1edc7cf459a91f085aa69bb3b` and repository reference `2010d63a0e7b271cf58523de390887df62f7b549`; keep isolated until declaration-level reconciliation. No G19 changes, no added assumptions, no PaperLib migration. Binary persistence for the newest replay and earlier indexed-only objects, independent restore, and root closure remain outstanding.
+The fixed-cutoff theorem and strict source-log ordering are accepted in isolated replay. The next exact reduction rewrites the small-cell source filter to the last-coordinate terminal filter. Moving-cutoff remainder limit `actual_smallRemainder_movingCutoff_tendsto_zero` in `P1ActualVariableFifthUniformTail` (blob `e8a042b8f9701ad4c642f30e14e025ccfa1705f3`) remains OPEN; its pointwise and mass suppliers must be verified. The untruncated domination source still differs between local blob `e0c152c0e5ec58c1edc7cf459a91f085aa69bb3b` and repository reference `2010d63a0e7b271cf58523de390887df62f7b549`; keep isolated until declaration-level reconciliation. No G19 changes, no added assumptions, no PaperLib migration. Binary persistence for the newest replay and earlier indexed-only objects, independent restore, and root closure remain outstanding.
