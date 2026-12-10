@@ -1,6 +1,6 @@
 # G3 S1 global positive replay index — 2026-12-10
 
-Evidence index only. Binary archives are NOT included in this commit. Isolated original declaration compilation succeeded (exit 0) for the six objects below. All listed theorems reported only propext, Classical.choice, Quot.sound. This does not establish complete original module, transitive restore or F031 root acceptance.
+Evidence index only. Binary archives are NOT included in this commit. Isolated original declaration compilation succeeded (exit 0) for the eight objects below. All listed theorems reported only propext, Classical.choice, Quot.sound. This does not establish complete original module, transitive restore or F031 root acceptance.
 
 Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed binary handoff: 56b88364785d80c75cbfe022a84fd49f43fc1da9.
 
@@ -49,10 +49,28 @@ Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed b
 - Local compiler directory: `/workspace/g3-s1-owner-partition-20261210.fMUi63`
 - Task: `cfa306585f194421be24c3f7d1dd37f7` (exit 0)
 - Object SHA-256: `707590160f17025f507bbef778e22e295d03cc158dfb240cc5e6445412fa1d63`
-- Local handoff archive SHA-256: `pending export receipt`; bytes: pending
+- Local handoff archive SHA-256: `16f0974b91c5f8f56b8885fee20e97014e248070173b711f14678544f67680cd`; bytes: 20453
 - Accepted: tupleDifference_eq_profile_literal; tupleDifference_outside; tupleDifference_eq_selected_owner_sum
 
 
+## FullOwnerSum
+
+- Local compiler directory: `/workspace/g3-s1-full-owner-sum-20261210.ZWGc6r`
+- Task: `6a66879b3d124011bf411986e5765e32` (exit 0; wall 211.91 s)
+- Source SHA-256: `69d96141fa88720cd4ba15c0fa31c959c403e70cccb99ea7a051673788cae5c8`
+- Object SHA-256: `19f1abd5f2e162c8634eff7a5f5096856d8d1a01e95791ad2afe21272d32b74d`
+- Local handoff archive SHA-256: `de35e0f9834dc53f33138d58152097c4c91c4218c46fe347d3667a8c08517795`; bytes: 14642
+- Accepted: fullTupleCharge, fullCellCharge (definitions); fullTupleCharge_eq_selected_fullCells (theorem).
+
+## TupleHistoryInverse
+
+- Local compiler directory: `/workspace/g3-s1-tuple-history-inverse-20261210.t3w0sP`
+- Task: `55937a8f51074ee7adaff522ee4c400a` (exit 0; wall 29.53 s)
+- Source SHA-256: `4a5ec77c7c580c4642296868042b2f2a9d12b3f4bd406dca354d1c2d4ba9c485`
+- Object SHA-256: `27dc98df81d275e689e3102dc2294c73b930cfac7ca4b2c8fd33a58bed426088`
+- Accepted: tupleHistory_primeHistoryTuple; original dictionary blob 1bbd01ad874e9d2bfeab2ced9669ebdab18972ad.
+- Local handoff archive: pending receipt.
+
 ## Boundaries and next node
 
-FullOwnerSum task 6a66879b3d124011bf411986e5765e32 queued; no acceptance claimed. The untruncated domination source differs between local blob e0c152c0e5ec58c1edc7cf459a91f085aa69bb3b and repository reference 2010d63a0e7b271cf58523de390887df62f7b549, not merely LF/CRLF; keep isolated until declaration-level reconciliation. No G19 changes, no added assumptions. Binary upload and independent restore remain outstanding.
+NormalizedSavingOriginal task cfd4b177c7894b969c19b83e98c9e63e failed (exit 1): missing actualHistoricalFifthSaving_eq_literalTupleSum. Error-recovery sorryAx is not accepted. LiteralHistoryDifference task 56d936b4a38343b3948dea62f8245536 queued, no acceptance claimed. Next: literalTupleDifference_history, then original saving dictionary and normalized saving. The untruncated domination source differs between local blob e0c152c0e5ec58c1edc7cf459a91f085aa69bb3b and repository reference 2010d63a0e7b271cf58523de390887df62f7b549, not merely LF/CRLF; keep isolated until declaration-level reconciliation. No G19 changes, no added assumptions, no PaperLib migration. Binary upload and independent restore remain outstanding.
