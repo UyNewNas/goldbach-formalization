@@ -1,6 +1,6 @@
 # G3 S1 global positive replay index — 2026-12-10
 
-Evidence index only. Binary archives are NOT included in this commit. Isolated original declaration compilation succeeded (exit 0) for the fifteen distinct objects below. All listed theorems reported only propext, Classical.choice, Quot.sound. This does not establish complete original module, transitive restore or F031 root acceptance.
+Evidence index only. Binary archives are NOT included in this commit. Isolated original declaration compilation succeeded (exit 0) for the objects individually recorded below. All listed theorems reported only propext, Classical.choice, Quot.sound. This does not establish complete original module, transitive restore or F031 root acceptance.
 
 Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed binary handoff: 56b88364785d80c75cbfe022a84fd49f43fc1da9.
 
@@ -159,15 +159,27 @@ Lean 4.33.0-rc1 (62eed1db4d67327ec8120be05f1a1b0847d74561). Previous confirmed b
 - Accepted: source_log_strictAnti.
 - Axioms: propext, Classical.choice, Quot.sound.
 - Original source blob: `dbcdd82282caded9e07fa1c3afcba430ddcd6b24`.
-- Local binary archive: pending.
+- Local handoff archive SHA-256: `b4a906ea42207596355b96daa917fe2d5e8881470a201c111f39044693886663`; bytes: 9052.
+- GitHub binary commit `f5b00774dd8475a27c47839fb4d7a19977b9f2e4`; blob `9fd7b86225034f989e5df9076408f74b7e076bf1`; exact base64 readback PASS.
+
+## TerminalCellEquality
+
+- Local compiler directory: `/workspace/g3-s1-terminal-cell-equality-20261210.xqtAZ7`
+- Task: `d1e0983d2db0455caab27acbf9d2465d` (exit 0; wall 27.81 s)
+- Source SHA-256: `e3de0db2bbbc5398449b9eab4d8b2bbec72b7e75a61be200efa7783ade2e5d6b`
+- Object SHA-256: `3bb6bc03af9bf619d1f97803c84711bbd03284d6dc1ce51ccf62734ce487ca45`
+- Accepted: original terminalCellRemainder definition and smallCellRemainder_eq_terminal theorem.
+- Axioms: propext, Classical.choice, Quot.sound.
+- Original source blob: `dbcdd82282caded9e07fa1c3afcba430ddcd6b24`.
+- Binary archive: pending.
 
 ## Current queued node
 
-- Task: `d1e0983d2db0455caab27acbf9d2465d`
-- Target: original `terminalCellRemainder` definition and `smallCellRemainder_eq_terminal` theorem, extracted unchanged from source blob `dbcdd82282caded9e07fa1c3afcba430ddcd6b24`.
+- Task: `9b600480600244af99c2fb37e4beb559`
+- Target: original `smallRemainder_abs_le_bound_mul_terminalMass` with `terminalPrimeMass` supplier check before replay.
+- Original blobs: `8af7d9a1aa21c632103c4986538aa53760f30c43` (terminal mass), `e8a042b8f9701ad4c642f30e14e025ccfa1705f3` (bound).
 - Status at submission: QUEUED; no acceptance claimed.
-- Separate archive task: `f393018287c34184875737e3e702656e` for the SourceLogOrder source/object handoff.
 
 ## Boundaries and next node
 
-The fixed-cutoff theorem and strict source-log ordering are accepted in isolated replay. The next exact reduction rewrites the small-cell source filter to the last-coordinate terminal filter. Moving-cutoff remainder limit `actual_smallRemainder_movingCutoff_tendsto_zero` in `P1ActualVariableFifthUniformTail` (blob `e8a042b8f9701ad4c642f30e14e025ccfa1705f3`) remains OPEN; its pointwise and mass suppliers must be verified. The untruncated domination source still differs between local blob `e0c152c0e5ec58c1edc7cf459a91f085aa69bb3b` and repository reference `2010d63a0e7b271cf58523de390887df62f7b549`; keep isolated until declaration-level reconciliation. No G19 changes, no added assumptions, no PaperLib migration. Binary persistence for the newest replay and earlier indexed-only objects, independent restore, and root closure remain outstanding.
+The fixed-cutoff theorem and strict source-log ordering are accepted in isolated replay. The exact reduction of the small-cell source filter to the last-coordinate terminal filter is now accepted; terminal mass domination is next. Moving-cutoff remainder limit `actual_smallRemainder_movingCutoff_tendsto_zero` in `P1ActualVariableFifthUniformTail` (blob `e8a042b8f9701ad4c642f30e14e025ccfa1705f3`) remains OPEN; its pointwise and mass suppliers must be verified. The untruncated domination source still differs between local blob `e0c152c0e5ec58c1edc7cf459a91f085aa69bb3b` and repository reference `2010d63a0e7b271cf58523de390887df62f7b549`; keep isolated until declaration-level reconciliation. No G19 changes, no added assumptions, no PaperLib migration. Binary persistence for the newest replay and earlier indexed-only objects, independent restore, and root closure remain outstanding.
