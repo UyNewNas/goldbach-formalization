@@ -24,7 +24,7 @@ theorem reciprocal_actual_pair_phase
   let a := n/g
   let b := n'/g
   let L := (d*n).lcm (d*n')
-  haveI : NeZero L := ⟨Nat.lcm_ne_zero (Nat.mul_ne_zero hd.ne' hn.ne')
+  have : NeZero L := ⟨Nat.lcm_ne_zero (Nat.mul_ne_zero hd.ne' hn.ne')
     (Nat.mul_ne_zero hd.ne' hn'.ne')⟩
   have hqL : q.Coprime L :=
     (hB.symm.mul_right hB'.symm).coprime_dvd_right (Nat.lcm_dvd_mul _ _)
@@ -42,7 +42,7 @@ theorem reciprocal_actual_pair_phase
     calc
       _ = ((q : ℤ)*q.gcdA L + (L : ℤ)*q.gcdB L) +
           (L : ℤ)*(-q.gcdB L) := by ring
-      _ = _ := by rw [← h]
+      _ = _ := by rw [← h, Nat.cast_one]
   have hx : ((d*n : ℕ) : ℤ)*(b : ℤ) = L := by exact_mod_cast hleft
   have hy : ((d*n' : ℕ) : ℤ)*(a : ℤ) = L := by exact_mod_cast hright
   exact reciprocal_pair_common_denominator_phase q L (d*n) (d*n')
