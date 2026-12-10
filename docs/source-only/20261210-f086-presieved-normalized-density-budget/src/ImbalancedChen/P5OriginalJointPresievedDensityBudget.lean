@@ -50,7 +50,6 @@ theorem exists_actual_presieved_normalized_density_upper
   have hlog : 0 < Real.log (N : ℝ) := Real.log_pos (by exact_mod_cast h1)
   have hS : 0 < singularSeries N := singularSeries_pos N
   have hD := (hmodel N hN hEven E).2.2.1
-  dsimp only at hD
   have hslots (t : Four) (ht : t ∈ ordinaryTuples n N E) :
       slots t ∈ actualPrimeBoxTuples N (fun _ : Fin 4 => (417 / 5000 : ℝ))
         (fun _ => (59 / 250 : ℝ)) := by
