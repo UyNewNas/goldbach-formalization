@@ -1,6 +1,6 @@
 # Formula acceptance status (1106)
 
-Scoped historical evidence reuse; no fresh compilation. Part A, A4-208 and Batch23 are separate historical environments, not a joint current-root build.
+Scoped historical evidence reuse; no fresh compilation. Part A and A4-208 are separate historical environments, not a joint current-root build.
 
 | Formula | Partial code | Complete code (scoped) | Accepted (historical) | Mode |
 |---|---|---|---|---|
@@ -18,5 +18,6 @@ Scoped historical evidence reuse; no fresh compilation. Part A, A4-208 and Batch
 | F015 | yes | yes | yes | [HISTORICAL_A4_208_EVIDENCE_REUSE](F015/ACCEPTANCE.json) |
 | F016 | yes | yes | yes | [HISTORICAL_A4_208_EVIDENCE_REUSE](F016/ACCEPTANCE.json) |
 | F017 | yes | yes | yes | [HISTORICAL_A4_208_EVIDENCE_REUSE](F017/ACCEPTANCE.json) |
+| F018 | yes | yes | yes | [HISTORICAL_A4_208_EVIDENCE_REUSE](F018/ACCEPTANCE.json) |
 
 Other formulas are not assessed in this branch. F019 whole-table instantiation is not accepted here. Main theorem remains open.
