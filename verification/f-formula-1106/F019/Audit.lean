@@ -1,0 +1,13 @@
+-- Optional unexecuted recipe; restore the matching historical staging environment first.
+import ImbalancedChen.SelectedPrefixBoxCap
+import ImbalancedChen.SelectedPrefixRationalMesh
+import ImbalancedChen.ActualSelectedPrefixCapSelector
+
+#check ImbalancedChen.selectedBoxCapCheck_sound
+#print axioms ImbalancedChen.selectedBoxCapCheck_sound
+#check ImbalancedChen.selectedBoxCapCheck_actual_square_gates
+#print axioms ImbalancedChen.selectedBoxCapCheck_actual_square_gates
+#check ImbalancedChen.selectedPrefixMeshCap_on_cell_sound
+#print axioms ImbalancedChen.selectedPrefixMeshCap_on_cell_sound
+#check ImbalancedChen.actualSelectedPrefixLevel_square_gates
+#print axioms ImbalancedChen.actualSelectedPrefixLevel_square_gates
