@@ -1,0 +1,88 @@
+{
+  "formula": "F086",
+  "phase": "S1 b=3/4",
+  "status": "GROUP_MAP_V2_PENDING_ACCEPTANCE",
+  "source_commit": "9b758642e6c15501f20732cf6b9550ff4f57fbe6",
+  "source_blob": "201a6fdccf2f45b49def4ede5d4e1f2105d2332a",
+  "source_sha256": "80a6af8c9b0117c5eb7dd3bea1c5e4da05958f1aa9c5f52e8cb0a79a7b6b0686",
+  "workspace": "/workspace/c-f086-hb-group-logmap-v2-20261210.rWd1LB",
+  "previous_accepted": "11a001d977bde6925429b1ce6e3f12bdf80ba6fb",
+  "tasks": [
+    {
+      "state": {
+        "task_id": "cc50928bea3c4ece85192c91792d4d26",
+        "state": "timed_out",
+        "cwd": "/workspace",
+        "timeout_seconds": 25,
+        "cpus": 1,
+        "memory_mib": 4096,
+        "created": 1796868111.2016346,
+        "started": 1796868111.208622,
+        "ended": 1796868136.4228942,
+        "exit_code": 137,
+        "cancel": 0,
+        "truncated": 0
+      },
+      "log": ""
+    },
+    {
+      "state": {
+        "task_id": "77e623d9fefa436889e7e8ff0e214f08",
+        "state": "timed_out",
+        "cwd": "/workspace",
+        "timeout_seconds": 35,
+        "cpus": 1,
+        "memory_mib": 4096,
+        "created": 1796868162.7510347,
+        "started": 1796868186.9728892,
+        "ended": 1796868222.65963,
+        "exit_code": 137,
+        "cancel": 0,
+        "truncated": 0
+      },
+      "log": "    ⇑(PiLp.continuousLinearEquiv p 𝕜 β).symm = toLp p := rfl\n\n/-- The natural equivalence between `PiLp p β` and `β default`,\nfor any index type `ι` with a unique element. -/\n@[simps! apply symm_apply]\ndef equivOfUnique [Unique ι] : PiLp p β ≃L[𝕜] β default :=\n  (continuousLinearEquiv p 𝕜 β).trans <| .piUnique 𝕜 β\n\nend\n\nsection\n\nvariable [Semiring 𝕜] [∀ i, NormedAddCommGroup (β i)] [∀ i, Module 𝕜 (β i)]\n\nvariable {𝕜} in\n/-- The projection on the `i`-th coordinate of `PiLp p β`, as a continuous linear map. -/\n@[simps!]\ndef proj (i : ι) : PiLp p β →L[𝕜] β i where\n  __ := projₗ p β i\n  cont := (by fun_prop : Continuous fun a : PiLp p β ↦ a.ofLp i)\n\nend\n\nsection Basis\n\nvariable [Finite ι] [Ring 𝕜]\nvariable (ι)\n\n/-- A version of `Pi.basisFun` for `PiLp`. -/\ndef basisFun : Basis ι 𝕜 (PiLp p fun _ : ι => 𝕜) :=\n  Basis.ofEquivFun (WithLp.linearEquiv p 𝕜 (ι → 𝕜))\n\n@[simp]\ntheorem basisFun_apply [DecidableEq ι] (i) :\n\nvariable {ι 𝕜}\n\n/-- The projection on the `i`-th coordinate of `EuclideanSpace 𝕜 ι`, as a linear map. -/\nabbrev EuclideanSpace.projₗ (i : ι) : EuclideanSpace 𝕜 ι →ₗ[𝕜] 𝕜 := PiLp.projₗ _ _ i\n\n/-- The projection on the `i`-th coordinate of `EuclideanSpace 𝕜 ι`, as a continuous linear map. -/\nabbrev EuclideanSpace.proj (i : ι) : StrongDual 𝕜 (EuclideanSpace 𝕜 ι) := PiLp.proj _ _ i\n\n@[simp]\nlemma EuclideanSpace.coe_proj {ι : Type*} (𝕜 : Type*) [RCLike 𝕜] {i : ι} :\n    ⇑(@proj ι 𝕜 _ i) = fun x ↦ x i := rfl\n\nsection DecEq\n\nvariable [DecidableEq ι]\n\n/-- The vector given in Euclidean space by being `a : 𝕜` at coordinate `i : ι` and `0 : 𝕜` at\n\n@[fun_prop]\ntheorem contDiffOn_prod {t : Finset ι} {f : ι → E → 𝔸'} (h : ∀ i ∈ t, ContDiffOn 𝕜 n (f i) s) :\n    ContDiffOn 𝕜 n (fun y => ∏ i ∈ t, f i y) s := fun x hx =>\n  contDiffWithinAt_prod fun i hi => h i hi x hx\n\n@[fun_prop]\ntheorem contDiff_prod' {t : Finset ι} {f : ι → E → 𝔸'} (h : ∀ i ∈ t, ContDiff 𝕜 n (f i)) :\n    ContDiff 𝕜 n (∏ i ∈ t, f i) :=\n  contDiff_iff_contDiffAt.mpr fun _ => contDiffAt_prod' fun i hi => (h i hi).contDiffAt\n\n@[fun_prop]\ntheorem contDiff_prod {t : Finset ι} {f : ι → E → 𝔸'} (h : ∀ i ∈ t, ContDiff 𝕜 n (f i)) :\n    ContDiff 𝕜 n fun y => ∏ i ∈ t, f i y :=\n  contDiff_iff_contDiffAt.mpr fun _ => contDiffAt_prod fun i hi => (h i hi).contDiffAt\n\n@[fun_prop]\ntheorem ContDiff.pow {f : E → 𝔸} (hf : ContDiff 𝕜 n f) : ∀ m : ℕ, ContDiff 𝕜 n fun x => f x ^ m\n  | 0 => by simpa using contDiff_const\n  | m + 1 => by simpa [pow_succ] using (hf.pow m).mul hf\n\n@[fun_prop]\n=== system memory ===\n               total        used        free      shared  buff/cache   available\nMem:           20000        1529       10491           2        8257       18470\nSwap:           8192          17        8174\nFilesystem      Size  Used Avail Use% Mounted on\n/dev/sdd       1007G  138G  818G  15% /workspace\n=== path and object ===\n/workspace/c-f086-hb-group-logmap-20261210.pr3RQC/lib:/workspace/c-f086-hb-log-fourier-20261210.ZJrIpn/lib:/workspace/c-f086-hb-full-product-20261210.ZlLaCu/lib:/workspace/c-f086-hb-double-normalized-20261210.46PTQu/lib:/workspace/c-f086-hb-beta-support-20261210.2t0MRz/lib:/workspace/c-f086-hb-beta-divisor-20261210.O3zQvl/lib:/workspace/c-f086-hb-normalized-convolution-20261210.SshDt4/lib:/workspace/c-f086-hb-complement-fibres-20261210.kDY8X0/lib:/workspace/c-f086-hb-selected-tensor-20261210.NVV57N/lib:/workspace/c-f086-hb-log-normalized-20261210.WHdN0F/lib:/workspace/c-f086-hb-selected-role-20261210.IjEk1r/lib:/workspace/c-f086-hb-chart-reuse-20261208-v2/lib:/workspace/line-b-w627-20261206/hb-actual-scale-20261207/lib:/workspace/line-b-w627-20261206/affine-cut-20261206/lib:/workspace/line-b-w627-20261206/wall-unified-20261206:/workspace/g19-runtime/lib:/workspace/line-b-w627-20261206/lib:/workspace/goldbach-line-c/.lake/packages/Cli/.lake/build/lib/lean:/workspace/goldbach-line-c/.lake/packages/batteries/.lake/build/lib/lean:/workspace/goldbach-line-c/.lake/packages/Qq/.lake/build/lib/lean:/workspace/goldbach-line-c/.lake/packages/aesop/.lake/build/lib/lean:/workspace/goldbach-line-c/.lake/packages/proofwidgets/.lake/build/lib/lean:/workspace/goldbach-line-c/.lake/packages/importGraph/.lake/build/lib/lean:/workspace/goldbach-line-c/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/workspace/goldbach-line-c/.lake/packages/plausible/.lake/build/lib/lean:/workspace/goldbach-line-c/.lake/packages/LeanArchitect/.lake/build/lib/lean:/workspace/goldbach-line-c/.lake/packages/mathlib/.lake/build/lib/lean:/workspace/goldbach-line-c/.lake/packages/goldbach/.lake/build/lib/lean:/opt/lean/lib/lean\na02733b36bd48b85339a29de09a3e4c82df6563723bf430862550afb22e175cf  /workspace/c-f086-hb-log-fourier-20261210.ZJrIpn/lib/ImbalancedChen/P5HBLogFourierSlots.olean\n"
+    },
+    {
+      "state": {
+        "task_id": "4d5bd99af6e74b4c98b9c5ab137d1f9a",
+        "state": "failed",
+        "cwd": "/workspace",
+        "timeout_seconds": 75,
+        "cpus": 2,
+        "memory_mib": 4096,
+        "created": 1796868212.0239356,
+        "started": 1796868222.6666293,
+        "ended": 1796868224.5149775,
+        "exit_code": 1,
+        "cancel": 0,
+        "truncated": 0
+      },
+      "log": "WORKDIR=/workspace/c-f086-hb-group-logmap-v2-20261210.rWd1LB\nSOURCE_BEGIN\nimport ImbalancedChen.P5HBLogFourierSlots\nimport Mathlib.Analysis.Calculus.ContDiff.Operations\n\nnamespace ImbalancedChen.P5Z.HBGroupLogMap\nnoncomputable section\nopen Classical\nopen scoped BigOperators ContDiff\nopen HBLogFourierSlots\n\n/-- The real original-group product, keeping each HB occurrence labelled. -/\ndef groupValue {m k : ℕ} (owner : Fin m → Fin k) (U : Fin m → ℝ)\n    (u : EuclideanSpace ℝ (Fin m)) (a : Fin k) : ℝ :=\n  ∏ b ∈ Finset.univ.filter (fun b => owner b = a), U b * Real.exp (u b)\n\ntheorem groupValue_contDiff {m k : ℕ} (owner : Fin m → Fin k)\n    (U : Fin m → ℝ) (a : Fin k) :\n    ContDiff ℝ ∞ (fun u : EuclideanSpace ℝ (Fin m) => groupValue owner U u a) := by\n  unfold groupValue\n  apply contDiff_prod\n  intro b hb\n  exact contDiff_const.mul (Real.contDiff_exp.comp\n    ((EuclideanSpace.proj (𝕜 := ℝ) b).contDiff))\n\ntheorem groupValue_logPoint {m k : ℕ} (owner : Fin m → Fin k)\n    (U : Fin m → ℝ) (p : Fin m → ℕ) (hU : ∀ b, 0 < U b) (hp : ∀ b, 0 < p b)\n    (a : Fin k) :\n    groupValue owner U (logPoint U p) a =\n      ((∏ b ∈ Finset.univ.filter (fun b => owner b = a), p b : ℕ) : ℝ) := by\n  unfold groupValue\n  push_cast\n  apply Finset.prod_congr rfl\n  intro b hb\n  change U b * Real.exp (Real.log ((p b : ℝ) / U b)) = _\n  rw [Real.exp_log (div_pos (by exact_mod_cast hp b) (hU b))]\n  rw [mul_comm, div_mul_cancel₀ _ (hU b).ne']\n\nend\nend ImbalancedChen.P5Z.HBGroupLogMap\nSOURCE_END\n80a6af8c9b0117c5eb7dd3bea1c5e4da05958f1aa9c5f52e8cb0a79a7b6b0686  src/ImbalancedChen/P5HBGroupLogMap.lean\n201a6fdccf2f45b49def4ede5d4e1f2105d2332a\nsrc/ImbalancedChen/P5HBGroupLogMap.lean:1:0: error: object file '/workspace/c-f086-hb-group-logmap-v2-20261210.rWd1LB/lib/ImbalancedChen/P5HBLogFourierSlots.olean' of module ImbalancedChen.P5HBLogFourierSlots does not exist\n\nreal\t0m1.368s\nuser\t0m0.167s\nsys\t0m1.197s\n"
+    },
+    {
+      "state": {
+        "task_id": "9dfada55588e4743a6a91fa1a5d4047d",
+        "state": "timed_out",
+        "cwd": "/workspace",
+        "timeout_seconds": 90,
+        "cpus": 2,
+        "memory_mib": 4096,
+        "created": 1796868251.1652775,
+        "started": 1796868251.2001822,
+        "ended": 1796868341.3600585,
+        "exit_code": 137,
+        "cancel": 0,
+        "truncated": 0
+      },
+      "log": ""
+    }
+  ],
+  "diagnostic": "Import-only control importing previously accepted FourierSlots and #check Nat timed out at 35s exit137. Does not establish mathematical failure or root cause. Mathlib source verifies EuclideanSpace.proj specialization; v2 replaces original projection call and field_simp with direct division cancellation, reduces LEAN_PATH to necessary package roots, restores explicit FourierSlots symlink after missing-object error. Same mathematical statements. No repeated unchanged broad compilation.",
+  "next": "inspect exact v2 retry task; if import-only failure persists, diagnose runtime import resolution/IO before resubmitting, do not change proof scope or inflate heartbeats. If strict compilation and kernel pass, audit and archive then compact bump and original chart trim actual W bindings.",
+  "new_local_verified_candidate_ancestors": 0,
+  "new_production_ancestor_closures": 0,
+  "new_frozen_formula_closures": 0,
+  "new_S1_terminal_closures": 0,
+  "new_math_assumptions": 0,
+  "release_published": false
+}
