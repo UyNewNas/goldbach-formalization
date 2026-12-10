@@ -1,0 +1,16 @@
+-- Optional unexecuted recipe; restore matching historical environment first.
+import ImbalancedChen.FirstExitTree
+import ImbalancedChen.FixedRoughCoefficients
+import ImbalancedChen.ActualSmallRosser
+import ImbalancedChen.SignSensitiveAttachment
+import ImbalancedChen.SmallRoughAttachment
+import ImbalancedChen.FiniteUpperCarrierCore
+import ImbalancedChen.ActualSmallRoughAttachment
+import ImbalancedChen.ActualUpperPolicyFiniteBridge
+
+#check ImbalancedChen.actualSmallRoughRho_majorant
+#print axioms ImbalancedChen.actualSmallRoughRho_majorant
+#check ImbalancedChen.actualSmallRoughRho_divisorSum_nonneg
+#print axioms ImbalancedChen.actualSmallRoughRho_divisorSum_nonneg
+#check ImbalancedChen.actualSmallRoughRho_eq_firstExitAttachment
+#print axioms ImbalancedChen.actualSmallRoughRho_eq_firstExitAttachment
