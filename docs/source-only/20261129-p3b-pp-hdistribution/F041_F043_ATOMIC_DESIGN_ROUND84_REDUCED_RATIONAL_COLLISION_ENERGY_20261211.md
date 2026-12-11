@@ -1,0 +1,49 @@
+# Round 84 — reduced rational collisions, including nonzero determinant aliases
+
+Baseline 9fb3cf223717f0b2220102dc54b9fd9ad65024bd, branch head rechecked. DESIGN ONLY. Frozen 1106, actual rho, S1/S2, hTail, canonical F041 eight fields and all four NumericGates unchanged. New rigorous reduced-rational energy estimate for full-conductor characters, with explicit modular alias term, expanding R83 small-difference payment from x^.05 to x^.19 on R71 endpoint class. No new external theorem or axiom, no Lean edits/compile/accepted F formula. Full large-difference and proper high-conductor joint estimates remain unproved. No actual row census.
+
+## S01 exact input
+
+Read R83 blob 5693e47d5e6e9420ec478dd4528d815bd7dd41a5 at baseline and R82/R81/R80 sharp retained q-majorant. Original frozen analytic appendix blob 7cf3bbb16cd8924565eb439e474e0674f04631da ana:W2-definition/ana:W3-definition. Original d positive integer, f signed nonzero |f|~F, a=df, n1,n2~U, n2=n1-aq, r1,r2~R,s2~S, c=n1 r2 s2~C*=URS, b=r1 n2 unit modulo c. Exact interval Iq independent of inner s,h and r1, dFQ<=C U. Original s~S unit mod Nc, signed h nonzero |h|<=H, original omega_h fixed signed interval indicator, |lambda'_s|<=1. H>=1 on nonempty support; H<=S eventually from original G1/G2 H/S<=x^(-9sigma+selectable eps). All parameters polynomially bounded in x, original divisor subpower available. W*=U²R²S³. Original R73 Cauchy |Wbare|²<=x^eps U²/(dQ²R²S³) W3_q. Work in R81 exact multiplicative representation, not R76 additive smoothed completion. Previous paid outer/CRT/low/medium conductor cuts retained only within their exact domains. R83 full-conductor D=c modes with gcd(Nf,c)>1 vanish; hence for this new full-conductor calculation assume gcd(Nf,c)=1. c>1. No assertion that all actual words satisfy R71.
+
+## R01–R03 gcd strata and reduced rational coefficient
+
+R01 For k=h s'-h' s with 0<|k|<=K, K>=1, put g=gcd(s,s'), s=g u,s'=g v, gcd(u,v)=1. Then k=g j where j=h v-h' u!=0, and k/(ss')=j/w with w=g u v=ss'/g. All of g,u,v,w are positive, w unit mod c since s,s' unit; gcd(k,c)=1 implies gcd(j,c)=1. Equality of rationals, and equality mod c after inversion of the unit denominators, are exact even when j,w not coprime. Do not assume j/w reduced to lowest terms; this step merely cancels common slot gcd. Divide g into dyadic strata G<=g<2G, G=2^t, t>=0, up to g<=2S. Define J=K/G and W=S²/G. Then 0<|j|<=J and W/2<w<=4W. Nonempty strata have J>=1 and W>=1/2 since G<=2S and S>=H>=1. K may be real; if K<1 all original nonzero differences empty. Define B_{K,G}(v0) as exact R83 weighted coefficient over this stratum with j inv(w)=v0 mod c, gcd(k,c)=1 and all original masks. No coefficients changed.
+
+R02 At fixed j,w, g must divide w, and u*v=w/g. Number of possible g, u,v is <=tau(w)^2, by choosing g divisor and u divisor of w/g, v determined. Original coprimality and scale masks only reduce this. For fixed g,u,v with gcd(u,v)=1, integer solutions to h v-h' u=j, if any, differ by (u t,v t), t integer, as follows by subtracting and coprime divisibility. In h interval [-H,H], at most 1+2H/u<=1+4HG/S solutions since u=s/g>S/(2G). Original h' interval and nonzero constraints can only reduce. Therefore absolute total original weight for fixed j,w is <=x^eps (1+HG/S). All divisor arguments are positive or nonzero polynomially bounded; no tau(0). The estimate is uniform over actual s/h coefficients, signs and original f, c.
+
+R03 For each residue v0, absolute B_{K,G}(v0) bounded by the positive count of its original weighted support; square and sum over v0. This is <=x^eps (1+HG/S)^2 times the number of ordered pairs (j,w),(j',w') with the above length bounds, unit denominators and j inv(w)=j' inv(w') mod c. This is exact comparison by expanding nonnegative counts, not assertion of cancellation. On relaxing support for an upper count, use the necessary integer condition c|(j w'-j' w), keep both j,j' nonzero and w,w' positive. No need j,j' unit for the upper count.
+
+## E01–E03 exact rational collisions and all nonzero modular aliases
+
+E01 Zero determinant j w'-j' w=0. For fixed w,w' and d0=gcd(w,w'), solutions are j=t w/d0,j'=t w'/d0 for signed integer t!=0 (coprime divisibility). Number <=2J d0/max(w,w')<=4J d0/W; no additive 1 for nonzero t. Sum d0 over w,w' in (W/2,4W] bounded by
+ sum_{e<=4W} e floor(4W/e)^2 <=C W²(1+log(2W)),
+because gcd<=sum common divisors e and count positive multiples from zero. Hence exact rational collision count <=C J W(1+log(2W)). Valid for W>=1/2, including all endpoint cases. No general rational-energy theorem invoked.
+
+E02 Nonzero determinant divisible by c: write j w'-j' w=ell c with ell!=0, |ell|<=8 J W/c. For fixed j,w', number of choices O(JW), product j w' nonzero and polynomially bounded. There are <=16 JW/c possible nonzero integers ell, zero if 8JW<c; no additive unit term. Then j'w=j w'-ell c is a fixed integer. If zero, no solutions since j'!=0,w>0. Otherwise at most tau(|j w'-ell c|) signed-positive factorizations j',w. Summing all possibilities proves alias collision count <=x^eps (JW)^2/c. This controls all aliases without the R83 strict no-alias condition. In particular exact absence of aliases when 8JW<c. No assumption c prime, no equidistribution claim. Counting by determinant multiples is essential: a separate lattice bound with an additive 1 per pair of denominators would be weaker.
+
+E03 Combine R03,E01,E02:
+ ||B_{K,G}||² <=x^eps (1+HG/S)^2 (K S²/G²) (1+K S²/(c G²)).
+Equivalently <=x^eps K S² (1/G+H/S)^2 (1+K S²/(c G²)).
+This gives a useful gcd-stratified bound even for very large K. Sum over O(log x) dyadic G strata using finite Cauchy ||sum_G B_G||²<=#G sum_G ||B_G||²; equivalently triangle followed by divisor/log subpower. Since G>=1,H/S<=1, obtain the uniform
+ ||B_K||²<=x^eps K S² (1+K S²/c).
+If 8 K S²<c, all strata have only exact rational collisions and one can omit alias factor entirely. Compared with R83 energy HS K²(1+HK/S), this is a different bound; take minimum when both apply rather than asserting a uniform pointwise improvement for all parameters. In maximal H~S scale and growing K, new estimate is linear K until modular aliases become relevant. No new assumptions about original actual coefficients.
+
+## M01–M03 full-conductor joint moment and actual numeric payment
+
+M01 R83 E01 exact primitive Gauss coefficient identity on full conductor c:
+ Zhat_{<=K}(chi)=G_chi(1) conj(chi(Nf))/phi(c) * sum_{v0 unit} B_K(v0) conj(chi(v0)).
+Primitive Gauss squared norm c, proven in R81. Finite multiplicative orthogonality (enlarge squared norm to all chars only after removing unit modulus Gauss factor) gives sum_{cond=c}|Zhat_{<=K}|²<= (c/phi(c))||B_K||². Same for individual gcd stratum. R83 E03 exact product sample moment sum_chi |M(chi)|²<=x^eps c RQ(1+UR/c) from b in (0,4UR], m_b<=tau(b) and periodization. Since c>=URS,H<=S and H>=1, 1+UR/c<=2. No smoothing here; use actual sharp q interval as required for product count.
+
+M02 Cauchy in full-conductor character class (any subset, including chi1 nontrivial and previously unpaid) now yields
+ sum |M(chi) Zhat_{<=K}(chi)|/(RQ S²)
+ <=x^eps sqrt(c K/(RQ S²)) sqrt(1+K S²/c).
+Using actual c<=8 URS gives <=x^eps sqrt(U K/(Q S)) sqrt(1+K S²/c).
+More refined gcd-stratified version: same first sqrt times (1/G+H/S) sqrt(1+K S²/(c G²)). These are unconditional scalar upper bounds for that class, with stated exact input; not proof of arbitrary high-conductor saving. If an exact interval of k not including all <=K is used, all positive collision upper bounds still apply to its subset. No inference that whole sum over signs nonnegative.
+
+M03 R71 actual endpoint class: d_gap=log_x(U/Q)<=2sigma+1/20000<=.000051, b_S=log_x S>=25/128=.1953125 and <=.1981565, c>=URS with log_x(URS)=Tmod+d_gap>=.59765625. Choose K=x^(19/100). Then 8 K S²<c eventually since .19+2*.1981565=.586313<.59765625 with fixed margin. Relative squared-sum contribution bound in M02 (the W3 term, not Wbare amplitude) has exponent <=(.000051+.19-.1953125)/2=-.00263075, strictly below -2sigma since sigma<=5e-7. All original selectable eps sufficiently small and constants absorbed using strict margin. Sum over O(F U R S) outer tuples and dFQ<=C U: full-conductor |k|<=K contribution <=x^(-.00263075+eps) W*/d. This covers R83 smaller k cut as a subset; use new cutoff instead of double-counting old bound. No N factorization premise; for gcd(Nf,c)>1 full-conductor exact vanishing still R83. Actual more general scalar gate: 8KS²<c and K<=S Q/U * x^(-4sigma-eta) with eta>0 fixed (or check explicit alias factor in M02); use fixed strict margin for all selectable losses. No assertion actual rows counted.
+
+## B01–B02 hard region and final state
+
+B01 At maximal k~HS in R71 near-max H scales, K S²/c can be a growing power and even the first sqrt in M02 is too large. G-stratified bound may pay additional subregions if the actual displayed scalar inequality is strict; no assertion covers the large-k family without checking it. Proper high conductors D<c remain separate from full-conductor calculations (R82 imprimitive expansion and R83 refined bound apply there, but full primitive Gauss identity cannot be used unchanged). The full signed aggregate bound <=(W*/d)x^-2sigma on remaining modes is still UNPROVED. No invented source input or automatic use of conjectural cancellation. The new upper bounds do not show a lower bound on W3 or rule out joint cancellation.
+B02 Original F041 canonical eight actual source-to-Lean fields, P43 source/receipt, F043 general discrete word geometry beyond R71, exact P57/P01/P62 consumer closure remain open. Original NumericGates unchanged; derived alternative on R71 scales is not an inhabitant of original LegalPartition G3. No full proof design, no actual row census, no Lean construction. 12 nodes S01,R01–03,E01–03,M01–03,B01–02. construction_ready=false.
