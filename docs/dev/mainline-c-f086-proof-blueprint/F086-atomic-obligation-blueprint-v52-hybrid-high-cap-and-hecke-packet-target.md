@@ -84,6 +84,15 @@ A certificate is a map c_i in {1,2,3} for every labelled slot, with the original
 (v) T_g in the intended support cell and every endpoint/beta reserve.
 The D1 check is replaced by Delta_req<181/1000. Search may use branch-and-bound or dynamic programming; search output has no proof credit until the small exact checker verifies every assignment and every box. The finite rank bound from V45 makes the search finite, but not automatically small. A box must use one uniform assignment on its full endpoint range; if necessary refine the already licensed rational compact partition before freezing it. No atom-by-atom assignment may depend on q, residue, spectral height, or the summation variable.
 
+
+### Existing source reuse found; do not count it as acceptance
+
+- ImbalancedChen/P5OriginalOrdinaryWholeAtomMediumGates.lean, blob 770a0c3cd09d908fc0eff8033145a7db928d6e90, defines betaEndpointFactors from the actual selected ordinary whole-box groups and proves actual_whole_beta_reserves; exists_actual_ordinary_whole_box_medium_threshold returns the four original NumericGates for its selected ordinary boxes including the full beta endpoint. Its file header explicitly says SOURCE ONLY / UNCOMPILED / ZERO FORMAL CREDIT. This is a candidate low-region geometry supplier and should be reused rather than redesigned, but it is not an accepted compile receipt and does not certify the positive switched overflow words.
+- ImbalancedChen/P5OriginalAllSixteenPresievedMediumNumericGates.lean, blob 32b72d70ea63d27e357bcf83dead34a6b4410736, gives actual tuplewise natural factors and the four numerical inequalities for active physical ALL16 moduli. Its header explicitly excludes atomwise fixed groups, coefficient SW and signed Medium/PP. It therefore cannot close CAP_PARTITION_CERT for the high-cap hybrid cells.
+- ImbalancedChen/Part3PrimeProductChartTransfer.lean, blob e145515a31738ffac7aa2f50aa27fd36c54af287, supplies exact finite-product fibre identities and two-long/one-long chart-transfer interfaces. It is reusable for exact product-kernel bookkeeping, but it is not a Hecke packet moment or a signed F041 acceptance.
+
+The next source audit must identify whether each actual F086 overflow atom is already represented by one of the ordinary whole-box suppliers. If yes, reuse its literal endpoint assignment and check only the changed D1-cap inequality; if not, generate the explicit CAP_PARTITION_CERT described above. Never promote these source-only files to accepted proofs.
+
 This is the remaining geometry obligation CAP_PARTITION_CERT. The coefficient appendix's continuous capacity construction and the B Round66 relaxed witness do not, by themselves, certify this discrete assignment. If an atom has no verified assignment, leave it DISCRETE_GEOMETRY_OPEN; do not force it into the hybrid branch.
 
 ## 4. New shared analytic input: Maass packet moment with Delta=181/1000
