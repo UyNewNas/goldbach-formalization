@@ -97,7 +97,12 @@ def main():
   req(q['deps']==[m,'V31CanonicalInputs','CompactGuardedCatalog'] and q['charge']==p['charge']==man[m]['charge'] and sha(S/(m+'Accepted.lean'))==q['sha256'],'frozen batch contract '+m)
  def verify():
   req(sha(lockfile)==lh and sha(R/'V31CanonicalInputs.json')==ROOT_RECEIPT,'changed root/lock receipt')
-  req(sha(fp)==fh and sha(archive/(m+'.lean'))==fallback['original_source_sha256'] and sha(S/(m+'.lean'))==fallback['source_sha256'] and sha(A/'PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json')==fallback['original_manifest_sha256'],'changed fallback provenance')
+  fm=fallback['module']
+  req(fm==BATCHES[0] and sha(fp)==fh and sha(archive/(fm+'.lean'))==fallback['original_source_sha256'] and sha(S/(fm+'.lean'))==fallback['source_sha256'] and sha(A/'PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json')==fallback['original_manifest_sha256'],'changed fallback provenance')
+  original=(archive/(fm+'.lean')).read_text()
+  req(original.count(fallback['changed_proof'])==1 and original.replace(fallback['changed_proof'],fallback['exact_replacement'])==(S/(fm+'.lean')).read_text(),'fallback source difference outside declared proof replacement')
+  req(fallback['original_source_sha256']==orig_man[fm]['source_sha256'] and fallback['subdivision']==[4,4] and fallback['row_count']==plans[fm]['rows']==8 and fallback['charge']==plans[fm]['charge'] and fallback['source_slice']==plans[fm]['source_slice'],'fallback contract changed')
+  req(sha(archive/(fm+'.local.strict.log'))==fallback['original_failed_log_sha256'],'changed original failure log')
   for k,v in locks.items():
    f=C/k;req(f.resolve()==pathlib.Path(v['target']).resolve() and sha(f)==v['sha256'],'locked import '+k)
   for k,h in root_objects.items():req(sha(L/k)==h,'canonical dependency '+k)
