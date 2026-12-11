@@ -1,3 +1,4 @@
+import RootAssembly
 import V31RowChunk229
 import V31RowChunk257
 import V31RowChunk443
