@@ -119,6 +119,31 @@ jobs:
             printf 'Cache.IO leantar lookup diagnostic launcher failed; continuing to required cache command.\n' >&2
           fi
           "$RUNNER_TEMP/lean-ci/run-stage" mathlib-cache lake exe cache get
+      - name: Verify runner headroom for the serial 12 GiB Lean build
+        run: |
+          ulimit -a | tee "$RUNNER_TEMP/lean-verification-logs/runner-ulimit.log"
+          python3 - <<'PY'
+          import json, os, pathlib
+          mem = {}
+          for row in pathlib.Path('/proc/meminfo').read_text().splitlines():
+              k, v = row.split(':', 1)
+              if k in {'MemTotal', 'MemAvailable', 'SwapTotal'}:
+                  mem[k] = int(v.split()[0]) * 1024
+          cgroup = {}
+          for name in ['/sys/fs/cgroup/memory.max', '/sys/fs/cgroup/memory.high',
+                       '/sys/fs/cgroup/memory/memory.limit_in_bytes']:
+              p = pathlib.Path(name)
+              if p.is_file():
+                  cgroup[name] = p.read_text().strip()
+          minimum = 13 * 1024**3
+          evidence = json.dumps(dict(memory_bytes=mem, cgroup_bytes=cgroup,
+                                     required_bytes=minimum, lean_memory_mib=12288), sort_keys=True)
+          print(evidence)
+          log = pathlib.Path(os.environ['RUNNER_TEMP'], 'lean-verification-logs', 'runner-memory-build.json')
+          log.write_text(evidence + '\n')
+          assert mem['MemAvailable'] >= minimum, "Runner free memory below 13 GiB"
+          assert all(v == 'max' or int(v) >= minimum for v in cgroup.values()), "Runner cgroup memory below 13 GiB"
+          PY
       - name: Build the full project
         id: build
         timeout-minutes: 90
