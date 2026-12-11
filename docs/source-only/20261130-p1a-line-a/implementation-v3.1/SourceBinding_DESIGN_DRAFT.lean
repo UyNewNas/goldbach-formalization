@@ -1,4 +1,4 @@
-import RootAssembly
+import GroupCore
 
 /-!
 F031 V3.1 source-binding design prototype.
