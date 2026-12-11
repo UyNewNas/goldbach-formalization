@@ -17,7 +17,7 @@ def rat(x):
 def node(v):return '⟨'+', '.join(map(str,v))+'⟩'
 def pair(v):return '('+', '.join(map(str,v))+')'
 def main():
- ap=argparse.ArgumentParser();ap.add_argument('--out',type=pathlib.Path,required=True);ap.add_argument('--batch',action='append',default=[]);a=ap.parse_args()
+ ap=argparse.ArgumentParser();ap.add_argument('--out',type=pathlib.Path,required=True);ap.add_argument('--batch',action='append',default=[]);ap.add_argument('--split-numeric',action='append',default=[]);a=ap.parse_args()
  for p,h in [(TRIAL,'32ea962dc334a34f639bdcaeb3d8e2a74ca5099beb58eb340328ab62e7160edf'),(MAP,'a3e0840b052055a7514cb3f6b959f8e21976f00f389069114145e5c1dcb1335d'),(CAP,'04bb5af2ef2f8e6a3877f43a913f746f4a03f4fc7d1c5a1e057efad2f7f4a93e')]: assert sha(p)==h,p
  raw=json.loads(TRIAL.read_text())['leaves'];sm=json.loads(MAP.read_text()); order=[i for c in sm['chunk_details'] for i in c['source_row_ids_dfs']];assert sorted(order)==list(range(11308))
  chunks={c['ref']:c for c in json.loads((ROOT/'F031_D04_SOURCE_CHUNKS.json').read_text())['chunks']}
@@ -42,6 +42,8 @@ def main():
  a.out.mkdir(parents=True,exist_ok=True)
  selected=set(tuple(map(int,x.split(':'))) for x in a.batch)
  assert selected<=set((d['chunk'],d['batch']) for d in ds)
+ split_numeric=set(tuple(map(int,x.split(':'))) for x in a.split_numeric)
+ assert split_numeric<=selected
  T={r['i']:r['value'] for r in read(ROOT/'F031_D04_TABLE_NODES.jsonl.gz')}
  A={r['n']:r['value'] for r in read(ROOT/'F031_D04_PREFIX_VALUES.jsonl.gz')}
  L={r['q']:r['value'] for r in read(ROOT/'F031_V3_LOG_QUERIES.jsonl.gz')}
@@ -74,6 +76,14 @@ def main():
   '      a (prefixCatalog_sound (prefixReader ca) hA prefixValues ha))',
   '    l (logCatalog_sound logs logs_checked) rows _ _ source_bound geometry_checked numeric_checked sum_checked',
   f'end {ns}',*[f'#print axioms {ns}.{x}' for x in ['source_checked','source_bound','sum_checked','logs_checked','geometry_checked','numeric_checked','groupFromCanonicalReaders']]]
+  if (c,j) in split_numeric:
+   target='theorem numeric_checked : rows.all (numericCheck (directIntegral t a) l)=true := by decide +kernel'
+   ix=s.index(target)
+   parts=[]
+   for k in range(hi-lo):
+    parts += [f'def rowPart{k} : List Row := (rows.drop {k}).take 1',f'theorem numeric_part{k} : rowPart{k}.all (numericCheck (directIntegral t a) l)=true := by decide +kernel']
+   parts += ['theorem numeric_parts_identity : '+ ' ++ '.join('rowPart'+str(k) for k in range(hi-lo))+' = rows := by rfl','theorem numeric_checked : rows.all (numericCheck (directIntegral t a) l)=true := by','  rw [← numeric_parts_identity]','  simp only [List.all_append, '+', '.join('numeric_part'+str(k) for k in range(hi-lo))+', Bool.and_self]']
+   s[ix:ix+1]=parts
   (a.out/(mod+'.lean')).write_text('\n'.join(s)+'\n')
  assert len(plan)==1426
  (a.out/'BATCH_PLAN.json').write_text(json.dumps(plan,separators=(',',':'))+'\n')
