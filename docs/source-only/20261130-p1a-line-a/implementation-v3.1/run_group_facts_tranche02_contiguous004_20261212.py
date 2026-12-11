@@ -53,39 +53,51 @@ def main():
  # Frozen emitter's ordered singleton fallback; original manifest remains immutable.
  m=BATCHES[0];src=S/(m+'.lean')
  archive=A/'RowLocalFailedAttempt_f685ea8d2d0d46469eff652c9986fbda_004'
- req(not archive.exists(),'failure archive already exists')
- original=src.read_bytes()
- req(hashlib.sha256(original).hexdigest()==man[m]['source_sha256'],'original 004 source identity')
- req(not (L/(m+'.olean')).exists() and not (L/(m+'LocalAudit.olean')).exists() and not (A/(m+'LocalAudit.lean')).exists() and not (R/(m+'.local.json')).exists() and not (R/(m+'.local.pending.json')).exists(),'partial object or accepted receipt')
- req(sha(A/'PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json')==PIN['PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json'],'changed original source manifest')
- fail=R/(m+'.local.strict.log');err=fail.read_text()
- req('did not reduce to' in err and 'rows.all (numericCheck (directIntegral t a) l)' in err,'not expected 004 reduction failure')
- archive.mkdir();(archive/src.name).write_bytes(original);fail.rename(archive/fail.name)
- target='theorem numeric_checked : rows.all (numericCheck (directIntegral t a) l)=true := by decide +kernel'
- text=original.decode();req(text.count(target)==1 and plans[m]['rows']==8,'frozen fallback shape')
- parts=[
-  'def rowPart0 : List Row := (rows.drop 0).take 4',
-  'theorem numeric_part0 : rowPart0.all (numericCheck (directIntegral t a) l)=true := by decide +kernel',
-  'def rowPart1 : List Row := (rows.drop 4).take 4',
-  'theorem numeric_part1 : rowPart1.all (numericCheck (directIntegral t a) l)=true := by decide +kernel',
-  'theorem numeric_parts_identity : rowPart0 ++ rowPart1 = rows := by rfl',
-  'theorem numeric_checked : rows.all (numericCheck (directIntegral t a) l)=true := by',
-  '  rw [← numeric_parts_identity]',
-  '  simp only [List.all_append, numeric_part0, numeric_part1, Bool.and_self]'
- ]
- new=text.replace(target,'\n'.join(parts));src.write_text(new)
- fallback=dict(status='FROZEN_CONTIGUOUS_SPLIT_NOT_PROOF',module=m,failed_task='f685ea8d2d0d46469eff652c9986fbda',original_source_sha256=man[m]['source_sha256'],source_sha256=sha(src),original_failed_log_sha256=sha(archive/(m+'.local.strict.log')),original_manifest_sha256=PIN['PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json'],row_count=8,subdivision=[4,4],charge=plans[m]['charge'],source_slice=plans[m]['source_slice'],changed_proof=target,exact_replacement='\n'.join(parts))
- fp=A/'ROW_LOCAL_FALLBACK_229_004.json';req(not fp.exists(),'fallback record already exists');fp.write_text(json.dumps(fallback,indent=2)+'\n');fh=sha(fp)
- man[m]=dict(man[m],source_sha256=sha(src))
+ fp=A/'ROW_LOCAL_FALLBACK_229_004.json'
+ if fp.is_file():
+  fallback=json.loads(fp.read_text())
+  req(fallback['status']=='FROZEN_CONTIGUOUS_SPLIT_NOT_PROOF' and fallback['module']==m,'unexpected existing fallback')
+  req(sha(archive/(m+'.lean'))==fallback['original_source_sha256'] and sha(archive/(m+'.local.strict.log'))==fallback['original_failed_log_sha256'] and sha(src)==fallback['source_sha256'],'existing fallback files mismatch')
+ else:
+  req(not archive.exists(),'failure archive already exists')
+  original=src.read_bytes()
+  req(hashlib.sha256(original).hexdigest()==man[m]['source_sha256'],'original 004 source identity')
+  req(not (L/(m+'.olean')).exists() and not (L/(m+'LocalAudit.olean')).exists() and not (A/(m+'LocalAudit.lean')).exists() and not (R/(m+'.local.json')).exists() and not (R/(m+'.local.pending.json')).exists(),'partial object or accepted receipt')
+  req(sha(A/'PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json')==PIN['PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json'],'changed original source manifest')
+  fail=R/(m+'.local.strict.log');err=fail.read_text()
+  req('did not reduce to' in err and 'rows.all (numericCheck (directIntegral t a) l)' in err,'not expected 004 reduction failure')
+  archive.mkdir();(archive/src.name).write_bytes(original);fail.rename(archive/fail.name)
+  target='theorem numeric_checked : rows.all (numericCheck (directIntegral t a) l)=true := by decide +kernel'
+  text=original.decode();req(text.count(target)==1 and plans[m]['rows']==8,'frozen fallback shape')
+  parts=[
+   'def rowPart0 : List Row := (rows.drop 0).take 4',
+   'theorem numeric_part0 : rowPart0.all (numericCheck (directIntegral t a) l)=true := by decide +kernel',
+   'def rowPart1 : List Row := (rows.drop 4).take 4',
+   'theorem numeric_part1 : rowPart1.all (numericCheck (directIntegral t a) l)=true := by decide +kernel',
+   'theorem numeric_parts_identity : rowPart0 ++ rowPart1 = rows := by rfl',
+   'theorem numeric_checked : rows.all (numericCheck (directIntegral t a) l)=true := by',
+   '  rw [← numeric_parts_identity]',
+   '  simp only [List.all_append, numeric_part0, numeric_part1, Bool.and_self]'
+  ]
+  new=text.replace(target,'\n'.join(parts));src.write_text(new)
+  fallback=dict(status='FROZEN_CONTIGUOUS_SPLIT_NOT_PROOF',module=m,failed_task='f685ea8d2d0d46469eff652c9986fbda',original_source_sha256=man[m]['source_sha256'],source_sha256=sha(src),original_failed_log_sha256=sha(archive/(m+'.local.strict.log')),original_manifest_sha256=PIN['PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json'],row_count=8,subdivision=[4,4],charge=plans[m]['charge'],source_slice=plans[m]['source_slice'],changed_proof=target,exact_replacement='\n'.join(parts))
+  fp.write_text(json.dumps(fallback,indent=2)+'\n')
+ fh=sha(fp);man[m]=dict(man[m],source_sha256=sha(src))
  print('ROW_LOCAL_FROZEN_CONTIGUOUS_SPLIT',json.dumps(fallback),flush=True)
 
  for m in BATCHES:
-  p=plans[m];q=adapters[m+'Accepted']
+  p=plans[m];q=adapters[m+'Accepted'];fp=A/'ROW_LOCAL_FALLBACK_229_004.json'
   req(not (R/(m+'.local.json')).exists() and not (R/(m+'Accepted.json')).exists(),'existing receipt '+m)
-  req(sha(S/(m+'.lean'))==man[m]['source_sha256'] and q['deps']==[m,'V31CanonicalInputs','CompactGuardedCatalog'] and q['charge']==p['charge']==man[m]['charge'] and sha(S/(m+'Accepted.lean'))==q['sha256'],'frozen batch contract '+m)
+  if fp.is_file():
+   fb=json.loads(fp.read_text())
+   req(fb['status']=='FROZEN_CONTIGUOUS_SPLIT_NOT_PROOF' and fb['module']==m and fb['original_source_sha256']==man[m]['source_sha256'] and fb['source_sha256']==sha(S/(m+'.lean')),'existing fallback provenance '+m)
+   req(fb['charge']==p['charge'] and fb['source_slice']==p['source_slice'],'fallback changed frozen demand '+m)
+  else:
+   req(sha(S/(m+'.lean'))==man[m]['source_sha256'],'original source mismatch '+m)
+  req(q['deps']==[m,'V31CanonicalInputs','CompactGuardedCatalog'] and q['charge']==p['charge']==man[m]['charge'] and sha(S/(m+'Accepted.lean'))==q['sha256'],'frozen batch contract '+m)
  def verify():
   req(sha(lockfile)==lh and sha(R/'V31CanonicalInputs.json')==ROOT_RECEIPT,'changed root/lock receipt')
-  req(sha(fp)==fh and sha(archive/'V31Batch229_002.lean')==fallback['original_source_sha256'] and sha(S/'V31Batch229_002.lean')==fallback['source_sha256'] and sha(A/'PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json')==fallback['original_manifest_sha256'],'changed fallback provenance')
+  req(sha(fp)==fh and sha(archive/(m+'.lean'))==fallback['original_source_sha256'] and sha(S/(m+'.lean'))==fallback['source_sha256'] and sha(A/'PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json')==fallback['original_manifest_sha256'],'changed fallback provenance')
   for k,v in locks.items():
    f=C/k;req(f.resolve()==pathlib.Path(v['target']).resolve() and sha(f)==v['sha256'],'locked import '+k)
   for k,h in root_objects.items():req(sha(L/k)==h,'canonical dependency '+k)
