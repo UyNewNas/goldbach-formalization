@@ -44,7 +44,7 @@ def prefixWindow (b : ℕ) (cur : Array HistoricNode)
     (prev : HistoricNode) (i : ℕ) : Option HistoricNode :=
   if i=32768+128*b then some prev
   else if 32768+128*b < i ∧ i ≤ 32768+128*(b+1) then
-    some (lookup cur (i-(32768+128*b)-1))
+    cur[i-(32768+128*b)-1]?
   else none
 
 theorem prefixWindow_sound (tiles : ℕ → Array HistoricNode)
@@ -66,8 +66,9 @@ theorem prefixWindow_sound (tiles : ℕ → Array HistoricNode)
       have hidx : idx b k=i := by unfold idx; dsimp [k]; omega
       have hr := reader_at tiles b k hk
       rw [hidx] at hr
-      have hv' : lookup cur k=v := by
-        simpa only [prefixWindow,if_neg he,if_pos hi,Option.some.injEq,k] using hv
+      have hsome : cur[k]?=some v := by
+        simpa only [prefixWindow,if_neg he,if_pos hi,k] using hv
+      have hv' : lookup cur k=v := by simp [lookup,hsome]
       exact (hT i (by omega)).trans (hr.trans ((congrArg (fun a => lookup a k) hc.symm).trans hv'))
     · simp [prefixWindow,he,hi] at hv
 
@@ -75,7 +76,7 @@ theorem prefixWindow_sound (tiles : ℕ → Array HistoricNode)
 -- Boundary equality and canonical binding are separate obligations.
 def localPrefixCheck (b : ℕ) (cur : Array HistoricNode) (prev : HistoricNode)
     (u : Array Pair) : Bool :=
-  decide (u.size=129) &&
+  (decide (cur.size=128) && decide (u.size=129)) &&
   (List.range 128).all (fun k =>
     pairCheck (prefixStepO (prefixWindow b cur prev) (128*b+k)
       (u[k]?.getD (0,0))) (u[k+1]?.getD (0,0)))
