@@ -11,11 +11,11 @@ open P2OriginalCompactPrimitive2DCheckedRows
 namespace F031V31
 
 def tableReadGuarded (cur : Array HistoricNode) (e : ℕ × HistoricNode) : Bool :=
-  decide (cur.size = 128) && decide (e.1 < 128) &&
+  (decide (cur.size = 128) && decide (e.1 < 128)) &&
     decide (cur[e.1]? = some e.2)
 
 def prefixReadGuarded (u : Array Pair) (e : ℕ × Pair) : Bool :=
-  decide (u.size = 129) && decide (e.1 ≤ 128) &&
+  (decide (u.size = 129) && decide (e.1 ≤ 128)) &&
     decide (u[e.1]? = some e.2)
 
 theorem tableReadGuarded_sound (cur : Array HistoricNode)
@@ -40,7 +40,7 @@ theorem tableKeys_guarded_bound (tiles : ℕ → Array HistoricNode) (b : ℕ)
   subst e
   obtain ⟨_,hk,hv'⟩ := tableReadGuarded_sound cur v
     ((List.all_eq_true.mp h) v hv)
-  have hlook : lookup cur v.1 = v.2 := by simp only [lookup,hv',Option.getD_some]
+  have hlook : lookup cur v.1 = v.2 := by simp [lookup,hv']
   exact ⟨by unfold idx; omega,
     tableRead_bind tiles b v.1 (idx b v.1) cur v.2 hk rfl hc hlook⟩
 
@@ -56,7 +56,7 @@ theorem prefixKeys_guarded_bound (A : ℕ → Array Pair)
   obtain ⟨_,hk,hv'⟩ := prefixReadGuarded_sound u v
     ((List.all_eq_true.mp h) v hv)
   have hlook : u[v.1]?.getD (0,0) = v.2 := by
-    simp only [hv',Option.getD_some]
+    simp [hv']
   exact ⟨by omega,
     prefixRead_bind A hJoin b v.1 (128*b+v.1) u v.2 hb hk rfl hu hlook⟩
 
