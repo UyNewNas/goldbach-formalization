@@ -87,7 +87,7 @@ It must use the same physical Q and rho as the count and density. Rank, positive
 F041/F043 contracts are exactly those in Part3DistributionTargets.lean:
 - F041: RestrictedMediumObligation F B C0 sigma kappa c0, with every actual MediumAdmissible gate and UniformAuxiliarySW. Part3E1CompletedAggregate is only partial E1 and is not this theorem.
 - F043: UniformPrimeProductTarget for the actual finite atom family, including true geometric compiler, HB alternatives, auxiliary SW, exact coprime mean and all whole-box M gates.
-- F044: exact coprime correction. For each modulus q coprime to N, convert the PP mean to the prime AP mean by explicitly paying primes p|q: omega_N(q)/phi(q). Bound the finite correction with the actual coefficient support; no replacing coprime mean by total mass for free.
+- F044: exact coprime-mean dictionary/correction. The Part3 target already uses the exact coprime mean 1_{(labelledProduct,q)=1}/phi(q); preserve it in every atom. P4BLabelledPairDictionary.primeProductSignedError_eq_realPhysicalDistributionError is a proved exact rank-two dictionary with the same Q and rho, not a distribution estimate. F086 needs the corresponding exact rank-k pushforward for its actual labelled atom families, plus the original centre/excluded-output payment. The omega_N(q)/phi(q) term from V9 applies only to its separate rank-one reduction and must not be substituted for the general F044 interface.
 The source P4BDirectPPUpperAssembly.lean is explicitly conditional on F043 and a same-rho density input; it is not a proof of F043. The signed ordinary receiver and positive switched receiver are distinct families and cannot share a coefficient by name alone.
 
 ## 4. Positive switched U and boundary strips remain separate
