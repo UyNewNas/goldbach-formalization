@@ -1,0 +1,1988 @@
+{
+  "schema": "F031_V31_TYPED_GROUP_ASSEMBLY_DESIGN_DELTA_V1",
+  "status": "DESIGN_SPECIFIED_VALIDATION_BLOCKED",
+  "production_allowed": false,
+  "base_head": "ffd795ab6c5f434ac0a6f46dd96764a9b4cb253a",
+  "source": {
+    "commit": "6c4f102a4c61d4d157bd4358c43aa306488be625",
+    "blob": "9b4ce10438ea126d0d73710878e6d8f217eff56c",
+    "schedule_commit": "c0fc60b9eba09dd9a14f24eafc845ab0127eca1a"
+  },
+  "audit": {
+    "method": "Read actual original Lean definitions and verify each schedule leaf length, each join definition and length, DFS adjacency, drop propagation and unique child ownership; exact BigInt sum identities",
+    "checks_passed": true,
+    "chunks": 61,
+    "joins": 60,
+    "drop_left_joins": [
+      11049,
+      11306
+    ],
+    "rows": 11290,
+    "new_lean_proofs": 0
+  },
+  "bridge": {
+    "id": "Q05.ENTRIES",
+    "inputs": [
+      "PointSound p",
+      "QuerySound f",
+      "xs : List (IKey × Pair)",
+      "xs.all (checkIntegral p f) = true"
+    ],
+    "output": "∀ e ∈ xs, integralAt e.1 = e.2",
+    "proof": "exact allCheck_sound (fun e => integralAt e.1=e.2) (checkIntegral p f) (fun e he => integralO_sound p hp f hf _ _ _ _ _ (pairCheck_sound _ _ he)) xs h",
+    "reason": "IntegralSound for a first-match catalog alone does not imply all duplicate entries agree. Prove entries directly; same proof expression is already inside integralCheckedCatalog_sound. No inverse catalog lemma or uniqueness assumption required.",
+    "status": "EXACT_EXISTING_PROOF_EXPRESSION_NOT_SEPARATELY_COMPILED"
+  },
+  "per_group": [
+    {
+      "id": "R.G.SOURCE",
+      "inputs": [
+        "exact original source slice",
+        "same immutable entries : List (Bounds × RowPayload)",
+        "sourceCheck entries slice=true"
+      ],
+      "output": "(boundRows toRect entries).map Row.rect = slice.map toRect",
+      "proof": "sourceCheck_sound toRect entries slice hs"
+    },
+    {
+      "id": "R.G.GEOM",
+      "inputs": [
+        "same rows",
+        "logs.all checkLog=true",
+        "rows.all geometryCheck=true"
+      ],
+      "output": "∀ row ∈ rows, GeometryOK row",
+      "proof": "allCheck_sound GeometryOK _ (geometryCheck_sound _ (logCatalog_sound logs hL)) rows hG"
+    },
+    {
+      "id": "R.G.NUM",
+      "inputs": [
+        "same rows",
+        "Q05.ENTRIES",
+        "logs.all checkLog=true",
+        "rows.all numericCheck=true"
+      ],
+      "output": "∀ row ∈ rows, NumericOK row",
+      "proof": "allCheck_sound NumericOK _ (numericCheck_sound _ (integralCatalog_sound ints hI) _ (logCatalog_sound logs hL)) rows hN"
+    },
+    {
+      "id": "R.G.SUM",
+      "inputs": [
+        "same rows",
+        "exact integer candidate group sum"
+      ],
+      "output": "(rows.map Row.upper).sum = charge",
+      "proof": "bounded decide +kernel; if resource failure split contiguous rows, join using row_sum_join"
+    },
+    {
+      "id": "R.G.PACK",
+      "inputs": [
+        "R.G.SOURCE",
+        "R.G.GEOM",
+        "R.G.NUM",
+        "R.G.SUM"
+      ],
+      "output": "GroupFacts rows (slice.map toRect) charge",
+      "proof": "exact ⟨hSource,hGeometry,hNumeric,hSum⟩"
+    }
+  ],
+  "leaves": [
+    {
+      "id": "R.G.229",
+      "inputs": [
+        "rows_229.drop 18",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_229.drop 18",
+      "range": [
+        18,
+        231
+      ],
+      "row_count": 213,
+      "charge": "charge_229",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.257",
+      "inputs": [
+        "rows_257",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_257",
+      "range": [
+        231,
+        260
+      ],
+      "row_count": 29,
+      "charge": "charge_257",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.443",
+      "inputs": [
+        "rows_443",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_443",
+      "range": [
+        260,
+        447
+      ],
+      "row_count": 187,
+      "charge": "charge_443",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.540",
+      "inputs": [
+        "rows_540",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_540",
+      "range": [
+        447,
+        545
+      ],
+      "row_count": 98,
+      "charge": "charge_540",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.698",
+      "inputs": [
+        "rows_698",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_698",
+      "range": [
+        545,
+        704
+      ],
+      "row_count": 159,
+      "charge": "charge_698",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.942",
+      "inputs": [
+        "rows_942",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_942",
+      "range": [
+        704,
+        948
+      ],
+      "row_count": 244,
+      "charge": "charge_942",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.1197",
+      "inputs": [
+        "rows_1197",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_1197",
+      "range": [
+        948,
+        1204
+      ],
+      "row_count": 256,
+      "charge": "charge_1197",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.1269",
+      "inputs": [
+        "rows_1269",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_1269",
+      "range": [
+        1204,
+        1274
+      ],
+      "row_count": 70,
+      "charge": "charge_1269",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.1437",
+      "inputs": [
+        "rows_1437",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_1437",
+      "range": [
+        1274,
+        1443
+      ],
+      "row_count": 169,
+      "charge": "charge_1437",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.1530",
+      "inputs": [
+        "rows_1530",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_1530",
+      "range": [
+        1443,
+        1537
+      ],
+      "row_count": 94,
+      "charge": "charge_1530",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.1787",
+      "inputs": [
+        "rows_1787",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_1787",
+      "range": [
+        1537,
+        1793
+      ],
+      "row_count": 256,
+      "charge": "charge_1787",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.1914",
+      "inputs": [
+        "rows_1914",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_1914",
+      "range": [
+        1793,
+        1921
+      ],
+      "row_count": 128,
+      "charge": "charge_1914",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.2046",
+      "inputs": [
+        "rows_2046",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_2046",
+      "range": [
+        1921,
+        2054
+      ],
+      "row_count": 133,
+      "charge": "charge_2046",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.2245",
+      "inputs": [
+        "rows_2245",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_2245",
+      "range": [
+        2054,
+        2252
+      ],
+      "row_count": 198,
+      "charge": "charge_2245",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.2480",
+      "inputs": [
+        "rows_2480",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_2480",
+      "range": [
+        2252,
+        2488
+      ],
+      "row_count": 236,
+      "charge": "charge_2480",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.2613",
+      "inputs": [
+        "rows_2613",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_2613",
+      "range": [
+        2488,
+        2617
+      ],
+      "row_count": 129,
+      "charge": "charge_2613",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.2721",
+      "inputs": [
+        "rows_2721",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_2721",
+      "range": [
+        2617,
+        2726
+      ],
+      "row_count": 109,
+      "charge": "charge_2721",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.2928",
+      "inputs": [
+        "rows_2928",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_2928",
+      "range": [
+        2726,
+        2934
+      ],
+      "row_count": 208,
+      "charge": "charge_2928",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.3184",
+      "inputs": [
+        "rows_3184",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_3184",
+      "range": [
+        2934,
+        3190
+      ],
+      "row_count": 256,
+      "charge": "charge_3184",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.3298",
+      "inputs": [
+        "rows_3298",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_3298",
+      "range": [
+        3190,
+        3303
+      ],
+      "row_count": 113,
+      "charge": "charge_3298",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.3511",
+      "inputs": [
+        "rows_3511",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_3511",
+      "range": [
+        3303,
+        3517
+      ],
+      "row_count": 214,
+      "charge": "charge_3511",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.3631",
+      "inputs": [
+        "rows_3631",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_3631",
+      "range": [
+        3517,
+        3637
+      ],
+      "row_count": 120,
+      "charge": "charge_3631",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.3816",
+      "inputs": [
+        "rows_3816",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_3816",
+      "range": [
+        3637,
+        3823
+      ],
+      "row_count": 186,
+      "charge": "charge_3816",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.4073",
+      "inputs": [
+        "rows_4073",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_4073",
+      "range": [
+        3823,
+        4079
+      ],
+      "row_count": 256,
+      "charge": "charge_4073",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.4328",
+      "inputs": [
+        "rows_4328",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_4328",
+      "range": [
+        4079,
+        4335
+      ],
+      "row_count": 256,
+      "charge": "charge_4328",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.4580",
+      "inputs": [
+        "rows_4580",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_4580",
+      "range": [
+        4335,
+        4587
+      ],
+      "row_count": 252,
+      "charge": "charge_4580",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.4835",
+      "inputs": [
+        "rows_4835",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_4835",
+      "range": [
+        4587,
+        4843
+      ],
+      "row_count": 256,
+      "charge": "charge_4835",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.5093",
+      "inputs": [
+        "rows_5093",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_5093",
+      "range": [
+        4843,
+        5099
+      ],
+      "row_count": 256,
+      "charge": "charge_5093",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.5348",
+      "inputs": [
+        "rows_5348",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_5348",
+      "range": [
+        5099,
+        5355
+      ],
+      "row_count": 256,
+      "charge": "charge_5348",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.5603",
+      "inputs": [
+        "rows_5603",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_5603",
+      "range": [
+        5355,
+        5611
+      ],
+      "row_count": 256,
+      "charge": "charge_5603",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.5859",
+      "inputs": [
+        "rows_5859",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_5859",
+      "range": [
+        5611,
+        5867
+      ],
+      "row_count": 256,
+      "charge": "charge_5859",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.6117",
+      "inputs": [
+        "rows_6117",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_6117",
+      "range": [
+        5867,
+        6122
+      ],
+      "row_count": 255,
+      "charge": "charge_6117",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.6372",
+      "inputs": [
+        "rows_6372",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_6372",
+      "range": [
+        6122,
+        6378
+      ],
+      "row_count": 256,
+      "charge": "charge_6372",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.6504",
+      "inputs": [
+        "rows_6504",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_6504",
+      "range": [
+        6378,
+        6510
+      ],
+      "row_count": 132,
+      "charge": "charge_6504",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.6657",
+      "inputs": [
+        "rows_6657",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_6657",
+      "range": [
+        6510,
+        6664
+      ],
+      "row_count": 154,
+      "charge": "charge_6657",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.6913",
+      "inputs": [
+        "rows_6913",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_6913",
+      "range": [
+        6664,
+        6920
+      ],
+      "row_count": 256,
+      "charge": "charge_6913",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.7125",
+      "inputs": [
+        "rows_7125",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_7125",
+      "range": [
+        6920,
+        7131
+      ],
+      "row_count": 211,
+      "charge": "charge_7125",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.7236",
+      "inputs": [
+        "rows_7236",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_7236",
+      "range": [
+        7131,
+        7243
+      ],
+      "row_count": 112,
+      "charge": "charge_7236",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.7460",
+      "inputs": [
+        "rows_7460",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_7460",
+      "range": [
+        7243,
+        7467
+      ],
+      "row_count": 224,
+      "charge": "charge_7460",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.7570",
+      "inputs": [
+        "rows_7570",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_7570",
+      "range": [
+        7467,
+        7578
+      ],
+      "row_count": 111,
+      "charge": "charge_7570",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.7744",
+      "inputs": [
+        "rows_7744",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_7744",
+      "range": [
+        7578,
+        7750
+      ],
+      "row_count": 172,
+      "charge": "charge_7744",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.7925",
+      "inputs": [
+        "rows_7925",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_7925",
+      "range": [
+        7750,
+        7932
+      ],
+      "row_count": 182,
+      "charge": "charge_7925",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.8181",
+      "inputs": [
+        "rows_8181",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_8181",
+      "range": [
+        7932,
+        8188
+      ],
+      "row_count": 256,
+      "charge": "charge_8181",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.8365",
+      "inputs": [
+        "rows_8365",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_8365",
+      "range": [
+        8188,
+        8372
+      ],
+      "row_count": 184,
+      "charge": "charge_8365",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.8548",
+      "inputs": [
+        "rows_8548",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_8548",
+      "range": [
+        8372,
+        8556
+      ],
+      "row_count": 184,
+      "charge": "charge_8548",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.8804",
+      "inputs": [
+        "rows_8804",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_8804",
+      "range": [
+        8556,
+        8812
+      ],
+      "row_count": 256,
+      "charge": "charge_8804",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.9043",
+      "inputs": [
+        "rows_9043",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_9043",
+      "range": [
+        8812,
+        9050
+      ],
+      "row_count": 238,
+      "charge": "charge_9043",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.9146",
+      "inputs": [
+        "rows_9146",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_9146",
+      "range": [
+        9050,
+        9154
+      ],
+      "row_count": 104,
+      "charge": "charge_9146",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.9390",
+      "inputs": [
+        "rows_9390",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_9390",
+      "range": [
+        9154,
+        9398
+      ],
+      "row_count": 244,
+      "charge": "charge_9390",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.9493",
+      "inputs": [
+        "rows_9493",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_9493",
+      "range": [
+        9398,
+        9502
+      ],
+      "row_count": 104,
+      "charge": "charge_9493",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.9649",
+      "inputs": [
+        "rows_9649",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_9649",
+      "range": [
+        9502,
+        9655
+      ],
+      "row_count": 153,
+      "charge": "charge_9649",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.9904",
+      "inputs": [
+        "rows_9904",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_9904",
+      "range": [
+        9655,
+        9911
+      ],
+      "row_count": 256,
+      "charge": "charge_9904",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.10039",
+      "inputs": [
+        "rows_10039",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_10039",
+      "range": [
+        9911,
+        10047
+      ],
+      "row_count": 136,
+      "charge": "charge_10039",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.10296",
+      "inputs": [
+        "rows_10296",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_10296",
+      "range": [
+        10047,
+        10303
+      ],
+      "row_count": 256,
+      "charge": "charge_10296",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.10399",
+      "inputs": [
+        "rows_10399",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_10399",
+      "range": [
+        10303,
+        10407
+      ],
+      "row_count": 104,
+      "charge": "charge_10399",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.10655",
+      "inputs": [
+        "rows_10655",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_10655",
+      "range": [
+        10407,
+        10663
+      ],
+      "row_count": 256,
+      "charge": "charge_10655",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.10758",
+      "inputs": [
+        "rows_10758",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_10758",
+      "range": [
+        10663,
+        10767
+      ],
+      "row_count": 104,
+      "charge": "charge_10758",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.10895",
+      "inputs": [
+        "rows_10895",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_10895",
+      "range": [
+        10767,
+        10903
+      ],
+      "row_count": 136,
+      "charge": "charge_10895",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.11042",
+      "inputs": [
+        "rows_11042",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_11042",
+      "range": [
+        10903,
+        11051
+      ],
+      "row_count": 148,
+      "charge": "charge_11042",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.11302",
+      "inputs": [
+        "rows_11302",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_11302",
+      "range": [
+        11051,
+        11305
+      ],
+      "row_count": 254,
+      "charge": "charge_11302",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    },
+    {
+      "id": "R.G.11304",
+      "inputs": [
+        "rows_11304",
+        "REMAINING11290 payload slice by absolute DFS interval",
+        "local provider catalogs and checks"
+      ],
+      "source": "rows_11304",
+      "range": [
+        11305,
+        11308
+      ],
+      "row_count": 3,
+      "charge": "charge_11304",
+      "proof": "Instantiate per_group contracts with exact same boundRows; if subdivided, use contiguous slice partition and groupAppend; prove source equality to original chunk, not to a generated copy. No numeric recomputation by generator."
+    }
+  ],
+  "joins": [
+    {
+      "id": "R.J.699",
+      "inputs": [
+        "R.G.540",
+        "R.G.698"
+      ],
+      "source": "rows_699",
+      "range": [
+        447,
+        704
+      ],
+      "charge": "charge_540 + charge_698",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_699; preserve exact charge by rfl.",
+      "output": "R.G.699"
+    },
+    {
+      "id": "R.J.1198",
+      "inputs": [
+        "R.G.942",
+        "R.G.1197"
+      ],
+      "source": "rows_1198",
+      "range": [
+        704,
+        1204
+      ],
+      "charge": "charge_942 + charge_1197",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_1198; preserve exact charge by rfl.",
+      "output": "R.G.1198"
+    },
+    {
+      "id": "R.J.1199",
+      "inputs": [
+        "R.G.699",
+        "R.G.1198"
+      ],
+      "source": "rows_1199",
+      "range": [
+        447,
+        1204
+      ],
+      "charge": "charge_699 + charge_1198",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_1199; preserve exact charge by rfl.",
+      "output": "R.G.1199"
+    },
+    {
+      "id": "R.J.1200",
+      "inputs": [
+        "R.G.443",
+        "R.G.1199"
+      ],
+      "source": "rows_1200",
+      "range": [
+        260,
+        1204
+      ],
+      "charge": "charge_443 + charge_1199",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_1200; preserve exact charge by rfl.",
+      "output": "R.G.1200"
+    },
+    {
+      "id": "R.J.1531",
+      "inputs": [
+        "R.G.1437",
+        "R.G.1530"
+      ],
+      "source": "rows_1531",
+      "range": [
+        1274,
+        1537
+      ],
+      "charge": "charge_1437 + charge_1530",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_1531; preserve exact charge by rfl.",
+      "output": "R.G.1531"
+    },
+    {
+      "id": "R.J.1532",
+      "inputs": [
+        "R.G.1269",
+        "R.G.1531"
+      ],
+      "source": "rows_1532",
+      "range": [
+        1204,
+        1537
+      ],
+      "charge": "charge_1269 + charge_1531",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_1532; preserve exact charge by rfl.",
+      "output": "R.G.1532"
+    },
+    {
+      "id": "R.J.2047",
+      "inputs": [
+        "R.G.1914",
+        "R.G.2046"
+      ],
+      "source": "rows_2047",
+      "range": [
+        1793,
+        2054
+      ],
+      "charge": "charge_1914 + charge_2046",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_2047; preserve exact charge by rfl.",
+      "output": "R.G.2047"
+    },
+    {
+      "id": "R.J.2048",
+      "inputs": [
+        "R.G.1787",
+        "R.G.2047"
+      ],
+      "source": "rows_2048",
+      "range": [
+        1537,
+        2054
+      ],
+      "charge": "charge_1787 + charge_2047",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_2048; preserve exact charge by rfl.",
+      "output": "R.G.2048"
+    },
+    {
+      "id": "R.J.2481",
+      "inputs": [
+        "R.G.2245",
+        "R.G.2480"
+      ],
+      "source": "rows_2481",
+      "range": [
+        2054,
+        2488
+      ],
+      "charge": "charge_2245 + charge_2480",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_2481; preserve exact charge by rfl.",
+      "output": "R.G.2481"
+    },
+    {
+      "id": "R.J.2482",
+      "inputs": [
+        "R.G.2048",
+        "R.G.2481"
+      ],
+      "source": "rows_2482",
+      "range": [
+        1537,
+        2488
+      ],
+      "charge": "charge_2048 + charge_2481",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_2482; preserve exact charge by rfl.",
+      "output": "R.G.2482"
+    },
+    {
+      "id": "R.J.2483",
+      "inputs": [
+        "R.G.1532",
+        "R.G.2482"
+      ],
+      "source": "rows_2483",
+      "range": [
+        1204,
+        2488
+      ],
+      "charge": "charge_1532 + charge_2482",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_2483; preserve exact charge by rfl.",
+      "output": "R.G.2483"
+    },
+    {
+      "id": "R.J.2484",
+      "inputs": [
+        "R.G.1200",
+        "R.G.2483"
+      ],
+      "source": "rows_2484",
+      "range": [
+        260,
+        2488
+      ],
+      "charge": "charge_1200 + charge_2483",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_2484; preserve exact charge by rfl.",
+      "output": "R.G.2484"
+    },
+    {
+      "id": "R.J.2485",
+      "inputs": [
+        "R.G.257",
+        "R.G.2484"
+      ],
+      "source": "rows_2485",
+      "range": [
+        231,
+        2488
+      ],
+      "charge": "charge_257 + charge_2484",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_2485; preserve exact charge by rfl.",
+      "output": "R.G.2485"
+    },
+    {
+      "id": "R.J.2929",
+      "inputs": [
+        "R.G.2721",
+        "R.G.2928"
+      ],
+      "source": "rows_2929",
+      "range": [
+        2617,
+        2934
+      ],
+      "charge": "charge_2721 + charge_2928",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_2929; preserve exact charge by rfl.",
+      "output": "R.G.2929"
+    },
+    {
+      "id": "R.J.3185",
+      "inputs": [
+        "R.G.2929",
+        "R.G.3184"
+      ],
+      "source": "rows_3185",
+      "range": [
+        2617,
+        3190
+      ],
+      "charge": "charge_2929 + charge_3184",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_3185; preserve exact charge by rfl.",
+      "output": "R.G.3185"
+    },
+    {
+      "id": "R.J.3186",
+      "inputs": [
+        "R.G.2613",
+        "R.G.3185"
+      ],
+      "source": "rows_3186",
+      "range": [
+        2488,
+        3190
+      ],
+      "charge": "charge_2613 + charge_3185",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_3186; preserve exact charge by rfl.",
+      "output": "R.G.3186"
+    },
+    {
+      "id": "R.J.3512",
+      "inputs": [
+        "R.G.3298",
+        "R.G.3511"
+      ],
+      "source": "rows_3512",
+      "range": [
+        3190,
+        3517
+      ],
+      "charge": "charge_3298 + charge_3511",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_3512; preserve exact charge by rfl.",
+      "output": "R.G.3512"
+    },
+    {
+      "id": "R.J.3817",
+      "inputs": [
+        "R.G.3631",
+        "R.G.3816"
+      ],
+      "source": "rows_3817",
+      "range": [
+        3517,
+        3823
+      ],
+      "charge": "charge_3631 + charge_3816",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_3817; preserve exact charge by rfl.",
+      "output": "R.G.3817"
+    },
+    {
+      "id": "R.J.3818",
+      "inputs": [
+        "R.G.3512",
+        "R.G.3817"
+      ],
+      "source": "rows_3818",
+      "range": [
+        3190,
+        3823
+      ],
+      "charge": "charge_3512 + charge_3817",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_3818; preserve exact charge by rfl.",
+      "output": "R.G.3818"
+    },
+    {
+      "id": "R.J.4329",
+      "inputs": [
+        "R.G.4073",
+        "R.G.4328"
+      ],
+      "source": "rows_4329",
+      "range": [
+        3823,
+        4335
+      ],
+      "charge": "charge_4073 + charge_4328",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_4329; preserve exact charge by rfl.",
+      "output": "R.G.4329"
+    },
+    {
+      "id": "R.J.4836",
+      "inputs": [
+        "R.G.4580",
+        "R.G.4835"
+      ],
+      "source": "rows_4836",
+      "range": [
+        4335,
+        4843
+      ],
+      "charge": "charge_4580 + charge_4835",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_4836; preserve exact charge by rfl.",
+      "output": "R.G.4836"
+    },
+    {
+      "id": "R.J.4837",
+      "inputs": [
+        "R.G.4329",
+        "R.G.4836"
+      ],
+      "source": "rows_4837",
+      "range": [
+        3823,
+        4843
+      ],
+      "charge": "charge_4329 + charge_4836",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_4837; preserve exact charge by rfl.",
+      "output": "R.G.4837"
+    },
+    {
+      "id": "R.J.4838",
+      "inputs": [
+        "R.G.3818",
+        "R.G.4837"
+      ],
+      "source": "rows_4838",
+      "range": [
+        3190,
+        4843
+      ],
+      "charge": "charge_3818 + charge_4837",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_4838; preserve exact charge by rfl.",
+      "output": "R.G.4838"
+    },
+    {
+      "id": "R.J.5604",
+      "inputs": [
+        "R.G.5348",
+        "R.G.5603"
+      ],
+      "source": "rows_5604",
+      "range": [
+        5099,
+        5611
+      ],
+      "charge": "charge_5348 + charge_5603",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_5604; preserve exact charge by rfl.",
+      "output": "R.G.5604"
+    },
+    {
+      "id": "R.J.5860",
+      "inputs": [
+        "R.G.5604",
+        "R.G.5859"
+      ],
+      "source": "rows_5860",
+      "range": [
+        5099,
+        5867
+      ],
+      "charge": "charge_5604 + charge_5859",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_5860; preserve exact charge by rfl.",
+      "output": "R.G.5860"
+    },
+    {
+      "id": "R.J.5861",
+      "inputs": [
+        "R.G.5093",
+        "R.G.5860"
+      ],
+      "source": "rows_5861",
+      "range": [
+        4843,
+        5867
+      ],
+      "charge": "charge_5093 + charge_5860",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_5861; preserve exact charge by rfl.",
+      "output": "R.G.5861"
+    },
+    {
+      "id": "R.J.5862",
+      "inputs": [
+        "R.G.4838",
+        "R.G.5861"
+      ],
+      "source": "rows_5862",
+      "range": [
+        3190,
+        5867
+      ],
+      "charge": "charge_4838 + charge_5861",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_5862; preserve exact charge by rfl.",
+      "output": "R.G.5862"
+    },
+    {
+      "id": "R.J.5863",
+      "inputs": [
+        "R.G.3186",
+        "R.G.5862"
+      ],
+      "source": "rows_5863",
+      "range": [
+        2488,
+        5867
+      ],
+      "charge": "charge_3186 + charge_5862",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_5863; preserve exact charge by rfl.",
+      "output": "R.G.5863"
+    },
+    {
+      "id": "R.J.6373",
+      "inputs": [
+        "R.G.6117",
+        "R.G.6372"
+      ],
+      "source": "rows_6373",
+      "range": [
+        5867,
+        6378
+      ],
+      "charge": "charge_6117 + charge_6372",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_6373; preserve exact charge by rfl.",
+      "output": "R.G.6373"
+    },
+    {
+      "id": "R.J.6658",
+      "inputs": [
+        "R.G.6504",
+        "R.G.6657"
+      ],
+      "source": "rows_6658",
+      "range": [
+        6378,
+        6664
+      ],
+      "charge": "charge_6504 + charge_6657",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_6658; preserve exact charge by rfl.",
+      "output": "R.G.6658"
+    },
+    {
+      "id": "R.J.6914",
+      "inputs": [
+        "R.G.6658",
+        "R.G.6913"
+      ],
+      "source": "rows_6914",
+      "range": [
+        6378,
+        6920
+      ],
+      "charge": "charge_6658 + charge_6913",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_6914; preserve exact charge by rfl.",
+      "output": "R.G.6914"
+    },
+    {
+      "id": "R.J.6915",
+      "inputs": [
+        "R.G.6373",
+        "R.G.6914"
+      ],
+      "source": "rows_6915",
+      "range": [
+        5867,
+        6920
+      ],
+      "charge": "charge_6373 + charge_6914",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_6915; preserve exact charge by rfl.",
+      "output": "R.G.6915"
+    },
+    {
+      "id": "R.J.7237",
+      "inputs": [
+        "R.G.7125",
+        "R.G.7236"
+      ],
+      "source": "rows_7237",
+      "range": [
+        6920,
+        7243
+      ],
+      "charge": "charge_7125 + charge_7236",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_7237; preserve exact charge by rfl.",
+      "output": "R.G.7237"
+    },
+    {
+      "id": "R.J.7571",
+      "inputs": [
+        "R.G.7460",
+        "R.G.7570"
+      ],
+      "source": "rows_7571",
+      "range": [
+        7243,
+        7578
+      ],
+      "charge": "charge_7460 + charge_7570",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_7571; preserve exact charge by rfl.",
+      "output": "R.G.7571"
+    },
+    {
+      "id": "R.J.7572",
+      "inputs": [
+        "R.G.7237",
+        "R.G.7571"
+      ],
+      "source": "rows_7572",
+      "range": [
+        6920,
+        7578
+      ],
+      "charge": "charge_7237 + charge_7571",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_7572; preserve exact charge by rfl.",
+      "output": "R.G.7572"
+    },
+    {
+      "id": "R.J.7573",
+      "inputs": [
+        "R.G.6915",
+        "R.G.7572"
+      ],
+      "source": "rows_7573",
+      "range": [
+        5867,
+        7578
+      ],
+      "charge": "charge_6915 + charge_7572",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_7573; preserve exact charge by rfl.",
+      "output": "R.G.7573"
+    },
+    {
+      "id": "R.J.7926",
+      "inputs": [
+        "R.G.7744",
+        "R.G.7925"
+      ],
+      "source": "rows_7926",
+      "range": [
+        7578,
+        7932
+      ],
+      "charge": "charge_7744 + charge_7925",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_7926; preserve exact charge by rfl.",
+      "output": "R.G.7926"
+    },
+    {
+      "id": "R.J.8182",
+      "inputs": [
+        "R.G.7926",
+        "R.G.8181"
+      ],
+      "source": "rows_8182",
+      "range": [
+        7578,
+        8188
+      ],
+      "charge": "charge_7926 + charge_8181",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_8182; preserve exact charge by rfl.",
+      "output": "R.G.8182"
+    },
+    {
+      "id": "R.J.8549",
+      "inputs": [
+        "R.G.8365",
+        "R.G.8548"
+      ],
+      "source": "rows_8549",
+      "range": [
+        8188,
+        8556
+      ],
+      "charge": "charge_8365 + charge_8548",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_8549; preserve exact charge by rfl.",
+      "output": "R.G.8549"
+    },
+    {
+      "id": "R.J.8805",
+      "inputs": [
+        "R.G.8549",
+        "R.G.8804"
+      ],
+      "source": "rows_8805",
+      "range": [
+        8188,
+        8812
+      ],
+      "charge": "charge_8549 + charge_8804",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_8805; preserve exact charge by rfl.",
+      "output": "R.G.8805"
+    },
+    {
+      "id": "R.J.8806",
+      "inputs": [
+        "R.G.8182",
+        "R.G.8805"
+      ],
+      "source": "rows_8806",
+      "range": [
+        7578,
+        8812
+      ],
+      "charge": "charge_8182 + charge_8805",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_8806; preserve exact charge by rfl.",
+      "output": "R.G.8806"
+    },
+    {
+      "id": "R.J.9147",
+      "inputs": [
+        "R.G.9043",
+        "R.G.9146"
+      ],
+      "source": "rows_9147",
+      "range": [
+        8812,
+        9154
+      ],
+      "charge": "charge_9043 + charge_9146",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_9147; preserve exact charge by rfl.",
+      "output": "R.G.9147"
+    },
+    {
+      "id": "R.J.9494",
+      "inputs": [
+        "R.G.9390",
+        "R.G.9493"
+      ],
+      "source": "rows_9494",
+      "range": [
+        9154,
+        9502
+      ],
+      "charge": "charge_9390 + charge_9493",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_9494; preserve exact charge by rfl.",
+      "output": "R.G.9494"
+    },
+    {
+      "id": "R.J.9495",
+      "inputs": [
+        "R.G.9147",
+        "R.G.9494"
+      ],
+      "source": "rows_9495",
+      "range": [
+        8812,
+        9502
+      ],
+      "charge": "charge_9147 + charge_9494",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_9495; preserve exact charge by rfl.",
+      "output": "R.G.9495"
+    },
+    {
+      "id": "R.J.9496",
+      "inputs": [
+        "R.G.8806",
+        "R.G.9495"
+      ],
+      "source": "rows_9496",
+      "range": [
+        7578,
+        9502
+      ],
+      "charge": "charge_8806 + charge_9495",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_9496; preserve exact charge by rfl.",
+      "output": "R.G.9496"
+    },
+    {
+      "id": "R.J.9497",
+      "inputs": [
+        "R.G.7573",
+        "R.G.9496"
+      ],
+      "source": "rows_9497",
+      "range": [
+        5867,
+        9502
+      ],
+      "charge": "charge_7573 + charge_9496",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_9497; preserve exact charge by rfl.",
+      "output": "R.G.9497"
+    },
+    {
+      "id": "R.J.10040",
+      "inputs": [
+        "R.G.9904",
+        "R.G.10039"
+      ],
+      "source": "rows_10040",
+      "range": [
+        9655,
+        10047
+      ],
+      "charge": "charge_9904 + charge_10039",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_10040; preserve exact charge by rfl.",
+      "output": "R.G.10040"
+    },
+    {
+      "id": "R.J.10041",
+      "inputs": [
+        "R.G.9649",
+        "R.G.10040"
+      ],
+      "source": "rows_10041",
+      "range": [
+        9502,
+        10047
+      ],
+      "charge": "charge_9649 + charge_10040",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_10041; preserve exact charge by rfl.",
+      "output": "R.G.10041"
+    },
+    {
+      "id": "R.J.10400",
+      "inputs": [
+        "R.G.10296",
+        "R.G.10399"
+      ],
+      "source": "rows_10400",
+      "range": [
+        10047,
+        10407
+      ],
+      "charge": "charge_10296 + charge_10399",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_10400; preserve exact charge by rfl.",
+      "output": "R.G.10400"
+    },
+    {
+      "id": "R.J.10759",
+      "inputs": [
+        "R.G.10655",
+        "R.G.10758"
+      ],
+      "source": "rows_10759",
+      "range": [
+        10407,
+        10767
+      ],
+      "charge": "charge_10655 + charge_10758",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_10759; preserve exact charge by rfl.",
+      "output": "R.G.10759"
+    },
+    {
+      "id": "R.J.10760",
+      "inputs": [
+        "R.G.10400",
+        "R.G.10759"
+      ],
+      "source": "rows_10760",
+      "range": [
+        10047,
+        10767
+      ],
+      "charge": "charge_10400 + charge_10759",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_10760; preserve exact charge by rfl.",
+      "output": "R.G.10760"
+    },
+    {
+      "id": "R.J.11043",
+      "inputs": [
+        "R.G.10895",
+        "R.G.11042"
+      ],
+      "source": "rows_11043",
+      "range": [
+        10767,
+        11051
+      ],
+      "charge": "charge_10895 + charge_11042",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_11043; preserve exact charge by rfl.",
+      "output": "R.G.11043"
+    },
+    {
+      "id": "R.J.11044",
+      "inputs": [
+        "R.G.10760",
+        "R.G.11043"
+      ],
+      "source": "rows_11044",
+      "range": [
+        10047,
+        11051
+      ],
+      "charge": "charge_10760 + charge_11043",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_11044; preserve exact charge by rfl.",
+      "output": "R.G.11044"
+    },
+    {
+      "id": "R.J.11045",
+      "inputs": [
+        "R.G.10041",
+        "R.G.11044"
+      ],
+      "source": "rows_11045",
+      "range": [
+        9502,
+        11051
+      ],
+      "charge": "charge_10041 + charge_11044",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_11045; preserve exact charge by rfl.",
+      "output": "R.G.11045"
+    },
+    {
+      "id": "R.J.11046",
+      "inputs": [
+        "R.G.9497",
+        "R.G.11045"
+      ],
+      "source": "rows_11046",
+      "range": [
+        5867,
+        11051
+      ],
+      "charge": "charge_9497 + charge_11045",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_11046; preserve exact charge by rfl.",
+      "output": "R.G.11046"
+    },
+    {
+      "id": "R.J.11047",
+      "inputs": [
+        "R.G.5863",
+        "R.G.11046"
+      ],
+      "source": "rows_11047",
+      "range": [
+        2488,
+        11051
+      ],
+      "charge": "charge_5863 + charge_11046",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_11047; preserve exact charge by rfl.",
+      "output": "R.G.11047"
+    },
+    {
+      "id": "R.J.11048",
+      "inputs": [
+        "R.G.2485",
+        "R.G.11047"
+      ],
+      "source": "rows_11048",
+      "range": [
+        231,
+        11051
+      ],
+      "charge": "charge_2485 + charge_11047",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_11048; preserve exact charge by rfl.",
+      "output": "R.G.11048"
+    },
+    {
+      "id": "R.J.11049",
+      "inputs": [
+        "R.G.229",
+        "R.G.11048",
+        "length_229"
+      ],
+      "source": "rows_11049",
+      "range": [
+        18,
+        11051
+      ],
+      "charge": "charge_229 + charge_11048",
+      "proof": "groupAppend; transport rectangle list using congrArg (List.map toRect) (source_drop_left (rows_229.drop 18) rows_11048 rows_229 rows_11048 18 rfl rfl (by rw [length_229]; decide)), with List.map_append symmetry and definitional equality rows_11049; preserve exact charge by rfl.",
+      "output": "R.G.11049"
+    },
+    {
+      "id": "R.J.11305",
+      "inputs": [
+        "R.G.11302",
+        "R.G.11304"
+      ],
+      "source": "rows_11305",
+      "range": [
+        11051,
+        11308
+      ],
+      "charge": "charge_11302 + charge_11304",
+      "proof": "groupAppend; transport rectangle list with List.map_append symmetry and definitional equality rows_11305; preserve exact charge by rfl.",
+      "output": "R.G.11305"
+    },
+    {
+      "id": "R.J.11306",
+      "inputs": [
+        "R.G.11049",
+        "R.G.11305",
+        "length_11049"
+      ],
+      "source": "rows_11306",
+      "range": [
+        18,
+        11308
+      ],
+      "charge": "charge_11049 + charge_11305",
+      "proof": "groupAppend; transport rectangle list using congrArg (List.map toRect) (source_drop_left (rows_11049.drop 18) rows_11305 rows_11049 rows_11305 18 rfl rfl (by rw [length_11049]; decide)), with List.map_append symmetry and definitional equality rows_11306; preserve exact charge by rfl.",
+      "output": "R.G.11306"
+    }
+  ],
+  "root": {
+    "inputs": [
+      "R.G.11306",
+      "actual originalRemainderUpper",
+      "bounded exact group charge literals and arithmetic equalities"
+    ],
+    "output": "GroupFacts rows ((fixedRows.drop 18).map toRect) originalRemainderUpper",
+    "charge": "144428569432343675334761",
+    "proof": "Use definitional fixedRows=rows_11306, prove group charge sum equals literal by symbolic integer sum tree, prove literal equals originalRemainderUpper by its actual declaration, then groupTransport; do not unfold global rows or check all rows again. Use compactOfGroup/exactOfGroup/readableOfGroup/finiteOfGroup with same GroupFacts."
+  },
+  "remaining": [
+    "Recover exact originalRemainderUpper and terminal F02 source identity; verify accepted objects and 8 Batch8 receipts",
+    "Validate 8 drafts, actual historical99 binding, local table and prefix providers, actual row pilots and multi-tile boundary",
+    "Concrete per-group numeric inputs are not materialized in this delta; no hSource/hGeometry/hNumeric/hSum proof claimed",
+    "Full V3 15,474,677 ID graph and exact proposition coverage missing; no freeze or production"
+  ],
+  "stop": "Any source/key/type/check mismatch blocks; resource failure permits contiguous group subdivision only. No new per-node table theorem or TableBatch0099."
+}
