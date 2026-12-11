@@ -66,7 +66,7 @@ Then
   2u-d-1 < -0.32,
   u/2+d/2+3T_g-2 < -0.021,
   2u+T_g-2 < -0.721.
-All are much stronger than the original O(sigma) requirements (sigma is chosen in the frozen small range). Thus D1 is the only analytic monomial requiring a new saving on this overflow branch. These bounds do not prove existence of an actual partition.
+All are much stronger than the original O(sigma) requirements; the frozen Round66 range has sigma<=1/2000000. Thus D1 is the only analytic monomial requiring a new saving on this overflow branch. These bounds do not prove existence of an actual partition.
 
 ## 3. Required finite discrete partition certificate
 
@@ -129,13 +129,13 @@ Writing m=h r, n=h s gives rs=k^2. For fixed m, each r|k^2 determines at most on
   O(tau(k^2) ||b||_2^2).
 Summing over d|A costs only A^epsilon ||b||_2^2, which is safely below A^(vartheta) |a|^(-181/1000)||b||_2^2 because vartheta-181/1000=151/4000>0.
 
-The off-diagonal is an explicit bilinear form
+The off-diagonal has the following schematic bilinear form (the exact level-index, cusp, character and numerical normalizations from the trace formula must be restored)
   O_{k,z,H}(b) =
     sum_{m,n~L} b_m conjugate(b_n)
       sum_{c in z Z_{>0}}
         S(m,n;k^2;c)/c *
         J_H(4 pi k sqrt(mn)/c),
-with the exact original cusp, nebentypus, level-index, Bessel transform and normalizing factors restored from the trace formula. The needed uniform estimate is
+where J_H denotes the Bessel transform; the display suppresses the exact level-index, cusp, nebentypus and numerical factors, all of which must be restored from the original trace formula. The needed uniform estimate is
   sum_{d|A} |O_{A/d,z,H}(b)|
     <= (z A L H)^epsilon A^vartheta |a|^(-181/1000)
        (H^2+L/z) ||b||_2^2,
