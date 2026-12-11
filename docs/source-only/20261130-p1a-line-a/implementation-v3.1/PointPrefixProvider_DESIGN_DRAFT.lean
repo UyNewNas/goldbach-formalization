@@ -6,7 +6,7 @@ two table records, with explicit rejection of missing required reads.
 Prefix catalogs export only certified exact original values. -/
 open ImbalancedChen
 open P2HistoricSieveTableSemantics P2OriginalCompactPrimitive2DFast
-open P2OriginalCompactPrimitive2DCheckedRows
+open P2OriginalCompactPrimitive2DCheckedRows P2OriginalCompactPrimitive2DQuery
 open Certificates.P2HistoricQ80DefectLookup
 namespace F031V31
 
@@ -72,9 +72,8 @@ theorem rawPointO_sound (t : TableProvider) (ht : TableSound t)
           · intro _ _
             simp [twoRead,j]
           · intro _ _ _
-            have hne : j+1≠j := by omega
             change lookup tableArray (j+1)=twoRead j (lookup tableArray j) (lookup tableArray (j+1)) (j+1)
-            simp [twoRead,hne]
+            simp [twoRead]
         rw [he]
         exact zipO_sound (fun u v => pointWith (twoRead j u v) a b)
           _ _ _ _ _ (ht j) (ht (j+1)) hc
