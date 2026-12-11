@@ -1,0 +1,180 @@
+{
+  "schema": "F031_V31_VALIDATION_MANIFEST_V1",
+  "ref": "683c90ada4de5a338448b2978a323a104b85e41a",
+  "scope": "design verification only",
+  "lean_version": "4.33.0-rc1",
+  "reuse": [
+    "TGeneric",
+    "NGeneric",
+    "LGSGeneric",
+    "PAQIGeneric"
+  ],
+  "modules": [
+    {
+      "module": "HistoricalTileBinding",
+      "blob": "af1b517f42dd4c05ca3623ed3726039bb90b9cfa",
+      "imports": [
+        "TGeneric"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/HistoricalTileBinding_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "ProviderCatalog",
+      "blob": "3ae16f558e52f01ae840020609eda6f59098093c",
+      "imports": [
+        "NGeneric"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/ProviderCatalog_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "GroupCore",
+      "blob": "7a05bc40a7b7dd155deb6f8475971a93586b823f",
+      "imports": [
+        "ProviderCatalog"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/GroupCore_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "SourceBinding",
+      "blob": "9403eb89ed7c5ece9b248653c5754266f858f9c7",
+      "imports": [
+        "GroupCore"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/SourceBinding_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "QueryIntegralProvider",
+      "blob": "528436bdd6a9654a881e20a1179d83ef92f75360",
+      "imports": [
+        "ProviderCatalog"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/QueryIntegralProvider_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "PointPrefixProvider",
+      "blob": "11b316dab62ac68810b78d9d3f29e0fa7cf1e38e",
+      "imports": [
+        "QueryIntegralProvider",
+        "HistoricalTileBinding"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/PointPrefixProvider_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "DirectProviderCore",
+      "blob": "44f192edff89b9b7e58a7ed21a794ad13ab26aae",
+      "imports": [
+        "PointPrefixProvider",
+        "GroupCore"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/DirectProviderCore_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "PrefixLocalAdvance",
+      "blob": "af2734c996dad35093967f66b33aa733970f5c70",
+      "imports": [
+        "PointPrefixProvider"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/PrefixLocalAdvance_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "CanonicalTablePrefixBinding",
+      "blob": "5c4e7cababf945ea4c2ee9bff6ffbd73f5c12434",
+      "imports": [
+        "PrefixLocalAdvance"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/CanonicalTablePrefixBinding_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "CanonicalRangeAssembly",
+      "blob": "2c0e34ef5ed66b44b6fbb3ff870977f4732314f4",
+      "imports": [
+        "CanonicalTablePrefixBinding"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/CanonicalRangeAssembly_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "CanonicalRootContract",
+      "blob": "0e145fad1d1bc7d97aab181aaa7bd997308ac018",
+      "imports": [
+        "CanonicalRangeAssembly"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/CanonicalRootContract_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "RowBatchBinding",
+      "blob": "f8affd39b6982c8fc9691455a9f12861c0c4a183",
+      "imports": [
+        "CanonicalRangeAssembly",
+        "DirectProviderCore",
+        "SourceBinding"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/RowBatchBinding_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "GuardedReaderBinding",
+      "blob": "ddb9aac0222cb244afb09a738ce32b6288ecf57a",
+      "imports": [
+        "RowBatchBinding"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/GuardedReaderBinding_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "DFS260ConcreteProviderPilot",
+      "blob": "2e128186850286489f4ad5f92640ef7035b6807c",
+      "imports": [
+        "DirectProviderCore",
+        "SourceBinding",
+        "ImbalancedChen.P4AOriginalCompactConcretePartition"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/DFS260ConcreteProviderPilot_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "DFS260BatchedBinding",
+      "blob": "953f1ba9f49815359a126bd9ce3c8bd802642c93",
+      "imports": [
+        "RowBatchBinding",
+        "DFS260ConcreteProviderPilot"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/DFS260BatchedBinding_DESIGN_DRAFT.lean"
+    },
+    {
+      "module": "RootAssembly",
+      "blob": "b9b52233bcbdaa2eb8a474c068c13a1dd6e8d420",
+      "imports": [
+        "GroupCore",
+        "ImbalancedChen.P4AOriginalCertificateFiniteEndpoint"
+      ],
+      "path": "docs/source-only/20261130-p1a-line-a/implementation-v3.1/RootAssembly_DESIGN_DRAFT.lean"
+    }
+  ],
+  "phases": {
+    "generic": [
+      "HistoricalTileBinding",
+      "ProviderCatalog",
+      "GroupCore",
+      "SourceBinding",
+      "QueryIntegralProvider",
+      "PointPrefixProvider",
+      "DirectProviderCore",
+      "PrefixLocalAdvance",
+      "CanonicalTablePrefixBinding",
+      "CanonicalRangeAssembly",
+      "CanonicalRootContract",
+      "RowBatchBinding",
+      "GuardedReaderBinding"
+    ],
+    "dfs260": [
+      "DFS260ConcreteProviderPilot",
+      "DFS260BatchedBinding"
+    ],
+    "root": [
+      "RootAssembly"
+    ]
+  },
+  "excludes": [
+    "FullRowSourceTreeAssembly",
+    "V31RowChunk*",
+    "TableBatch0099",
+    "production tile/row batches"
+  ]
+}
