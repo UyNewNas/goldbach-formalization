@@ -78,8 +78,8 @@ def main():
   '  rw [← numeric_parts_identity]',
   '  simp only [List.all_append, numeric_part0, numeric_part1, Bool.and_self]'
  ]
- new=text.replace(target,'\\n'.join(parts));src.write_text(new)
- fallback=dict(status='FROZEN_CONTIGUOUS_SPLIT_NOT_PROOF',module=m,failed_task='0bd55c420d7d4959894ab5de37553dfc',cancelled_singleton_task='edfa2f5c71e24b5d9caaba4d044524df',original_source_sha256=man[m]['source_sha256'],source_sha256=sha(src),original_failed_log_sha256=sha(archive/'V31Batch229_002.local.strict.log'),original_manifest_sha256=PIN['PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json'],cancelled_singleton_source_sha256=prior['source_sha256'],row_count=8,subdivision=[4,4],charge=plans[m]['charge'],source_slice=plans[m]['source_slice'],changed_proof=target,exact_replacement='\\n'.join(parts))
+ new=text.replace(target,'\n'.join(parts));src.write_text(new)
+ fallback=dict(status='FROZEN_CONTIGUOUS_SPLIT_NOT_PROOF',module=m,failed_task='0bd55c420d7d4959894ab5de37553dfc',cancelled_singleton_task='edfa2f5c71e24b5d9caaba4d044524df',original_source_sha256=man[m]['source_sha256'],source_sha256=sha(src),original_failed_log_sha256=sha(archive/'V31Batch229_002.local.strict.log'),original_manifest_sha256=PIN['PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json'],cancelled_singleton_source_sha256=prior['source_sha256'],row_count=8,subdivision=[4,4],charge=plans[m]['charge'],source_slice=plans[m]['source_slice'],changed_proof=target,exact_replacement='\n'.join(parts))
  fp=A/'ROW_LOCAL_FALLBACK_229_002.json';req(not fp.exists(),'fallback record already exists');fp.write_text(json.dumps(fallback,indent=2)+'\\n');fh=sha(fp)
  man[m]=dict(man[m],source_sha256=sha(src))
  print('ROW_LOCAL_FROZEN_CONTIGUOUS_SPLIT',json.dumps(fallback),flush=True)
@@ -142,7 +142,7 @@ def main():
   ss=['import '+m,'open ImbalancedChen','open P2HistoricSieveTableSemantics P2OriginalCompactPrimitive2DFast','open P2OriginalCompactPrimitive2DCheckedRows P2OriginalCompactPrimitive2DQuery','open P2OriginalCompactPrimitive2DCap P2OriginalCompactPrimitive2DLeaf','open P2OriginalCompactOriginalCertificateAcceptance','open P4AOriginalCompactIntegerPartition P4AOriginalCompactConcretePartition','open Certificates.P2HistoricQ80DefectLookup','open F031V31',f'namespace {name}',f'theorem exactSource : {ns}.source = {p["source_slice"]} := rfl']
   for k,t in types.items():ss.extend([f'theorem exact_{k} : {t} := {ns}.{k}',f'#print axioms {ns}.{k}'])
   for k in range(2):ss.extend([f'theorem exact_numeric_part{k} : {ns}.rowPart{k}.all (numericCheck (directIntegral {ns}.t {ns}.a) {ns}.l)=true := {ns}.numeric_part{k}',f'#print axioms {ns}.numeric_part{k}'])
-  ss.extend([f'theorem exact_parts_identity : '+ ' ++ '.join(ns+'.rowPart'+str(k) for k in range(8))+' = '+ns+'.rows := '+ns+'.numeric_parts_identity',f'#print axioms {ns}.numeric_parts_identity'])
+  ss.extend([f'theorem exact_parts_identity : '+ ' ++ '.join(ns+'.rowPart'+str(k) for k in range(2))+' = '+ns+'.rows := '+ns+'.numeric_parts_identity',f'#print axioms {ns}.numeric_parts_identity'])
   af.write_text('\n'.join(ss+['end '+name,'']))
   ast=compile(name,af)
   al=R/(name+'.strict.log');ak=R/(name+'.kernel.log')
