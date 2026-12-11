@@ -1,4 +1,6 @@
-import Block443ProviderComposition
+import DirectProviderCore
+import SourceBinding
+import ImbalancedChen.P4AOriginalCompactConcretePartition
 
 /-! Validation-only design prototype, NOT compiled.
 Actual DFS260 candidate values recovered by exact original producer replay.
