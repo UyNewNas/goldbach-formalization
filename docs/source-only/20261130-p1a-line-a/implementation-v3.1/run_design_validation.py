@@ -46,6 +46,8 @@ def main():
     ap.add_argument("--lean-path-file", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--phase", choices=["generic","dfs260","root"], default="generic")
+    ap.add_argument("--accepted-dir", type=Path,
+                    help="Previously validated generic phase; required for dfs260/root. No repeated generic compilation.")
     ap.add_argument("--lean", default="/opt/lean/bin/lean")
     ap.add_argument("--leanchecker", default="/opt/lean/bin/leanchecker")
     ap.add_argument("--strict-timeout", type=int, default=180)
@@ -59,8 +61,8 @@ def main():
     src, lib = out/"src", out/"lib"
     src.mkdir(); lib.mkdir()
     phase_names = m["phases"][args.phase]
-    if args.phase == "dfs260" or args.phase == "root":
-        phase_names = m["phases"]["generic"] + phase_names
+    if args.phase != "generic" and args.accepted_dir is None:
+        ap.error("--accepted-dir is required for dfs260/root")
     env = dict(os.environ)
     paths = [Path(s).resolve() for s in args.lean_path_file.read_text().strip().split(":") if s]
     existing = [p for p in paths if p.is_dir()]
@@ -90,6 +92,29 @@ def main():
             "provenance":"live object hash; compare against historical receipt"}
     record(result,report)
     seen = set(m["reuse"])
+    if args.phase != "generic":
+        prior = args.accepted_dir.resolve()
+        prev = json.loads((prior/"VALIDATION.json").read_text())
+        if (prev["ref"] != m["ref"] or prev["phase"] != "generic" or
+            prev["status"] != "DESIGN_PHASE_VALIDATED" or
+            prev["version"] != report["version"] or
+            prev["historical_inputs"] != report["historical_inputs"]):
+            stop("Prior generic phase has incompatible identity or status")
+        expected = m["phases"]["generic"]
+        if [r["module"] for r in prev["modules"]] != expected:
+            stop("Prior generic coverage mismatch")
+        for r in prev["modules"]:
+            name = r["module"]
+            if (r["strict"]["exit"] != 0 or r["kernel"]["exit"] != 0 or
+                sha(prior/"src"/(name+".lean")) != r["source_sha256"] or
+                sha(prior/"lib"/(name+".olean")) != r["object_sha256"] or
+                sha(prior/(name+".strict.log")) != r["strict"]["log_sha256"] or
+                sha(prior/(name+".kernel.log")) != r["kernel"]["log_sha256"]):
+                stop("Prior generic receipt mismatch: "+name)
+            seen.add(name)
+        env["LEAN_PATH"] = str(lib)+":"+str(prior/"lib")+":"+":".join(map(str,existing))
+        report["reused_generic_receipt_sha256"] = sha(prior/"VALIDATION.json")
+        record(result,report)
     # All source and dependency checks run before any Lean invocation.
     for entry in m["modules"]:
         name = entry["module"]
