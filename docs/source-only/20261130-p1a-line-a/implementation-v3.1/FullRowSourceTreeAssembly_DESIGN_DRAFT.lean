@@ -65,6 +65,9 @@ import V31RowChunk11304
 61 chunk modules must first supply exact GroupFacts with matching source and charge.
 No global list reduction or untrusted hash proof. -/
 open ImbalancedChen
+open scoped BigOperators
+open P2FirstIntegralSeriesSourceOnly P2OriginalCompactPrimitive2DSoundness
+open OriginalThirdFiniteReserveSourceOnly
 open P2OriginalCompactPrimitive2DCap P2OriginalCompactOriginalCertificateAcceptance
 open P4AOriginalCompactIntegerPartition P4AOriginalCompactConcretePartition
 open F031V31
@@ -617,10 +620,27 @@ theorem fullGroup : GroupFacts xs11306 ((fixedRows.drop 18).map toRect) original
 theorem finalCompact : originalCompactThirdCorrection ≤ (11960259849166 : ℝ) / 100000000000000 :=
   compactOfGroup xs11306 fullGroup
 
--- The other original root consumers take the identical fullGroup:
--- exactOfGroup xs11306 fullGroup
--- readableOfGroup xs11306 fullGroup
--- finiteOfGroup xs11306 fullGroup
+theorem finalExact :
+    4 / thirdPrefixTheta + originalFirstIntegral + actualExtendedThirdIdealFunctional ≤
+      ((∑ i, P2OriginalCertificateBudget.baseUpper i : ℚ) : ℝ) :=
+  exactOfGroup xs11306 fullGroup
+
+theorem finalReadable :
+    4 / thirdPrefixTheta + originalFirstIntegral + actualExtendedThirdIdealFunctional <
+      (680932614173843 : ℝ) / 10^14 :=
+  readableOfGroup xs11306 fullGroup
+
+theorem finalFinite :
+    ∃ e0 : ℝ, 0 < e0 ∧ e0 ≤ 1 / 384 ∧ ∃ m0 : ℕ,
+      ∀ (e : ℝ), 0 ≤ e → e ≤ e0 → ∀ (m : ℕ), m0 ≤ m →
+        (actualExtendedThirdFiniteFunctional e m ≤ originalCompactThirdCorrection +
+          (319683857488126290909150567 / 2^111 : ℝ) + originalDensityReserve / 4) ∧
+        (P4ASameRhoCompact.originalOrdinaryRoot + actualExtendedThirdFiniteFunctional e m ≤
+          (∑ i, currentUpperEighteenPositive i) + originalDensityReserve / 4) :=
+  finiteOfGroup xs11306 fullGroup
 end F031V31Rows
 #print axioms F031V31Rows.fullGroup
 #print axioms F031V31Rows.finalCompact
+#print axioms F031V31Rows.finalExact
+#print axioms F031V31Rows.finalReadable
+#print axioms F031V31Rows.finalFinite
