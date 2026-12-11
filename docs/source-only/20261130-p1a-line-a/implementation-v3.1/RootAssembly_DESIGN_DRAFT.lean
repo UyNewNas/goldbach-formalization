@@ -1,4 +1,4 @@
-import ProviderCatalog
+import GroupCore
 import ImbalancedChen.P4AOriginalCertificateFiniteEndpoint
 
 /-! Uncompiled design draft. The accepted original four consumers are reused
@@ -12,40 +12,6 @@ open P4AOriginalCompactCertificateConsumer P4AOriginalCompactIntegerPartition
 open P4AOriginalCompactConcretePartition OriginalThirdFiniteReserveSourceOnly
 open P4AOriginalCertificateBaseCost P4AOriginalCertificateFiniteEndpoint
 namespace F031V31
-
-/-- The certificate itself is an explicit parameter. All four claims refer
-to this exact list, not separately constructed copies. -/
-structure GroupFacts (xs : List Row) (rects : List Rect) (charge : ℤ) : Prop where
-  source : xs.map Row.rect=rects
-  geometry : ∀ row ∈ xs, GeometryOK row
-  numeric : ∀ row ∈ xs, NumericOK row
-  sum : (xs.map Row.upper).sum=charge
-
-theorem groupFromChecks
-    (ints : List (IKey × (ℤ × ℤ))) (logs : List (ℚ × I80))
-    (hI : ∀ e ∈ ints, integralAt e.1=e.2)
-    (hL : logs.all (fun e => checkLog e.1 e.2)=true)
-    (xs : List Row) (rects : List Rect) (charge : ℤ)
-    (hSource : xs.map Row.rect=rects)
-    (hSum : (xs.map Row.upper).sum=charge)
-    (hG : xs.all (geometryCheck (logCatalog logs))=true)
-    (hN : xs.all (numericCheck (integralCatalog ints) (logCatalog logs))=true) :
-    GroupFacts xs rects charge := by
-  obtain ⟨hg,hn⟩ := rowGroup_sound ints logs hI hL xs hG hN
-  exact ⟨hSource,hg,hn,hSum⟩
-
-theorem groupAppend (xs ys : List Row) (rx ry : List Rect) (sx sy : ℤ)
-    (hx : GroupFacts xs rx sx) (hy : GroupFacts ys ry sy) :
-    GroupFacts (xs++ys) (rx++ry) (sx+sy) := by
-  obtain ⟨hg,hn⟩ := row_join xs ys hx.geometry hy.geometry hx.numeric hy.numeric
-  exact ⟨row_map_join xs ys rx ry hx.source hy.source,hg,hn,
-    row_sum_join xs ys sx sy hx.sum hy.sum⟩
-
-theorem groupTransport (xs : List Row) (r s : List Rect) (a b : ℤ)
-    (h : GroupFacts xs r a) (hr : r=s) (hs : a=b) : GroupFacts xs s b := by
-  subst s
-  subst b
-  exact h
 
 -- Root targets have their exact frozen types; only the GroupFacts premise
 -- remains here. It must be constructed from checked data and original source.
@@ -77,9 +43,6 @@ theorem finiteOfGroup (xs : List Row)
   exists_original_certificate_finite_positive_endpoint xs h.source h.geometry h.numeric h.sum
 
 end F031V31
-#print axioms F031V31.groupFromChecks
-#print axioms F031V31.groupAppend
-#print axioms F031V31.groupTransport
 #print axioms F031V31.compactOfGroup
 #print axioms F031V31.exactOfGroup
 #print axioms F031V31.readableOfGroup
