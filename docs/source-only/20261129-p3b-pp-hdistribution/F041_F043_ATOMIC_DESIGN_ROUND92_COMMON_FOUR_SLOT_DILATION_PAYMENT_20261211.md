@@ -1,0 +1,51 @@
+# Round 92 — common four-slot dilation payment compatible with exact local correction and difference cuts
+
+Baseline 6d52691697718afdf829e5cb4766b19e2c83e44f, R91 re-read blob c4544a97f18428c77baacaaed0aed551f7b25d12. DESIGN ONLY. Frozen 1106, actual rho, S1/S2, hTail, F041 eight original fields and four NumericGates unchanged. New actual local payment: all cross terms with gcd(|h|,|h'|,s,s')>=x^(4sigma) in the R91 remaining local correction expansion. The proof uses exact common dilation, finite divisor inversion, original signed interval pointwise bounds and R90 zero-frequency accounting. It is compatible with R91 small difference cutoff when applied before that cutoff. No new external theorem/axiom, Lean edits/compile, accepted formula or actual row census. Low four-slot gcd, large difference joint correlation remains open.
+
+## S01 pinned source and exact representation
+
+R91 baseline above, R90 blob 9e0551012eec52ca4f24e07d0b5a08e909668e07, R89 blob f7134b77e1f3846e4ece27014eddbdc5d8765349, R87/R85 original conductor and fixed pair mask payments, frozen analytic appendix blob 7cf3bbb16cd8924565eb439e474e0674f04631da ana:W2-definition, ana:W3-definition, ana:bare-Cauchy-factor. Original sharp retained q positive majorant: original d positive integer, f signed nonzero |f|~F, a=df, n1,n2~U, n2=n1-aq, r1,r2~R,s2~S, c=n1 r2 s2, b=r1 n2 unit modulo c. Exact Iq independent of r1 and inner s,h, dFQ<=C U. Original s,s'~S unit mod Nc, 0<|h|,|h'|<=H, omega fixed signed interval indicator, |lambda'_s|<=1. H>=1 on nonempty support, H<=S eventually from original G1/G2 H/S<=x^(-9sigma+selectable eps). Polynomial scales, original divisor subpower. W*=U²R²S³, original Cauchy Wbare²<=x^eps U²/(dQ²R²S³) W3_q. Prior positive cuts leave c not dividing Nf, G_N=gcd(|Nf|,c)<x^(4sigma), m=c/G_N>=2, A0=Nf/G_N unit mod m. Actual c-unit sample weight retained; original Nc-unit s mask retained. R91 combined route: whole-conductor payments then R85 fixed symmetric far pair mask; R90 exact E,D,J terms with E=L M|m, t=m/E, e=E/D squarefree coprime D, J product of selected p||D, L=D/J,M=eJ, M squarefree, gcd(L,M)=1. Each term coefficient mu(e)/phi(M), exact gcd(k,m)=t, phase e(w_b k inv(ss')/m), k=hs'-h's, w_b mod E=A0 inv(b) I_L. New cut applies after R90 large-M and R91 whole small-L payment, before any k cutoff. No b-dependent pair masks. No assumption all rows satisfy R71.
+
+## D01–D03 exact four-slot dilation and divisor inversion
+
+D01 Define positive integer g4=gcd(|h|,|h'|,s,s') on original quadruples, well-defined since h,h' nonzero,s,s' positive. For real threshold B>=1 let F_B(g)=1_{g>=B}. On positive integers define eta_B(j)=sum_{l|j}mu(j/l) F_B(l). Then finite divisor inversion gives F_B(g)=sum_{j|g}eta_B(j), by reversing sums and sum_{d|n}mu(d)=1_{n=1}. eta_B(j)=0 for j<B and |eta_B(j)|<=tau(j). These identities are exact, including noninteger B and signed h via absolute values. All j|g4 divide s, hence coprime m and Nc, and j<=H. In sums may restrict to such j; a j not coprime Nc has empty original support. This is a signed exact decomposition, not a union bound on overlapping divisors of g4.
+
+D02 For fixed j>=B coprime Nc, restrict all four slots to multiples of j, and write s=j u,s'=j u',h=j v,h'=j v'. Put S_j=S/j, H_j=H/j. On nonempty support j<=H<=S, so S_j>=H_j>=1. u,u'~S_j, gcd(u u',Nc)=1. v,v' nonzero signed integers in exact intervals obtained by dividing original integer interval by j (take ceiling/floor endpoints), with |v|,|v'|<=H_j. The coefficient lambda'_{j u} still one-bounded. Original far pair mask becomes fixed mask in u,u' by substitution, independent of additive multiplier. Exact integer k=j² k_j with k_j=v u'-v' u. Since j is a unit modulo m,
+ gcd(k,m)=gcd(k_j,m), and
+ k inv(ss') = k_j inv(u u') mod m.
+Thus the exact E mask and the original phase in every fixed R90 term are preserved, with shorter h and s lengths and no extra phase shift. This is distinct from a large gcd(s,s') cut only; both short-frequency slots must share the common dilation.
+
+D03 For each j define a^{(j)}_u(z)=lambda'_{j u} sum_{v in exact divided interval} e(z v inv(u)/m), with all original unit restrictions. Let F_j(z) be sum over fixed mapped pair mask of a^{(j)}_u(z) conj(a^{(j)}_{u'}(z)). Expanding gives exactly the original all-four-divisible sum before the E mask. The equality D02 for k_j does not require any bound on j beyond the original support or coprimality with m. The additive multiplier z may be any residue, not necessarily a unit. No arbitrary |k| cutoff inserted in F_j.
+
+## A01–A03 exact conductor mask and finite average bound after dilation
+
+A01 Fix remaining E,D,J from R90, and recall t=m/E. Since E>1 (D>1), exact E condition on k_j is 1_{gcd(k_j,m)=t}=sum_{r|rad(E)}mu(r)1_{tr|k_j}; this vanishes on k_j=0 as required. For each d'=tr|m the finite additive orthogonality identity gives
+ sum_{j-dilated original pairs,h} weights 1_{d'|k_j} e(w_b k_j inv(u u')/m)
+ = (1/d') sum_{l=0}^{d'-1} F_j(w_b+l m/d').
+This is R90 A03 applied to the scaled actual interval and fixed pair mask, justified by D02. j and d' are different indices; d' depends on t,r only. All actual h signs retained.
+
+A02 For z!=0 mod m, use the elementary pointwise argument of R90 B01 with S_j,H_j: for u in (S_j,2S_j], centered t_u congruent z inv(u) modulo m is nonzero; integer u t_u is nonzero, congruent z mod m, |u t_u|<=2S_j Y when |t_u|<=Y. Count at most 1+4S_jY/m possible products, at most divisor-subpower factorizations each. The divided signed interval is contiguous (or empty); geometric sum <=C min(H_j,m/|t_u|) on nonempty interval H_j>=1. Dyadic layers give sum_u|a^{(j)}_u(z)|<=x^eps S_j since H_j<=S_j. Therefore |F_j(z)|<=x^eps S²/j² uniformly for every nonzero z, including nonunits. At z=0 trivial |F_j(0)|<=C S_j² H_j²=C S²H²/j^4, since at most O(S_j) u slots and O(H_j) frequencies each. Constants independent of j,B,outer data; divisor/log factors polynomial in x and eps selectable. Pair masks only reduce absolute positive bounds.
+
+A03 As R90 B02, shifts w_b+l m/d' distinct mod m; at most one zero and if it occurs E/r divides w_b. Because w_b unit at all primes of L and r squarefree, this forces L squarefree and L|r, hence M d'=M t r>=m. Including coefficient 1/phi(M)<=tau(M)/M, for each fixed j,E,D,J,r obtain
+ normalized pointwise magnitude /S² <=x^eps [1/(M j²)+H²/(m j^4)].
+The zero-frequency term follows from M d'>=m, not a separate upper bound on 1/d'. This retains exact conductor support after common dilation. Sum r at cost tau(m). No assumptions on cancellation between signed terms.
+
+## P01–P03 strict payment and compatibility
+
+P01 Apply D01 to original g4>=B mask and use A03 for each j>=B with |eta_B(j)|<=tau(j)<=x^eps. Summing elementary convergent tails
+ sum_{integer j>=B} j^-2<=C/B, sum j^-4<=C/B³
+(valid also B=1 by absolute constants) gives per fixed E,D,J,b normalized bound
+ x^eps [1/(M B)+H²/(m B³)].
+No need to assume j divisor of one fixed number in this sum; summing all integers is allowed because of summable weights. Uniform in b and actual deterministic coefficients. This is an actual signed-term upper bound on g4>=B, not a bound on number of tuples or a coefficient model. The full h/h' intervals are used prior to k localization.
+
+P02 Choose B=x^(4sigma). On R71 endpoint class, H²/m<=x^(-.20134125) by R90 P01, and M>=1. Thus bound <=x^(-4sigma+eps). Summing over at most tau(m)^3 original E,D,J indices, nonnegative sample weights mass <=C RQ, then O(F U R S) original outer tuples and dFQ<=C U, yields
+ |W3_g4large| <=x^(-4sigma+eps) W*/d.
+This is an additional region on the remaining exact correction terms, including M=1,L=m if g4 large. It does not require the already paid large slot gcd(s,s')>=H x^(4sigma); on near-max H the four-slot gcd cut may apply below that threshold. We have not enumerated actual occupied terms or proved this region nonempty in every row. On other scale classes use literal P01 with actual H²/m; no universal fixed cutoff claimed.
+
+P03 Disjoint combined order: original positive outer cuts, original complete conductor payments, R85 fixed far pair graph payment, R90 local expansion, pay M>=x^4sigma with all frequencies, R91 C03 pay L<=UR*x^.001 with all frequencies, then pay g4>=x^4sigma on remaining terms by P02. On g4<x^4sigma complement, apply R91 B01–C02 small k energy estimates because these are positive collision upper counts valid for ANY fixed subset of original h,h',s,s' independent of b. Thus no additional estimate on intersections needed; no double-counting of small k or earlier far-pair cuts. Keep exact original E mask and actual coefficients on complement. Do not infer that R89 b-dependent quotient cuts can be combined from this argument.
+
+## R01–R02 exact residual and F041 boundary
+
+R01 Remaining R71 exact correction aggregate is R91 A03 with high D|m in previous unpaid class, E=LM,t=m/E, M<x^4sigma, L>UR*x^.001, far original pair mask, g4<x^4sigma, |k|>max(x^.1952,K_corr(L,M)), exact gcd(k,m)=t. Need absolute signed sum over original sample and outer data <=C(W*/d)x^-2sigma with strict reserve. Still UNPROVED, notably M=t=1,L=m and coprime s,s' automatically g4=1. R88 independent moment barrier persists there. No claim of a proof of all residuals, no new external hypothesis. This round contributes a mathematically compatible local cut, not a solution of the main joint correlation.
+
+R02 Read F041 actual signed trace source blob fcd1b015e6ca2bfed6361dead6adca27e8a36ced, actual regular sieve application blob 01db5a8c8d88cc712dc3e4d868b30f4b53ed7ca3, actual regular packet assembly blob 5d6df7c7a096f716bbd5baa3ef76b2de1467d822. The actual normalized rows, measures, interval and divisor-absorption adapters are already implemented; their remaining raw same-family classical premises are not proved by this round. No duplicate adapter construction. Original F041 eight real source-to-Lean bindings/P43 source and receipt, F043 general discrete word geometry beyond R71 and P57/P01/P62 complete consumer return remain open. Original four gates unchanged, no new inhabitant of LegalPartition G3. 12 local nodes S01,D01–03,A01–03,P01–03,R01–02. No Lean edits/compile or accepted formula. construction_ready=false.
