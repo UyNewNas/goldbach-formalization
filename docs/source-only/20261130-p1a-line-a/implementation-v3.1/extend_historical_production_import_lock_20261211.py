@@ -43,7 +43,18 @@ def main():
    if dst.resolve()!=f.resolve():raise RuntimeError('overlay mismatch '+str(dst))
    files[str(dst.relative_to(overlay))]={'target':str(f),'sha256':sha(f)}
  lock=P/'audit/HISTORICAL_EXTENSION_LOCK.json';lock.write_text(json.dumps(files,sort_keys=True,separators=(',',':'))+'\n')
- path=f'{P}/lib:{P}/locked-imports:{overlay}'
+ # Lean selects the first root containing a package prefix. The split
+ # overlay cannot supply new ImbalancedChen modules behind the base root.
+ # Build a separate combined tree of file symlinks, never mutate the base.
+ combined=P/'historical-combined-imports';combined.mkdir(exist_ok=True)
+ base_files=json.loads((P/'audit/LOCKED_IMPORTS.json').read_text())
+ for rel,v in {**base_files,**files}.items():
+  if rel in base_files and rel in files and base_files[rel]['sha256']!=files[rel]['sha256']:raise RuntimeError('file conflict '+rel)
+  target=pathlib.Path(v['target'])
+  dst=combined/rel;dst.parent.mkdir(parents=True,exist_ok=True)
+  if not dst.is_symlink():dst.symlink_to(target)
+  if dst.resolve()!=target.resolve() or sha(dst)!=v['sha256']:raise RuntimeError('combined identity '+rel)
+ path=f'{P}/lib:{combined}'
  live=closure(path,['CanonicalRootContract','Block0071','HistoricalTransport','TableBatch0098b'],'HistoricalExtendedClosure')
  for n,f in base.items():
   if live[n]!=f:raise RuntimeError('base path changed '+n)
