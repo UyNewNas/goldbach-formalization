@@ -19,10 +19,12 @@ def prefixKeys (b : ℕ) (xs : List (ℕ × Pair)) : List (ℕ × Pair) :=
   xs.map (fun e => (128*b+e.1,e.2))
 
 def tableReadCheck (cur : Array HistoricNode) (e : ℕ × HistoricNode) : Bool :=
-  decide (e.1 < 128) && decide (lookup cur e.1=e.2)
+  (decide (cur.size=128) && decide (e.1 < 128)) &&
+    decide (cur[e.1]?=some e.2)
 
 def prefixReadCheck (u : Array Pair) (e : ℕ × Pair) : Bool :=
-  decide (e.1 ≤ 128) && decide (u[e.1]?.getD (0,0)=e.2)
+  (decide (u.size=129) && decide (e.1 ≤ 128)) &&
+    decide (u[e.1]?=some e.2)
 
 theorem tableKeys_bound (tiles : ℕ → Array HistoricNode) (b : ℕ)
     (hb : b < 1280) (cur : Array HistoricNode) (hc : cur=tiles b)
@@ -34,8 +36,9 @@ theorem tableKeys_bound (tiles : ℕ → Array HistoricNode) (b : ℕ)
   subst e
   have hh := (List.all_eq_true.mp h) v hv
   simp only [tableReadCheck,Bool.and_eq_true,decide_eq_true_eq] at hh
+  have hv' : lookup cur v.1=v.2 := by simp [lookup,hh.2]
   exact ⟨by unfold idx; omega,
-    tableRead_bind tiles b v.1 (idx b v.1) cur v.2 hh.1 rfl hc hh.2⟩
+    tableRead_bind tiles b v.1 (idx b v.1) cur v.2 hh.1.2 rfl hc hv'⟩
 
 theorem prefixKeys_bound (A : ℕ → Array Pair)
     (hJoin : ∀ b, b+1 < 1280 → PrefixBoundary A b)
@@ -47,8 +50,9 @@ theorem prefixKeys_bound (A : ℕ → Array Pair)
   subst e
   have hh := (List.all_eq_true.mp h) v hv
   simp only [prefixReadCheck,Bool.and_eq_true,decide_eq_true_eq] at hh
+  have hv' : u[v.1]?.getD (0,0)=v.2 := by simp [hh.2]
   exact ⟨by omega,
-    prefixRead_bind A hJoin b v.1 (128*b+v.1) u v.2 hb hh.1 rfl hu hh.2⟩
+    prefixRead_bind A hJoin b v.1 (128*b+v.1) u v.2 hb hh.1.2 rfl hu hv'⟩
 
 theorem memFacts_append {α : Type} (P : α → Prop) (xs ys : List α)
     (hx : ∀ e ∈ xs, P e) (hy : ∀ e ∈ ys, P e) :
