@@ -55,7 +55,7 @@ def main():
  archive=A/'RowLocalFailedAttempt_f685ea8d2d0d46469eff652c9986fbda_004'
  req(not archive.exists(),'failure archive already exists')
  original=src.read_bytes()
- req(sha(original)==man[m]['source_sha256'],'original 004 source identity')
+ req(hashlib.sha256(original).hexdigest()==man[m]['source_sha256'],'original 004 source identity')
  req(not (L/(m+'.olean')).exists() and not (L/(m+'LocalAudit.olean')).exists() and not (A/(m+'LocalAudit.lean')).exists() and not (R/(m+'.local.json')).exists() and not (R/(m+'.local.pending.json')).exists(),'partial object or accepted receipt')
  req(sha(A/'PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json')==PIN['PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json'],'changed original source manifest')
  fail=R/(m+'.local.strict.log');err=fail.read_text()
