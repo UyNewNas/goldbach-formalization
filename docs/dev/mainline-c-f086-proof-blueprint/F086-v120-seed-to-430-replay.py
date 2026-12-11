@@ -26,6 +26,18 @@ w1,o,e,old,mid,final=map(load,sources)
 f=next(a for a in final["arms"] if F(a["K"])==F(6761767,1000000))
 bases={(r["kind"],r["index"]):int(r["base"]) for r in f["action_constants"]}
 assert len(bases)==106
+assert len(mid["updates"])==106
+direct_diffs=[]
+for row in mid["updates"]:
+    anchor,km,kf,slope=map(F,(row["anchor_K"],mid["K"],f["K"],row["affine_slope_lower"]))
+    assert anchor>=km>=kf and slope>=0
+    old_base=int(row["old_base"])
+    new_base=old_base+(Q*(anchor-km)*slope)//1
+    assert new_base==int(row["new_base"])
+    final_base=new_base+(Q*(km-kf)*slope)//1
+    assert final_base==bases[row["kind"],row["index"]]
+    direct_diffs.append(old_base+(Q*(anchor-kf)*slope)//1-final_base)
+assert sorted(direct_diffs)==[0]*55+[1]*51
 logs=list(map(int,w1["log_weight_lower_numerators"]))
 assert len(logs)==200
 for j,v in enumerate(logs):
