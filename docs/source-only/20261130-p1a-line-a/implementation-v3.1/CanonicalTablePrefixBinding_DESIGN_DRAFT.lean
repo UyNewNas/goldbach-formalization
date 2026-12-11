@@ -88,7 +88,8 @@ theorem localPrefixCheck_step (b : ℕ) (cur : Array HistoricNode)
     (k : ℕ) (hk : k < 128) :
     advance (lookup tableArray) (128*b+k) (u[k]?.getD (0,0)) =
       u[k+1]?.getD (0,0) := by
-  have hAll := (Bool.and_eq_true.mp hc).2
+  simp only [localPrefixCheck, Bool.and_eq_true] at hc
+  have hAll := hc.2
   exact prefixStepO_sound _ ht _ _ _
     (pairCheck_sound _ _ ((List.all_eq_true.mp hAll) k (List.mem_range.mpr hk)))
 
