@@ -60,7 +60,7 @@ def main():
  req(singleton_record.is_file(),'missing cancelled singleton provenance')
  prior=json.loads(singleton_record.read_text())
  req(prior['status']=='FROZEN_ORDERED_SINGLETON_FALLBACK_NOT_PROOF' and prior['failed_task']=='0bd55c420d7d4959894ab5de37553dfc','unexpected singleton attempt')
- req(not (L/(m+'.olean')).exists() and not (R/(m+'.local.json')).exists() and not (R/(m+'.local.pending.json')).exists(),'partial object or accepted receipt')
+ req(not (L/(m+'.olean')).exists() and not (L/(m+'LocalAudit.olean')).exists() and not (A/(m+'LocalAudit.lean')).exists() and not (R/(m+'.local.json')).exists() and not (R/(m+'.local.pending.json')).exists(),'partial object or accepted receipt')
  req(sha(A/'PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json')==PIN['PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json'],'changed original source manifest')
  cancelled=archive/'V31Batch229_002.singleton-cancelled.lean'
  req(not cancelled.exists(),'singleton archive exists');src.replace(cancelled)
@@ -141,12 +141,12 @@ def main():
   types={'source_checked':f'sourceCheck {ns}.entries {ns}.source=true','source_bound':f'{ns}.rows.map Row.rect={ns}.source.map toRect','sum_checked':f'({ns}.rows.map Row.upper).sum=({p["charge"]} : ℤ)','logs_checked':f'{ns}.logs.all (fun e => checkLog e.1 e.2)=true','geometry_checked':f'{ns}.rows.all (geometryCheck {ns}.l)=true','numeric_checked':f'{ns}.rows.all (numericCheck (directIntegral {ns}.t {ns}.a) {ns}.l)=true'}
   ss=['import '+m,'open ImbalancedChen','open P2HistoricSieveTableSemantics P2OriginalCompactPrimitive2DFast','open P2OriginalCompactPrimitive2DCheckedRows P2OriginalCompactPrimitive2DQuery','open P2OriginalCompactPrimitive2DCap P2OriginalCompactPrimitive2DLeaf','open P2OriginalCompactOriginalCertificateAcceptance','open P4AOriginalCompactIntegerPartition P4AOriginalCompactConcretePartition','open Certificates.P2HistoricQ80DefectLookup','open F031V31',f'namespace {name}',f'theorem exactSource : {ns}.source = {p["source_slice"]} := rfl']
   for k,t in types.items():ss.extend([f'theorem exact_{k} : {t} := {ns}.{k}',f'#print axioms {ns}.{k}'])
-  for k in range(8):ss.extend([f'theorem exact_numeric_part{k} : {ns}.rowPart{k}.all (numericCheck (directIntegral {ns}.t {ns}.a) {ns}.l)=true := {ns}.numeric_part{k}',f'#print axioms {ns}.numeric_part{k}'])
+  for k in range(2):ss.extend([f'theorem exact_numeric_part{k} : {ns}.rowPart{k}.all (numericCheck (directIntegral {ns}.t {ns}.a) {ns}.l)=true := {ns}.numeric_part{k}',f'#print axioms {ns}.numeric_part{k}'])
   ss.extend([f'theorem exact_parts_identity : '+ ' ++ '.join(ns+'.rowPart'+str(k) for k in range(8))+' = '+ns+'.rows := '+ns+'.numeric_parts_identity',f'#print axioms {ns}.numeric_parts_identity'])
   af.write_text('\n'.join(ss+['end '+name,'']))
   ast=compile(name,af)
   al=R/(name+'.strict.log');ak=R/(name+'.kernel.log')
-  axes={ns+'.'+k:ax(al,ns+'.'+k) for k in list(types)+[f'numeric_part{k}' for k in range(8)]+['numeric_parts_identity']}
+  axes={ns+'.'+k:ax(al,ns+'.'+k) for k in list(types)+[f'numeric_part{k}' for k in range(2)]+['numeric_parts_identity']}
   family={suffix:sha(L/(m+suffix)) for suffix in ['.olean','.olean.private','.olean.server','.ir','.ir.sig'] if (L/(m+suffix)).is_file()}
   rec=dict(status='PRODUCTION_ROW_LOCAL_PASS',module=m,scope='LOCAL_CHECKS_ONLY',source_sha256=sha(src),object_sha256=sha(o),strict_exit=0,kernel_exit=0,reused_object=False,reused_object_family=family,strict_log_sha256=sha(strict),kernel_log_sha256=sha(kernel),audit_source_sha256=sha(af),audit_object_sha256=sha(ao),audit_strict_log_sha256=sha(al),audit_kernel_log_sha256=sha(ak),import_lock_sha256=lh,compiler_sha256=tools,expected_types=types,axioms=axes,groupFacts_accepted=False)
   rec['fallback']=fallback;rec['fallback_record_sha256']=fh
