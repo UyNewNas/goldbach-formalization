@@ -42,7 +42,7 @@ Exact margin:
   181/1000 - 1575/8704 = 53/1088000 > 0.
 No decimal approximation is used in the certificate.
 
-Thus it is sufficient to replace the original D1 contribution by a uniform factor |𝔞|^(-181/1000) relative to its original (|𝔞| nu)^vartheta packet cost, uniformly in the original divisor nu|𝔞^infty. The frozen analytic appendix gives c0*x<=|𝔞|<=x^(1+kappa), so r=log_x |𝔞|=1+O(kappa+1/log x); therefore |𝔞|^(-181/1000)=x^(-r*181/1000), which eventually exceeds the required x-saving with the above fixed positive gap. Here 𝔞 is the local moving residue, not the global even target N. Choose the free analytic x^epsilon below (53/1088000)/4 and keep the original kappa, Mellin-variation, and beta reserves. Do not replace this conversion by silently identifying x and N.
+Thus it is sufficient to replace the original D1 contribution by a uniform factor |𝔞|^(-181/1000) relative to its original (|𝔞| nu)^vartheta packet cost, uniformly in the original divisor nu|𝔞^infty. The frozen analytic appendix gives c0*x<=|𝔞|<=x^(1+kappa), so r=log_x |𝔞|=1+O(kappa+1/log x); therefore |𝔞|^(-181/1000)=x^(-r*181/1000), which eventually exceeds the required x-saving with the above fixed positive gap. Here 𝔞 is the local moving residue, not the global even target N. Choose the free analytic x^epsilon below (53/1088000)/4 and keep the original kappa, Mellin-variation, and beta reserves. Do not replace this conversion by silently identifying x and |𝔞|.
 
 ### Other terms are not strengthened
 
