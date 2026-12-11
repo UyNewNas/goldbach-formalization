@@ -1,5 +1,6 @@
 import CanonicalRangeAssembly
-import Block443ProviderComposition
+import DirectProviderCore
+import SourceBinding
 
 /-! Uncompiled design: generic batched sparse binding and group pack.
 No proof of original input equality is replaced by a hash or external Bool. -/
