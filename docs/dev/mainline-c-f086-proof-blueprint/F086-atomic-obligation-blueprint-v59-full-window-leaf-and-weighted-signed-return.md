@@ -1,0 +1,56 @@
+# F086 V59 — full-window leaf adapter and exact weighted signed return
+
+Baseline V58 23de15824f1047e37144f2427e5fdb583e6e4613. DESIGN ONLY. Preserve original 1106 target, E=false, ALL16, H248/n48, K0/B48, exact physical coefficients and fixed Q. No Lean edits/build, no new axiom, no numerical certificate replay. This round closes the local full-window leaf adapter at the mathematical blueprint level (conditional on V55–V58 transport and the original shared suppliers); not actual signed analytic closure.
+
+## 1. Verified sources and distinction clean versus native
+
+Read at baseline:
+- P2EnhancedNegativeSingletonBase.lean: negative_singleton_base_of_child_lower, native_singleton_le_manuscript, exists_singleton_trim_theta_budget. The first accepts generic eta>0, epsilon>0, delta>0, delta<=1, delta<=epsilon/12, a native child lower function, and returns the CLEAN manuscriptSingle lower bound including the exact native signed child errors. This is the correct leaf supplier. negative_singleton_native_window_lower alone returns fourthRowMotherSingle, which is NOT the clean manuscriptSingle of the leaf comparison; do not substitute it without trim.
+- P2EnhancedTwentyOneManuscript.lean: manuscriptSingle sums cleanCount over primeWindow 1; manuscriptPair has strict lower endpoints and p<q; manuscriptLocal=4 clean z0+clean z1-three singles+two pairs+manuscriptSwitched. twentyOne comparison already used exactly in V58.
+- P5ZU1011OriginalSameQSeedFeedbackCounts.lean: seed_twentyOne_feedback_split proof exposes the literal full 21-term decomposition prior to extraction, including exact ordinary and moving terms, tail and clean anchors. retainedPairFamily and retainedPair_mask_iff apply to full windows, independent of extractedPairSet. retainedPairActualCut, retainedPairNativeCut, retainedPairCap match native full coefficient. Original ordinary_remainder_le_retained and moving_remainder_le_retained proofs contain strict-domain embedding BEFORE subtracting the extracted count. Use these prefixes at leaf; never set extractedPairSet=empty in a theorem about actual feedback extraction.
+- P5ZU1011OriginalSameQSeedPairs.lean: gammaFiveSixLongAP is seedPairAPPart seedOrdinaryPairPrimes (cap ceil z0) pairChildCutoff, with pairChildCutoff=min(z0,sqrt R).
+- P5ZU1011OriginalSameQSeedMovingPairs.lean: gammaSevenEightLongAP is seedPairAPPart seedMovingPairPrimes (cap N) movingChildCutoff, with movingChildCutoff=min(p,sqrt R) where p is smaller prime. These agree exactly with full retainedPairFamily false/true and native cut/cap in feedback file. seedPairAPPart_split splits at actual physical modulus threshold.
+- P5ZU1011OriginalSameQSeed.lean: gammaTwoFourLongAP sums over primeWindow (b*N) z0 z_j and actualLowerSmallRoughModuli/actualLowerSmallRoughRho with cap=N, w=N^(beta^2), L=N^beta, residual Q/(bp), constant z0, signed primeAPError; outer coefficient -1. Root theorem exists_cell_gammaTwoFour_long uses native, not clean; leaf use cleaner supplier above.
+- exists_cell_feedback_remainder_upper gives exact scalar budget and six signed terms, with -seedSingletonFeedbackLong at internal nodes. No conclusion that full-window signed terms equal feedback-complement ones.
+
+## 2. Common setup and leaf atoms
+
+Fix i=4, one path k, admitted S_k/D_k as V55, a4=417/3125000; eta=a4/(227/50), choose a common etaStar=a4/(2*(227/50)) for native negative bounds at all depths. Confirm eta4=417/14187500, 1/eta4<34023. Root original ell<153/256; betaMax=153/256-ell>0. Actual old prime word, marks and gates unchanged. b>0, b coprime N, Q=N^ell<=N, U=Q/b>=N^a4>1, z0>=N^eta>=N^etaStar, z0<=U<=N, each prime factor of b>=N^etaStar. All derived by V55/V58, no new family.
+
+L01 V58 actual hclean extracted from eventually_seed_literal_feedback_and_mass:
+ 5 C_b <= manuscriptWSeedChildTwentyOne N b Q + d Theta_b
+ uniformly eventually, with C_b=literalCount N b (cutoff Q b 11/5). Exact original decomposition into A (two anchors weights4,1), -S_j (3 clean singles), P_j (2 strict ordinary pair), V_j (2 strict moving), and 13 switched-tail occurrences. Sum over S_k, use exact Theta singleton/image identity. No extraction or extra factor five on switched tail.
+
+L02 choose d>0 below 1, delta=min(1,d/36) (since per-singleton tolerance d/3 and delta<= (d/3)/12). Instantiate exists_singleton_common_beta_log_child_lower etaStar delta betaMax, then negative_singleton_base_of_child_lower etaStar (d/3) delta. Uniform T before N,b,Q,cap. Set cap=N, s0=227/50, t in {11/5,29/10,61/25}; each meets 2<=t<=s0<=5, 2<=s0*(1-1/t), floor and old prime factor conditions. Exact output:
+ (singletonBase(s0,t)-d/3)Theta_b + sum actual signed childError <= manuscriptSingle N b z0 (cutoff Q b t).
+ Sum three: (sum singletonBase-d)*M_k + AP_full <= S_clean. The signed AP is actual gammaTwoFourAPPart all; no selected feedback window or raised cutoff. Identify atomTheta via source singleton identity; childError expands to same rho, support and primeAPError, cap N.
+
+L03 V58 generic common_beta_short_marked_singleton_log_saving_on_windows with fixed rank12 path, W=1, U exponent3, actual windows primeWindow(b*N), constant cut z0, same beta and cap N. Exact split at X2; |AP_short|<=r2 H_N eventually. Hence -S_clean <= -(sum singletonBase-d)M_k - gammaTwoFourLongAP + r2 H_N. Negative sign matters. Do not use fourthRowMotherSingle as a lower bound on clean without L02.
+
+L04 strict ordinary full pair: map original ordered pair to (smaller,larger) by swap; source manuscriptPair=sum over open ordinaryDomain. Inclusion in seedPairPrimes 1 via strict->weak lower endpoints and same strict uppers, nonnegative cleanCount. Split native full pair at original wall p^2*q<U vs >=U, yielding retainedPairFamily false 1 and independent seedCleanCornerCount for tag0, equality belongs to corner. Tag1 entire ordinary pair. This is the prefix of ordinary_remainder_le_retained up to hsplit, BEFORE extractedPairSet subtraction. No extra corner for tag1.
+L05 strict moving full pair: map (p,q) to word [p,q]; source manuscriptGamma for tags7,8 has exact length2, p<q, actual open intervals. Original moving_remainder_le_retained proof hA/hwhole embeds words into retainedPairFamily true 1, cutoff smaller p. Use nonnegative cleanCount. No corner for moving. No extracted count subtraction at leaf.
+
+L06 for either full family apply V56 pointwise upper, mask equivalence, centre payment, full main mass bound, generalized fixed-floor short AP proof (explicit exponent etaStar or eta). Unlike feedback internal nodes use P=retainedPairFamily moving (mask N for native, mask 1 for literal), not seedRetainedPairComplement. Short label rank14, tag-slot injection exactly as V56 P11; no extracted mass. Actual full signed AP by seedPairAPPart_split with exact original cap and min cutoff. Unfold false/true and definitions; full long equals gammaFiveSixLongAP / gammaSevenEightLongAP respectively, not seedRetainedPairLong. Obtain full clean pair costs <=(1+d)(I_ordinary+d)M_k + gammaFiveSixLongAP + r3 H_N + cleanCorner, and analogous moving (without corner).
+L07 anchors V56 G01-G07; cleanCorner+13 tail transfer V57 C07 <= native corner+tail+d M_k. Native compact bound V57 C01-C06; density same original rho <=K0 singularSeries/logN, corner relative tolerance d/K0 and tail bulk d plus arbitrary unit allowance. Thus corner <=(K0 omegaCap*s0/4*badMassLog+d)M_k + PPcorner + reserve H_N, tail <=K0(frozenSwitchNonunitMass+d)M_k+PPtail+reserve H_N. V58 generalized finite-band proof supplies required scales by local implementation. Same rank indicator per path and tag. Full actual signs +1, unit mass paid but not removed from signed support.
+
+L08 scalar assemble. Define base=4Fhat(s0)+Fhat(353/100)-sum singletonBase; pairs=I_ordinary+I_moving; corner=K0 omegaCap*s0/4*badMassLog; tail=K0 frozenSwitchNonunitMass. Original frozen scalar theorem and frozenSwitchNonunitMass_cost_le give base+pairs+corner+tail<=5(1-A), A=20249/1e6. Sum L01–L07. Relative slack <=5d+(1+d)(pairs+2d)-pairs+K0*d <= (9+|pairs|+K0)*d using d<=1. Choose d=min(1,epsilon/(10+|pairs|+K0)) for epsilon>0. Fixed reserves distributed over anchor, single, ordinary, moving, corner, tail, unit; use reserve/7 per term and reserve/7^4 per path. Result
+ 5 C4 <= [5(1-A)+epsilon] M4 + L4 + reserve H_N,
+ L4 = sum over actual paths of [gammaOneLongAP - gammaTwoFourLongAP + gammaFiveSixLongAP + PPcorner + gammaSevenEightLongAP + PPtail].
+ No extra factor five or artificial feedback subtraction. If L4<=r H_N eventually, set epsilon<=5(A-.02)=1245/1e6 to get C4<=.98 M4+(reserve+r)/5 H_N. Hence D09 local adapter mathematically explicit, conditional shared density and signed estimates and prior local proofs. D09 not yet proved or kernel accepted.
+
+## 3. Exact combined signed return, optional weaker target than five separate depth estimates
+
+V54 internal D08 gives for i=0..3:
+ R_i <= [5(1-A)+v_i] M_i - M_(i+1) + L_i + e_i H_N,
+ 5 C_i <= R_i+C_(i+1)+u_i M_i,
+ M_(i+1)>=.65 M_i.
+ L_i is exact original six-term signed combination on actual depth-i paths: +anchor -feedback-single +retained-ordinary +PPcorner +retained-moving +PPtail. L4 uses L08 full windows, not complements. All errors e_i are absolute H_N scale after summing paths. Define D_i=M_i-C_i, j4=.02, epsilon4<=5(A-.02), j_i=A-(u_i+v_i)/5+.13 j_(i+1). Choose tolerances so j_i>0. Then D4>=j4 M4 -(L4+e4 H_N)/5. Subtract internal count inequality:
+ D_i >= [A-(u_i+v_i)/5] M_i + D_(i+1)/5 -(L_i+e_i H_N)/5.
+ Induct without assuming sign of L_i, using j_(i+1)>=0 and M_(i+1)>=.65 M_i:
+ D0 >= j0 M0 - sum_{i=0}^4 L_i/5^(i+1) - H_N*sum_{i=0}^4 e_i/5^(i+1).
+ This differs from V54 bookkeeping only in treating leaf error before division by 5; if e4 is already in C4 units use e4/625 instead. Never divide twice.
+ Exact required aggregate signed upper target (sufficient): for every r>0, eventual sum_i L_i/5^(i+1)<=r H_N with actual original coefficients, same rho, actual windows and actual marks. Separate estimates L_i<=r_i H_N imply it, but not necessary; cancellations across depths may be used ONLY if actual combined supplier proves this exact weighted expression. This is an algebraic alternative, not mandatory stronger research target. No absolute values of long terms, no assertion that such cancellation exists. Original J4=.023273777353 exceeds .02327 with margin and tolerances from V54; absolute error paid by original count reserve. Thus exact dependency boundary for short seed recursion is isolated.
+
+## 4. Remaining blockers and scope
+
+All six local routes and full-window leaf adapters now explicit, source signatures checked where stated; private helpers require local reproduction or visibility changes after design closure. V58 finite-band proof must still be implemented and checked (upstream nonunit source path 404). Actual F023/F037 same-rho density and F041/F043 signed AP/PP providers remain unresolved, including admissible full/selected gates, overflow support and actual original coefficient on descendants (V53 strict cap caveat). No proof that arbitrary larger marked ranks satisfy F041/F043; don't silently elevate generic short/compact upper theorem to long estimate. H248 all state transitions and B48 actual row checker still open. This is the local short Seed route only. design_complete=false, construction_ready=false, kernel_accepted=false.
