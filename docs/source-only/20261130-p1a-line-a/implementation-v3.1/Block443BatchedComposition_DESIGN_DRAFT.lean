@@ -568,7 +568,7 @@ theorem factsJoin23 (h : Checks) : GroupFacts rowsJoin23 rectsJoin23 (6330140066
     (groupAppend rowsJoin11 rowsJoin22 _ _ (201214347276158757335 : ℤ) (431799659343810506059 : ℤ) (factsJoin11 h) (factsJoin22 h))
     rfl (by decide +kernel)
 
-theorem sourceJoinIdentity : rectsJoin23 = rows_443.map toRect := by decide +kernel
+theorem sourceJoinIdentity : rectsJoin23 = rows_443.map toRect := by rfl
 theorem rowsJoinIdentity : rowsJoin23 = F031V31Block443Pilot.rows := by rfl
 theorem block443OfBatches (h : Checks) :
     GroupFacts F031V31Block443Pilot.rows (rows_443.map toRect) (633014006619969263394 : ℤ) := by
