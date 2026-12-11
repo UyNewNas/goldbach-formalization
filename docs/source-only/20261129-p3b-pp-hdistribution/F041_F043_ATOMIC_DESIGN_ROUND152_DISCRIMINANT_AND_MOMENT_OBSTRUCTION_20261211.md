@@ -1,0 +1,49 @@
+# R152 — centered common-slot discriminant and a low-rank moment insufficiency witness
+
+Baseline 960cdfb47e4e1bae30caf1da02ef29f216d02bfa (R151), 09c26e15b902873b76b126ac13928b0c1fea3471 (R150), R149/R143/R142/R133. DESIGN ONLY. Frozen 1106, literal rho, S1/S2, hTail, four NumericGates and eight ClassicalInputs unchanged. No external theorem, axiom, Lean edit or acceptance.
+
+## A01 Exact centered local frequency count
+Retain R150 primitive common-slot pre-cut, ell=s*s' two distinct odd primes coprime to bb', b,b'~D, g=gcd(b,b'), u=b/g, v=b'/g, n0=uv, Q=bb'ell/g. On p|ell use its graph variables x1,x2 units, A=x1-x2, B=C1/x1-C2/x2, C1=v^2 alpha_b beta_b, C2=u^2 alpha_b' beta_b' units. In the actual reciprocal integral alpha=1, beta=-a0/e mod p independent of b. For AB nonzero mod p, solve
+ B*x1^2-(AB+C1-C2)*x1+C1*A=0.
+Neither 0 nor A is a root (constant C1*A and value C2*A respectively nonzero). Thus exact multiplicity
+ m_p(A,B)=1+chi_p((AB-C1-C2)^2-4*C1*C2)
+ =1+chi_p((AB-beta*(v+u)^2)*(AB-beta*(v-u)^2)).
+Here chi is the quadratic residue sign with chi(0)=0, by the elementary square completion bijection. No Weil input beyond R150. If exactly one of A,B is zero, m_p is at most one; both zero gives p-1 when C1=C2, zero otherwise. In the actual case this exceptional equality is p|(v-u)(v+u), equivalently p|b'-b or p|b'+b since p coprime g.
+Total count over (A,B) mod p is (p-1)^2, so mu_p=(1-1/p)^2. R151's physical removal of p|k,p|y gives the exact centered count m_p-mu_p (with the same CRT frequency phases and normalization). On AB nonzero it is chi_p(discriminant)+2/p-1/p^2.
+
+## A02 Signed centered graph decomposed, frequency axes and mean corrections
+For a fixed distinct pair b,b' in a block length Delta, keep the actual R150 real phases and translated frequency centers A_c,B_c. Denote the geometric factors by F(A),G(B). The exact centered correlation is a sum over A,B mod Q obeying AB=c0 mod n0, with the original b-part fiber multiplicity <=g, and local product (m_s-mu_s)(m_s'-mu_s'). Normalization ~D ell. This identity follows by CRT and subtracting the constant local density, not by altering the actual k,y rectangle. It applies to common rectangular pre-cut, not arbitrary b-dependent masks.
+Fix one p|ell, q=ell/p. On the axis p|A or p|B, absolute centered local factor is <=3+p*1_{p|A,p|B}; the q factor is <=3+q*1_{q|A,q|B}. Expand these majorants. In an R150 signed translated dyadic bin of widths A0,B0, put V=A0 B0+|A_c| B0+|B_c| A0. If A divisible by p*t and B divisible by t, t|q, then AB/(p*t^2) is a fixed unit mod n0; hence at most O(1+V/(p*t^2*n0)) possible nonzero products, each with x^eps signed factorizations (R149). Same with A,B exchanged. For double p-axis use A,B divisible by p*t, count O(1+V/(p^2*t^2*n0)), with fiber factor p*t. Multiplying the geometric bounds min(K,Q/A0) min(Y,Q/B0), summing t|q with t weights, and dividing by D ell yields per-pair bound
+ x^eps g [KY/D + D*ell/p + (Delta/(D*p))*(X*K+Z*Y)].
+Indeed the constant product-count term uses sum_{t|q}p*t <=ell*tau(q); the V term uses sum_{t|q}1/(p*t) <=tau(q)/p. Use R150 center bounds |A_c|<=C X Delta/g, |B_c|<=C Z Delta/g. This bound also holds if both axes overlap, by partition into first applicable prime or axis; no sign inference from union.
+On the nonaxis region expand the two local centered factors. Each term containing 2/p-1/p^2 costs at most O(1/p) times the R150 absolute product-count envelope (nonaxis local factors bounded by 2; same upper bound even if all frequencies included). Hence same bound as above for these mean-correction terms. Sum pairs by R150 gcd count to get normalized energy error relative to Delta^2 KY
+ x^eps [1/D + (D*ell)/(p*K*Y) + (Delta/(D*p))*(X/Y+Z/K)].
+The actual physical H_p contributions remain separately paid as R151. Diagonal separately bounded as R150; no claim that this partial signed correlation is itself nonnegative.
+
+## A03 Remaining exact arithmetic kernel and numerical boundary
+After A01-A02 the nonaxis, non-diagonal main term is exactly the product of the two quadratic residue signs
+ chi_s((AB-beta*(v+u)^2)*(AB-beta*(v-u)^2)) *
+ chi_s'((AB-beta*(v+u)^2)*(AB-beta*(v-u)^2))
+on AB coprime ell and AB=c0 mod n0, with the actual translated geometric factors and the b-part multiplicities retained. The polynomial's roots are distinct mod p since difference 4*beta*u*v is a unit. Thus this is a genuine nonconstant local quadratic-character weight, not an arbitrary nonnegative graph. Grouping by integer product AB produces weighted divisor sums in arithmetic progressions; the divisor weights and phases are not independent of that product. A complete character sum or an unweighted AP estimate does not automatically apply.
+Nominal s,s' exponent .196084005, D .401955995, ell .392168010. Axis/mean contribution D*ell/p has exponent .598040000; KY exponents .588308010 or .608308010. The corresponding remaining energy exponent is +.009731990 or -.010268010, before real-shift terms and eps. Thus large-K nominal axis/mean pieces can be power-small if the short block makes shift terms small, while the smaller K case is not paid by this envelope. No full centered graph estimate. The main character-product term still has the original R150 absolute-envelope deficit; do not apply the axis gain to it.
+
+## B01 Explicit obstruction to a generic low-rank moment closure
+This is a TEST MEASURE, not the actual prime-pair measure, and not a counterexample to F043. Retain the actual R133 P_N and t1,u1, N=2^D0>4, k0=32768, g_p(m)=1_{p|m-N}-1/p. Let I=[1,floor(CN)] minus {N}, for a fixed C>=1, so length L~N. All m in I have nonzero difference m-N, hence number of hits at most a fixed H, and sum_p |g_p(m)|<=H+S_N=O(1) by R133. Put r=27409 and G_r(m)=sum_{|S|=r} prod_{p in S} g_p(m). Uniformly |G_r|<=C_r. Choose fixed delta>0 with delta*C_r<=1/2. Define a bounded sparse-mass test weight
+ v*(m)=(1+delta*G_r(m))/(log N)^2 on I, zero outside.
+In particular 0<=v*<=2 for large N; it has total mass comparable to N/log^2 N. It is not a prime-pair support and has no claim to satisfy the stronger prime-product analytic input.
+
+## B02 All paid low-rank tests hold even with bounded conductor coefficients
+For any j in 1..27408 and any complex coefficients |a_T|<=1, define F_j(m)=sum_{|T|=j} a_T prod_{p in T} g_p(m).
+For fixed S,T, the complete average of the product of local factors from S and T is zero when |S|=r != j=|T|: some prime occurs once, its centered factor has mean zero, and CRT factors the mean over the product of the distinct primes. Expand each local g_p or g_p^2 as constant plus indicator; for every divisor d, the number of m in I with d|m-N differs from |I|/d by <=2 (deleted point N included in error). Thus each mixed sum is O_{r,j}(1), independent of prime sizes and coefficients. The same holds for each single rank j>0. There are <=N^{j*u1} and <=N^{(r+j)*u1} terms. Consequently
+ |sum_I v* F_j| <= C_{r,j}(N^{j*u1}+N^{(r+j)*u1})/log^2 N.
+Since u1<.5978/32770, (27409+27408)*u1<.999987873055<1. All these tests are O_A(N/log^A N) with a strict power reserve, uniformly over bounded coefficients on conductors, including arbitrary color masks in R151. This is stronger than just one moment per paid rank. Unweighted mixed moments and separate low-rank second moments remain the same integer-measure estimates of R151. In particular one may not infer joint cancellation solely from these properties and a mass bound.
+
+## B03 High-rank target fails on the test measure
+R133 proves S_N -> log(u1/t1)>0; its upper bound is log((.5978/32770)/(.5977/32768))<1/2. A union bound gives #m in I with no hits >=L(1-S_N)-O(#P_N)>=cN for sufficiently large N. On these m, G_r=(-1)^r e_r(P_N), and e_r(P_N)->S_0^r/r!>0 by the fixed-r repeated-prime estimate in R133 B02. Hence sum_I G_r^2>=c_r N. Also sum_I G_r=O(N^{r*u1}) by the same complete-mean count. Therefore
+ sum_I v* G_r=(sum_I G_r+delta*sum_I G_r^2)/log^2 N >= c'_r N/log^2 N
+for sufficiently large N. This violates the all-log requirement for A>2.
+The actual extension-weighted rank test E_r uses e_c(P_N minus S), c=k0-r. For each fixed S this differs from e_c(P_N) by O(N^-t1) (choose one omitted prime, sum remaining reciprocal products; c=0 trivial). The total absolute product sum is bounded pointwise outside m=N by the hit-count bound. Thus the weighted E_r on v* differs from e_c(P_N) sum_I v*G_r by O(N^{1-t1}/log^2 N). Since e_c(P_N) has a strictly positive limit, the same lower bound holds on the exact weighted rank test. No replacement of the real arithmetic coefficients in the actual problem.
+This witness rules out a universal implication from bounded mass, bounded density, elementary integer moments, and all the paid low-rank bounded-conductor tests to every remaining individual high-rank estimate. It does NOT rule out using actual prime-pair support, stronger character-by-character control, or cross-rank cancellation in the actual full residual. Nor does it show the full residual for this test necessarily fails; the result concerns one individual rank. Do not reuse a generic covariance argument with only these inputs. Restart on an estimate that explicitly uses m=pq with original weights, or actual structural cancellation between the remaining ranks.
+
+## Status
+A01-A03 provide exact signed quadratic discriminant structure on the centered common-slot graph and separate estimates for its frequency axes/mean corrections, with the stated numerical boundary. B01-B03 rigorously exclude a generic low-rank-moment-only closure for the first unpaid rank, using a nonarithmetic test measure, not a counterexample to F043. No new rank or full consumer paid. F041 W4/G3, A10/A14/A19/A21, F043 actual high ranks/nonclustered complement/P01/P13/P57/P62 remain OPEN. construction_ready=false. No Lean edits, compilation, independent kernel replay or formula acceptance.
