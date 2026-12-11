@@ -46,7 +46,7 @@ def main():
  req(lh=='e21457d2da132c3e0ab2dd1ea6e7d9f9f94228d653817fdc92bc4692b3fdb880' and json.loads(lockfile.read_text())==locks,'existing group lock mismatch')
  env=dict(os.environ,LEAN_PATH=f'{L}:{C}')
  opts=['-j1','-M8500','-DwarningAsError=true','-DmaxRecDepth=20000','-DmaxHeartbeats=4000000']
- local={};man={n['module']:n for n in json.loads((A/'PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json').read_text())}
+ local={};man={n['module']:n for n in json.loads((A/'PRODUCTION_ROW_LOCAL_SOURCE_MANIFEST.json').read_text())};orig_man=man.copy()
  plans={n['module']:n for n in json.loads((S/'BATCH_PLAN.json').read_text())}
  adapters={n['module']:n for n in json.loads((S/'ADAPTER_EMISSION_MANIFEST.json').read_text())}
  req(len(man)==len(plans)==len(adapters)==1426,'frozen batch count')
@@ -90,7 +90,7 @@ def main():
   req(not (R/(m+'.local.json')).exists() and not (R/(m+'Accepted.json')).exists(),'existing receipt '+m)
   if fp.is_file():
    fb=json.loads(fp.read_text())
-   req(fb['status']=='FROZEN_CONTIGUOUS_SPLIT_NOT_PROOF' and fb['module']==m and fb['original_source_sha256']==man[m]['source_sha256'] and fb['source_sha256']==sha(S/(m+'.lean')),'existing fallback provenance '+m)
+   req(fb['status']=='FROZEN_CONTIGUOUS_SPLIT_NOT_PROOF' and fb['module']==m and fb['original_source_sha256']==orig_man[m]['source_sha256'] and fb['source_sha256']==sha(S/(m+'.lean')),'existing fallback provenance '+m)
    req(fb['charge']==p['charge'] and fb['source_slice']==p['source_slice'],'fallback changed frozen demand '+m)
   else:
    req(sha(S/(m+'.lean'))==man[m]['source_sha256'],'original source mismatch '+m)
