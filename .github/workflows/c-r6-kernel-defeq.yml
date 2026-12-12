@@ -1,0 +1,171 @@
+name: C V156 frozen proof-reference kernel diagnostic
+on:
+  push:
+    branches: [ci/f086-v156-memory-12288-20261212]
+    paths: [.github/workflows/c-r6-kernel-defeq.yml, verification/parts/p0/c-r6-kernel-defeq/**]
+permissions:
+  contents: read
+concurrency:
+  group: goldbach-p0-heavy
+  cancel-in-progress: false
+jobs:
+  relocation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    env:
+      LEAN_NUM_THREADS: 2
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 6ed2cae6dc843c3d8b4669872f879048507a5126
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: r6-harness
+          sparse-checkout: verification/parts/p0/c-r6-kernel-defeq
+          persist-credentials: false
+      - name: Check out the existing pinned lean-action scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: leanprover/lean-action
+          ref: f061402b660e0c34644504b324e830f2991d4865
+          path: .ci-lean-action
+          persist-credentials: false
+      - name: Prepare stage timing and logs
+        run: |
+          set -euo pipefail
+          LEAN_ACTION_DIR="$RUNNER_TEMP/lean-action-f061402b"
+          printf 'LEAN_ACTION_DIR=%s\n' "$LEAN_ACTION_DIR" >> "$GITHUB_ENV"
+          test "$(git -C .ci-lean-action rev-parse HEAD)" = f061402b660e0c34644504b324e830f2991d4865
+          test ! -e "$LEAN_ACTION_DIR"
+          mv .ci-lean-action "$LEAN_ACTION_DIR"
+          mkdir -p "$RUNNER_TEMP/lean-ci" "$RUNNER_TEMP/lean-verification-logs"
+          cat > "$RUNNER_TEMP/lean-ci/run-stage" <<'BASH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          stage="$1"
+          shift
+          logdir="$RUNNER_TEMP/lean-verification-logs"
+          log="$logdir/$stage.log"
+          started="$(date -u +%FT%TZ)"
+          start_seconds="$(date +%s)"
+          printf 'stage=%s started=%s\n' "$stage" "$started" | tee "$log"
+          finish() {
+            status=$?
+            trap - EXIT
+            set +e
+            finished="$(date -u +%FT%TZ)"
+            elapsed=$(( $(date +%s) - start_seconds ))
+            printf 'stage=%s finished=%s elapsed_seconds=%s exit_code=%s\n' \
+              "$stage" "$finished" "$elapsed" "$status" | tee -a "$log"
+            printf 'stage\tstarted_utc\tfinished_utc\telapsed_seconds\texit_code\n%s\t%s\t%s\t%s\t%s\n' \
+              "$stage" "$started" "$finished" "$elapsed" "$status" > "$logdir/$stage.timing.tsv"
+            printf 'elapsed-seconds=%s\nexit-code=%s\n' "$elapsed" "$status" >> "$GITHUB_OUTPUT"
+            printf -- '- %s: %s seconds; exit code %s\n' "$stage" "$elapsed" "$status" >> "$GITHUB_STEP_SUMMARY"
+            exit "$status"
+          }
+          trap finish EXIT
+          set +e
+          "$@" 2>&1 | tee -a "$log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          # Preserve the tool's failure; fail on a broken logging pipe as well.
+          if (( statuses[0] != 0 )); then
+            exit "${statuses[0]}"
+          fi
+          exit "${statuses[1]}"
+          BASH
+          chmod +x "$RUNNER_TEMP/lean-ci/run-stage"
+          {
+            printf 'project_commit='; git rev-parse HEAD
+            printf 'lean_action_commit='; git -C "$LEAN_ACTION_DIR" rev-parse HEAD
+            printf 'toolchain='; cat lean-toolchain
+            printf 'run=%s attempt=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          } | tee "$RUNNER_TEMP/lean-verification-logs/provenance.log"
+      - name: Install Elan and the pinned project toolchain
+        run: |
+          "$RUNNER_TEMP/lean-ci/run-stage" install-elan "$LEAN_ACTION_DIR/scripts/install_elan.sh"
+      - name: Guard the pinned toolchain for all source compiler children
+        run: |
+          python3 verification/parts/p0/ci_runtime_guard.py setup --evidence "$RUNNER_TEMP/lean-verification-logs/runtime"
+      - name: Verify guarded runtime hashes and shadow sysroot before cache
+        run: |
+          python3 verification/parts/p0/ci_runtime_guard.py audit --probe
+      - name: Configure lean-action with the existing inputs
+        id: config
+        env:
+          AUTO_CONFIG: 'false'
+          BUILD: 'true'
+          TEST: 'false'
+          LINT: 'false'
+        run: |
+          "$RUNNER_TEMP/lean-ci/run-stage" configure "$LEAN_ACTION_DIR/scripts/config.sh"
+      - name: Restore the existing Lake cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: ./.lake
+          key: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}
+      - name: Get the existing Mathlib cache
+        run: |
+          # Mirror Cache.IO's bare `lean --print-prefix` lookup under Lake's
+          # environment. This is diagnostic only and never skips the required cache command.
+          if ! lake env python3 verification/parts/p0/ci_runtime_guard.py cache-leantar-diagnostic; then
+            printf 'Cache.IO leantar lookup diagnostic launcher failed; continuing to required cache command.\n' >&2
+          fi
+          "$RUNNER_TEMP/lean-ci/run-stage" mathlib-cache lake exe cache get
+      - name: Verify runner headroom for the serial 12 GiB Lean build
+        run: |
+          ulimit -a | tee "$RUNNER_TEMP/lean-verification-logs/runner-ulimit.log"
+          python3 - <<'PY'
+          import json, os, pathlib
+          mem = {}
+          for row in pathlib.Path('/proc/meminfo').read_text().splitlines():
+              k, v = row.split(':', 1)
+              if k in {'MemTotal', 'MemAvailable', 'SwapTotal'}:
+                  mem[k] = int(v.split()[0]) * 1024
+          cgroup = {}
+          for name in ['/sys/fs/cgroup/memory.max', '/sys/fs/cgroup/memory.high',
+                       '/sys/fs/cgroup/memory/memory.limit_in_bytes']:
+              p = pathlib.Path(name)
+              if p.is_file():
+                  cgroup[name] = p.read_text().strip()
+          minimum = 13 * 1024**3
+          evidence = json.dumps(dict(memory_bytes=mem, cgroup_bytes=cgroup,
+                                     required_bytes=minimum, lean_memory_mib=12288), sort_keys=True)
+          print(evidence)
+          log = pathlib.Path(os.environ['RUNNER_TEMP'], 'lean-verification-logs', 'runner-memory-build.json')
+          log.write_text(evidence + '\n')
+          assert mem['MemAvailable'] >= minimum, "Runner free memory below 13 GiB"
+          assert all(v == 'max' or int(v) >= minimum for v in cgroup.values()), "Runner cgroup memory below 13 GiB"
+          PY
+      - name: Build only the historical geometry and its imported closure
+        timeout-minutes: 65
+        run: |
+          "$RUNNER_TEMP/lean-ci/run-stage" r6-build lake build ImbalancedChen.HistoricalUpperFiveCellGeometry
+      - name: Independently replay the matched closure
+        timeout-minutes: 20
+        run: |
+          "$RUNNER_TEMP/lean-ci/run-stage" r6-kernel lake env leanchecker --verbose ImbalancedChen.HistoricalUpperFiveCellGeometry
+      - name: Check the exact historical type against the unchanged theorem with Lean
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          cp "r6-harness/verification/parts/p0/c-r6-kernel-defeq/Probe.lean" "$RUNNER_TEMP/R6ProofReferenceProbe.lean"
+          "$RUNNER_TEMP/lean-ci/run-stage" r6-defeq lake env lean -DwarningAsError=true "$RUNNER_TEMP/R6ProofReferenceProbe.lean"
+          python3 "r6-harness/verification/parts/p0/c-r6-kernel-defeq/compare.py" "$RUNNER_TEMP/lean-verification-logs/r6-defeq.log"
+      - name: Audit actual compiler commands and unchanged runtime
+        if: ${{ always() }}
+        run: python3 verification/parts/p0/ci_runtime_guard.py audit --probe --require-source
+      - name: Retain diagnostics without accepting Round 3 or Round 6
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: c-r6-kernel-defeq-${{ github.run_id }}
+          path: ${{ runner.temp }}/lean-verification-logs/
+          if-no-files-found: error
+          retention-days: 14
