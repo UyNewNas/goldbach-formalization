@@ -1,0 +1,75 @@
+# R226 — harmonic-gcd completed W4 and a logarithmic square-root endpoint gate
+
+Baseline fb96c5b2a11e517a7f8e808dd168e38828aec040 (R225), branch compared identical. DESIGN ONLY. Reuse frozen 1106 EN analytic-appendix.tex blob 7cf3bbb16cd8924565eb439e474e0674f04631da, R217 exact switched discrepancy, R218 actual upper consumer, R222 original scale gates, R225 inner decomposition. Preserve original S1/S2, literal keep/tag/rho, raw hTail, four NumericGates/eight ClassicalInputs. No new external theorem, axiom, production Lean edit, compilation, acceptance or occupied census.
+
+## A01 Exact harmonic-gcd split and complete positive b moment
+
+Use literal ana:W4-definition: nonnegative smooth bounded g(b,c), actual b~D,c~C units, original nonzero signed f~F, s~S with (s,a*c)=1, actual bounded lambda'_s, fixed original bounded interval omega_h, 0<abs(h)<=H. Here D is the b scale, not original small-factor d. Original nonzero polynomial phase a. Write Bstar=UR,Cstar=URS,Wstar=Bstar*Cstar*S^2; D<=O(Bstar),C<=O(Cstar). Treat empty blocks as zero. At each fixed c,f set g0=gcd(abs(a*f),c), m0=c/g0. Split ORIGINAL inner h by j=gcd(abs(h),m0), j|m0, h=j*t, m=m0/j, (t,m)=1. Then exact phase is e_m(A*t*inv(b*s)), A=a*f/g0 a unit modulo m (m=1 convention). The original b and s masks are still modulo c, not replaced by m. For a selected j, H_j=H/j; nonempty implies H_j>=1. For each fixed original c,f,j, enlarge only the positive squared b sum to a complete additive period in inv(b) modulo m. Original b unit c implies unit m, inversion permutes units, and the actual interval has O(1+D/m) lifts per residue modulo m. Extend positive sum to all additive frequencies modulo m; A unit gives ordinary orthogonality. It follows that the sum of squared inner j-vector over original b is <=O(D+m) times the absolute collision count for the original selected (s,t) tuples. Bounded smooth weights cost fixed constants. The collision condition is
+ t1*s2 - t2*s1 = k*m,
+ with abs(k*m)<=O(H_j S). This orientation or its negative is immaterial. For each possible fixed difference, choose t1,s2 in O(H_j S) ways, then factor the nonzero integer t2*s1=t1*s2-k*m, using the polynomial divisor bound x^eps. If that integer is zero there are NO original choices (t2 nonzero, s1 positive), including at k=0. Hence actual collision count <=x^eps S H_j (1+S H_j/m). All original unit masks and coefficient magnitudes remain bounded; deleting tuples only decreases the positive collision count. This also holds at m=1 where every residue is equal. No classical spectral estimate needed.
+
+## A02 Sum actual modulus divisibilities instead of completing all j independently
+
+At fixed original c,f, number of possible j|m0 is at most tau(c), so Cauchy over the actual selected j>=J components inside the original positive b square costs x^eps, not a power number of harmonics. Let W4_large_j denote squared norm of the exact selected inner vector, not a signed additive sector of beta pairs. For each fixed f, g0 is a divisor of the fixed nonzero integer abs(a*f); for each such g0,j, c is a positive multiple of g0*j. Thus at most O(C/(g0*j)) actual c in the original dyadic interval, no additive floor (empty when g0*j above upper support). On this block m~C/(g0*j), H_j=H/j. Summing A01 over these actual c costs at most
+ x^eps S H [ C^2/(g0^2 j^3) + C S H/(g0 j^3) + C D/(g0 j^2) + D S H/j^2 ].
+Sum actual g0|abs(a*f) at selectable divisor cost, using g0>=1. Sum all integers j>=J>=1 in the positive bound, using sum j^-3=O(J^-2), sum j^-2=O(J^-1), including real thresholds with integer rounding. Sum original signed f dyadic block O(F). Obtain
+ W4_large_j <= x^eps F S H [ (C^2+C S H)/J^2 + D(C+S H)/J ].
+This bound is for a true original inner vector, exact disjoint j split before positive square and Cauchy over at most tau(c) components. It is not the product of independent savings on unrelated W4 kernels. Original c|a*f has m0=1, j=1, so it is included if J=1 and otherwise excluded; R222's exceptional estimate is available for that complement.
+
+## A03 Return original strict scale budget
+
+The frozen original H<=x^eps H0, F<=O(U/Q), H0=Q R^2 S^2/V, D0=U^2 R^2 S/x, x=UV give F H/S<=x^eps D0<=x^(-8sigma+eps). Also H0/Bstar=Q R S^2/x. In original log variables n=log_x U,q=log_x Q,u=log_x S,v=log_x R,b=n+v, use the literal gates from R222:
+ q-n<=-sigma,
+ 2b+5u+q-n<=2-15sigma-(7/32)log_x abs(a).
+Then q+v+2u=(2b+5u+q-n)/2+(q-n)/2-u/2<=1-8sigma, with abs(a)>=1,u>=0, up to fixed support constants. Thus H/Bstar<=x^(-8sigma+eps). Apply D<=O(Bstar), C<=O(Cstar), Cstar/Bstar=S, S H/Cstar=H/Bstar:
+ W4_large_j/Wstar <= x^eps (F H/S)(1+H/Bstar)(S/J^2+1/J)
+ <= x^(-8sigma+eps)(S/J^2+1/J).
+Take J=max(1,sqrt(S)*x^(-2sigma)); then S/J^2<=x^(4sigma) and 1/J<=1. Hence W4_large_j<=x^eps Wstar*x^(-4sigma), enough for original bare Cauchy, phase and normalization return. If S<=x^(4sigma), J=1 includes all h and pays that entire actual W4 block. Otherwise the exact small-j complement remains; restore original norm by Minkowski only after bounding it. This high harmonic gcd result does not require low effective multiplicative conductor; it is distinct from R225's character splitting. No claim actual large-j occupation, or uniform bound on generic small-j W4, or proof of locked spectral polynomial/S01-S08.
+
+## A04 Actual spectral contract audit; do not duplicate source applications
+
+Read canonical B_EXTERNAL_INPUTS.json blob 9bad6a2626cb8d25a7c1ba71bb43f5c738c8eca1, actual ClassicalInputs blob 3176576378d6e4c145794a96984889b78229c589, signed trace blob fcd1b015e6ca2bfed6361dead6adca27e8a36ced, returned polynomial blob 8ff7088fb659851e3a5ac088ccd7d0c28b436f88 and R130 blob b089ed05a8db3cb4b0cf6b51dd7b068f8f6f1cb4. Contract still has exactly trace,test,regularSieve,regularPacket,gap,exceptionalPacket,exceptionalFixed,exceptionalAverage plus seven constants. S01 registry already records absolute convergence via singleton regular sieve and test dyadic shell decay, exact native continuous factor 1/4 relative to dt/pi, level-filter equality and no extra diagonal. S02 registry already records 975/4096 on the same actual exceptional eigenvectors. S03 registry already records packet bound with original coprime/dephase conditions. These are source-application reviews, NOT actual constructed Lean fields or evidence of compiled acceptance. Do not claim a new completion of these existing derivations. R130 recovered same-family oldspace candidate still has actual spectral family, raw orthonormal/completeness/oldspace identities, raw sieves and trace equality as explicit premises. Existing f041RestrictedMedium_of_classical_spectral_inputs consumes an actual ClassicalInputs value. New A01-A03 local W4 estimates do not construct it and cannot be installed as a new spectral field. No attempt to reprove registered external theorem bodies or create arbitrary spectral axioms.
+
+## B01 Retain exact weighted divisor energy in the switched Fourier coefficients
+
+Use exact R217 B01-B04 one-free rectangle with literal q weight |rho|<=1, actual q~Q<=O(N^.6), original q unit N, actual short n~X<=O(sqrt N), bounded divisor-profile a_n (fixed log and divisor powers as original R62), actual positive free interval J. In this round require the actual product upper bound c*n*v<=C0*N for ALL original rectangular n,v (not just its length or X*#J), where fixed C0 and c=N^o(1) is the original Brun divisor. In particular the original interval after dividing the free variable by c can satisfy this by literal c X B<=O(N), where B is the free upper scale. If the actual rectangle has only c X B<=N^(1+o(1)), the following logarithmic gate must be recalculated with that factor, not silently absorbed. Original R62 owner, roughness, profile and Abel identities remain mandatory. No change to original rho or mean.
+
+At d=gcd(cn,N), m'=cn/d, N'=N/d, (N',m')=1, m'~M0=cX/d, use R217 exact switch and original unit mean comparison. For m'>1 original t'=(cnv-N)/(d q) is a nonzero unit mod m' on the switched congruence. The actual common signed integer length bound may now be K<=C1*N/(d Q) with FIXED C1, on nonempty switched unit carrier. For nonempty carrier choose integer K>=1, harmless ceiling by factor two; if real upper bound <1 no unit t' terms. Mean comparison and m'=1 contribution remain N^(0.6+eps) on these scales (R217), with divisor subpower allowed only for these power-small terms. Moving cutoffs are exactly separated by R217 B03 log Fourier, cost O(log(2N)), unit modulus twists; no extra polynomial loss. Fix d, sign and separated twist. Define
+ A_d=sum_(n actual at d) |a_n|^2 tau(cn/d), 
+ A=sum_(all n actual) |a_n|^2 tau(cn).
+Then sum_d A_d<=A. Both are exact arithmetic weighted energies, not assumed sparse. Original a'_m' after n-only masks/twists satisfies abs(a'_m')<=abs(a_n), since n->m' injective at fixed d. For r~R|m' with r>1 use R217 B04 reduced rational coefficients. For each r the number of m'~M0 multiples is O(M0/R) on nonempty blocks. The actual t Fourier sum U_m',r,b has sum_(b unit r)|U|^2<=O(K(R+K)) by finite orthogonality and principal subtraction; here the t twist is bounded by 1. This estimate is absolute with fixed constants, no divisor-subpower loss. Apply Cauchy over actual m' at each b/r with coefficients a'_m'/m'; sum over r, using the literal number of divisors <=tau(m') inside the weighted energy:
+ sum_(r~R,b unit)|A_(b/r)|^2 <= O( (A_d/M0) K(1+K/R)).
+This is the actual grouped rational coefficient norm of R217 with the divisor loss retained explicitly, not a new coefficient array.
+
+## B02 Quantitative logarithmic switched-sieve bound
+
+For R>=R0>=2 (real threshold, use actual intersected dyadic shells) use R217's elementary spacing norm with row sum O(Q+R^2 log(2R)). Actual outer weight mass <=O(Q), positive Cauchy only. At fixed d, sign, separated twist and shell,
+ |E_d,R|^2 <= O(log(2N) Q(Q+R^2) (A_d/M0) K(1+K/R))
+ <= O(log(2N) N A_d/(cX) [Q + N/(d R) + R^2 + N R/(d Q)]).
+Use R<=O(cX/d) for nonempty r shells. Splitting positive square roots gives four terms bounded respectively by
+ sqrt(N Q A_d/(c X)),
+ N sqrt(A_d/(c X d R0)),
+ sqrt(N c X A_d)/d,
+ N sqrt(A_d/Q)/d,
+ with common sqrt(log(2N)) and fixed constants. No R upper bound used on the second term. Sum all actual d|N. For first term use sum_d sqrt(A_d)<=sqrt(tau(N) A) and original fixed divisor/log profile A<=N^eps X (for c=N^o and arbitrary selectable eps). Thus first term is <=N^(.8+eps), since Q<=N^.6. This is a strictly power-small term; selectable subpower is harmless there. For second term sum_d sqrt(A_d/d)<=sqrt(A sum_(d<=N)1/d)<=O(sqrt(A log(2N))). For third/fourth use sum_d sqrt(A_d)/d<=sqrt(A sum_(d>=1)1/d^2)<=O(sqrt(A)). No tau(N) subpower loss enters the three critical terms. Restore O(log N) actual R shells, O(log N) absolute Fourier separation cost, fixed signs/endpoints. The resulting common critical log factor is at most O(log^4(2N)) (spacing sqrt log, divisor Cauchy sqrt log, shells log, separation log). Constants uniform in all original actual d,R,twists. For low r<R0, R217 B02 gives original signed bound N^eps Q R0^2; require R0=N^o(1). Restore original mean and m'=1. Therefore the full original one-free rectangle satisfies
+ |E| <= C_eps N^(.8+eps) + C N log^4(2N) [
+   sqrt(A/(c X R0)) + sqrt(c X A/N) + sqrt(A/Q) ],
+provided actual product bound, fixed divisor-profile and R0=N^o(1) hold. The selectable eps term also covers power-small low-r/mean corrections and logarithms. This is an actual signed original rectangle result after exact mean correction, not a post-Cauchy pair sector. No convolution, high-r character restriction or rho sparsity assumed.
+
+## B03 Arbitrarily strong LOGARITHMIC accuracy on a genuine near-endpoint region
+
+For prescribed fixed log accuracy B>0, choose
+ R0=max(2,ceil((1+A/(c X))*log^(2B+10)(2N))).
+It is N^o(1) by original fixed divisor profiles. Then the second term inside B02's critical bracket (written first there) is <=log^(-B-5)(2N). If the two actual energy conditions
+ c X A/N <= C log^(-2B-10)(2N), 
+ A/Q <= C log^(-2B-10)(2N)
+hold uniformly on an actual physical shell, the complete signed rectangle is O_B(N/log^B N), choosing eps<.1 in the power-small terms. This avoids needing a fixed positive power gap X<=N^(.5-delta) as in R217. All conditions refer to actual coefficients and physical shell; no new assumption on rho. On multiple owner slices, require enough EXTRA log precision for their actual number/Abel variations and original Brun loss. B02-B03 do not claim those outer budgets automatically.
+
+For an explicit sufficient scale gate use original |a_n|<=C log^k(2N) tau(n)^s with fixed nonnegative integer k,s (increase fixed powers if necessary). By tau(cn)<=tau(c)tau(n), A<=C log^(2k)(2N) tau(c) sum_(n~X)tau(n)^(2s+1). Prove elementary divisor moment: for p^v, the tuple of k' divisor exponents each in [0,v] injects into multiplicity counts of the subsets of {1,...,k'} obtained by recording which exponents are at least i for i=1,...,v. Counts determine the exponents. Thus (v+1)^k'<=binomial(v+2^k'-1,2^k'-1), so tau(n)^k'<=tau_(2^k')(n). Summing the ordered divisor function over n<=C X by counting products gives <=O(X(1+log(2X))^(2^k'-1)), using the harmonic sums for the first 2^k'-1 factors. Consequently A<=C tau(c) X log^M(2N) with fixed M=2k+2^(2s+1)-1. A sufficient explicit gate is
+ c*tau(c)*X^2 <= C N/log^(2B+10+M)(2N),
+ tau(c)*X <= C Q/log^(2B+10+M)(2N).
+For Q>=sqrt N and c>=1, the first gate with exponent 2*(2B+10+M) suffices for both, since tau(c)<=c. In particular if c is polylog bounded and X<=sqrt N/log^D N with D sufficiently large relative to the original divisor profile and requested B, the exact rectangle has the required log accuracy even though there is no fixed power gap. More generally use both literal inequalities with actual c and actual Q; Q below sqrt N by a fixed power is not paid by this near-endpoint sufficient condition alone. Prior R217 fixed-power region remains a separate valid dispatch. Brun c=N^o(1) may not be polylog, so do not claim logarithmic gap alone suffices without checking actual c energy. No verified full consumer list, full d.scale or hTail, no arbitrary non-one-free expansion.
+
+## Terminal
+
+A01-A03 establish a true harmonic-gcd W4 positive-vector estimate with exact completion and actual c divisibility, including complete small-S sufficient scale. A04 confirms existing eight-field source applications and identifies actual same-family proof object as still open, not a duplicate external derivation. B01-B03 sharpen R217 by keeping weighted divisor energy, exact product cap and logarithmic losses, providing a complete actual one-free rectangle log-saving gate near square-root endpoint. Generic small-j high-character W4/spectral binding and F043 exact dense endpoint outside this energy gate, no-free/multi-short rows, full raw hTail and exhaustive actual coverage remain OPEN. Full87 paid ranks retain prior record 27408/32768, not re-censused; construction_ready=false. No new external theorem/axiom, production Lean edit, compilation, kernel replay or formula acceptance. A/C/G19 untouched.
