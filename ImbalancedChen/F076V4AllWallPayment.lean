@@ -125,7 +125,8 @@ theorem bad_grid_absolute {I W : Type*} [Fintype I] [DecidableEq I]
   intro w _
   apply Finset.sum_congr
   · ext p
-    simp only [Finset.mem_filter,stripTest,coord]
+    simp only [Finset.mem_filter,stripTest]
+    rfl
   · intro p _
     rfl
 
