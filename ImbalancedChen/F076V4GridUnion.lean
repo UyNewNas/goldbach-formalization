@@ -109,9 +109,15 @@ theorem bad_mass_le_strips {I W : Type*} [Fintype I] [DecidableEq I]
       calc
         tupleWeight p = (if strip w p then tupleWeight p else 0) := by rw [if_pos hw]
         _ ≤ _ := Finset.single_le_sum
-          (fun v _ => by split <;> positivity) (Finset.mem_univ w)
+          (fun v _ => by
+            split
+            · exact hpos p
+            · exact le_rfl) (Finset.mem_univ w)
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun p _ _ =>
-      Finset.sum_nonneg fun w _ => by split <;> positivity)
+      Finset.sum_nonneg fun w _ => by
+        split
+        · exact hpos p
+        · exact le_rfl)
 
 #print axioms boxes_disjoint
 #print axioms grid_sum_eq_union
