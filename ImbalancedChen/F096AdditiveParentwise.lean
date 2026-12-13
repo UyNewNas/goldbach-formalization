@@ -64,6 +64,6 @@ theorem sum_parent_restricted_count_bound
         K * (∑ i, ∫ x in P i ∩ E, T x ∂μ) := by
       rw [Finset.sum_sub_distrib, ← Finset.mul_sum]
     _ = (∑ i, (A i - (K0-K)*slope i)) -
-        K * (∫ x in E, T x ∂μ) := by rw [hpartition]
+        K * (∫ x in E, T x ∂μ) := by rw [← hpartition]
 
 end ImbalancedChen.F096AdditiveParentwise
