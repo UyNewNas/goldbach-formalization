@@ -21,11 +21,11 @@ private theorem list_product_floor (a : ℝ) (ha : 0 ≤ a) (l : List ℕ)
         mul_le_mul (ih hl) hp ha (Nat.cast_nonneg _)
       _ = _ := mul_comm _ _
 
-theorem joint_nonunit_rank {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+theorem joint_rough_nonunit_rank {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
     {t : Label} (ht : t ∈ jointSelector N E) {q : ℕ}
-    (hq : q ∈ (chenSiftedQuotientPrimeSource N (multiplier t) (t.1.2 : ℝ)).erase 1) :
+    (hq1 : 1 < q) (hprod : multiplier t * q < N)
+    (hrough : ChenPrimeRough (t.1.2 : ℝ) q) :
     1 ≤ q.primeFactorsList.length ∧ q.primeFactorsList.length ≤ 7 := by
-  obtain ⟨hq1, hprod, _, hrough⟩ := nonunit_quotient_data hq
   obtain ⟨_, _, _, _, h12, h23, h34⟩ := joint_carrier_order ht
   have hmin := (joint_band_and_mask ht).1
   let a : ℝ := (N : ℝ) ^ (417 / 5000 : ℝ)
@@ -74,6 +74,15 @@ theorem joint_nonunit_rank {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
     have hsmall : (l.prod : ℝ) < N := by rw [hlprod]; exact_mod_cast hprod
     exact (not_lt_of_ge (h12pow.trans hpow)) (hsmall.trans hlarge)
 
+
+/-- The already verified prime-filtered case follows from the same
+literal product bound, without using prime-complement distribution. -/
+theorem joint_nonunit_rank {N : ℕ} (hN : 1 < N) {E : ℕ × ℕ → Prop}
+    {t : Label} (ht : t ∈ jointSelector N E) {q : ℕ}
+    (hq : q ∈ (chenSiftedQuotientPrimeSource N (multiplier t) (t.1.2 : ℝ)).erase 1) :
+    1 ≤ q.primeFactorsList.length ∧ q.primeFactorsList.length ≤ 7 := by
+  obtain ⟨hq1,hprod,_,hrough⟩ := nonunit_quotient_data hq
+  exact joint_rough_nonunit_rank hN ht hq1 hprod hrough
+
 end
 end ImbalancedChen.P5U1011JointOverlap
-
