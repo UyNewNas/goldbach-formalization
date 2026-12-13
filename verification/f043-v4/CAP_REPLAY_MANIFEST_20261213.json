@@ -3,14 +3,14 @@
   "frozen_paper": "b09e5791235ea2249ebc100db9d728251b276efa",
   "blueprint": "V4 20261213",
   "branch": "work/f043-v4-roles-20261213",
-  "baseline_commit": "50a47aaa9377b0898c5d72eff775f0df6f780cc7",
+  "baseline_commit": "1ce61b0d430d1c11633be42eef127e6957677930",
   "lean": "4.33.0-rc1",
   "node": "F043.9.rev1",
   "scope": "isolated compile only; not a full node acceptance",
   "series": {
-    "compiled": 59,
+    "compiled": 63,
     "total": 71,
-    "pending": 12
+    "pending": 8
   },
   "modules": [
     {
@@ -190,8 +190,8 @@
     },
     {
       "name": "F043V4CapWeightedDeriv",
-      "path": "verification/f043-v4/candidates/F043V4CapWeightedDeriv.lean",
-      "status": "QUEUED",
+      "path": "ImbalancedChen/F043V4CapWeightedDeriv.lean",
+      "status": "PASS",
       "task": "8c147ad9dda5409c9fa6d2e00eb93b03",
       "direct_new_dependencies": [
         "F043V4CapSmoothCut"
@@ -207,20 +207,21 @@
         "ImbalancedChen.F043V4CapSmoothCut",
         "Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas"
       ],
-      "source_sha256": null,
-      "olean_sha256": null,
-      "note": "dependency-gated sequential build; stops if smooth or weighted module missing/fails",
-      "previous_failure": "b5f2059f929645b8afe7647b1f0e5549: smoothness order coercion, translation arguments, beta reduction, constant derivative simp; patched."
+      "source_sha256": "0c77d830c8d615e64d4006a43ac08ce44576427941928b133d4f07d9ca778fe9",
+      "olean_sha256": "48a7afee7f3ad82df0809590c15c430be8356bb8bc895fbca1d97b5f45114506",
+      "note": "weighted module passed and wrote object; subsequent Euler module failed, so overall batch exit 1",
+      "previous_failure": "b5f2059f929645b8afe7647b1f0e5549: smoothness order coercion, translation arguments, beta reduction, constant derivative simp; patched.",
+      "promotion_commit": "b1a2a352da46c5d2b501c972bb23b18c7cc5dddf"
     },
     {
       "name": "F043V4CapEulerDeriv",
       "path": "verification/f043-v4/candidates/F043V4CapEulerDeriv.lean",
       "status": "QUEUED",
-      "task": "8c147ad9dda5409c9fa6d2e00eb93b03",
+      "task": "9969efae09124e59b6b0e04c11693307",
       "direct_new_dependencies": [
         "F043V4CapWeightedDeriv"
       ],
-      "git_blob_sha": "d6086d4084fb5125fead2c52b03b95d7cfca8327",
+      "git_blob_sha": "adc2a76eaffa78fd25a179308d52aea68ec49a82",
       "declared_theorems": [
         "capJetTerm_differentiable",
         "capEuler_jetTerm",
@@ -237,7 +238,7 @@
       "source_sha256": null,
       "olean_sha256": null,
       "note": "dependency-gated sequential build; stops if smooth or weighted module missing/fails",
-      "previous_failure": "Not reached in previous chained task; upstream weighted module failed."
+      "previous_failure": "8c147ad9dda5409c9fa6d2e00eb93b03: product-rule and pointwise types, finite smoothness order, list membership, pow_le_one signature; patched."
     }
   ],
   "policy": {
