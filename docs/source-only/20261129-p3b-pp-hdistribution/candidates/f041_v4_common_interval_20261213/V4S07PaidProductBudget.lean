@@ -18,7 +18,7 @@ theorem v4_s07_paidCJ_nonneg (CJ : ℝ≥0) (δ : ℝ) :
 
 theorem v4_s07_paid_product_budget
     {x M ε δ Z P Lc A : ℝ}
-    (hx : 1 ≤ x) (hM : 0 < M) (hε : 0 < ε)
+    (hx : 1 ≤ x) (hM : 0 < M) (_hε : 0 < ε)
     (hδ : 0 ≤ δ) (hd : δ ≤ (ε/8)/(44*M))
     (hZ : 0 ≤ Z) (hP : 0 ≤ P) (hLc : 0 ≤ Lc) (hA : 0 ≤ A)
     (hABL : 2*Z*A ≤ x^M)
