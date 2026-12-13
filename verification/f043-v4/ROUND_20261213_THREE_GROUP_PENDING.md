@@ -1,0 +1,7 @@
+# F043 V4 three-group normalization — round 4, 2026-12-13
+
+Scope: F043.6 and F043.6.roles; V4 Analysis.md section 3. Frozen paper unchanged.
+The historical actualPrimeTuple_threeGroup_sum_normalized uses factorials of group lengths; this round instead uses the literal fine-label word factorial product M_j = product_I (m_{I,j}!). It reuses actualPrimeSlotBox_product_sum_perm, actualPrimeSlotBox_product_sum_append, actualPrimeTuple_sum_by_product and actualPrimeFineWord_literal_multiplicity.
+Candidate F043V4ThreeGroup.lean submitted in Slava's Compile Env task 9ee1e8553309482da67d202ef9e1e86d (timeout 90 seconds once started). It defines groupGamma=N_J/M_J and attempts exact complete-product tensor pushforward with scalar c*M1*M2*M3/M_all, plus a squarefree group indicator lemma. It does not establish the general nonsquarefree one-bound or the binding of actual marked query weights to each permitted order.
+The finite q=35 regression uses the two assignments (5,7),(7,5), retaining only (7,5) when marked > residual. The residual factorial is 1 and cannot correct the unrestricted count 2.
+At recording time the task is queued, has no source/object hashes and no compile output. No new theorem accepted; no source added to the production or work branch in this round. Compiler alternative Workspace Compile returned 429. Recheck the exact task result before promoting the candidate. Existing round 2–3 compiled modules remain unchanged.
