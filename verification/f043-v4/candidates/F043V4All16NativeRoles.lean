@@ -1,4 +1,4 @@
-import ImbalancedChen.P5OriginalPresievedRoughPrimeSlots
+import ImbalancedChen.F043V4NativeSlotCore
 import ImbalancedChen.F043V4PhysicalRoles
 import Mathlib.Data.List.OfFn
 
@@ -13,7 +13,7 @@ open Classical
 open scoped BigOperators
 open U1011OriginalSixteenArithmeticProducts P5U1011JointOverlap
 open OriginalOrdinaryCommonBetaModel OriginalOrdinaryResidualArithmeticFactor
-open OriginalPresievedRoughPrimeSlots
+open F043V4NativeSlotCore
 open MathlibNt.SieveTheory.LiLiuPrereqWF.SmallRosser
 
 def nativeWord (n N : ℕ) (eta : ℚ) (w : ℝ) (t : Four) (d : ℕ) : List ℕ :=
