@@ -65,7 +65,7 @@ and the directed lower endpoint is
 \texttt{extraLower}=55858378943374979/10^{20}
 >\texttt{extra}.
 ]
-The extra gross is the original same-mask inner-fibre integral, not a new pointwise bound. The V4 blueprint records a Q160 C5 checker as the historical route. The current Q80 replay is a candidate independent alternative: it has a rowwise semantic binding to the original pairedQ80 interpreter, but only 128/186 strip rows are currently kernel-checked. Do not substitute it for the historical Q160 evidence until all rows, source identity, and exact mask/endpoint correspondence are independently checked.
+The extra gross is the original same-mask inner-fibre integral, not a new pointwise bound. The V4 blueprint records a Q160 C5 checker as the historical route. The current Q80 replay is a candidate independent alternative: it has a rowwise semantic binding to the original pairedQ80 interpreter, but only 160/186 strip rows are currently kernel-checked. Do not substitute it for the historical Q160 evidence until all rows, source identity, and exact mask/endpoint correspondence are independently checked.
 
 The current half-baseline module proves a lower bound on the actual deleted region. That is useful supporting evidence, but the global deleted-region integral alone is not yet the parent-indexed (\sum_D\int_{D\cap E}T) input. The missing bridge is the actual parent partition/ownership and same-integrand binding.
 
