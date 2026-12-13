@@ -77,9 +77,30 @@ theorem full_indicator_vector (r : Row) (F : Point → ℝ) (t u z w : ℝ) :
       exact ⟨ht,hu,⟨haw.trans hwz,hzu⟩,haw,hwz⟩
     · rintro ⟨ht,hu,⟨_,hzu⟩,haw,hwz⟩
       exact ⟨ht,hu,haw,hwz,hzu⟩
-  by_cases ht : t ∈ tInterval r <;> by_cases hu : u ∈ uInterval r <;>
-    by_cases hz : z ∈ Ioo (a : ℝ) u <;> by_cases hw : w ∈ Ioo (a : ℝ) z <;>
-    simp only [Set.indicator_apply, hm, ht, hu, hz, hw, and_true, and_false, true_and, false_and, if_true, if_false]
+  by_cases hs : ![t,u,z,w] ∈ fullSupport r
+  · obtain ⟨ht,hu,hz,hw⟩ := hm.mp hs
+    rw [Set.indicator_of_mem hs, Set.indicator_of_mem ht]
+    dsimp only
+    rw [Set.indicator_of_mem hu]
+    dsimp only
+    rw [Set.indicator_of_mem hz]
+    dsimp only
+    rw [Set.indicator_of_mem hw]
+  · rw [Set.indicator_of_notMem hs]
+    by_cases ht : t ∈ tInterval r
+    · rw [Set.indicator_of_mem ht]
+      dsimp only
+      by_cases hu : u ∈ uInterval r
+      · rw [Set.indicator_of_mem hu]
+        dsimp only
+        by_cases hz : z ∈ Ioo (a : ℝ) u
+        · rw [Set.indicator_of_mem hz]
+          dsimp only
+          have hw : w ∉ Ioo (a : ℝ) z := fun hw => hs (hm.mpr ⟨ht,hu,hz,hw⟩)
+          rw [Set.indicator_of_notMem hw]
+        · rw [Set.indicator_of_notMem hz]
+      · rw [Set.indicator_of_notMem hu]
+    · rw [Set.indicator_of_notMem ht]
 
 theorem fullSupport_setIntegral_eq_Ioo (r : Row) (F : Point → ℝ)
     (hF : IntegrableOn F (fullSupport r)) :
