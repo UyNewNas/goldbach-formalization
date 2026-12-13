@@ -1,4 +1,4 @@
-name: F076 V4 analytic closure R3
+name: F076 V4 analytic closure R4
 on:
   push:
     branches: [codex/f076-f082-v4-20261213]
@@ -27,27 +27,44 @@ jobs:
           sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
-      - name: Restore exact Lake dependency graph
+      - name: Prepare isolated pinned Lake project
         shell: bash
         run: |
           set -euo pipefail
+          D="$RUNNER_TEMP/f076-project"
+          mkdir -p "$D/ImbalancedChen" "$RUNNER_TEMP/f076-receipt"
+          cp lean-toolchain "$D/"
+          cp ImbalancedChen/{NormalizationGrowth,SingularSeries,F076V4MassDomain,F076V4UniformMesh,F076V4AffineWall,F076V4MeshCover,F076V4WallMass,F076V4OuterMass,F076V4LabelProduct,F076V4EulerBinding}.lean "$D/ImbalancedChen/"
+          cat > "$D/lakefile.toml" <<'TOML'
+          name = "f076Project"
+          [[require]]
+          name = "mathlib"
+          git = "https://github.com/leanprover-community/mathlib4.git"
+          rev = "e4c91783ca8e6a7c693ae624ade32fd22d4e43c1"
+          [[require]]
+          name = "goldbach"
+          git = "https://github.com/subfish-zhou/goldbach-lean.git"
+          rev = "09b97db5764ade1246bfb77206baa1b124760958"
+          TOML
+          cd "$D"
           lake update
           test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "e4c91783ca8e6a7c693ae624ade32fd22d4e43c1"
           test "$(git -C .lake/packages/goldbach rev-parse HEAD)" = "09b97db5764ade1246bfb77206baa1b124760958"
-          cd .lake/packages/mathlib
           lake exe cache get Mathlib.Tactic Mathlib.Data.Nat.Totient Mathlib.Analysis.SpecialFunctions.Log.Summable Mathlib.Analysis.PSeries Mathlib.Data.Nat.PrimeFin Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset Mathlib.Tactic.Linarith Lean.Elab.Tactic.NormCast Lean.Elab.Tactic.Omega Mathlib.Topology.UniformSpace.LocallyUniformConvergence Mathlib.Topology.MetricSpace.Pseudo.Basic
-          cd "$GITHUB_WORKSPACE"
+          cp lake-manifest.json "$RUNNER_TEMP/f076-receipt/lake-manifest.json"
       - name: Build actual pinned Mertens supplier
         shell: bash
         run: |
           set -euo pipefail
+          cd "$RUNNER_TEMP/f076-project"
           lake build goldbach:MathlibNt.SieveTheory.Arithmetic.MertensTheorem
       - name: Strictly compile original singular series and F076 chain
         shell: bash
         run: |
           set -euo pipefail
+          D="$RUNNER_TEMP/f076-project"
           R="$RUNNER_TEMP/f076-receipt"
-          mkdir -p "$R"
+          cd "$D"
           lean --version | tee "$R/lean-version.txt"
           export LEAN_PATH="$PWD:$PWD/.lake/build/lib/lean:$(lake env printenv LEAN_PATH)"
           modules=(NormalizationGrowth SingularSeries F076V4MassDomain F076V4UniformMesh F076V4AffineWall F076V4MeshCover F076V4WallMass F076V4OuterMass F076V4LabelProduct F076V4EulerBinding)
