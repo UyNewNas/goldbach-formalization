@@ -12,6 +12,7 @@ open Matrix Matrix.SpecialLinearGroup Complex UpperHalfPlane
 open scoped MatrixGroups UpperHalfPlane
 open Gamma0GeneralCuspUnitPeriod20261025a
 
+set_option backward.isDefEq.respectTransparency false in
 theorem v4_normalizedScaling_mobius_deriv
     (N : ℕ) (hN : 0 < N) (g : SL(2,ℤ)) (z : ℍ) :
     let A := Matrix.SpecialLinearGroup.mapGL ℝ (normalizedScaling N hN g)
@@ -35,11 +36,13 @@ theorem v4_normalizedScaling_mobius_deriv
     have h := hdet
     rw [GeneralLinearGroup.val_det_apply, Matrix.det_fin_two] at h
     exact_mod_cast h
-  convert hn.div hd (UpperHalfPlane.denom_ne_zero A z) using 1
-  rw [show (A 0 0 : ℂ) * UpperHalfPlane.denom A z -
-      UpperHalfPlane.num A z * (A 1 0 : ℂ) = 1 from by
+  have hnum : (A 0 0 : ℂ) * UpperHalfPlane.denom A z -
+      UpperHalfPlane.num A z * (A 1 0 : ℂ) = 1 := by
     unfold UpperHalfPlane.num UpperHalfPlane.denom
-    linear_combination hdet']
+    linear_combination hdet'
+  have H := hn.div hd (UpperHalfPlane.denom_ne_zero A z)
+  rw [hnum] at H
+  exact H
 
 theorem v4_normalizedScaling_height_deriv_norm
     (N : ℕ) (hN : 0 < N) (g : SL(2,ℤ)) (z : ℍ) :
