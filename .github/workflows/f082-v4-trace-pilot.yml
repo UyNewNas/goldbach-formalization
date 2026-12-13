@@ -1,0 +1,80 @@
+name: F082 V4 isolated trace pilot
+on:
+  push:
+    branches: [codex/f076-f082-v4-20261213]
+    paths: ['.github/workflows/f082-v4-trace-pilot.yml']
+permissions:
+  contents: read
+concurrency:
+  group: f082-v4-trace-pilot
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify exact source hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha256sum -c <<'SHA'
+          fc615db187dc7c886a7f2759e0fa49c7d5ece37f8a97bde56253ef862fa21812  ImbalancedChen/F082V4FrozenData.lean
+          cd310ac82a7ac6e796e20ac4c565f1a5d2ded9c14217dc6b3804aa98ad89534f  ImbalancedChen/F082V4Trace/Trace000.lean
+          ee0e8905c49805fc7321cf0dbc22655cec42700f8ecfe66b32a517c6c0f1ee11  ImbalancedChen/F082V4Trace/Trace001.lean
+          SHA
+          git rev-parse HEAD
+          cat lean-toolchain
+      - name: Install pinned Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+      - name: Prepare isolated Mathlib-only project
+        shell: bash
+        run: |
+          set -euo pipefail
+          D="$RUNNER_TEMP/f082-pilot"
+          mkdir -p "$D/ImbalancedChen/F082V4Trace" "$RUNNER_TEMP/f082-receipt"
+          cp lean-toolchain "$D/"
+          cp ImbalancedChen/F082V4{Transition,TraceBridge,FrozenData}.lean "$D/ImbalancedChen/"
+          cp ImbalancedChen/F082V4Trace/Trace00{0,1}.lean "$D/ImbalancedChen/F082V4Trace/"
+          cat > "$D/lakefile.toml" <<'TOML'
+          name = "f082Pilot"
+          [[require]]
+          name = "mathlib"
+          git = "https://github.com/leanprover-community/mathlib4.git"
+          rev = "e4c91783ca8e6a7c693ae624ade32fd22d4e43c1"
+          TOML
+          cd "$D"
+          lake update
+          lean --version
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = e4c91783ca8e6a7c693ae624ade32fd22d4e43c1
+          lake exe cache get Mathlib.Tactic.NormNum Mathlib.Data.Int.Basic Mathlib.Data.Fin.Basic Mathlib.Data.List.Basic Mathlib.Data.Fintype.Fin
+          cp lake-manifest.json "$RUNNER_TEMP/f082-receipt/lake-manifest.json"
+      - name: Strict compile existing pilot sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/f082-pilot"
+          R="$RUNNER_TEMP/f082-receipt"
+          mkdir -p "$R"
+          export LEAN_PATH="$PWD:$(lake env printenv LEAN_PATH)"
+          lean --version | tee "$R/lean-version.txt"
+          for m in F082V4Transition F082V4TraceBridge F082V4FrozenData F082V4Trace/Trace000 F082V4Trace/Trace001; do
+            echo "CHECK=$m"
+            lean -DwarningAsError=true -DautoImplicit=false -o "ImbalancedChen/$m.olean" "ImbalancedChen/$m.lean" 2>&1 | tee "$R/${m##*/}.log"
+            sha256sum "ImbalancedChen/$m.lean" "ImbalancedChen/$m.olean" | tee -a "$R/hashes.txt"
+            echo "PASS=$m" | tee -a "$R/status.txt"
+          done
+      - name: Retain compiler evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f082-v4-pilot-receipt
+          path: ${{ runner.temp }}/f082-receipt/
+          if-no-files-found: warn
+          retention-days: 7
