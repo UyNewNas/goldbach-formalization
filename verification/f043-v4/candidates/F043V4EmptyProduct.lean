@@ -19,6 +19,7 @@ theorem capEmptyProduct_exact (P N : ℕ) (Q : Finset ℕ) (rho : ℕ→ℝ)
     have ht : t = capEmptyTuple P := funext fun i => Fin.elim0 i
     subst t
     simp [labelledPrimeTuples]
+    exact Subsingleton.elim _ _
   rw [pp_eq_capKernel_sum,hs,Finset.sum_singleton]
   simp [labelledProduct]
 
