@@ -4,7 +4,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FieldSimp
 
 /-!
-SOURCE_ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
+LEAN_MODULE_COMPILE_PASS / GENERIC SUPPLIER ONLY / NOT_ROOT_ACCEPTED.
 F096.additive uses the integral of the genuine switched density, not a
 pointwise majorant constructed from a cell average.
 P i is an original method-zero parent; E is the same paired mask.
