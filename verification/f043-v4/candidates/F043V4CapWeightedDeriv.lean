@@ -13,7 +13,7 @@ theorem capProfile_iteratedDeriv_bound (j : ℕ) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ y ∈ Set.Icc (0:ℝ) 1,
       |iteratedDeriv j Real.smoothTransition y| ≤ C := by
   have hcont : Continuous (iteratedDeriv j Real.smoothTransition) :=
-    ContDiff.continuous_iteratedDeriv j (Real.smoothTransition.contDiff (n:=∞)) (by simp)
+    ContDiff.continuous_iteratedDeriv j (Real.smoothTransition.contDiff : ContDiff ℝ j Real.smoothTransition) (by simp)
   obtain ⟨C,hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hcont.continuousOn
   refine ⟨max 1 C,le_max_left _ _,fun y hy => ?_⟩
   exact (by simpa only [Real.norm_eq_abs] using hC y hy :
@@ -39,8 +39,11 @@ theorem capSmoothCut_iteratedDeriv (j : ℕ) (R d x : ℝ) :
     rw [haff]
   have hshift : iteratedDeriv j g =
       fun y => iteratedDeriv j Real.smoothTransition (a+y) := by
-    exact iteratedDeriv_comp_const_add
-  rw [he,iteratedDeriv_comp_const_mul hg,hshift,haff]
+    exact iteratedDeriv_comp_const_add j Real.smoothTransition a
+  rw [he,iteratedDeriv_comp_const_mul hg,hshift]
+  change b^j * iteratedDeriv j Real.smoothTransition (a+b*x) =
+    b^j * iteratedDeriv j Real.smoothTransition ((R+d-x)/(2*d))
+  rw [haff]
 
 theorem capSmoothCut_iteratedDeriv_zero_outside (j : ℕ) (hj : 0<j)
     (R d x : ℝ) (hd : 0<d) (hx : x<R-d ∨ R+d<x) :
@@ -51,12 +54,12 @@ theorem capSmoothCut_iteratedDeriv_zero_outside (j : ℕ) (hj : 0<j)
       filter_upwards [gt_mem_nhds h] with y hy
       exact hlo y hy.le
     rw [he.iteratedDeriv_eq j]
-    simp [Nat.ne_of_gt hj]
+    rw [iteratedDeriv_const, if_neg (Nat.ne_of_gt hj)]
   · have he : capSmoothCut R d =ᶠ[𝓝 x] (fun _ : ℝ => (0:ℝ)) := by
       filter_upwards [lt_mem_nhds h] with y hy
       exact hhi y hy.le
     rw [he.iteratedDeriv_eq j]
-    simp [Nat.ne_of_gt hj]
+    rw [iteratedDeriv_const, if_neg (Nat.ne_of_gt hj)]
 
 /-- Uniform in the positive ORIGINAL radius R. All losses are powers
 of the relative width, with a constant depending only on j. -/
