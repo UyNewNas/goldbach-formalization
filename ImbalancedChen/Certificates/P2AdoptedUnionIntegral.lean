@@ -174,12 +174,14 @@ theorem ae_coordinate_ne (i : Fin 4) (c : ℝ) :
     have hh := congrArg (fun L : Point →L[ℝ] ℝ => L (fun _ => 1)) hz
     norm_num at hh
   rw [ae_iff]
-  simpa only [not_not] using
-    ImbalancedChen.affinePrimeWall_volume_zero
+  push_neg
+  change (volume : Measure (Fin 4 → ℝ)) {x | x i = c} = 0
+  exact ImbalancedChen.affinePrimeWall_volume_zero (d := 4)
       (ContinuousLinearMap.proj i : Point →L[ℝ] ℝ) hproj c
 
 def orderingWallForm : Point →L[ℝ] ℝ :=
-  ContinuousLinearMap.proj 3 - ContinuousLinearMap.proj 2
+  (ContinuousLinearMap.proj (3 : Fin 4) : Point →L[ℝ] ℝ) -
+    (ContinuousLinearMap.proj (2 : Fin 4) : Point →L[ℝ] ℝ)
 
 theorem orderingWallForm_ne_zero : orderingWallForm ≠ 0 := by
   intro hz
