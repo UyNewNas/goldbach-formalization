@@ -15,11 +15,15 @@ conjugation and both signs, and Cauchy on the same positive measure.
 It authorizes no new axiom. The adopted external theorem is a named,
 conditional input, not a Lean axiom.
 
-Therefore do NOT create a new proof task to prove the existence/completeness
-of the classical Maass cusp spectrum or rebuild automorphic spectral theory.
-M.complete is not an internal theorem-body obligation under the frozen scope.
-The job is to expose the exact source-backed spectral family as explicit
-input and discharge its Lean application/normalization obligations.
+Therefore do NOT reprove the existence/completeness theorem for the
+classical Maass cusp spectrum or rebuild automorphic spectral theory.
+However, **F041.M.complete remains an internal adapter obligation** in V4:
+the external classical basis is complete in the classical cusp space, while
+Lean's K_z is defined as the annihilator of all physical zero-mode seeds.
+V4 must prove that these spaces match through M.test and M.smooth, then
+transport the classical finite approximants back through M.section.
+The external theorem supplies the classical basis; it does not by itself
+discharge the actual quotient inclusion K_z ⊆ closure(span U).
 
 ## Mapping to the original signature IDs
 
@@ -51,7 +55,9 @@ arbitrary family satisfying the same inequalities.
 
 - actual_cuspidal_hilbertBasis_of_complete_family constructs a Lean
   HilbertBasis from explicit hU, hZero, hMaassOrth and hComplete. It does
-  not prove hComplete.
+  not prove hComplete. V4's M.complete must first prove the required
+  inclusion using the same external classical basis and the M.test/M.smooth
+  bridges; do not count the HilbertBasis constructor as that proof.
 - actual_maass_basis_fourier_rows_of_quotient derives the Fourier K row
   from the same U and eigenvalue, using quotient periodicity, C2 regularity
   and the PDE.
@@ -66,14 +72,21 @@ arbitrary family satisfying the same inequalities.
 
 ## What remains in scope
 
-1. Compile and independently check the V4 zero-mode equivalence candidates.
-2. Bind the source's actual Maass basis, level-z quotient realization and
-   infinity/one cusp scaling to P13–P25, preserving the source normalization.
-3. Verify the finite exceptional subtype and eigenvalue-to-tau convention.
-4. Match the height-one DI Fourier row to the existing Lean K coefficient
-   with the manuscript's exact ABL-to-DI factor; retain the positive spectral
+1. Compile and independently check M.test's physical zero-mode characterization.
+2. Prove M.smooth: right convolution/K averaging approximates every L2 class
+   with all physical zero modes zero by smooth cusp vectors, preserving zero
+   modes via Fubini and right-K averaging.
+3. Prove M.complete: pull an arbitrary K_z vector through the actual
+   measure-preserving section, approximate it by finite sums from the same
+   complete classical basis, and push the same coefficients/error back by
+   the complex-linear isometry. Do not infer this from U_j ∈ K_z.
+4. Bind the source's actual Maass basis, level-z quotient realization and
+   infinity/one cusp scaling to P13–P25, preserving source normalization.
+5. Verify the finite exceptional subtype and eigenvalue-to-tau convention.
+6. Match the height-one DI Fourier row to the existing Lean K coefficient
+   with the manuscript's exact ABL-to-DI factor; retain positive spectral
    measure and all conjugation/sign conventions.
-5. Keep Theorem J (EXT22) as the same-family, same-phase, same-interval
+7. Keep Theorem J (EXT22) as the same-family, same-phase, same-interval
    explicit external input; only prove the partial-interval and scale adapters
    already registered in V4.
 
