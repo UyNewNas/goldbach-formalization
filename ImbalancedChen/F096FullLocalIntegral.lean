@@ -34,6 +34,7 @@ theorem fullLocalIntegral_eq (K : ℝ) {a tl tr ul ur : ℝ}
     intro u hu
     rw [uIcc_of_le hlr] at hu
     have hau : a≤u := hal.trans hu.1
+    change (1/u) * (∫ z in a..u, (1/z^2) * (∫ w in a..z, 1/w)) = profile a u
     rw [pairedFibreIntegral_eq_iterated ha hau,pairedFibreIntegral_eq ha hau]
     rfl
   rw [hEq,integral_profile ha (ha.trans_le hal) hlr]
