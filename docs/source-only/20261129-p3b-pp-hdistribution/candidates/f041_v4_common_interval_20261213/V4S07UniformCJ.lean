@@ -64,7 +64,9 @@ theorem v4_s07_standard_field_of_half_exponent
   have hC := mul_le_mul_of_nonneg_left hp CJ.coe_nonneg
   have hCN := mul_le_mul_of_nonneg_right hC hN0
   have hCNQ := mul_le_mul_of_nonneg_right hCN (add_nonneg hN0 hQ0)
-  simpa only [v4_s07_enlargedCJ, NNReal.coe_mk, ← mul_assoc] using hCNQ
+  change (CJ:ℝ) * (Q*N)^(δ/2)*N*(N+Q) ≤
+    ((CJ:ℝ)*(4:ℝ)^(δ/2)) * (Q*N)^δ*N*(N+Q)
+  simpa only [mul_assoc] using hCNQ
 
 #print axioms v4_s07_half_to_full_power
 #print axioms v4_s07_standard_field_of_half_exponent
