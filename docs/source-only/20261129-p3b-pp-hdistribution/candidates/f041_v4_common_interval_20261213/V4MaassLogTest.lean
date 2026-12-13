@@ -58,7 +58,7 @@ theorem v4_actual_logMean_ae_zero_of_cuspSubspace
       apply integral_congr_ae
       filter_upwards with u
       change φ u • logMean N g V u = star ((φ u : ℝ) : ℂ) * logMean N g V u
-      simp [Complex.real_smul, Complex.star_def]
+      simp [Complex.real_smul]
     _ = 0 := (tested_logMean N g V f).2.symm.trans hzero
 
 #print axioms v4_actual_logMean_locallyIntegrable
