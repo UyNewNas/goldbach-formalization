@@ -182,8 +182,8 @@ theorem f041ActualExceptional_packet_return_v4_paid_energy
     (negativeU negativeM : Bool) (l : D4 → ℤ)
     (ha : a.residue ≠ 0) (hY : 0 < Y) (hZ : 1 ≤ Z) (hν : 0 < ν)
     (level : ι → ℕ) (lambda : ι → ℝ)
-    (hlevel : ∀ v, (level v:ℝ) ∈ Set.Icc Z (2*Z))
-    (hlam : ∀ v, (975:ℝ)/4096 ≤ lambda v ∧ lambda v < 1/4)
+    (_hlevel : ∀ v, (level v:ℝ) ∈ Set.Icc Z (2*Z))
+    (_hlam : ∀ v, (975:ℝ)/4096 ≤ lambda v ∧ lambda v < 1/4)
     (Rone : ι → ℤ → ℂ) (Rinf : ι → ℕ → ℂ) (Hspec : ι → ℂ)
     (Ctest KN KM : ℝ) (hCt : 0 ≤ Ctest) (hKN : 0 ≤ KN) (hKM : 0 ≤ KM) :
     let A : ℝ := a.residue.natAbs
@@ -346,7 +346,7 @@ theorem f041ActualExceptional_packet_return_v4_paid_energy
       mul_le_mul_of_nonneg_left hPoly (by positivity)
     _ = _ := by ring
 
-/-- Axiom audit for the revised actual-energy consumer. -/
+/- Axiom audit for the revised actual-energy consumer. -/
 #print axioms f041ActualExceptional_packet_return_v4_paid_energy
 
 end
