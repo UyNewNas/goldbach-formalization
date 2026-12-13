@@ -56,8 +56,13 @@ theorem markedNonunitProduct_weighted_prime_gate (N : ℕ) (S : Finset Label) :
     split <;> simp_all
   rw [hleft] at h
   rw [subcarrier_nonunit_eq_prime_filtered_mass N S]
-  rw [← Finset.sum_filter] at h
-  simpa only [markedNonunitProduct,Finset.sum_const,nsmul_eq_mul,mul_one] using h
+  have hr : (∑ l ∈ unsiftedNonunitLabels N S,
+      if N-markedNonunitProduct l ∈ chenAdditivePrimeCarrier N then (1 : ℝ) else 0) =
+      (((unsiftedNonunitLabels N S).filter fun l =>
+        N-multiplier l.1*l.2 ∈ chenAdditivePrimeCarrier N).card : ℝ) := by
+    rw [← Finset.sum_filter]
+    simp [markedNonunitProduct]
+  exact h.trans hr
 
 theorem markedNonunitProduct_progression_Fubini (N d : ℕ) (S : Finset Label) :
     (∑ m ∈ Finset.range N,
