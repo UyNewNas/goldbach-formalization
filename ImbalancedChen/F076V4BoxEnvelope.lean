@@ -87,6 +87,10 @@ def good {I W : Type*} [Fintype I] (c : W → I → ℝ)
     (b : W → ℝ) (h : ℝ) (y : I → ℝ) : Prop :=
   ∀ w,resolved (c w) (b w) h y
 
+noncomputable instance goodDecidable {I W : Type*} [Fintype I]
+    (c : W → I → ℝ) (b : W → ℝ) (h : ℝ) (y : I → ℝ) :
+    Decidable (good c b h y) := Classical.propDecidable _
+
 def lowerWeight {I W : Type*} [Fintype I] (c : W → I → ℝ)
     (b : W → ℝ) (sigma : (W → ℤ) → ℝ)
     (ell lam S h : ℝ) (y : I → ℝ) : ℝ :=
