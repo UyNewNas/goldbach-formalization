@@ -11,10 +11,10 @@ noncomputable section
 
 /-- Literal prime coordinates in the same marked product. -/
 theorem residual_coordinates (N : ℕ) (S : Finset ℕ) (lam : ℝ)
-    (hN : 1<N) (hp : ∀ p ∈ S, Nat.Prime p) :
-    residual N (primeProduct S) lam =
+    (_hN : 1<N) (hp : ∀ p ∈ S, Nat.Prime p) :
+    F076V4CommonLevel.residual N (primeProduct S) lam =
       lam - ∑ p ∈ S, Real.log (p:ℝ)/Real.log (N:ℝ) := by
-  unfold residual primeProduct
+  unfold F076V4CommonLevel.residual primeProduct
   rw [Nat.cast_prod, Real.log_prod (fun p hp' => by
     exact_mod_cast (hp p hp').ne_zero), Finset.sum_div]
 
@@ -50,7 +50,6 @@ theorem kernel_oscillation {ell L M sigma S d : ℝ}
   have hd0 : 0≤d := (abs_nonneg _).trans hd
   have he : sigma/L-sigma/M=sigma*(M-L)/(L*M) := by
     field_simp [hLp.ne',hMp.ne']
-    <;> ring
   rw [he,abs_div,abs_mul,abs_of_nonneg hs,abs_of_pos (mul_pos hLp hMp),
     abs_sub_comm M L]
   have hnum : sigma*|L-M|≤S*d :=
