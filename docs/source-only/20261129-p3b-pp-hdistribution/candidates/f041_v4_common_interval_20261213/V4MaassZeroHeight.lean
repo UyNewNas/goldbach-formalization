@@ -40,7 +40,11 @@ theorem v4_actual_frameFourier_zero_ae_of_cuspSubspace
         simp
   have hgood : ∀ᵐ y ∂(volume : Measure ℝ), y ∉ Real.exp '' B := by
     apply ae_iff.mpr
-    simpa only [not_not] using himage
+    have hset : {a : ℝ | ¬ a ∉ Real.exp '' B} = Real.exp '' B := by
+      ext a
+      simp
+    rw [hset]
+    exact himage
   apply (ae_restrict_iff' measurableSet_Ioi).2
   filter_upwards [hgood] with y hy
   intro hpos
