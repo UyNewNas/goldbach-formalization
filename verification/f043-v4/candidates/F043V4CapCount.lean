@@ -74,7 +74,7 @@ theorem capBox_card_le_relative (k P : ℕ) (U : Fin k → ℕ) (i : Fin k)
     _ ≤ (C.card : ℝ) * B := hcnt
     _ ≤ (4 * delta * A + 1) * B := mul_le_mul_of_nonneg_right hwidth hB
     _ ≤ (4 * delta * A + A / r) * B :=
-      mul_le_mul_of_nonneg_right (add_le_add_left hrec _) hB
+      mul_le_mul_of_nonneg_right (add_le_add_right hrec _) hB
     _ = (4 * delta + 1 / r) * (A * B) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hvol (by positivity)
 
