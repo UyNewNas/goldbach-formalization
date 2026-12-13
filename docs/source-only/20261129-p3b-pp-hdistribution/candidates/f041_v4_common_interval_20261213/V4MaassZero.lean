@@ -50,7 +50,7 @@ theorem v4MaassDescend_zero_of_classical_ae
     simpa only [U, neg_zero, fourier_zero, one_mul, v4MaassDescend_projection] using hz
   have hz := Measure.eqOn_open_of_ae_eq hcz isOpen_Ioi hc continuousOn_const hy
   change c y = 0 at hz
-  rwa [normalized_coefficient_eq_frameFourier N (NeZero.pos N) g U 0 hy] at hz
+  exact (normalized_coefficient_eq_frameFourier N (NeZero.pos N) g U 0 hy).symm.trans hz
 
 #print axioms v4MaassDescend_zero_of_classical_ae
 end
