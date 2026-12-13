@@ -93,4 +93,34 @@ theorem per_label_kernel {S ell sigma L : ℝ} (ps : List ℕ)
 #print axioms labelled_mass_le
 #print axioms per_label_kernel
 end
+
+/-- A finite labelled family is represented by Fin M. The second
+coordinate is the original label index, so equal prime tuples remain
+distinct and the required multiplicity tag is automatic. -/
+def finiteLabelEmbedding (M : ℕ) (tuple : Fin M → List ℕ) :
+    Fin M ↪ (List ℕ × ℕ) where
+  toFun i := (tuple i,i.val)
+  inj' := by
+    intro i j h
+    exact Fin.ext h.2
+
+theorem finite_label_mass_le (M : ℕ) (slots : List (Finset ℕ))
+    (K : ℝ) (tuple : Fin M → List ℕ) (w : Fin M → ℝ)
+    (hK : 0≤K) (hmem : ∀ i, tuple i ∈ tuples slots)
+    (hw : ∀ i, w i≤K*tupleMass (tuple i)) :
+    (∑ i : Fin M,w i) ≤
+      K*(M:ℝ)*(slots.map fun s => ∑ p ∈ s,recip p).prod := by
+  let e := finiteLabelEmbedding M tuple
+  have hlabels : ∀ i ∈ (Finset.univ : Finset (Fin M)),
+      (e i).1 ∈ tuples slots ∧ (e i).2 < M := by
+    intro i hi
+    exact ⟨hmem i,i.isLt⟩
+  have hweights : ∀ i ∈ (Finset.univ : Finset (Fin M)),
+      w i≤K*tupleMass (e i).1 := by
+    intro i hi
+    exact hw i
+  simpa [e,finiteLabelEmbedding] using
+    labelled_mass_le (I:=Fin M) (labels:=Finset.univ) slots M K e w hK
+      hlabels hweights
+
 end ImbalancedChen.F076V4LabelProduct
