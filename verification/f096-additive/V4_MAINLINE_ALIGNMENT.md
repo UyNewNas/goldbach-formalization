@@ -12,7 +12,7 @@ Let (E=E_0\cup E_1). For each actual, unique, unrefined method-zero parent cell 
 - overlap: 15,724;
 - union: 80,637 distinct parents.
 
-The corresponding parent-method and priority exclusions are **not yet freshly replayed from the raw n48 and priority witnesses**. The current geometric projection replay and historical report binding do not replace that replay.
+The corresponding parent-method and priority exclusions are **not yet freshly replayed from the raw n48 and priority witnesses**. The current geometric projection replay and historical report binding do not replace that replay. The original files are listed in the public `v2026.10.10` release asset `chen-numerical-evidence-20261010.zip` (323,605,374 bytes; SHA-256 `8f1bdf63e1aa972256b2422f824f3d177617b31bf41b6a2b8cf29b0562647ad1`), including `sharp-248-four-min-48.witness.json` (43,434,341 bytes), `four-min-priority40000-20261009.witness.json.gz` (8,139,098 bytes), `certify_sharp_248_four_min.py` (10,726 bytes), and `four-min-k-feedback-route-20261009.py` (8,686 bytes). The release manifest confirms their publication; the binary archive has not been materialized into this compiler workspace, so no fresh raw replay is claimed. Release: https://github.com/UyNewNas/chen-imbalanced-semiprimes/releases/tag/v2026.10.10
 
 ## Additive parent-cell inequality
 
