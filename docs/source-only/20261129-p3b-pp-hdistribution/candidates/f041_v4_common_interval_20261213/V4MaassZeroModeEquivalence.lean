@@ -8,7 +8,7 @@ namespace ImbalancedChen.Part3.M001
 noncomputable section
 open Set MeasureTheory Complex
 open scoped MatrixGroups UpperHalfPlane
-open Gamma0QuotientCellPushforward20261025a
+open Gamma0QuotientCellPushforward20261025a Gamma0ActualConstantMode20261025a
 open AllNormalizedCuspAnnihilator20261026b NormalizedCuspCompactPoincare20261026b
 open ImbalancedChen.Part3.ActualLogHorocycleAdjoint20261112
 open NormalizedCuspCompactFourierFubini20261026b
