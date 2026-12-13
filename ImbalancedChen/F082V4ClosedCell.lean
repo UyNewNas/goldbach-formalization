@@ -92,7 +92,7 @@ theorem upper_weaken {ι : Type} {F : Query ι} {A : ℝ → ℝ} {d e : ℤ}
   refine ⟨N0,?_⟩
   intro N hN hev
   apply (hN0 N hN hev).trans
-  apply add_le_add_right
+  apply add_le_add_left
   unfold upperExpr
   apply Finset.sum_le_sum
   intro i hi
@@ -113,7 +113,7 @@ theorem lower_weaken {ι : Type} {F : Query ι} {A : ℝ → ℝ} {d e : ℤ}
   intro i hi
   have hd : (d:ℝ)≤(e:ℝ) := by exact_mod_cast hde
   have hdiv := div_le_div_of_nonneg_right hd (by positivity : 0≤(2:ℝ)^80)
-  exact mul_le_mul_of_nonneg_left (add_le_add_left hdiv _) (F.mass_nonneg N i hi)
+  exact mul_le_mul_of_nonneg_left (add_le_add_right hdiv _) (F.mass_nonneg N i hi)
 
 /-- Two independent propositions per closed cell, not one common
 step-function value at a seam. -/
@@ -249,7 +249,9 @@ theorem step_sound {ι : Type} {admitted : Query ι → Prop}
   intro b i
   cases b with
   | false => exact hbase false i
-  | true => exact retain_licensed old i (baseCell logs old true i) bank
+  | true =>
+    change Licensed admitted Ap Am true i (bank.foldl (retain old i) (baseCell logs old true i))
+    exact retain_licensed old i (baseCell logs old true i) bank
       (hbase true i) (fun a ha hi => hbank a ha i hi)
 
 /-- No array can license its own seed or an action in the same round. -/
