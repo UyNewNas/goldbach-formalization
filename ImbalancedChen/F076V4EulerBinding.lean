@@ -55,12 +55,59 @@ theorem marked_append {B N q : ℕ} (hB : B ≠ 0) (hN : N ≠ 0)
   field_simp [hphi,show (q:ℝ)-1 ≠ 0 by linarith,
     show (q:ℝ)-2 ≠ 0 by linarith]
 
+
+theorem series_append_collision {n q : ℕ} (hn : n ≠ 0)
+    (hq : Nat.Prime q) (hq2 : 2 < q) (hqdiv : q ∣ n) :
+    singularSeries (n*q) = singularSeries n := by
+  classical
+  have hm : q ∈ oddPrimeDivisors n :=
+    (mem_oddPrimeDivisors hn).2 ⟨hq,hq2,hqdiv⟩
+  unfold singularSeries
+  rw [odd_divisors_append hn hq hq2]
+  simp [hm]
+
+/-- If q is already in the old modulus, the finite singular-series
+correction is already present; only the new totient factor remains. -/
+theorem marked_append_collision {B N q : ℕ} (hB : B ≠ 0) (hN : N ≠ 0)
+    (hq : Nat.Prime q) (hq2 : 2 < q) (hqdiv : q ∣ B*N)
+    (hcop : Nat.Coprime B q) :
+    singularSeries ((B*q)*N) / (Nat.totient (B*q):ℝ) =
+      (singularSeries (B*N) / (Nat.totient B:ℝ)) / ((q:ℝ)-1) := by
+  have he : (B*q)*N=(B*N)*q := by ring
+  have hphi : (Nat.totient B:ℝ) ≠ 0 := by
+    exact_mod_cast (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hB)).ne'
+  have hq1 : (q:ℝ)-1 ≠ 0 := by
+    have hq' : (1:ℝ)<q := by exact_mod_cast hq2
+    linarith
+  rw [he,series_append_collision (Nat.mul_ne_zero hB hN) hq hq2 hqdiv,
+    Nat.totient_mul hcop,Nat.totient_prime hq,Nat.cast_mul,
+    Nat.cast_sub (show 1≤q by omega),Nat.cast_one]
+  field_simp [hphi,hq1]
+
+/-- One exact case split covers both a genuinely fresh prime and a
+prime already dividing the old modulus. The two Euler prices differ. -/
+theorem marked_append_cases {B N q : ℕ} (hB : B ≠ 0) (hN : N ≠ 0)
+    (hq : Nat.Prime q) (hq2 : 2 < q) (hcop : Nat.Coprime B q) :
+    singularSeries ((B*q)*N) / (Nat.totient (B*q):ℝ) =
+      if q ∣ B*N then
+        (singularSeries (B*N) / (Nat.totient B:ℝ)) / ((q:ℝ)-1)
+      else
+        (singularSeries (B*N) / (Nat.totient B:ℝ)) / ((q:ℝ)-2) := by
+  by_cases hqdiv : q ∣ B*N
+  · rw [if_pos hqdiv]
+    exact marked_append_collision hB hN hq hq2 hqdiv hcop
+  · rw [if_neg hqdiv]
+    exact marked_append hB hN hq hq2 hqdiv hcop
+
 theorem base_mass (N : ℕ) :
     singularSeries (1*N)/(Nat.totient 1:ℝ)=singularSeries N := by simp
 
 #print axioms odd_divisors_append
 #print axioms series_append
 #print axioms marked_append
+#print axioms series_append_collision
+#print axioms marked_append_collision
+#print axioms marked_append_cases
 #print axioms base_mass
 end
 end ImbalancedChen.F076V4EulerBinding
