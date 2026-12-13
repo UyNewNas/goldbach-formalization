@@ -1,6 +1,6 @@
 import ImbalancedChen.Certificates.P2SemanticGainSetIntegral
 import ImbalancedChen.P5ZU11CanonicalSwitchedIntegrable
-import ImbalancedChen.P5ZU1011OriginalPairedFixedMaskHarmonic
+import ImbalancedChen.P1AdoptedE0E1Geometry
 
 /-!
 SOURCE_ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED.
@@ -23,8 +23,6 @@ open Certificates.PairedV2.FullMask.P2AdoptedUnion
 open Certificates.PairedV2.FullMask.P2SemanticGainSetIntegral
 open P2HistoricalFibreBinding
 open P5Z.U11Integral P5Z.U11Canonical
-open P5Z.U1011OriginalPairedFixedMaskHarmonic (outerUnion outerUnion_all)
-open P5Z.U1011OriginalPairedRowPrimeTests (rowRegion measurableSet_rowRegion)
 
 def deletedDomain : Set LogFour :=
   originalDomain ∅ ∩ {x | (x 0,x 1) ∈ pairRegion}
@@ -40,13 +38,20 @@ theorem deletedDomain_eq_sdiff :
   tauto
 
 theorem measurableSet_deletedDomain : MeasurableSet deletedDomain := by
+  have h0 : Measurable (fun x : LogFour => x 0) := measurable_pi_apply 0
+  have h1 : Measurable (fun x : LogFour => x 1) := measurable_pi_apply 1
   have hmask : {x : LogFour | (x 0,x 1) ∈ pairRegion} =
-      ⋃ r : Row, rowRegion r := by
+      ⋃ r : Row, {x : LogFour | (x 0,x 1) ∈ P1E0E1.pairCell r} := by
     ext x
-    simp [pairRegion,rowRegion,P5Z.U1011OriginalPairedRowPrimeTests.outerPair]
+    simp [pairRegion]
   rw [deletedDomain,hmask]
-  exact (measurableSet_originalDomain ∅ measurableSet_empty).inter
-    (MeasurableSet.iUnion measurableSet_rowRegion)
+  apply (measurableSet_originalDomain ∅ measurableSet_empty).inter
+  apply MeasurableSet.iUnion
+  intro r
+  exact (measurableSet_le measurable_const h0).inter
+    ((measurableSet_lt h0 measurable_const).inter
+      ((measurableSet_le measurable_const h1).inter
+        (measurableSet_lt h1 measurable_const)))
 
 theorem inner_region_subset_deleted : region ⊆ deletedDomain := by
   intro x hx
