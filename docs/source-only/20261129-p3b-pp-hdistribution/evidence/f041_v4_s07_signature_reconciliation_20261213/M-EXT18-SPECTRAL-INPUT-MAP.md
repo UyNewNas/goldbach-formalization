@@ -1,0 +1,81 @@
+# F041.M — EXT18 spectral input boundary and P13–P25 application map
+
+Status: EXTERNAL_BODY_EXCLUDED / APPLICATION_BINDING_RETAINED.
+This is a scope correction, not a proof or acceptance receipt.
+
+## Controlling frozen-scope record
+
+The retained EXT18 entry in EXTERNAL_INPUTS.json (source snapshot
+b09e5791235ea2249ebc100db9d728251b276efa, lines 925–974) explicitly excludes
+the body of Pascadi Proposition E, spectral-decomposition existence, and
+automorphic spectral theory from reproof. It requires the manuscript's
+actual-kernel-to-trace application, test-function and convergence
+hypotheses, the R^M/R^H/R^E normalization at level z and cusps infinity/1,
+conjugation and both signs, and Cauchy on the same positive measure.
+It authorizes no new axiom. The adopted external theorem is a named,
+conditional input, not a Lean axiom.
+
+Therefore do NOT create a new proof task to prove the existence/completeness
+of the classical Maass cusp spectrum or rebuild automorphic spectral theory.
+M.complete is not an internal theorem-body obligation under the frozen scope.
+The job is to expose the exact source-backed spectral family as explicit
+input and discharge its Lean application/normalization obligations.
+
+## Mapping to the original signature IDs
+
+The original 81-ID lexical map is at commit
+09e469b183a7383274c90c008704aa498eccb7ba. For its P13–P25 block:
+
+- P13 JMaass: countable index family for the actual Maass cusp eigenfamily.
+- P14–P16: countability and measurable-space/singleton scaffolding for that family.
+- P17 eigenvalue: actual Laplace eigenvalue attached to each basis member.
+- P18: finite exceptional subtype, to be identified with the exceptional part
+  of the source's discrete spectrum under the stated spectral gap.
+- P19 U: the actual quotient representatives of the source's Maass cusp
+  forms, with the same level and cusp scaling.
+- P20 hU: their L2 realization in the manuscript's quotient measure.
+- P21 hZero: zero constant term/cuspidality at every normalized cusp.
+- P22 hMaassOrth: orthonormality in the same L2 measure.
+- P23 hComplete: completeness in the actual cuspidal subspace.
+- P24 hu, P25 hPDE: smoothness and the actual eigenfunction equation
+  required by the existing Fourier-row supplier.
+
+The classical spectral input supplies the existence of a complete
+orthonormal Maass cusp eigenfamily and its eigenfunction properties.
+The application still has to show that the source's basis is represented
+by the exact quotient functions U, measure, scaling matrices, eigenvalue
+convention and cusp frames used by Lean. Do not replace that with an
+arbitrary family satisfying the same inequalities.
+
+## Internal adapters already present
+
+- actual_cuspidal_hilbertBasis_of_complete_family constructs a Lean
+  HilbertBasis from explicit hU, hZero, hMaassOrth and hComplete. It does
+  not prove hComplete.
+- actual_maass_basis_fourier_rows_of_quotient derives the Fourier K row
+  from the same U and eigenvalue, using quotient periodicity, C2 regularity
+  and the PDE.
+- actual_normalized_cusp_frameFourier_eq_realK and
+  realMaassKCoefficient_eq_value_at identify the actual K-mode coefficient
+  from the height-one Fourier integral.
+- The V4 candidates V4MaassLogTest, V4MaassZeroHeight, and
+  V4MaassZeroModeEquivalence aim to prove that the existing all-frame
+  zero-mode annihilator is equivalent to physical zero Fourier rows a.e.
+  They remain uncompiled and unaccepted; they do not supply the external
+  spectral family.
+
+## What remains in scope
+
+1. Compile and independently check the V4 zero-mode equivalence candidates.
+2. Bind the source's actual Maass basis, level-z quotient realization and
+   infinity/one cusp scaling to P13–P25, preserving the source normalization.
+3. Verify the finite exceptional subtype and eigenvalue-to-tau convention.
+4. Match the height-one DI Fourier row to the existing Lean K coefficient
+   with the manuscript's exact ABL-to-DI factor; retain the positive spectral
+   measure and all conjugation/sign conventions.
+5. Keep Theorem J (EXT22) as the same-family, same-phase, same-interval
+   explicit external input; only prove the partial-interval and scale adapters
+   already registered in V4.
+
+No new axiom, no proof of EXT18's theorem body, no altered arithmetic target,
+and no F041/S07 closure claim is authorized by this map.
