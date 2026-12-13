@@ -92,7 +92,7 @@ theorem grid_gap {J : Type*} (cells : Finset J) (goodCell : J → Prop)
       · simp only [if_neg hg] at hh ⊢
         linarith [mul_nonneg hd (hm j hj)]
     _ = _ := by
-      rw [Finset.sum_add_distrib,← Finset.mul_sum,Finset.mul_sum C,Finset.sum_filter]
+      rw [Finset.sum_add_distrib,← Finset.mul_sum,Finset.mul_sum (cells.filter (fun j => ¬goodCell j)),Finset.sum_filter]
       congr 1
       apply Finset.sum_congr rfl
       intro j _
