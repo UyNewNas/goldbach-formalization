@@ -137,14 +137,15 @@ theorem mem_parentUnion_of_bins
     (hzy : z.val ≤ xy.2.val) (hwz : w.val ≤ z.val) :
     x ∈ parentUnion := by
   let p : ParentKey := (xy.1, xy.2, z, w)
-  have hzmem : z ∈ Finset.Icc (0 : Bin) xy.2 := by
-    simp only [Finset.mem_Icc]
-    constructor <;> omega
-  have hwmem : w ∈ Finset.Icc (0 : Bin) z := by
-    simp only [Finset.mem_Icc]
-    constructor <;> omega
+  have hzmem : z ∈ binsLE xy.2 := by
+    simpa [binsLE] using hzy
+  have hwmem : w ∈ binsLE z := by
+    simpa [binsLE] using hwz
   have hp : p ∈ parentKeys := by
-    simp [parentKeys, parentsOver, p, hxy, hzmem, hwmem]
+    apply Finset.mem_biUnion.mpr
+    refine ⟨xy, hxy, ?_⟩
+    apply Finset.mem_biUnion.mpr
+    exact ⟨z, hzmem, Finset.mem_image.mpr ⟨w, hwmem, rfl⟩⟩
   exact Set.mem_iUnion.mpr ⟨p, Set.mem_iUnion.mpr ⟨hp, ⟨ht,hu,hz,hw⟩⟩⟩
 
 /-- The last two parent-bin indices are forced by the actual strict
