@@ -38,7 +38,7 @@ theorem log_price {a l r d : ℝ} (ha : 0<a) (hal : a≤l)
   have hl : 0<l := ha.trans_le hal
   have hr : 0<r := hl.trans_le hlr
   have h := Real.log_le_sub_one_of_pos (div_pos hr hl)
-  have he : r/l-1=(r-l)/l := by field_simp [hl.ne']; ring
+  have he : r/l-1=(r-l)/l := by field_simp [hl.ne']
   rw [he] at h
   exact h.trans ((div_le_div_of_nonneg_left (sub_nonneg.mpr hlr) ha hal).trans
     (div_le_div_of_nonneg_right hd ha.le))
