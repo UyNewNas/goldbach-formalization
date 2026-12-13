@@ -96,7 +96,6 @@ theorem v4_actual_logMean_memLp_tail
       rw [_root_.fourierCoeffOn_eq_integral]
       simp only [sub_zero, div_one, one_smul, neg_zero, fourier_zero]
       rw [intervalIntegral.integral_of_le zero_le_one, ← integral_Icc_eq_integral_Ioc]
-      rfl
     have hnorm : ‖c y‖^2 ≤ ∫ x, ‖F (x,y)‖^2 ∂μ := by
       rw [hcoeff, sub_zero, inv_one, one_smul,
         intervalIntegral.integral_of_le zero_le_one, ← integral_Icc_eq_integral_Ioc] at hb
@@ -138,6 +137,9 @@ theorem v4_actual_logMean_memLp_tail
   intro u
   have he : Real.exp (-(u/2))^2 = (Real.exp u)⁻¹ := by
     rw [pow_two, ← Real.exp_add, show -(u/2) + -(u/2) = -u by ring, Real.exp_neg]
+  change |Real.exp u| • ((Real.exp u)⁻¹^2 *
+    ‖frameFourier N (NeZero.pos N) g V 0 (Real.exp u)‖^2) =
+    ‖logMean N g V u‖^2
   rw [logMean, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le,
     mul_pow, he, abs_of_pos (Real.exp_pos u), smul_eq_mul]
   field_simp [Real.exp_ne_zero u]
