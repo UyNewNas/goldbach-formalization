@@ -37,7 +37,9 @@ theorem v4_s07_raw_R22_of_half_exponent
   have hc := mul_le_mul_of_nonneg_left hp CJ.coe_nonneg
   have hc' := mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right hc hN0) (add_nonneg hN0 hQ0)
-  simpa only [v4_s07_enlargedCJ, NNReal.coe_mk, ← mul_assoc] using hc'
+  change (CJ:ℝ) * (Q*N)^(δ/2)*N*(N+Q) ≤
+    ((CJ:ℝ)*(4:ℝ)^(δ/2)) * (Q*N)^δ*N*(N+Q)
+  simpa only [mul_assoc] using hc'
 
 #print axioms v4_s07_raw_R22_of_half_exponent
 end
