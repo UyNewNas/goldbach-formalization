@@ -59,7 +59,6 @@ theorem log_sq_half_delta {M δ : ℝ} (hM : 1 ≤ M) (hδ : 0 < δ) :
     rw [← Real.rpow_natCast, ← Real.rpow_mul hMp.le]
     congr 1
     dsimp [a]
-    norm_num
     ring
   have hc : 1/a = 4/δ := by dsimp [a]; field_simp
   rw [mul_pow, hpow, hc] at hsq
