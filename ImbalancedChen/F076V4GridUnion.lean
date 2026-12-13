@@ -112,12 +112,12 @@ theorem bad_mass_le_strips {I W : Type*} [Fintype I] [DecidableEq I]
           (fun v _ => by
             split
             · exact hpos p
-            · exact le_rfl) (Finset.mem_univ w)
+            · exact (le_refl (0 : ℝ))) (Finset.mem_univ w)
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun p _ _ =>
       Finset.sum_nonneg fun w _ => by
         split
         · exact hpos p
-        · exact le_rfl)
+        · exact (le_refl (0 : ℝ)))
 
 #print axioms boxes_disjoint
 #print axioms grid_sum_eq_union
