@@ -20,7 +20,8 @@ theorem tendsto_roughErrorFactor :
   have hi : Tendsto (fun N : ℕ => 1 / (N : ℝ)^(39/250 : ℝ)) atTop (𝓝 0) := by
     simpa only [pow_zero] using
       (tendsto_nat_log_pow_div_rpow 0 (show (0:ℝ)<39/250 by norm_num))
-  simpa only [roughErrorFactor, add_zero, mul_zero] using
+  unfold roughErrorFactor
+  simpa only [Function.comp_def, add_zero, mul_zero] using
     ((tendsto_buchstabRemainder.comp hg).add hi).const_mul
       (buchstabBandConstant 12 / (417/5000))
 
@@ -35,7 +36,9 @@ theorem joint_product_times_cutoff_le {N : ℕ} (hN : 1 < N)
   have h1 : (t.1.1 : ℝ) < (N : ℝ)^(19/125 : ℝ) :=
     (show (t.1.1 : ℝ) < (t.1.2 : ℝ) by exact_mod_cast h12).trans h2
   calc
-    _ = (t.1.1 : ℝ)*t.1.2*t.2.1*t.2.2*t.1.2 := by push_cast [multiplier]
+    _ = (t.1.1 : ℝ)*t.1.2*t.2.1*t.2.2*t.1.2 := by
+      push_cast [multiplier]
+      rfl
     _ ≤ (N : ℝ)^(19/125 : ℝ)*(N : ℝ)^(19/125 : ℝ)*
         (N : ℝ)^(19/125 : ℝ)*(N : ℝ)^(59/250 : ℝ)*
         (N : ℝ)^(19/125 : ℝ) := by gcongr
@@ -56,10 +59,12 @@ theorem roughRowError_le_factor {N : ℕ} (hN : 1<N)
   have hn0 : (0 : ℝ) < N := zero_lt_one.trans hn
   have hL : 0 < L := Real.log_pos hn
   have ha : 0 < a := by norm_num [a]
-  have hB : 0 < B := by exact_mod_cast joint_multiplier_pos ht
+  have hB : 0 < B := by
+    dsimp [B]
+    exact_mod_cast joint_multiplier_pos ht
   obtain ⟨_,_,_,_,h12,_,_⟩ := joint_carrier_order ht
   have hy : (N : ℝ)^a ≤ Y :=
-    (joint_band_and_mask ht).1.trans (by exact_mod_cast h12.le)
+    (joint_band_and_mask ht).1.trans (by dsimp [Y]; exact_mod_cast h12.le)
   have hY : 0 < Y := (Real.rpow_pos_of_pos hn0 a).trans_le hy
   have hlogY : a*L ≤ Real.log Y := by
     have hh := Real.log_le_log (Real.rpow_pos_of_pos hn0 a) hy
@@ -85,8 +90,9 @@ theorem roughRowError_le_factor {N : ℕ} (hN : 1<N)
       (div_le_div_of_nonneg_right hYbound (mul_nonneg ha.le hL.le))
   have he : (N : ℝ)^(211/250 : ℝ) =
       (N : ℝ) / (N : ℝ)^(39/250 : ℝ) := by
-    rw [← Real.rpow_one (N : ℝ), ← Real.rpow_sub hn0]
-    norm_num
+    calc
+      _ = (N : ℝ)^(1 - 39/250 : ℝ) := by congr 1; norm_num
+      _ = _ := by rw [Real.rpow_sub hn0, Real.rpow_one]
   calc
     roughRowError N t ≤ buchstabBandConstant 12 *
       (buchstabRemainder ((N : ℝ)^a) * ((N : ℝ)/B/(a*L)) +
@@ -97,7 +103,7 @@ theorem roughRowError_le_factor {N : ℕ} (hN : 1<N)
       unfold roughErrorFactor
       dsimp [a,B,L]
       have hpow := (Real.rpow_pos_of_pos hn0 (39/250 : ℝ)).ne'
-      field_simp [hB.ne',hL.ne',hpow] <;> ring
+      field_simp [hB.ne',hL.ne',hpow]
 
 theorem eventually_roughError_uniform (ε : ℝ) (hε : 0<ε) :
     ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop, ∀ S : Finset Label,
