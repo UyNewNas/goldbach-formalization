@@ -169,7 +169,7 @@ theorem v4CommonInterval_norm_sq_le_one_phase {E : Type*} [NormedAddCommGroup E]
   have hnorm : ‖phaseSum (S.filter (fun m => lo ≤ m ∧ m < hi)) ω v‖ ≤ (2 + Real.log N) * ‖g r‖ := by
     calc
       _ ≤ ∑ s : ZMod N, ‖intervalCoeff lo hi N s • g s‖ := by
-        rw [v4CommonInterval_completion]
+        rw [v4CommonInterval_completion S lo hi N hS ω v]
         exact norm_sum_le _ _
       _ ≤ ∑ s : ZMod N, ‖intervalCoeff lo hi N s‖ * ‖g r‖ := by
         apply Finset.sum_le_sum
