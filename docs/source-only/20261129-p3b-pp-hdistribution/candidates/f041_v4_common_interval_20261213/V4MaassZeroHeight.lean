@@ -46,16 +46,16 @@ theorem v4_actual_frameFourier_zero_ae_of_cuspSubspace
   intro hpos
   have hypos : 0 < y := hpos
   by_contra hne
+  have hlog : logMean N g V (Real.log y) ≠ 0 := by
+    intro hz
+    unfold logMean at hz
+    rw [Real.exp_log hypos] at hz
+    have hfactor : (Real.exp (-(Real.log y / 2)) : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (Real.exp_pos _).ne'
+    exact hne ((mul_eq_zero.mp hz).resolve_left hfactor)
   apply hy
-  refine ⟨Real.log y, subset_toMeasurable (volume : Measure ℝ) bad ?_,
+  refine ⟨Real.log y, subset_toMeasurable (volume : Measure ℝ) bad hlog,
     Real.exp_log hypos⟩
-  change ¬ logMean N g V (Real.log y) = 0
-  intro hz
-  unfold logMean at hz
-  rw [Real.exp_log hypos] at hz
-  have hfactor : (Real.exp (-(Real.log y / 2)) : ℂ) ≠ 0 :=
-    Complex.ofReal_ne_zero.mpr (Real.exp_pos _).ne'
-  exact hne ((mul_eq_zero.mp hz).resolve_left hfactor)
 
 #print axioms v4_actual_frameFourier_zero_ae_of_cuspSubspace
 end
