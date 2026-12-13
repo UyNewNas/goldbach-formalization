@@ -23,7 +23,7 @@ theorem odd_divisors_append {n q : ℕ} (hn : n ≠ 0)
     · exact Or.inr ⟨hp,hp2,hd⟩
     · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp hq).mp hd)
   · rintro (rfl | ⟨hp,hp2,hd⟩)
-    · exact ⟨hq,hq2,dvd_mul_left q n⟩
+    · exact ⟨hq,hq2,dvd_mul_left p n⟩
     · exact ⟨hp,hp2,dvd_mul_of_dvd_left hd q⟩
 
 theorem series_append {n q : ℕ} (hn : n ≠ 0)
@@ -77,7 +77,7 @@ theorem marked_append_collision {B N q : ℕ} (hB : B ≠ 0) (hN : N ≠ 0)
   have hphi : (Nat.totient B:ℝ) ≠ 0 := by
     exact_mod_cast (Nat.totient_pos.mpr (Nat.pos_of_ne_zero hB)).ne'
   have hq1 : (q:ℝ)-1 ≠ 0 := by
-    have hq' : (1:ℝ)<q := by exact_mod_cast hq2
+    have hq' : (1:ℝ)<(q:ℝ) := by exact_mod_cast (show 1<q by omega)
     linarith
   rw [he,series_append_collision (Nat.mul_ne_zero hB hN) hq hq2 hqdiv,
     Nat.totient_mul hcop,Nat.totient_prime hq,Nat.cast_mul,
@@ -134,7 +134,7 @@ theorem primeProduct_coprime (S : Finset ℕ) (q : ℕ)
     (hqnot : q ∉ S) : Nat.Coprime (primeProduct S) q := by
   classical
   unfold primeProduct
-  apply Nat.coprime_prod_right_iff.mpr
+  apply Nat.coprime_prod_left_iff.mpr
   intro p hp
   apply (Nat.coprime_primes (hprime p hp) hq).mpr
   intro heq
@@ -149,12 +149,12 @@ theorem marked_product_formula (S : Finset ℕ) (N : ℕ) (hN : N ≠ 0)
         (Nat.totient (primeProduct S):ℝ) =
       singularSeries N * ∏ p ∈ S, markedPrimeFactor N p := by
   classical
-  induction S using Finset.induction_on generalizing hprime hodd with
+  induction S using Finset.induction_on with
   | empty =>
       simp [primeProduct, markedPrimeFactor]
   | @insert q S hqnot ih =>
-      have hq : Nat.Prime q := hprime q (Finset.mem_insert_self q S)
-      have hq2 : 2 < q := hodd q (Finset.mem_insert_self q S)
+      have hq : Nat.Prime q := hprime q (by simp)
+      have hq2 : 2 < q := hodd q (by simp)
       have hprimeTail : ∀ p ∈ S, Nat.Prime p := by
         intro p hp
         exact hprime p (Finset.mem_insert_of_mem hp)
@@ -175,9 +175,20 @@ theorem marked_product_formula (S : Finset ℕ) (N : ℕ) (hN : N ≠ 0)
               (Nat.totient (q * primeProduct S):ℝ) =
             (singularSeries (primeProduct S * N) /
               (Nat.totient (primeProduct S):ℝ)) * markedPrimeFactor N q := by
-        simpa [markedPrimeFactor, mul_comm q (primeProduct S), hqdiv] using hstep
+        rw [marked_append_cases hB hN hq hq2 hcop]
+        by_cases hdiv : q ∣ N
+        · simp [markedPrimeFactor, hdiv, hqdiv]
+          ring
+        · simp [markedPrimeFactor, hdiv, hqdiv]
+          ring
       simp only [primeProduct, Finset.prod_insert hqnot, markedPrimeFactor]
-      rw [hstep']
+      have hstep'' :
+          singularSeries ((q * (∏ p ∈ S, p))*N) /
+              (Nat.totient (q * (∏ p ∈ S, p)):ℝ) =
+            (singularSeries (primeProduct S * N) /
+              (Nat.totient (primeProduct S):ℝ)) * markedPrimeFactor N q := by
+        simpa only [primeProduct] using hstep'
+      rw [hstep'']
       rw [ih hprimeTail hoddTail]
       ring
 
