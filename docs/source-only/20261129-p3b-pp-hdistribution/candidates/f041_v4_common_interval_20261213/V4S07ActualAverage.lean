@@ -50,7 +50,7 @@ theorem v4_actual_exceptionalAverage_one_window
   have hL0 : 0 ≤ L := hLp.le
   have hQ0 : 0 ≤ Q := by linarith
   obtain ⟨hM, _, _, hperiod⟩ := period_bounds hL
-  letI : NeZero M := ⟨by dsimp [M]; omega⟩
+  let : NeZero M := ⟨by dsimp [M]; omega⟩
   let ex (v : ExceptionalOn E levels) := tau (lambda v.1.val v.2)
   let a (v : ExceptionalOn E levels) (n : ℕ) := RE v.1.val false v.2 (n : ℤ)
   let lev (v : ExceptionalOn E levels) := v.1.val.val
