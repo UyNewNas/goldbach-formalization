@@ -13,7 +13,7 @@ def q80 : ℕ := 2^80
 theorem q80_pos : 0 < q80 := by norm_num [q80]
 theorem Q_eq : Q = (q80 : ℤ) := by norm_num [Q,q80]
 
-def decode (x : ℤ) : ℝ := (x:ℝ)/(q80:ℝ)
+noncomputable def decode (x : ℤ) : ℝ := (x:ℝ)/(q80:ℝ)
 
 theorem decode_nonneg {x : ℤ} (h : 0≤x) : 0≤decode x := by
   unfold decode
@@ -98,7 +98,7 @@ theorem seed_nonneg (b : Bool) (i : Fin 200) : 0≤seed b i := by
   split <;> norm_num [Q]
 
 theorem iterate_nonneg (logs : Fin 200 → ℕ) (bank : List Action) (n : ℕ) :
-    ∀ b i,0≤iterate logs bank n b i := by
+    ∀ b i, 0 ≤ iterate logs bank n b i := by
   induction n with
   | zero => exact seed_nonneg
   | succ n ih =>
