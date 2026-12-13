@@ -292,7 +292,13 @@ theorem f041RestrictedMedium_of_classical_spectral_inputs_v4_paid_energy
     have hp := v4_s07_actual_commonBlock_weight lambda RE CJhalf hδp
       (fun z v => (hClassical.gap z v).1) hJhalf levels hZ1 hW hzPlateau
       (f041CommonPoissonCutoff D C (a.scale^η)) r (-(l 1:ℝ)/(64*P₀))
-    simpa only [CJ, v4_s07_paidCJ, mul_comm Z P₀] using hp
+    change weightedEnergy (commonBlock (f041CommonPoissonCutoff D C (a.scale^η)) r)
+      (-(l 1:ℝ)/(64*P₀)) W
+      (fun v : VE => tau (eig v)) (fun v n => excR false v (n:ℤ)) ≤
+        (v4_s07_paidCJ CJhalf δ*(Z*P₀)^δ)*P₀*(P₀+Z)*
+          (1+(P₀*W/(P₀+Z)^2)^((7:ℝ)/32))
+    rw [mul_comm Z P₀]
+    exact hp
   · exact hTrace
 
 #print axioms f041RestrictedMedium_of_classical_spectral_inputs_v4_paid_energy
