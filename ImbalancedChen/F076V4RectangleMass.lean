@@ -35,7 +35,9 @@ theorem rectangle_mass_product {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ}
     rectangleMass N a h j =
       ∏ i,mass N (lower a h (j i).val) (upper a h (j i).val) := by
   unfold rectangleMass boxPrimes tupleWeight cellPrimes mass
-  exact (Finset.prod_univ_sum _ _).symm
+  exact (Finset.prod_univ_sum
+    (fun i : I => primeInterval N (lower a h (j i).val) (upper a h (j i).val))
+    (fun (_ : I) (p : ℕ) => 1/(p:ℝ))).symm
 
 theorem lower_positive (a h : ℝ) (j : ℕ) (hh : 0<h) (ha : 0<a-h) :
     0<lower a h j := by
