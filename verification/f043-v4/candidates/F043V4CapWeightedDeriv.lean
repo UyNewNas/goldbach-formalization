@@ -13,7 +13,7 @@ theorem capProfile_iteratedDeriv_bound (j : ℕ) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ y ∈ Set.Icc (0:ℝ) 1,
       |iteratedDeriv j Real.smoothTransition y| ≤ C := by
   have hcont : Continuous (iteratedDeriv j Real.smoothTransition) :=
-    (Real.smoothTransition.contDiff (n:=∞)).continuous_iteratedDeriv (by simp)
+    ContDiff.continuous_iteratedDeriv j (Real.smoothTransition.contDiff (n:=∞)) (by simp)
   obtain ⟨C,hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hcont.continuousOn
   refine ⟨max 1 C,le_max_left _ _,fun y hy => ?_⟩
   exact (by simpa only [Real.norm_eq_abs] using hC y hy :
