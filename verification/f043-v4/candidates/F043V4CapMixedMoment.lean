@@ -40,12 +40,14 @@ theorem distanceMoment_le_twice (B : Finset ℕ) (N X : ℕ)
     intro a ha b hb he
     have ha' := (Finset.mem_filter.mp ha).2
     have hb' := (Finset.mem_filter.mp hb).2
+    change Nat.dist a N = Nat.dist b N at he
     rw [Nat.dist_eq_sub_of_le ha'.le, Nat.dist_eq_sub_of_le hb'.le] at he
     omega
   have hR : Set.InjOn (fun b => Nat.dist b N) ↑R := by
     intro a ha b hb he
     have ha' := (Finset.mem_filter.mp ha).2
     have hb' := (Finset.mem_filter.mp hb).2
+    change Nat.dist a N = Nat.dist b N at he
     rw [Nat.dist_eq_sub_of_le_right ha'.le, Nat.dist_eq_sub_of_le_right hb'.le] at he
     omega
   rw [hsplit, two_mul]
