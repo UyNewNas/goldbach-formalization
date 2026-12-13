@@ -95,6 +95,79 @@ theorem subtract_transfer {parent anchor child au al cu cl H h ea ec : ℝ}
     al-cu+H-(ea+ec)≤parent ∧ parent≤au-cl-h+(ea+ec) := by
   constructor <;> linarith
 
+/-- Pointwise exact Buchstab partition at half-open prime endpoints.
+The index is the actual least active prime, not an abstract child count. -/
+theorem buchstab_pointwise {M n : ℕ} (hn : 0<n) {z y : ℝ}
+    (hzy : z≤y) :
+    (if sifted M n z then (1:ℝ) else 0) =
+      (if sifted M n y then 1 else 0) +
+        ∑ q ∈ activePrimes M n, childIndicator M n z y q := by
+  classical
+  by_cases hz : sifted M n z
+  · by_cases hy : sifted M n y
+    · have hs : (∑ q ∈ activePrimes M n, childIndicator M n z y q)=0 := by
+        apply Finset.sum_eq_zero
+        intro q hq
+        unfold childIndicator
+        apply if_neg
+        intro h
+        obtain ⟨hp,hd,hm⟩ := (active_mem hn).mp hq
+        exact (not_lt_of_ge (hy q hp hd hm)) h.2.1
+      rw [if_pos hz, if_pos hy, hs, add_zero]
+    · let P := (activePrimes M n).filter fun q => (q:ℝ)<y
+      have hne : P.Nonempty := by
+        obtain ⟨_,p,hp,hd,hm,_,hpy⟩ := (band_iff M n z y).mp ⟨hz,hy⟩
+        exact ⟨p,Finset.mem_filter.mpr ⟨(active_mem hn).mpr ⟨hp,hd,hm⟩,hpy⟩⟩
+      let q := P.min' hne
+      obtain ⟨hq,hqy⟩ := Finset.mem_filter.mp (P.min'_mem hne)
+      obtain ⟨hqp,hqd,hqm⟩ := (active_mem hn).mp hq
+      have hsq : sifted M n q := by
+        intro p hp hd hm
+        by_contra! hlt
+        have hpP : p ∈ P := Finset.mem_filter.mpr
+          ⟨(active_mem hn).mpr ⟨hp,hd,hm⟩,hlt.trans hqy⟩
+        have hle : q≤p := Finset.min'_le P p hpP
+        exact (not_lt_of_ge (by exact_mod_cast hle : (q:ℝ)≤p)) hlt
+      have hsum : (∑ p ∈ activePrimes M n,childIndicator M n z y p)=1 := by
+        rw [Finset.sum_eq_single q]
+        · exact if_pos ⟨hz q hqp hqd hqm,hqy,(child_at_prime_iff hqp hqd).mpr hsq⟩
+        · intro p hp hpq
+          unfold childIndicator
+          apply if_neg
+          intro hc
+          obtain ⟨hpp,hpd,_⟩ := (active_mem hn).mp hp
+          exact hpq (least_unique hp hq hn ((child_at_prime_iff hpp hpd).mp hc.2.2) hsq)
+        · intro hnot
+          exact False.elim (hnot hq)
+      rw [if_pos hz,if_neg hy,hsum,zero_add]
+  · have hy : ¬ sifted M n y := fun h => hz (sifted_mono hzy h)
+    have hs : (∑ q ∈ activePrimes M n,childIndicator M n z y q)=0 := by
+      apply Finset.sum_eq_zero
+      intro q hq
+      unfold childIndicator
+      apply if_neg
+      intro hc
+      obtain ⟨hp,hd,_⟩ := (active_mem hn).mp hq
+      exact hz (sifted_mono hc.1 ((child_at_prime_iff hp hd).mp hc.2.2))
+    rw [if_neg hz,if_neg hy,hs,add_zero]
+
+/-- Sum over the actual labels, preserving multiplicities. -/
+theorem buchstab_marked {I : Type} (labels : Finset I)
+    (M n : I → ℕ) (z y weight : I → ℝ)
+    (hn : ∀ i ∈ labels, 0<n i) (hzy : ∀ i ∈ labels, z i≤y i) :
+    (∑ i ∈ labels,weight i*(if sifted (M i) (n i) (z i) then 1 else 0)) =
+      (∑ i ∈ labels,weight i*(if sifted (M i) (n i) (y i) then 1 else 0)) +
+      ∑ i ∈ labels,weight i*(∑ q ∈ activePrimes (M i) (n i),
+        childIndicator (M i) (n i) (z i) (y i) q) := by
+  classical
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro i hi
+  rw [buchstab_pointwise (hn i hi) (hzy i hi),mul_add]
+
+#print axioms buchstab_pointwise
+#print axioms buchstab_marked
+
 #print axioms child_at_prime_iff
 #print axioms least_unique
 #print axioms child_mass_ratio
