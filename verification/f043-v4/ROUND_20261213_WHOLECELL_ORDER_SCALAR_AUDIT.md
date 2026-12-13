@@ -42,3 +42,20 @@ Residual multiplicity:
 
 ## Compile queue
 Task f6c8f349a27c421fad21b009646acc05 remains the sole queued replay job at the last status read. No new compile result or theorem credit from this audit.
+
+## Refined Lean-level proof details (round 63 continuation)
+
+Pinned helper source `ImbalancedChen/P5PresievedRoughGateMeshReserve.lean` blob `27f9ca802734e169b58d114f66f13226242424f2` defines `roughRegion_dictionary`:
+`v ∈ roughRegion r ell ↔ v ∈ region r ell ∧ StrictAnti v`.
+It also defines `innerCells` as the cells whose every point belongs to `roughRegion`.
+
+- Residual order: for `hj : j ∈ innerCells r 0 1 ell m`, the vector `logPrimeMeshLo 0 1 m j` belongs to its own cell (by `logPrimeMeshLoHi_bounds`). The filter predicate in `innerCells` and `roughRegion_dictionary` therefore give `StrictAnti (logPrimeMeshLo 0 1 m j)`. The mesh point map is strictly increasing in its natural index because its step is `1/(m+1)>0`. Hence `StrictAnti j`.
+- Marked order: `logPrimeMeshLo 0 1 m a` belongs to the marked cell; `WholeCell.prefix` gives `prefixGeometry`, hence its `StrictAnti` field. The same strict increase of mesh points gives `StrictAnti a`.
+- Cross order: for every marked coordinate i and residual coordinate k,
+  `lo(a_i) ≥ cellZeta ≥ hi(j_k) > lo(j_k)`.
+  The last inequality is `logPrimeMeshHi_eq_lo_add_step` and positive step. Strict increase of the mesh point map gives `a_i > j_k`.
+- Therefore `fullWord a j = List.ofFn a ++ List.ofFn j` is `Pairwise (· > ·)`; its `map Fin.val` is `Pairwise (· ≥ ·)` and Nodup.
+
+For the scalar collapse, `allowedOrders` is a filtered permutation set with (i) label preservation and (ii) `precedes i j → σ i < σ j`. If labels are injective, (i) forces `σ = Equiv.refl`. Identity belongs exactly when the supplied precedence relation is contained in the original index order (`precedes i j → i < j)); this must be proved from the frozen occurrence relation, not assumed silently. Once this is supplied, `allowedOrders = {Equiv.refl}`, and the sum over orders is the actual single original weight. The original word multiplicity is one by `List.nodup_iff_count_eq_one` and factorial simplification, or the existing `actualPrimeFineWordMultiplicity` block theorem.
+
+This establishes the exact local route for a certified WholeCell only. It does not remove the actual arithmetic wall or prove all actual PairMarks are covered by WholeCells.
