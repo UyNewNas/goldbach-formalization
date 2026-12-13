@@ -28,8 +28,7 @@ theorem box_limit (box : List (ℝ × ℝ))
     (hg : ∀ ab ∈ box, 0 < ab.1 ∧ ab.1 < ab.2) :
     Tendsto (fun N : ℕ => boxMass N box) atTop (nhds (boxLimit box)) := by
   induction box with
-  | nil => simpa [boxMass, boxLimit] using
-      (tendsto_const_nhds : Tendsto (fun _ : ℕ => (1 : ℝ)) atTop (nhds 1))
+  | nil => simp [boxMass, boxLimit]
   | cons ab tail ih =>
     have ha := hg ab (by simp)
     have ht : ∀ p ∈ tail, 0 < p.1 ∧ p.1 < p.2 := by
@@ -43,8 +42,7 @@ theorem finite_boxes_limit (boxes : List (ℝ × List (ℝ × ℝ)))
     Tendsto (fun N : ℕ => (boxes.map fun row => row.1 * boxMass N row.2).sum)
       atTop (nhds ((boxes.map fun row => row.1 * boxLimit row.2).sum)) := by
   induction boxes with
-  | nil => simpa using
-      (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (nhds 0))
+  | nil => simp
   | cons row tail ih =>
     have hr := hg row (by simp)
     have ht : ∀ r ∈ tail, ∀ ab ∈ r.2, 0 < ab.1 ∧ ab.1 < ab.2 := by
@@ -78,7 +76,7 @@ theorem reciprocal_shift_relative {P p : ℝ} (hP : 4 ≤ P) (hp : P ≤ p) :
   have hP0 : 0 < P := by linarith
   have hm : 0 < p-2 := by linarith
   have he : 1/(p-2) - 1/p = (2/(p-2))*(1/p) := by
-    field_simp [hp0.ne', hm.ne'] <;> ring
+    field_simp [hp0.ne', hm.ne']; ring
   rw [he]
   refine ⟨mul_nonneg (by positivity) (by positivity), ?_⟩
   apply mul_le_mul_of_nonneg_right _ (by positivity)
