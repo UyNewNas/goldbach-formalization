@@ -29,27 +29,29 @@ def capEulerTerms : ℕ → List (ℕ × ℕ)
 theorem capJetTerm_differentiable (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f)
     (p : ℕ × ℕ) : Differentiable ℝ (capJetTerm f p) := by
   have hder : Differentiable ℝ (iteratedDeriv p.2 f) :=
-    ContDiff.differentiable_iteratedDeriv' p.2 (hf.of_le (by simp))
+    ContDiff.differentiable_iteratedDeriv' p.2 (by
+      simpa only [Nat.cast_add, Nat.cast_one] using (contDiff_infty.mp hf) (p.2+1))
   intro x
   unfold capJetTerm
-  exact (((hasDerivAt_id x).pow p.2).const_mul (p.1:ℝ)).differentiableAt.mul (hder x)
+  exact (((hasDerivAt_id x).fun_pow p.2).const_mul (p.1:ℝ)).differentiableAt.mul (hder x)
 
 theorem capEuler_jetTerm (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f)
     (p : ℕ × ℕ) (x : ℝ) :
     capEuler (capJetTerm f p) x = capJetSum f (capJetStep p) x := by
   obtain ⟨c,l⟩ := p
   have hpow : HasDerivAt (fun y : ℝ => y^l) ((l:ℝ)*x^(l-1)) x :=
-    by simpa only [id_eq, mul_one, Pi.pow_apply] using (hasDerivAt_id x).pow l
+    by simpa only [id_eq, mul_one] using (hasDerivAt_id x).fun_pow l
   have hder : HasDerivAt (iteratedDeriv l f) (iteratedDeriv (l+1) f x) x := by
     rw [iteratedDeriv_succ]
     have hdiff : Differentiable ℝ (iteratedDeriv l f) :=
-      ContDiff.differentiable_iteratedDeriv' l (hf.of_le (by simp))
+      ContDiff.differentiable_iteratedDeriv' l (by
+        simpa only [Nat.cast_add, Nat.cast_one] using (contDiff_infty.mp hf) (l+1))
     exact (hdiff x).hasDerivAt
   have hjet := ((hpow.const_mul (c:ℝ)).mul hder).deriv
   change x * deriv ((fun y => (c:ℝ)*y^l) * iteratedDeriv l f) x = _
   rw [hjet]
   cases l with
-  | zero => simp [capJetStep,capJetSum,capJetTerm]
+  | zero => simp [capJetStep,capJetSum,capJetTerm]; ring
   | succ l =>
     simp only [capJetStep,capJetSum,capJetTerm,Prod.fst,Prod.snd,
       List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero,
