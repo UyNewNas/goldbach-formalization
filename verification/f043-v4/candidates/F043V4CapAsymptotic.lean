@@ -27,7 +27,9 @@ theorem capRelativeWidth_sqrt (A j N : ℕ)
   have hl : 0 < l := by dsimp [l]; linarith
   have hq : 0 < 1 / l^B := one_div_pos.mpr (pow_pos hl _)
   change Real.sqrt (1/l^(2*B)) = 1/l^B
-  rw [show 2*B = B*2 by omega, pow_mul, ← div_pow, one_pow]
+  rw [show 2*B = B*2 by omega, pow_mul]
+  have he : 1 / (l^B)^2 = (1/l^B)^2 := by rw [div_pow, one_pow]
+  rw [he]
   exact Real.sqrt_sq hq.le
 
 /-- The lattice endpoint loss has a fixed power saving even after
