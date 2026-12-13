@@ -69,6 +69,15 @@ The extra gross is the original same-mask inner-fibre integral, not a new pointw
 
 The current half-baseline module proves a lower bound on the actual deleted region. That is useful supporting evidence, but the global deleted-region integral alone is not yet the parent-indexed (\sum_D\int_{D\cap E}T) input. The missing bridge is the actual parent partition/ownership and same-integrand binding.
 
+## Generic additive suppliers now compiled
+
+The following generic modules now compile and have been independently audited with only `[propext, Classical.choice, Quot.sound]`:
+- `F096AdditiveSwitchBudget.affine_cell` and `retained_switch_budget`;
+- `F096Additive.retained_integral_eq` and `retained_integral_lt`;
+- `F096AdditiveParentPartition.integral_deleted_eq_parent_intersections`.
+
+Receipt: `verification/f096-additive/v4_additive_generic_lean_receipt.json`. This closes the algebraic accounting and the abstract finite-disjoint-parent partition bridge. It does **not** instantiate the actual 80,637 parent cells, their method/priority labels, the 1,011,131 slope rows, or the F086 arithmetic-count supplier.
+
 ## Current evidence ledger
 
 | Item | Current evidence | Remaining obligation |
@@ -91,7 +100,7 @@ Do not delete these artifacts; do not label them the F096 root; do not use a who
 
 ## Immediate next steps
 
-1. Compile and audit `F096AdditiveSwitchBudget` and `F096AdditiveIntegralAccounting` as generic algebraic suppliers only.
+1. Generic budget/accounting and abstract parent-partition lemmas are now Lean-compiled and standard-axiom audited; do not recount this as actual parent binding.
 2. Finish the outstanding inner-fibre Q80 rows, keeping the Q160 historical endpoint as the authoritative cross-check.
 3. Restore and replay the full n48 and priority witnesses from the 2026-10-10 numerical evidence release; the release manifest lists them, so do not call them nonexistent merely because the compact checkout omits them.
 4. Bind the 80,637 touched parent IDs to the actual unrefined method-zero parent family, including unique ownership and zero priority overlap.
