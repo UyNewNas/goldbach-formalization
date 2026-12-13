@@ -79,7 +79,7 @@ theorem full_indicator_vector (r : Row) (F : Point → ℝ) (t u z w : ℝ) :
       exact ⟨ht,hu,haw,hwz,hzu⟩
   by_cases ht : t ∈ tInterval r <;> by_cases hu : u ∈ uInterval r <;>
     by_cases hz : z ∈ Ioo (a : ℝ) u <;> by_cases hw : w ∈ Ioo (a : ℝ) z <;>
-    simp [Set.indicator_apply,hm,ht,hu,hz,hw]
+    simp only [Set.indicator_apply, hm, ht, hu, hz, hw, and_true, and_false, true_and, false_and, if_true, if_false]
 
 theorem fullSupport_setIntegral_eq_Ioo (r : Row) (F : Point → ℝ)
     (hF : IntegrableOn F (fullSupport r)) :
@@ -108,14 +108,17 @@ theorem fullSupport_setIntegral_eq_fourfold (r : Row) (F : Point → ℝ)
   rw [setIntegral_Ioo_eq_interval htuR]
   apply intervalIntegral.integral_congr
   intro t _
+  dsimp only
   rw [setIntegral_Ioo_eq_interval huuR]
   apply intervalIntegral.integral_congr
   intro u hu
+  dsimp only
   rw [uIcc_of_le huuR] at hu
   have hau := hal.trans hu.1
   rw [setIntegral_Ioo_eq_interval hau]
   apply intervalIntegral.integral_congr
   intro z hz
+  dsimp only
   rw [uIcc_of_le hau] at hz
   exact setIntegral_Ioo_eq_interval hz.1 _
 
