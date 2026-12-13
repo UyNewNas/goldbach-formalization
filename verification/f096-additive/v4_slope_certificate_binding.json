@@ -1,0 +1,35 @@
+{
+  "status": "V4_SLOPE_CERTIFICATE_BOUND_TO_FROZEN_FINITE_DATA_NOT_FRESHLY_REPLAYED",
+  "blueprint": {
+    "file": "blueprint-1106-20261213-v4.zip",
+    "sha256": "ca1f5bb0a6d0a08cad628eb6f9412048c9af8a740957db5f88ba97b4b5040f46",
+    "blueprint_json_sha256": "ba8d53af1655a7066f77f851622c52b3fefacfd76800371057104ea30fc8003f",
+    "finite_construction_data_sha256": "45491a8bec6323dca8c6155c67debe0d436e677338a05dfa096bb8a86ee706dd",
+    "numerical_appendix_sha256": "bed33b90419c125c841e7dd4978042e8f663f41bbe5ab211caf6e701b5342232"
+  },
+  "source": {
+    "node": "F096.slope",
+    "check": "C5_parent.md",
+    "source_lines": "numerical-appendix.tex:557-580",
+    "per_cell_count": 1011131,
+    "per_cell_contract": "0 <= s_B <= A_B/K0",
+    "status_in_blueprint": "keep",
+    "c5_parent_md_in_blueprint_zip": false
+  },
+  "constants": {
+    "K0": "67619/10000",
+    "Q": "2^80",
+    "slope_formula": "s_B=10000*d_B/Q",
+    "U10_sum_d": "1277985388931956822",
+    "U11_sum_d": "7976183963523684871",
+    "total_sum_d": "9254169352455641693",
+    "chen_quarter_total": "10000*(1277985388931956822+7976183963523684871)/(4*2^80)",
+    "retained_U1011": "5783855845284776058125/302231454903657293676544"
+  },
+  "interpretation": "The frozen V4 blueprint records the independent C5_parent.md check of all 1,011,131 per-cell inequalities and the exact U10/U11 sums. The supplied V4 ZIP includes the 5,045,106-byte finite-construction-data.json with the aggregate endpoint, but does not include C5_parent.md or the per-cell raw table. This receipt binds the frozen aggregate; it is not a fresh per-cell replay or Lean proof.",
+  "remaining": [
+    "Import or reconstruct the C5_parent per-cell witness and bind each of the 1,011,131 cells to the Lean parent IDs.",
+    "Prove the actual A_D and s_D source identity for each touched parent.",
+    "Instantiate the cellwise inequalities in F096AdditiveParentwise and connect F086.restrict."
+  ]
+}
