@@ -23,8 +23,8 @@ private def realLogTest (g : ℝ → ℝ) (hg : ContDiff ℝ ∞ g)
     apply subset_tsupport g
     intro hz
     exact hu (by simp [hz])
-  exact ⟨fun u => (g u : ℂ), hsup,
-    Complex.ofRealCLM.contDiff.comp hg, subset_univ _⟩
+  exact ⟨fun u => (g u : ℂ),
+    Complex.ofRealCLM.contDiff.comp hg, hsup, subset_univ _⟩
 
 theorem v4_actual_logMean_locallyIntegrable
     (N : ℕ) [NeZero N] (g : SL(2,ℤ)) (V : QuotientL2 N) :
