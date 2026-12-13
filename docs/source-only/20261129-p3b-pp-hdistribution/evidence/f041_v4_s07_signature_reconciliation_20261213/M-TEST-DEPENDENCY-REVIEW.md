@@ -1,6 +1,6 @@
 # F041.M.test — zero-mode equivalence dependency review
 
-Status: M_TEST_STRICT_PASS / KERNEL_REPLAY_QUEUED / NO_KERNEL_ACCEPTANCE_YET.
+Status: M_TEST_STRICT_AND_KERNEL_PASS / PHYSICAL_HEIGHT_AND_EQUIVALENCE_PENDING.
 
 ## Exact target
 
@@ -60,9 +60,15 @@ commit `962fde526ed24f45f5923660ced33393601314c6` (Lean 4.33.0-rc1,
 OLEA SHA-256: `9ce47c30c0e369bd1ab7fc032ba35d40def5d04f075e3262ac3706286f25e0a9`;
 ILEAN SHA-256: `6b38ca94af4c0a584b484007871ff8031ec962ce2b4290ec0340288619440bd4`;
 strict-log SHA-256: `b8da7fe5e49daedca50b47b92c07d19fe225a273943349e1a56d82b3f6022f19`.
-Independent kernel replay task `16179fa6d1b143b7a48d7a79cffbceb8` is queued;
-no kernel acceptance is claimed yet. `V4MaassZeroHeight` and
-`V4MaassZeroModeEquivalence` remain uncompiled.
+Independent `leanchecker --verbose` replay task
+`16179fa6d1b143b7a48d7a79cffbceb8` also passed (exit 0, 191.66 s),
+with kernel-log SHA-256 `836487e5f0a9ef9fd52ee27ec62f8bab5604c919787e1485b4bf0a52d79660d4`.
+The complete receipt is archived at
+`evidence/f041_v4_m_test_kernel_20261213/verification.json` (commit
+`03302731929c215808246894eae79cbee9cda54c`).
+`V4MaassZeroHeight` has been submitted as task
+`e82ef606ac014cf49580fbe44f7b88aa`; it remains queued. The packaged
+`V4MaassZeroModeEquivalence` remains uncompiled.
 
 ## Boundary
 
