@@ -52,6 +52,7 @@ theorem capMomentLogOrder_bounds (k J : ℕ) :
 /-- Pay the three ordinary-moment contributions at one common log order.
 The second moment estimate is supplied by the exact finite mixed-row
 reduction; this theorem does not assert the actual source binding. -/
+set_option maxHeartbeats 1000000 in
 theorem capMomentEnvelope_le (X k J : ℕ) (hX : 1 ≤ X)
     {Cρ M : ℝ} (hCρ : 0 ≤ Cρ) (hM : 0 ≤ M)
     (hmean : M ≤ Cρ * (1 + Real.log X)^(2*2^J)) :
@@ -80,7 +81,7 @@ theorem capMomentEnvelope_le (X k J : ℕ) (hX : 1 ≤ X)
       _ = _ := by rw [mul_pow, ← pow_mul]; congr 1 <;> ring
   have hmk : 0 ≤ capOrdinaryMoment X k := by
     unfold capOrdinaryMoment
-    positivity
+    exact Finset.sum_nonneg (fun _ _ => pow_nonneg (Nat.cast_nonneg _) _)
   have hm3 : M^2*capOrdinaryMoment X k ≤ Cρ^2*(X:ℝ)*L^H := by
     calc
       _ ≤ (Cρ^2*L^(4*2^J))*((X:ℝ)*L^(2^k-1)) :=
@@ -93,7 +94,12 @@ theorem capMomentEnvelope_le (X k J : ℕ) (hX : 1 ≤ X)
   have hp := mul_le_mul_of_nonneg_left
     (add_le_add hm1 (mul_le_mul_of_nonneg_left hm2 (by norm_num : (0:ℝ) ≤ 2)))
     (sq_nonneg Cρ)
-  nlinarith only [hp,hm3]
+  calc
+    _ ≤ Cρ^2*((X:ℝ)*L^H + 2*((X:ℝ)*L^H)) +
+        2*(Cρ^2*(X:ℝ)*L^H) := by
+      rw [show 2*M^2*capOrdinaryMoment X k = 2*(M^2*capOrdinaryMoment X k) by ring]
+      exact add_le_add hp (mul_le_mul_of_nonneg_left hm3 (by norm_num))
+    _ = _ := by ring
 
 #print axioms capOrdinaryMoment_le
 #print axioms capMeanMass_le
