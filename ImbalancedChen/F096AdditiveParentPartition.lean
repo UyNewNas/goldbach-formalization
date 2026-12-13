@@ -42,7 +42,8 @@ theorem integral_deleted_eq_parent_intersections
   have hQint : ∀ i, IntegrableOn T (P i ∩ E) μ :=
     fun i => hT.mono_set (fun _ hx => hx.2)
   calc
-    (∫ x in E, T x ∂μ) = ∫ x in ⋃ i, P i ∩ E, T x ∂μ := by rw [hQcover]
+    (∫ x in E, T x ∂μ) = ∫ x in ⋃ i, P i ∩ E, T x ∂μ :=
+      congrArg (fun S : Set X => ∫ x in S, T x ∂μ) hQcover
     _ = ∑ i, ∫ x in P i ∩ E, T x ∂μ :=
       integral_iUnion_fintype hQmeas hQdisjoint hQint
 
