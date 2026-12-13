@@ -25,7 +25,7 @@ theorem fibre_in_interval {c b x eta : ℝ} (hc : c ≠ 0)
     fibreCenter c b-eta/|c|≤x ∧ x≤fibreCenter c b+eta/|c| := by
   have hh := (affine_fibre_iff hc).mp h
   rw [abs_le] at hh
-  constructor <;> linarith [hh.1,hh.2]
+  constructor; linarith [hh.1,hh.2]
 
 theorem interval_width (c b eta : ℝ) :
     (fibreCenter c b+eta/|c|)-(fibreCenter c b-eta/|c|)=2*eta/|c| := by
