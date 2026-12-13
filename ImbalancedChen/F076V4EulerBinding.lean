@@ -198,6 +198,39 @@ theorem marked_product_formula (S : Finset ℕ) (N : ℕ) (hN : N ≠ 0)
       ring
 
 #print axioms base_mass
+
+/-- Separate the fresh-prime reciprocal from the exact collision loss. -/
+def freshPrimeFactor (p : ℕ) : ℝ := 1/((p:ℝ)-2)
+def collisionPrimeFactor (N p : ℕ) : ℝ :=
+  if p ∣ N then ((p:ℝ)-2)/((p:ℝ)-1) else 1
+
+theorem markedPrimeFactor_factorization {N p : ℕ} (hp : 2<p) :
+    markedPrimeFactor N p = freshPrimeFactor p * collisionPrimeFactor N p := by
+  by_cases hdiv : p ∣ N
+  · have hp2 : (p:ℝ)-2 ≠ 0 := by
+      have hpr : (2:ℝ)<(p:ℝ) := by exact_mod_cast hp
+      linarith
+    have hp1 : (p:ℝ)-1 ≠ 0 := by
+      have hpr : (2:ℝ)<(p:ℝ) := by exact_mod_cast hp
+      linarith
+    simp [markedPrimeFactor,freshPrimeFactor,collisionPrimeFactor,hdiv]
+    field_simp [hp1,hp2]
+    <;> ring
+  · simp [markedPrimeFactor,freshPrimeFactor,collisionPrimeFactor,hdiv]
+
+theorem marked_product_factorization (S : Finset ℕ) (N : ℕ)
+    (hodd : ∀ p ∈ S, 2<p) :
+    (∏ p ∈ S, markedPrimeFactor N p) =
+      (∏ p ∈ S, freshPrimeFactor p) *
+        (∏ p ∈ S, collisionPrimeFactor N p) := by
+  calc
+    _ = ∏ p ∈ S, freshPrimeFactor p * collisionPrimeFactor N p := by
+      apply Finset.prod_congr rfl
+      intro p hp
+      exact markedPrimeFactor_factorization (hodd p hp)
+    _ = _ := Finset.prod_mul_distrib
+
 #print axioms marked_product_formula
+#print axioms marked_product_factorization
 end
 end ImbalancedChen.F076V4EulerBinding
