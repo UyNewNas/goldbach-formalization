@@ -29,7 +29,7 @@ theorem budget_step {d : ℕ} {delta mass child err : ℝ}
     err ≤ delta + mass * child := he
     _ ≤ delta + mass * (delta * amp d) := by gcongr
     _ ≤ delta + 12 * (delta * amp d) := by
-      exact add_le_add_left (mul_le_mul_of_nonneg_right hm12
+      exact add_le_add_right (mul_le_mul_of_nonneg_right hm12
         (mul_nonneg hd (amp_nonneg d))) _
     _ = delta * amp (d+1) := by rw [amp]; ring
 
