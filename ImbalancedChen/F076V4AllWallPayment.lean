@@ -119,7 +119,15 @@ theorem bad_grid_absolute {I W : Type*} [Fintype I] [DecidableEq I]
   intro h hh hle n base cells hp
   apply (bad_mass_le_strips N base h cells c b hN1 hh).trans
   have hs := hN h hh hle (gridPrimes N base h cells) hp
-  simpa only [stripTest,coord] using hs
+  refine le_trans ?_ hs
+  apply le_of_eq
+  apply Finset.sum_congr rfl
+  intro w _
+  apply Finset.sum_congr
+  · ext p
+    simp only [Finset.mem_filter,stripTest,coord]
+  · intro p _
+    rfl
 
 #print axioms finite_strip_control
 #print axioms bad_grid_absolute
