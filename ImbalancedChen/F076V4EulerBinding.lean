@@ -169,7 +169,6 @@ theorem marked_product_formula (S : Finset ℕ) (N : ℕ) (hN : N ≠ 0)
       have hqdiv : q ∣ primeProduct S * N ↔ q ∣ N := by
         rw [hq.dvd_mul]
         simp [hqnotB]
-      have hstep := marked_append_cases hB hN hq hq2 hcop
       have hstep' :
           singularSeries ((primeProduct S * q)*N) /
               (Nat.totient (primeProduct S * q):ℝ) =
@@ -181,21 +180,11 @@ theorem marked_product_formula (S : Finset ℕ) (N : ℕ) (hN : N ≠ 0)
           ring
         · simp [markedPrimeFactor, hdiv, hqdiv]
           ring
-      simp only [primeProduct, Finset.prod_insert hqnot, markedPrimeFactor]
-      have hstep'' :
-          singularSeries ((q * (∏ p ∈ S, p))*N) /
-              (Nat.totient (q * (∏ p ∈ S, p)):ℝ) =
-            (singularSeries (primeProduct S * N) /
-              (Nat.totient (primeProduct S):ℝ)) * markedPrimeFactor N q := by
-        simpa [primeProduct, mul_comm] using hstep'
-      rw [hstep'']
-      have ih' :
-          singularSeries ((∏ p ∈ S, p)*N) /
-              (Nat.totient (∏ p ∈ S, p):ℝ) =
-            singularSeries N * ∏ p ∈ S, markedPrimeFactor N p := by
-        simpa only [primeProduct] using ih hprimeTail hoddTail
-      rw [ih']
-      ring_nf [markedPrimeFactor]
+      have hprod : primeProduct (insert q S) = primeProduct S * q := by
+        unfold primeProduct
+        rw [Finset.prod_insert hqnot, mul_comm]
+      rw [hprod, hstep', ih hprimeTail hoddTail, Finset.prod_insert hqnot]
+      ring
 
 
 #print axioms base_mass
@@ -216,7 +205,6 @@ theorem markedPrimeFactor_factorization {N p : ℕ} (hp : 2<p) :
       linarith
     simp [markedPrimeFactor,freshPrimeFactor,collisionPrimeFactor,hdiv]
     field_simp [hp1,hp2]
-    ring
   · simp [markedPrimeFactor,freshPrimeFactor,collisionPrimeFactor,hdiv]
 
 theorem marked_product_factorization (S : Finset ℕ) (N : ℕ)
