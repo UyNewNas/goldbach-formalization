@@ -6,6 +6,7 @@ import Mathlib.Tactic
 normalization is controlled by the existing finite omitted-prime
 correction. No prime-counting estimate is introduced. -/
 namespace ImbalancedChen.F076V4CollisionCorrection
+open F076V4EulerBinding
 open scoped BigOperators
 noncomputable section
 
@@ -58,7 +59,7 @@ theorem finite_prod_le_prod_of_subset_of_one_le
 /-- The selected collision correction is never smaller than the
 reciprocal of the full omitted-prime correction. -/
 theorem collision_product_lower_bound {N z : ℕ} {S : Finset ℕ}
-    (hN : N ≠ 0) (hz : 2 < z)
+    (hN : N ≠ 0) (_hz : 2 < z)
     (hprime : ∀ p ∈ S, Nat.Prime p)
     (hodd : ∀ p ∈ S, 2 < p) (hcap : ∀ p ∈ S, z ≤ p) :
     1 / centerPrimeTailCorrection N z ≤ collisionCorrectionProduct N S := by
@@ -78,10 +79,8 @@ theorem collision_product_lower_bound {N z : ℕ} {S : Finset ℕ}
   have hTge : 1 ≤ ∏ p ∈ T, ((p:ℝ)-1)/((p:ℝ)-2) := by
     apply Finset.one_le_prod
     intro p hp
-    exact one_le_centerPrimeFactor ((mem_oddPrimeDivisorsTail hN).mp (hsub hp)).2
+    exact one_le_centerPrimeFactor ((mem_oddPrimeDivisorsTail hN).mp (hsub hp)).2.1
   have hTpos : 0 < ∏ p ∈ T, ((p:ℝ)-1)/((p:ℝ)-2) := lt_of_lt_of_le zero_lt_one hTge
-  have htailpos : 0 < centerPrimeTailCorrection N z :=
-    lt_of_lt_of_le zero_lt_one (one_le_centerPrimeTailCorrection N z)
   have hcancel :
       (∏ p ∈ T, ((p:ℝ)-2)/((p:ℝ)-1)) *
         (∏ p ∈ T, ((p:ℝ)-1)/((p:ℝ)-2)) = 1 := by
@@ -90,11 +89,11 @@ theorem collision_product_lower_bound {N z : ℕ} {S : Finset ℕ}
     intro p hp
     have hp2 : (p:ℝ)-2 ≠ 0 := by
       have hpr : (2:ℝ)<(p:ℝ) := by
-        exact_mod_cast ((mem_oddPrimeDivisorsTail hN).mp (hsub hp)).2
+        exact_mod_cast ((mem_oddPrimeDivisorsTail hN).mp (hsub hp)).2.1
       linarith
     have hp1 : (p:ℝ)-1 ≠ 0 := by
       have hpr : (2:ℝ)<(p:ℝ) := by
-        exact_mod_cast ((mem_oddPrimeDivisorsTail hN).mp (hsub hp)).2
+        exact_mod_cast ((mem_oddPrimeDivisorsTail hN).mp (hsub hp)).2.1
       linarith
     field_simp [hp1,hp2]
   have hcollision :
@@ -117,10 +116,11 @@ theorem collision_loss_le_tail_error {N z : ℕ} {S : Finset ℕ}
     (hodd : ∀ p ∈ S, 2 < p) (hcap : ∀ p ∈ S, z ≤ p) :
     1 - collisionCorrectionProduct N S ≤
       centerPrimeTailCorrection N z - 1 := by
-  have hlower := collision_product_lower_bound hN hz hprime hodd hcap
+  have hlower := collision_product_lower_bound hN _hz hprime hodd hcap
   have htail : 1 ≤ centerPrimeTailCorrection N z :=
     one_le_centerPrimeTailCorrection N z
   have hupper : collisionCorrectionProduct N S ≤ 1 := by
+    unfold collisionCorrectionProduct
     apply Finset.prod_le_one
     · intro p hp
       by_cases hd : p ∣ N
@@ -146,6 +146,36 @@ theorem collision_loss_le_tail_error {N z : ℕ} {S : Finset ℕ}
   nlinarith
 
 #print axioms collision_product_lower_bound
+
+/-- Explicit finite loss budget for any fixed positive exponent cap,
+using the existing omitted-prime cardinality theorem. The hypothesis
+N < z^(k+1) is discharged by choosing a fixed k before N. -/
+theorem collision_loss_le_cap {N z k : ℕ} {S : Finset ℕ}
+    (hN : 0 < N) (hz : 4 ≤ z) (hpow : N < z^(k+1))
+    (hprime : ∀ p ∈ S, Nat.Prime p)
+    (hodd : ∀ p ∈ S, 2 < p) (hcap : ∀ p ∈ S, z ≤ p) :
+    1 - collisionCorrectionProduct N S ≤
+      ((2:ℝ)^k-1)* (2/(z:ℝ)) := by
+  have hz2 : 2 < z := by omega
+  have hzr : (4:ℝ) ≤ (z:ℝ) := by exact_mod_cast hz
+  have hpos : 0 < (z:ℝ)-2 := by linarith
+  have hzpos : 0 < (z:ℝ) := by linarith
+  have hx0 : 0 ≤ 1/((z:ℝ)-2) := by positivity
+  have hx1 : 1/((z:ℝ)-2) ≤ 1 := (div_le_one hpos).mpr (by linarith)
+  have hrecip : 1/((z:ℝ)-2) ≤ 2/(z:ℝ) :=
+    (div_le_div_iff₀ hpos hzpos).mpr (by linarith)
+  have hcoef : 0 ≤ (2:ℝ)^k-1 :=
+    sub_nonneg.mpr (one_le_pow₀ (by norm_num : (1:ℝ)≤2))
+  have htail := (centerPrimeTailCorrection_bounds hN hz2 hpow).2.2
+  have hlinear := one_add_pow_le_linear hx0 hx1 k
+  calc
+    _ ≤ centerPrimeTailCorrection N z-1 :=
+      collision_loss_le_tail_error hN.ne' hz2 hprime hodd hcap
+    _ ≤ (1+1/((z:ℝ)-2))^k-1 := sub_le_sub_right htail 1
+    _ ≤ ((2:ℝ)^k-1)*(1/((z:ℝ)-2)) := by linarith
+    _ ≤ _ := mul_le_mul_of_nonneg_left hrecip hcoef
+
 #print axioms collision_loss_le_tail_error
+#print axioms collision_loss_le_cap
 end
 end ImbalancedChen.F076V4CollisionCorrection
