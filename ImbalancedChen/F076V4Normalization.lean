@@ -20,11 +20,9 @@ theorem li_ratio_real :
     exact div_ne_zero (by linarith) (Real.log_pos hx).ne'
   have ht := (isEquivalent_iff_tendsto_one hne).mp integral_log_inv_isEquivalent
   apply ht.congr'
-  filter_upwards [eventually_gt_atTop (1:ℝ)] with x hx
-  have hx0 : x ≠ 0 := by linarith
-  have hl : Real.log x ≠ 0 := (Real.log_pos hx).ne'
-  unfold trueLi
-  field_simp [hx0,hl]
+  filter_upwards [eventually_gt_atTop (1:ℝ)] with x _
+  change trueLi x / (x / Real.log x) = trueLi x * Real.log x / x
+  rw [div_div_eq_mul_div]
 
 theorem li_ratio_nat :
     Tendsto (fun N : ℕ => trueLi (N:ℝ) * Real.log (N:ℝ) / (N:ℝ))
@@ -54,7 +52,6 @@ theorem normalized_marked_term (N : ℕ) (S : Finset ℕ) (sigma L : ℝ)
   rw [hseries]
   unfold singularNormalization
   field_simp [hphi,hC,hlog,hn,hL.ne']
-  <;> ring
 
 /-- Once the actual fixed-domain reciprocal-prime mass has a limit,
 the factor 4 and the original logarithmic integral give its exact
