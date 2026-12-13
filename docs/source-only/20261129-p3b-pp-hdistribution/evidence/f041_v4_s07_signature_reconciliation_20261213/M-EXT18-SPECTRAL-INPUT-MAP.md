@@ -46,10 +46,29 @@ The original 81-ID lexical map is at commit
 
 The classical spectral input supplies the existence of a complete
 orthonormal Maass cusp eigenfamily and its eigenfunction properties.
+Drappeau §4.1.2 states that the Laplacian has pure point spectrum on the
+L²-space of cusp forms and fixes an orthonormal basis of Maass cusp forms
+(printed pp.10–11; https://drappeau.perso.math.cnrs.fr/documents/divtm-siegel.pdf#page=12).
 The application still has to show that the source's basis is represented
 by the exact quotient functions U, measure, scaling matrices, eigenvalue
 convention and cusp frames used by Lean. Do not replace that with an
 arbitrary family satisfying the same inequalities.
+
+### M.smooth — conditional bridge, not automatic
+
+V4 lists M.smooth between M.test and M.complete, with right-translation
+convolution and right-K averaging. Its own check says this bridge is needed
+only if the classical cusp space is defined as the closure of smooth cusp
+vectors. The cited Drappeau statement is phrased directly for the L²-space
+of cusp forms with pure point spectrum. Hence there is a possible shorter
+route: define the classical target as that L² cusp space (whose cusp
+condition is vanishing constant term at every cusp), use M.test to identify
+K_z with that condition, and use the external complete basis there. This
+would make M.smooth unnecessary. Do not silently remove the V4 dependency:
+first record the exact L² cusp-space definition and verify it matches the
+M.test condition under the actual quotient measure and cusp frames. If the
+chosen classical interface remains a smooth-closure space, M.smooth must
+be proved as written.
 
 ## Internal adapters already present
 
@@ -73,9 +92,10 @@ arbitrary family satisfying the same inequalities.
 ## What remains in scope
 
 1. Compile and independently check M.test's physical zero-mode characterization.
-2. Prove M.smooth: right convolution/K averaging approximates every L2 class
-   with all physical zero modes zero by smooth cusp vectors, preserving zero
-   modes via Fubini and right-K averaging.
+2. Decide the exact classical L² cusp-space interface. If it is directly
+   defined by zero constant terms at all cusps, M.test may identify K_z with
+   it and bypass M.smooth. If it is defined as a smooth-cusp closure, prove
+   M.smooth by right convolution/K averaging as registered in V4.
 3. Prove M.complete: pull an arbitrary K_z vector through the actual
    measure-preserving section, approximate it by finite sums from the same
    complete classical basis, and push the same coefficients/error back by
