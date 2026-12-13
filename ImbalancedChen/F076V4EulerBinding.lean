@@ -108,6 +108,80 @@ theorem base_mass (N : ℕ) :
 #print axioms series_append_collision
 #print axioms marked_append_collision
 #print axioms marked_append_cases
+
+/-- The exact per-prime correction relative to the manuscript's
+C(N)/phi normalization: fresh primes cost 1/(p-2), primes already
+dividing N cost 1/(p-1). -/
+def markedPrimeFactor (N p : ℕ) : ℝ :=
+  if p ∣ N then 1/((p:ℝ)-1) else 1/((p:ℝ)-2)
+
+def primeProduct (S : Finset ℕ) : ℕ := ∏ p ∈ S, p
+
+theorem primeProduct_ne_zero (S : Finset ℕ)
+    (hprime : ∀ p ∈ S, Nat.Prime p) : primeProduct S ≠ 0 := by
+  classical
+  induction S using Finset.induction_on with
+  | empty => simp [primeProduct]
+  | @insert q S hqnot ih =>
+    have htail : ∀ p ∈ S, Nat.Prime p := by
+      intro p hp
+      exact hprime p (Finset.mem_insert_of_mem hp)
+    rw [primeProduct, Finset.prod_insert hqnot]
+    exact mul_ne_zero (hprime q (Finset.mem_insert_self q S).2).ne_zero (ih htail)
+
+theorem primeProduct_coprime (S : Finset ℕ) (q : ℕ)
+    (hq : Nat.Prime q) (hprime : ∀ p ∈ S, Nat.Prime p)
+    (hqnot : q ∉ S) : Nat.Coprime (primeProduct S) q := by
+  classical
+  unfold primeProduct
+  apply Nat.coprime_prod_right_iff.mpr
+  intro p hp
+  apply (Nat.coprime_primes (hprime p hp) hq).mpr
+  intro heq
+  exact hqnot (heq ▸ hp)
+
+/-- Exact finite iteration of the original singular-series/totient
+identity over a distinct prime set. This retains the collision
+correction for primes already dividing N. -/
+theorem marked_product_formula (S : Finset ℕ) (N : ℕ) (hN : N ≠ 0)
+    (hprime : ∀ p ∈ S, Nat.Prime p) (hodd : ∀ p ∈ S, 2 < p) :
+    singularSeries (primeProduct S * N) /
+        (Nat.totient (primeProduct S):ℝ) =
+      singularSeries N * ∏ p ∈ S, markedPrimeFactor N p := by
+  classical
+  induction S using Finset.induction_on generalizing hprime hodd with
+  | empty =>
+      simp [primeProduct, markedPrimeFactor]
+  | @insert q S hqnot ih =>
+      have hq : Nat.Prime q := hprime q (Finset.mem_insert_self q S)
+      have hq2 : 2 < q := hodd q (Finset.mem_insert_self q S)
+      have hprimeTail : ∀ p ∈ S, Nat.Prime p := by
+        intro p hp
+        exact hprime p (Finset.mem_insert_of_mem hp)
+      have hoddTail : ∀ p ∈ S, 2 < p := by
+        intro p hp
+        exact hodd p (Finset.mem_insert_of_mem hp)
+      have hB : primeProduct S ≠ 0 := primeProduct_ne_zero S hprimeTail
+      have hcop : Nat.Coprime (primeProduct S) q :=
+        primeProduct_coprime S q hq hprimeTail hqnot
+      have hqnotB : ¬ q ∣ primeProduct S :=
+        hq.coprime_iff_not_dvd.mp hcop.symm
+      have hqdiv : q ∣ primeProduct S * N ↔ q ∣ N := by
+        rw [hq.dvd_mul]
+        simp [hqnotB]
+      have hstep := marked_append_cases hB hN hq hq2 hcop
+      have hstep' :
+          singularSeries ((q * primeProduct S)*N) /
+              (Nat.totient (q * primeProduct S):ℝ) =
+            (singularSeries (primeProduct S * N) /
+              (Nat.totient (primeProduct S):ℝ)) * markedPrimeFactor N q := by
+        simpa [markedPrimeFactor, mul_comm q (primeProduct S), hqdiv] using hstep
+      simp only [primeProduct, Finset.prod_insert hqnot, markedPrimeFactor]
+      rw [hstep']
+      rw [ih hprimeTail hoddTail]
+      ring
+
 #print axioms base_mass
+#print axioms marked_product_formula
 end
 end ImbalancedChen.F076V4EulerBinding
