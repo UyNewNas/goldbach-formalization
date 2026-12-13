@@ -18,6 +18,8 @@ open P2OriginalQ80PairedLogPayload
 open P2HistoricLogPointInterpreter
 open scoped BigOperators
 
+set_option maxRecDepth 10000
+
 abbrev DataQ := F096FactoredData.Q
 
 def group (r : Row) : Bool :=
@@ -59,7 +61,7 @@ theorem numerator_sum_eq_strips (g : Bool) :
       apply Finset.sum_congr rfl
       intro j hj
       simp only [numerator, group, indices, f,
-        F096FactoredBinding.first_identity, F096FactoredBinding.e0_identity]
+        F096FactoredBinding.first_identity, F096FactoredBinding.e0_identity] <;> rfl
     _ = ∑ j ∈ Finset.range (512-firstU i), f j := (Finset.sum_range f).symm
     _ = F096FactoredData.stripSum g i := by
       rw [sum_range_eq_list, ← F096FactoredBinding.first_identity i]
