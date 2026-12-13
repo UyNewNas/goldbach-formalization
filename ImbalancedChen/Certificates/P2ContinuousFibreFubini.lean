@@ -27,7 +27,7 @@ theorem integral_fin_two (F : Point2 → ℝ) (hF : Integrable F) :
     _ = ∫ p : ℝ × ℝ, F (split2.symm p) :=
       (split2_preserving.symm.integral_comp' F).symm
     _ = _ := by
-      simpa only [split2_symm, volume_eq_prod] using
+      simpa only [split2_symm, Measure.volume_eq_prod] using
         integral_prod (fun p : ℝ × ℝ => F (split2.symm p)) hi
 
 /-- A.e. integrable slices, rather than an assumed pointwise Fubini
