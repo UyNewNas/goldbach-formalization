@@ -39,8 +39,7 @@ theorem v4_s07_scale_budget {P L Z Q M δ : ℝ}
       _ = (27:ℝ)^(δ/2)*(P*Z)^δ := by
         rw [Real.mul_rpow (by norm_num : 0 ≤ (27:ℝ)) (sq_nonneg (P*Z))]
         rw [← Real.rpow_natCast, ← Real.rpow_mul (mul_nonneg hP.le hZ0)]
-        norm_num
-        rw [hexp]
+        simp only [Nat.cast_ofNat, hexp]
   have hsum : L+Q ≤ 3*(P+Z)/2 := by linarith
   have hshape : L*(L+Q) ≤ (9/4:ℝ)*P*(P+Z) := calc
     _ ≤ (3*P/2)*(3*(P+Z)/2) := mul_le_mul hLP hsum (by positivity) (by positivity)
@@ -94,7 +93,7 @@ theorem v4_s07_physical_level_merge
       have hmem : (lev v : ℝ) ∈ Set.Ioc (1/2:ℝ) (2*(1/2)) := by
         rw [hone]
         norm_num [Set.mem_Ioc]
-      simp [hmem]
+      rw [if_pos hmem]
     rw [he]
     have hb := hwin (1/2) le_rfl hZ (by linarith)
     linarith
