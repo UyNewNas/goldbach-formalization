@@ -25,13 +25,13 @@ theorem cell_unique {a h x : ℝ} {i j : ℕ} (hh : 0<h)
   unfold inCell lower upper at hi hj
   rcases lt_trichotomy i j with hij | he | hji
   · have hhij : (i:ℝ)+1≤(j:ℝ) := by
-      exact_mod_cast (show i+1≤j by omega)
+      exact_mod_cast (show i + 1 ≤ j by omega)
     have hm := mul_le_mul_of_nonneg_left hhij hh.le
     exfalso
     nlinarith only [hi.2,hj.1,hm]
   · exact he
   · have hhji : (j:ℝ)+1≤(i:ℝ) := by
-      exact_mod_cast (show j+1≤i by omega)
+      exact_mod_cast (show j + 1 ≤ i by omega)
     have hm := mul_le_mul_of_nonneg_left hhji hh.le
     exfalso
     nlinarith only [hj.2,hi.1,hm]
@@ -107,7 +107,7 @@ theorem resolved_sign {I : Type*} [Fintype I]
     (affineValue c b x=0 ↔ affineValue c b y=0) ∧
     (0<affineValue c b x ↔ 0<affineValue c b y) := by
   rcases hr with hc | hp | hn
-  · rw [constant_wall c x b hc,constant_wall c y b hc]
+  · simp only [constant_wall c x b hc,constant_wall c y b hc,iff_self,and_self]
   · have hy := stable_positive c x y b h hxy hp
     have hrad : 0≤radius c h := by
       have hd := affine_difference_le c x y b h hxy
@@ -143,7 +143,7 @@ theorem multiwall_box {I W : Type*} [Fintype I] {n : ℕ}
     exact resolved_sign (c w) y x (b w) h
       (box_center_distance a h j x hx) (hr w hw)
   · right
-    push_neg at hr
+    push Not at hr
     obtain ⟨w,hw,hn⟩ := hr
     rcases classify_box (c w) y (b w) h with hc | hp | hneg | hamb
     · exact (hn (Or.inl hc)).elim
