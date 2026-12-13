@@ -116,7 +116,7 @@ theorem collision_loss_le_tail_error {N z : ℕ} {S : Finset ℕ}
     (hodd : ∀ p ∈ S, 2 < p) (hcap : ∀ p ∈ S, z ≤ p) :
     1 - collisionCorrectionProduct N S ≤
       centerPrimeTailCorrection N z - 1 := by
-  have hlower := collision_product_lower_bound hN _hz hprime hodd hcap
+  have hlower := collision_product_lower_bound hN hz hprime hodd hcap
   have htail : 1 ≤ centerPrimeTailCorrection N z :=
     one_le_centerPrimeTailCorrection N z
   have hupper : collisionCorrectionProduct N S ≤ 1 := by
@@ -138,8 +138,9 @@ theorem collision_loss_le_tail_error {N z : ℕ} {S : Finset ℕ}
         simp [collisionPrimeFactor,hd]
         exact (div_le_one hp1).2 (by linarith)
       · simp [collisionPrimeFactor,hd]
-  have hmul : 1 ≤ centerPrimeTailCorrection N z * collisionCorrectionProduct N S :=
-    (div_le_iff₀ (show 0<centerPrimeTailCorrection N z by linarith)).mp hlower
+  have hmul : 1 ≤ centerPrimeTailCorrection N z * collisionCorrectionProduct N S := by
+    simpa only [mul_comm (collisionCorrectionProduct N S)] using
+      (div_le_iff₀ (show 0<centerPrimeTailCorrection N z by linarith)).mp hlower
   have hcross : 0 ≤ (centerPrimeTailCorrection N z-1) *
       (1-collisionCorrectionProduct N S) :=
     mul_nonneg (sub_nonneg.mpr htail) (sub_nonneg.mpr hupper)
