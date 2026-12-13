@@ -58,7 +58,8 @@ theorem finite_strip_control {I W : Type*} [Fintype I] [DecidableEq I]
   let D : ℝ := 1+∑ w,K w
   have hD : 0<D := by
     unfold D
-    linarith [Finset.sum_nonneg (fun w _ => hK w)]
+    have hsum : 0 ≤ ∑ w : W,K w := Finset.sum_nonneg fun w _ => hK w
+    linarith
   refine ⟨1/D,one_div_pos.mpr hD,?_⟩
   have hall : ∀ᶠ N : ℕ in atTop,∀ w : W,∀ P : Finset (I → ℕ),
         (∀ p ∈ P,∀ i,(p i).Prime ∧ a≤coord N p i ∧ coord N p i≤A) →
@@ -116,8 +117,9 @@ theorem bad_grid_absolute {I W : Type*} [Fintype I] [DecidableEq I]
   refine ⟨h0,hh0,?_⟩
   filter_upwards [ht,eventually_gt_atTop (1:ℕ)] with N hN hN1
   intro h hh hle n base cells hp
-  exact (bad_mass_le_strips N base h cells c b hN1 hh).trans
-    (hN h hh hle (gridPrimes N base h cells) hp)
+  apply (bad_mass_le_strips N base h cells c b hN1 hh).trans
+  have hs := hN h hh hle (gridPrimes N base h cells) hp
+  simpa only [stripTest,coord] using hs
 
 #print axioms finite_strip_control
 #print axioms bad_grid_absolute
