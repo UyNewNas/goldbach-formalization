@@ -61,7 +61,7 @@ theorem capEffective_count_chart_cover (k P : ℕ) (i : Fin k)
       Finset.sum_le_sum fun j _ =>
         capOriginalChart_count k P i R Δ χ ψ L j W
           hR hΔ hΔhi ψlo ψhi hr hX hgeom
-    _ = _ := by simp only [Finset.sum_const, nsmul_eq_mul]
+    _ = _ := by simp only [Finset.sum_const, nsmul_eq_mul, J]
 
 #print axioms capEffective_count_chart_cover
 end
