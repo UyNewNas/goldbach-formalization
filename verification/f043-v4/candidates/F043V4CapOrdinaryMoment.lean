@@ -49,10 +49,10 @@ theorem capMomentLogOrder_bounds (k J : ℕ) :
   exact ⟨(le_max_left _ _).trans (le_max_left _ _),
     (le_max_right _ _).trans (le_max_left _ _), le_max_right _ _⟩
 
+set_option maxHeartbeats 1000000 in
 /-- Pay the three ordinary-moment contributions at one common log order.
 The second moment estimate is supplied by the exact finite mixed-row
 reduction; this theorem does not assert the actual source binding. -/
-set_option maxHeartbeats 1000000 in
 theorem capMomentEnvelope_le (X k J : ℕ) (hX : 1 ≤ X)
     {Cρ M : ℝ} (hCρ : 0 ≤ Cρ) (hM : 0 ≤ M)
     (hmean : M ≤ Cρ * (1 + Real.log X)^(2*2^J)) :
