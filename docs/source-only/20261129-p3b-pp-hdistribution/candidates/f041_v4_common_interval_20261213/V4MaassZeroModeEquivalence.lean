@@ -10,6 +10,7 @@ open Set MeasureTheory Complex
 open scoped MatrixGroups UpperHalfPlane
 open Gamma0QuotientCellPushforward20261025a
 open AllNormalizedCuspAnnihilator20261026b NormalizedCuspCompactPoincare20261026b
+open ImbalancedChen.Part3.ActualLogHorocycleAdjoint20261112
 open NormalizedCuspCompactFourierFubini20261026b
 
 theorem v4_cuspSubspace_of_zero_fourier_ae
