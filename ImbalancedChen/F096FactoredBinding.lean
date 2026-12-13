@@ -58,11 +58,11 @@ theorem positive_mul_lo (x y : I80)
     (hxo : x.lo≤x.hi) (hyo : y.lo≤y.hi) :
     (x.mul y).lo = x.lo*y.lo/(P2HistoricQ80DefectLookup.Q : ℤ) := by
   rw [I80.mul_lo_integer]
-  have hd : 0≤(P2HistoricQ80DefectLookup.Q : ℤ) := by
-    exact_mod_cast Nat.zero_le P2HistoricQ80DefectLookup.Q
-  have h1 := Int.ediv_le_ediv_of_le hd (mul_le_mul_of_nonneg_left hyo hx)
-  have h2 := Int.ediv_le_ediv_of_le hd (mul_le_mul_of_nonneg_right hxo hy)
-  have h3 := Int.ediv_le_ediv_of_le hd
+  have hd : 0<(P2HistoricQ80DefectLookup.Q : ℤ) := by
+    norm_num [P2HistoricQ80DefectLookup.Q]
+  have h1 := Int.ediv_le_ediv hd (mul_le_mul_of_nonneg_left hyo hx)
+  have h2 := Int.ediv_le_ediv hd (mul_le_mul_of_nonneg_right hxo hy)
+  have h3 := Int.ediv_le_ediv hd
     (mul_le_mul hxo hyo hy (hx.trans hxo))
   rw [min_eq_left h1, min_eq_left (le_min h2 h3)]
 
