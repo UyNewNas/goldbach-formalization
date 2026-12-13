@@ -22,7 +22,9 @@ theorem clipped_interval {a b c t eta x : ℝ} (hc : c ≠ 0)
   refine ⟨le_max_left _ _,max_le ha hl,le_min hb hr,min_le_left _ _,?_⟩
   have h1 := min_le_right b (fibreCenter c t+eta/|c|)
   have h2 := le_max_right a (fibreCenter c t-eta/|c|)
-  linarith
+  calc
+    _ ≤ (fibreCenter c t+eta/|c|)-(fibreCenter c t-eta/|c|) := sub_le_sub h1 h2
+    _ = _ := interval_width c t eta
 
 /-- One threshold for every affine offset and every prime subset.
 The exponent assigned to each prime is required to encode that actual
