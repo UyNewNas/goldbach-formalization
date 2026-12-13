@@ -38,8 +38,7 @@ theorem choose_wall_tolerances {a c reserve : ℝ}
   have he : 0<eps := by dsimp [eps]; positivity
   have hid : 2*eta/|c| = a*reserve/16 := by
     dsimp [eta]
-    field_simp [habs.ne']
-    <;> ring
+    field_simp [habs.ne']; ring
   refine ⟨eta,h,eps,heta,hh,hd,he,?_⟩
   rw [hid]
   have hnum : a*reserve/16+3*h ≤ a*reserve/8 := by linarith
