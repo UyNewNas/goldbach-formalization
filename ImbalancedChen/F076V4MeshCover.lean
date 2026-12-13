@@ -22,6 +22,9 @@ def lo {a h : ℝ} {n : ℕ} (j : MeshIndex a h n) : ℝ :=
 def hi {a h : ℝ} {n : ℕ} (j : MeshIndex a h n) : ℝ :=
   rightEnd a h j.val.2.val
 
+noncomputable instance meshIndexFintype (a h : ℝ) (n : ℕ) :
+    Fintype (MeshIndex a h n) := Fintype.ofFinite _
+
 theorem lo_ge {a h : ℝ} {n : ℕ} (hh : 0<h) (j : MeshIndex a h n) :
     a-h ≤ lo j := by
   unfold lo leftEnd
@@ -99,8 +102,6 @@ theorem closed_intervals_uniform {a b h eps : ℝ}
   classical
   obtain ⟨n,hn⟩ := enclosing_mesh (a:=a) (b:=b) hh
   let J := MeshIndex a h n
-  letI : Finite J := by unfold J MeshIndex; infer_instance
-  letI : Fintype J := Fintype.ofFinite J
   have hm := all_subsets_uniform (J:=J) lo hi (a-h) eps ha he
     (lo_ge hh) lo_lt_hi
   have hN1 : ∀ᶠ N : ℕ in atTop, 1<N := eventually_gt_atTop 1
