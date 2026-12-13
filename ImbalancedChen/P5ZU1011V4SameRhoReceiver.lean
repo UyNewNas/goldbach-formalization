@@ -11,7 +11,7 @@ noncomputable section
 open Classical
 open scoped BigOperators
 
-theorem nonunitCount_le_labelledPrimeMass (N : ℕ) (S : Finset Label) :
+theorem nonunitCount_le_labelledPrimeMass (N : ℕ) (S : Finset P5U10OriginalMean.Label) :
     subcarrierNonunitCount N S ≤
       p5z_labelledPrimeMass (unsiftedNonunitLabels N S)
         markedNonunitProduct (fun _ => 1) N := by
@@ -26,7 +26,7 @@ theorem nonunitCount_le_labelledPrimeMass (N : ℕ) (S : Finset Label) :
   exact Finset.mem_filter.mpr ⟨hs,markedNonunitProduct_lt hs,
     (mem_chenAdditivePrimeCarrier.mp hprime).2.1⟩
 
-theorem nonunitCount_le_same_rho_budget (N z : ℕ) (S : Finset Label)
+theorem nonunitCount_le_same_rho_budget (N z : ℕ) (S : Finset P5U10OriginalMean.Label)
     (Q : Finset ℕ) (rho : ℕ → ℝ)
     (hmajor : ∀ n : ℕ,
       (if Nat.Coprime n (sieveProduct N z) then (1 : ℝ) else 0) ≤
