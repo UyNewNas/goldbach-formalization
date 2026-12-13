@@ -1,5 +1,5 @@
 import Mathlib.Data.Finset.Interval
-import Mathlib.Tactic.NormNum
+import Mathlib.Tactic
 
 /-!
 V4 F096: exact 48-bin projections of the frozen 17,572-cell paired mask.
@@ -16,20 +16,11 @@ abbrev XY := Bin × Bin
 abbrev ParentKey := Bin × Bin × Bin × Bin
 
 def e0ProjectionKeyList : List XY := [
-  (39, 47),(40, 45),(40, 46),(40, 47),(41, 42),(41, 43),(41, 44),(41, 45),(41, 46),(41, 47),
-  (42, 40),(42, 41),(42, 42),(42, 43),(42, 44),(42, 45),(42, 46),(42, 47),
-  (43, 38),(43, 39),(43, 40),(43, 41),(43, 42),(43, 43),(43, 44),(43, 45),(43, 46),(43, 47),
-  (44, 36),(44, 37),(44, 38),(44, 39),(44, 40),(44, 41),(44, 42),(44, 43),(44, 44),(44, 45),(44, 46),(44, 47),
-  (45, 34),(45, 35),(45, 36),(45, 37),(45, 38),(45, 39),(45, 40),(45, 41),(45, 42),(45, 43),(45, 44),
-  (46, 32),(46, 33),(46, 34),(46, 35),(46, 36),(46, 37),(46, 38),(46, 39),(46, 40),(46, 41),
-  (47, 30),(47, 31),(47, 32),(47, 33),(47, 34),(47, 35),(47, 36),(47, 37),(47, 38)
+  (43, 47), (44, 44), (44, 45), (44, 46), (44, 47), (45, 41), (45, 42), (45, 43), (45, 44), (45, 45), (45, 46), (45, 47), (46, 38), (46, 39), (46, 40), (46, 41), (46, 42), (46, 43), (46, 44), (46, 45), (46, 46), (46, 47), (47, 35), (47, 36), (47, 37), (47, 38), (47, 39), (47, 40), (47, 41), (47, 42), (47, 43), (47, 44), (47, 45), (47, 46), (47, 47)
 ]
 
 def e1ProjectionKeyList : List XY := [
-  (43, 47),(44, 44),(44, 45),(44, 46),(44, 47),
-  (45, 41),(45, 42),(45, 43),(45, 44),(45, 45),(45, 46),(45, 47),
-  (46, 38),(46, 39),(46, 40),(46, 41),(46, 42),(46, 43),(46, 44),(46, 45),(46, 46),(46, 47),
-  (47, 35),(47, 36),(47, 37),(47, 38),(47, 39),(47, 40),(47, 41),(47, 42),(47, 43),(47, 44),(47, 45),(47, 46),(47, 47)
+  (39, 47), (40, 45), (40, 46), (40, 47), (41, 42), (41, 43), (41, 44), (41, 45), (41, 46), (41, 47), (42, 40), (42, 41), (42, 42), (42, 43), (42, 44), (42, 45), (42, 46), (42, 47), (43, 38), (43, 39), (43, 40), (43, 41), (43, 42), (43, 43), (43, 44), (43, 45), (43, 46), (43, 47), (44, 36), (44, 37), (44, 38), (44, 39), (44, 40), (44, 41), (44, 42), (44, 43), (44, 44), (44, 45), (44, 46), (44, 47), (45, 34), (45, 35), (45, 36), (45, 37), (45, 38), (45, 39), (45, 40), (45, 41), (45, 42), (45, 43), (45, 44), (46, 32), (46, 33), (46, 34), (46, 35), (46, 36), (46, 37), (46, 38), (46, 39), (46, 40), (46, 41), (47, 30), (47, 31), (47, 32), (47, 33), (47, 34), (47, 35), (47, 36), (47, 37), (47, 38)
 ]
 
 def e0ProjectionKeys : Finset XY := e0ProjectionKeyList.toFinset
@@ -40,7 +31,7 @@ def projectionKeys : Finset XY := e0ProjectionKeys ∪ e1ProjectionKeys
 /-- The bin indices from zero through a given index, without requiring a
 locally-finite-order instance for Fin 48. -/
 def binsLE (i : Bin) : Finset Bin :=
-  (Finset.range (i.val+1)).image fun n => (⟨n, by omega⟩ : Bin)
+  Finset.univ.filter (fun j : Bin => j.val ≤ i.val)
 
 /-- All actual four-prefix labels over one projected first/second pair. -/
 def parentsOver (xy : XY) : Finset ParentKey :=
@@ -90,10 +81,29 @@ theorem parentsOver_disjoint {xy xy' : XY} (hne : xy ≠ xy') :
   have h1' := parentsOver_snd hp'
   exact hne (Prod.ext (h0.trans h0'.symm) (h1.trans h1'.symm))
 
+theorem binsLE_card (i : Bin) : (binsLE i).card = i.val + 1 := by
+  fin_cases i <;> decide +kernel
+
 theorem parentsOver_card (xy : XY) :
     (parentsOver xy).card = parentCount xy.2 := by
-  rcases xy with ⟨x,y⟩
-  fin_cases y <;> decide +kernel
+  unfold parentsOver
+  rw [Finset.card_biUnion]
+  · have he : ∀ z : Bin, ((binsLE z).image (fun w => (xy.1, xy.2, z, w))).card = z.val+1 := by
+      intro z
+      rw [Finset.card_image_of_injective _ (by
+        intro w w' hw
+        exact congrArg (fun p : ParentKey => p.2.2.2) hw)]
+      exact binsLE_card z
+    simp_rw [he]
+    rcases xy with ⟨x,y⟩
+    change (∑ z ∈ binsLE y, z.val+1) = parentCount y
+    fin_cases y <;> decide +kernel
+  · intro z hz z' hz' hne
+    apply Finset.disjoint_left.mpr
+    intro p hp hp'
+    obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hp
+    obtain ⟨w', hw', he⟩ := Finset.mem_image.mp hp'
+    exact hne ((congrArg (fun p : ParentKey => p.2.2.1) he).symm)
 
 theorem parentKeysFrom_card (s : Finset XY) :
     (parentKeysFrom s).card = ∑ xy ∈ s, parentCount xy.2 := by
