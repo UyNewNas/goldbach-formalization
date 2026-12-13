@@ -1,6 +1,6 @@
 # F041.M.test — zero-mode equivalence dependency review
 
-Status: M_TEST_STRICT_AND_KERNEL_PASS / PHYSICAL_HEIGHT_AND_EQUIVALENCE_PENDING.
+Status: THREE_MODULES_STRICT_PASS / ONE_MODULE_INDEPENDENT_KERNEL_PASS / REMAINING_REPLAY_RUNNING.
 
 ## Exact target
 
@@ -69,6 +69,22 @@ The complete receipt is archived at
 `V4MaassZeroHeight` has been submitted as task
 `e82ef606ac014cf49580fbe44f7b88aa`; it remains queued. The packaged
 `V4MaassZeroModeEquivalence` remains uncompiled.
+
+## Latest checkpoint (round 76)
+
+All three M.test candidate modules now pass strict compilation with warningAsError.
+The physical-height module receipt is 48279624c6351ca910ec409c04eaef3567caae50;
+the exact equivalence receipt is 5f409356259637083d455cba01fdc2841da7d78f.
+The independent kernel replay task 43941afbe7ec4976ab7e10b91d5a5af6 is running;
+only V4MaassLogTest has confirmed independent replay so far.
+
+Rechecked the actual V4 blueprint: M.strip requests local L2, whereas the
+compiled M.test uses local L1 plus the Mathlib distribution uniqueness lemma.
+This proves the exact M.test endpoint by a shorter route, but is not evidence
+that the separately registered M.strip L2_loc statement has been formalized.
+M.smooth is explicitly conditional on the classical space being defined by
+smooth closure. M.complete remains the actual quotient completeness inclusion,
+not a new external hypothesis. Neither node has been marked accepted.
 
 ## Boundary
 
