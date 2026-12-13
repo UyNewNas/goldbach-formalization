@@ -3,14 +3,14 @@
   "frozen_paper": "b09e5791235ea2249ebc100db9d728251b276efa",
   "blueprint": "V4 20261213",
   "branch": "work/f043-v4-roles-20261213",
-  "baseline_commit": "1cd6a86efddcbff1d798cd44a5c0fe73937939c6",
+  "baseline_commit": "fe249a865dce12f8f9cfd52bf8f7b561ed8c8334",
   "lean": "4.33.0-rc1",
   "node": "F043.9.rev1",
   "scope": "isolated compile only; not a full node acceptance",
   "series": {
-    "compiled": 86,
+    "compiled": 89,
     "total": 93,
-    "pending": 7
+    "pending": 4
   },
   "modules": [
     {
@@ -366,10 +366,11 @@
       "name": "F043V4All16NativeRoles",
       "path": "verification/f043-v4/candidates/F043V4All16NativeRoles.lean",
       "node": "F043.6.roles",
-      "status": "BLOCKED_MISSING_DEPENDENCY",
-      "task": "ee71f108609740bbbcfd95e4edea0914",
-      "git_blob_sha": "6f51b7e0da22d44999999601a093ab592377a584",
+      "status": "QUEUED",
+      "task": "a071692855c34da8a88d1623264638c9",
+      "git_blob_sha": "5885479888fa4caa3d516f7d7dd1043e4f6b0ca0",
       "direct_new_dependencies": [
+        "F043V4NativeSlotCore",
         "F043V4PhysicalRoles"
       ],
       "declared_theorems": [
@@ -379,19 +380,19 @@
         "nativeWord_rowCoefficient"
       ],
       "imports": [
-        "ImbalancedChen.P5OriginalPresievedRoughPrimeSlots",
+        "ImbalancedChen.F043V4NativeSlotCore",
         "ImbalancedChen.F043V4PhysicalRoles",
         "Mathlib.Data.List.OfFn"
       ],
-      "source_sha256": "462d1c54980dfdf5e430de51ce857347d0b136966e9594a8b1e8dedf36e73aca",
+      "source_sha256": null,
       "olean_sha256": null,
-      "note": "Missing P5OriginalPresievedRoughPrimeSlots.olean; no proof elaboration or new credit."
+      "note": "Uses literal finite slot replay in new namespace; original rank obligation remains separate."
     },
     {
       "name": "F043V4NativeAlphabet",
-      "path": "verification/f043-v4/candidates/F043V4NativeAlphabet.lean",
+      "path": "ImbalancedChen/F043V4NativeAlphabet.lean",
       "node": "F043.6.roles / F043.word.rev1",
-      "status": "QUEUED",
+      "status": "PASS",
       "task": "4b6fb342871d4b79966afb1a49146976",
       "git_blob_sha": "f46544f576ea1bf362809094550b339b826a3b86",
       "direct_new_dependencies": [
@@ -405,10 +406,11 @@
       "imports": [
         "ImbalancedChen.F043V4PhysicalRoles"
       ],
-      "source_sha256": null,
-      "olean_sha256": null,
+      "source_sha256": "cbf2f958c463d39a53861b21557770e121c05635b81dbcccee0022ee459f38c3",
+      "olean_sha256": "6019f3b373307fb336b5f9bb5622bd06b8ffebbfd4130caf7c13a9163e989373",
       "note": "Proves intersection redundant only for native bounded label range and N≥1; historical mesh equality and native query binding remain separate.",
-      "previous_failure": "ecfac17159e245bcb67cff3270fe9c81: missing F043V4PhysicalRoles.olean in isolated overlay; recompile exact previously accepted upstream source."
+      "previous_failure": "ecfac17159e245bcb67cff3270fe9c81: missing F043V4PhysicalRoles.olean in isolated overlay; recompile exact previously accepted upstream source.",
+      "promotion_commit": "1b6aa37382f5c09f6a2b616c9f3593070a44981d"
     }
   ],
   "policy": {
@@ -500,19 +502,33 @@
   },
   "physical_roles_replay": {
     "task": "4b6fb342871d4b79966afb1a49146976",
-    "status": "QUEUED",
-    "purpose": "rebuild previously compiled exact source before NativeAlphabet; no double count"
+    "status": "PASS",
+    "source_sha256": "837a9720323a5a2a5c38c9b287271a783ae699fecd02b9ef004783204b7f8574",
+    "olean_sha256": "89b958b953d9cff35c727e786a9cc9618fceb68024cd67765ecca779fe029783"
   },
   "native_dependency_inventory": {
     "task": "4b6fb342871d4b79966afb1a49146976",
+    "status": "PARTIAL_FOUND",
+    "note": "Three historical modules found in multiple archive libs. First 50 results only; no complete rough-slot or rank objects in returned prefix. Exact source/dependency verification pending."
+  },
+  "native_slot_replay": {
+    "task": "a071692855c34da8a88d1623264638c9",
     "status": "QUEUED",
-    "targets": [
-      "P5OriginalPresievedRoughPrimeSlots",
-      "P5OriginalPresievedRoughRank",
-      "P5OriginalOrdinaryPresievedSigma",
-      "P5ZU1011OriginalSixteenArithmeticProducts",
-      "P5ZU1011OriginalSixteenJointNearCapCompiler"
+    "path": "verification/f043-v4/candidates/F043V4NativeSlotCore.lean",
+    "git_blob_sha": "229d1fc76192cad6bc5b1a97a632ebd3985659ec",
+    "original_blob": "372f8d4fe33135f96ee899654d11131e903a5c1e",
+    "replayed_theorems": [
+      "canonicalSlots_descending",
+      "canonicalSlots_nodup",
+      "canonicalSlots_prime_data",
+      "canonicalSlots_toFinset",
+      "canonicalSlots_prod",
+      "canonicalSlots_length",
+      "roughWeight_eq_moebius",
+      "canonicalSlots_original_upper_gates",
+      "roughWeight_eq_slot_sign"
     ],
-    "note": "Read-only workspace object inventory after two-module replay; do not import unverified objects or mutate production."
+    "counted_in_series": false,
+    "note": "Historical declarations, not new theorem counts."
   }
 }
