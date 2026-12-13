@@ -20,11 +20,9 @@ theorem normalization_identity {K N li CN CBN B phi L lg r : ℝ}
   calc
     _ = K*N/(L*lg^2)*(CBN*r/phi) := by
       field_simp [hphi,hL,hlg,hli]
-      <;> ring
     _ = K*CN*N/(B*L*lg^2) := by
       rw [hratio]
       field_simp [hB,hL,hlg]
-      <;> ring
 
 /-- Each coprime large-prime Euler correction is at most one.
 The entire finite product therefore does not enlarge an upper price. -/
@@ -38,7 +36,7 @@ theorem correction_product_bounds (ps : List ℝ)
     have h2 : 2 ≤ p := hp p (by simp)
     have hp0 : 0 < p := by linarith
     have hc0 : 0 ≤ 1-2/p := by
-      have h := (div_le_iff₀ hp0).2 (by simpa using h2)
+      have h : (2 : ℝ)/p ≤ 1 := (div_le_iff₀ hp0).2 (by simpa using h2)
       linarith
     have hc1 : 1-2/p ≤ 1 := by
       have h : 0 ≤ 2/p := by positivity
@@ -76,8 +74,8 @@ theorem aggregate_upper {ι : Type*} (labels : Finset ι)
       ∑ i ∈ labels,m i*cap i := by
     exact Finset.sum_le_sum fun i hi =>
       mul_le_mul_of_nonneg_left (hcap i hi) (hm i hi)
-  exact hcount.trans (add_le_add_right
-    (mul_le_mul_of_nonneg_left hs (by positivity)) _)
+  have hk : 0 ≤ K/4 := by positivity
+  exact hcount.trans (add_le_add_left (mul_le_mul_of_nonneg_left hs hk) error)
 
 /-- All Gamma9..21 are represented by the same thirteen indices.
 Zero unit terms are justified separately for 9..19, not presumed
