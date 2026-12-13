@@ -1,0 +1,34 @@
+{
+  "formula": "F041",
+  "status": "LOCAL_STRICT_AND_KERNEL_PASS_CONDITIONAL_CANDIDATE_NOT_V4_SIGNATURE_ACCEPTANCE",
+  "baseline": "d3f5ba732595345e0e2b503434ac0805e15a16ab",
+  "lean": "4.33.0-rc1",
+  "declaration": "checked_f041_exceptional_binding_min",
+  "task": {
+    "task_id": "f8b85816479c401bad6ad0f89ca0de48",
+    "state": "succeeded",
+    "cwd": "/workspace",
+    "timeout_seconds": 180,
+    "cpus": 2,
+    "memory_mib": 10000,
+    "created": 1797135604.9374144,
+    "started": 1797135606.8704965,
+    "ended": 1797135643.1587427,
+    "exit_code": 0,
+    "cancel": 0,
+    "truncated": 0
+  },
+  "source_commit": "4a77b88d0c00a64e9100fb3c8abf933cd59999d5",
+  "strict_exit": 0,
+  "kernel_exit": 0,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "source_sha256": "8b2b63299636cf7896f9d25198679641e0bf7d24943f30971b4e1476d3c7fe2b",
+  "object_sha256": "751e6ff20f12057ff76ec8ee5caf6e31c53457c1d08f308ad9d0ba7e46a567d8",
+  "v4_signature_bindings_new": 0,
+  "limitations": "Private candidate; explicit oldspace, PDE, basis, and ABL inputs remain. V4 bindings.json unavailable. Source-only archive, dependencies and objects retained in compile workspace, not a standalone replay package.",
+  "output": "/workspace/f041-v4-exceptional-replay-r2-20261213.RajqIc\n  let BE (z : ℕ+) := {a : OB z // ¬ (1/4 : ℝ) ≤ obEll z a}\n  let idxE (z : ℕ+) : (Σ a : BE z, OI z a.val) ≃ E z :=\n    split z (fun x => ¬ (1/4 : ℝ) ≤ x)\n  letI (z : ℕ+) : Fintype (BE z) := Fintype.ofInjective\n    (fun a => idxE z ⟨a, Classical.choice (obNonempty z a.val)⟩)\n    (fun _ _ h => congrArg Sigma.fst ((idxE z).injective h))\n  have hExceptionalPacket : ∀ (z : ℕ+) (s : ℤ), s = 1 ∨ s = -1 →\n      ∀ (A : ℕ), 0 < A → A.Coprime z.val → ∀ W : ℝ, 0 ≤ W →\n      ∀ (J : Finset ℕ) (b : ℕ → ℂ), (∀ n ∈ J, 0 < n ∧ n.Coprime A) →\n--- /workspace/f041-v4-exceptional-replay-20261213.sMDRkt/ExceptionalBindingMin.lean\t2026-12-13 12:19:04.616880130 +0800\n+++ ExceptionalBindingMin.lean\t2026-12-13 12:20:06.914211102 +0800\n@@ -128,7 +128,7 @@\n   let BE (z : ℕ+) := {a : OB z // ¬ (1/4 : ℝ) ≤ obEll z a}\n   let idxE (z : ℕ+) : (Σ a : BE z, OI z a.val) ≃ E z :=\n     split z (fun x => ¬ (1/4 : ℝ) ≤ x)\n-  letI (z : ℕ+) : Fintype (BE z) := Fintype.ofInjective\n+  let (z : ℕ+) : Fintype (BE z) := Fintype.ofInjective\n     (fun a => idxE z ⟨a, Classical.choice (obNonempty z a.val)⟩)\n     (fun _ _ h => congrArg Sigma.fst ((idxE z).injective h))\n   have hExceptionalPacket : ∀ (z : ℕ+) (s : ℤ), s = 1 ∨ s = -1 →\n'_private.ExceptionalBindingMin.0.ImbalancedChen.Part3.M001.F041Drappeau20261203.checked_f041_exceptional_binding_min' depends on axioms: [propext,\n choice,\n Quot.sound]\n\tCommand being timed: \"lean -j1 -DwarningAsError=true -o ExceptionalBindingMin.olean -i ExceptionalBindingMin.ilean ExceptionalBindingMin.lean\"\n\tUser time (seconds): 7.66\n\tSystem time (seconds): 1.79\n\tPercent of CPU this job got: 99%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:09.46\n\tAverage shared text size (kbytes): 0\n\tAverage unshared data size (kbytes): 0\n\tAverage stack size (kbytes): 0\n\tAverage total size (kbytes): 0\n\tMaximum resident set size (kbytes): 7398692\n\tAverage resident set size (kbytes): 0\n\tMajor (requiring I/O) page faults: 0\n\tMinor (reclaiming a frame) page faults: 167636\n\tVoluntary context switches: 568\n\tInvoluntary context switches: 64\n\tSwaps: 0\n\tFile system inputs: 0\n\tFile system outputs: 512\n\tSocket messages sent: 0\n\tSocket messages received: 0\n\tSignals delivered: 0\n\tPage size (bytes): 4096\n\tExit status: 0\nreplaying ExceptionalBindingMin\n8b2b63299636cf7896f9d25198679641e0bf7d24943f30971b4e1476d3c7fe2b  ExceptionalBindingMin.lean\n751e6ff20f12057ff76ec8ee5caf6e31c53457c1d08f308ad9d0ba7e46a567d8  ExceptionalBindingMin.olean\n95b3f254030e358bc0fe35ae78d8967225cc4d03a8aa173e3156bc25a0f5fcea  ExceptionalBindingMin.ilean\n6a082ca79f120628a5438b402466025a08d7a73fa8a1f77f4e9c97900e0e85f6  strict.log\n1c49edef431d2edae166522e96dd339ac23b51179a3b827c8dae96c367542c94  kernel.log\n"
+}
