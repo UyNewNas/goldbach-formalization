@@ -15,8 +15,7 @@ theorem affine_fibre_iff {c b x eta : ℝ} (hc : c ≠ 0) :
     |c*x+b| ≤ eta ↔ |x-fibreCenter c b| ≤ eta/|c| := by
   have he : c*(x-fibreCenter c b)=c*x+b := by
     unfold fibreCenter
-    field_simp [hc]
-    <;> ring
+    field_simp [hc]; ring
   have hp : 0 < |c| := abs_pos.mpr hc
   rw [← he,abs_mul,le_div_iff₀ hp]
   rw [mul_comm (abs c)]
