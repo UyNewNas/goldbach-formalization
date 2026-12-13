@@ -39,7 +39,8 @@ theorem v4_allFrameCuspSubspace_iff_zero_fourier_ae
       ∀ g : SL(2,ℤ), ∀ᵐ y ∂((volume : Measure ℝ).restrict (Ioi (0 : ℝ))),
         frameFourier N (NeZero.pos N) g V 0 y = 0 := by
   constructor
-  · exact v4_actual_frameFourier_zero_ae_of_cuspSubspace N
+  · intro hV g
+    exact v4_actual_frameFourier_zero_ae_of_cuspSubspace N g V hV
   · exact v4_cuspSubspace_of_zero_fourier_ae N V
 
 #print axioms v4_cuspSubspace_of_zero_fourier_ae
