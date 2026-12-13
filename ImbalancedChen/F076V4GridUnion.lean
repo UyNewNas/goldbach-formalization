@@ -106,13 +106,16 @@ theorem bad_mass_le_strips {I W : Type*} [Fintype I] [DecidableEq I]
       apply Finset.sum_le_sum
       intro p hp
       obtain ⟨w,hw⟩ := (hmem p hp).2
+      have hn : ∀ v ∈ (Finset.univ : Finset W),
+          0 ≤ (if strip v p then tupleWeight p else 0) := by
+        intro v _
+        by_cases hv : strip v p
+        · rw [if_pos hv]
+          exact hpos p
+        · rw [if_neg hv]
       calc
         tupleWeight p = (if strip w p then tupleWeight p else 0) := by rw [if_pos hw]
-        _ ≤ _ := Finset.single_le_sum
-          (fun v _ => by
-            split
-            · exact hpos p
-            · exact (le_refl (0 : ℝ))) (Finset.mem_univ w)
+        _ ≤ _ := Finset.single_le_sum hn (Finset.mem_univ w)
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun p _ _ =>
       Finset.sum_nonneg fun w _ => by
         split
