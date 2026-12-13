@@ -3,14 +3,14 @@
   "frozen_paper": "b09e5791235ea2249ebc100db9d728251b276efa",
   "blueprint": "V4 20261213",
   "branch": "work/f043-v4-roles-20261213",
-  "baseline_commit": "a9e8d907ba5cca9217200a0d16973acdc4dbc0e1",
+  "baseline_commit": "8b33a6439b9719d8388bae11ca7256a47b149fde",
   "lean": "4.33.0-rc1",
   "node": "F043.9.rev1",
   "scope": "isolated compile only; not a full node acceptance",
   "series": {
-    "compiled": 71,
+    "compiled": 82,
     "total": 85,
-    "pending": 14
+    "pending": 3
   },
   "modules": [
     {
@@ -243,9 +243,9 @@
     },
     {
       "name": "F043V4CapSmoothEuler",
-      "path": "verification/f043-v4/candidates/F043V4CapSmoothEuler.lean",
+      "path": "ImbalancedChen/F043V4CapSmoothEuler.lean",
       "node": "F043.9.rev1",
-      "status": "QUEUED",
+      "status": "PASS",
       "task": "b71391012a944e2293db36289a5b1f04",
       "direct_new_dependencies": [
         "F043V4CapEulerDeriv"
@@ -259,19 +259,21 @@
       "imports": [
         "ImbalancedChen.F043V4CapEulerDeriv"
       ],
-      "source_sha256": null,
-      "olean_sha256": null
+      "source_sha256": "b44548db6f832ce9331d86c0bfa37a542e2593b213f516d1c13c95d0f5be6659",
+      "olean_sha256": "a4cd4a55080a578439e1f590d4a0492cd310062540447053917ddbebf486305e",
+      "promotion_commit": "68d212ce8698c50daf075a18832ca6e5cfbd764e",
+      "note": "Per-module exit 0 and all declared axiom prints clean."
     },
     {
       "name": "F043V4EmptyProduct",
       "path": "verification/f043-v4/candidates/F043V4EmptyProduct.lean",
       "node": "F043.1.rev1",
-      "status": "QUEUED",
-      "task": "b71391012a944e2293db36289a5b1f04",
+      "status": "NOT_QUEUED",
+      "task": null,
       "direct_new_dependencies": [
         "F043V4CapPhysicalScale"
       ],
-      "git_blob_sha": "45ab2a401cfd94b2b93462d8dbedf3e208b0aff3",
+      "git_blob_sha": "9fdccd831e7b12b4bb1f46c297fce2ae4ddd10e6",
       "declared_theorems": [
         "capEmptyProduct_exact",
         "capEmptyProduct_finite",
@@ -281,13 +283,14 @@
         "ImbalancedChen.F043V4CapPhysicalScale"
       ],
       "source_sha256": null,
-      "olean_sha256": null
+      "olean_sha256": null,
+      "previous_failure": "b71391012a944e2293db36289a5b1f04: unique empty tuple equality with default; explicit subsingleton patch."
     },
     {
       "name": "F043V4HBOriginalWindow",
-      "path": "verification/f043-v4/candidates/F043V4HBOriginalWindow.lean",
+      "path": "ImbalancedChen/F043V4HBOriginalWindow.lean",
       "node": "F043.11.rev1",
-      "status": "QUEUED",
+      "status": "PASS",
       "task": "50f8c9d1ab29445199d2e53970cac063",
       "direct_new_dependencies": [
         "F043V4CapSmoothCut"
@@ -304,15 +307,16 @@
         "ImbalancedChen.Part3LabelledHeathBrown",
         "ImbalancedChen.Part3ProperPowerOriginalChart"
       ],
-      "source_sha256": null,
-      "olean_sha256": null,
-      "note": "Combined batch records each module exit separately; includes namespace replay of ThreeGroup and FineWordOneBound. Only promote with successful module output and clean axiom audit."
+      "source_sha256": "e42836efa613e5c8a74b0c3f2aa3c441ba31f2d44f8b082ca9f2fd5943ca71d8",
+      "olean_sha256": "e94204a3ca6271036117908d55c58acd33c9a66eb271bae74be432f4b489b7ec",
+      "note": "Per-module exit 0 and all declared axiom prints clean.",
+      "promotion_commit": "3c7586155b1e7a84f5ed2efc8cc773a0e880e34a"
     },
     {
       "name": "F043V4ActualGroupTensor",
-      "path": "verification/f043-v4/candidates/F043V4ActualGroupTensor.lean",
+      "path": "ImbalancedChen/F043V4ActualGroupTensor.lean",
       "node": "F043.6 / F043.word.rev1",
-      "status": "QUEUED",
+      "status": "PASS",
       "task": "50f8c9d1ab29445199d2e53970cac063",
       "direct_new_dependencies": [
         "F043V4ThreeGroup",
@@ -329,9 +333,10 @@
         "ImbalancedChen.F043V4ThreeGroup",
         "ImbalancedChen.F043V4FineWordOneBound"
       ],
-      "source_sha256": null,
-      "olean_sha256": null,
-      "note": "Combined batch records each module exit separately; includes namespace replay of ThreeGroup and FineWordOneBound. Only promote with successful module output and clean axiom audit."
+      "source_sha256": "dfd3ec028ff576a2bf30e7520ec5eba77b0db4743ae9913bd91a488b3b7b82c4",
+      "olean_sha256": "b615ca9256abfc3fbc241517c36391b3054acff199196f4e1c86891106a776a8",
+      "note": "Per-module exit 0 and all declared axiom prints clean.",
+      "promotion_commit": "6433c23968b2f440ec677ffe2dc9692ab720ee1c"
     }
   ],
   "policy": {
@@ -380,9 +385,8 @@
         "F043.1.rev1"
       ],
       "open": [
-        "same-width smooth Euler interface awaiting compile",
         "actual frozen caller and physical rho identity",
-        "width exponent before Mellin height"
+        "width exponent before Mellin height; same-width interface compiled"
       ]
     },
     "F043.11.rev1": {
@@ -390,16 +394,30 @@
         "F043.8"
       ],
       "open": [
-        "strict original window support candidate awaiting compile",
-        "bind exact telescoping partition and HB theorem; no window above 2R",
-        "do not treat arbitrary finite W as licensed real smooth geometry"
+        "strict original window and exact HB chart theorem compiled; actual caller and full chart partition binding still open"
       ]
     },
     "F043.word.rev1": {
       "open": [
-        "actual-group permutation bridge pending compile",
+        "unrestricted actual-group permutation bridge compiled",
         "actual marked roles and allowed total-order weights remain unbound"
       ]
     }
+  },
+  "group_namespace_replay": {
+    "task": "50f8c9d1ab29445199d2e53970cac063",
+    "status": "PASS",
+    "objects": [
+      {
+        "name": "F043V4ThreeGroup",
+        "source_sha256": "48721d3fcfc603e378b6169d45e9c4ef2ff46c000836194c3f6a581885f96c5e",
+        "olean_sha256": "ff927607d368b70236858c16fe8e0db9e4085335fbf49ba09a580689fc5e50cd"
+      },
+      {
+        "name": "F043V4FineWordOneBound",
+        "source_sha256": "a1f373014272f18f663d42ed5505976f9123354abd4a338aea95448d7a2c46e7",
+        "olean_sha256": "f9b239d2c23f581a3aa1ec551e4967038d90b24dbf7c4fd1c700b69caa6a3439"
+      }
+    ]
   }
 }
