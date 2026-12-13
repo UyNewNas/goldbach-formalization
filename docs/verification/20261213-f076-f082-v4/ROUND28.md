@@ -1,0 +1,35 @@
+# Round 28 — trace010 PASS; resume from verified objects
+V4 scope and frozen mathematical data unchanged. Batch run 49074037071 job 150953859692 completed success; actual compiler logs record all 14 modules (Transition, TraceBridge, FrozenData and Trace000..010) strict PASS, 9 new transitions (002..010), cumulative 10/154. Original by decide, pinned Lean/Mathlib, no independent serialized kernel recheck. iterate010 audit standard axioms only. Cumulative 1060 action candidates and 8000 base/merge cells plus seed cells.
+Artifact 16659339900, size 11733445, SHA256 97003a13d3c1f0822be07377cccfad90d3b1b783fbac6f77404e08cad85fe9dc. Exact source and object SHA256s from actual log:
+```
+25390dd40c48a5dda92318a3d961cc1337c9ad077e6aff83f71c377f7f2055ad  ImbalancedChen/F082V4Transition.lean
+01c1957928238c0223ae8cb24be98532fa4356143ba7ec3e40d596f8cfe87b19  ImbalancedChen/F082V4Transition.olean
+9229372170c3e2218e747e5029caf2c60036348e4955cab3bd5f9d7cdf2aa572  ImbalancedChen/F082V4TraceBridge.lean
+92cdbdd5b5bf3860c83c3cf379016678775a17f4a988054a1af7e16263a95f8b  ImbalancedChen/F082V4TraceBridge.olean
+fc615db187dc7c886a7f2759e0fa49c7d5ece37f8a97bde56253ef862fa21812  ImbalancedChen/F082V4FrozenData.lean
+77fcf78654d91accf15b26caebb9ca23fd1eed849c1e47b56fc6af4122a1fbc8  ImbalancedChen/F082V4FrozenData.olean
+cd310ac82a7ac6e796e20ac4c565f1a5d2ded9c14217dc6b3804aa98ad89534f  ImbalancedChen/F082V4Trace/Trace000.lean
+5b9f6a4a4beeda0abe908cf7a90a6539f772d6abb6ce7a9b1f8dd3d5bb0e4c5a  ImbalancedChen/F082V4Trace/Trace000.olean
+ee0e8905c49805fc7321cf0dbc22655cec42700f8ecfe66b32a517c6c0f1ee11  ImbalancedChen/F082V4Trace/Trace001.lean
+c918b4b58fc05eae90623860b51875d0bf096e796c7e01814f3f481abf5c6428  ImbalancedChen/F082V4Trace/Trace001.olean
+ca8763ddb58273895eb560c5bd6174eeea140e4b673b540a80ec665e9a5c7272  ImbalancedChen/F082V4Trace/Trace002.lean
+149c310b87f229b1a229f6187d07748058e5117beb4324f40cc79a4db4887285  ImbalancedChen/F082V4Trace/Trace002.olean
+f989f0bd51003a522912223c4937511a8b622fb576ac065a54795922e5484336  ImbalancedChen/F082V4Trace/Trace003.lean
+98090d0579fdc937d91089dea4de6ffe04e666c0c9d5db9c97db8d6349cf2552  ImbalancedChen/F082V4Trace/Trace003.olean
+91f6a4fbb129fa0bb5b2095b0caccb45a52a4289fb40c66f9d3e3597a37180f4  ImbalancedChen/F082V4Trace/Trace004.lean
+f8bf6bc6636565cea6a29b980ebd7b7502c61acea120754f23c1bb3f838d66a2  ImbalancedChen/F082V4Trace/Trace004.olean
+7ed417fc85da449b40e47a485ad6fb7c1830a670a37e7ded885dadd1ebef99a2  ImbalancedChen/F082V4Trace/Trace005.lean
+402add1181f2c9c681a643e34072f62fc8e8347ed7d9e36bcd8bece72340ba43  ImbalancedChen/F082V4Trace/Trace005.olean
+31887cf2f00dfcd30cdb4d6c020b5ce12705e3da0414d05ac9ab18a981cda041  ImbalancedChen/F082V4Trace/Trace006.lean
+dde38ff64909df49bb10a92a8d85191203252b36d15f4d4200d598c701b889ac  ImbalancedChen/F082V4Trace/Trace006.olean
+eaf427fbd2f34baf0ec06dc57163de97f55329962ac52b02393520ece8d99534  ImbalancedChen/F082V4Trace/Trace007.lean
+5dc747cc48eea03042b11dff20f10afe715ef3cc1af6eb812242e3d88c4ac309  ImbalancedChen/F082V4Trace/Trace007.olean
+871c0587ed4a8e5518c590d87b334d6e4e12d80936a6dbf0b00155006f949d85  ImbalancedChen/F082V4Trace/Trace008.lean
+d4292ca0eead2edf25e9f820c1df626a0f96ea5aca87ea3de20bdf44fbb2cf14  ImbalancedChen/F082V4Trace/Trace008.olean
+31e98f12a4a38dd0bd68ac336fde72688228f8fa86c29f15dc2323d38c890afe  ImbalancedChen/F082V4Trace/Trace009.lean
+a18d50294bb7fab57151904ad1047c2937452e6b8173a4a7a4c3f81a3a80f2b0  ImbalancedChen/F082V4Trace/Trace009.olean
+27c2fa19cc9ee6bb5e2e100bd0081dff36dcfb4880d4b3027296e8f86ba0b785  ImbalancedChen/F082V4Trace/Trace010.lean
+81c1391162a6732eca1ffb7d842a57424f35f0ae2321b8dd756acae8b6c2b2b2  ImbalancedChen/F082V4Trace/Trace010.olean
+```
+Added bounded resume workflow commit ee3871dcb8c6f95d7cafb93cacf384f160be4a1a, 011..030 only, same frozen payload and pinned Lean/Mathlib, retrieve through010 artifact from prior run, require dependency manifest byte equality and 28 actual source/object SHA256 checks before reusing objects. Carry cumulative logs and object cache. 45 minute timeout, no repeat compilation of 000..010. New run 49075444917 observed in_progress; not yet verified checkpoint restoration or new compilation. Additional CI resource for 20 transitions chosen based on ~75–82 s/transition and previous 45 min budget; no duplicate original batch.
+F076V4MassDomain source commit e5cc8cde2c77a1bb6ff6e84a678024afc4f8e116 replaces unrelated RealHalfProductMassSuppliers import with exact MathlibNt.SieveTheory.Arithmetic.MertensTheorem import, makes real definitions noncomputable, no changed theorem statement or new assumption. Pinned supplier exposes actual constant test-function Mertens limit. Strict task c70554cede9042e489ce06d1d032e0b3 queued, also read-only find/hash probe for three F078 historical objects. No new F076 acceptance or actual fixed affine cover, collision, normalization proof. Historical base commit b618695e0bda3fd25283c181e657fa19a155dc96 had variable-envelope successful CI artifact 15646778212 (43056 bytes), contents not verified as containing required objects; no recovery claimed. No ledger promotion or full F formula acceptance. Next check resume restoration, actual compiler logs, Mertens and seed probe results; do not regenerate any certificates.
