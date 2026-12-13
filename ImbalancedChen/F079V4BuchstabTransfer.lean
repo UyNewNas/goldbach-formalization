@@ -84,7 +84,6 @@ theorem buchstab_jacobian {u : ℝ} (hu : 0<u) (hu1 : u<1) :
     have := (div_eq_iff hu.ne').mp hh
     linarith
   field_simp [hu.ne',hr,hw]
-  ring
 
 /-- If the parent is anchor minus child, the child lower estimate supplies
 the parent upper defect, and vice versa. Errors remain absolute. -/
@@ -114,7 +113,7 @@ theorem buchstab_pointwise {M n : ℕ} (hn : 0<n) {z y : ℝ}
         obtain ⟨hp,hd,hm⟩ := (active_mem hn).mp hq
         exact (not_lt_of_ge (hy q hp hd hm)) h.2.1
       rw [if_pos hz, if_pos hy, hs, add_zero]
-    · let P := (activePrimes M n).filter fun q => (q:ℝ)<y
+    · let P : Finset ℕ := (activePrimes M n).filter fun (q : ℕ) => (q : ℝ) < y
       have hne : P.Nonempty := by
         obtain ⟨_,p,hp,hd,hm,_,hpy⟩ := (band_iff M n z y).mp ⟨hz,hy⟩
         exact ⟨p,Finset.mem_filter.mpr ⟨(active_mem hn).mpr ⟨hp,hd,hm⟩,hpy⟩⟩
