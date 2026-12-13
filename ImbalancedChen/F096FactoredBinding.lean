@@ -1,5 +1,5 @@
 import ImbalancedChen.F096FactorChecks
-import ImbalancedChen.P1AdoptedE0E1ActualSupport
+import ImbalancedChen.P1AdoptedE0E1Geometry
 
 /-!
 SOURCE_ONLY until replay. Bind the factorized certificate to the original
