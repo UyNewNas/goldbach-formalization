@@ -35,9 +35,9 @@ Residual multiplicity:
 2. Prove marked labels exceed every residual label. For each marked i and residual k:
    `lo(a_i) >= cellZeta >= hi(j_k) > lo(j_k)`.
    Since mesh lower endpoints are strictly increasing in labels, obtain `a_i > j_k`.
-3. Thus `fullWord a j` is strictly decreasing and Nodup. Residual labels are already injective by `inner_mesh_labels_injective`.
+3. For the residual word, the proof of `inner_mesh_labels_injective` obtains `StrictAnti (logPrimeMeshLo 0 1 m j)` from `roughRegion_dictionary`; since `logPrimeMeshPoint 0 1 m` has positive step, this transfers to `StrictAnti j`. For the marked word, apply `WholeCell.prefix` to the lower-endpoint vector `logPrimeMeshLo 0 1 m a`, which lies in the marked cell; its `StrictAnti` field and the same positive-step monotonicity give `StrictAnti a`. Cross-label separation gives every marked label greater than every residual label. Thus `fullWord a j` is strictly decreasing and Nodup.
 4. Consequences: `actualPrimeFineWordMultiplicity (fullWord a j) = 1`; every label-preserving permutation is identity. Therefore the actual `allowedOrders` scalar has exactly one term (the identity), and no marked factorial correction is needed. This is the correct V4 resolution of the marked/residual factorial issue on certified WholeCells; it is NOT a universal claim for arbitrary marked queries.
-5. Consume `actualFineWord_order_scalar` from compiled `F043V4Roles` with the native full word and actual occurrence-label map. The scalar `(-1)^r rawBetaWeight` comes from `whole_tuple_actual_coefficient`, not from a full-word Mobius sign.
+5. Set the numeric word to `(fullWord a j).map Fin.val`. Its strict decrease gives the required `Pairwise (· ≥ ·)` input to `actualFineWord_order_scalar`; the occurrence-label map is the corresponding `get` function. Since the word is Nodup, `actualPrimeFineWordMultiplicity = 1` and label preservation forces `allowedOrders = {Equiv.refl}`. The scalar `(-1)^r rawBetaWeight` comes from `whole_tuple_actual_coefficient`, not from a full-word Mobius sign.
 6. Preserve the arithmetic wall/uncovered source separately. `WholeCell` proves exactness only on certified Cartesian cells, not all actual PairMarks. No global source replacement or F043 node acceptance until the wall/remainder contract is discharged.
 
 ## Compile queue
