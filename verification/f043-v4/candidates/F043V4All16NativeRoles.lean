@@ -97,6 +97,7 @@ theorem nativeWord_rowCoefficient {n N e d : ℕ} {eta : ℚ} {w B : ℝ}
   rw [OriginalOrdinaryPresievedSigma.rowCoefficient,
     presieved_coefficient_value hL he hd]
   rw [roughWeight_eq_slot_sign hL hd]
+  simp only [rowSlots]
 
 #print axioms nativeWord_rowCoefficient
 #print axioms nativeWord_strictOrder
