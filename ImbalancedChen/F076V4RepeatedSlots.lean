@@ -29,7 +29,7 @@ theorem diagonal_mass_le (P Q : Finset ℕ) (z : ℝ) (hz : 0<z)
         positivity
 
 theorem repeated_pair_payment (P Q : Finset ℕ) (z C R : ℝ)
-    (hz : 0<z) (hC : 0≤C) (hR : 0≤R)
+    (hz : 0<z) (_hC : 0≤C) (hR : 0≤R)
     (hcap : ∀ p ∈ P, z≤(p:ℝ))
     (hm : (∑ p ∈ P,1/(p:ℝ))≤C) :
     R*(∑ p ∈ P ∩ Q,(1/(p:ℝ))^2) ≤ R*C/z := by
