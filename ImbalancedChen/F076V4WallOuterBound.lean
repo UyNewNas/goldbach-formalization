@@ -62,7 +62,9 @@ theorem outer_box_mass_bound {I : Type*} [Fintype I] [DecidableEq I]
   rw [Real.dist_eq,abs_lt] at hN
   intro j
   unfold outerBox tupleWeight outerCap
-  rw [← Finset.prod_univ_sum]
+  rw [← Finset.prod_univ_sum
+    (fun i : I => if i=j then {1} else primeInterval N (a/2) A)
+    (fun (_ : I) (p : ℕ) => 1/(p:ℝ))]
   calc
     _ ≤ ∏ _i : I,max 1 (Real.log (A/(a/2))+1) := by
       apply Finset.prod_le_prod
