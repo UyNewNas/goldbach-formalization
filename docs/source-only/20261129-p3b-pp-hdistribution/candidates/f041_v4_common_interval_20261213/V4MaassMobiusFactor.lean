@@ -24,12 +24,16 @@ theorem v4_normalizedScaling_mobius_deriv
     (1 / (UpperHalfPlane.denom A z)^2) (z : ℂ)
   have hn : HasDerivAt (UpperHalfPlane.num A) (A 0 0 : ℂ) (z : ℂ) := by
     unfold UpperHalfPlane.num
-    simpa only [mul_one] using (((hasDerivAt_id (z : ℂ)).const_mul (A 0 0 : ℂ)).add_const
+    have H := (((hasDerivAt_id (z : ℂ)).const_mul (A 0 0 : ℂ)).add_const
       (A 0 1 : ℂ))
+    rw [mul_one] at H
+    exact H
   have hd : HasDerivAt (UpperHalfPlane.denom A) (A 1 0 : ℂ) (z : ℂ) := by
     unfold UpperHalfPlane.denom
-    simpa only [mul_one] using (((hasDerivAt_id (z : ℂ)).const_mul (A 1 0 : ℂ)).add_const
+    have H := (((hasDerivAt_id (z : ℂ)).const_mul (A 1 0 : ℂ)).add_const
       (A 1 1 : ℂ))
+    rw [mul_one] at H
+    exact H
   have hdet : (A.det.val : ℝ) = 1 := by simp [A]
   have hdet' : (A 0 0 : ℂ) * (A 1 1 : ℂ) -
       (A 0 1 : ℂ) * (A 1 0 : ℂ) = 1 := by
