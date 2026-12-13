@@ -70,6 +70,27 @@ M.test condition under the actual quotient measure and cusp frames. If the
 chosen classical interface remains a smooth-closure space, M.smooth must
 be proved as written.
 
+
+## P13–P25 supplier status, by exact binder
+
+| ID | Exact role | Source / Lean supplier | Remaining application check |
+|---|---|---|---|
+| P13–P16 | countable Maass index and measurable singleton structure | Drappeau §4.1.2 countable basis; choose an explicit countable index | fix one enumeration per level z; no arbitrary reindexing between cusp frames |
+| P17 | eigenvalue attached to each basis vector | Laplace eigenvalue in Drappeau §4.1.2 | match Lean's sign convention for `-(y²(∂xx+∂yy))` and the stored `eigenvalue` |
+| P18 | finite exceptional subtype | Drappeau §4.1.2: no spectral accumulation and finitely many imaginary parameters; Kim–Sarnak bound | define the subtype by the actual inequality `¬ 1/4 ≤ eigenvalue` and transfer finiteness, not a separately chosen finite list |
+| P19–P20 | actual quotient representatives and L² membership | `Part3Gamma0QuotientConullTransport.lean`, `quotientL2ToReducedCarrier` | identify the source basis functions with `U z r` on the same quotient measure |
+| P21 | zero constant term at every normalized cusp | cusp condition of the actual Maass basis; M.test characterizes K_z by zero rows a.e. | upgrade a.e. zero to pointwise zero for each smooth basis vector, in every original cusp frame |
+| P22 | orthonormality | source basis orthonormal in Petersson/L² norm; M.section isometry | preserve the original hyperbolic measure exactly, including no factor 2 from the central kernel |
+| P23 | completeness in K_z | external complete basis on the classical cusp L² space + M.test + M.section; M.smooth only if smooth-closure definition is chosen | prove the actual inclusion `K_z ≤ closure(span U)`; do not infer it from P21 |
+| P24 | C² regularity in the normalized chart | smooth/real-analytic Maass eigenfunctions in the classical source | transfer through the exact normalized cusp map and scaling matrix |
+| P25 | pointwise Laplace PDE in the normalized chart | actual eigenfunction equation of the classical basis | check sign, factor `y²`, eigenvalue and chart pullback agree exactly |
+
+The existing `actual_cuspidal_hilbertBasis_of_complete_family` only consumes P20–P23;
+it proves the HilbertBasis constructor from those hypotheses and does not
+supply any of them. `actual_maass_basis_fourier_rows_of_quotient` consumes P20, P24, P25
+(and derives quotient periodicity) to obtain nonzero Fourier K rows. The
+zero row P21 is separate and is not supplied by the nonzero-row theorem.
+
 ## Internal adapters already present
 
 - actual_cuspidal_hilbertBasis_of_complete_family constructs a Lean
