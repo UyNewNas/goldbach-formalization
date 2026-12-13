@@ -1,4 +1,4 @@
-name: F076 V4 analytic closure R6
+name: F076 V4 analytic closure R7
 on:
   push:
     branches: [codex/f076-f082-v4-20261213]
@@ -50,7 +50,9 @@ jobs:
           export LEAN_PATH="$LEAN_PREFIX/lib/lean"
           echo "LEAN_PATH=$LEAN_PATH"
           lake env printenv LEAN_PATH
-          lake exe cache get Mathlib.Tactic Mathlib.Data.Nat.Totient Mathlib.Analysis.SpecialFunctions.Log.Summable Mathlib.Analysis.PSeries Mathlib.Data.Nat.PrimeFin Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset Mathlib.Tactic.Linarith Lean.Elab.Tactic.NormCast Lean.Elab.Tactic.Omega Mathlib.Topology.UniformSpace.LocallyUniformConvergence Mathlib.Topology.MetricSpace.Pseudo.Basic
+          lake build cache
+          export LEAN_PATH="$LEAN_PREFIX/lib/lean:$(lake env printenv LEAN_PATH)"
+          ./.lake/build/bin/cache get Mathlib.Tactic Mathlib.Data.Nat.Totient Mathlib.Analysis.SpecialFunctions.Log.Summable Mathlib.Analysis.PSeries Mathlib.Data.Nat.PrimeFin Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset Mathlib.Tactic.Linarith Lean.Elab.Tactic.NormCast Lean.Elab.Tactic.Omega Mathlib.Topology.UniformSpace.LocallyUniformConvergence Mathlib.Topology.MetricSpace.Pseudo.Basic
           cat >> lakefile.toml <<'TOML'
           [[require]]
           name = "goldbach"
