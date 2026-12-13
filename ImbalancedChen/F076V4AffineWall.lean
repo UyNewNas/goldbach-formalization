@@ -17,9 +17,9 @@ theorem affine_fibre_iff {c b x eta : ℝ} (hc : c ≠ 0) :
     unfold fibreCenter
     field_simp [hc]
     <;> ring
-  have hp : 0<|c| := abs_pos.mpr hc
+  have hp : 0 < |c| := abs_pos.mpr hc
   rw [← he,abs_mul,le_div_iff₀ hp]
-  rw [mul_comm]
+  rw [mul_comm (abs c)]
 
 theorem fibre_in_interval {c b x eta : ℝ} (hc : c ≠ 0)
     (h : |c*x+b|≤eta) :
@@ -35,7 +35,7 @@ theorem interval_width (c b eta : ℝ) :
 /-- Mesh boxes meeting a true wall lie in the enlarged thin strip.
 No bound of this kind discards a wall whose coefficient vector vanishes. -/
 theorem wall_oscillation {I : Type*} [Fintype I]
-    (a x y : I → ℝ) (b h eta : ℝ) (hh : 0≤h)
+    (a x y : I → ℝ) (b h eta : ℝ) (_hh : 0≤h)
     (hxy : ∀ i, |x i-y i|≤h)
     (hx : |b+∑ i,a i*x i|≤eta) :
     |b+∑ i,a i*y i|≤eta+h*∑ i,|a i| := by
@@ -81,7 +81,7 @@ theorem fibre_sum_bound {I J : Type*} (outer : Finset I) (inner : I → Finset J
         x i j≤fibreCenter c (b i)+eta/|c|),w i j := by
     apply Finset.sum_le_sum_of_subset_of_nonneg hsub
     intro j hj _
-    exact hw i hi (Finset.mem_filter.mp hj).1
+    exact hw i hi j (Finset.mem_filter.mp hj).1
   calc
     _ ≤ W i*price := mul_le_mul_of_nonneg_left (hs.trans (hinterval i hi)) (hW i hi)
     _ = price*W i := mul_comm _ _
@@ -94,7 +94,7 @@ theorem log_interval_price {a l r h : ℝ}
   have hl : 0<l := ha.trans_le hal
   have hr : 0<r := hl.trans_le hlr
   have hlog := Real.log_le_sub_one_of_pos (div_pos hr hl)
-  have he : r/l-1=(r-l)/l := by field_simp [hl.ne']; ring
+  have he : r/l-1=(r-l)/l := by field_simp [hl.ne']
   rw [he] at hlog
   exact hlog.trans ((div_le_div_of_nonneg_left (sub_nonneg.mpr hlr) ha hal).trans
     (div_le_div_of_nonneg_right hwidth ha.le))
