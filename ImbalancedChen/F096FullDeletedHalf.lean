@@ -156,10 +156,18 @@ theorem full_half_baseline_lower :
   rw [he] at hmono
   exact F096FullFibreSum.full_iterated_half_baseline_strict.trans_le hmono
 
+/-- Preserve the strict extra certificate endpoint required by the already
+compiled retained_switch_budget interface, not only its rounded target. -/
+theorem full_deleted_exact_budget :
+    (2095161/1000000000 : ℝ) + 3799514/1000000000 +
+      55858378943374979/100000000000000000000 <
+        ∫ x : Point in deletedDomain,buchstabKernel x := by
+  linarith only [full_half_baseline_lower,full_deleted_buchstab_ge_half_add_extra]
+
 theorem full_deleted_three_gains :
     (6453258/1000000000 : ℝ) <
       ∫ x : Point in deletedDomain,buchstabKernel x := by
-  linarith only [full_half_baseline_lower,full_deleted_buchstab_ge_half_add_extra]
+  linarith only [full_deleted_exact_budget]
 
 end
 end ImbalancedChen.F096FullDeletedHalf
