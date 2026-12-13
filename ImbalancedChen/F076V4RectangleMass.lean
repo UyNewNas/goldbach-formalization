@@ -15,22 +15,22 @@ noncomputable section
 def cellPrimes (N : ℕ) (a h : ℝ) (j : ℕ) : Finset ℕ :=
   primeInterval N (lower a h j) (upper a h j)
 
-def boxPrimes {I : Type*} [Fintype I] {n : ℕ}
+def boxPrimes {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ}
     (N : ℕ) (a h : ℝ) (j : I → Fin n) : Finset (I → ℕ) :=
   Fintype.piFinset fun i => cellPrimes N a h (j i).val
 
 def tupleWeight {I : Type*} [Fintype I] (p : I → ℕ) : ℝ :=
   ∏ i,1/(p i:ℝ)
 
-def rectangleMass {I : Type*} [Fintype I] {n : ℕ}
+def rectangleMass {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ}
     (N : ℕ) (a h : ℝ) (j : I → Fin n) : ℝ :=
   ∑ p ∈ boxPrimes N a h j,tupleWeight p
 
-def rectangleLimit {I : Type*} [Fintype I] {n : ℕ}
+def rectangleLimit {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ}
     (a h : ℝ) (j : I → Fin n) : ℝ :=
   ∏ i,Real.log (upper a h (j i).val/lower a h (j i).val)
 
-theorem rectangle_mass_product {I : Type*} [Fintype I] {n : ℕ}
+theorem rectangle_mass_product {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ}
     (N : ℕ) (a h : ℝ) (j : I → Fin n) :
     rectangleMass N a h j =
       ∏ i,mass N (lower a h (j i).val) (upper a h (j i).val) := by
@@ -42,7 +42,7 @@ theorem lower_positive (a h : ℝ) (j : ℕ) (hh : 0<h) (ha : 0<a-h) :
   unfold lower upper
   linarith [mul_nonneg hh.le (Nat.cast_nonneg j)]
 
-theorem rectangle_mass_limit {I : Type*} [Fintype I] {n : ℕ}
+theorem rectangle_mass_limit {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ}
     (a h : ℝ) (j : I → Fin n) (hh : 0<h) (ha : 0<a-h) :
     Tendsto (fun N => rectangleMass N a h j) atTop
       (nhds (rectangleLimit a h j)) := by
@@ -55,7 +55,7 @@ theorem rectangle_mass_limit {I : Type*} [Fintype I] {n : ℕ}
   simpa only [rectangle_mass_product,rectangleLimit] using
     (tendsto_finsetProd Finset.univ fun i _ => ht i)
 
-theorem rectangle_limit_integrals {I : Type*} [Fintype I] {n : ℕ}
+theorem rectangle_limit_integrals {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ}
     (a h : ℝ) (j : I → Fin n) (hh : 0<h) (ha : 0<a-h) :
     rectangleLimit a h j =
       ∏ i, (∫ t : ℝ in lower a h (j i).val..upper a h (j i).val,1/t) := by
@@ -70,7 +70,7 @@ theorem rectangle_limit_integrals {I : Type*} [Fintype I] {n : ℕ}
 /-- The fixed finite mesh, with arbitrary fixed real coefficients.
 In particular these may be the checked lower and upper envelope
 coefficients, chosen before the target N. -/
-theorem weighted_rectangles_limit {I : Type*} [Fintype I] {n : ℕ}
+theorem weighted_rectangles_limit {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ}
     (a h : ℝ) (cells : Finset (I → Fin n)) (w : (I → Fin n) → ℝ)
     (hh : 0<h) (ha : 0<a-h) :
     Tendsto (fun N => ∑ j ∈ cells,w j*rectangleMass N a h j)
@@ -79,7 +79,7 @@ theorem weighted_rectangles_limit {I : Type*} [Fintype I] {n : ℕ}
   intro j _
   exact (rectangle_mass_limit a h j hh ha).const_mul (w j)
 
-theorem prime_coordinates_in_box {I : Type*} [Fintype I] {n : ℕ}
+theorem prime_coordinates_in_box {I : Type*} [Fintype I] [DecidableEq I] {n : ℕ}
     (N : ℕ) (a h : ℝ) (j : I → Fin n) (p : I → ℕ)
     (hN : 1<N) (hp : p ∈ boxPrimes N a h j) :
     inBox a h j (fun i => Real.log (p i:ℝ)/Real.log (N:ℝ)) := by
