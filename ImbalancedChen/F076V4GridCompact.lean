@@ -18,7 +18,7 @@ local instance (p : Prop) : Decidable p := Classical.propDecidable p
 
 def meshCount (a A h : ℝ) : ℕ := Nat.ceil ((A-a)/h)+1
 
-theorem mesh_count_cover {a A h : ℝ} (hh : 0<h) (hAA : a≤A) :
+theorem mesh_count_cover {a A h : ℝ} (hh : 0<h) (_hAA : a≤A) :
     ∀ x : ℝ,a≤x → x≤A → ∃! j : Fin (meshCount a A h),inCell a h j.val x := by
   intro x hax hxA
   let j := Nat.ceil ((x-a)/h)
@@ -57,7 +57,7 @@ theorem mesh_edges {a A h : ℝ} (hh : 0<h) (hAA : a≤A)
 
 theorem grid_compact {I : Type*} [Fintype I] [DecidableEq I]
     (N : ℕ) (a A h : ℝ) (hN : 1<N) (hh : 0<h)
-    (ha : 0<a) (hAA : a<A) (hhcap : h≤a/2) :
+    (_ha : 0<a) (hAA : a<A) (hhcap : h≤a/2) :
     ∀ p ∈ gridPrimes N a h (Finset.univ : Finset (I → Fin (meshCount a A h))),
       ∀ i,(p i).Prime ∧ a/2≤coord N p i ∧ coord N p i≤A+a/2 := by
   intro p hp i
@@ -96,7 +96,9 @@ theorem compact_tuple_mass {I : Type*} [Fintype I] [DecidableEq I]
     apply Finset.mem_filter.mpr
     refine ⟨mem_Ioc_rpowFloor_iff.mpr ⟨?_,?_⟩,hprime⟩
     · rw [he]
-      exact Real.rpow_lt_rpow_of_exponent_lt hNr (by linarith)
+      exact Real.rpow_lt_rpow_of_exponent_lt hNr
+        (show a/2 < Real.log (p i:ℝ)/Real.log (N:ℝ) from
+          (by linarith : a/2<a).trans_le hlo)
     · rw [he]
       exact Real.rpow_le_rpow_of_exponent_le hNr.le hhi
   calc
