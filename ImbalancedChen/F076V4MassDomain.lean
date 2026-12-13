@@ -1,4 +1,4 @@
-import ImbalancedChen.RealHalfProductMassSuppliers
+import MathlibNt.SieveTheory.Arithmetic.MertensTheorem
 import Mathlib.Tactic
 
 /-! F076.mass.domain: fixed positive exponent rectangles and squeeze.
@@ -8,6 +8,7 @@ separate inputs to be bound to the manuscript's labels. -/
 namespace ImbalancedChen.F076V4MassDomain
 open Filter Topology
 open MathlibNt.SieveTheory.MertensTheorem
+noncomputable section
 
 def slotMass (N : ℕ) (ab : ℝ × ℝ) : ℝ :=
   weightedPrimeReciprocalLogSum (fun _ => 1) N ab.1 ab.2
@@ -77,8 +78,7 @@ theorem reciprocal_shift_relative {P p : ℝ} (hP : 4 ≤ P) (hp : P ≤ p) :
   have hP0 : 0 < P := by linarith
   have hm : 0 < p-2 := by linarith
   have he : 1/(p-2) - 1/p = (2/(p-2))*(1/p) := by
-    field_simp [hp0.ne', hm.ne']
-    <;> ring
+    field_simp [hp0.ne', hm.ne'] <;> ring
   rw [he]
   refine ⟨mul_nonneg (by positivity) (by positivity), ?_⟩
   apply mul_le_mul_of_nonneg_right _ (by positivity)
@@ -98,4 +98,5 @@ theorem marked_kernel_bound {ell L weight : ℝ}
 #print axioms fixed_cover_squeeze
 #print axioms reciprocal_shift_relative
 #print axioms marked_kernel_bound
+end
 end ImbalancedChen.F076V4MassDomain
