@@ -3,14 +3,14 @@
   "frozen_paper": "b09e5791235ea2249ebc100db9d728251b276efa",
   "blueprint": "V4 20261213",
   "branch": "work/f043-v4-roles-20261213",
-  "baseline_commit": "5000a5a875959419beaabf836e556721d74530b2",
+  "baseline_commit": "8e736b12e2254dc05423e0f44cb29d62e5cc0207",
   "lean": "4.33.0-rc1",
   "node": "F043.9.rev1",
   "scope": "isolated compile only; not a full node acceptance",
   "series": {
     "compiled": 55,
-    "total": 55,
-    "pending": 0
+    "total": 71,
+    "pending": 16
   },
   "modules": [
     {
@@ -164,6 +164,75 @@
       "olean_sha256": "f47b22f97e9c0e7e5887f8f49477d538b718d0a84291c9c948d15db5a16c1bea",
       "note": "task exit 0; both declarations standard axioms only",
       "promotion_commit": "5000a5a875959419beaabf836e556721d74530b2"
+    },
+    {
+      "name": "F043V4CapSmoothCut",
+      "path": "verification/f043-v4/candidates/F043V4CapSmoothCut.lean",
+      "status": "QUEUED",
+      "task": "56a3140b6f7847b1a7432aa8d2944bb7",
+      "direct_new_dependencies": [
+        "F043V4CapPhysicalScale"
+      ],
+      "git_blob_sha": "37b0931f50eff704b8aed0bb3676cb0023e3958a",
+      "declared_theorems": [
+        "capDyadicProfile_properties",
+        "capSmoothCut_contDiff",
+        "capSmoothCut_properties",
+        "eventually_capOriginal_explicitSmooth"
+      ],
+      "imports": [
+        "ImbalancedChen.F043V4CapPhysicalScale",
+        "Mathlib.Analysis.SpecialFunctions.SmoothTransition"
+      ],
+      "source_sha256": null,
+      "olean_sha256": null
+    },
+    {
+      "name": "F043V4CapWeightedDeriv",
+      "path": "verification/f043-v4/candidates/F043V4CapWeightedDeriv.lean",
+      "status": "NOT_QUEUED",
+      "task": null,
+      "direct_new_dependencies": [
+        "F043V4CapSmoothCut"
+      ],
+      "git_blob_sha": "3a5a3c13deb363c35a2e9ec54a32fc4f8cea7ac6",
+      "declared_theorems": [
+        "capProfile_iteratedDeriv_bound",
+        "capSmoothCut_iteratedDeriv",
+        "capSmoothCut_iteratedDeriv_zero_outside",
+        "capSmoothCut_weightedDeriv_bound"
+      ],
+      "imports": [
+        "ImbalancedChen.F043V4CapSmoothCut",
+        "Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas"
+      ],
+      "source_sha256": null,
+      "olean_sha256": null
+    },
+    {
+      "name": "F043V4CapEulerDeriv",
+      "path": "verification/f043-v4/candidates/F043V4CapEulerDeriv.lean",
+      "status": "NOT_QUEUED",
+      "task": null,
+      "direct_new_dependencies": [
+        "F043V4CapWeightedDeriv"
+      ],
+      "git_blob_sha": "d6086d4084fb5125fead2c52b03b95d7cfca8327",
+      "declared_theorems": [
+        "capJetTerm_differentiable",
+        "capEuler_jetTerm",
+        "capJetSum_hasDerivAt",
+        "capEuler_jetSum",
+        "capEulerIter_eq_jetSum",
+        "capEulerTerms_order",
+        "capJetSum_weighted_bound",
+        "capSmoothCut_euler_bound"
+      ],
+      "imports": [
+        "ImbalancedChen.F043V4CapWeightedDeriv"
+      ],
+      "source_sha256": null,
+      "olean_sha256": null
     }
   ],
   "policy": {
@@ -185,5 +254,11 @@
       "choose cap exponent before Mellin height",
       "full dependency kernel replay and acceptance"
     ]
+  },
+  "mathlib_pin": "e4c91783ca8e6a7c693ae624ade32fd22d4e43c1",
+  "mathlib_source_checks": {
+    "SmoothTransition": "cd24266ad8eb620150d7dd302ea1d6932745c14b",
+    "IteratedDerivDefs": "301c2076a2ee07b61d38cacb1d0995e327a36500",
+    "IteratedDerivLemmas": "aff008563104c5cf0dc9a22dc6d791f98ff188e6"
   }
 }
