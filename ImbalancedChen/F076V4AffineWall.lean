@@ -26,8 +26,10 @@ theorem fibre_in_interval {c b x eta : ℝ} (hc : c ≠ 0)
   have hh := (affine_fibre_iff hc).mp h
   rw [abs_le] at hh
   constructor
-  · linarith [hh.1]
-  · simpa [add_comm] using (sub_le_iff_le_add.mp hh.2)
+  · have h := add_le_add_right hh.1 (fibreCenter c b)
+    simpa [sub_eq_add_neg, add_comm] using h
+  · have h := add_le_add_right hh.2 (fibreCenter c b)
+    simpa [sub_add_cancel, add_comm] using h
 
 theorem interval_width (c b eta : ℝ) :
     (fibreCenter c b+eta/|c|)-(fibreCenter c b-eta/|c|)=2*eta/|c| := by
