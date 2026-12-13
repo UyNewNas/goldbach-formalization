@@ -37,7 +37,7 @@ theorem full_product (slots : List (Finset ℕ)) :
     rw [tuples, Finset.sum_map]
     change (∑ z ∈ s ×ˢ tuples ss, tupleMass (consEmb z)) = _
     rw [Finset.sum_product]
-    simp only [consEmb,Function.Embedding.coeFn_mk]
+    simp only [consEmb]
     change (∑ p ∈ s, ∑ ps ∈ tuples ss, recip p * tupleMass ps) = _
     simp only [← Finset.mul_sum, ih, List.map_cons, List.prod_cons]
     rw [Finset.sum_mul]
@@ -69,7 +69,7 @@ theorem labelled_mass_le {I : Type*} (labels : Finset I)
       rw [Finset.sum_product]
       simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
       calc
-        (∑ ps ∈ tuples slots, (M:ℝ)*K*tupleMass ps) =
+        (∑ ps ∈ tuples slots, (M:ℝ)*(K*tupleMass ps)) =
             (K*(M:ℝ)) * (∑ ps ∈ tuples slots, tupleMass ps) := by
               rw [← Finset.mul_sum]
               apply Finset.sum_congr rfl
