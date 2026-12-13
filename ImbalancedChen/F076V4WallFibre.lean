@@ -43,7 +43,7 @@ theorem tuple_weight_split {I : Type*} [Fintype I] [DecidableEq I]
     simp [eraseSlot,(Finset.mem_erase.mp hi).1]
   rw [← Finset.prod_erase_mul Finset.univ
     (fun i => 1/(eraseSlot j p i:ℝ)) (Finset.mem_univ j),he]
-  simp only [eraseSlot,if_pos rfl,Nat.cast_one,div_self one_ne_zero,mul_one]
+  simp [eraseSlot]
   exact (Finset.prod_erase_mul Finset.univ (fun i => 1/(p i:ℝ))
     (Finset.mem_univ j)).symm
 
@@ -119,6 +119,7 @@ theorem strip_absolute {I : Type*} [Fintype I] [DecidableEq I]
     subst r
     have hs := hp p hP j
     refine ⟨hs.1,hs.2.1,hs.2.2.1,hs.2.2.2,?_⟩
+    change |c j*coord N p j+offset N j c b q|≤eta
     rw [← hq,← affine_split N j c b p]
     exact hw p hP
 
