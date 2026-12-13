@@ -54,7 +54,7 @@ theorem jointBoxSlots_mem {N : ℕ} {E : ℕ × ℕ → Prop} {t : Label}
     · simpa [jointBoxSlots] using (h23R.trans h34R).trans_lt hd
     · simpa [jointBoxSlots] using (h12R.trans (h23R.trans h34R)).trans_lt hd
 
-def jointReciprocalMass (N : ℕ) (S : Finset Label) : ℝ :=
+def jointReciprocalMass (_N : ℕ) (S : Finset Label) : ℝ :=
   ∑ t ∈ S, 1 / (multiplier t : ℝ)
 
 theorem jointReciprocalMass_le_box {N : ℕ} {E : ℕ × ℕ → Prop} {S : Finset Label}
