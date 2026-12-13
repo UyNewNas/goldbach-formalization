@@ -26,7 +26,7 @@ theorem capPhysicalRow_sq_le (N J : ℕ) (Q : Finset ℕ) (rho : ℕ → ℂ)
   have hrow : ‖capPhysicalRow N Q rho b‖ ≤ u + v := by
     have h := SignedModulusPayment.signedRow_norm_le Q rho J hCρ hρ b N
     rw [if_neg hb] at h
-    exact h.trans (add_le_add_left (SignedModulusPayment.coprimeMeanMass_le Q rho b) _)
+    exact h.trans (add_le_add_right (SignedModulusPayment.coprimeMeanMass_le Q rho b) _)
   calc
     _ ≤ (u + v)^2 := pow_le_pow_left₀ (norm_nonneg _) hrow 2
     _ ≤ 2*u^2+2*v^2 := by nlinarith [sq_nonneg (u-v)]
@@ -43,7 +43,7 @@ theorem capPhysicalRow_diagonal_le (N J : ℕ) (Q : Finset ℕ) (rho : ℕ → �
         SignedModulusPayment.meanMass Q rho := by
   have h := SignedModulusPayment.signedRow_norm_le Q rho J hCρ hρ N N
   rw [if_pos rfl] at h
-  exact h.trans (add_le_add_left (SignedModulusPayment.coprimeMeanMass_le Q rho N) _)
+  exact h.trans (add_le_add_right (SignedModulusPayment.coprimeMeanMass_le Q rho N) _)
 
 /-- Uniform finite product bank quadratic estimate; the zero difference is
 excluded by hB. No maximum of divisor values enters this bound. -/
