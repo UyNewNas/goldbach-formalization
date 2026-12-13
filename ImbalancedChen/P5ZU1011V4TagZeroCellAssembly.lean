@@ -1,4 +1,6 @@
 import ImbalancedChen.P5ZU1011V4FixedCellPrimeTests
+import ImbalancedChen.P5ZU1011OriginalPairedFixedMaskHarmonic
+import ImbalancedChen.P5ZU1011OriginalSixteenStaticCellWinner
 
 /-! F086 V4: finite reassembly of the SAME fixed Tag0 cells and original
 high-band deletion rows. Limits are for a fixed mesh and row family.
