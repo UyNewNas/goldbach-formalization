@@ -28,20 +28,25 @@ def capEulerTerms : ℕ → List (ℕ × ℕ)
 
 theorem capJetTerm_differentiable (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f)
     (p : ℕ × ℕ) : Differentiable ℝ (capJetTerm f p) := by
-  exact (differentiable_const.mul (differentiable_id.pow _)).mul
-    (hf.differentiable_iteratedDeriv p.2 (by simp))
+  have hder : Differentiable ℝ (iteratedDeriv p.2 f) :=
+    ContDiff.differentiable_iteratedDeriv' p.2 (hf.of_le (by simp))
+  intro x
+  unfold capJetTerm
+  exact (((hasDerivAt_id x).pow p.2).const_mul (p.1:ℝ)).differentiableAt.mul (hder x)
 
 theorem capEuler_jetTerm (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f)
     (p : ℕ × ℕ) (x : ℝ) :
     capEuler (capJetTerm f p) x = capJetSum f (capJetStep p) x := by
   obtain ⟨c,l⟩ := p
   have hpow : HasDerivAt (fun y : ℝ => y^l) ((l:ℝ)*x^(l-1)) x :=
-    (hasDerivAt_id x).pow l
+    by simpa only [id_eq, mul_one, Pi.pow_apply] using (hasDerivAt_id x).pow l
   have hder : HasDerivAt (iteratedDeriv l f) (iteratedDeriv (l+1) f x) x := by
     rw [iteratedDeriv_succ]
-    exact (hf.differentiable_iteratedDeriv l (by simp) x).hasDerivAt
+    have hdiff : Differentiable ℝ (iteratedDeriv l f) :=
+      ContDiff.differentiable_iteratedDeriv' l (hf.of_le (by simp))
+    exact (hdiff x).hasDerivAt
   have hjet := ((hpow.const_mul (c:ℝ)).mul hder).deriv
-  change x * deriv (fun y => (c:ℝ)*y^l*iteratedDeriv l f y) x = _
+  change x * deriv ((fun y => (c:ℝ)*y^l) * iteratedDeriv l f) x = _
   rw [hjet]
   cases l with
   | zero => simp [capJetStep,capJetSum,capJetTerm]
@@ -56,10 +61,13 @@ theorem capJetSum_hasDerivAt (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f)
     HasDerivAt (capJetSum f L)
       (L.map (fun p => deriv (capJetTerm f p) x)).sum x := by
   induction L with
-  | nil => simpa [capJetSum] using (hasDerivAt_const x (0:ℝ))
+  | nil =>
+    change HasDerivAt (fun _ : ℝ => (0:ℝ)) 0 x
+    exact hasDerivAt_const x 0
   | cons p L ih =>
-    simpa only [capJetSum,List.map_cons,List.sum_cons] using
-      ((capJetTerm_differentiable f hf p x).hasDerivAt.add ih)
+    change HasDerivAt (capJetTerm f p + capJetSum f L)
+      (deriv (capJetTerm f p) x + (L.map (fun p => deriv (capJetTerm f p) x)).sum) x
+    exact (capJetTerm_differentiable f hf p x).hasDerivAt.add ih
 
 theorem capEuler_jetSum (f : ℝ → ℝ) (hf : ContDiff ℝ ∞ f)
     (L : List (ℕ × ℕ)) (x : ℝ) :
@@ -93,7 +101,7 @@ theorem capEulerTerms_order (n : ℕ) :
     simp only [capEulerTerms,List.mem_flatMap] at hp
     obtain ⟨q,hq,hpq⟩ := hp
     have h := ih q hq
-    simp only [capJetStep,List.mem_cons,List.mem_singleton] at hpq
+    simp only [capJetStep,List.mem_cons,List.not_mem_nil,or_false] at hpq
     rcases hpq with rfl|rfl <;> simp only [Prod.snd] <;> omega
 
 /-- Bound the finite natural-coefficient expansion by one constant at
@@ -116,7 +124,7 @@ theorem capJetSum_weighted_bound (n : ℕ) (L : List (ℕ × ℕ))
     have hpow : Δ^n ≤ Δ^p.2 := by
       obtain ⟨d,hd⟩ := Nat.exists_eq_add_of_le hp
       rw [hd,pow_add]
-      exact mul_le_of_le_one_right (pow_nonneg hΔ.le _) (pow_le_one₀ hΔ.le (by linarith) _)
+      exact mul_le_of_le_one_right (pow_nonneg hΔ.le _) (pow_le_one₀ hΔ.le (by linarith))
     have hterm : |capJetTerm (capSmoothCut R (R*Δ)) p x| ≤ (p.1:ℝ)*D/Δ^n := by
       unfold capJetTerm
       rw [mul_assoc,abs_mul,abs_of_nonneg (Nat.cast_nonneg _)]
