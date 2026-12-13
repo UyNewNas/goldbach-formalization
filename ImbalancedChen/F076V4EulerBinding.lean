@@ -216,7 +216,7 @@ theorem markedPrimeFactor_factorization {N p : ℕ} (hp : 2<p) :
       linarith
     simp [markedPrimeFactor,freshPrimeFactor,collisionPrimeFactor,hdiv]
     field_simp [hp1,hp2]
-    <;> ring
+    ring
   · simp [markedPrimeFactor,freshPrimeFactor,collisionPrimeFactor,hdiv]
 
 theorem marked_product_factorization (S : Finset ℕ) (N : ℕ)
