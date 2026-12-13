@@ -1,0 +1,175 @@
+{
+  "schema": "F043V4-cap-replay-manifest-v1",
+  "frozen_paper": "b09e5791235ea2249ebc100db9d728251b276efa",
+  "blueprint": "V4 20261213",
+  "branch": "work/f043-v4-roles-20261213",
+  "baseline_commit": "b431c7d1d4f65c231f900596a43f9e7c04c34f4d",
+  "lean": "4.33.0-rc1",
+  "node": "F043.9.rev1",
+  "scope": "isolated compile only; not a full node acceptance",
+  "series": {
+    "compiled": 43,
+    "total": 55,
+    "pending": 12
+  },
+  "modules": [
+    {
+      "name": "F043V4CapPayment",
+      "path": "ImbalancedChen/F043V4CapPayment.lean",
+      "git_blob_sha": "84fbf575d2972d0f2ba6ed83bea3078b870bf43e",
+      "declared_theorems": [
+        "capKernel_real_binding",
+        "capOriginal_payment"
+      ],
+      "imports": [
+        "ImbalancedChen.F043V4OriginalCap",
+        "ImbalancedChen.F043V4CapCount",
+        "ImbalancedChen.F043V4CapMixedMoment",
+        "ImbalancedChen.F043V4CapRowMoment",
+        "ImbalancedChen.F043V4CapOrdinaryMoment"
+      ],
+      "direct_new_dependencies": [],
+      "status": "PASS",
+      "task": "2e40d7a0c088477cb4cb032520c7d26d",
+      "source_sha256": "6a27143f9ed53efacef32b0e8a8988ec995f55d937e6e8b4577b94042984d9f3",
+      "olean_sha256": "a92a734edcab5604107b4e17258da906221ac94e204287cf670bd5d88873dab7"
+    },
+    {
+      "name": "F043V4CapChartBinding",
+      "path": "ImbalancedChen/F043V4CapChartBinding.lean",
+      "git_blob_sha": "9cc8daa2190a1daaa203087ec286f4d9239de5f9",
+      "declared_theorems": [
+        "natBand_card_le",
+        "capOriginalChart_count"
+      ],
+      "imports": [
+        "ImbalancedChen.F043V4CapCount",
+        "ImbalancedChen.F043V4OriginalCap"
+      ],
+      "direct_new_dependencies": [],
+      "status": "PASS",
+      "task": "2e40d7a0c088477cb4cb032520c7d26d",
+      "source_sha256": "41dc2f0b0be1b381dc916b7d3dc099588e8174eebb9ca993acf1691acd128e4e",
+      "olean_sha256": "b3216efe502f2a69078154efe701ea11156be8aad00b25e7904a071f934b9e1a"
+    },
+    {
+      "name": "F043V4CapChartCover",
+      "path": "verification/f043-v4/candidates/F043V4CapChartCover.lean",
+      "git_blob_sha": "876d7a713467852c3b82e228674a4e0d400f817c",
+      "declared_theorems": [
+        "capEffective_count_chart_cover"
+      ],
+      "imports": [
+        "ImbalancedChen.F043V4CapChartBinding"
+      ],
+      "direct_new_dependencies": [
+        "F043V4CapChartBinding"
+      ],
+      "status": "QUEUED",
+      "task": "8b824af32a95428988191dec71e05ffb",
+      "source_sha256": null,
+      "olean_sha256": null
+    },
+    {
+      "name": "F043V4CapAsymptotic",
+      "path": "verification/f043-v4/candidates/F043V4CapAsymptotic.lean",
+      "git_blob_sha": "908ff5c6c2a97d57418abbb5dc9bab1e4c73d303",
+      "declared_theorems": [
+        "capRelativeWidth_sqrt",
+        "capEndpoint_sqrt",
+        "capSqrt_add_le",
+        "eventually_capScalar_le_logAccuracy"
+      ],
+      "imports": [
+        "ImbalancedChen.BoundaryArbitraryLog"
+      ],
+      "direct_new_dependencies": [],
+      "status": "QUEUED",
+      "task": "8b824af32a95428988191dec71e05ffb",
+      "source_sha256": null,
+      "olean_sha256": null
+    },
+    {
+      "name": "F043V4CapDiagonalAsymptotic",
+      "path": "verification/f043-v4/candidates/F043V4CapDiagonalAsymptotic.lean",
+      "git_blob_sha": "5dd3c59ea6a384db264e2c8de516bcf08524026c",
+      "declared_theorems": [
+        "capDiagonalMultiplicity_subpower",
+        "eventually_capDiagonal_le_logAccuracy"
+      ],
+      "imports": [
+        "ImbalancedChen.Part3ProperPowerLogSaving"
+      ],
+      "direct_new_dependencies": [],
+      "status": "QUEUED",
+      "task": "26057f1c20494e33be431e63aa8070d1",
+      "source_sha256": null,
+      "olean_sha256": null
+    },
+    {
+      "name": "F043V4CapConcreteChart",
+      "path": "verification/f043-v4/candidates/F043V4CapConcreteChart.lean",
+      "git_blob_sha": "f406619be89a88af045a169fd46a2a38d79d89b6",
+      "declared_theorems": [
+        "capChartHeight_covers",
+        "capChartBank_card",
+        "capOriginal_concreteChart_payment"
+      ],
+      "imports": [
+        "ImbalancedChen.F043V4CapPayment",
+        "ImbalancedChen.F043V4CapChartCover"
+      ],
+      "direct_new_dependencies": [
+        "F043V4CapPayment",
+        "F043V4CapChartCover"
+      ],
+      "status": "NOT_QUEUED",
+      "task": null,
+      "source_sha256": null,
+      "olean_sha256": null
+    },
+    {
+      "name": "F043V4CapPhysicalScale",
+      "path": "verification/f043-v4/candidates/F043V4CapPhysicalScale.lean",
+      "git_blob_sha": "4d445c176390733bb1d262204f8fefa2d082fcf6",
+      "declared_theorems": [
+        "capPhysicalScaleEnvelope",
+        "eventually_capOriginal_physicalScale"
+      ],
+      "imports": [
+        "ImbalancedChen.F043V4CapConcreteChart",
+        "ImbalancedChen.F043V4CapAsymptotic",
+        "ImbalancedChen.F043V4CapDiagonalAsymptotic"
+      ],
+      "direct_new_dependencies": [
+        "F043V4CapConcreteChart",
+        "F043V4CapAsymptotic",
+        "F043V4CapDiagonalAsymptotic"
+      ],
+      "status": "NOT_QUEUED",
+      "task": null,
+      "source_sha256": null,
+      "olean_sha256": null
+    }
+  ],
+  "policy": {
+    "required": "module exit 0 AND expected declarations printed with standard axioms only AND byte-exact source and object hash recorded; overall shell success is insufficient",
+    "accepted_axioms": [
+      "propext",
+      "Classical.choice",
+      "choice",
+      "Quot.sound"
+    ],
+    "reject": [
+      "sorryAx",
+      "unverified source or object",
+      "missing dependency",
+      "nonzero per-module exit"
+    ],
+    "remaining": [
+      "bind original actual geometric weight and uniform derivatives under F043.1.rev1",
+      "choose cap exponent before Mellin height",
+      "full dependency kernel replay and acceptance"
+    ]
+  }
+}
