@@ -34,10 +34,12 @@ theorem full_product (slots : List (Finset ℕ)) :
   induction slots with
   | nil => simp [tuples,tupleMass]
   | cons s ss ih =>
-    rw [tuples,Finset.sum_map,Finset.sum_product]
+    rw [tuples, Finset.sum_map]
+    change (∑ z ∈ s ×ˢ tuples ss, tupleMass (consEmb z)) = _
+    rw [Finset.sum_product]
     simp only [consEmb,Function.Embedding.coeFn_mk]
     change (∑ p ∈ s, ∑ ps ∈ tuples ss, recip p * tupleMass ps) = _
-    simp only [← Finset.mul_sum,ih,List.map_cons,List.prod_cons]
+    simp only [← Finset.mul_sum, ih, List.map_cons, List.prod_cons]
     rw [Finset.sum_mul]
 
 /-- Each original label is mapped injectively to its ordered prime
@@ -63,12 +65,19 @@ theorem labelled_mass_le {I : Type*} (labels : Finset I)
       intro z _ _
       exact mul_nonneg hK (tupleMass_nonneg z.1)
     _ = _ := by
+      change (∑ z ∈ (tuples slots) ×ˢ Finset.range M, K*tupleMass z.1) = _
       rw [Finset.sum_product]
-      simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul]
-      rw [← Finset.mul_sum]
-      simp_rw [← Finset.mul_assoc]
-      rw [← Finset.mul_sum,full_product]
-      ring
+      simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      calc
+        (∑ ps ∈ tuples slots, (M:ℝ)*K*tupleMass ps) =
+            (K*(M:ℝ)) * (∑ ps ∈ tuples slots, tupleMass ps) := by
+              rw [← Finset.mul_sum]
+              apply Finset.sum_congr rfl
+              intro ps hp
+              ring
+        _ = K*(M:ℝ)*(slots.map fun s => ∑ p ∈ s, recip p).prod := by
+              rw [full_product]
+              ring
 
 /-- Residual scale and coefficient bounds preserve the same reciprocal
 tuple weight; no division by the total marked mass occurs. -/
