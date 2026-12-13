@@ -171,8 +171,8 @@ theorem marked_product_formula (S : Finset ℕ) (N : ℕ) (hN : N ≠ 0)
         simp [hqnotB]
       have hstep := marked_append_cases hB hN hq hq2 hcop
       have hstep' :
-          singularSeries ((q * primeProduct S)*N) /
-              (Nat.totient (q * primeProduct S):ℝ) =
+          singularSeries ((primeProduct S * q)*N) /
+              (Nat.totient (primeProduct S * q):ℝ) =
             (singularSeries (primeProduct S * N) /
               (Nat.totient (primeProduct S):ℝ)) * markedPrimeFactor N q := by
         rw [marked_append_cases hB hN hq hq2 hcop]
@@ -187,7 +187,7 @@ theorem marked_product_formula (S : Finset ℕ) (N : ℕ) (hN : N ≠ 0)
               (Nat.totient (q * (∏ p ∈ S, p)):ℝ) =
             (singularSeries (primeProduct S * N) /
               (Nat.totient (primeProduct S):ℝ)) * markedPrimeFactor N q := by
-        simpa only [primeProduct] using hstep'
+        simpa [primeProduct, mul_comm] using hstep'
       rw [hstep'']
       have ih' :
           singularSeries ((∏ p ∈ S, p)*N) /
