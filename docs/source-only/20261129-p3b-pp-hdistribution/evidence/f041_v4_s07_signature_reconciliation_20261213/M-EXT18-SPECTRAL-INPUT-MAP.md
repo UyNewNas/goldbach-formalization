@@ -6,14 +6,16 @@ This is a scope correction, not a proof or acceptance receipt.
 ## Controlling frozen-scope record
 
 The retained EXT18 entry in EXTERNAL_INPUTS.json (source snapshot
-b09e5791235ea2249ebc100db9d728251b276efa, lines 925–974) explicitly excludes
-the body of Pascadi Proposition E, spectral-decomposition existence, and
-automorphic spectral theory from reproof. It requires the manuscript's
+b09e5791235ea2249ebc100db9d728251b276efa, lines 925–974) concerns Pascadi
+Proposition E: it excludes the Kuznetsov formula body and reproof of the
+underlying automorphic spectral theory, while retaining the manuscript's
 actual-kernel-to-trace application, test-function and convergence
 hypotheses, the R^M/R^H/R^E normalization at level z and cusps infinity/1,
 conjugation and both signs, and Cauchy on the same positive measure.
-It authorizes no new axiom. The adopted external theorem is a named,
-conditional input, not a Lean axiom.
+The Maass basis itself is separately registered in V4 node F041.M.basis,
+whose external dependencies are F041.ext01, ext03 and ext04 (Drappeau
+§4.1.2, ABL §3.2 (3.3), Pascadi §3.3). These are named classical inputs;
+no new Lean axiom or reproof of their theorem bodies is authorized.
 
 Therefore do NOT reprove the existence/completeness theorem for the
 classical Maass cusp spectrum or rebuild automorphic spectral theory.
