@@ -42,7 +42,7 @@ theorem eventually_unsifted_mass_le_totientMean (ε : ℝ) (hε : 0<ε) :
   calc
     _ ≤ (∑ t ∈ S, roughRowMain N t) + ε*((N:ℝ)/Real.log N) := hu E S hS
     _ ≤ ((N:ℝ)/Real.log N)*roughTotientMean N S + ε*((N:ℝ)/Real.log N) :=
-      add_le_add_right (roughMain_sum_le_totientMean hN hS) _
+      add_le_add_left (roughMain_sum_le_totientMean hN hS) _
     _ = _ := by ring
 
 end
