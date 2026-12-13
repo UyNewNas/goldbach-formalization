@@ -42,7 +42,7 @@ theorem band_weight (a b c d : ℤ) (ha : 0≤a) (hb : 0≤b)
       · have hc0 : c≠0 := by omega
         have hc1 : c≠1 := by omega
         have hc' : c≠2 := by omega
-        simp [rhs2,pp,hc3,hc0,hc1,hc', max_eq_left (show 0≤c-2 by omega),max_eq_left (show 0≤c-3 by omega)]
+        simp [rhs2,pp,hc3,hc0,hc1,hc', max_eq_left (show 0≤c-2 by omega)]
         omega
     · rcases (show c=0 ∨ 1≤c by omega) with rfl | hc1
       · simp [rhs2,pp]; omega
@@ -66,7 +66,7 @@ theorem band_weight (a b c d : ℤ) (ha : 0≤a) (hb : 0≤b)
     have haone : 1≤a := by omega
     have hp := consecutive_nonneg (a+b-2) (by omega)
     have hq : 0≤(a-2)*c := mul_nonneg (by omega) hc
-    simp [rhs2,pp,ha0,ha1,ha2,haone,max_eq_left (show 0≤a-1 by omega)]
+    simp [rhs2,pp,ha0,ha1,ha2,haone]
     nlinarith only [hp,hq]
 
 theorem D5_partition {u v a0 a2 : ℝ}
