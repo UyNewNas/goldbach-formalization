@@ -86,7 +86,7 @@ Receipt: `verification/f096-additive/v4_additive_generic_lean_receipt.json`. Thi
 | Parent projections | 35 and 70 projections; 34,405 and 61,956 parents; 80,637 union; 15,724 overlap | raw n48 parent index stream and unique ownership |
 | Method-zero / priority exclusion | historical report fields are hash-bound | replay the 1,190,700-row n48 witness and the 40,000 priority-parent witness; establish all touched parents are method 0 and have zero priority overlap |
 | Slope | V4 records 1,011,131 switched cells and aggregate U10/U11 slope sums | per-cell (0\le s_B\le A_B/K_0), exact parent aggregation, same parent identities |
-| Extra integral | current Q80 semantic route, 128/186 strip rows accepted; V4 historical Q160 checker referenced | finish remaining 58 rows and independently bind to the frozen C5 endpoint |
+| Extra integral | current Q80 semantic route, 160/186 strip rows accepted (blocks 00–09); V4 historical Q160 checker referenced | finish remaining 26 rows and independently bind to the frozen C5 endpoint |
 | Full parent estimate | generic affine-cell inequality is algebraically encoded | actual (A_D,T(D),s_D) sources and F086.switch/restrict application on each parent |
 | Deleted-mass to parent sum | global deleted-region half/extra evidence exists | partition the same (E) by actual parent cells and bind the same switched density (T) |
 | Final count transfer | not established by the generic budget lemma | apply the actual F086.switch / F096.restrict arithmetic-count contract to each (D\setminus E_D) |
