@@ -3,7 +3,7 @@
   "frozen_paper": "b09e5791235ea2249ebc100db9d728251b276efa",
   "blueprint": "V4 20261213",
   "branch": "work/f043-v4-roles-20261213",
-  "baseline_commit": "dbbebe1f629937ef20b8deccefe1f8ae31a1dce2",
+  "baseline_commit": "f4bc27ec8b975d06b1cb41fd035929cb29caceee",
   "lean": "4.33.0-rc1",
   "node": "F043.9.rev1",
   "scope": "isolated compile only; not a full node acceptance",
@@ -387,7 +387,7 @@
       "source_sha256": null,
       "olean_sha256": null,
       "note": "Retry in isolated module-root overlay. Per-module exit and axiom audit required; archive provenance not yet full replay.",
-      "previous_failure": "Only remaining error was definitional equality canonicalSlots.length = rowSlots.length; patched by unfolding rowSlots."
+      "previous_failure": "Only error in first replay was definitional equality of canonicalSlots.length and rowSlots.length; patched by unfolding rowSlots. Retry still queued."
     },
     {
       "name": "F043V4NativeAlphabet",
@@ -556,7 +556,12 @@
   "native_wholecell_role_audit": {
     "path": "verification/f043-v4/ROUND_20261213_WHOLECELL_ORDER_SCALAR_AUDIT.md",
     "status": "SOURCE_AUDITED_NOT_COMPILED",
-    "commit": "dbbebe1f629937ef20b8deccefe1f8ae31a1dce2",
-    "conclusion": "WholeCell marked and residual fine labels are strictly decreasing and disjoint, so fullWord labels are Nodup; multiplicity and allowedOrders reduce to one. Actual source theorem whole_cell_source_eq_raw_full_box is still source-only and wall remainder remains separate."
+    "commit": "f4bc27ec8b975d06b1cb41fd035929cb29caceee",
+    "open": [
+      "formalize StrictAnti of marked labels from WholeCell.prefix",
+      "formalize StrictAnti of residual labels from roughRegion_dictionary",
+      "prove cross-label order from markedLower and residualUpper",
+      "prove frozen precedes relation is a subrelation of occurrence index order before singleton allowedOrders"
+    ]
   }
 }
