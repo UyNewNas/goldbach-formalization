@@ -195,7 +195,8 @@ theorem marked_product_formula (S : Finset ℕ) (N : ℕ) (hN : N ≠ 0)
             singularSeries N * ∏ p ∈ S, markedPrimeFactor N p := by
         simpa only [primeProduct] using ih hprimeTail hoddTail
       rw [ih']
-      ring
+      ring_nf [markedPrimeFactor]
+
 
 #print axioms base_mass
 
