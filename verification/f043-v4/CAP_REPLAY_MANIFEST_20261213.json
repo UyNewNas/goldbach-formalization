@@ -3,14 +3,14 @@
   "frozen_paper": "b09e5791235ea2249ebc100db9d728251b276efa",
   "blueprint": "V4 20261213",
   "branch": "work/f043-v4-roles-20261213",
-  "baseline_commit": "8e736b12e2254dc05423e0f44cb29d62e5cc0207",
+  "baseline_commit": "50a47aaa9377b0898c5d72eff775f0df6f780cc7",
   "lean": "4.33.0-rc1",
   "node": "F043.9.rev1",
   "scope": "isolated compile only; not a full node acceptance",
   "series": {
-    "compiled": 55,
+    "compiled": 59,
     "total": 71,
-    "pending": 16
+    "pending": 12
   },
   "modules": [
     {
@@ -167,8 +167,8 @@
     },
     {
       "name": "F043V4CapSmoothCut",
-      "path": "verification/f043-v4/candidates/F043V4CapSmoothCut.lean",
-      "status": "QUEUED",
+      "path": "ImbalancedChen/F043V4CapSmoothCut.lean",
+      "status": "PASS",
       "task": "56a3140b6f7847b1a7432aa8d2944bb7",
       "direct_new_dependencies": [
         "F043V4CapPhysicalScale"
@@ -184,18 +184,19 @@
         "ImbalancedChen.F043V4CapPhysicalScale",
         "Mathlib.Analysis.SpecialFunctions.SmoothTransition"
       ],
-      "source_sha256": null,
-      "olean_sha256": null
+      "source_sha256": "b1778baf833e3693534dbc0295d390f7398fa63b23a60832ab2683b3feb89943",
+      "olean_sha256": "762cade7acd0af3b7fc86af6bf9dff6e8528116760c90b480c4dc63ce0d9e06b",
+      "promotion_commit": "b558a1d9eca811a0c5e301f65b5b6eaf92a77847"
     },
     {
       "name": "F043V4CapWeightedDeriv",
       "path": "verification/f043-v4/candidates/F043V4CapWeightedDeriv.lean",
       "status": "QUEUED",
-      "task": "b5f2059f929645b8afe7647b1f0e5549",
+      "task": "8c147ad9dda5409c9fa6d2e00eb93b03",
       "direct_new_dependencies": [
         "F043V4CapSmoothCut"
       ],
-      "git_blob_sha": "3a5a3c13deb363c35a2e9ec54a32fc4f8cea7ac6",
+      "git_blob_sha": "3153323c3b842e4e7241045688cc79880dd6ed45",
       "declared_theorems": [
         "capProfile_iteratedDeriv_bound",
         "capSmoothCut_iteratedDeriv",
@@ -208,13 +209,14 @@
       ],
       "source_sha256": null,
       "olean_sha256": null,
-      "note": "dependency-gated sequential build; stops if smooth or weighted module missing/fails"
+      "note": "dependency-gated sequential build; stops if smooth or weighted module missing/fails",
+      "previous_failure": "b5f2059f929645b8afe7647b1f0e5549: smoothness order coercion, translation arguments, beta reduction, constant derivative simp; patched."
     },
     {
       "name": "F043V4CapEulerDeriv",
       "path": "verification/f043-v4/candidates/F043V4CapEulerDeriv.lean",
       "status": "QUEUED",
-      "task": "b5f2059f929645b8afe7647b1f0e5549",
+      "task": "8c147ad9dda5409c9fa6d2e00eb93b03",
       "direct_new_dependencies": [
         "F043V4CapWeightedDeriv"
       ],
@@ -234,7 +236,8 @@
       ],
       "source_sha256": null,
       "olean_sha256": null,
-      "note": "dependency-gated sequential build; stops if smooth or weighted module missing/fails"
+      "note": "dependency-gated sequential build; stops if smooth or weighted module missing/fails",
+      "previous_failure": "Not reached in previous chained task; upstream weighted module failed."
     }
   ],
   "policy": {
