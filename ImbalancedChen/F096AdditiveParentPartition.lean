@@ -41,7 +41,9 @@ theorem integral_deleted_eq_parent_intersections
       exact hi.2
   have hQint : ∀ i, IntegrableOn T (P i ∩ E) μ :=
     fun i => hT.mono_set (fun _ hx => hx.2)
-  rw [hQcover]
-  exact integral_iUnion_fintype hQmeas hQdisjoint hQint
+  calc
+    (∫ x in E, T x ∂μ) = ∫ x in ⋃ i, P i ∩ E, T x ∂μ := by rw [hQcover]
+    _ = ∑ i, ∫ x in P i ∩ E, T x ∂μ :=
+      integral_iUnion_fintype hQmeas hQdisjoint hQint
 
 end ImbalancedChen.F096AdditiveParentPartition
