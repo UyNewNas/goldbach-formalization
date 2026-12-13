@@ -24,7 +24,7 @@ theorem retained_parent_complement_budget
     (P : ι → Set X) (E : Set X) (T : X → ℝ) (A slope : ι → ℝ)
     (hP : ∀ i, MeasurableSet (P i))
     (hE : MeasurableSet E)
-    (hdisjoint : Pairwise (fun i j : ι => Disjoint (P i) (P j))
+    (hdisjoint : Pairwise (fun i j : ι => Disjoint (P i) (P j)))
     (hcover : E ⊆ ⋃ i, P i)
     (hTparent : ∀ i, IntegrableOn T (P i) μ)
     (hTdeleted : IntegrableOn (fun x => K*T x) E μ)
