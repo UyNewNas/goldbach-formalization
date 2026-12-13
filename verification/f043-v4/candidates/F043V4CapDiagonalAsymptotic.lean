@@ -14,7 +14,7 @@ open MathlibNt.AnalyticNumberTheory.LargeSieve.LiLiuPrereqFouvry
 theorem capDiagonalMultiplicity_subpower (k : ℕ) {δ : ℝ} (hδ : 0 < δ) :
     ∃ C : ℝ, 0 < C ∧ ∀ N : ℕ, 0 < N →
       (N.divisors.card : ℝ)^k ≤ C*(N:ℝ)^δ := by
-  have hk : 1 ≤ (2:ℕ)^k := by positivity
+  have hk : 1 ≤ (2:ℕ)^k := Nat.succ_le_of_lt (pow_pos (by decide : 0 < (2:ℕ)) k)
   obtain ⟨C,hC,hbound⟩ :=
     PolynomialResidueDivisorBound.fouvryTau_le_const_rpow (k := 2^k) hk hδ
   refine ⟨C,hC,fun N hN => ?_⟩
