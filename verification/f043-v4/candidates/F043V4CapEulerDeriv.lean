@@ -141,6 +141,10 @@ theorem capSmoothCut_euler_bound (n : ℕ) :
   rw [capEulerIter_eq_jetSum _ (capSmoothCut_contDiff R (R*Δ))]
   exact h R Δ x hR hΔ hhi
 
+#print axioms capJetTerm_differentiable
+#print axioms capEuler_jetTerm
+#print axioms capJetSum_hasDerivAt
+#print axioms capEuler_jetSum
 #print axioms capEulerIter_eq_jetSum
 #print axioms capEulerTerms_order
 #print axioms capJetSum_weighted_bound
