@@ -43,7 +43,8 @@ theorem tuple_weight_split {I : Type*} [Fintype I] [DecidableEq I]
     simp [eraseSlot,(Finset.mem_erase.mp hi).1]
   rw [← Finset.prod_erase_mul Finset.univ
     (fun i => 1/(eraseSlot j p i:ℝ)) (Finset.mem_univ j),he]
-  simp [eraseSlot]
+  have hu : 1/(eraseSlot j p j:ℝ)=1 := by simp [eraseSlot]
+  rw [hu,mul_one]
   exact (Finset.prod_erase_mul Finset.univ (fun i => 1/(p i:ℝ))
     (Finset.mem_univ j)).symm
 
