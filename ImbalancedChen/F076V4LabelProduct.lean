@@ -68,16 +68,8 @@ theorem labelled_mass_le {I : Type*} (labels : Finset I)
       change (∑ z ∈ (tuples slots) ×ˢ Finset.range M, K*tupleMass z.1) = _
       rw [Finset.sum_product]
       simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-      calc
-        (∑ ps ∈ tuples slots, (M:ℝ)*(K*tupleMass ps)) =
-            (K*(M:ℝ)) * (∑ ps ∈ tuples slots, tupleMass ps) := by
-              rw [← Finset.mul_sum]
-              apply Finset.sum_congr rfl
-              intro ps hp
-              ring
-        _ = K*(M:ℝ)*(slots.map fun s => ∑ p ∈ s, recip p).prod := by
-              rw [full_product]
-              ring
+      simp only [← Finset.mul_sum, full_product]
+      ring
 
 /-- Residual scale and coefficient bounds preserve the same reciprocal
 tuple weight; no division by the total marked mass occurs. -/
@@ -102,7 +94,7 @@ def finiteLabelEmbedding (M : ℕ) (tuple : Fin M → List ℕ) :
   toFun i := (tuple i,i.val)
   inj' := by
     intro i j h
-    exact Fin.ext h.2
+    exact Fin.ext (congrArg Prod.snd h)
 
 theorem finite_label_mass_le (M : ℕ) (slots : List (Finset ℕ))
     (K : ℝ) (tuple : Fin M → List ℕ) (w : Fin M → ℝ)
@@ -113,11 +105,11 @@ theorem finite_label_mass_le (M : ℕ) (slots : List (Finset ℕ))
   let e := finiteLabelEmbedding M tuple
   have hlabels : ∀ i ∈ (Finset.univ : Finset (Fin M)),
       (e i).1 ∈ tuples slots ∧ (e i).2 < M := by
-    intro i hi
+    intro i _
     exact ⟨hmem i,i.isLt⟩
   have hweights : ∀ i ∈ (Finset.univ : Finset (Fin M)),
       w i≤K*tupleMass (e i).1 := by
-    intro i hi
+    intro i _
     exact hw i
   simpa [e,finiteLabelEmbedding] using
     labelled_mass_le (I:=Fin M) (labels:=Finset.univ) slots M K e w hK
