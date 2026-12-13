@@ -127,7 +127,7 @@ theorem primeProduct_ne_zero (S : Finset ℕ)
       intro p hp
       exact hprime p (Finset.mem_insert_of_mem hp)
     rw [primeProduct, Finset.prod_insert hqnot]
-    exact mul_ne_zero (hprime q (Finset.mem_insert_self q S).2).ne_zero (ih htail)
+    exact mul_ne_zero (hprime q (by simp)).ne_zero (ih htail)
 
 theorem primeProduct_coprime (S : Finset ℕ) (q : ℕ)
     (hq : Nat.Prime q) (hprime : ∀ p ∈ S, Nat.Prime p)
@@ -189,7 +189,12 @@ theorem marked_product_formula (S : Finset ℕ) (N : ℕ) (hN : N ≠ 0)
               (Nat.totient (primeProduct S):ℝ)) * markedPrimeFactor N q := by
         simpa only [primeProduct] using hstep'
       rw [hstep'']
-      rw [ih hprimeTail hoddTail]
+      have ih' :
+          singularSeries ((∏ p ∈ S, p)*N) /
+              (Nat.totient (∏ p ∈ S, p):ℝ) =
+            singularSeries N * ∏ p ∈ S, markedPrimeFactor N p := by
+        simpa only [primeProduct] using ih hprimeTail hoddTail
+      rw [ih']
       ring
 
 #print axioms base_mass
