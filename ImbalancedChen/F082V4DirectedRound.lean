@@ -48,7 +48,7 @@ theorem outer_directed (q d : ℕ) (hq : 0<q) (hd : 0<d)
 
 /-- Each integer contribution is checked before the outer divisor.
 This retains duplicate list entries as separate contributions. -/
-theorem sum_directed {I : Type*} (q : ℕ) (hq : 0<q)
+theorem sum_directed {I : Type*} (q : ℕ) (_hq : 0<q)
     (xs : List I) (f : I → ℤ) (g : I → ℝ)
     (h : ∀ x ∈ xs, (f x:ℝ)/(q:ℝ)≤g x) :
     (((xs.map f).sum:ℤ):ℝ)/(q:ℝ)≤(xs.map g).sum := by
@@ -120,7 +120,7 @@ theorem finite_upper {J : Type*} [Fintype J]
     _ = (∑ j,main j N)+(k*delta)*scale N := by
       rw [Finset.sum_add_distrib]
       simp [k,nsmul_eq_mul,mul_assoc]
-    _ ≤ _ := add_le_add_left (mul_le_mul_of_nonneg_right hbudget (hscale N)) _
+    _ ≤ _ := add_le_add_right (mul_le_mul_of_nonneg_right hbudget (hscale N)) _
 
 theorem finite_lower {J : Type*} [Fintype J]
     (count main : J → ℕ → ℝ) (scale : ℕ → ℝ)
