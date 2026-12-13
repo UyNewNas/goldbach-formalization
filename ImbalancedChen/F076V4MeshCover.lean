@@ -23,7 +23,10 @@ def hi {a h : ℝ} {n : ℕ} (j : MeshIndex a h n) : ℝ :=
   rightEnd a h j.val.2.val
 
 noncomputable instance meshIndexFintype (a h : ℝ) (n : ℕ) :
-    Fintype (MeshIndex a h n) := Fintype.ofFinite _
+    Fintype (MeshIndex a h n) :=
+  Fintype.ofInjective (fun j : MeshIndex a h n => j.val) (by
+    intro x y hxy
+    exact Subtype.ext hxy)
 
 theorem lo_ge {a h : ℝ} {n : ℕ} (hh : 0<h) (j : MeshIndex a h n) :
     a-h ≤ lo j := by
