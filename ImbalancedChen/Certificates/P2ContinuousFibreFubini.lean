@@ -1,4 +1,4 @@
-import ImbalancedChen.Certificates.P2PairedSupportFubini
+import ImbalancedChen.Certificates.P2PairedSupportFubiniCore
 
 /-!
 SOURCE ONLY / UNCOMPILED. The import names the intended installation of
