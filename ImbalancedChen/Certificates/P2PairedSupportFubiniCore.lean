@@ -84,8 +84,10 @@ def uWeight (r : Row) : ℝ → ℝ := (uInterval r).indicator (fun u => 1 / u)
 theorem first_coordinate_factor (r : Row) (t : ℝ) (v : Point3) :
     F4 r (split4.symm (t, v)) = tWeight r t * F3 r v := by
   rw [split4_symm]
-  have h2 : Fin.cons t v (2 : Fin 4) = v 1 := rfl
-  have h3 : Fin.cons t v (3 : Fin 4) = v 2 := rfl
+  have h2 : (Fin.cons t v : Point) (2 : Fin 4) = v 1 := by
+    rw [show (2 : Fin 4) = (1 : Fin 3).succ by decide, Fin.cons_succ]
+  have h3 : (Fin.cons t v : Point) (3 : Fin 4) = v 2 := by
+    rw [show (3 : Fin 4) = (2 : Fin 3).succ by decide, Fin.cons_succ]
   have hm : Fin.cons t v ∈ support r ↔ t ∈ tInterval r ∧ v ∈ tailSupport r := by
     simp [support, openFibreSet, openFibreSupport, tInterval, tailSupport, and_assoc, h2, h3]
   by_cases ht : t ∈ tInterval r <;> by_cases hv : v ∈ tailSupport r <;>
@@ -94,7 +96,8 @@ theorem first_coordinate_factor (r : Row) (t : ℝ) (v : Point3) :
 theorem second_coordinate_factor (r : Row) (u : ℝ) (v : Point2) :
     F3 r (split3.symm (u, v)) = uWeight r u * F2 r v := by
   rw [split3_symm]
-  have h2 : Fin.cons u v (2 : Fin 3) = v 1 := rfl
+  have h2 : (Fin.cons u v : Point3) (2 : Fin 3) = v 1 := by
+    rw [show (2 : Fin 3) = (1 : Fin 2).succ by decide, Fin.cons_succ]
   have hm : Fin.cons u v ∈ tailSupport r ↔ u ∈ uInterval r ∧ v ∈ triangle r := by
     simp [tailSupport, uInterval, triangle, and_assoc, h2]
   by_cases hu : u ∈ uInterval r <;> by_cases hv : v ∈ triangle r <;>
@@ -195,7 +198,7 @@ theorem triangle_integral_nested (r : Row) :
     _ = ∫ p : ℝ × ℝ, F2 r (split2.symm p) :=
       (split2_preserving.symm.integral_comp' (F2 r)).symm
     _ = ∫ z : ℝ, ∫ w : ℝ, F2 r ![z, w] := by
-      simpa only [split2_symm, volume_eq_prod] using integral_prod
+      simpa only [split2_symm, Measure.volume_eq_prod] using integral_prod
         (fun p : ℝ × ℝ => F2 r (split2.symm p)) hi
     _ = ∫ z : ℝ, (Ioo (a : ℝ) (cutoff r : ℝ)).indicator
         (fun z => (1 / z ^ 2) * ∫ w in Ioo (a : ℝ) z, 1 / w) z := by
