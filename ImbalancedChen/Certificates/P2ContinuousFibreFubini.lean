@@ -104,11 +104,30 @@ theorem support_indicator_vector (r : Row) (F : Point → ℝ) (t u z w : ℝ) :
       exact ⟨⟨htl, htr⟩, ⟨hul, hur⟩, ⟨haw.trans hwz, hzZ⟩, haw, hwz⟩
     · rintro ⟨⟨htl, htr⟩, ⟨hul, hur⟩, ⟨_, hzZ⟩, haw, hwz⟩
       exact ⟨htl, htr, hul, hur, haw, hwz, hzZ⟩
-  by_cases ht : t ∈ tInterval r <;>
-    by_cases hu : u ∈ uInterval r <;>
-    by_cases hz : z ∈ Ioo (a : ℝ) (cutoff r : ℝ) <;>
-    by_cases hw : w ∈ Ioo (a : ℝ) z <;>
-      simp only [Set.indicator_apply, hm, ht, hu, hz, hw, and_true, and_false, true_and, false_and, if_true, if_false]
+  by_cases hs : ![t,u,z,w] ∈ support r
+  · obtain ⟨ht,hu,hz,hw⟩ := hm.mp hs
+    rw [Set.indicator_of_mem hs, Set.indicator_of_mem ht]
+    dsimp only
+    rw [Set.indicator_of_mem hu]
+    dsimp only
+    rw [Set.indicator_of_mem hz]
+    dsimp only
+    rw [Set.indicator_of_mem hw]
+  · rw [Set.indicator_of_notMem hs]
+    by_cases ht : t ∈ tInterval r
+    · rw [Set.indicator_of_mem ht]
+      dsimp only
+      by_cases hu : u ∈ uInterval r
+      · rw [Set.indicator_of_mem hu]
+        dsimp only
+        by_cases hz : z ∈ Ioo (a : ℝ) (cutoff r : ℝ)
+        · rw [Set.indicator_of_mem hz]
+          dsimp only
+          have hw : w ∉ Ioo (a : ℝ) z := fun hw => hs (hm.mpr ⟨ht,hu,hz,hw⟩)
+          rw [Set.indicator_of_notMem hw]
+        · rw [Set.indicator_of_notMem hz]
+      · rw [Set.indicator_of_notMem hu]
+    · rw [Set.indicator_of_notMem ht]
 
 /-- Fubini restricted to the actual nonrectangular open fibre. -/
 theorem support_setIntegral_eq_Ioo (r : Row) (F : Point → ℝ)
