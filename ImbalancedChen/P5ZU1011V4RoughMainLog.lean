@@ -45,13 +45,11 @@ theorem roughRowMain_eq_logKernel {N : ℕ} (hN : 1 < N)
       Real.log ((N : ℝ)/(multiplier t : ℝ)) / Real.log (t.1.2 : ℝ) := by
     rw [Real.log_div hn0.ne' hB.ne',hlogB]
     simp [actualPrimeTupleLog,jointBoxSlots]
-    field_simp [hL.ne',hY.ne']
-    <;> ring
+    field_simp [hL.ne',hY.ne']; ring
   unfold roughRowMain roughLogKernel
   rw [harg]
   simp [actualPrimeTupleLog,jointBoxSlots]
   field_simp [hL.ne',hY.ne',hB.ne']
-  <;> ring
 
 theorem roughLogKernel_nonneg_on_joint {N : ℕ} (hN : 1 < N)
     {E : ℕ × ℕ → Prop} {t : Label} (ht : t ∈ jointSelector N E) :
