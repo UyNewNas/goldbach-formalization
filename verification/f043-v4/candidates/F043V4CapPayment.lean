@@ -154,16 +154,20 @@ theorem capOriginal_payment (k P N X J : ℕ) (Q : Finset ℕ) (rho : ℕ → �
     by_cases h : w t = 0 <;> simp [h]
   have hsplit : (∑ t ∈ T, w t*f t) =
       (∑ t ∈ S, w t*f t) + ∑ t ∈ D, w t*f t := by
-    dsimp [S,D]
-    rw [Finset.sum_filter,Finset.sum_filter,← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
-    intro t _
-    by_cases h : labelledProduct t = N <;> simp [h]
+    calc
+      _ = ∑ t ∈ T, ((if labelledProduct t ≠ N then w t*f t else 0) +
+          (if labelledProduct t = N then w t*f t else 0)) := by
+        apply Finset.sum_congr rfl
+        intro t _
+        by_cases h : labelledProduct t = N <;> simp [h]
+      _ = _ := by simp only [S,D,Finset.sum_filter,Finset.sum_add_distrib]
   change |∑ t ∈ capBand k P i R δ, w t*f t| ≤ _
   rw [hactive,hsplit]
-  exact (by simpa only [Real.norm_eq_abs] using
-    norm_add_le (∑ t ∈ S, w t*f t) (∑ t ∈ D, w t*f t)).trans
-    (add_le_add hOff hDiag)
+  have htri : |(∑ t ∈ S, w t*f t) + ∑ t ∈ D, w t*f t| ≤
+      |∑ t ∈ S, w t*f t| + |∑ t ∈ D, w t*f t| := by
+    simpa only [Real.norm_eq_abs] using
+      norm_add_le (∑ t ∈ S, w t*f t) (∑ t ∈ D, w t*f t)
+  exact htri.trans (add_le_add hOff hDiag)
 
 #print axioms capKernel_real_binding
 #print axioms capOriginal_payment
