@@ -55,7 +55,7 @@ theorem markedNonunitProductWeight_le {N : ℕ} (hN : 1<N)
     have hP : P.card ≤ 11 := by
       have hr := markedNonunitProduct_rank_le hN hS hl0
       rw [heq] at hr
-      exact List.toFinset_card_le.trans hr
+      exact (List.toFinset_card_le m.primeFactorsList).trans hr
     have hmaps : Set.MapsTo (fun l : Σ _ : Label, ℕ => l.1) (↑F : Set (Σ _ : Label, ℕ))
         (↑((P.product P).product (P.product P)) : Set Label) := by
       intro a ha
@@ -64,11 +64,12 @@ theorem markedNonunitProductWeight_le {N : ℕ} (hN : 1<N)
       have hp := markedFactors_perm hS ha0
       rw [haeq] at hp
       change a.1 ∈ (P.product P).product (P.product P)
-      simp only [Finset.mem_product,List.mem_toFinset,P]
-      exact ⟨⟨hp.mem_iff.mp (by simp [markedFactors]),
-        hp.mem_iff.mp (by simp [markedFactors])⟩,
-        ⟨hp.mem_iff.mp (by simp [markedFactors]),
-        hp.mem_iff.mp (by simp [markedFactors])⟩⟩
+      have hm (x : ℕ) (hx : x ∈ markedFactors a) : x ∈ P :=
+        List.mem_toFinset.mpr (hp.mem_iff.mp hx)
+      apply Finset.mem_product.mpr
+      constructor
+      · exact Finset.mem_product.mpr ⟨hm _ (by simp [markedFactors]),hm _ (by simp [markedFactors])⟩
+      · exact Finset.mem_product.mpr ⟨hm _ (by simp [markedFactors]),hm _ (by simp [markedFactors])⟩
     have hinj : Set.InjOn (fun l : Σ _ : Label, ℕ => l.1) (↑F : Set (Σ _ : Label, ℕ)) := by
       intro a ha b hb hab
       have ha' : a ∈ F := ha
@@ -84,8 +85,9 @@ theorem markedNonunitProductWeight_le {N : ℕ} (hN : 1<N)
       have hqr : q = r := Nat.eq_of_mul_eq_mul_left hpos (haeq.trans hbeq.symm)
       subst r
       rfl
-    have hc := Finset.card_le_card_of_injOn (fun l : Σ _ : Label, ℕ => l.1) hmaps hinj
-    simp only [Finset.card_product] at hc
+    have hc : F.card ≤ ((P.product P).product (P.product P)).card :=
+      Finset.card_le_card_of_injOn (fun l : Σ _ : Label, ℕ => l.1) hmaps hinj
+    simp only [Finset.product_eq_sprod, Finset.card_product] at hc
     have hbound : F.card ≤ 11^4 := hc.trans (by
       calc
         P.card * P.card * (P.card * P.card) ≤ 11 * 11 * (11 * 11) := by gcongr
