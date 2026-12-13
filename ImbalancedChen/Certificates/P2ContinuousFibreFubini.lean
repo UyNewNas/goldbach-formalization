@@ -44,7 +44,10 @@ theorem integral_fin_three (F : Point3 → ℝ) (hF : Integrable F) :
     _ = _ := by
       apply integral_congr_ae
       filter_upwards [hi.prod_right_ae] with u hu
-      simpa only [split3_symm] using
+      have hvec (z w : ℝ) : (Fin.cons u ![z,w] : Point3) = ![u,z,w] := by
+        ext i
+        fin_cases i <;> first | rfl | simp [Fin.cons, Matrix.vecCons]
+      simpa only [split3_symm, hvec] using
         integral_fin_two (fun v : Point2 => F (split3.symm (u, v))) hu
 
 /-- Complete four-coordinate Fubini for arbitrary integrable real kernels.
@@ -62,7 +65,10 @@ theorem integral_fin_four (F : Point → ℝ) (hF : Integrable F) :
     _ = _ := by
       apply integral_congr_ae
       filter_upwards [hi.prod_right_ae] with t ht
-      simpa only [split4_symm] using
+      have hvec (u z w : ℝ) : (Fin.cons t ![u,z,w] : Point) = ![t,u,z,w] := by
+        ext i
+        fin_cases i <;> first | rfl | simp [Fin.cons, Matrix.vecCons]
+      simpa only [split4_symm, hvec] using
         integral_fin_three (fun v : Point3 => F (split4.symm (t, v))) ht
 
 /-- An indicator in a fixed outer parameter commutes with inner integration.
@@ -102,7 +108,7 @@ theorem support_indicator_vector (r : Row) (F : Point → ℝ) (t u z w : ℝ) :
     by_cases hu : u ∈ uInterval r <;>
     by_cases hz : z ∈ Ioo (a : ℝ) (cutoff r : ℝ) <;>
     by_cases hw : w ∈ Ioo (a : ℝ) z <;>
-      simp [Set.indicator_apply, hm, ht, hu, hz, hw]
+      simp only [Set.indicator_apply, hm, ht, hu, hz, hw, and_true, and_false, true_and, false_and, if_true, if_false]
 
 /-- Fubini restricted to the actual nonrectangular open fibre. -/
 theorem support_setIntegral_eq_Ioo (r : Row) (F : Point → ℝ)
@@ -150,12 +156,15 @@ theorem support_setIntegral_eq_fourfold (r : Row) (F : Point → ℝ)
   rw [setIntegral_Ioo_eq_interval htu]
   apply intervalIntegral.integral_congr
   intro t _
+  dsimp only
   rw [setIntegral_Ioo_eq_interval huu]
   apply intervalIntegral.integral_congr
   intro u _
+  dsimp only
   rw [setIntegral_Ioo_eq_interval haZ]
   apply intervalIntegral.integral_congr
   intro z hz
+  dsimp only
   rw [Set.uIcc_of_le haZ] at hz
   exact setIntegral_Ioo_eq_interval hz.1 _
 
