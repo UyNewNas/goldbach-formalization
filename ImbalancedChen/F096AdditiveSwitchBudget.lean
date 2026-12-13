@@ -16,12 +16,12 @@ namespace ImbalancedChen.F096AdditiveSwitch
 open MeasureTheory Set
 open scoped BigOperators
 
-def K0 : ℝ := 67619 / 10000
-def K : ℝ := 8452171 / 1250000
-def crop0 : ℝ := 2095161 / 1000000000
-def crop1 : ℝ := 3799514 / 1000000000
-def extra : ℝ := 558583 / 1000000000
-def extraLower : ℝ := 55858378943374979 / 100000000000000000000
+noncomputable def K0 : ℝ := 67619 / 10000
+noncomputable def K : ℝ := 8452171 / 1250000
+noncomputable def crop0 : ℝ := 2095161 / 1000000000
+noncomputable def crop1 : ℝ := 3799514 / 1000000000
+noncomputable def extra : ℝ := 558583 / 1000000000
+noncomputable def extraLower : ℝ := 55858378943374979 / 100000000000000000000
 
 theorem K_pos : 0 < K := by norm_num [K]
 theorem K_le_K0 : K ≤ K0 := by norm_num [K,K0]
