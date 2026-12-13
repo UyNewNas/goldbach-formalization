@@ -93,6 +93,20 @@ supply any of them. `actual_maass_basis_fourier_rows_of_quotient` consumes P20, 
 (and derives quotient periodicity) to obtain nonzero Fourier K rows. The
 zero row P21 is separate and is not supplied by the nonzero-row theorem.
 
+## M.measure / M.section build-status correction
+
+The historical files `Part3Gamma0CarrierAESection.lean`,
+`Part3Gamma0CarrierMeasurableInverse.lean`, and
+`Part3Gamma0QuotientConullTransport.lean` are explicitly labelled
+SOURCE ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED. They establish the reduced
+carrier, conull measurable image, measurable inverse on that image and
+one-way L² isometries at source level. They do **not** yet provide the final
+global L² inverse from quotient to the image and zero-extension back to the
+whole quotient. Consequently M.measure/M.section are not accepted suppliers
+yet. See `M-SECTION-ACCEPTANCE-AUDIT.md` (commit
+`d96f904e26c3d426cb860d582551156cf3c99e77`). Do not count these source
+files as compiled M.section closure.
+
 ## Internal adapters already present
 
 - actual_cuspidal_hilbertBasis_of_complete_family constructs a Lean
