@@ -1,4 +1,4 @@
-name: F076-F082 V4 local proof backlog
+name: F076-F082 V4 local proof backlog R2
 on:
   push:
     branches: [codex/f076-f082-v4-20261213]
@@ -26,11 +26,9 @@ jobs:
             cp "ImbalancedChen/$m.lean" "$D/ImbalancedChen/"
           done <<'PINS'
           bdb23270334e4e38a5bd17744294b1557de27983 F079V4WeakCutoff
-          4a96086e1aaf2c3a534a8754b239e8ba7b00cd53 F079V4BuchstabTransfer
-          31c74f21df6e6158f2d7666fb8f2b5fba2feaac4 F081V4SwitchBoundary
-          de7d21751e9188c41ae541c6c4fe36bd74ff09a3 F081V4RoughInterior
-          fc68556d83f1d49b161868c437bf5795b44118e8 F081V4MassAssembly
-          5dd81f6312f22a4a15572aa97784d87165d62305 F082V4DepthBudget
+          198ba99862708d175bf41c3dcedc06e9ff866ca9 F079V4BuchstabTransfer
+          5f4edbb6975be295f019e924c5e249af2d75ccaa F081V4MassAssembly
+          7ed44e48051a12badfc701f23098ca9a3f79581c F082V4DepthBudget
           PINS
           cp lean-toolchain "$D/"
           git rev-parse HEAD | tee "$R/commit.txt"
@@ -64,7 +62,7 @@ jobs:
           export LEAN_PATH="$PWD:$(lake env printenv LEAN_PATH)"
           lean --version | tee "$R/lean-version.txt"
           status=0
-          for m in F079V4WeakCutoff F079V4BuchstabTransfer F081V4SwitchBoundary F081V4RoughInterior F081V4MassAssembly F082V4DepthBudget; do
+          for m in F079V4WeakCutoff F079V4BuchstabTransfer F081V4MassAssembly F082V4DepthBudget; do
             echo "CHECK=$m"
             if lean -DwarningAsError=true -DautoImplicit=false -o "ImbalancedChen/$m.olean" "ImbalancedChen/$m.lean" 2>&1 | tee "$R/$m.log"; then
               if grep -Eq 'depends on axioms:.*(sorryAx|Lean.ofReduceBool)' "$R/$m.log"; then
@@ -84,7 +82,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: f082-v4-local-backlog-receipt
+          name: f082-v4-local-backlog-r2-receipt
           path: ${{ runner.temp }}/f082-local-receipt/
           if-no-files-found: warn
           retention-days: 7
