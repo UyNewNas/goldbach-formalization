@@ -17,8 +17,8 @@ theorem blockCoefficient_le_labelFactorial (N : ℕ) (τ : ℝ) (hN : 1 ≤ N)
       actualPrimeLabelBlocksFactorial blocks := by
   induction blocks generalizing n with
   | nil =>
-      simp [actualPrimeLabelBlocksWord, actualPrimeSlotBox,
-        actualPrimeTupleCoefficient, actualPrimeLabelBlocksFactorial]
+      change (({[]} : Finset (List ℕ)).filter (fun ps => ps.prod = n)).card ≤ 1
+      exact (Finset.card_le_card (Finset.filter_subset _ _)).trans (by simp)
   | cons a blocks ih =>
       rcases a with ⟨i, m⟩
       obtain ⟨hcross, htail⟩ := List.pairwise_cons.mp hlabels
