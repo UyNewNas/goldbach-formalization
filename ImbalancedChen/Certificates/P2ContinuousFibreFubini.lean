@@ -107,22 +107,22 @@ theorem support_indicator_vector (r : Row) (F : Point → ℝ) (t u z w : ℝ) :
   by_cases hs : ![t,u,z,w] ∈ support r
   · obtain ⟨ht,hu,hz,hw⟩ := hm.mp hs
     rw [Set.indicator_of_mem hs, Set.indicator_of_mem ht]
-    dsimp only
+    try dsimp only
     rw [Set.indicator_of_mem hu]
-    dsimp only
+    try dsimp only
     rw [Set.indicator_of_mem hz]
-    dsimp only
+    try dsimp only
     rw [Set.indicator_of_mem hw]
   · rw [Set.indicator_of_notMem hs]
     by_cases ht : t ∈ tInterval r
     · rw [Set.indicator_of_mem ht]
-      dsimp only
+      try dsimp only
       by_cases hu : u ∈ uInterval r
       · rw [Set.indicator_of_mem hu]
-        dsimp only
+        try dsimp only
         by_cases hz : z ∈ Ioo (a : ℝ) (cutoff r : ℝ)
         · rw [Set.indicator_of_mem hz]
-          dsimp only
+          try dsimp only
           have hw : w ∉ Ioo (a : ℝ) z := fun hw => hs (hm.mpr ⟨ht,hu,hz,hw⟩)
           rw [Set.indicator_of_notMem hw]
         · rw [Set.indicator_of_notMem hz]
@@ -175,15 +175,15 @@ theorem support_setIntegral_eq_fourfold (r : Row) (F : Point → ℝ)
   rw [setIntegral_Ioo_eq_interval htu]
   apply intervalIntegral.integral_congr
   intro t _
-  dsimp only
+  try dsimp only
   rw [setIntegral_Ioo_eq_interval huu]
   apply intervalIntegral.integral_congr
   intro u _
-  dsimp only
+  try dsimp only
   rw [setIntegral_Ioo_eq_interval haZ]
   apply intervalIntegral.integral_congr
   intro z hz
-  dsimp only
+  try dsimp only
   rw [Set.uIcc_of_le haZ] at hz
   exact setIntegral_Ioo_eq_interval hz.1 _
 
