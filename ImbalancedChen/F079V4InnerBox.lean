@@ -44,7 +44,7 @@ theorem ratio_variation {L L' c c' ell U e : ℝ}
   have hprod : ell^2 ≤ c*c' := by
     rw [pow_two]
     exact mul_le_mul hc hc' hell.le cp.le
-  have hsecond : |L'|*|c'-c|/(c*c') ≤ U*e/ell^2 :=
+  have hsecond : |L'| * |c'-c| / (c*c') ≤ U*e/ell^2 :=
     (div_le_div_of_nonneg_right (mul_le_mul hL h2' (abs_nonneg _) hU) (mul_pos cp cp').le).trans
       (div_le_div_of_nonneg_left (mul_nonneg hU he) (by positivity) hprod)
   linarith
