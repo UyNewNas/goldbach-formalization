@@ -78,7 +78,9 @@ theorem v4_actual_exceptionalAverage_one_window
     unfold levelEnergy
     apply Finset.sum_congr rfl
     intro v _
-    by_cases hv : (lev v : ℝ) ∈ Set.Ioc Q (2*Q) <;> simp [w,hv]
+    by_cases hv : (lev v : ℝ) ∈ Set.Ioc Q (2*Q)
+    · simp only [w, if_pos hv]
+    · simp only [w, if_neg hv, zero_mul]
   have hfull (ρ : ℝ) :
       (∑ v, w v * ‖∑ n ∈ S, phaseAt ρ n * a v n‖^2) ≤ B := by
     rw [henergy]
@@ -100,7 +102,7 @@ theorem v4_actual_exceptionalAverage_one_window
       exact mul_le_mul_of_nonneg_right
         (threshold_weight_compare hT hU hcomp (hTau v.1.val v.2).1
           (hTau v.1.val v.2).2) (sq_nonneg _)
-    · simp [hv]
+    · simp only [if_neg hv, mul_zero, le_refl]
   have hM1 : (1 : ℝ) ≤ M := by exact_mod_cast (show 1 ≤ M by omega)
   have hB : 0 ≤ B := by dsimp [B]; positivity
   have hlog := log_sq_half_delta hM1 hδ
@@ -111,7 +113,7 @@ theorem v4_actual_exceptionalAverage_one_window
       mul_le_mul_of_nonneg_left hDFT (by positivity)
     _ ≤ (6 : ℝ)^(7/32 : ℝ) * (((2+4/δ)^2*(M : ℝ)^(δ/2))*B) :=
       mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hlog hB) (by positivity)
-    _ = _ := by rfl
+    _ = _ := by dsimp only [M,B]; ring
 
 end
 end ImbalancedChen.Part3.M001.F041Drappeau20261203
