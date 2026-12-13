@@ -40,8 +40,7 @@ theorem nativeJoint_cell_test {N : ℕ} (hN : 1<N)
     funext v
     by_cases hd : v ∈ keptDomain S <;>
       by_cases hc : v ∈ cell n j <;> simp [retainedCell,hd,hc,Set.indicator_apply]
-  rw [hlow,hhigh]
-  rfl
+  simpa only [boxTest, hlow, hhigh]
 
 theorem sum_tagZero_cell_indicator {n : ℕ} {v : LogFour}
     (hv : v ∈ cube) (f : LogFour → ℝ) :
@@ -50,9 +49,9 @@ theorem sum_tagZero_cell_indicator {n : ℕ} {v : LogFour}
       then f v else 0 := by
   classical
   by_cases hz : U1011OriginalSixteenStaticCellWinner.chosenTag (gridBox n (owner n v)) = 0
-  · rw [if_pos hz, Finset.sum_eq_single_of_mem (owner n v)]
+  · have hmem : owner n v ∈ tagZeroCells n := by simp [tagZeroCells,hz]
+    rw [if_pos hz, Finset.sum_eq_single_of_mem (owner n v) hmem]
     · exact indicator_of_mem (owner_mem n hv) _
-    · simp [tagZeroCells,hz]
     · intro j _ hne
       exact indicator_of_notMem (fun hj => hne (owner_eq_of_mem n hj).symm) _
   · rw [if_neg hz]
