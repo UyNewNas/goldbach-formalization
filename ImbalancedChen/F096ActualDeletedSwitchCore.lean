@@ -21,7 +21,7 @@ open Certificates.PairedV2.FullMask
 open Certificates.PairedV2.FullMask.P1E0E1 (pairRegion)
 open Certificates.PairedV2.FullMask.P2AdoptedUnion
 open Certificates.PairedV2.FullMask.P2SemanticGainSetIntegral
-open P2HistoricalFibreBinding
+open Certificates.P2HistoricalFibreBinding
 open P5Z.U11Integral P5Z.U11Canonical
 
 def deletedDomain : Set LogFour :=
@@ -45,7 +45,7 @@ theorem measurableSet_deletedDomain : MeasurableSet deletedDomain := by
     ext x
     simp [pairRegion]
   rw [deletedDomain,hmask]
-  apply (measurableSet_originalDomain ∅ measurableSet_empty).inter
+  apply (measurableSet_originalDomain ∅ MeasurableSet.empty).inter
   apply MeasurableSet.iUnion
   intro r
   exact (measurableSet_le measurable_const h0).inter
