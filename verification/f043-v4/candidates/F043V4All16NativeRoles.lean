@@ -75,6 +75,30 @@ theorem nativeWord_product_sign {n N d : ℕ} {eta : ℚ} {w : ℝ}
     rfl
   · rw [nativeWord,List.length_append,List.length_ofFn,rowSlots,canonicalSlots_length hd]
 
+/-- The actual row coefficient uses the residual parity and the original
+common beta attachment, evaluated at the original physical row.
+The sign test selecting beta is not recomputed from the full word. -/
+theorem nativeWord_rowCoefficient {n N e d : ℕ} {eta : ℚ} {w B : ℝ}
+    {E : ℕ × ℕ → Prop} {t : Four} (hN : 1<N) (heta : 0<eta)
+    (ht : t ∈ U1011OriginalSixteenJointNearCapCompiler.ordinaryTuples n N E)
+    (he : e ∈ actualSmallRosserSupport N
+      (Nat.ceil (U1011OriginalSixteenJointNearCapCompiler.Z n N eta t)) w)
+    (hd : d ∈ fixedRoughSupport
+      (ordinaryRetainOdd (U1011OriginalSixteenJointNearCapCompiler.D n N eta t)) N
+      (Nat.ceil (U1011OriginalSixteenJointNearCapCompiler.Z n N eta t))
+      w (U1011OriginalSixteenJointNearCapCompiler.Z n N eta t)) :
+    OriginalOrdinaryPresievedSigma.rowCoefficient n N eta w B t (e*d) =
+      (-1:ℝ)^(rowSlots n N eta w t d).length *
+        commonSmallWeight N
+          (Nat.ceil (U1011OriginalSixteenJointNearCapCompiler.Z n N eta t))
+          w (U1011OriginalSixteenJointNearCapCompiler.Z n N eta t)
+          (U1011OriginalSixteenJointNearCapCompiler.D n N eta t) B d e := by
+  have hL := (U1011OriginalSixteenJointNearCapCompiler.compiled_legality hN heta ht).2.1
+  rw [OriginalOrdinaryPresievedSigma.rowCoefficient,
+    presieved_coefficient_value hL he hd]
+  rw [roughWeight_eq_slot_sign hL hd]
+
+#print axioms nativeWord_rowCoefficient
 #print axioms nativeWord_strictOrder
 #print axioms nativeWord_prime
 #print axioms nativeWord_product_sign
