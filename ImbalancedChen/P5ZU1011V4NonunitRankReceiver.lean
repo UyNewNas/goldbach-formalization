@@ -10,7 +10,8 @@ noncomputable section
 open Classical Filter Topology
 open scoped BigOperators
 open ImbalancedChen.P5U10OriginalMean
-open P5Z.P5U6CausalLevelGeometry
+open Wu2008DoubleSieve
+open P5U6CausalLevelGeometry
   (manuscript_marked_word_rank_product_sum eventually_marked_switch_auxiliary_costs)
 
 theorem markedFactors_admitted {N : ℕ} (hN : 1 < N)
