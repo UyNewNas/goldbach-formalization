@@ -36,7 +36,7 @@ KT(D\setminus E_D)
 ]
 This is the V4 additive route: re-estimate each actual (D\setminus E_D) directly. It is **not** a whole-domain arithmetic-count subtraction and does not infer a pointwise estimate from a grid average.
 
-The generic accounting lemma already present in `ImbalancedChen/F096AdditiveSwitchBudget.lean` is intended to sum this inequality in Chen-quarter units. It requires:
+The generic accounting lemma in `ImbalancedChen/F096AdditiveSwitchBudget.lean` compiles and sums the integral inequality in Chen-quarter units. The more root-facing arithmetic interface is already staged in `ImbalancedChen/F096AdditiveParentwise.lean`: `parent_restricted_count_bound` applies the F086 count estimate on each actual `D\\setminus E_D`, and `sum_parent_restricted_count_bound` sums over a disjoint parent partition. That module is source-only until its own compile and axiom audit finish. It requires:
 1. the exact actual parent family (D), with unique ownership / pairwise disjointness and no duplicated parent;
 2. the per-parent full estimate (KT(D)\le A_D-(K_0-K)s_D);
 3. integrability and measurability for the same (T);
@@ -106,6 +106,6 @@ Do not delete these artifacts; do not label them the F096 root; do not use a who
 4. Bind the 80,637 touched parent IDs to the actual unrefined method-zero parent family, including unique ownership and zero priority overlap.
 5. Prove the 1,011,131 per-cell slope inequalities and parentwise aggregation.
 6. Instantiate the generic budget with the same (T) used by F086.switch, then prove the arithmetic upper estimate directly on each (D\setminus E_D).
-7. Only then reconnect F096.base / F096.restrict and the original final scalar ledger.
+7. Compile/audit `F096AdditiveParentwise`; instantiate its `hcount` with the actual F086.switch supplier on each `D\\setminus E_D` and its `hfull` with the per-parent A/slope data. Only then reconnect F096.base / F096.restrict and the original final scalar ledger.
 
 No manuscript constants, masks, parent-selection rules, or external-input boundaries may be changed.
