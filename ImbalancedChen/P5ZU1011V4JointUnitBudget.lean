@@ -76,3 +76,62 @@ theorem eventually_actualUnitFibres_uniform (ε : ℝ) (hε : 0 < ε) :
 end
 end ImbalancedChen.P5U1011JointOverlap
 
+
+namespace ImbalancedChen.P5U1011JointOverlap
+open Classical Filter Topology
+open scoped BigOperators
+open ImbalancedChen.P5U10OriginalMean
+noncomputable section
+
+def actualNonunitCount (N : ℕ) (E : ℕ × ℕ → Prop) : ℝ :=
+  ∑ t ∈ jointSelector N E,
+    ((chenSiftedQuotientPrimeSource N (multiplier t) (t.1.2 : ℝ)).erase 1).card
+
+theorem quotient_card_unit_split (s : Finset ℕ) :
+    (s.card : ℝ) = ((s.erase 1).card : ℝ) + (if 1 ∈ s then 1 else 0) := by
+  by_cases h : 1 ∈ s
+  · rw [if_pos h]
+    exact_mod_cast (Finset.card_erase_add_one h).symm
+  · rw [if_neg h, add_zero]
+    have he : s.erase 1 = s := by
+      ext q
+      simp only [Finset.mem_erase]
+      constructor
+      · exact fun hq => hq.2
+      · intro hq
+        exact ⟨fun he => h (he ▸ hq), hq⟩
+    rw [he]
+
+theorem joint_count_eq_nonunit_add_unit (N : ℕ) (E : ℕ × ℕ → Prop)
+    (hN : 1 ≤ (N : ℝ)) :
+    currentChenUpsilon10 N + currentChenUpsilon11 N E =
+      actualNonunitCount N E + (actualUnitFibres N E).card := by
+  rw [currentChenUpsilon10_add_11_eq_joint_source N E hN]
+  change (∑ t ∈ jointSelector N E,
+    ((chenSiftedQuotientPrimeSource N (multiplier t) (t.1.2 : ℝ)).card : ℝ)) = _
+  calc
+    _ = ∑ t ∈ jointSelector N E,
+        ((((chenSiftedQuotientPrimeSource N (multiplier t) (t.1.2 : ℝ)).erase 1).card : ℝ) +
+          (if 1 ∈ chenSiftedQuotientPrimeSource N (multiplier t) (t.1.2 : ℝ) then 1 else 0)) := by
+      apply Finset.sum_congr rfl
+      intro t _
+      exact quotient_card_unit_split _
+    _ = _ := by
+      rw [Finset.sum_add_distrib]
+      unfold actualNonunitCount actualUnitFibres
+      congr 1
+      rw [← Finset.sum_filter]
+      simp
+
+theorem eventually_joint_count_le_nonunit_add_budget (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ N : ℕ in atTop, ∀ E : ℕ × ℕ → Prop,
+      currentChenUpsilon10 N + currentChenUpsilon11 N E ≤
+        actualNonunitCount N E + ε * singularNormalization N := by
+  filter_upwards [eventually_actualUnitFibres_uniform ε hε,
+    eventually_ge_atTop (1 : ℕ)] with N hb hN E
+  rw [joint_count_eq_nonunit_add_unit N E (by exact_mod_cast hN)]
+  linarith [hb E]
+
+end
+end ImbalancedChen.P5U1011JointOverlap
+
