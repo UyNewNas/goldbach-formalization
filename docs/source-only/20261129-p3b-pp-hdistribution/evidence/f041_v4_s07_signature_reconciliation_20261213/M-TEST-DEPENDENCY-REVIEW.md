@@ -1,6 +1,6 @@
 # F041.M.test — zero-mode equivalence dependency review
 
-Status: SOURCE_CANDIDATES_WRITTEN / STRICT_COMPILATION_QUEUED / NO_ACCEPTANCE_CREDIT.
+Status: M_TEST_STRICT_PASS / KERNEL_REPLAY_QUEUED / NO_KERNEL_ACCEPTANCE_YET.
 
 ## Exact target
 
@@ -52,12 +52,17 @@ iff
 
 ## Current compilation
 
-The old uncorrected queued task was cancelled. The current sequential strict
-compile task is `c738913dfebb4aa5ba61bd2b2a799725` and contains, in order:
-`V4MaassLogTest`, `V4MaassZeroHeight`,
-`V4MaassZeroModeEquivalence`.
-At the time of this note it remains queued; no strict pass, kernel pass,
-or axiom audit is claimed.
+The old uncorrected task and the first failed combined-stack task were
+cancelled/closed. `V4MaassLogTest` now passes strict compilation at source
+commit `962fde526ed24f45f5923660ced33393601314c6` (Lean 4.33.0-rc1,
+`-DwarningAsError=true`, exit 0). Source SHA-256:
+`e613ab95ea471c618bade9efc16d53d95a4c08f4471cb63b0fd563ea81e8cf36`;
+OLEA SHA-256: `9ce47c30c0e369bd1ab7fc032ba35d40def5d04f075e3262ac3706286f25e0a9`;
+ILEAN SHA-256: `6b38ca94af4c0a584b484007871ff8031ec962ce2b4290ec0340288619440bd4`;
+strict-log SHA-256: `b8da7fe5e49daedca50b47b92c07d19fe225a273943349e1a56d82b3f6022f19`.
+Independent kernel replay task `16179fa6d1b143b7a48d7a79cffbceb8` is queued;
+no kernel acceptance is claimed yet. `V4MaassZeroHeight` and
+`V4MaassZeroModeEquivalence` remain uncompiled.
 
 ## Boundary
 
