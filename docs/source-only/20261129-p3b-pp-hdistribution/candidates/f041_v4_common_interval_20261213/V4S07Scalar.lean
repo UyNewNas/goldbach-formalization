@@ -50,7 +50,7 @@ theorem log_sq_half_delta {M δ : ℝ} (hM : 1 ≤ M) (hδ : 0 < δ) :
     nlinarith only [hl]
   have hlin : 2+Real.log M ≤ (2+1/a)*M^a := by
     calc
-      2+Real.log M ≤ 2+M^a/a := add_le_add_left hlog _
+      2+Real.log M ≤ 2+M^a/a := by linarith only [hlog]
       _ ≤ 2*M^a+M^a/a := by linarith
       _ = _ := by ring
   have hleft : 0 ≤ 2+Real.log M := by linarith [Real.log_nonneg hM]
