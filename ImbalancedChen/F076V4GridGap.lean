@@ -103,7 +103,101 @@ theorem actual_envelope_gap_bound
           F076V4WallOuterBound.outerCap (a/2) (A+a/2) (Fintype.card I) +
         (S/ell) * reserve := by rfl
 
+
+/-- For every tolerance, choose the true-wall reserve first and then
+shrink the mesh. This is the uniform finite-grid squeeze needed before
+passing to the continuous integral; it does not yet identify the original
+moving marked family with that integral. -/
+theorem actual_envelope_gap_small
+    {I W : Type*} [Fintype I] [DecidableEq I] [Fintype W]
+    (c : W → I → ℝ) (b : W → ℝ) (sigma : (W → ℤ) → ℝ)
+    (a A ell lam S eps : ℝ)
+    (ha : 0 < a) (hA : a < A) (hell : 0 < ell)
+    (hS : 0 ≤ S) (heps : 0 < eps) :
+    ∃ reserve h0 : ℝ, 0 < reserve ∧ 0 < h0 ∧
+      ∀ᶠ N : ℕ in atTop,
+      ∀ h : ℝ, 0 < h → h ≤ h0 →
+      let cells := (Finset.univ :
+        Finset (I → Fin (F076V4GridCompact.meshCount a A h)))
+      (∑ j ∈ cells,
+        F076V4BoxEnvelope.upperWeight c b sigma ell lam S h
+          (F076V4EnvelopeMass.corner a h j) *
+          F076V4RectangleMass.rectangleMass N a h j) -
+      (∑ j ∈ cells,
+        F076V4BoxEnvelope.lowerWeight c b sigma ell lam S h
+          (F076V4EnvelopeMass.corner a h j) *
+          F076V4RectangleMass.rectangleMass N a h j) ≤ eps := by
+  let cap := F076V4WallOuterBound.outerCap (a/2) (A+a/2) (Fintype.card I)
+  let C : ℝ := S / ell
+  let coeff : ℝ := 2 * (S * (Fintype.card I : ℝ) / ell^2) * cap
+  have hC : 0 ≤ C := by
+    dsimp [C]
+    positivity
+  have hcap : 0 ≤ cap := by
+    dsimp [cap]
+    unfold F076V4WallOuterBound.outerCap
+    positivity
+  have hcoeff : 0 ≤ coeff := by
+    dsimp [coeff]
+    positivity
+  let reserve : ℝ := eps / (2 * (C+1))
+  have hreserve : 0 < reserve := by
+    dsimp [reserve]
+    positivity
+  obtain ⟨hMass, hhMass, hbound⟩ :=
+    actual_envelope_gap_bound c b sigma a A reserve ell lam S
+      ha hA hreserve hell hS
+  let hOsc : ℝ := eps / (2 * (coeff+1))
+  have hhOsc : 0 < hOsc := by
+    dsimp [hOsc]
+    positivity
+  refine ⟨reserve, min hMass hOsc, hreserve, lt_min hhMass hhOsc, ?_⟩
+  filter_upwards [hbound] with N hN
+  intro h hh hle
+  have hMassle : h ≤ hMass := le_trans hle (min_le_left _ _)
+  have hOscle : h ≤ hOsc := le_trans hle (min_le_right _ _)
+  have hraw := hN h hh hMassle
+  have hosc :
+      2 * (S * ((Fintype.card I : ℝ) * h) / ell^2) * cap ≤ eps/2 := by
+    have hEq :
+        2 * (S * ((Fintype.card I : ℝ) * h) / ell^2) * cap =
+          coeff * h := by
+      dsimp [coeff]
+      ring
+    rw [hEq]
+    calc
+      coeff * h ≤ coeff * hOsc :=
+        mul_le_mul_of_nonneg_left hOscle hcoeff
+      _ = coeff * eps / (2 * (coeff+1)) := by
+        dsimp [hOsc]
+        ring
+      _ ≤ eps/2 := by
+        apply (div_le_iff₀ (by positivity : 0 < 2*(coeff+1))).2
+        nlinarith [hcoeff, heps]
+  have hbad : C * reserve ≤ eps/2 := by
+    calc
+      C * reserve = C * eps / (2 * (C+1)) := by
+        dsimp [reserve]
+        ring
+      _ ≤ eps/2 := by
+        apply (div_le_iff₀ (by positivity : 0 < 2*(C+1))).2
+        nlinarith [hC, heps]
+  have hraw' :
+      (∑ j ∈ (Finset.univ : Finset (I → Fin (F076V4GridCompact.meshCount a A h))),
+        F076V4BoxEnvelope.upperWeight c b sigma ell lam S h
+          (F076V4EnvelopeMass.corner a h j) *
+          F076V4RectangleMass.rectangleMass N a h j) -
+      (∑ j ∈ (Finset.univ : Finset (I → Fin (F076V4GridCompact.meshCount a A h))),
+        F076V4BoxEnvelope.lowerWeight c b sigma ell lam S h
+          (F076V4EnvelopeMass.corner a h j) *
+          F076V4RectangleMass.rectangleMass N a h j) ≤
+      2 * (S * ((Fintype.card I : ℝ) * h) / ell^2) * cap +
+        C * reserve := by
+    simpa [C, cap] using hraw
+  exact hraw'.trans (add_le_add hosc hbad)
+
 #print axioms rectangle_mass_nonneg
 #print axioms actual_envelope_gap_bound
+#print axioms actual_envelope_gap_small
 end
 end ImbalancedChen.F076V4GridGap
