@@ -1,4 +1,5 @@
 import V4MaassNativePDE
+import V4MaassDescend
 import ImbalancedChen.Part3ActualQuotientMaassPeriod
 
 /-! F041.M.pde: the existing Fourier-row consumer, with its original U
@@ -68,6 +69,44 @@ theorem v4_actual_maass_fourier_rows_of_native
   exact actual_maass_basis_fourier_rows_of_quotient z lambda U hU
     (fun r one => (h r one).1) (fun r one => (h r one).2)
 
+/-- Connect the original classical invariant representatives directly to
+P24/P25, using the already checked quotient descent. The classical native
+C2/PDE input is retained verbatim on the upper-half-plane function. -/
+theorem v4_descended_native_maass_family_frames
+    {JMaass : ℕ+ → Type}
+    (eigenvalue : ∀ z, JMaass z → ℝ)
+    (φ : ∀ z : ℕ+, JMaass z → ℍ → ℂ)
+    (hφ : ∀ z r (γ : CongruenceSubgroup.Gamma0 z.val) (w : ℍ),
+      φ z r (γ • w) = φ z r w)
+    (hNative : ∀ z r, ContDiffOn ℝ 2 (chartPullback (φ z r)) upperDomain)
+    (hNativePDE : ∀ z r p, p ∈ upperDomain →
+      -(p.2 : ℂ)^2 *
+        (partialX (partialX (chartPullback (φ z r))) p +
+         partialY (partialY (chartPullback (φ z r))) p) =
+        (eigenvalue z r : ℂ) * chartPullback (φ z r) p) :
+    let U : ∀ z : ℕ+, JMaass z → Gamma0OrbitSpace z.val → ℂ :=
+      fun z r => v4MaassDescend z.val (φ z r) (hφ z r)
+    (∀ z r one, ContDiffOn ℝ 2
+      (chartPullback (U z r ∘ normalizedCuspQuotientMap z.val
+        (NeZero.pos z.val) (originalFrame one))) upperDomain) ∧
+    (∀ z r one p, p ∈ upperDomain →
+      -(p.2 : ℂ)^2 *
+        (partialX (partialX (chartPullback (U z r ∘ normalizedCuspQuotientMap z.val
+          (NeZero.pos z.val) (originalFrame one)))) p +
+         partialY (partialY (chartPullback (U z r ∘ normalizedCuspQuotientMap z.val
+          (NeZero.pos z.val) (originalFrame one)))) p) =
+        (eigenvalue z r : ℂ) * chartPullback (U z r ∘ normalizedCuspQuotientMap z.val
+          (NeZero.pos z.val) (originalFrame one)) p) := by
+  let U : ∀ z : ℕ+, JMaass z → Gamma0OrbitSpace z.val → ℂ :=
+    fun z r => v4MaassDescend z.val (φ z r) (hφ z r)
+  have heq (z : ℕ+) (r : JMaass z) : U z r ∘ orbitProjection z.val = φ z r := by
+    funext w
+    exact v4MaassDescend_projection z.val (φ z r) (hφ z r) w
+  exact v4_native_maass_family_frames eigenvalue U
+    (fun z r => by rw [heq z r]; exact hNative z r)
+    (fun z r p hp => by rw [heq z r]; exact hNativePDE z r p hp)
+
+#print axioms v4_descended_native_maass_family_frames
 #print axioms v4_native_maass_family_frames
 #print axioms v4_actual_maass_fourier_rows_of_native
 end
