@@ -44,7 +44,8 @@ theorem f075S1Base_ge_one : 1 ≤ f075S1Base := by
 
 /-- The original S1 numerical baseline is dominated by the certified
 ordinary roots, six actual gains, and the exact F073 restoration floor. -/
-theorem f075_certified_baseline_ge_s1Base (Sa Sh : CompactStart) :
+theorem f075_certified_baseline_ge_s1Base (Sa Sh : CompactStart)
+    (hSh : Sh.start = .second) :
     f075S1Base ≤ f075CertifiedFullBaseline Sa Sh := by
   have hOrd :
       3 * savedL1 + savedL2 + ordinaryStartChange - removedH248 ≤
@@ -53,7 +54,7 @@ theorem f075_certified_baseline_ge_s1Base (Sa Sh : CompactStart) :
     exact original_grouped_ordinary_factor_endpoint
   have hThird :
       (3 / 32 : ℝ) ≤ lowerGainFullThreeIntegral Sh :=
-    LowerGainThreeCertificate.three_div_32_le_lowerGainFullThreeIntegral_second Sh rfl
+    LowerGainThreeCertificate.three_div_32_le_lowerGainFullThreeIntegral_second Sh hSh
   have hA3 := lowerGainFullThreeIntegral_nonneg Sa
   have hA4 := lowerGainFullFourIntegral_nonneg Sa
   have hA5 := lowerGainFullFiveIntegral_nonneg Sa
@@ -113,7 +114,7 @@ theorem exists_f075_v4_S1_count_with_tailPP
     hPhysical 1 (by norm_num)
   have hbaseCredit :
       f075S1Base ≤ lowerGainFullRestoredBaseline f075S1StartA f075S1StartH :=
-    (f075_certified_baseline_ge_s1Base f075S1StartA f075S1StartH).trans
+    (f075_certified_baseline_ge_s1Base f075S1StartA f075S1StartH rfl).trans
       (f075_certifiedFullBaseline_le f075S1StartA f075S1StartH)
   refine ⟨B, hB, epsilon, hepsilon, hepsilonSmall, hepsilonMax',
     Ta, Th, m, e, rho, hTa, hTh, hepsEq, hea, heh, he, hrho, hrhoMax,
@@ -122,8 +123,9 @@ theorem exists_f075_v4_S1_count_with_tailPP
   filter_upwards [hcount, eventually_ge_atTop N0, eventually_singularNormalization_pos]
     with N hcountN hN hnorm
   intro hEven
-  obtain ⟨hdivA, hdivH, habsA, habsH, hphysBound, hsupportA, hsupportH⟩ :=
+  obtain ⟨_hdivA, _hdivH, _habsA, _habsH, hsupportA, hsupportH, hphysBound⟩ :=
     hPhysicalN N hN hEven
+  have hN2 : 2 ≤ N := hN0.trans hN
   have hN1 : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
   have hlog : 0 < Real.log (N : ℝ) := Real.log_pos hN1
   have hNr : (1 : ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
