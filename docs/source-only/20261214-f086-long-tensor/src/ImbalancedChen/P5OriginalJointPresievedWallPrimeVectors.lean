@@ -36,13 +36,15 @@ theorem roughWallCarrier_actual_vectors {n N m Q : ℕ}
     (hz : z ∈ roughWallCarrier (rankBound nu epsilon) n N m Q eta
       (nu*epsilon^2) ((N:ℝ)^(nu*epsilon)) FullMask.P1E0E1.pairRegion) :
     ∃ r : ℕ, r ≤ rankBound nu epsilon ∧
+      r = z.2.primeFactors.card ∧
       ∃ u : Fin r → ℕ,
+        List.ofFn u = rowSlots n N eta ((N:ℝ)^(nu*epsilon^2)) z.1 z.2 ∧
         (List.ofFn u).prod = z.2 ∧
         StrictAnti u ∧
         slots z.1 ∈ actualPrimeBoxTuples N
-          (fun _ => wallPrimeFloor (nu*epsilon^2)) (fun _ => 1) ∧
+          (fun _ => wallPrimeFloor (nu*epsilon^2)) (fun _ => (59/250:ℝ)) ∧
         u ∈ actualPrimeBoxTuples N
-          (fun _ => wallPrimeFloor (nu*epsilon^2)) (fun _ => 1) ∧
+          (fun _ => wallPrimeFloor (nu*epsilon^2)) (fun _ => (59/250:ℝ)) ∧
         roughWallWeight z =
           (∏ i : Fin 4,1/((slots z.1 i:ℝ)-1)) *
             (∏ i : Fin r,1/((u i:ℝ)-1)) ∧
@@ -63,6 +65,9 @@ theorem roughWallCarrier_actual_vectors {n N m Q : ℕ}
   have hj := (Finset.mem_filter.mp ht).1
   obtain ⟨r,hr,u,huWord,hwall⟩ :=
     active_adopted_remainder_on_wall hN heta hnu he heBudget haR hnz
+  have hlen : r = a.2.2.primeFactors.card := by
+    rw [← canonicalSlots_length hd]
+    simp [rowSlots, slotVector, huWord]
   have hprod : (List.ofFn u).prod = a.2.2 := by
     rw [huWord]
     exact canonicalSlots_prod hd
@@ -84,15 +89,14 @@ theorem roughWallCarrier_actual_vectors {n N m Q : ℕ}
     have hi := mem_logPrimeBox.mp hb i
     have hlo : wallPrimeFloor (nu*epsilon^2) ≤ coordinates N a.1 i :=
       (min_le_right _ _).trans hi.1
-    have hhi : coordinates N a.1 i < 1 := hi.2.trans_le
-      (by norm_num [U1011OriginalFifteenNativeGridCells.upper])
+    have hhi : coordinates N a.1 i < (59/250:ℝ) := hi.2
     have hpow := actualPrimeTupleLog_rpow hN (slots a.1) (slots_pos hj) i
     refine ⟨hp.2.1,hp.2.1.coprime_iff_not_dvd.mp hp.2.2,?_,?_⟩
     · rw [← hpow]
       exact Real.rpow_le_rpow_of_exponent_le hn.le hlo
     · calc
         (slots a.1 i:ℝ) = (N:ℝ)^coordinates N a.1 i := hpow.symm
-        _ < (N:ℝ)^(1:ℝ) := Real.rpow_lt_rpow_of_exponent_lt hn hhi
+        _ < (N:ℝ)^(59/250:ℝ) := Real.rpow_lt_rpow_of_exponent_lt hn hhi
   have hroughBox : u ∈ actualPrimeBoxTuples N
       (fun _ => wallPrimeFloor (nu*epsilon^2)) (fun _ => 1) := by
     apply mem_actualPrimeBoxTuples_iff.mpr
@@ -103,12 +107,14 @@ theorem roughWallCarrier_actual_vectors {n N m Q : ℕ}
     have hp := canonicalSlots_prime_data hm
     refine ⟨hp.1,hp.2.1,?_,?_⟩
     · exact (Real.rpow_le_rpow_of_exponent_le hn.le (min_le_left _ _)).trans hp.2.2.1
-    · simpa only [Real.rpow_one] using hp.2.2.2.trans_le hZN
+    · calc
+        (u i:ℝ) < U1011OriginalSixteenJointNearCapCompiler.Z n N eta a.1 := hp.2.2.2
+        _ ≤ (N:ℝ)^(59/250:ℝ) := hZN
   have hpTot := actualPrimeBoxTuple_reciprocalTotient hmarkedBox
     (slots_strictAnti hj).injective
   have huTot := actualPrimeBoxTuple_reciprocalTotient hroughBox huAnti.injective
   rw [← List.prod_ofFn, hprod] at huTot
-  refine ⟨r,hr,u,hprod,huAnti,hmarkedBox,hroughBox,?_,?_⟩
+  refine ⟨r,hr,hlen,u,hslots,hprod,huAnti,hmarkedBox,hroughBox,?_,?_⟩
   · change 1/(Nat.totient (fullPrefix a.1):ℝ)*(1/(Nat.totient a.2.2:ℝ)) = _
     rw [fullPrefix,hpTot,huTot]
   · exact hwall
