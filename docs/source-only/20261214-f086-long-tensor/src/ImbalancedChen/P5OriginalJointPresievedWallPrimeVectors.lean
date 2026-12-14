@@ -104,7 +104,7 @@ theorem roughWallCarrier_actual_vectors {n N m Q : ℕ}
     apply mem_actualPrimeBoxTuples_iff.mpr
     intro i
     have hm : u i ∈ rowSlots n N eta ((N:ℝ)^(nu*epsilon^2)) a.1 a.2.2 := by
-      rw [← huWord]
+      rw [← hslots]
       exact List.mem_ofFn.mpr ⟨i,rfl⟩
     have hp := canonicalSlots_prime_data hm
     refine ⟨hp.1,hp.2.1,?_,?_⟩
