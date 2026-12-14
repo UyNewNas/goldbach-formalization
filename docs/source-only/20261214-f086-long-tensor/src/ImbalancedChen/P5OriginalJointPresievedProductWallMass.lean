@@ -48,9 +48,6 @@ theorem sum_product_wall_cover_le
       · exact (Finset.mem_product.mp h).2
       · exact (Finset.mem_filter.mp (Finset.mem_product.mp h).2).1
     exact mul_nonneg (hwa x.1 hxA) (hwb x.2 hxB)
-  have hTnonneg : ∀ x ∈ T, 0 ≤ wa x.1 * wb x.2 := by
-    intro x hx
-    exact hpairNonneg x (hsub hx)
   have hsumImage :
       (∑ z ∈ S, wa (f z) * wb (g z)) =
         ∑ x ∈ T, wa x.1 * wb x.2 := by
@@ -98,7 +95,7 @@ theorem sum_product_wall_cover_le
         (∑ a ∈ A, wa a) * (∑ b ∈ B.filter Q, wb b) := by
     unfold V
     rw [Finset.sum_product]
-    simp_rw [Finset.mul_sum]
+    simp_rw [← Finset.mul_sum]
     rw [Finset.sum_mul]
   calc
     _ = ∑ x ∈ T, wa x.1 * wb x.2 := hsumImage
