@@ -45,6 +45,7 @@ theorem exists_f075_certified_common_physical_density
       (∀ box ∈ sourceBank,
         m800Hi box 0 + 3 * m800Hi box 1 ≤ baselineCap rho) ∧
       F075RestoreSeparation Th m e rho ∧
+      (∃ d : ℝ, 0 < d ∧ F075RestoreGateReserve rho d) ∧
       |lowerGainOrdinaryGrouped rho - lowerGainOrdinaryGrouped 0| < delta / 8 ∧
       |(3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
               lowerGainFiveIntegral Ta m e rho) +
@@ -117,7 +118,7 @@ theorem exists_f075_certified_common_physical_density
           3 * physicalDensitySum carrierA physicalA +
             physicalDensitySum carrierH physicalH) := by
   obtain ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh,
-    he, hrho, hrhoMax, hma, hmh, hhist, hsep, hOrd, happrox, hSix,
+    he, hrho, hrhoMax, hma, hmh, hhist, hsep, hreserve, hOrd, happrox, hSix,
     d0, hd0, Nr, hNr, hraw⟩ :=
     exists_f075_raw_common_history_witness Sa Sh hSa hSh (delta / 2) (half_pos hd)
   obtain ⟨epsilon, hepsilon, hepsilonSmall, hepsilonM, hphysical⟩ :=
@@ -129,7 +130,7 @@ theorem exists_f075_certified_common_physical_density
   have happrox' := happrox
   rw [show delta / 2 / 4 = delta / 8 by ring] at hOrd' happrox'
   refine ⟨Ta, Th, m, e, rho, epsilon, tau, hTa, hTh, heps, hea, heh,
-    he, hrho, hrhoMax, hma, hmh, hhist, hsep, hOrd', happrox', hSix, hepsilon, hepsilonSmall, hepsilonM,
+    he, hrho, hrhoMax, hma, hmh, hhist, hsep, hreserve, hOrd', happrox', hSix, hepsilon, hepsilonSmall, hepsilonM,
     htau, htauM, htauPhysical, d0, hd0, max Nr Np, hNr.trans (le_max_left _ _), ?_⟩
   intro N hN hEven
   have hNrN := (le_max_left Nr Np).trans hN
