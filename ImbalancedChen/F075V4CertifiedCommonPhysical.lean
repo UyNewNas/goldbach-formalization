@@ -44,6 +44,25 @@ theorem exists_f075_certified_common_physical_density
       logPrimeMeshStep (Th.epsilon : ℝ) (startCutoff Th.start : ℝ) m < (e : ℝ) / 10 ∧
       (∀ box ∈ sourceBank,
         m800Hi box 0 + 3 * m800Hi box 1 ≤ baselineCap rho) ∧
+      |lowerGainOrdinaryGrouped rho - lowerGainOrdinaryGrouped 0| < delta / 8 ∧
+      |(3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
+              lowerGainFiveIntegral Ta m e rho) +
+            (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
+              lowerGainFiveIntegral Th m e rho)) -
+        lowerGainFullGrouped Sa Sh| < delta / 8 ∧
+      Tendsto (fun N : ℕ =>
+        (3 * (actualLowerStageGain Ta m e rho (417 / 5000) 2 N +
+              actualLowerStageGain Ta m e rho (417 / 5000) 3 N +
+              actualLowerStageGain Ta m e rho (417 / 5000) 4 N) +
+            (actualLowerStageGain Th m e rho (19 / 125) 2 N +
+              actualLowerStageGain Th m e rho (19 / 125) 3 N +
+              actualLowerStageGain Th m e rho (19 / 125) 4 N)) *
+          Real.log (N : ℝ) / singularSeries N)
+        (atTop ⊓ Filter.principal {N : ℕ | 0 < N ∧ Even N})
+        (𝓝 (3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
+                  lowerGainFiveIntegral Ta m e rho) +
+                (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
+                  lowerGainFiveIntegral Th m e rho))) ∧
       0 < epsilon ∧ epsilon < 1 / 10000 ∧ epsilon < epsilonMax ∧
       0 < tau ∧ tau ≤ tauMax ∧ tau ≤ ordinaryNu * epsilon ^ 2 / 10000 ∧
       ∃ N0 : ℕ, 2 ≤ N0 ∧ ∀ N : ℕ, N0 ≤ N → Even N →
@@ -88,7 +107,7 @@ theorem exists_f075_certified_common_physical_density
           3 * physicalDensitySum carrierA physicalA +
             physicalDensitySum carrierH physicalH) := by
   obtain ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh,
-    he, hrho, hrhoMax, hma, hmh, hhist, _hOrd, _happrox, _hSix,
+    he, hrho, hrhoMax, hma, hmh, hhist, hOrd, happrox, hSix,
     Nr, hNr, hraw⟩ :=
     exists_f075_raw_common_history_witness Sa Sh hSa hSh (delta / 2) (half_pos hd)
   obtain ⟨epsilon, hepsilon, hepsilonSmall, hepsilonM, hphysical⟩ :=
@@ -96,8 +115,11 @@ theorem exists_f075_certified_common_physical_density
       (delta / 2) epsilonMax (half_pos hd) hepsilonMax
   obtain ⟨tau, htau, htauM, htauPhysical, Np, hNp, hphys⟩ :=
     hphysical m Ta Th e rho tauMax hTa hTh hrho.le hrhoMax htauMax
+  have hOrd' := hOrd
+  have happrox' := happrox
+  rw [show delta / 2 / 4 = delta / 8 by ring] at hOrd' happrox'
   refine ⟨Ta, Th, m, e, rho, epsilon, tau, hTa, hTh, heps, hea, heh,
-    he, hrho, hrhoMax, hma, hmh, hhist, hepsilon, hepsilonSmall, hepsilonM,
+    he, hrho, hrhoMax, hma, hmh, hhist, hOrd', happrox', hSix, hepsilon, hepsilonSmall, hepsilonM,
     htau, htauM, htauPhysical, max Nr Np, hNr.trans (le_max_left _ _), ?_⟩
   intro N hN hEven
   have hNrN := (le_max_left Nr Np).trans hN
