@@ -1,5 +1,5 @@
 import ImbalancedChen.F075V4RawCommonHistory
-import ImbalancedChen.P5OriginalLowerSourceCommonPhysical
+import ImbalancedChen.F075V4CommonPhysicalEach
 
 /-!
 F075 V4: same-history raw-to-physical handoff.
@@ -124,7 +124,17 @@ theorem exists_f075_raw_physical_common
           (lowerGainFullRestoredBaseline Sa Sh - delta) *
             singularSeries N / Real.log (N : ℝ) ≤
               3 * physicalDensitySum carrierA physicalA +
-                physicalDensitySum carrierH physicalH) := by
+                physicalDensitySum carrierH physicalH) ∧
+          (rawFullStart N (cutoffA N) ra -
+            (delta / 2) * singularSeries N / Real.log (N : ℝ) / 4 ≤
+              physicalDensitySum carrierA physicalA) ∧
+          (rawFullStart N (cutoffH N) rh -
+            (delta / 2) * singularSeries N / Real.log (N : ℝ) / 4 ≤
+              physicalDensitySum carrierH physicalH) ∧
+          (∀ q : ℕ, physicalA q ≠ 0 →
+            q ∈ carrierA ∧ Squarefree q ∧ q.Coprime N) ∧
+          (∀ q : ℕ, physicalH q ≠ 0 →
+            q ∈ carrierH ∧ Squarefree q ∧ q.Coprime N) := by
   have hd2 : 0 < delta / 2 := by linarith
   obtain ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh,
       he, hrho, hrhoMax, hma, hmh, hhist, hsep, hOrd, happrox, hSixN,
@@ -144,7 +154,7 @@ theorem exists_f075_raw_physical_common
     ⟨hOrd, happrox, hSixN, hRawUniform, by simpa only [tailC] using hRawTail,
       hRawData⟩
   obtain ⟨epsilon, hepsilon, heSmall, heMax, hPhysical⟩ :=
-    exists_originalLowerSource_common_physical_density (delta / 2) epsilonMax hd2 hE
+    exists_originalLowerSource_common_physical_density_each (delta / 2) epsilonMax hd2 hE
   refine ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh,
     he, hrho, hrhoMax, hma, hmh, hhist, hsep, hRawCert,
     epsilon, hepsilon, heSmall, heMax, ?_⟩
@@ -159,12 +169,14 @@ theorem exists_f075_raw_physical_common
   have hNphys' : Nphys ≤ N := (le_max_right _ _).trans hN
   have hraw := hRawN N hNraw' hEven
   have hphys := hPhysicalN N hNphys' hEven
-  rcases hphys with ⟨hdivA, hdivH, habsA, habsH, hphysBound, hsupportA, hsupportH⟩
+  rcases hphys with ⟨hdivA, hdivH, habsA, habsH,
+    ⟨hEachA, hEachH, hphysBound⟩, hsupportA, hsupportH, harithA, harithH⟩
   dsimp only at hphysBound
   have hrawBound := hraw.2
   dsimp only at hrawBound
   dsimp only
-  refine ⟨hdivA, hdivH, habsA, habsH, hsupportA, hsupportH, ?_⟩
+  refine ⟨hdivA, hdivH, habsA, habsH, hsupportA, hsupportH, ?_,
+    hEachA, hEachH, harithA, harithH⟩
   calc
     (lowerGainFullRestoredBaseline Sa Sh - delta) *
         singularSeries N / Real.log (N : ℝ)
