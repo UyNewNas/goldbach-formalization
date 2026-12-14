@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: f075-targeted-${{ github.ref }}
@@ -113,8 +114,21 @@ jobs:
           LEAN_ACTION_DIR="$RUNNER_TEMP/lean-action-f061402b"
           "$LEAN_ACTION_DIR/scripts/run_leanchecker.sh"
 
-      - name: Require all 119 original F073 sources and six provider hashes
+      - name: Restore and require all 119 original F073 sources and six provider hashes
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
+          if ! python3 docs/f075/restore_f073_exact_sources.py --project .; then
+            # Pinned successful source-only recovery. Do not regenerate the
+            # certificate or accept the artifact's assertions in place of hashes.
+            mkdir -p "$RUNNER_TEMP/f073-exact-source-closure"
+            gh run download 49246000942 --repo "$GITHUB_REPOSITORY" \
+              --name f075-f073-exact-source-closure-aa50b304a656aaf92f5dd4b4872b6d0079f1b817 \
+              --dir "$RUNNER_TEMP/f073-exact-source-closure"
+            python3 docs/f075/restore_f073_exact_sources.py --project . \
+              --source-dir "$RUNNER_TEMP/f073-exact-source-closure/ImbalancedChen/F073Auto" --install
+          fi
           python3 docs/f075/restore_f073_exact_sources.py --project .
 
       - name: Build the unchanged full F075 terminal root
