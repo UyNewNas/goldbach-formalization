@@ -12,9 +12,9 @@ TARGET = "MathlibNt.AnalyticNumberTheory.LargeSieve.ChenLiuCoprimeProducerShort"
 TARGET_BLOB = "06074739a37ce55dc364be10144f5437c53a1573"
 
 def header_imports(source):
-    # Nested Lean block comments, copyright headers and line comments.
-    # Stop at first non-header token, not at first comment.
-    lines, buf, depth, i = [], [], 0, 0
+    # Parse only the source header; skip nested block and line comments.
+    # This inventory remains a candidate until checked against Lean headers.
+    depth, i, buf = 0, 0, []
     while i < len(source):
         pair = source[i:i+2]
         if pair == "/-":
@@ -33,27 +33,31 @@ def header_imports(source):
             continue
         c = source[i]
         i += 1
-        if c == "\n":
-            lines.append("".join(buf))
-            buf = []
-        elif not depth:
-            buf.append(c)
-        if not depth and lines:
-            line = lines.pop().strip()
-            if line and line not in ("prelude", "module"):
-                match = re.fullmatch(r"(?:(?:public|private|meta)\s+)*import\s+([\w'.«»]+(?:\s+[\w'.«»]+)*)", line)
-                if not match:
-                    if line.split()[0] in ("import", "public", "private", "meta"):
-                        raise ValueError("unsupported import/header syntax: " + line)
-                    break
-                yield from match.group(1).split()
-    else:
         if depth:
-            raise ValueError("unterminated block comment")
-        if "".join(buf).strip():
-            line = "".join(buf).strip()
-            if line.startswith("import "):
-                yield from line.split()[1:]
+            if c != "\n":
+                continue
+        if c != "\n":
+            buf.append(c)
+            if i < len(source):
+                continue
+        line = "".join(buf).strip()
+        buf = []
+        if not line or line in ("prelude", "module"):
+            continue
+        if depth:
+            raise ValueError("block comment interrupts nonempty header line")
+        match = re.fullmatch(r"(?:(?:public|private|meta)\s+)*import\s+([\w'.«»]+(?:\s+[\w'.«»]+)*)", line)
+        if match:
+            modules = match.group(1).split()
+            if "all" in modules:
+                raise ValueError("unsupported import all syntax: " + line)
+            yield from modules
+        else:
+            if re.match(r"^(?:(?:public|private|meta)\s+)*import\b", line):
+                raise ValueError("unsupported import syntax: " + line)
+            return
+    if depth:
+        raise ValueError("unterminated block comment")
 
 def selftest():
     cases = [
@@ -62,6 +66,7 @@ def selftest():
         ("module\npublic import A\nmeta import B\nnamespace Foo\n", ["A","B"]),
         ("import A\n/- comment -/\nimport B\n", ["A","B"]),
         ("import A", ["A"]),
+        ("import A\nprivate theorem x : True := trivial\n", ["A"]),
     ]
     for source, expected in cases:
         actual = list(header_imports(source))
