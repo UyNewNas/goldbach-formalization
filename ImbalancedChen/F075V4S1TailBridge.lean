@@ -112,10 +112,9 @@ theorem exists_f075_v4_S1_count_with_tailPP
   obtain ⟨tau, htau, htauMax, htauLevel, N0, hN0, hPhysicalN⟩ :=
     hPhysical 1 (by norm_num)
   have hbaseCredit :
-      f075S1Base ≤ lowerGainFullRestoredBaseline Sa Sh :=
-    ((f075_certified_baseline_ge_s1Base f075S1StartA f075S1StartH).trans
-      (f075_certifiedFullBaseline_le f075S1StartA f075S1StartH)).trans
-      (f075_certifiedFullBaseline_le Sa Sh)
+      f075S1Base ≤ lowerGainFullRestoredBaseline f075S1StartA f075S1StartH :=
+    (f075_certified_baseline_ge_s1Base f075S1StartA f075S1StartH).trans
+      (f075_certifiedFullBaseline_le f075S1StartA f075S1StartH)
   refine ⟨B, hB, epsilon, hepsilon, hepsilonSmall, hepsilonMax',
     Ta, Th, m, e, rho, hTa, hTh, hepsEq, hea, heh, he, hrho, hrhoMax,
     hma, hmh, hhist, hsep, hRawCert, tau, htau, htauMax, htauLevel,
@@ -148,7 +147,7 @@ theorem exists_f075_v4_S1_count_with_tailPP
     exact_mod_cast (hsupportH q hq).le.trans hpow
   have hbudget :
       (f075S1Base - margin) * (singularSeries N / Real.log (N : ℝ)) ≤
-        (lowerGainFullRestoredBaseline Sa Sh - margin) *
+        (lowerGainFullRestoredBaseline f075S1StartA f075S1StartH - margin) *
           (singularSeries N / Real.log (N : ℝ)) :=
     mul_le_mul_of_nonneg_right
       (sub_le_sub_right hbaseCredit margin)
