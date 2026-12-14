@@ -148,6 +148,52 @@ theorem f075_active_compact_owner_third_retained (S : CompactStart)
     exact retainEven_of_newer P a b seed N tail.reverse [p2,p1,p0] h
   exact ⟨hu,hl,hr,hpref⟩
 
+
+/-- The real nonzero rounded product is linked all the way to its
+owner's third chronological prefix. The displayed three alternatives
+apply to that owner, not an independently chosen prime tuple.
+Restored-only owners and noncompact slots are outside this statement. -/
+theorem f075_active_compact_owner_W_cover_or_wall (S : CompactStart)
+    (m N cap : ℕ) (e : ℚ) (seedBuffer z0 z tau L : ℝ)
+    (hN : 1 < (N : ℝ)) (hmargin : 2*z < baselineCap seedBuffer)
+    (he : 0 < e)
+    (hmesh : logPrimeMeshStep (S.epsilon : ℝ) (startCutoff S.start : ℝ) m <
+      (e : ℝ) / 10)
+    (s d p0 p1 p2 : ℕ) (tail : List ℕ)
+    (hs : s ∈ actualSmallRosserSupport N cap z0)
+    (hd : d ∈ «universe» N cap z0 ((N : ℝ)^z))
+    (h0 : coordinate N p0 ∈ Set.Ico (S.epsilon : ℝ) (startCutoff S.start : ℝ))
+    (h1 : coordinate N p1 ∈ Set.Ico (S.epsilon : ℝ) (startCutoff S.start : ℝ))
+    (h2 : coordinate N p2 ∈ Set.Ico (S.epsilon : ℝ) (startCutoff S.start : ℝ)) :
+    let P := compactPlan S (originalLowerSourceTable S m e seedBuffer) seedBuffer
+    let a := (S.epsilon : ℝ)
+    let b := (startCutoff S.start : ℝ)
+    let seed := baselineCap seedBuffer
+    let policy := retainEven P a b seed N
+    let owner := retainedCellOwner policy N cap z0 ((N : ℝ)^z) tau (label N tau d)
+    let code := nativeThirdCode S m N p0 p1 p2
+    let C := (integerTrace P a b seed N [p2,p1,p0]).cap
+    let width := logPrimeMeshStep a b m
+    rho policy N cap z0 ((N : ℝ)^z) tau L (s*d) ≠ 0 →
+    owner.primeFactorsList.reverse = p0 :: p1 :: p2 :: tail →
+    auxiliary S code e = physical S code e + e →
+    owner ∈ «universe» N cap z0 ((N : ℝ)^z) ∧
+    label N tau owner = label N tau d ∧
+    retainEven P a b seed N owner.primeFactorsList = true ∧
+    ((physical S code e : ℝ) ≤ C ∨
+      VariableEnvelope.B (coordinate N p2) - seed ≤ 2 * (e : ℝ) + 3 / 8 * width ∨
+      (0 < seed - (coordinate N p0 + 3 * coordinate N p1) ∧
+        seed - (coordinate N p0 + 3 * coordinate N p1) ≤ 4 * width)) := by
+  dsimp only
+  intro hactive hshape hW
+  obtain ⟨hu,hl,hr,hpref⟩ :=
+    f075_active_compact_owner_third_retained S m N cap e seedBuffer z0 z tau L
+      hN hmargin s d p0 p1 p2 tail hs hd hactive hshape
+  exact ⟨hu,hl,hr,
+    f075_native_retained_W_cover_or_wall S m N e seedBuffer p0 p1 p2
+      he hmesh h0 h1 h2 hpref hW⟩
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
@@ -155,3 +201,5 @@ end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_native_third_compact_slots
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_native_retained_W_cover_or_wall
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_active_compact_owner_third_retained
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_active_compact_owner_W_cover_or_wall
