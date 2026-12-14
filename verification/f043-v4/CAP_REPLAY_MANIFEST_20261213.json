@@ -1830,6 +1830,45 @@
       ],
       "replay": "Existing three tasks still queued at initial check; no redundant job.",
       "acceptance_credit": 0
+    },
+    "uniform_mesh_width": {
+      "status": "SOURCE_CANDIDATE_NOT_COMPILED",
+      "source_commit": "440e3131d353e256193547db81df1eba346f7989",
+      "path": "verification/f043-v4/candidates/F043V4UniformMeshWidth.lean",
+      "git_blob_sha": "e4db107f5da37c33ade64f78420ee2a9a54a3f60",
+      "declarations": [
+        "fineStep_eventually_le",
+        "meshThreshold_pos",
+        "uniform_meshThreshold",
+        "meshThreshold_pays",
+        "uniform_wholeCell_mesh_width"
+      ],
+      "proof": "Finite active coarse bank has a positive common lower bound on min(original endpointPadding,delta/(R+3)); archimedean mesh threshold works for every m>=m0 and r<=R, independent of N, rho, mask and tuple. Empty active bank handled explicitly.",
+      "scope": "Fixed n, eta>0, rank cap R. Does not establish original uniform rank cap or wall-payment mesh selection; no change to global parameter order.",
+      "direct_imports": [
+        "ImbalancedChen.F043V4WholeCellEndpointReserve"
+      ],
+      "acceptance_credit": 0
+    },
+    "wholecell_beta_capacity": {
+      "status": "SOURCE_CANDIDATE_NOT_COMPILED",
+      "source_commit": "dc76ad13142604e144637dda724ff4627562c90b",
+      "path": "verification/f043-v4/candidates/F043V4WholeCellBetaCapacity.lean",
+      "git_blob_sha": "f5a0552821f151ae80ed4649270dece44969f993",
+      "declarations": [
+        "cellFactors_positive",
+        "selected_wholeCell_endpoint_monomials",
+        "selected_wholeCell_beta_envelope",
+        "W_wholeCell_beta_envelope"
+      ],
+      "proof": "Bind the actual selected program's original three pre-beta monomials to WholeCell geometry. Pay the third endpoint with B=N^epsilon uniformly, not a sampled e; use epsilon<=kappa/16 in selected and epsilon<=delta/4 in W. W uses actual 15delta/4 second margin and generic exact 2epsilon,2epsilon,39epsilon/16 costs rather than the stronger W_beta_margins hypothesis.",
+      "scope": "Original query ranges and per-key kappa,epsilon bounds explicit. Uniform endpoint envelope only: actual attached gamma support, raw beta nonzero endpoint binding, global parameter selection and PP supplier not yet closed. Historical imports and queued upstream replay unresolved.",
+      "direct_imports": [
+        "ImbalancedChen.F043V4UniformMeshWidth",
+        "ImbalancedChen.P5OriginalOrdinaryWholeAtomMonomials",
+        "ImbalancedChen.P5ActualSmallBetaMonomialCost"
+      ],
+      "acceptance_credit": 0
     }
   }
 }
