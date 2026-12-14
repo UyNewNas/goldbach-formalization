@@ -208,7 +208,8 @@ theorem roughGate_mem_affineStrip {r n m : ℕ} {eta : ℚ} {rho : ℝ}
     have hs := Finset.single_le_sum
       (f := fun g : GateSlot r => ‖row g‖) (fun _ _ => norm_nonneg _) (Finset.mem_univ g)
     linarith
-  exact h.trans (mul_le_mul_of_nonneg_right hnorm (wallWidth_nonneg m))
+  simpa [roughWallLinear,roughWallHeight,roughForm,roughHeight] using
+    (h.trans (mul_le_mul_of_nonneg_right hnorm (wallWidth_nonneg m)))
 
 theorem roughLower_mem_affineStrip {r n m : ℕ} {eta : ℚ} {rho : ℝ}
     {v : Fin r → ℝ} {i : Fin r}
@@ -216,8 +217,13 @@ theorem roughLower_mem_affineStrip {r n m : ℕ} {eta : ℚ} {rho : ℝ}
     v ∈ primeAffineWallStrip (roughWallLinear r n) (roughWallHeight r n eta rho)
       ((2+∑ g : GateSlot r, ‖row g‖)*wallWidth m) := by
   refine ⟨(Fintype.equivFin (RoughWallIndex r n)) (RoughWallIndex.lower i), ?_⟩
-  exact h.trans (mul_le_mul_of_nonneg_right (by norm_num; positivity)
-    (wallWidth_nonneg m))
+  have hscale : (1:ℝ) ≤ 2+∑ g : GateSlot r, ‖row g‖ := by
+    have hs : 0≤∑ g : GateSlot r, ‖row g‖ :=
+      Finset.sum_nonneg fun _ _ => norm_nonneg _
+    linarith
+  have hwidth : wallWidth m ≤ (2+∑ g : GateSlot r, ‖row g‖)*wallWidth m := by
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right hscale (wallWidth_nonneg m)
+  simpa [roughWallLinear,roughWallHeight,roughForm,roughHeight] using h.trans hwidth
 
 theorem roughUpper_mem_affineStrip {r n m : ℕ} {eta : ℚ} {rho : ℝ}
     {c : CoarseGrid n} {v : Fin r → ℝ} {i : Fin r}
@@ -226,8 +232,13 @@ theorem roughUpper_mem_affineStrip {r n m : ℕ} {eta : ℚ} {rho : ℝ}
       ((2+∑ g : GateSlot r, ‖row g‖)*wallWidth m) := by
   refine ⟨(Fintype.equivFin (RoughWallIndex r n))
     (RoughWallIndex.upper c i), ?_⟩
-  exact h.trans (mul_le_mul_of_nonneg_right (by norm_num; positivity)
-    (wallWidth_nonneg m))
+  have hscale : (1:ℝ) ≤ 2+∑ g : GateSlot r, ‖row g‖ := by
+    have hs : 0≤∑ g : GateSlot r, ‖row g‖ :=
+      Finset.sum_nonneg fun _ _ => norm_nonneg _
+    linarith
+  have hwidth : wallWidth m ≤ (2+∑ g : GateSlot r, ‖row g‖)*wallWidth m := by
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right hscale (wallWidth_nonneg m)
+  simpa [roughWallLinear,roughWallHeight,roughForm,roughHeight] using h.trans hwidth
 
 #print axioms markForm_ne_zero
 #print axioms roughForm_ne_zero
