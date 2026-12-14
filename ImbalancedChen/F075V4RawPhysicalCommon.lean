@@ -48,7 +48,7 @@ def F075RawHistoryCertificate
               lowerGainFiveIntegral Th m e rho))) ∧
   TendstoUniformlyOn
     (fun m s => suzukiOddSourceUpperPartialSum m s)
-    suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) (19 / 125)) ∧
+    suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) 4) ∧
   Tendsto
     (fun epsilon : ℝ =>
       3 * ((36 / (1863 / 56000 : ℝ)^2) * f075OrderedTailIntegral 2 (19 / 125) epsilon +
@@ -135,7 +135,7 @@ theorem exists_f075_raw_physical_common
       TendstoUniformlyOn
         (fun m s => suzukiOddSourceUpperPartialSum m s)
         suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) (19 / 125)) :=
-    f075_raw_rev1_actual_source_uniform_on_compact (19 / 125)
+    f075_raw_rev1_actual_source_uniform_on_compact 4
   let tailC : ℝ := 36 / (1863 / 56000 : ℝ)^2
   have hTailC : 0 ≤ tailC := by positivity
   have hTailH : 0 < (19 / 125 : ℝ) := by norm_num
