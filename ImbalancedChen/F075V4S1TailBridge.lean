@@ -123,7 +123,8 @@ theorem exists_f075_v4_S1_count_with_tailPP
   filter_upwards [hcount, eventually_ge_atTop N0, eventually_singularNormalization_pos]
     with N hcountN hN hnorm
   intro hEven
-  obtain ⟨_hdivA, _hdivH, _habsA, _habsH, hsupportA, hsupportH, hphysBound⟩ :=
+  obtain ⟨_hdivA, _hdivH, _habsA, _habsH, hsupportA, hsupportH, hphysBound,
+    _hEachA, _hEachH, _harithA, _harithH⟩ :=
     hPhysicalN N hN hEven
   have hN2 : 2 ≤ N := hN0.trans hN
   have hN1 : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
