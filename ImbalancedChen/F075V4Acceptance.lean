@@ -28,6 +28,15 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #check f075_fourth_inherit_eq
 #check f075_fifth_inherit_eq
 #check exists_f075_actual_joint_gate_reserve
+#check f075_actual_source_row_eq
+#check f075_actual_checkedCap_eq_selected
+#check f075_sourceIndex_none_iff
+#check f075_actual_checkedCap_covers_candidate
+#check f075_tent_candidate_of_checked_gates
+#check f075_W_candidate_of_native_geometry
+#check f075_actual_third_cap_covers_native_W
+#check f075_actual_checked_label_cover
+#check f075_actual_native_W_cover
 #check F075RawHistoryCertificate
 #check exists_f075_raw_physical_common
 #check f075_raw_rev1_actual_source_uniform_Ioc
@@ -65,6 +74,15 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #print axioms f075_fourth_inherit_eq
 #print axioms f075_fifth_inherit_eq
 #print axioms exists_f075_actual_joint_gate_reserve
+#print axioms f075_actual_source_row_eq
+#print axioms f075_actual_checkedCap_eq_selected
+#print axioms f075_sourceIndex_none_iff
+#print axioms f075_actual_checkedCap_covers_candidate
+#print axioms f075_tent_candidate_of_checked_gates
+#print axioms f075_W_candidate_of_native_geometry
+#print axioms f075_actual_third_cap_covers_native_W
+#print axioms f075_actual_checked_label_cover
+#print axioms f075_actual_native_W_cover
 #print axioms F075RawHistoryCertificate
 #print axioms exists_f075_raw_physical_common
 #print axioms f075_raw_rev1_actual_source_uniform_Ioc
