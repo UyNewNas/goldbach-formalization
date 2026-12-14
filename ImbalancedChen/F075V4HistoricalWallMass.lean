@@ -152,9 +152,11 @@ theorem exists_f075_common_buffered_wall_budget
           f075HistoricalMissMass Sh m rho N < eta := by
   have h := show 0 < eta/4 by positivity
   obtain ⟨wa,hwa,Na,hNa,ha⟩ := exists_f075_buffered_historical_miss_mass_lt
+    (a := (Sa.epsilon : ℝ)) (b := (startCutoff Sa.start : ℝ))
     (by exact_mod_cast Sa.epsilon_pos) (by exact_mod_cast Sa.epsilon_lt_start)
     (eta/4) h
   obtain ⟨wh,hwh,Nh,hNh,hh⟩ := exists_f075_buffered_historical_miss_mass_lt
+    (a := (Sh.epsilon : ℝ)) (b := (startCutoff Sh.start : ℝ))
     (by exact_mod_cast Sh.epsilon_pos) (by exact_mod_cast Sh.epsilon_lt_start)
     (eta/4) h
   refine ⟨min wa wh, lt_min hwa hwh, max Na Nh, hNa.trans (le_max_left _ _), ?_⟩
