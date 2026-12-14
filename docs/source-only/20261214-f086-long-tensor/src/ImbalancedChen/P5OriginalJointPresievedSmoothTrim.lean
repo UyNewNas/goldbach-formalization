@@ -219,6 +219,45 @@ theorem eventually_actual_smooth_singleton_residual_paid
       simp only [pow_zero,pow_one,one_mul,mul_one] at hcap htrim
       linarith
 
+/-- The independent PP source has ONE original slot. Use the literal
+chi=1-eta of the historical atlas in the exact dyadic partition, without
+adding any of the modulus labels to the source rank. -/
+theorem actual_retained_singleton_eq_original_charts
+    (n N : ℕ) (etaQ : ℚ) (w B trim : ℝ) (E : ℕ×ℕ→Prop) :
+    Part3.primeProductSignedError 1 N N (activeSupport n N etaQ w B E)
+      (jointPresievedSigma n N etaQ w B E)
+      (P5S1SingletonPP.singletonWeight N (singletonTrimWeight N trim)) =
+      ∑ j∈Fintype.piFinset (fun _ : Fin 1 => Finset.range (Nat.log 2 N+2)),
+        Part3.primeProductSignedError 1 N N (activeSupport n N etaQ w B E)
+          (jointPresievedSigma n N etaQ w B E)
+          (fun p=>singletonTrimWeight N trim (p 0).val *
+            Part3.originalDyadicChartWeight ActualEtaPsiOccurrenceBudget.chi 0 j p) := by
+  unfold P5S1SingletonPP.singletonWeight
+  apply Part3.primeProductSignedError_eq_sum_originalDyadicCharts
+  · intro s hs
+    simp [ActualEtaPsiOccurrenceBudget.chi,eta_zero hs]
+  · intro s hs
+    simp [ActualEtaPsiOccurrenceBudget.chi,eta_one hs]
+  · intro p hp _ i
+    have hprime := (Finset.mem_filter.mp hp).2 i
+    have hi : (1:ℝ)≤(p i).val := by exact_mod_cast hprime.one_le
+    norm_num
+    linarith only [hi]
+  · intro p hp _ i
+    have hindex : (0:ℤ)-1+((Nat.log 2 N+2:ℕ):ℤ) =
+        ((Nat.log 2 N+1:ℕ):ℤ) := by omega
+    rw [hindex,zpow_natCast,div_le_one (by positivity)]
+    exact_mod_cast (Nat.le_of_lt_succ (p i).isLt).trans
+      (Nat.lt_pow_succ_log_self (by decide : 1<(2:ℕ)) N).le
+
+theorem retained_singleton_chart_count (N : ℕ) :
+    (Fintype.piFinset (fun _ : Fin 1=>Finset.range (Nat.log 2 N+2))).card =
+      Nat.log 2 N+2 := by
+  simp [Fintype.card_piFinset]
+
+#print axioms actual_retained_singleton_eq_original_charts
+#print axioms retained_singleton_chart_count
+
 #print axioms weighted_low_singleton_primitive_pointwise
 #print axioms weighted_low_singleton_signed_sum_le
 #print axioms singletonTrimWeight_eq_historical
