@@ -1,4 +1,5 @@
 import ImbalancedChen.F075V4CertifiedCommonPhysical
+import ImbalancedChen.P5OriginalS1StartCount
 
 /-!
 Dedicated F075 verification root. No global root or unrelated build queue
@@ -10,6 +11,15 @@ axiom output must be checked against the pinned source and toolchain.
 
 open ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
+#check rawFullStart_restoration_eq
+#check rawFullStart_restoration_finset
+#check tendsto_originalLowerSource_restore
+#check exists_originalLowerSource_certified_raw_gain
+#check exists_originalLowerSource_certified_physical_density
+#check compiledTailPP
+#check eventually_sourceBank_restored_starts_sharpError_sub_tailPP_normalized
+#check eventually_grouped_starts_lower_with_tailPP
+#check exists_S1_grouped_starts_count_with_tailPP
 #check f075_raw_rev1_actual_source_uniform_Ioc
 #check exists_f075_actual_odd_gain_finite_source_threshold
 #check exists_f075_grouped_mixed_six_finite_source_threshold
@@ -29,6 +39,15 @@ open ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #check f075_certifiedFullBaseline_le
 #check exists_f075_certified_common_physical_density
 
+#print axioms rawFullStart_restoration_eq
+#print axioms rawFullStart_restoration_finset
+#print axioms tendsto_originalLowerSource_restore
+#print axioms exists_originalLowerSource_certified_raw_gain
+#print axioms exists_originalLowerSource_certified_physical_density
+#print axioms compiledTailPP
+#print axioms eventually_sourceBank_restored_starts_sharpError_sub_tailPP_normalized
+#print axioms eventually_grouped_starts_lower_with_tailPP
+#print axioms exists_S1_grouped_starts_count_with_tailPP
 #print axioms f075_raw_rev1_actual_source_uniform_Ioc
 #print axioms exists_f075_actual_odd_gain_finite_source_threshold
 #print axioms exists_f075_grouped_mixed_six_finite_source_threshold
