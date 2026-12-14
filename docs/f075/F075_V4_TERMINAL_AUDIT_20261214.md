@@ -73,3 +73,50 @@ blueprint must be consulted for exact node acceptance criteria.
 F043 same-coefficient signed PP and the downstream endpoint are not
 proved here. Do not mark F075 ACCEPTED from this static audit or from a
 queued task.
+
+
+## Canonical restoration and final signed-tail boundary (2026-12-14)
+
+The source-table policy is not an invented replacement for the original
+old-fourth-exit splice. In the pinned source:
+
+- `P5OriginalSourceBankRestoredSupport.sourceBankRestoredPolicyFromTable`
+  is definitionally `restoredStartRetain` applied to the original
+  `retainEven (compactPlan S table rho)`, the literal
+  `restoreFamilyPick sourceBank`, and `restoreFamilyLevel` using the
+  certified `qCap box (winningCode box)`.
+- `P5OriginalStartsOwnCubeRestore.rawFullStart_restoration_eq` and
+  `rawFullStart_restoration_finset` are the exact finite density
+  replacement identities. The first says the old selected fourth-exit
+  contribution is zero and the restored continuation contributes the
+  actual prime reciprocal product times its gated lower residual density;
+  unselected histories cancel. The second combines the disjoint sourceBank
+  family against one common old policy.
+- The W-inclusive source table is `originalLowerSourceTable`; its W
+  candidate is explicitly index 32 and has its own selected-W supplier.
+  The table's cap-three bound is conditional on the existing W-cover
+  estimate and fixed mesh, not a new distribution theorem.
+- `P5OriginalLowerSourceRestore.exists_originalLowerSource_certified_raw_gain`
+  consumes the exact F073 source-bank integral floor
+  5900940623085383187303 / 2^80 on that same source-table restoration
+  policy. Its companion physical-density theorem preserves the same rho,
+  beta coefficient, rounded policy and strict 299/500 level.
+- `P5OriginalS1StartCount.exists_S1_grouped_starts_count_with_tailPP`
+  is the next actual count consumer. It returns the same first-start
+  `ra` and restored second-start `rh`, with the original 3:1
+  multiplicity, and leaves exactly
+  `3 * compiledTailPP(B,epsilon,N,cutoffA,tau,ra) +
+  compiledTailPP(B,epsilon,N,cutoffH,tau,rh)` on the left. The source
+  `P5OriginalStartsClassicalTail` explicitly says it makes no signed PP
+  smallness assertion. This is the real remaining F043/same-rho signed
+  distribution payment; it must not be hidden inside the physical-density
+  estimate or treated as zero.
+
+The dedicated terminal root now explicitly exports and axiom-audits the
+canonical exact restoration identities, the source-table certified raw and
+physical suppliers, the same-policy signed-tail decomposition, and the S1
+count consumer, in addition to the 18 earlier F075 declarations. This
+raises the static root inventory to 27 checks and 27 axiom print commands.
+It remains a source-level audit until the root is strictly compiled and
+independently replayed. The S1 theorem is an existing supplier and its
+signed tail is still unpaid; therefore this update does not close F075.
