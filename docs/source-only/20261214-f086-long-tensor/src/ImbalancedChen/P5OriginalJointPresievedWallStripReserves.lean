@@ -101,10 +101,11 @@ theorem exists_mesh_inside_projected_wall_reserves
       Finset.sum_nonneg fun r hr => (roughWallScale_pos r).le
     linarith
   have hnonneg : 0 ≤ wallWidth m := wallWidth_nonneg m
+  have hmMark : C*wallWidth m < deltaMark := hm.trans_le (min_le_left _ _)
+  have hmRough : C*wallWidth m < deltaRough := hm.trans_le (min_le_right _ _)
   refine ⟨m, ?_, ?_⟩
-  · exact (mul_le_mul_of_nonneg_right hmarkC hnonneg).trans_lt
-      (by simpa [C] using hm)
-  · simpa [C] using hm
+  · exact (mul_le_mul_of_nonneg_right hmarkC hnonneg).trans_lt hmMark
+  · simpa [C] using hmRough
 
 /-- Narrow strips are contained in wider strips for the same actual
 finite affine family and the same moving heights. -/
