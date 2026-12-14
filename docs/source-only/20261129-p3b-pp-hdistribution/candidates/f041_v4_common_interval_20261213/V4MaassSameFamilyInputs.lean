@@ -2,6 +2,8 @@ import V4MaassNativeConsumer
 import V4MaassComplete
 import V4MaassZero
 
+set_option maxHeartbeats 3200000
+
 /-! F041.M: same-family application of the already checked local transfers.
 P19/P20 are definitionally the descent of the selected classical family;
 P21--P25 use that very family. The classical AE cusp completeness and
@@ -25,7 +27,6 @@ open ActualCompactBruhatKernel20261025a (horizontalPoint)
 suppliers to one classical family, keeping the P19--P25 literal binders.
 The classical approximation premise is exactly the premise of M.complete,
 not an assumption of completeness in the Lean annihilator. -/
-set_option maxHeartbeats 1600000 in
 theorem v4_maass_same_classical_family_inputs
     {JMaass : ℕ+ → Type}
     (eigenvalue : ∀ z, JMaass z → ℝ)
