@@ -1,4 +1,5 @@
 import ImbalancedChen.P5OriginalLowerGainBaseline
+import ImbalancedChen.F075V4RawRev1
 
 /-!
 F075.raw / raw.rev2 (V4) source candidate.
@@ -113,6 +114,15 @@ theorem exists_f075_raw_common_history_witness
     have hb := (hN1 N ((le_max_left _ _).trans hN) ⟨by omega, hEven⟩).le
     have hs := (le_div_iff₀ (singularSeries_pos N)).mp hb
     exact (div_le_iff₀ hlog).mpr hs
+
+
+/-- The raw common-history consumer carries the independently proved
+compact-uniform positive residual limit from F075.raw.rev1. -/
+theorem f075_raw_rev1_actual_uniform_certificate (S : ℝ) :
+    TendstoUniformlyOn
+      (fun m s => suzukiOddSourceUpperPartialSum m s)
+      suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) S) :=
+  f075_raw_rev1_actual_source_uniform_on_compact S
 
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
