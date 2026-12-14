@@ -5,8 +5,10 @@ F075.raw / raw.rev2 (V4) source candidate.
 Retain the ordinary-root reserve, grouped six-integral approximation,
 and normalized six-gain limit on the SAME original coarse tables and
 restoration buffer before selecting any physical beta or rounding mesh.
-This reuses the existing raw limit; it does not discharge the separate
-V4 raw.rev1 uniform small-residual cutoff or audit the ideal domains.
+This reuses the existing raw limit and the common six-integral cutoff
+consumer. The explicit logarithmic small-last-coordinate tail still needs
+a Lean integral bridge; the ideal domains and all F075 closure conditions
+remain subject to audit.
 -/
 
 namespace ImbalancedChen.P5OriginalRestoreThirdEnvelope
