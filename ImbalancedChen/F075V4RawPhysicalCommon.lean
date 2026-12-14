@@ -1,6 +1,6 @@
 import ImbalancedChen.F075V4RawCommonHistory
 import ImbalancedChen.F075V4CommonPhysicalEach
-import ImbalancedChen.F075V4FreshGateMargin
+import ImbalancedChen.F075V4JointGateReserve
 
 /-!
 F075 V4: same-history raw-to-physical handoff.
@@ -60,16 +60,7 @@ def F075RawHistoryCertificate
          (36 / (1863 / 56000 : ℝ)^2) * f075OrderedTailIntegral 3 (19 / 125) epsilon +
          (36 / (1863 / 56000 : ℝ)^2) * f075OrderedTailIntegral 4 (19 / 125) epsilon))
     (𝓝[>] (0 : ℝ)) (𝓝 0) ∧
-  (∃ d : ℝ, 0 < d ∧ F075RestoreGateReserve rho d) ∧
-  (∃ d : ℝ, 0 < d ∧
-    ∀ S : CompactStart, (S = Ta ∨ S = Th) →
-      ∀ (rank : Fin 6) (code : P2OriginalLowerSelectedCapConstructor.Code m) (k : ℕ),
-        lowerSourceIndex S rank
-          (P2OriginalLowerSelectedCapConstructor.prefixCode rank.val code) e
-          (f075SourceIncomingCap S e rho rank code) = some k →
-        F075FreshGateMargin S rank
-          (P2OriginalLowerSelectedCapConstructor.prefixCode rank.val code) e
-          (f075SourceIncomingCap S e rho rank code) k d) ∧
+  (∃ d : ℝ, 0 < d ∧ F075ActualGateReserve Ta Th m e rho d) ∧
   ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ Nraw : ℕ, 2 ≤ Nraw ∧
     ∀ N : ℕ, Nraw ≤ N → Even N →
       (∀ d : ℕ, d0 ≤ d →
@@ -163,7 +154,7 @@ theorem exists_f075_raw_physical_common
     f075_raw_rev2_six_ordered_tail_certificate tailC (19 / 125) hTailC hTailH
   have hRawCert : F075RawHistoryCertificate Sa Sh Ta Th m e rho (delta / 2) :=
     ⟨hOrd, happrox, hSixN, hRawUniform, by simpa only [tailC] using hRawTail,
-      hreserve, exists_f075_both_actual_fresh_gate_margin Ta Th m e rho, hRawData⟩
+      exists_f075_actual_joint_gate_reserve Ta Th m e rho hreserve, hRawData⟩
   obtain ⟨epsilon, hepsilon, heSmall, heMax, hPhysical⟩ :=
     exists_originalLowerSource_common_physical_density_each (delta / 2) epsilonMax hd2 hE
   refine ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh,
