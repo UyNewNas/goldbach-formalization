@@ -30,7 +30,7 @@
   "native_chart": {
     "source_commit": "3224b8599627d9114635b0908c695b4ac964cf74",
     "strict_task": "c8dadfac21ab4698be7388cafb860f29",
-    "state": "queued",
+    "state": "awaiting overlay retry",
     "classification": "candidate; requires native object dependencies and strict plus kernel replay",
     "first_attempt": {
       "task_id": "c8dadfac21ab4698be7388cafb860f29",
@@ -40,7 +40,7 @@
   },
   "chart_laplacian": {
     "source_commit": "ab02329b13b0d577b1392a9fb6b1e4040e160f9c",
-    "state": "strict compilation queued as first stage of combined task 406aa855492942b7a40009ae5773816a",
+    "state": "awaiting overlay retry",
     "first_attempt": {
       "task_id": "406aa855492942b7a40009ae5773816a",
       "exit_code": 1,
@@ -61,7 +61,7 @@
     "source_commit": "617a8e6c08d7af8bfbe0e0ecd452edb8c255d1a4",
     "classification": "source candidate; exact original normalized chart C2/PDE conclusions conditional on same native quotient representative C2/PDE",
     "strict_task": "406aa855492942b7a40009ae5773816a",
-    "state": "queued",
+    "state": "awaiting prerequisites",
     "requires": [
       "V4MaassNativeChart.olean",
       "V4MaassChartLaplacian.olean"
@@ -71,9 +71,11 @@
   "queue_note": "Cancelled redundant read-only lookup a08cdee904404c7682432e6ce7b72e99; no other task cancelled. Combined command searches dependencies and conditionally compiles PDE after successful chart Laplacian and available native chart object.",
   "retry": {
     "task_id": "bfd453e3bc9b44cc9b43ac5a5c17414d",
-    "state": "queued",
+    "state": "failed",
     "object_root": "/workspace/b-f041-actual-basis-20261209.hOGspV/lib",
-    "scope": "native chart, chart Laplacian, then native PDE if both pass"
+    "scope": "native chart, chart Laplacian, then native PDE if both pass",
+    "exit_code": 1,
+    "reason": "first two SHA256 matched; third required object missing (broken symlink) before any elaboration"
   },
   "native_consumer": {
     "source_commit": "5b76a6ac2c8de326891e16ee551d5cdb5d700231",
@@ -103,17 +105,38 @@
     }
   },
   "recovery": {
-    "classification": "historical acceptance receipts; current physical availability not verified",
+    "classification": "three historical object bytes physically verified, full import closure not yet verified",
     "receipt": "evidence/f041_maass_fourier_global_20261208/compile-records.json",
     "historical_object_sha256": {
       "Part3ActualMaassFourierODE": "562ec60a72b95502ba2b9e71e3ec9c561743a28979c78642c19669f8dc69f715",
-      "Part3CanonicalHighStripRawEnergy": "02fb5bd689fb9db952f0f232a11e357640017794e28fa04603a060c78114518e"
+      "Part3CanonicalHighStripRawEnergy": "02fb5bd689fb9db952f0f232a11e357640017794e28fa04603a060c78114518e",
+      "Part3NormalizedCuspHighTailMeasure": "c26904428233e3df7aebc18e0e20ccbd4fd331e034e6f98c38c905fca1998180"
     },
     "historical_restore": "/workspace/b-f041-maass-global-20261208-kmex31dz/restore-q1i6rigr/extracted/lib",
     "historical_parent": "/workspace/b-f043-loghalf-20261208-n7o15ka5/lean-path.txt",
     "actual_basis_receipt": "evidence/f041_actual_maass_basis_binding_20261209/receipt.json",
     "actual_basis_root": "/workspace/b-f041-actual-basis-20261209.hOGspV/lib",
-    "notes": "Incremental archive, not standalone. Verify actual objects and transitive imports before acceptance; no replacement of original definitions."
+    "notes": "Incremental archive, not standalone. Verify actual objects and transitive imports before acceptance; no replacement of original definitions.",
+    "normalized_tail_receipt": "evidence/f041_normalized_cusp_tail_20261202/compiler/source_object_bindings.json",
+    "lookup_task": "6fdd4864222541aba316d8f9c661e5ef",
+    "lookup_exit_code": 0,
+    "physical_tail": "/workspace/f030-block111-120-20261211.6Q90lq/lib/ImbalancedChen/Part3NormalizedCuspHighTailMeasure.olean",
+    "missing_aliases": [
+      "Part3NormalizedCuspHighTailMeasure",
+      "Part3Gamma0GeneralCuspUnitPeriod",
+      "Part3Gamma0QuotientConullTransport"
+    ]
   },
-  "secondary_compiler": "unavailable: HTTP 429"
+  "secondary_compiler": "unavailable: HTTP 429",
+  "overlay_retry": {
+    "task_id": "cfba2d21de3e44e291bbc480cfdf00eb",
+    "state": "queued",
+    "policy": "new isolated alias overlay: valid original F041 objects first, fill absent objects from actual F030 historical cache; record provenance and check three explicit object pins; no modification to donor workspaces; other fallback objects require successful import and kernel replay",
+    "modules": [
+      "V4MaassNativeChart",
+      "V4MaassChartLaplacian",
+      "V4MaassNativePDE",
+      "V4MaassNativeConsumer"
+    ]
+  }
 }
