@@ -1351,5 +1351,106 @@ theorem f075_raw_five_kernel_uniform (S : CompactStart) (t : Fin 5 → ℝ)
   simpa only [f089FullGap] using f089_five_bound S t ht
 
 
+
+/- F075 raw.rev1: exact scalar polynomial in the logarithmic tail formula.
+   The ordered-simplex integral bridge is kept separate below; these
+   lemmas formalize its rank-3/4/5 coefficients and the original 3+1 sum. -/
+
+def f075LogTailPolynomial (r : ℕ) (L : ℝ) : ℝ :=
+  ∑ k ∈ Finset.range r, L ^ k / (Nat.factorial k : ℝ)
+
+theorem f075LogTailPolynomial_three (L : ℝ) :
+    f075LogTailPolynomial 3 L = 1 + L + L ^ 2 / 2 := by
+  norm_num [f075LogTailPolynomial, Finset.sum_range_succ]
+
+theorem f075LogTailPolynomial_four (L : ℝ) :
+    f075LogTailPolynomial 4 L = 1 + L + L ^ 2 / 2 + L ^ 3 / 6 := by
+  norm_num [f075LogTailPolynomial, Finset.sum_range_succ]
+
+theorem f075LogTailPolynomial_five (L : ℝ) :
+    f075LogTailPolynomial 5 L =
+      1 + L + L ^ 2 / 2 + L ^ 3 / 6 + L ^ 4 / 24 := by
+  norm_num [f075LogTailPolynomial, Finset.sum_range_succ]
+
+theorem f075LogTailPolynomial_nonneg (r : ℕ) {L : ℝ} (hL : 0 ≤ L) :
+    0 ≤ f075LogTailPolynomial r L := by
+  unfold f075LogTailPolynomial
+  apply Finset.sum_nonneg
+  intro k hk
+  exact div_nonneg (pow_nonneg hL _) (Nat.cast_nonneg _)
+
+/-- Closed form of the exact ordered-simplex tail mass derived in the
+F075 raw.rev1 note. -/
+def f075LogTailMass (r : ℕ) (h epsilon : ℝ) : ℝ :=
+  epsilon * f075LogTailPolynomial r (Real.log (h / epsilon))
+
+theorem f075LogTailMass_nonneg (r : ℕ) {h epsilon : ℝ}
+    (hepsilon : 0 < epsilon) (hcut : epsilon ≤ h) :
+    0 ≤ f075LogTailMass r h epsilon := by
+  have hratio : (1 : ℝ) ≤ h / epsilon :=
+    (le_div_iff₀ hepsilon).2 (by linarith)
+  unfold f075LogTailMass
+  exact mul_nonneg hepsilon.le
+    (f075LogTailPolynomial_nonneg r (Real.log_nonneg hratio))
+
+theorem f075LogTailMass_three {h epsilon : ℝ} :
+    f075LogTailMass 3 h epsilon =
+      epsilon * (1 + Real.log (h / epsilon) +
+        (Real.log (h / epsilon)) ^ 2 / 2) := by
+  rw [f075LogTailMass, f075LogTailPolynomial_three]
+
+theorem f075LogTailMass_four {h epsilon : ℝ} :
+    f075LogTailMass 4 h epsilon =
+      epsilon * (1 + Real.log (h / epsilon) +
+        (Real.log (h / epsilon)) ^ 2 / 2 +
+        (Real.log (h / epsilon)) ^ 3 / 6) := by
+  rw [f075LogTailMass, f075LogTailPolynomial_four]
+
+theorem f075LogTailMass_five {h epsilon : ℝ} :
+    f075LogTailMass 5 h epsilon =
+      epsilon * (1 + Real.log (h / epsilon) +
+        (Real.log (h / epsilon)) ^ 2 / 2 +
+        (Real.log (h / epsilon)) ^ 3 / 6 +
+        (Real.log (h / epsilon)) ^ 4 / 24) := by
+  rw [f075LogTailMass, f075LogTailPolynomial_five]
+
+theorem f075LogTailPolynomial_three_le_five {L : ℝ} (hL : 0 ≤ L) :
+    f075LogTailPolynomial 3 L ≤ f075LogTailPolynomial 5 L := by
+  rw [f075LogTailPolynomial_three, f075LogTailPolynomial_five]
+  nlinarith [pow_nonneg hL 3, pow_nonneg hL 4]
+
+theorem f075LogTailPolynomial_four_le_five {L : ℝ} (hL : 0 ≤ L) :
+    f075LogTailPolynomial 4 L ≤ f075LogTailPolynomial 5 L := by
+  rw [f075LogTailPolynomial_four, f075LogTailPolynomial_five]
+  nlinarith [pow_nonneg hL 4]
+
+/-- The rank-3/4/5 tails at both original starts, after the original
+3+1 multiplicities, are bounded by twelve copies of the rank-five
+polynomial tail. -/
+theorem f075_six_log_tail_weighted_bound
+    {C epsilon L : ℝ} (hC : 0 ≤ C) (hepsilon : 0 ≤ epsilon) (hL : 0 ≤ L) :
+    3 * (C * epsilon * f075LogTailPolynomial 3 L +
+         C * epsilon * f075LogTailPolynomial 4 L +
+         C * epsilon * f075LogTailPolynomial 5 L) +
+      (C * epsilon * f075LogTailPolynomial 3 L +
+         C * epsilon * f075LogTailPolynomial 4 L +
+         C * epsilon * f075LogTailPolynomial 5 L) ≤
+      12 * C * epsilon * f075LogTailPolynomial 5 L := by
+  have hA : 0 ≤ C * epsilon := mul_nonneg hC hepsilon
+  have h3 := mul_le_mul_of_nonneg_left
+    (f075LogTailPolynomial_three_le_five hL) hA
+  have h4 := mul_le_mul_of_nonneg_left
+    (f075LogTailPolynomial_four_le_five hL) hA
+  have h5 : 0 ≤ C * epsilon * f075LogTailPolynomial 5 L :=
+    mul_nonneg hA (f075LogTailPolynomial_nonneg 5 hL)
+  calc
+    _ = 4 * (C * epsilon * f075LogTailPolynomial 3 L +
+        C * epsilon * f075LogTailPolynomial 4 L +
+        C * epsilon * f075LogTailPolynomial 5 L) := by ring
+    _ ≤ 4 * (3 * (C * epsilon * f075LogTailPolynomial 5 L)) := by
+      nlinarith
+    _ = 12 * C * epsilon * f075LogTailPolynomial 5 L := by ring
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
