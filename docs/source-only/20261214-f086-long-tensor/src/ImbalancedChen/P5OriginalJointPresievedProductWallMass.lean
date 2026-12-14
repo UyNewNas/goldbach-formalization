@@ -1,4 +1,4 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib
 
 /-!
 F086 V4: exact finite product-mass inequality for a two-sided wall cover.
@@ -10,7 +10,7 @@ product masses. SOURCE ONLY / UNCOMPILED.
 namespace ImbalancedChen.P5Z.OriginalJointPresievedLongTensor
 
 noncomputable section
-open scoped BigOperators
+open scoped Classical BigOperators
 
 theorem sum_product_wall_cover_le
     {α β γ : Type*} [DecidableEq α] [DecidableEq β] [DecidableEq γ]
@@ -56,7 +56,7 @@ theorem sum_product_wall_cover_le
   have hsumSubset :
       (∑ x ∈ T, wa x.1 * wb x.2) ≤
         ∑ x ∈ U ∪ V, wa x.1 * wb x.2 :=
-    Finset.sum_le_sum_of_subset_of_nonneg hsub hpairNonneg
+    Finset.sum_le_sum_of_subset_of_nonneg hsub (fun x hx _ => hpairNonneg x hx)
   have hsumUnion :
       (∑ x ∈ U ∪ V, wa x.1 * wb x.2) ≤
         (∑ x ∈ U, wa x.1 * wb x.2) +
@@ -67,8 +67,10 @@ theorem sum_product_wall_cover_le
           (if x ∈ V then wa x.1 * wb x.2 else 0) := by
       intro x hx
       have hw := hpairNonneg x hx
-      by_cases hU : x ∈ U <;> by_cases hV : x ∈ V <;>
-        simp [hU,hV] <;> linarith [hw]
+      by_cases hU : x ∈ U
+      · by_cases hV : x ∈ V <;> simp [hU,hV] <;> linarith
+      · have hV := (Finset.mem_union.mp hx).resolve_left hU
+        simp [hU,hV]
     calc
       _ ≤ ∑ x ∈ U ∪ V,
           ((if x ∈ U then wa x.1 * wb x.2 else 0) +
