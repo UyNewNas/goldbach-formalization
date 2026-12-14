@@ -1,4 +1,5 @@
 import Mathlib.Topology.UniformSpace.Dini
+import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiLowerSieveAmplitudeLimit
 import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiLowerSieveFactorEvenLimitBridge
 import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiProposition118SourceSeriesPairing
 import MathlibNt.SieveTheory.LiLiuPrereqWFCoarseDensitySource
@@ -87,6 +88,17 @@ theorem f075_raw_rev1_partial_sum_first_cube
     hm (by norm_num : (1 : ℝ) ≤ 3) (by norm_num : (3 : ℝ) ≤ 3)
   linarith
 
+/-- The same first-cube identity on the literal finite odd source
+layer used by the Rosser upper residual, not merely on its notation as a
+partial sum. -/
+theorem f075_raw_rev1_finite_odd_source_layer
+    (m : ℕ) {s : ℝ} (hs1 : 1 < s) (hs3 : s ≤ 3) :
+    s * finiteSourceLayer 1 2 (2 * m + 1) s =
+      3 * finiteSourceLayer 1 2 (2 * m + 1) 3 + (3 - s) := by
+  rw [finiteSourceLayer_two_mul_add_one_eq_oddPartialSum,
+    finiteSourceLayer_two_mul_add_one_eq_oddPartialSum]
+  exact f075_raw_rev1_partial_sum_first_cube (m + 1) (by omega) hs1 hs3
+
 /-- The empty-tail correction is strictly positive below the first-cube
 endpoint; hence this reassignment is used only in the positive residual
 direction. -/
@@ -170,4 +182,5 @@ end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_empty_continuation
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_layer_reindex
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_partial_sum_first_cube
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_finite_odd_source_layer
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_partial_sums_uniform_on_compact
