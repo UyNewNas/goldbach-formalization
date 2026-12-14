@@ -80,7 +80,10 @@ theorem shifted_mass_limit {u v : ℝ} (hu : 0<u) (huv : u<v) :
               have hPp : (N:ℝ)^u≤(p:ℝ) := le_of_lt hlo
               exact (reciprocal_shift_relative hP hPp).2
         _ = (4/((N:ℝ)^u))*F076V4UniformMesh.mass N u v := by
-          simp [F076V4UniformMesh.mass, Finset.mul_sum]
+          change (∑ p ∈ primeInterval N u v,
+            (4/((N:ℝ)^u))*(1/(p:ℝ))) =
+            (4/((N:ℝ)^u))*(∑ p ∈ primeInterval N u v,1/(p:ℝ))
+          rw [Finset.mul_sum]
     have hupp' : shiftedMass N u v≤
         (1+4/((N:ℝ)^u))*F076V4UniformMesh.mass N u v := by
       nlinarith [hdiff]
