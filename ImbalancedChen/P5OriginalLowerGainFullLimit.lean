@@ -1,4 +1,5 @@
 import ImbalancedChen.P5OriginalLowerGainCompactLimit
+import ImbalancedChen.F075V4HistoricalWallMass
 import ImbalancedChen.ActualSieveGapTailBounds
 import ImbalancedChen.P4AActualSquaredGapDecay
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
@@ -1068,10 +1069,12 @@ Only rho_n is replaced by min rhoMax e_n; no uniform-in-rho result is used.
 private theorem exists_originalLowerGain_common_compact_limit_below
     (Sa Sh : CompactStart) (hSa : Sa.start = .first) (hSh : Sh.start = .second)
     (rhoMax : ℝ) (hRhoMax : 0 < rhoMax)
-    (eta : ℝ) (heta : 0<eta) :
+    (eta wallEta : ℝ) (heta : 0<eta) (hwallEta : 0 < wallEta) :
     ∃ (m : ℕ) (e : ℚ) (rho : ℝ), 0<e ∧ 0<rho ∧ rho≤1/2500 ∧ rho≤rhoMax ∧
       logPrimeMeshStep (Sa.epsilon:ℝ) (startCutoff Sa.start:ℝ) m<(e:ℝ)/10 ∧
       logPrimeMeshStep (Sh.epsilon:ℝ) (startCutoff Sh.start:ℝ) m<(e:ℝ)/10 ∧
+      (∃ Nwall : ℕ, 2 ≤ Nwall ∧ ∀ N : ℕ, Nwall ≤ N →
+        3 * f075HistoricalMissMass Sa m rho N + f075HistoricalMissMass Sh m rho N < wallEta) ∧
       |(3*(lowerGainThreeIntegral Sa m e rho + lowerGainFourIntegral Sa m e rho +
             lowerGainFiveIntegral Sa m e rho) +
           (lowerGainThreeIntegral Sh m e rho + lowerGainFourIntegral Sh m e rho +
@@ -1153,9 +1156,19 @@ private theorem exists_originalLowerGain_common_compact_limit_below
       (Eventually.of_forall (fun n => (hmesh S n).le))
   have hlim := tendsto_lowerGain_grouped_compact Sa Sh m e rho he hrho hrhoMax
     (hmesh Sa) (hmesh Sh) he0 hrho0 (hd0 Sa) (hd0 Sh)
-  obtain ⟨n,hn⟩ := ((Metric.tendsto_nhds.mp hlim) eta heta).exists
+  obtain ⟨width, hw, Nwall, hNwall, hwall⟩ :=
+    exists_f075_common_buffered_wall_budget Sa Sh wallEta hwallEta
+  have hwidth (S : CompactStart) :
+      Tendsto (fun n => rho n + 4 * logPrimeMeshStep (S.epsilon : ℝ)
+        (startCutoff S.start : ℝ) (m n)) atTop (𝓝 0) := by
+    simpa only [mul_zero, add_zero] using hrho0.add ((hd0 S).const_mul 4)
+  have hwa := (tendsto_order.mp (hwidth Sa)).2 width hw
+  have hwh := (tendsto_order.mp (hwidth Sh)).2 width hw
+  obtain ⟨n,hn, hna, hnh⟩ :=
+    (((Metric.tendsto_nhds.mp hlim) eta heta).and (hwa.and hwh)).exists
   refine ⟨m n,e n,rho n,he n,hrhoPos n,hrhoMax n,hrhoCeiling n,
-    hmesh Sa n,hmesh Sh n,?_,?_⟩
+    hmesh Sa n,hmesh Sh n, ⟨Nwall, hNwall, fun N hN =>
+      hwall N (m n) (rho n) hN (hrho n) hna.le hnh.le⟩, ?_,?_⟩
   · simpa only [Real.dist_eq] using hn
   · exact tendsto_actualLowerStageGain_grouped_normalized Sa Sh (m n) (e n) (rho n)
       hSa hSh (hrhoMax n)
@@ -2270,16 +2283,18 @@ finite policy.  Choose the common positive cutoff first, then use the
 accepted grouped compact limit with a prescribed rho ceiling. Its arithmetic N limit is
 returned unchanged.  No original numerical certificate is assumed or
 manufactured by this finite-approximation statement. -/
-theorem exists_originalLowerGain_common_full_limit
+theorem exists_f075_common_full_limit_with_wall
     (Sa Sh : CompactStart) (hSa : Sa.start = .first) (hSh : Sh.start = .second)
     (rhoMax : ℝ) (hRhoMax : 0 < rhoMax)
-    (eta : ℝ) (heta : 0 < eta) :
+    (eta wallEta : ℝ) (heta : 0 < eta) (hwallEta : 0 < wallEta) :
     ∃ (Ta Th : CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ),
       Ta.start = Sa.start ∧ Th.start = Sh.start ∧ Ta.epsilon = Th.epsilon ∧
       (Ta.epsilon : ℝ) ≤ 1 / 100 ∧ (Th.epsilon : ℝ) ≤ 1 / 100 ∧
       0 < e ∧ 0 < rho ∧ rho ≤ 1 / 2500 ∧ rho ≤ rhoMax ∧
       logPrimeMeshStep (Ta.epsilon : ℝ) (startCutoff Ta.start : ℝ) m < (e : ℝ) / 10 ∧
       logPrimeMeshStep (Th.epsilon : ℝ) (startCutoff Th.start : ℝ) m < (e : ℝ) / 10 ∧
+      (∃ Nwall : ℕ, 2 ≤ Nwall ∧ ∀ N : ℕ, Nwall ≤ N →
+        3 * f075HistoricalMissMass Ta m rho N + f075HistoricalMissMass Th m rho N < wallEta) ∧
       |(3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
               lowerGainFiveIntegral Ta m e rho) +
             (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
@@ -2318,12 +2333,12 @@ theorem exists_originalLowerGain_common_full_limit
     apply div_le_div_of_nonneg_left (by norm_num) (by norm_num)
     have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
     nlinarith
-  obtain ⟨m, e, rho, he, hrho, hrhoMax, hrhoCeiling, hma, hmh, hcompact, hN⟩ :=
+  obtain ⟨m, e, rho, he, hrho, hrhoMax, hrhoCeiling, hma, hmh, hwall, hcompact, hN⟩ :=
     exists_originalLowerGain_common_compact_limit_below
-      (Ta n) (Th n) hTa hTh rhoMax hRhoMax (eta / 2) (by positivity)
+      (Ta n) (Th n) hTa hTh rhoMax hRhoMax (eta / 2) wallEta (by positivity) hwallEta
   refine ⟨Ta n, Th n, m, e, rho, rfl, rfl, rfl,
     hepsSmall Sa.start, hepsSmall Sh.start,
-    he, hrho, hrhoMax, hrhoCeiling, hma, hmh, ?_, hN⟩
+    he, hrho, hrhoMax, hrhoCeiling, hma, hmh, hwall, ?_, hN⟩
   let finiteValue : ℝ :=
     3 * (lowerGainThreeIntegral (Ta n) m e rho + lowerGainFourIntegral (Ta n) m e rho +
           lowerGainFiveIntegral (Ta n) m e rho) +
@@ -2344,6 +2359,46 @@ theorem exists_originalLowerGain_common_full_limit
     _ < eta / 2 + eta / 2 := add_lt_add hcompact hn
     _ = eta := by ring
 
+
+/-- Backwards-compatible projection; the stronger selector also pays the
+historical wall on exactly the same chosen parameters. -/
+theorem exists_originalLowerGain_common_full_limit
+    (Sa Sh : CompactStart) (hSa : Sa.start = .first) (hSh : Sh.start = .second)
+    (rhoMax : ℝ) (hRhoMax : 0 < rhoMax)
+    (eta : ℝ) (heta : 0 < eta) :
+    ∃ (Ta Th : CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ),
+      Ta.start = Sa.start ∧ Th.start = Sh.start ∧ Ta.epsilon = Th.epsilon ∧
+      (Ta.epsilon : ℝ) ≤ 1 / 100 ∧ (Th.epsilon : ℝ) ≤ 1 / 100 ∧
+      0 < e ∧ 0 < rho ∧ rho ≤ 1 / 2500 ∧ rho ≤ rhoMax ∧
+      logPrimeMeshStep (Ta.epsilon : ℝ) (startCutoff Ta.start : ℝ) m < (e : ℝ) / 10 ∧
+      logPrimeMeshStep (Th.epsilon : ℝ) (startCutoff Th.start : ℝ) m < (e : ℝ) / 10 ∧
+      |(3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
+              lowerGainFiveIntegral Ta m e rho) +
+            (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
+              lowerGainFiveIntegral Th m e rho)) -
+        (3 * (lowerGainFullThreeIntegral Sa + lowerGainFullFourIntegral Sa +
+              lowerGainFullFiveIntegral Sa) +
+            (lowerGainFullThreeIntegral Sh + lowerGainFullFourIntegral Sh +
+              lowerGainFullFiveIntegral Sh))| < eta ∧
+      Tendsto (fun N : ℕ =>
+        (3 * (actualLowerStageGain Ta m e rho (417 / 5000) 2 N +
+              actualLowerStageGain Ta m e rho (417 / 5000) 3 N +
+              actualLowerStageGain Ta m e rho (417 / 5000) 4 N) +
+            (actualLowerStageGain Th m e rho (19 / 125) 2 N +
+              actualLowerStageGain Th m e rho (19 / 125) 3 N +
+              actualLowerStageGain Th m e rho (19 / 125) 4 N)) *
+          Real.log (N : ℝ) / singularSeries N)
+        (atTop ⊓ Filter.principal {N : ℕ | 0 < N ∧ Even N})
+        (𝓝 (3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
+                  lowerGainFiveIntegral Ta m e rho) +
+                (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
+                  lowerGainFiveIntegral Th m e rho))) := by
+  obtain ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh, he, hrho,
+    hrhoMax, hrhoCeiling, hma, hmh, _hwall, hcompact, hN⟩ :=
+    exists_f075_common_full_limit_with_wall Sa Sh hSa hSh rhoMax hRhoMax
+      eta eta heta heta
+  exact ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh, he, hrho,
+    hrhoMax, hrhoCeiling, hma, hmh, hcompact, hN⟩
 
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
