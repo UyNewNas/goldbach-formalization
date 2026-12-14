@@ -1,5 +1,6 @@
 import Mathlib.Tactic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import ImbalancedChen.F079V4ThinBandPrice
 
 /-! F081.5.rev1: local algebra for the fixed finite-rank rough-number
 expansion. The uniform PNT/Mertens limit, affine change of variables,
@@ -72,9 +73,26 @@ theorem factorial_cancel (j : ℕ) (I : ℝ) :
   have hf : (j.factorial : ℝ) ≠ 0 := by positivity
   field_simp [hj,hf]
 
+
+/-- The last-slot critical strip has exactly the prime band
+(N^(v-S-1-delta), N^(v-S-1)]. Its shifted reciprocal-prime price is
+O(delta), with the explicit constant C/(v-S-1-delta). -/
+theorem last_slot_band_price {v S delta C : ℝ}
+    (hu : 0<v-S-1-delta) (hdelta : 0<delta) (hC : 0≤C) :
+    Tendsto (fun N : ℕ =>
+      C*F079V4ThinBandPrice.shiftedMass N (v-S-1-delta) (v-S-1))
+      atTop (nhds (C*Real.log ((v-S-1)/(v-S-1-delta)))) ∧
+    C*Real.log ((v-S-1)/(v-S-1-delta))≤
+      C*(delta/(v-S-1-delta)) := by
+  have h := F079V4ThinBandPrice.scaled_thin_band_limit
+    hu hdelta hC
+  have heq : (v-S-1-delta)+delta=v-S-1 := by ring
+  simpa [heq] using h
+
 #print axioms rank_bound
 #print axioms exchange_domain
 #print axioms reciprocal_symmetry
 #print axioms last_slot_strip
 #print axioms factorial_cancel
+#print axioms last_slot_band_price
 end ImbalancedChen.F081V4RoughInterior
