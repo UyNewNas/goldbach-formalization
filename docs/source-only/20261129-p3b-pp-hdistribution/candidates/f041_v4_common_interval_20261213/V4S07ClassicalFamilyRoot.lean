@@ -49,6 +49,7 @@ open private checked_f041_same_family_root_with_S07_paid_energy from V4S07PaidSa
 /-- Feed P19--P25 and P55--P56 into the same existing S07 root.
 The native classical and oldspace inputs remain explicit; the original
 root's R, M, E, t, RM, lambda, RE, RD and δ let block is unchanged. -/
+set_option maxHeartbeats 3200000 in
 theorem v4_checked_f041_root_from_classical_family_inputs
     {ι : Type*} (F : ι → MediumAtom) (B C₀ J₀ : ℕ) {σ κ c₀ : ℝ}
     (hJ : 4 ≤ J₀) (hσ : 0 < σ) (hσmax : σ < 1 / 100) (hκ : 0 ≤ κ)
@@ -61,7 +62,7 @@ theorem v4_checked_f041_root_from_classical_family_inputs
     (φ : ∀ z : ℕ+, JMaass z → ℍ → ℂ)
     (hφ : ∀ z r (γ : CongruenceSubgroup.Gamma0 z.val) (w : ℍ),
       φ z r (γ • w) = φ z r w)
-    (hL2 : ∀ z r, MemLp (fun w : reducedCarrier z.val => φ z r w) 2
+    (hL2 : ∀ (z : ℕ+) (r : JMaass z), MemLp (fun w : reducedCarrier z.val => φ z r w) 2
       (reducedCarrierMeasure z.val))
     (hClassicalZero : ∀ z r (g : SL(2, ℤ)), ∀ᵐ y ∂((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))),
       (if hy : 0 < y then ∫ x in Set.Ico (0 : ℝ) 1,
