@@ -38,8 +38,10 @@ theorem commonVectors_of_actual_log_cell {N m r : ℕ} (hN : 1 < N)
   refine ⟨(hp i).1, (hp i).2, ?_, ?_⟩
   · rw [← hpow]
     exact Real.one_le_rpow hn.le hi.1
-  · rw [← hpow, ← Real.rpow_one (N : ℝ)]
-    exact Real.rpow_lt_rpow_of_exponent_lt hn hi.2
+  · calc
+      (p i : ℝ) = (N : ℝ) ^ actualPrimeTupleLog N p i := hpow.symm
+      _ < (N : ℝ) ^ (1 : ℝ) := Real.rpow_lt_rpow_of_exponent_lt hn hi.2
+      _ = (N : ℝ) := Real.rpow_one _
 
 /-- At the rankBound bank, every genuine nonzero remainder pair has
 its literal marked and residual mesh witnesses. Their key has the true
@@ -82,7 +84,8 @@ theorem active_remainder_actual_rejected_key
   have hpar := parameters_on_joint_row hN heta hnu he heBudget ht
   have hn : (1 : ℝ) < N := by exact_mod_cast hN
   have hw : (N : ℝ) ^ (nu * epsilon ^ 2) ≤ (N : ℝ) ^ cellZeta n eta c := by
-    rw [← cellZ, ← hZ]
+    change (N : ℝ) ^ (nu * epsilon ^ 2) ≤ cellZ n N eta c
+    rw [← hZ]
     exact hpar.1
   have hcut := (Real.rpow_le_rpow_left_iff hn).mp hw
   have hZN : U1011OriginalSixteenJointNearCapCompiler.Z n N eta z.1 ≤ (N : ℝ) :=
@@ -124,7 +127,7 @@ theorem active_remainder_actual_rejected_key
     change z.2.1 ∈ actualSmallRosserSupport N
       (Nat.ceil (U1011OriginalSixteenJointNearCapCompiler.Z n N eta z.1)) w at hes
     simpa only [hZ,cellCap] using hes
-  have hreject := active_remainder_rejects_wholeCell hN heta hnu he heBudget
+  have hreject := active_remainder_rejects_wholeCell (k := k) hN heta hnu he heBudget
     (le_refl (rankBound nu epsilon)) hz hnz hlen.symm hcut hes' hp hu hprod
   refine ⟨r, by omega, k, u, rfl, hlen, hprod, hp, hu, hes', hcut, ?_, hreject⟩
   exact htag
