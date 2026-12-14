@@ -28,6 +28,12 @@ open P5OriginalStartsOneSidedCentre
 open P5OriginalStartsClassicalTail (compiledTailPP eventually_grouped_starts_lower_with_tailPP)
 open MathlibNt.SieveTheory
 
+def f075S1StartA : CompactStart :=
+  ⟨.first, 1 / 10000, by norm_num, by norm_num [startCutoff]⟩
+
+def f075S1StartH : CompactStart :=
+  ⟨.second, 1 / 10000, by norm_num, by norm_num [startCutoff]⟩
+
 def f075S1Base : ℝ :=
   3 * savedL1 + savedL2 + ordinaryStartChange - removedH248 +
     3 / 32 + slantedRestoration
@@ -77,7 +83,7 @@ theorem exists_f075_v4_S1_count_with_tailPP
       (∀ box ∈ sourceBank,
         m800Hi box 0 + 3 * m800Hi box 1 ≤ baselineCap rho) ∧
       F075RestoreSeparation Th m e rho ∧
-      F075RawHistoryCertificate Ta Th Ta Th m e rho (min (delta / 2) 1 / 2) ∧
+      F075RawHistoryCertificate f075S1StartA f075S1StartH Ta Th m e rho ((min (delta / 2) 1) / 2) ∧
       ∃ tau : ℝ, 0 < tau ∧ tau ≤ 1 ∧
         tau ≤ ordinaryNu * epsilon ^ 2 / 10000 ∧
         ∃ N0 : ℕ, 2 ≤ N0 ∧
@@ -99,17 +105,16 @@ theorem exists_f075_v4_S1_count_with_tailPP
   obtain ⟨B, hB, hcount⟩ :=
     eventually_grouped_starts_lower_with_tailPP
       (f075S1Base - margin) (delta / 2) hc (half_pos hdelta)
-  let Sa : CompactStart := ⟨.first, 1 / 10000, by norm_num, by norm_num [startCutoff]⟩
-  let Sh : CompactStart := ⟨.second, 1 / 10000, by norm_num, by norm_num [startCutoff]⟩
   obtain ⟨epsilon, hepsilon, hepsilonSmall, hepsilonMax',
     Ta, Th, m, e, rho, hTa, hTh, hepsEq, hea, heh, he, hrho, hrhoMax,
     hma, hmh, hhist, hsep, hRawCert, hPhysical⟩ :=
-    exists_f075_raw_physical_common Sa Sh rfl rfl margin epsilonMax hm hepsilonMax
+    exists_f075_raw_physical_common f075S1StartA f075S1StartH rfl rfl margin epsilonMax hm hepsilonMax
   obtain ⟨tau, htau, htauMax, htauLevel, N0, hN0, hPhysicalN⟩ :=
     hPhysical 1 (by norm_num)
   have hbaseCredit :
       f075S1Base ≤ lowerGainFullRestoredBaseline Sa Sh :=
-    (f075_certified_baseline_ge_s1Base Sa Sh).trans
+    ((f075_certified_baseline_ge_s1Base f075S1StartA f075S1StartH).trans
+      (f075_certifiedFullBaseline_le f075S1StartA f075S1StartH)).trans
       (f075_certifiedFullBaseline_le Sa Sh)
   refine ⟨B, hB, epsilon, hepsilon, hepsilonSmall, hepsilonMax',
     Ta, Th, m, e, rho, hTa, hTh, hepsEq, hea, heh, he, hrho, hrhoMax,
