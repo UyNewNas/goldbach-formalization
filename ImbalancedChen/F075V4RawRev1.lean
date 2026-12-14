@@ -34,23 +34,6 @@ open MathlibNt.SieveTheory.LiLiuPrereqWF.CoarseDensity
 open MathlibNt.SieveTheory.JurkatRichert1965ChenGammaOneQOne
 open SwitchingPrinciple.SuzukiLemma144KappaOne
 
-/-- A nonempty continuation word is exactly preserved by the first-cube
-reassignment from s to 3. -/
-theorem f075_raw_rev1_nonempty_continuation
-    (k : ℕ) (hk : 0 < k) {s : ℝ} (hs1 : 1 < s) (hs3 : s ≤ 3) :
-    s * suzukiLayer 1 2 (2 * k + 1) s =
-      3 * suzukiLayer 1 2 (2 * k + 1) 3 := by
-  have h := f075_raw_rev1_odd_layer_reindex (k := k) hs1 hs3
-  simpa [Nat.ne_of_gt hk] using h
-
-/-- The empty continuation tail is not discarded: it contributes exactly
-the positive first-cube correction 3-s. -/
-theorem f075_raw_rev1_empty_continuation
-    {s : ℝ} (hs1 : 1 < s) (hs3 : s ≤ 3) :
-    s * suzukiLayer 1 2 1 s =
-      3 * suzukiLayer 1 2 1 3 + (3 - s) := by
-  simpa using (f075_raw_rev1_odd_layer_reindex (k := 0) hs1 hs3)
-
 /-- Termwise exact first-cube reindexing of the actual odd Suzuki source
 layer. The base layer is the only term that changes. -/
 theorem f075_raw_rev1_odd_layer_reindex
@@ -73,6 +56,24 @@ theorem f075_raw_rev1_odd_layer_reindex
     · omega
     · exact le_of_lt hs1
     · exact hs3
+
+
+/-- A nonempty continuation word is exactly preserved by the first-cube
+reassignment from s to 3. -/
+theorem f075_raw_rev1_nonempty_continuation
+    (k : ℕ) (hk : 0 < k) {s : ℝ} (hs1 : 1 < s) (hs3 : s ≤ 3) :
+    s * suzukiLayer 1 2 (2 * k + 1) s =
+      3 * suzukiLayer 1 2 (2 * k + 1) 3 := by
+  have h := f075_raw_rev1_odd_layer_reindex (k := k) hs1 hs3
+  simpa [Nat.ne_of_gt hk] using h
+
+/-- The empty continuation tail is not discarded: it contributes exactly
+the positive first-cube correction 3-s. -/
+theorem f075_raw_rev1_empty_continuation
+    {s : ℝ} (hs1 : 1 < s) (hs3 : s ≤ 3) :
+    s * suzukiLayer 1 2 1 s =
+      3 * suzukiLayer 1 2 1 3 + (3 - s) := by
+  simpa using (f075_raw_rev1_odd_layer_reindex (k := 0) hs1 hs3)
 
 /-- The whole finite odd partial sum reindexes exactly to s=3. The
 correction 3-s is the retained empty-continuation term, not an omitted tail. -/
