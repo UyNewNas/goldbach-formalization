@@ -255,8 +255,13 @@ theorem roughWallMass_le_wallPairMajorants
           (if Qw x then wallPairWeight x else 0) := by
       apply Finset.sum_le_sum
       intro x hx
-      by_cases hp : P x <;> by_cases hq : Qw x <;>
-        simp [hp,hq,hnonneg x hx]
+      by_cases hp : P x
+      · by_cases hq : Qw x
+        · exact le_add_of_nonneg_right (hnonneg x hx)
+        · simp [hp,hq]
+      · by_cases hq : Qw x
+        · simp [hp,hq]
+        · simp [hp,hq]
     _ = _ := by
       rw [Finset.sum_add_distrib]
       rfl
