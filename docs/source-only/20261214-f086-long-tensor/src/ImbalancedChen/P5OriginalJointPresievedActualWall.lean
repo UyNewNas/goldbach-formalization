@@ -123,13 +123,18 @@ theorem active_adopted_remainder_on_wall
     exact (hslot i).2.2.1
   have hhi (i : Fin r) : actualPrimeTupleLog N u i < cellZeta n eta k.1 := by
     apply (Real.rpow_lt_rpow_left_iff hn).mp
-    rw [actualPrimeTupleLog_rpow hN u hpos i, ← cellZ, ← hZ]
+    rw [actualPrimeTupleLog_rpow hN u hpos i]
+    change (u i : ℝ) < cellZ n N eta k.1
+    rw [← hZ]
     exact (hslot i).2.2.2
   have hmarked (i : Fin 4) : cellZeta n eta k.1 ≤ coordinates N z.1 i := by
     apply (Real.rpow_le_rpow_left_iff hn).mp
-    rw [slot_rpow hN hjoint i, ← cellZ, ← hZ]
+    rw [slot_rpow hN hjoint i]
+    change cellZ n N eta k.1 ≤ (slots z.1 i : ℝ)
+    rw [← hZ]
     have hleast := (slots_strictAnti hjoint).antitone (show i ≤ (3 : Fin 4) by omega)
-    exact hlegal.2.2.1.trans (by exact_mod_cast hleast)
+    have hleastR : (slots z.1 3 : ℝ) ≤ (slots z.1 i : ℝ) := by exact_mod_cast hleast
+    exact hlegal.2.2.1.trans hleastR
   have hwalls := rejected_wholeCell_wall_union htag hv huLog
     (actual_joint_prefixGeometry hN hjoint) hvOwner hregion hlo hhi hmarked hreject
   refine ⟨r,hr,u,hslots,?_⟩
