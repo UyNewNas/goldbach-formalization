@@ -2,7 +2,7 @@ import ImbalancedChen.P5OriginalLowerSourceTable
 import ImbalancedChen.P5OriginalStartsRoundingWalls
 
 /-!
-F075.each (V4): one actual small-beta parameter and one rounding mesh serve
+F075.each/minor/support (V4): one actual small-beta parameter and one rounding mesh serve
 the original first lower table and the original restored second table.
 The shared beta reserve is selected once, before either coarse table.
 The two existing policy-specific rounding theorems then permit a common
@@ -22,6 +22,62 @@ open scoped Classical BigOperators
 open P2LowerCapPlanIntegerRetention P2LowerFiniteCellRounding
 open P2OriginalLowerCompactStartCapConstructor
 open P5OriginalStartsCommonBetaCount
+
+/-- Every divisor in the complete rounded rough carrier avoids the
+target's prime factors, including newly retained negative coefficients. -/
+theorem f075_rough_universe_coprime (N cap : ℕ) (w z : ℝ) {d : ℕ}
+    (hd : d ∈ P2LowerFiniteCellRounding.«universe» N cap w z) :
+    d.Coprime N := by
+  have hP := roughProduct_squarefree N cap w z
+  have hdvd := (Nat.mem_divisors.mp hd).1
+  have heq : (roughProduct N cap w z).primeFactors =
+      (roughPrimeUniverse N cap w z).toFinset := by
+    have hprod : (∏ p ∈ (roughPrimeUniverse N cap w z).toFinset, p) =
+        (roughPrimeUniverse N cap w z).prod := by
+      simpa using List.prod_toFinset (fun p : ℕ => p) (roughPrimeUniverse_nodup N cap w z)
+    change (roughPrimeUniverse N cap w z).prod.primeFactors = _
+    rw [← hprod]
+    exact Nat.primeFactors_prod (fun p hp =>
+      mem_roughPrimeUniverse_prime (List.mem_toFinset.mp hp))
+  rw [← Nat.prod_primeFactors_of_squarefree (universe_squarefree N cap w z hd),
+    Nat.coprime_prod_left_iff]
+  intro p hp
+  have hpP : p ∈ (roughProduct N cap w z).primeFactors :=
+    Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hp,
+      (Nat.dvd_of_mem_primeFactors hp).trans hdvd, hP.ne_zero⟩
+  rw [heq] at hpP
+  have hpc := List.mem_toFinset.mp hpP
+  exact (mem_roughPrimeUniverse_prime hpc).coprime_iff_not_dvd.mpr
+    (mem_roughPrimeUniverse_not_dvd hpc)
+
+/-- The literal complete small/rough carrier is squarefree and avoids N. -/
+theorem f075_compiled_carrier_arithmetic (N cap : ℕ) (w z : ℝ) {q : ℕ}
+    (hq : q ∈ P2LowerFiniteCellBetaCompiler.support N cap w z) :
+    Squarefree q ∧ q.Coprime N := by
+  rcases Finset.mem_image.mp hq with ⟨⟨a, b⟩, hab, rfl⟩
+  have ha := (Finset.mem_product.mp hab).1
+  have hb := (Finset.mem_product.mp hab).2
+  refine ⟨?_, ?_⟩
+  · exact (Nat.squarefree_mul (smallPrimeSupportedAt_coprime_roughPrimeSupportedAt
+      (actualSmallRosserSupport_smallPrimeSupportedAt N cap w ha)
+      (universe_rough N cap w z hb))).mpr
+        ⟨actualSmallRosserSupport_squarefree N cap w ha,
+          universe_squarefree N cap w z hb⟩
+  · exact (actualSmallRosserSupport_coprime_target N cap w ha).mul_left
+      (f075_rough_universe_coprime N cap w z hb)
+
+/-- No nonzero physical coefficient lies outside that same carrier. -/
+theorem f075_compiled_nonzero_arithmetic (retainEven : List ℕ → Bool)
+    (N cap : ℕ) (w z tau L : ℝ) {q : ℕ}
+    (hq : P2LowerFiniteCellBetaCompiler.rho retainEven N cap w z tau L q ≠ 0) :
+    q ∈ P2LowerFiniteCellBetaCompiler.support N cap w z ∧
+      Squarefree q ∧ q.Coprime N := by
+  have hm : q ∈ P2LowerFiniteCellBetaCompiler.support N cap w z := by
+    by_contra hn
+    apply hq
+    change smallRoughRho _ _ _ _ _ q = 0
+    exact smallRoughRho_eq_zero_of_not_mem _ _ _ _ _ hn
+  exact ⟨hm, f075_compiled_carrier_arithmetic N cap w z hm⟩
 
 /-- The true first lower source and restored second lower source share
 epsilon, tau, rho and the target threshold. Beta and rounding each use
@@ -66,7 +122,11 @@ theorem exists_originalLowerSource_common_physical_density_each
         (∀ q : ℕ, physicalA q ≠ 0 →
           (q : ℝ) < (N : ℝ) ^ (299 / 500 : ℝ)) ∧
         (∀ q : ℕ, physicalH q ≠ 0 →
-          (q : ℝ) < (N : ℝ) ^ (299 / 500 : ℝ)) := by
+          (q : ℝ) < (N : ℝ) ^ (299 / 500 : ℝ)) ∧
+        (∀ q : ℕ, physicalA q ≠ 0 →
+          q ∈ carrierA ∧ Squarefree q ∧ q.Coprime N) ∧
+        (∀ q : ℕ, physicalH q ≠ 0 →
+          q ∈ carrierH ∧ Squarefree q ∧ q.Coprime N) := by
   have hnu : 0 < ordinaryNu := by norm_num [ordinaryNu]
   have hd8 : 0 < delta / 8 := by positivity
   let r : ℝ := (19 / 125) / ordinaryNu
@@ -135,7 +195,7 @@ theorem exists_originalLowerSource_common_physical_density_each
   let physicalH := P2LowerFiniteCellBetaCompiler.rho rh N (commonCap N)
     (commonPresieve epsilon N) (cutoffH N) tau (commonBetaLevel epsilon N)
   dsimp only
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro n
     exact P2LowerFiniteCellBetaCompiler.rho_minorant ra N (commonCap N)
       (commonPresieve epsilon N) (cutoffA N) tau (commonBetaLevel epsilon N)
@@ -210,8 +270,18 @@ theorem exists_originalLowerSource_common_physical_density_each
   · intro q hq
     exact sourceBank_restored_physical_modulus_lt_theta_of_table Sh Th rho
       hrho hrhoMax hN2 epsilon tau he heSmall ht htP hq
+  · intro q hq
+    exact f075_compiled_nonzero_arithmetic ra N (commonCap N)
+      (commonPresieve epsilon N) (cutoffA N) tau (commonBetaLevel epsilon N) hq
+  · intro q hq
+    exact f075_compiled_nonzero_arithmetic rh N (commonCap N)
+      (commonPresieve epsilon N) (cutoffH N) tau (commonBetaLevel epsilon N) hq
 
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_originalLowerSource_common_physical_density_each
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_rough_universe_coprime
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_compiled_carrier_arithmetic
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_compiled_nonzero_arithmetic
