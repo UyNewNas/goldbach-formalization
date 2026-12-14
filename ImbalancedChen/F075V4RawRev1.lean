@@ -152,54 +152,83 @@ theorem f075_raw_rev1_empty_tail_positive
     0 < 3 - s := by
   linarith
 
-/-- For every fixed compact interval [3,S], the actual odd-source partial
-sums converge uniformly to their genuine positive source series. The
-continuity of the limit is the JR identity T⁺=F-1 on s>=3; Dini is applied
-only after the positive truncation has been fixed. -/
+/-- Each genuine odd Suzuki source layer is continuous on the closed
+series range. The regular Kappa-one model is restricted to its exact
+closed domain before identifying it with the source layer. -/
+theorem f075_raw_rev1_odd_layer_continuous_on (n : ℕ) :
+    ContinuousOn (suzukiLayer 1 2 n) (Set.Ici (2 : ℝ)) := by
+  have hreg := (KappaOneModel.regular (by norm_num : (1 : ℝ) < 2) n).continuous
+  have hsub : Set.Ici (2 : ℝ) ⊆ KappaOneModel.closedDomain 2 n := by
+    intro s hs
+    unfold KappaOneModel.closedDomain KappaOneModel.eps
+    simp only [Set.mem_Ici] at hs ⊢
+    have heps : KappaOneModel.eps n ≤ 1 := by
+      unfold KappaOneModel.eps
+      omega
+    have hle : (2 : ℝ) - KappaOneModel.eps n ≤ 2 :=
+      sub_le_self 2 (Nat.cast_nonneg _)
+    linarith
+  exact (hreg.mono hsub).congr fun s _ =>
+    (KappaOneModel.layer_eq_suzukiLayer 2 n s).symm
+
+/-- The finite odd source partial sums are continuous on the full closed
+series range, by induction on the exact finite-sum successor identity. -/
+theorem f075_raw_rev1_odd_partial_continuous_on (m : ℕ) :
+    ContinuousOn (suzukiOddSourceUpperPartialSum m) (Set.Ici (2 : ℝ)) := by
+  induction m with
+  | zero =>
+      change ContinuousOn
+        (fun s : ℝ => ∑ k ∈ Finset.range 0, suzukiLayer 1 2 (2 * k + 1) s)
+        (Set.Ici (2 : ℝ))
+      simp only [Finset.range_zero, Finset.sum_empty]
+      exact continuousOn_const
+  | succ m ih =>
+      have heq : suzukiOddSourceUpperPartialSum (m + 1) =
+          suzukiOddSourceUpperPartialSum m + suzukiLayer 1 2 (2 * m + 1) := by
+        funext s
+        exact suzukiOddSourceUpperPartialSum_succ m s
+      rw [heq]
+      exact ih.add (f075_raw_rev1_odd_layer_continuous_on (2 * m + 1))
+
+/-- The genuine odd source limit is continuous on every fixed compact
+interval [3,S], using the exact JR identity on s≥3. -/
+theorem f075_raw_rev1_odd_source_continuous_on
+    {S : ℝ} (hS : 3 ≤ S) :
+    ContinuousOn suzukiProposition118SourceTPlus (Set.Icc (3 : ℝ) S) := by
+  have hJR : ContinuousOn (fun s => jr1965F s - 1)
+      (Set.Icc (3 : ℝ) S) := by
+    apply (continuousOn_jr1965F.sub continuousOn_const).mono
+    intro s hs
+    change 0 < s
+    linarith [hs.1]
+  apply hJR.congr
+  intro s hs
+  exact (sourceParity_eq_jr1965 (by linarith [hs.1])).1
+
+/-- Pointwise convergence of the actual finite odd source partial sums
+to the genuine odd source series at every point s≥3. -/
+theorem f075_raw_rev1_odd_partial_tendsto
+    {H : Section13HatLayers} (hH : Section13HatSourceContract H)
+    {s : ℝ} (hs : 3 ≤ s) :
+    Tendsto (fun m => suzukiOddSourceUpperPartialSum m s)
+      atTop (𝓝 (suzukiProposition118SourceTPlus s)) := by
+  exact (summable_suzukiProposition118SourceTPlus_of_sourceContract
+    hH (by linarith [hs])).hasSum.tendsto_sum_nat
+
+/-- For every fixed compact interval [3,S], the actual odd source partial
+sums converge uniformly to their genuine positive source series. Dini is
+applied only after the positive truncation has been fixed. -/
 theorem f075_raw_rev1_odd_partial_sums_uniform_on_compact
     {H : Section13HatLayers} (hH : Section13HatSourceContract H)
-    (S : ℝ) :
+    {S : ℝ} (hS : 3 ≤ S) :
     TendstoUniformlyOn
       (fun m s => suzukiOddSourceUpperPartialSum m s)
       suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) S) := by
-  have hlayer : ∀ n : ℕ,
-      ContinuousOn (suzukiLayer 1 2 n) (Set.Ici (2 : ℝ)) := by
-    intro n
-    have hreg := (KappaOneModel.regular (by norm_num : (1 : ℝ) < 2) n).continuous
-    have hsub : Set.Ici (2 : ℝ) ⊆ KappaOneModel.closedDomain 2 n := by
-      intro s hs
-      unfold KappaOneModel.closedDomain KappaOneModel.eps
-      simp only [Set.mem_Ici] at hs ⊢
-      have heps : KappaOneModel.eps n ≤ 1 := by
-        unfold KappaOneModel.eps
-        omega
-      have hle : (2 : ℝ) - KappaOneModel.eps n ≤ 2 :=
-        sub_le_self 2 (Nat.cast_nonneg _)
-      linarith
-    exact (hreg.mono hsub).congr fun s _ =>
-      (KappaOneModel.layer_eq_suzukiLayer 2 n s).symm
-  have hpartial : ∀ m : ℕ,
-      ContinuousOn (suzukiOddSourceUpperPartialSum m) (Set.Ici (2 : ℝ)) := by
-    intro m
-    induction m with
-    | zero =>
-        change ContinuousOn
-          (fun s : ℝ => ∑ k ∈ Finset.range 0, suzukiLayer 1 2 (2 * k + 1) s)
-          (Set.Ici (2 : ℝ))
-        simp only [Finset.range_zero, Finset.sum_empty]
-        exact continuousOn_const
-    | succ m ih =>
-        have heq : suzukiOddSourceUpperPartialSum (m + 1) =
-            suzukiOddSourceUpperPartialSum m + suzukiLayer 1 2 (2 * m + 1) := by
-          funext s
-          exact suzukiOddSourceUpperPartialSum_succ m s
-        rw [heq]
-        exact ih.add (hlayer (2 * m + 1))
   have hpartialIcc : ∀ m : ℕ,
       ContinuousOn (fun s => suzukiOddSourceUpperPartialSum m s)
         (Set.Icc (3 : ℝ) S) := by
     intro m
-    exact (hpartial m).mono (by
+    exact (f075_raw_rev1_odd_partial_continuous_on m).mono (by
       intro s hs
       exact Set.mem_Ici.mpr (by linarith [hs.1]))
   have hmono : ∀ s ∈ Set.Icc (3 : ℝ) S,
@@ -209,56 +238,20 @@ theorem f075_raw_rev1_odd_partial_sums_uniform_on_compact
     apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hmn)
     intro k hk hkn
     exact suzukiLayer_one_two_odd_nonneg (by linarith [hs.1]) k
-  have hlimit : ContinuousOn suzukiProposition118SourceTPlus
-      (Set.Icc (3 : ℝ) S) := by
-    have hJR : ContinuousOn (fun s => jr1965F s - 1)
-        (Set.Icc (3 : ℝ) S) := by
-      apply (continuousOn_jr1965F.sub continuousOn_const).mono
-      intro s hs
-      change 0 < s
-      linarith [hs.1]
-    apply hJR.congr
-    intro s hs
-    exact (sourceParity_eq_jr1965 (by linarith [hs.1])).1
+  have hlimit := f075_raw_rev1_odd_source_continuous_on hS
   have hpoint : ∀ s ∈ Set.Icc (3 : ℝ) S,
       Tendsto (fun m => suzukiOddSourceUpperPartialSum m s)
         atTop (𝓝 (suzukiProposition118SourceTPlus s)) := by
     intro s hs
-    exact (summable_suzukiProposition118SourceTPlus_of_sourceContract
-      hH (by linarith [hs.1])).hasSum.tendsto_sum_nat
+    exact f075_raw_rev1_odd_partial_tendsto hH (by linarith [hs.1])
   exact Monotone.tendstoUniformlyOn_of_forall_tendsto
     (s := Set.Icc (3 : ℝ) S) isCompact_Icc
     hpartialIcc hmono hlimit hpoint
 
-
-/-- The compact-uniform limit for the manuscript's fixed Section-13 source
-contract; no caller-supplied hat or additional distribution hypothesis. -/
-theorem f075_raw_rev1_actual_source_uniform_on_compact (S : ℝ) :
-    TendstoUniformlyOn
-      (fun m s => suzukiOddSourceUpperPartialSum m s)
-      suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) S) :=
-  f075_raw_rev1_odd_partial_sums_uniform_on_compact
-    jr1965Section13HatSourceContract S
-
-
-/-- In the first-cube regime, the infinite and finite positive odd
-source sums have exactly the same empty-continuation correction.
-Subtract before estimating; there is no loss from that correction. -/
-theorem f075_raw_rev1_first_cube_error_identity
-    (m : ℕ) (hm : 1 ≤ m) {s : ℝ} (hs1 : 1 < s) (hs3 : s ≤ 3) :
-    s * (suzukiProposition118SourceTPlus s -
-          suzukiOddSourceUpperPartialSum m s) =
-      3 * (suzukiProposition118SourceTPlus 3 -
-          suzukiOddSourceUpperPartialSum m 3) := by
-  have hs0 : 0 < s := by linarith
-  have hsource := f075_raw_rev1_source_factor_reassign_to_three
-    jr1965Section13HatSourceContract hs1 hs3
-  have hsource' : s * (1 + suzukiProposition118SourceTPlus s) =
-      3 * (1 + suzukiProposition118SourceTPlus 3) := by
-    rw [hsource]
-    field_simp [hs0.ne']
-  have hpartial := f075_raw_rev1_partial_sum_first_cube m hm hs1 hs3
-  nlinarith only [hsource', hpartial]
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_layer_continuous_on
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_partial_continuous_on
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_source_continuous_on
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_partial_tendsto
 
 /-- The compact-uniform source estimate extends to the full open lower
 endpoint 1<s, using first-cube reindexing, not Dini at a singular boundary.
