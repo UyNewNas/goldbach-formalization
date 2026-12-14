@@ -1,4 +1,4 @@
-import ImbalancedChen.P5OriginalLowerGainFullRestore
+import ImbalancedChen.P5OriginalLowerGainFullRestoreCore
 
 /-!
 The complete original first-start / restored second-start raw density.
