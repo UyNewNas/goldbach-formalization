@@ -116,7 +116,7 @@ The dedicated terminal root now explicitly exports and axiom-audits the
 canonical exact restoration identities, the source-table certified raw and
 physical suppliers, the same-policy signed-tail decomposition, and the S1
 count consumer, in addition to the 18 earlier F075 declarations. This
-raises the static root inventory to 27 checks and 27 axiom print commands.
+raises the static root inventory to 31 checks and 31 axiom print commands.
 It remains a source-level audit until the root is strictly compiled and
 independently replayed. The S1 theorem is an existing supplier and its
 signed tail is still unpaid; therefore this update does not close F075.
