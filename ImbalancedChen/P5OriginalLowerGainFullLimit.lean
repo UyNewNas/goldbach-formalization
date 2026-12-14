@@ -1681,5 +1681,137 @@ theorem f075_five_actual_tail_le (S : CompactStart) (epsilon : ℝ) :
   exact hb
 
 
+
+/- The ordered positive prefix slice is evaluated recursively by
+splitting off the largest coordinate. The recursion retains the strict
+order and therefore does not lose the factorial in the exact tail. -/
+
+theorem f075_strictAnti_cons_iff {k : ℕ} (x : ℝ) (v : Fin k → ℝ) :
+    StrictAnti (Fin.cons x v) ↔ StrictAnti v ∧ ∀ i, v i < x := by
+  constructor
+  · intro hv
+    refine ⟨?_, ?_⟩
+    · intro i j hij
+      simpa only [Fin.cons_succ] using hv (show i.succ < j.succ from hij)
+    · intro i
+      simpa only [Fin.cons_zero, Fin.cons_succ] using hv
+        (show (0 : Fin (k+1)) < i.succ from Nat.zero_lt_succ _)
+  · rintro ⟨hv, hx⟩ i j hij
+    cases i using Fin.cases with
+    | zero =>
+      cases j using Fin.cases with
+      | zero => exact (lt_irrefl _ hij).elim
+      | succ j => simpa only [Fin.cons_zero, Fin.cons_succ] using hx j
+    | succ i =>
+      cases j using Fin.cases with
+      | zero => exact (not_lt_of_ge (Fin.zero_le _) hij).elim
+      | succ j =>
+        simpa only [Fin.cons_succ] using hv (show i < j from hij)
+
+theorem f075_prefixSlice_cons_mem {k : ℕ} (u h x : ℝ) (v : Fin k → ℝ) :
+    Fin.cons x v ∈ f075PrefixSliceDomain (k+1) u h ↔
+      x ∈ Ioo u h ∧ v ∈ f075PrefixSliceDomain k u x := by
+  constructor
+  · intro hx
+    change StrictAnti (Fin.cons x v) ∧
+      ∀ i, u < Fin.cons x v i ∧ Fin.cons x v i < h at hx
+    obtain ⟨hv, hlt⟩ := (f075_strictAnti_cons_iff x v).mp hx.1
+    have hxh : u < x ∧ x < h := by
+      simpa only [Fin.cons_zero] using hx.2 0
+    refine ⟨hxh, hv, fun i => ⟨?_, hlt i⟩⟩
+    have hi := hx.2 i.succ
+    simpa only [Fin.cons_succ] using hi.1
+  · rintro ⟨hx, hv⟩
+    change StrictAnti v ∧ ∀ i, u < v i ∧ v i < x at hv
+    refine ⟨(f075_strictAnti_cons_iff x v).mpr ⟨hv.1, fun i => (hv.2 i).2⟩, ?_⟩
+    intro i
+    cases i using Fin.cases with
+    | zero => simpa only [Fin.cons_zero] using hx
+    | succ i =>
+      simpa only [Fin.cons_succ] using
+        (show u < v i ∧ v i < h from ⟨(hv.2 i).1, (hv.2 i).2.trans hx.2⟩)
+
+private theorem f075_inv_integrableOn_Ioo {u h : ℝ} (hu : 0 < u) (huh : u ≤ h) :
+    IntegrableOn (fun x : ℝ => 1 / x) (Ioo u h) := by
+  have hc : ContinuousOn (fun x : ℝ => 1 / x) (uIcc u h) := by
+    rw [uIcc_of_le huh]
+    exact continuousOn_const.div continuousOn_id (fun x hx => (hu.trans_le hx.1).ne')
+  exact (intervalIntegrable_iff_integrableOn_Ioo_of_le huh).mp hc.intervalIntegrable
+
+theorem f075_prefixSlice_integrable (k : ℕ) {u h : ℝ} (hu : 0 < u) (huh : u ≤ h) :
+    IntegrableOn (fun v : Fin k → ℝ => ∏ i : Fin k, 1 / v i)
+      (f075PrefixSliceDomain k u h) := by
+  have hcube : IntegrableOn (fun v : Fin k → ℝ => ∏ i : Fin k, 1 / v i)
+      (univ.pi (fun _ : Fin k => Ioo u h)) := by
+    unfold IntegrableOn
+    rw [volume_pi, Measure.restrict_pi_pi]
+    exact Integrable.fintype_prod (fun _ => f075_inv_integrableOn_Ioo hu huh)
+  apply hcube.mono_set
+  intro v hv i _
+  exact hv.2 i
+
+/-- Exact recursive ordered prefix integral; the maximum is integrated
+first, with the remaining coordinates restricted below that maximum. -/
+theorem f075_prefixSliceIntegral_succ (k : ℕ) {u h : ℝ} (hu : 0 < u) (huh : u ≤ h) :
+    f075PrefixSliceIntegral (k+1) u h =
+      ∫ x in Ioo u h, (1 / x) * f075PrefixSliceIntegral k u x := by
+  classical
+  let D := f075PrefixSliceDomain (k+1) u h
+  let f := D.indicator (fun t : Fin (k+1) → ℝ => ∏ i, 1 / t i)
+  let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k+1) => ℝ) (0 : Fin (k+1))
+  have hD : MeasurableSet D := f075_prefixSliceDomain_measurable (k+1) u h
+  have hf : Integrable f := (f075_prefixSlice_integrable (k+1) hu huh).integrable_indicator hD
+  have hp : MeasurePreserving e.symm
+      ((volume : Measure ℝ).prod (volume : Measure (Fin k → ℝ)))
+      (volume : Measure (Fin (k+1) → ℝ)) := by
+    exact (measurePreserving_piFinSuccAbove
+      (fun _ : Fin (k+1) => (volume : Measure ℝ)) 0).symm
+  have hf' : Integrable (fun z : ℝ × (Fin k → ℝ) => f (e.symm z))
+      ((volume : Measure ℝ).prod (volume : Measure (Fin k → ℝ))) :=
+    (hp.integrable_comp_emb e.symm.measurableEmbedding).2 hf
+  have he (x : ℝ) (v : Fin k → ℝ) : e.symm (x,v) = Fin.cons x v := by
+    change Fin.insertNth (0 : Fin (k+1)) x v = Fin.cons x v
+    rw [Fin.insertNth_zero]
+  have hpoint (x : ℝ) (v : Fin k → ℝ) :
+      f (e.symm (x,v)) =
+        if x ∈ Ioo u h then
+          (1 / x) * (f075PrefixSliceDomain k u x).indicator
+            (fun v => ∏ i : Fin k, 1 / v i) v
+        else 0 := by
+    rw [he]
+    by_cases hx : x ∈ Ioo u h <;>
+      by_cases hv : v ∈ f075PrefixSliceDomain k u x <;>
+      simp [f, D, Set.indicator_apply, f075_prefixSlice_cons_mem, hx, hv, Fin.prod_univ_succ]
+  calc
+    f075PrefixSliceIntegral (k+1) u h = ∫ t, f t := by
+      exact (integral_indicator hD).symm
+    _ = ∫ z : ℝ × (Fin k → ℝ), f (e.symm z)
+          ∂((volume : Measure ℝ).prod (volume : Measure (Fin k → ℝ))) :=
+      (hp.integral_comp' f).symm
+    _ = ∫ x : ℝ, ∫ v : Fin k → ℝ, f (e.symm (x,v)) :=
+      integral_prod _ hf'
+    _ = ∫ x in Ioo u h, (1 / x) * f075PrefixSliceIntegral k u x := by
+      rw [← integral_indicator measurableSet_Ioo]
+      apply integral_congr_ae
+      apply Eventually.of_forall
+      intro x
+      simp_rw [hpoint]
+      by_cases hx : x ∈ Ioo u h
+      · simp only [hx, if_true, Set.indicator_of_mem, integral_const_mul,
+          integral_indicator (f075_prefixSliceDomain_measurable k u x), f075PrefixSliceIntegral]
+      · simp [hx, Set.indicator_apply]
+
+theorem f075_prefixSliceIntegral_zero (u h : ℝ) :
+    f075PrefixSliceIntegral 0 u h = 1 := by
+  have hd : f075PrefixSliceDomain 0 u h = univ := by
+    ext v
+    simp [f075PrefixSliceDomain, StrictAnti]
+  unfold f075PrefixSliceIntegral
+  rw [hd, setIntegral_univ]
+  simpa using
+    (integral_fintype_prod_volume_eq_prod (ι := Fin 0)
+      (fun (_ : Fin 0) (x : ℝ) => 1 / x))
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
