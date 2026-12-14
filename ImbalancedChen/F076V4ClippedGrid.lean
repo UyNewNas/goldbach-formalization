@@ -47,7 +47,7 @@ theorem cell_unique {a A h x : ℝ} (hh : 0<h) {i j : ℕ}
     exact False.elim (lt_irrefl _ (hi.1.trans_le (hj.2.trans hbound)))
 
 /-- Every x in (a,A] belongs to exactly one clipped cell. -/
-theorem clipped_cover {a A h x : ℝ} (ha : a<A) (hh : 0<h)
+theorem clipped_cover {a A h x : ℝ} (_ha : a<A) (hh : 0<h)
     (hax : a<x) (hxA : x≤A) :
     ∃! j : Fin (count a A h), inCell a A h j.val x := by
   let q : ℝ := (x-a)/h
