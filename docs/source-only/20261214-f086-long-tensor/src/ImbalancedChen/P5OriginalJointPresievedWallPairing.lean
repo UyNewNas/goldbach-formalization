@@ -1,5 +1,6 @@
 import ImbalancedChen.P5OriginalJointPresievedWallCarrier
 import ImbalancedChen.P1ActualMovingAffineWallMass
+import ImbalancedChen.ActualPrimeBoxMass
 
 /-! F086 V4: inject the projected remainder carrier into the dependent
 product of the original marked prime vector and its canonical rough vector.
@@ -23,15 +24,11 @@ abbrev AdoptedWallCarrier (n N m Q : ℕ) (eta : ℚ) (nu epsilon : ℝ) :=
     n N m Q eta (nu*epsilon^2) ((N:ℝ)^(nu*epsilon))
       FullMask.P1E0E1.pairRegion}
 
-def wallWitnessExists {n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
+noncomputable def wallWitnessExists {n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
     (hN : 1<N) (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
     (heBudget : epsilon < epsilonBudget n eta nu)
-    (z : AdoptedWallCarrier n N m Q eta nu epsilon) :
-    ∃ r : ℕ, r≤rankBound nu epsilon ∧ ∃ u : Fin r → ℕ,
-      (List.ofFn u).prod=z.val.2 := by
-  obtain ⟨r,hr,u,hprod,_,_,_,_,_,_⟩ :=
-    roughWallCarrier_actual_vectors hN heta hnu he heBudget z.property
-  exact ⟨r,hr,u,hprod⟩
+    (z : AdoptedWallCarrier n N m Q eta nu epsilon) :=
+  roughWallCarrier_actual_vectors hN heta hnu he heBudget z.property
 
 noncomputable def wallRank {n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
     (hN : 1<N) (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
@@ -51,21 +48,16 @@ noncomputable def wallVector {n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
     (heBudget : epsilon < epsilonBudget n eta nu)
     (z : AdoptedWallCarrier n N m Q eta nu epsilon) :
     Fin (wallRank hN heta hnu he heBudget z) → ℕ :=
-  Classical.choose (Classical.choose_spec
-    (wallWitnessExists hN heta hnu he heBudget z)).2
+  Classical.choose ((Classical.choose_spec
+    (wallWitnessExists hN heta hnu he heBudget z)).2.2)
 
-theorem wallVector_prod {n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
+theorem wallVector_spec {n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
     (hN : 1<N) (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
     (heBudget : epsilon < epsilonBudget n eta nu)
     (z : AdoptedWallCarrier n N m Q eta nu epsilon) :
-    (List.ofFn (wallVector hN heta hnu he heBudget z)).prod=z.val.2 :=
-  Classical.choose_spec (Classical.choose_spec
-    (wallWitnessExists hN heta hnu he heBudget z)).2
-
-theorem wallVector_full_spec {n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
-    (hN : 1<N) (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
-    (heBudget : epsilon < epsilonBudget n eta nu)
-    (z : AdoptedWallCarrier n N m Q eta nu epsilon) :
+    List.ofFn (wallVector hN heta hnu he heBudget z) =
+      rowSlots n N eta ((N:ℝ)^(nu*epsilon^2)) z.val.1 z.val.2 ∧
+    (List.ofFn (wallVector hN heta hnu he heBudget z)).prod = z.val.2 ∧
     StrictAnti (wallVector hN heta hnu he heBudget z) ∧
     slots z.val.1 ∈ actualPrimeBoxTuples N
       (fun _ => wallPrimeFloor (nu*epsilon^2)) (fun _ => (59/250:ℝ)) ∧
@@ -83,27 +75,22 @@ theorem wallVector_full_spec {n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
         (roughWallHeight (wallRank hN heta hnu he heBudget z) n eta (nu*epsilon^2))
         (roughWallWidthFactor (wallRank hN heta hnu he heBudget z) *
           logPrimeMeshStep (wallPrimeFloor (nu*epsilon^2)) (59/250) m)) := by
-  obtain ⟨r,hr,u,hprod,hanti,hmark,hrough,hweight,hwall⟩ :=
-    roughWallCarrier_mem_fixed_wall_union hN heta hnu he heBudget z.property
-  have hRank : wallRank hN heta hnu he heBudget z = r := by
-    unfold wallRank
-    congr 1
-    apply Subsingleton.elim
-  have hVector : wallVector hN heta hnu he heBudget z = hRank ▸ u := by
-    unfold wallVector
-    congr 1
-    apply Subsingleton.elim
-  subst r
-  subst u
-  exact ⟨hanti,hmark,hrough,hweight,hwall⟩
+  exact Classical.choose_spec ((Classical.choose_spec
+    (wallWitnessExists hN heta hnu he heBudget z)).2.2)
+
+theorem wallVector_prod {n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
+    (hN : 1<N) (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
+    (heBudget : epsilon < epsilonBudget n eta nu)
+    (z : AdoptedWallCarrier n N m Q eta nu epsilon) :
+    (List.ofFn (wallVector hN heta hnu he heBudget z)).prod=z.val.2 :=
+  (wallVector_spec hN heta hnu he heBudget z).2.1
 
 def wallPairOfCarrier {R n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
     (hN : 1<N) (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
     (heBudget : epsilon < epsilonBudget n eta nu)
     (z : AdoptedWallCarrier n N m Q eta nu epsilon) : WallPairType R :=
-  ⟨⟨wallRank hN heta hnu he heBudget z, by
-      have h := wallRank_le hN heta hnu he heBudget z
-      exact Nat.lt_succ_of_le (h.trans (Nat.le_of_lt_succ (Nat.lt_succ_self R)))⟩,
+  ⟨⟨wallRank hN heta hnu he heBudget z,
+      Nat.lt_succ_of_le (wallRank_le hN heta hnu he heBudget z)⟩,
     (slots z.val.1, wallVector hN heta hnu he heBudget z)⟩
 
 theorem wallPairOfCarrier_injective {R n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
@@ -113,24 +100,29 @@ theorem wallPairOfCarrier_injective {R n N m Q : ℕ} {eta : ℚ} {nu epsilon : 
   intro z z' hpair
   apply Subtype.ext
   have hr := congrArg (fun x : WallPairType R => x.1.val) hpair
+  cases hr
   have hp := congrArg (fun x : WallPairType R => x.2.1) hpair
   have hu := congrArg (fun x : WallPairType R => x.2.2) hpair
-  have hprod := wallVector_prod hN heta hnu he heBudget z
-  have hprod' := wallVector_prod hN heta hnu he heBudget z'
-  exact roughWallMark_eq_of_words hp hu hprod hprod'
+  exact roughWallMark_eq_of_words hp hu
+    (wallVector_prod hN heta hnu he heBudget z)
+    (wallVector_prod hN heta hnu he heBudget z')
 
 def wallPairWeight {R : ℕ} (x : WallPairType R) : ℝ :=
   (∏ i : Fin 4, 1/((x.2.1 i:ℝ)-1)) *
     (∏ i : Fin x.1.val, 1/((x.2.2 i:ℝ)-1))
 
-theorem wallPairWeight_nonneg {R : ℕ} (x : WallPairType R)
-    (hp : x.2.1 ∈ actualPrimeBoxTuples 2
-      (fun _ => (1:ℝ)) (fun _ => (2:ℝ))) : 0 ≤ wallPairWeight x := by
+theorem wallPairWeight_nonneg {R N : ℕ} {rho : ℝ} (x : WallPairType R)
+    (hp : x.2.1 ∈ actualPrimeBoxTuples N
+      (fun _ : Fin 4 => wallPrimeFloor rho) (fun _ => (59/250:ℝ)))
+    (hu : x.2.2 ∈ actualPrimeBoxTuples N
+      (fun _ : Fin x.1.val => wallPrimeFloor rho) (fun _ => (59/250:ℝ))) :
+    0 ≤ wallPairWeight x := by
   unfold wallPairWeight
-  positivity
+  exact mul_nonneg (actualPrimeBoxWeight_nonneg hp)
+    (actualPrimeBoxWeight_nonneg hu)
 
 #print axioms wallRank_le
-#print axioms wallVector_prod
+#print axioms wallVector_spec
 #print axioms wallPairOfCarrier_injective
 end
 end ImbalancedChen.P5Z.OriginalJointPresievedLongTensor
