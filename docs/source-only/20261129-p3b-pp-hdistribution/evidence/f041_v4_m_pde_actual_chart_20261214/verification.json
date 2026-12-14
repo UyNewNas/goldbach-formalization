@@ -392,7 +392,11 @@
       "kernel_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "kernel_limitation": "Plain leanchecker returned zero with empty log. Do not count as explicit fresh replay without checking checker CLI semantics.",
       "fresh_kernel_task_id": "45744d14d9e448308a48f799bdd8042a",
-      "fresh_kernel_state": "queued"
+      "fresh_kernel_state": "timed_out",
+      "fresh_kernel_exit_code": 137,
+      "fresh_kernel_limitation": "No output from help/fresh probe; not evidence of a successful independent replay. Strict pass and earlier plain checker exit zero remain unchanged.",
+      "verbose_kernel_task_id": "b9fb79cc90a2475694f7867dc0dd433e",
+      "verbose_kernel_state": "queued"
     },
     "round13_corrected_source_inventory": {
       "script": "extract-pinned-mathlibnt-closure.py",
@@ -422,8 +426,28 @@
     },
     "round14_candidate_object_inventory": {
       "task_id": "c7c426b92a114cf091eaead1ca009822",
+      "state": "succeeded",
+      "scope": "Check physical candidate objects of the 96 pinned source modules in eight known cache roots, hash candidates, record broken symlink targets and conflicting hashes. No accepted overlay changes or builds.",
+      "exit_code": 0,
+      "counts": {
+        "candidate_available": 95,
+        "conflicting_candidates": 1,
+        "missing": 0
+      },
+      "target_sha256": "c14b8ff17134fcdf15b93ccf99a79f3def22d7da056bc870088a684e2e0c2f94",
+      "target_matching_paths": [
+        "/workspace/p2-migration-20261207/p0-replay-20261207/f041-cross-repaired-20261207/lib/MathlibNt/AnalyticNumberTheory/LargeSieve/ChenLiuCoprimeProducerShort.olean",
+        "/workspace/p2-migration-20261207/restored/fs/workspace/line-b-f043-all16-pushforward-20261203-hIgFZD/full87_short_lib/MathlibNt/AnalyticNumberTheory/LargeSieve/ChenLiuCoprimeProducerShort.olean"
+      ],
+      "receipt": "/workspace/f041-v4-M-conformal-20261213.LobDnU/mathlibnt-fixed-inventory.89VAce/object-candidate-inventory.json",
+      "receipt_sha256": "8559a980c527bbc535aff3a9ba112fc8402af1026d8f84e1764c42b49cc73ab3",
+      "classification": "All 96 pinned source names have physical object candidates; historical target object pin or full closure provenance still not established. Earlier missing/broken observations refer to an earlier workspace snapshot."
+    },
+    "round15_restored_strict": {
+      "task_id": "88417ad1382a4201a6aa381159f16252",
       "state": "queued",
-      "scope": "Check physical candidate objects of the 96 pinned source modules in eight known cache roots, hash candidates, record broken symlink targets and conflicting hashes. No accepted overlay changes or builds."
+      "policy": "Verify candidate snapshot receipt and exact historical parent path SHA256. Print conflict names and hashes; require a single original historical parent root covering all 96 candidate names with matching snapshot hashes, in historical path order. Use only its MathlibNt namespace in isolated directory; no donor ImbalancedChen graft. Verify previously accepted V4 objects and unchanged Consumer source pins, then try strict Consumer and ClassicalNativeFourier. Conflict resolution by historical path order is diagnostic only until provenance and kernel are verified.",
+      "formal_signature_accepted": false
     }
   },
   "recovery": {
