@@ -53,13 +53,18 @@ theorem uniform_trimmed_scale_threshold (B C kappa trim : ℝ)
   have hx : 1<x := by linarith [le_max_right B (2:ℝ)]
   have hr : (N:ℝ) ≤ x^(1+kappa) := by
     have hh := mul_le_mul_of_nonneg_right (hS (N:ℝ) hSN) hNp.le
-    rw [← Real.rpow_one (N:ℝ), ← Real.rpow_add hNp] at hh
-    rw [show (1-trim)*(1+kappa)-1+1=(1-trim)*(1+kappa) by ring] at hh
+    have hpow : (N:ℝ)^((1-trim)*(1+kappa)-1)*(N:ℝ) =
+        (N:ℝ)^((1-trim)*(1+kappa)) := by
+      calc
+        _ = (N:ℝ)^((1-trim)*(1+kappa)-1)*(N:ℝ)^(1:ℝ) := by rw [Real.rpow_one]
+        _ = _ := by rw [← Real.rpow_add hNp]; congr 1 <;> ring
+    rw [hpow] at hh
     have h4 : 0 < (4:ℝ)^(1+kappa) := by positivity
     calc
-      (N:ℝ) ≤ ((4:ℝ)^(1+kappa))⁻¹ * (N:ℝ)^((1-trim)*(1+kappa)) := by
-        apply (le_inv_mul_iff₀ h4).mpr
-        simpa [mul_comm] using hh
+      (N:ℝ) = ((4:ℝ)^(1+kappa))⁻¹ * (((4:ℝ)^(1+kappa))*(N:ℝ)) := by
+        rw [←mul_assoc,inv_mul_cancel₀ h4.ne',one_mul]
+      _ ≤ ((4:ℝ)^(1+kappa))⁻¹ * (N:ℝ)^((1-trim)*(1+kappa)) :=
+        mul_le_mul_of_nonneg_left hh (inv_nonneg.mpr h4.le)
       _ = ((1/4:ℝ)*(N:ℝ)^(1-trim))^(1+kappa) := by
         rw [Real.mul_rpow (by norm_num) (Real.rpow_nonneg hNp.le _),
           ← Real.rpow_mul hNp.le, show (1/4:ℝ)=4⁻¹ by norm_num,
