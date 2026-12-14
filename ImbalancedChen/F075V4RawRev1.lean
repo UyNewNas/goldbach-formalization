@@ -294,7 +294,7 @@ theorem f075_raw_rev1_actual_source_uniform_Ioc (S : ℝ) :
   rw [Metric.tendstoUniformlyOn_iff]
   intro eta heta
   have hbig := (Metric.tendstoUniformlyOn_iff.mp
-    (f075_raw_rev1_actual_source_uniform_on_compact (max 3 S) (le_max_left 3 S)))
+    (f075_raw_rev1_actual_source_uniform_on_compact (max 3 S)))
       (eta / 3) (by positivity)
   filter_upwards [eventually_ge_atTop (1 : ℕ), hbig] with m hm hb
   intro s hs
