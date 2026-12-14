@@ -28,27 +28,18 @@ target's prime factors, including newly retained negative coefficients. -/
 theorem f075_rough_universe_coprime (N cap : ℕ) (w z : ℝ) {d : ℕ}
     (hd : d ∈ P2LowerFiniteCellRounding.«universe» N cap w z) :
     d.Coprime N := by
-  have hP := roughProduct_squarefree N cap w z
-  have hdvd := (Nat.mem_divisors.mp hd).1
-  have heq : (roughProduct N cap w z).primeFactors =
-      (roughPrimeUniverse N cap w z).toFinset := by
-    have hprod : (∏ p ∈ (roughPrimeUniverse N cap w z).toFinset, p) =
-        (roughPrimeUniverse N cap w z).prod := by
-      simpa using List.prod_toFinset (fun p : ℕ => p) (roughPrimeUniverse_nodup N cap w z)
-    change (roughPrimeUniverse N cap w z).prod.primeFactors = _
-    rw [← hprod]
-    exact Nat.primeFactors_prod (fun p hp =>
-      mem_roughPrimeUniverse_prime (List.mem_toFinset.mp hp))
-  rw [← Nat.prod_primeFactors_of_squarefree (universe_squarefree N cap w z hd),
-    Nat.coprime_prod_left_iff]
-  intro p hp
-  have hpP : p ∈ (roughProduct N cap w z).primeFactors :=
-    Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hp,
-      (Nat.dvd_of_mem_primeFactors hp).trans hdvd, hP.ne_zero⟩
-  rw [heq] at hpP
-  have hpc := List.mem_toFinset.mp hpP
-  exact (mem_roughPrimeUniverse_prime hpc).coprime_iff_not_dvd.mpr
-    (mem_roughPrimeUniverse_not_dvd hpc)
+  have hprod : P2LowerFiniteCellRounding.roughProduct N cap w z =
+      ∏ p ∈ (roughPrimeUniverse N cap w z).toFinset, p := by
+    symm
+    simpa [P2LowerFiniteCellRounding.roughProduct] using
+      List.prod_toFinset (fun p : ℕ => p) (roughPrimeUniverse_nodup N cap w z)
+  have hcop : (P2LowerFiniteCellRounding.roughProduct N cap w z).Coprime N := by
+    rw [hprod, Nat.coprime_prod_left_iff]
+    intro p hp
+    have hp' := List.mem_toFinset.mp hp
+    exact (mem_roughPrimeUniverse_prime hp').coprime_iff_not_dvd.mpr
+      (mem_roughPrimeUniverse_not_dvd hp')
+  exact Nat.Coprime.of_dvd_left (Nat.mem_divisors.mp hd).1 hcop
 
 /-- The literal complete small/rough carrier is squarefree and avoids N. -/
 theorem f075_compiled_carrier_arithmetic (N cap : ℕ) (w z : ℝ) {q : ℕ}
