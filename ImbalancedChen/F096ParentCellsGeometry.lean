@@ -15,6 +15,9 @@ namespace ImbalancedChen.F096ParentCellsGeometry
 open Set MeasureTheory
 open ImbalancedChen.F096ParentProjectionKeys
 
+set_option maxRecDepth 100000
+set_option maxHeartbeats 0
+
 abbrev Coord := Fin 4 → ℝ
 
 noncomputable section
@@ -160,5 +163,7 @@ theorem mem_parentUnion_of_ordered_coordinates
   have hzy := uBin_index_monotone hz hu h21
   have hwz := uBin_index_monotone hw hz h32
   exact mem_parentUnion_of_bins x xy z w hxy ht hu hz hw hzy hwz
+
+end
 
 end ImbalancedChen.F096ParentCellsGeometry
