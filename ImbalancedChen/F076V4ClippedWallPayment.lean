@@ -1,6 +1,7 @@
 import ImbalancedChen.F076V4ClippedEnvelope
 import ImbalancedChen.F076V4AllWallPayment
 import ImbalancedChen.F076V4GridCompact
+import ImbalancedChen.F076V4EnvelopeMass
 
 /-! F076.mass.domain: finite true-wall payment on the exact clipped
 compact carrier. The ordered prime tuple union is exactly (a,A]^I;
