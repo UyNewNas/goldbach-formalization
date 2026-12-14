@@ -1,5 +1,6 @@
 import ImbalancedChen.P5OriginalLowerGainBaseline
 import ImbalancedChen.F075V4RawRev1
+import ImbalancedChen.F075V4RawWeightedOddCells
 import ImbalancedChen.F075V4RawLogTailScalar
 
 /-!
@@ -8,9 +9,9 @@ Retain the ordinary-root reserve, grouped six-integral approximation,
 and normalized six-gain limit on the SAME original coarse tables and
 restoration buffer before selecting any physical beta or rounding mesh.
 This reuses the existing raw limit and the common six-integral cutoff
-consumer. The explicit logarithmic small-last-coordinate tail still needs
-a Lean integral bridge; the ideal domains and all F075 closure conditions
-remain subject to audit.
+consumer and the finite continuous odd-source approximation on the same
+actual coarse tables. The common N threshold covers both the raw lower bound
+and the finite-source comparison. Strict compilation and replay are pending.
 -/
 
 namespace ImbalancedChen.P5OriginalRestoreThirdEnvelope
@@ -53,7 +54,16 @@ theorem exists_f075_raw_common_history_witness
                   lowerGainFiveIntegral Ta m e rho) +
                 (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
                   lowerGainFiveIntegral Th m e rho))) ∧
-      ∃ N0 : ℕ, 2 ≤ N0 ∧ ∀ N : ℕ, N0 ≤ N → Even N →
+      ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧ ∀ N : ℕ, N0 ≤ N → Even N →
+        (∀ d : ℕ, d0 ≤ d →
+          |(3 * (actualLowerStageGain Ta m e rho (417 / 5000) 2 N +
+                  actualLowerStageGain Ta m e rho (417 / 5000) 3 N +
+                  actualLowerStageGain Ta m e rho (417 / 5000) 4 N) +
+                (actualLowerStageGain Th m e rho (19 / 125) 2 N +
+                  actualLowerStageGain Th m e rho (19 / 125) 3 N +
+                  actualLowerStageGain Th m e rho (19 / 125) 4 N)) *
+              Real.log (N : ℝ) / singularSeries N -
+            f075FiniteMixedSixGain Ta Th m e rho d N| < delta / 4) ∧
         let ra := retainEven (compactPlan Ta (originalLowerSourceTable Ta m e rho) rho)
           (Ta.epsilon : ℝ) (startCutoff Ta.start : ℝ) (baselineCap rho) N
         let rh := sourceBankRestoredPolicyFromTable Th
@@ -102,14 +112,19 @@ theorem exists_f075_raw_common_history_witness
     (lowerGainFullRestoredBaseline Sa Sh - delta) hvalue
   rw [Filter.eventually_inf_principal] at hnear
   obtain ⟨N1, hN1⟩ := eventually_atTop.mp hnear
+  obtain ⟨d0, hd0, Nd, hNd, hfinite⟩ :=
+    exists_f075_grouped_mixed_six_finite_source_threshold Ta Th m e rho
+      (delta / 4) hTa' hTh' hrhoMax hd4
   refine ⟨Ta, Th, m, e, rho, hTa', hTh', heps, hea, heh,
     he, hrho, hrhoMax, hma, hmh, hhist, hOrd, ?_, hSixN,
-    max N1 2, le_max_right _ _, ?_⟩
+    d0, hd0, max N1 Nd, hNd.trans (le_max_right _ _), ?_⟩
   · change |finiteGain - lowerGainFullGrouped Sa Sh| < delta / 4
     exact happrox
   ·
     intro N hN hEven
-    have hN2 : 2 ≤ N := (le_max_right _ _).trans hN
+    have hNdN : Nd ≤ N := (le_max_right _ _).trans hN
+    refine ⟨fun d hd => hfinite d N hd hNdN hEven, ?_⟩
+    have hN2 : 2 ≤ N := hNd.trans hNdN
     have hNreal : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
     have hlog := Real.log_pos hNreal
     have hb := (hN1 N ((le_max_left _ _).trans hN) ⟨by omega, hEven⟩).le
