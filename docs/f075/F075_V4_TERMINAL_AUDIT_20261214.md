@@ -159,3 +159,23 @@ The terminal root inventory is now 29 `#check` declarations and 29
 `#print axioms` commands. The new module and expanded root remain
 SOURCE_ONLY until strict compilation, leanchecker replay and inspection
 of every transitive axiom output.
+
+
+## Canonical raw-to-physical provider and strict raw.rev1 evidence
+
+The terminal S1 bridge now uses `F075V4RawPhysicalCommon` and its
+`exists_f075_raw_physical_common`, rather than making a second physical
+coefficient choice. That supplier fixes the raw coarse tables, rho,
+W-inclusive sourceBank history, restoration-separation certificate and
+`F075RawHistoryCertificate` first; it then chooses one epsilon and one
+tau for both actual starts. The physical side pays its delta/2 reserve,
+while the raw certificate pays the other delta/2. The S1 bridge consumes
+the resulting exact `ra` and `rh` and retains their signed PP tail.
+
+A separate isolated Lean 4.33.0-rc1 replay has now strictly compiled
+`F075V4RawRev1.lean` with `-DwarningAsError=true`; the reported axiom
+set for its exported Dini/first-cube/`1<s` uniform declarations is exactly
+`propext`, `Classical.choice`, and `Quot.sound`. This is only the
+raw.rev1 module. The raw-to-physical provider, restore-separation module,
+new S1 tail bridge, and full terminal root still require strict compilation
+and independent replay.
