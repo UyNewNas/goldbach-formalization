@@ -2080,5 +2080,198 @@ theorem f075_orderedTailIntegral_exact (k : ℕ) {h epsilon : ℝ}
         Real.log_div (hepsilon.trans_le hcut).ne' hepsilon.ne']
 
 
+
+/-- Removing the positive coordinate cutoff discards exactly the
+last-coordinate tail for a kernel vanishing off strict descending order.
+Both domains are the manuscript's original half-open compact box and
+open positive box; no boundary mass is added. -/
+private theorem f075_full_sub_compact_eq_tail {k : ℕ} {h epsilon : ℝ}
+    (he : 0 < epsilon)
+    (K : (Fin (k+1) → ℝ) → ℝ)
+    (hi : IntegrableOn K (univ.pi (fun _ => Ioo (0 : ℝ) h)))
+    (hz : ∀ t, ¬ StrictAnti t → K t = 0) :
+    (∫ t in univ.pi (fun _ : Fin (k+1) => Ioo (0 : ℝ) h), K t) -
+      (∫ t in logPrimeBox (fun _ => epsilon) (fun _ => h), K t) =
+      ∫ t in f075TailDomain k h epsilon, K t := by
+  classical
+  let B : Set (Fin (k+1) → ℝ) := univ.pi (fun _ => Ioo (0 : ℝ) h)
+  let C : Set (Fin (k+1) → ℝ) := logPrimeBox (fun _ => epsilon) (fun _ => h)
+  let D := f075TailDomain k h epsilon
+  have hB : MeasurableSet B := MeasurableSet.univ_pi (fun _ => measurableSet_Ioo)
+  have hC : MeasurableSet C := measurableSet_logPrimeBox _ _
+  have hD : MeasurableSet D := f075_tailDomain_measurable k h epsilon
+  have hCB : C ⊆ B := by
+    intro t ht i _
+    exact ⟨he.trans_le (mem_logPrimeBox.mp ht i).1, (mem_logPrimeBox.mp ht i).2⟩
+  change (∫ t in B, K t) - (∫ t in C, K t) = ∫ t in D, K t
+  rw [← setIntegral_sdiff hC hi hCB,
+    ← integral_indicator (hB.diff hC), ← integral_indicator hD]
+  apply integral_congr_ae
+  apply Eventually.of_forall
+  intro t
+  by_cases ho : StrictAnti t
+  · have hm : t ∈ B \ C ↔ t ∈ D := by
+      constructor
+      · rintro ⟨hb, hn⟩
+        refine ⟨hb, ?_⟩
+        by_contra hlast
+        apply hn
+        apply mem_logPrimeBox.mpr
+        intro i
+        exact ⟨(le_of_not_gt hlast).trans (ho.antitone (Fin.le_last i)),
+          (hb i (mem_univ i)).2⟩
+      · rintro ⟨hb, hl⟩
+        exact ⟨hb, fun hc => (not_lt_of_ge ((mem_logPrimeBox.mp hc (Fin.last k)).1)) hl⟩
+    simp only [Set.indicator_apply, hm]
+  · simp [Set.indicator_apply, hz t ho]
+
+/-- The explicit tail polynomial is monotone in its logarithmic input
+on the nonnegative half-line. -/
+theorem f075_logTailPolynomial_mono (r : ℕ) {x y : ℝ}
+    (hx : 0 ≤ x) (hxy : x ≤ y) :
+    f075LogTailPolynomial r x ≤ f075LogTailPolynomial r y := by
+  unfold f075LogTailPolynomial
+  apply Finset.sum_le_sum
+  intro j _
+  apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
+  gcongr
+
+theorem f075_logTailMass_mono_upper (r : ℕ) {h H epsilon : ℝ}
+    (he : 0 < epsilon) (heh : epsilon ≤ h) (hhH : h ≤ H) :
+    f075LogTailMass r h epsilon ≤ f075LogTailMass r H epsilon := by
+  unfold f075LogTailMass
+  apply mul_le_mul_of_nonneg_left _ he.le
+  apply f075_logTailPolynomial_mono
+  · exact Real.log_nonneg ((le_div_iff₀ he).mpr (by simpa using heh))
+  · exact Real.log_le_log (div_pos (he.trans_le heh) he)
+      (div_le_div_of_nonneg_right hhH he.le)
+
+
+/-- The actual original rank-3 gain loses no more than its explicit
+logarithmic tail when the common positive cutoff is imposed. -/
+theorem f075_three_cutoff_explicit (S T : CompactStart) (hST : T.start = S.start) :
+    0 ≤ lowerGainFullThreeIntegral S - lowerGainIdealThreeIntegral T ∧
+      lowerGainFullThreeIntegral S - lowerGainIdealThreeIntegral T ≤
+        (36 / (1863 / 56000 : ℝ)^2) *
+          f075LogTailMass 3 (19/125) (T.epsilon : ℝ) := by
+  have he : 0 < (T.epsilon : ℝ) := by exact_mod_cast T.epsilon_pos
+  have heh : (T.epsilon : ℝ) ≤ (startCutoff S.start : ℝ) := by
+    rw [← hST]
+    exact (show (T.epsilon : ℝ) < (startCutoff T.start : ℝ) by
+      exact_mod_cast T.epsilon_lt_start).le
+  have heq : lowerGainFullThreeIntegral S - lowerGainIdealThreeIntegral T =
+      ∫ t in f075TailDomain 2 (startCutoff S.start : ℝ) (T.epsilon : ℝ),
+        lowerGainIdealThreeKernel S t := by
+    change (∫ t in lowerGainPositiveBox S 3, lowerGainIdealThreeKernel S t) -
+      (∫ t in logPrimeBox (fun _ : Fin 3 => (T.epsilon : ℝ))
+        (fun _ => (startCutoff T.start : ℝ)), lowerGainIdealThreeKernel T t) = _
+    rw [f089_three_kernel_same_start hST, hST]
+    exact f075_full_sub_compact_eq_tail he _ (integrableOn_lowerGainIdealThreeKernel S)
+      (fun t ht => by simp [lowerGainIdealThreeKernel, ht])
+  rw [heq]
+  obtain ⟨hnonneg, hbound⟩ := f075_three_actual_tail_le S (T.epsilon : ℝ)
+  rw [f075_orderedTailIntegral_exact 2 he heh] at hbound
+  refine ⟨hnonneg, hbound.trans ?_⟩
+  exact mul_le_mul_of_nonneg_left
+    (f075_logTailMass_mono_upper 3 he heh (f089_start_le S)) (by positivity)
+
+
+/-- The actual original rank-4 gain loses no more than its explicit
+logarithmic tail when the common positive cutoff is imposed. -/
+theorem f075_four_cutoff_explicit (S T : CompactStart) (hST : T.start = S.start) :
+    0 ≤ lowerGainFullFourIntegral S - lowerGainIdealFourIntegral T ∧
+      lowerGainFullFourIntegral S - lowerGainIdealFourIntegral T ≤
+        (36 / (1863 / 56000 : ℝ)^2) *
+          f075LogTailMass 4 (19/125) (T.epsilon : ℝ) := by
+  have he : 0 < (T.epsilon : ℝ) := by exact_mod_cast T.epsilon_pos
+  have heh : (T.epsilon : ℝ) ≤ (startCutoff S.start : ℝ) := by
+    rw [← hST]
+    exact (show (T.epsilon : ℝ) < (startCutoff T.start : ℝ) by
+      exact_mod_cast T.epsilon_lt_start).le
+  have heq : lowerGainFullFourIntegral S - lowerGainIdealFourIntegral T =
+      ∫ t in f075TailDomain 3 (startCutoff S.start : ℝ) (T.epsilon : ℝ),
+        lowerGainIdealFourKernel S t := by
+    change (∫ t in lowerGainPositiveBox S 4, lowerGainIdealFourKernel S t) -
+      (∫ t in logPrimeBox (fun _ : Fin 4 => (T.epsilon : ℝ))
+        (fun _ => (startCutoff T.start : ℝ)), lowerGainIdealFourKernel T t) = _
+    rw [f089_four_kernel_same_start hST, hST]
+    exact f075_full_sub_compact_eq_tail he _ (integrableOn_lowerGainIdealFourKernel S)
+      (fun t ht => by simp [lowerGainIdealFourKernel, ht])
+  rw [heq]
+  obtain ⟨hnonneg, hbound⟩ := f075_four_actual_tail_le S (T.epsilon : ℝ)
+  rw [f075_orderedTailIntegral_exact 3 he heh] at hbound
+  refine ⟨hnonneg, hbound.trans ?_⟩
+  exact mul_le_mul_of_nonneg_left
+    (f075_logTailMass_mono_upper 4 he heh (f089_start_le S)) (by positivity)
+
+
+/-- The actual original rank-5 gain loses no more than its explicit
+logarithmic tail when the common positive cutoff is imposed. -/
+theorem f075_five_cutoff_explicit (S T : CompactStart) (hST : T.start = S.start) :
+    0 ≤ lowerGainFullFiveIntegral S - lowerGainIdealFiveIntegral T ∧
+      lowerGainFullFiveIntegral S - lowerGainIdealFiveIntegral T ≤
+        (36 / (1863 / 56000 : ℝ)^2) *
+          f075LogTailMass 5 (19/125) (T.epsilon : ℝ) := by
+  have he : 0 < (T.epsilon : ℝ) := by exact_mod_cast T.epsilon_pos
+  have heh : (T.epsilon : ℝ) ≤ (startCutoff S.start : ℝ) := by
+    rw [← hST]
+    exact (show (T.epsilon : ℝ) < (startCutoff T.start : ℝ) by
+      exact_mod_cast T.epsilon_lt_start).le
+  have heq : lowerGainFullFiveIntegral S - lowerGainIdealFiveIntegral T =
+      ∫ t in f075TailDomain 4 (startCutoff S.start : ℝ) (T.epsilon : ℝ),
+        lowerGainIdealFiveKernel S t := by
+    change (∫ t in lowerGainPositiveBox S 5, lowerGainIdealFiveKernel S t) -
+      (∫ t in logPrimeBox (fun _ : Fin 5 => (T.epsilon : ℝ))
+        (fun _ => (startCutoff T.start : ℝ)), lowerGainIdealFiveKernel T t) = _
+    rw [f089_five_kernel_same_start hST, hST]
+    exact f075_full_sub_compact_eq_tail he _ (integrableOn_lowerGainIdealFiveKernel S)
+      (fun t ht => by simp [lowerGainIdealFiveKernel, ht])
+  rw [heq]
+  obtain ⟨hnonneg, hbound⟩ := f075_five_actual_tail_le S (T.epsilon : ℝ)
+  rw [f075_orderedTailIntegral_exact 4 he heh] at hbound
+  refine ⟨hnonneg, hbound.trans ?_⟩
+  exact mul_le_mul_of_nonneg_left
+    (f075_logTailMass_mono_upper 5 he heh (f089_start_le S)) (by positivity)
+
+
+/-- All six real gain cutoffs, with the original 3+1 multiplicities.
+The bound depends only on their common positive cutoff. -/
+theorem f075_six_actual_cutoff_explicit (Sa Sh Ta Th : CompactStart)
+    (ha : Ta.start = Sa.start) (hh : Th.start = Sh.start)
+    (heq : Ta.epsilon = Th.epsilon) :
+    let L := Real.log ((19/125 : ℝ) / (Ta.epsilon : ℝ))
+    let C := (36 / (1863 / 56000 : ℝ)^2)
+    let lossA := lowerGainFullThreeIntegral Sa - lowerGainIdealThreeIntegral Ta +
+      (lowerGainFullFourIntegral Sa - lowerGainIdealFourIntegral Ta) +
+      (lowerGainFullFiveIntegral Sa - lowerGainIdealFiveIntegral Ta)
+    let lossH := lowerGainFullThreeIntegral Sh - lowerGainIdealThreeIntegral Th +
+      (lowerGainFullFourIntegral Sh - lowerGainIdealFourIntegral Th) +
+      (lowerGainFullFiveIntegral Sh - lowerGainIdealFiveIntegral Th)
+    0 ≤ 3 * lossA + lossH ∧
+      3 * lossA + lossH ≤
+        12 * C * (Ta.epsilon : ℝ) * f075LogTailPolynomial 5 L := by
+  have he : 0 < (Ta.epsilon : ℝ) := by exact_mod_cast Ta.epsilon_pos
+  have heh : (Ta.epsilon : ℝ) ≤ 19/125 :=
+    (show (Ta.epsilon : ℝ) < (startCutoff Ta.start : ℝ) by
+      exact_mod_cast Ta.epsilon_lt_start).le.trans (f089_start_le Ta)
+  have hL : 0 ≤ Real.log ((19/125 : ℝ) / (Ta.epsilon : ℝ)) :=
+    Real.log_nonneg ((le_div_iff₀ he).mpr (by simpa using heh))
+  obtain ⟨a3l,a3u⟩ := f075_three_cutoff_explicit Sa Ta ha
+  obtain ⟨a4l,a4u⟩ := f075_four_cutoff_explicit Sa Ta ha
+  obtain ⟨a5l,a5u⟩ := f075_five_cutoff_explicit Sa Ta ha
+  obtain ⟨h3l,h3u⟩ := f075_three_cutoff_explicit Sh Th hh
+  obtain ⟨h4l,h4u⟩ := f075_four_cutoff_explicit Sh Th hh
+  obtain ⟨h5l,h5u⟩ := f075_five_cutoff_explicit Sh Th hh
+  rw [← heq] at h3u h4u h5u
+  unfold f075LogTailMass at a3u a4u a5u h3u h4u h5u
+  have hw := f075_six_log_tail_weighted_bound
+    (C := 36 / (1863 / 56000 : ℝ)^2) (epsilon := (Ta.epsilon : ℝ))
+    (by positivity) he.le hL
+  dsimp only
+  refine ⟨by linarith only [a3l,a4l,a5l,h3l,h4l,h5l], ?_⟩
+  apply le_trans _ hw
+  nlinarith only [a3u,a4u,a5u,h3u,h4u,h5u]
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
