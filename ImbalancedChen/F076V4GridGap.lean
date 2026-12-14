@@ -13,9 +13,9 @@ theorem rectangle_mass_nonneg {I : Type*} [Fintype I] [DecidableEq I]
     0 ≤ F076V4RectangleMass.rectangleMass N a h j := by
   unfold F076V4RectangleMass.rectangleMass
   apply Finset.sum_nonneg
-  intro p hp
+  intro p _hp
   unfold F076V4RectangleMass.tupleWeight
-  exact Finset.prod_nonneg fun i hi => by positivity
+  exact Finset.prod_nonneg fun i _hi => by positivity
 
 /-- The upper-minus-lower envelope on the actual finite covering grid
 is paid by a small uniform oscillation term plus the already controlled
@@ -59,7 +59,7 @@ theorem actual_envelope_gap_bound
     positivity
   have hmass : ∀ j ∈ cells,
       0 ≤ F076V4RectangleMass.rectangleMass N a h j := by
-    intro j hj
+    intro j _hj
     exact rectangle_mass_nonneg N a h j
   have hgap : ∀ j ∈ cells,
       F076V4BoxEnvelope.upperWeight c b sigma ell lam S h
@@ -68,7 +68,7 @@ theorem actual_envelope_gap_bound
           (F076V4EnvelopeMass.corner a h j) ≤
         if F076V4BoxEnvelope.good c b h
             (F076V4EnvelopeMass.corner a h j) then d else C := by
-    intro j hj
+    intro j _hj
     simpa [d, C] using
       F076V4BoxEnvelope.envelope_gap c b sigma ell lam S h
         (F076V4EnvelopeMass.corner a h j)
