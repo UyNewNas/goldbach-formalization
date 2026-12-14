@@ -32,8 +32,9 @@ theorem scalarBudget_le_top_rank (R n m : ℕ) :
       rw [pow_add]
       have hp : (m+1:ℝ)^r ≤ (m+1:ℝ)^R :=
         pow_le_pow_right₀ hm hrR
-      exact mul_le_mul_of_nonneg_left hp (by positivity)
-    _ = _ := by simp [mul_assoc]
+      simpa only [mul_assoc] using
+        (mul_le_mul_of_nonneg_left hp (show 0 ≤ (n+1:ℝ)^4*(m+1:ℝ)^4 by positivity))
+    _ = _ := by simp [mul_assoc, mul_comm, mul_left_comm]
 
 /-- The moving mesh pays width log^-4, while its number of intervals
 is at most 3 log^4, once log N >= 1. -/
