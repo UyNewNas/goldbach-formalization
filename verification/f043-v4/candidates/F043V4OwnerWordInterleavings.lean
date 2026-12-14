@@ -14,7 +14,8 @@ noncomputable section
 open scoped Classical BigOperators
 open ImbalancedChen
 open F043V4RetainedRawRow
-open OriginalOrdinaryCommonBetaModel
+open OriginalOrdinaryCommonBetaModel OriginalOrdinaryPresievedSigma
+open U1011OriginalSixteenArithmeticProducts
 
 def rawBox (N cap k : ℕ) (w Z : ℝ) : Finset (List ℕ) :=
   actualPrimeSlotBox (fun _ : Unit => roughPrimeFinset N cap w Z) (List.replicate k ())
@@ -130,7 +131,7 @@ theorem raw_normalized_fibre_by_Mres (N cap k : ℕ) (w Z : ℝ)
       have hM : (ownerMres J : ℝ) ≠ 0 := by
         exact_mod_cast (Nat.ne_of_gt (ownerMres_pos J))
       unfold ownerAtomRawFibre
-      field_simp
+      field_simp <;> ring
 
 /-- Same original gate and common beta, outside the owner fibre. -/
 theorem retained_raw_signed_row_by_owner (N cap k : ℕ) (w Z L B : ℝ)
@@ -148,6 +149,35 @@ theorem retained_raw_signed_row_by_owner (N cap k : ℕ) (w Z L B : ℝ)
   intro J hJ
   ring
 
+/-- Apply the exact owner sum to the original physical ALL16 row.
+The map is still explicit: the historical two-fine choice must be
+identified before this can replace the missing historical module. -/
+theorem physical_joint_row_by_owner {n N e d : ℕ} {eta : ℚ}
+    {w B : ℝ} {E : ℕ × ℕ → Prop}
+    (hN : 1 < N) (heta : 0 < eta) {t : Four}
+    (ht : t ∈ U1011OriginalSixteenJointNearCapCompiler.ordinaryTuples n N E)
+    (he : e ∈ actualSmallRosserSupport N
+      (Nat.ceil (U1011OriginalSixteenJointNearCapCompiler.Z n N eta t)) w)
+    (hd : d ∈ fixedRoughSupport
+      (ordinaryRetainOdd (U1011OriginalSixteenJointNearCapCompiler.D n N eta t)) N
+      (Nat.ceil (U1011OriginalSixteenJointNearCapCompiler.Z n N eta t)) w
+      (U1011OriginalSixteenJointNearCapCompiler.Z n N eta t))
+    (owner : ℕ → ℕ) :
+    let Z := U1011OriginalSixteenJointNearCapCompiler.Z n N eta t
+    let L := U1011OriginalSixteenJointNearCapCompiler.D n N eta t
+    let cap := Nat.ceil Z
+    let k := d.primeFactors.card
+    rowCoefficient n N eta w B t (e * d) =
+      ∑ J ∈ ownerWords N cap k w Z owner,
+        (if retainedGate L d then (-1 : ℝ) ^ k else 0) *
+          rankBeta N cap k w B e *
+          ((ownerMres J : ℝ) / (k.factorial : ℝ)) *
+          ownerAtomRawFibre N cap w Z owner J d := by
+  dsimp only
+  rw [physical_joint_row_retained_raw_value hN heta ht he hd,
+    retained_raw_signed_row_by_owner]
+
+#print axioms physical_joint_row_by_owner
 #print axioms ownerBox_mem_iff
 #print axioms raw_fibre_count_by_owner
 #print axioms raw_normalized_fibre_by_Mres
