@@ -59,6 +59,7 @@ theorem exists_f075_raw_common_history_witness
                 (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
                   lowerGainFiveIntegral Th m e rho))) ∧
       ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧ ∀ N : ℕ, N0 ≤ N → Even N →
+        (3 * f075HistoricalMissMass Ta m rho N + f075HistoricalMissMass Th m rho N < delta / 4) ∧
         (∀ d : ℕ, d0 ≤ d →
           |(3 * (actualLowerStageGain Ta m e rho (417 / 5000) 2 N +
                   actualLowerStageGain Ta m e rho (417 / 5000) 3 N +
@@ -81,9 +82,9 @@ theorem exists_f075_raw_common_history_witness
   obtain ⟨rhoH, hRhoH, _hRhoHMax, hhistH⟩ := sourceBank_common_history
   have hcap : 0 < min (rhoH / 2) (r / 2) := lt_min (half_pos hRhoH) (half_pos hr)
   obtain ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh,
-      he, hrho, hrhoMax, hrhoCap, hma, hmh, happrox, hSixN⟩ :=
-    exists_originalLowerGain_common_full_limit Sa Sh hSa hSh
-      (min (rhoH / 2) (r / 2)) hcap (delta / 4) hd4
+      he, hrho, hrhoMax, hrhoCap, hma, hmh, hwall, happrox, hSixN⟩ :=
+    exists_f075_common_full_limit_with_wall Sa Sh hSa hSh
+      (min (rhoH / 2) (r / 2)) hcap (delta / 4) (delta / 4) hd4 hd4
   have hTa' := hTa.trans hSa
   have hTh' := hTh.trans hSh
   have hstrict : rho < rhoH :=
@@ -121,21 +122,22 @@ theorem exists_f075_raw_common_history_witness
   obtain ⟨d0, hd0, Nd, hNd, hfinite⟩ :=
     exists_f075_grouped_mixed_six_finite_source_threshold Ta Th m e rho
       (delta / 4) hTa' hTh' hrhoMax hd4
+  obtain ⟨Nwall, hNwall, hwallN⟩ := hwall
   refine ⟨Ta, Th, m, e, rho, hTa', hTh', heps, hea, heh,
     he, hrho, hrhoMax, hma, hmh, hhist,
     f075_raw_rev2_restore_separation Th m e he rho hrho.le hmh,
     hreserve, hOrd, ?_, hSixN,
-    d0, hd0, max N1 Nd, hNd.trans (le_max_right _ _), ?_⟩
+    d0, hd0, max (max N1 Nd) Nwall, hNwall.trans (le_max_right _ _), ?_⟩
   · change |finiteGain - lowerGainFullGrouped Sa Sh| < delta / 4
     exact happrox
   ·
     intro N hN hEven
-    have hNdN : Nd ≤ N := (le_max_right _ _).trans hN
-    refine ⟨fun d hd => hfinite d N hd hNdN hEven, ?_⟩
+    have hNdN : Nd ≤ N := (le_max_right N1 Nd).trans ((le_max_left _ _).trans hN)
+    refine ⟨hwallN N ((le_max_right _ _).trans hN), fun d hd => hfinite d N hd hNdN hEven, ?_⟩
     have hN2 : 2 ≤ N := hNd.trans hNdN
     have hNreal : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
     have hlog := Real.log_pos hNreal
-    have hb := (hN1 N ((le_max_left _ _).trans hN) ⟨by omega, hEven⟩).le
+    have hb := (hN1 N ((le_max_left N1 Nd).trans ((le_max_left _ _).trans hN)) ⟨by omega, hEven⟩).le
     have hs := (le_div_iff₀ (singularSeries_pos N)).mp hb
     exact (div_le_iff₀ hlog).mpr hs
 
