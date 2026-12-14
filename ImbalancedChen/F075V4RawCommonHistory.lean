@@ -1,5 +1,6 @@
 import ImbalancedChen.P5OriginalLowerGainBaseline
 import ImbalancedChen.F075V4RawRev1
+import ImbalancedChen.F075V4RawLogTailScalar
 
 /-!
 F075.raw / raw.rev2 (V4) source candidate.
@@ -124,9 +125,27 @@ theorem f075_raw_rev1_actual_uniform_certificate (S : ℝ) :
       suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) S) :=
   f075_raw_rev1_actual_source_uniform_on_compact S
 
+
+/-- Scalar six-tail vanishing is now an explicit raw.rev2 dependency. It
+does not yet identify this scalar majorant with the ordered-domain integral. -/
+theorem f075_raw_rev2_six_scalar_tail_certificate
+    (C h : ℝ) (hC : 0 ≤ C) (hh : 0 < h) :
+    Tendsto
+      (fun epsilon : ℝ =>
+        3 * (C * f075LogTailMass 3 h epsilon +
+             C * f075LogTailMass 4 h epsilon +
+             C * f075LogTailMass 5 h epsilon) +
+          (C * f075LogTailMass 3 h epsilon +
+             C * f075LogTailMass 4 h epsilon +
+             C * f075LogTailMass 5 h epsilon))
+      (𝓝[>] (0 : ℝ)) (𝓝 0) :=
+  f075_raw_rev2_six_scalar_tail_tendsto_zero C h hC hh
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_raw_common_history_witness
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_actual_uniform_certificate
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev2_six_scalar_tail_certificate
