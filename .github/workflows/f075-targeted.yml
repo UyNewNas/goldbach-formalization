@@ -79,12 +79,9 @@ jobs:
           LEAN_ACTION_DIR="$RUNNER_TEMP/lean-action-f061402b"
           "$LEAN_ACTION_DIR/scripts/run_leanchecker.sh"
 
-      - name: Require original F073 certificate source before full acceptance
+      - name: Require all 119 original F073 sources and six provider hashes
         run: |
-          if [ ! -f ImbalancedChen/F073Auto/Final.lean ]; then
-            echo "::error::F075 full numerical acceptance BLOCKED: missing ImbalancedChen/F073Auto/Final.lean. A successful core replay does not discharge this certificate."
-            exit 42
-          fi
+          python3 docs/f075/restore_f073_exact_sources.py --project .
 
       - name: Build the unchanged full F075 terminal root
         run: lake build ImbalancedChen.F075V4Acceptance
