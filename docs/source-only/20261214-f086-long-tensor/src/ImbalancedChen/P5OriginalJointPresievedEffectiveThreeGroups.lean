@@ -160,6 +160,43 @@ theorem actual_three_gamma_effective_profile {n N m r : ℕ}
   obtain ⟨s1,s2⟩ := actual_first_two_effective_support (N:=N) eta A k
   exact ⟨h1,h2,h3,s1,s2,actual_third_effective_support hN hk⟩
 
+/-- The same uniform positive mesh threshold supplies both original
+branches with one common numerical margin. This is an endpoint
+certificate only: A is the original query parameter, and still needs
+to be bound by the F043 analytic caller. -/
+theorem eventually_actual_three_group_endpoint_capacity
+    (n R : ℕ) (eta : ℚ) (nu epsilon : ℝ)
+    (heta : 0<eta) (hnu : 0<nu)
+    (he : epsilon<analyticBetaMax n eta nu) :
+    ∀ᶠ N : ℕ in atTop, ∀ r≤R,
+      ∀ {rho : ℝ} {M : Set (ℝ×ℝ)} {k : Key n (logFourMesh N) r},
+      k∈certifiedKeys n (logFourMesh N) r eta rho M →
+      ∀ A : ℝ, (N:ℝ)^(commonAnalyticKappa n eta)≤A →
+        A≤(N:ℝ)^(1/3-commonAnalyticKappa n eta/2) →
+      let abc := computedEndpointFactors N eta A k
+      let C := (N:ℝ)^(nu*epsilon)*abc.2.2
+      let κ := commonAnalyticKappa n eta
+      abc.1≤A ∧ A^2*abc.2.1*C^2≤(N:ℝ)^(1-κ) ∧
+        (N:ℝ)^(7*(1+3*κ)/32)*A*abc.1*abc.2.1^5*C^2≤(N:ℝ)^(2-κ) ∧
+        (A*C/abc.2.1)^(7/16:ℝ)*A*abc.1*abc.2.1^5*C^2≤(N:ℝ)^(2-κ/2) := by
+  filter_upwards [eventually_logFourMesh_endpoint_width n R eta heta,
+    eventually_gt_atTop (1:ℕ)] with N hw hN
+  intro r hr rho M k hk A hAl hAu
+  have hn : (1:ℝ)<N := by exact_mod_cast hN
+  obtain ⟨hpad,hrough⟩ := hw r hr hk
+  obtain ⟨hk0,hκ⟩ := certified_key_common_margin heta hk
+  obtain ⟨hleft,hm⟩ := actual_computed_full_beta_monomials hN heta hnu he hk hpad hrough hAl hAu
+  refine ⟨hleft,?_⟩
+  by_cases hW : ownerPolicy k=U1011OriginalSixteenPolicyBank.wPolicy
+  · rw [if_pos hW] at hm
+    exact ⟨hm.1.trans (Real.rpow_le_rpow_of_exponent_le hn.le (by linarith)),
+      hm.2.1.trans (Real.rpow_le_rpow_of_exponent_le hn.le (by linarith)),
+      hm.2.2.trans (Real.rpow_le_rpow_of_exponent_le hn.le (by linarith))⟩
+  · rw [if_neg hW] at hm
+    exact hm
+
+#print axioms eventually_actual_three_group_endpoint_capacity
+
 #print axioms primeGamma_nonzero_mem_support
 #print axioms actual_prime_group_support_pos
 #print axioms computedEndpointFactors_eq_label_products
