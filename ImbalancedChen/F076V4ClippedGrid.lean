@@ -1,10 +1,10 @@
 import ImbalancedChen.F076V4RectangleMass
 import ImbalancedChen.F076V4WallOuterBound
 
-/-! F076.mass.domain: a clipped, disjoint half-open mesh for the exact
-compact exponent interval (a,A]. Unlike the earlier padded mesh, this
-carrier has no lower or upper overshoot. The omitted face x_i=a is
-isolated as a separate boundary obligation. -/
+/-! F076.mass.domain: an exact clipped half-open mesh for the compact
+exponent interval (a,A]. Unlike the padded mesh, this carrier has no
+lower or upper overshoot. The omitted face x_i=a is a separate boundary
+obligation and is not silently included in the integral. -/
 namespace ImbalancedChen.F076V4ClippedGrid
 
 open Filter Topology
@@ -23,18 +23,35 @@ def right (a A h : ℝ) (j : ℕ) : ℝ :=
 def inCell (a A h : ℝ) (j : ℕ) (x : ℝ) : Prop :=
   left a h j < x ∧ x ≤ right a A h j
 
-theorem count_pos {a A h : ℝ} (ha : a<A) (hh : 0<h) :
-    0<count a A h := by
-  unfold count
-  omega
+def coord (N p : ℕ) : ℝ :=
+  Real.log (p:ℝ)/Real.log (N:ℝ)
 
-/-- Every point strictly above the lower face belongs to exactly one
-clipped cell. The final cell is cut at A, so no upper overshoot occurs. -/
+/-- Half-open clipped cells are pairwise disjoint. -/
+theorem cell_unique {a A h x : ℝ} (hh : 0<h) {i j : ℕ}
+    (hi : inCell a A h i x) (hj : inCell a A h j x) : i=j := by
+  rcases lt_trichotomy i j with hij | he | hji
+  · have hstep : i+1≤j := by omega
+    have hstepR : (i:ℝ)+1≤(j:ℝ) := by exact_mod_cast hstep
+    have hmul := mul_le_mul_of_nonneg_left hstepR hh.le
+    have hbound : right a A h i≤left a h j := by
+      unfold right left
+      exact (min_le_right _ _).trans (by nlinarith)
+    exact False.elim (lt_irrefl _ (hj.1.trans_le (hi.2.trans hbound)))
+  · exact he
+  · have hstep : j+1≤i := by omega
+    have hstepR : (j:ℝ)+1≤(i:ℝ) := by exact_mod_cast hstep
+    have hmul := mul_le_mul_of_nonneg_left hstepR hh.le
+    have hbound : right a A h j≤left a h i := by
+      unfold right left
+      exact (min_le_right _ _).trans (by nlinarith)
+    exact False.elim (lt_irrefl _ (hi.1.trans_le (hj.2.trans hbound)))
+
+/-- Every x in (a,A] belongs to exactly one clipped cell. -/
 theorem clipped_cover {a A h x : ℝ} (ha : a<A) (hh : 0<h)
     (hax : a<x) (hxA : x≤A) :
     ∃! j : Fin (count a A h), inCell a A h j.val x := by
-  let q := (x-a)/h
-  let Q := (A-a)/h
+  let q : ℝ := (x-a)/h
+  let Q : ℝ := (A-a)/h
   have hq : 0<q := div_pos (by linarith) hh
   have hqQ : q≤Q :=
     div_le_div_of_nonneg_right (sub_le_sub_right hxA a) hh.le
@@ -46,21 +63,22 @@ theorem clipped_cover {a A h x : ℝ} (ha : a<A) (hh : 0<h)
     dsimp [j,count]
     omega
   have hqle : q≤(k:ℝ) := Nat.le_ceil q
-  have hqgt : (k:ℝ)<q+1 := Nat.ceil_lt_add_one hq
+  have hklt : (k:ℝ)<q+1 := Nat.ceil_lt_add_one hq
   have hjcast : (j:ℝ)=(k:ℝ)-1 := by
     dsimp [j]
     rw [Nat.cast_sub (by omega : 1≤k)]
     simp
-  have hleft : left a h j < x := by
+  have hqh : q*h=x-a := by
+    dsimp [q]
+    field_simp [hh.ne']
+  have hleft : left a h j<x := by
     unfold left
-    dsimp [q] at hqgt
     rw [hjcast]
-    have hm := mul_lt_mul_of_pos_right (show (k:ℝ)-1<q by linarith) hh
-    dsimp [q] at hm
+    have hmul := mul_lt_mul_of_pos_right
+      (show (k:ℝ)-1<q by linarith) hh
     nlinarith
   have hright0 : x≤a+h*(k:ℝ) := by
-    have hm := mul_le_mul_of_nonneg_right hqle hh.le
-    dsimp [q] at hm
+    have hmul := mul_le_mul_of_nonneg_right hqle hh.le
     nlinarith
   have hright : x≤right a A h j := by
     unfold right
@@ -71,48 +89,14 @@ theorem clipped_cover {a A h x : ℝ} (ha : a<A) (hh : 0<h)
   let J : Fin (count a A h) := ⟨j,hj⟩
   refine ⟨J,⟨hleft,hright⟩,?_⟩
   intro K hK
-  apply Fin.ext
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with hlt | hgt
-  · have hstep : (J.val:ℝ)+1≤(K.val:ℝ) := by
-      exact_mod_cast (show J.val+1≤K.val by omega)
-    have hmul := mul_le_mul_of_nonneg_left hstep hh.le
-    have hbound : right a A h J.val≤left a h K.val := by
-      unfold right left
-      exact (min_le_right _ _).trans (by nlinarith)
-    exact (not_lt_of_ge hbound) (lt_of_lt_of_le hK.1 hK.1)
-  · have hstep : (K.val:ℝ)+1≤(J.val:ℝ) := by
-      exact_mod_cast (show K.val+1≤J.val by omega)
-    have hmul := mul_le_mul_of_nonneg_left hstep hh.le
-    have hbound : right a A h K.val≤left a h J.val := by
-      unfold right left
-      exact (min_le_right _ _).trans (by nlinarith)
-    exact (not_lt_of_ge hbound) (lt_of_lt_of_le hK.2 (by
-      have := hK.2
-      exact this))
+  exact Fin.ext (cell_unique hh hK ⟨hleft,hright⟩)
 
-def cellPrimes (N : ℕ) (a A h : ℝ) (j : ℕ) : Finset ℕ :=
-  primeInterval N (left a h j) (right a A h j)
-
-def boxPrimes {I : Type*} [Fintype I] [DecidableEq I]
-    (N : ℕ) (a A h : ℝ) (j : I → Fin (count a A h)) : Finset (I → ℕ) :=
-  Fintype.piFinset fun i => cellPrimes N a A h (j i).val
-
-def gridPrimes {I : Type*} [Fintype I] [DecidableEq I]
-    (N : ℕ) (a A h : ℝ) (cells : Finset (I → Fin (count a A h))) :
-    Finset (I → ℕ) :=
-  cells.biUnion (boxPrimes N a A h)
-
-def compactPrimes {I : Type*} [Fintype I] [DecidableEq I]
-    (N : ℕ) (a A : ℝ) : Finset (I → ℕ) :=
-  Fintype.piFinset fun _ => primeInterval N a A
-
-theorem prime_cell_iff (N : ℕ) (a A h : ℝ) (j : ℕ) (p : ℕ)
-    (hN : 1<N) (hp : Nat.Prime p)
-    (hlo : 0<left a h j) (hhi : left a h j<right a A h j) :
-    p∈cellPrimes N a A h j ↔
-      Nat.Prime p ∧ inCell a A h j
-        (Real.log (p:ℝ)/Real.log (N:ℝ)) := by
+/-- Prime membership in a clipped cell is exactly exponent-coordinate
+membership in that same half-open interval. -/
+theorem prime_cell_iff (N : ℕ) (a A h : ℝ) (j p : ℕ)
+    (hN : 1<N) (hp : Nat.Prime p) :
+    p∈primeInterval N (left a h j) (right a A h j) ↔
+      Nat.Prime p ∧ inCell a A h j (coord N p) := by
   have hNr : (1:ℝ)<(N:ℝ) := by exact_mod_cast hN
   have hNpos : 0<(N:ℝ) := by linarith
   have hlog : 0<Real.log (N:ℝ) := Real.log_pos hNr
@@ -125,82 +109,144 @@ theorem prime_cell_iff (N : ℕ) (a A h : ℝ) (j : ℕ) (p : ℕ)
     have h1 := (Real.log_lt_log_iff (Real.rpow_pos_of_pos hNpos _) hp0).mpr hl
     have h2 := (Real.log_le_log_iff hp0 (Real.rpow_pos_of_pos hNpos _)).mpr hr
     rw [Real.log_rpow hNpos] at h1 h2
-    refine ⟨hp,?_,?_⟩
+    refine ⟨hf.2,?_,?_⟩
     · exact (lt_div_iff₀ hlog).mpr (by simpa [mul_comm] using h1)
-    · have hupper : (Real.log (p:ℝ)/Real.log (N:ℝ))≤right a A h j := by
-        exact (div_le_iff₀ hlog).mpr (by simpa [mul_comm] using h2)
-      exact hupper
-  · rintro ⟨_,⟨hl,hr⟩⟩
+    · exact (div_le_iff₀ hlog).mpr (by simpa [mul_comm] using h2)
+  · rintro ⟨hp',⟨hl,hr⟩⟩
     have hpowlo : (N:ℝ)^(left a h j)<(p:ℝ) := by
-      rw [← hcoord]
+      rw [hcoord]
       exact Real.rpow_lt_rpow_of_exponent_lt hNr hl
     have hpowhi : (p:ℝ)≤(N:ℝ)^(right a A h j) := by
-      rw [← hcoord]
+      rw [hcoord]
       exact Real.rpow_le_rpow_of_exponent_le hNr.le hr
     exact Finset.mem_filter.mpr
-      ⟨mem_Ioc_rpowFloor_iff.mpr ⟨hpowlo,hpowhi⟩,hp⟩
+      ⟨mem_Ioc_rpowFloor_iff.mpr ⟨hpowlo,hpowhi⟩,hp'⟩
+
+/-- Prime membership in the exact compact interval (a,A]. -/
+theorem compact_prime_iff (N : ℕ) (a A : ℝ) (p : ℕ)
+    (hN : 1<N) (hp : Nat.Prime p) :
+    p∈primeInterval N a A ↔ Nat.Prime p ∧ a<coord N p ∧ coord N p≤A := by
+  have hNr : (1:ℝ)<(N:ℝ) := by exact_mod_cast hN
+  have hNpos : 0<(N:ℝ) := by linarith
+  have hlog : 0<Real.log (N:ℝ) := Real.log_pos hNr
+  have hcoord := coordinate_power N p hN hp
+  constructor
+  · intro h
+    have hf := Finset.mem_filter.mp h
+    obtain ⟨hl,hr⟩ := mem_Ioc_rpowFloor_iff.mp hf.1
+    have hp0 : 0<(p:ℝ) := by exact_mod_cast hp.pos
+    have h1 := (Real.log_lt_log_iff (Real.rpow_pos_of_pos hNpos _) hp0).mpr hl
+    have h2 := (Real.log_le_log_iff hp0 (Real.rpow_pos_of_pos hNpos _)).mpr hr
+    rw [Real.log_rpow hNpos] at h1 h2
+    refine ⟨hf.2,?_,?_⟩
+    · exact (lt_div_iff₀ hlog).mpr (by simpa [mul_comm] using h1)
+    · exact (div_le_iff₀ hlog).mpr (by simpa [mul_comm] using h2)
+  · rintro ⟨hp',hl,hr⟩
+    have hpowlo : (N:ℝ)^a<(p:ℝ) := by
+      rw [hcoord]
+      exact Real.rpow_lt_rpow_of_exponent_lt hNr hl
+    have hpowhi : (p:ℝ)≤(N:ℝ)^A := by
+      rw [hcoord]
+      exact Real.rpow_le_rpow_of_exponent_le hNr.le hr
+    exact Finset.mem_filter.mpr
+      ⟨mem_Ioc_rpowFloor_iff.mpr ⟨hpowlo,hpowhi⟩,hp'⟩
+
+def boxPrimes {I : Type*} [Fintype I] [DecidableEq I]
+    (N : ℕ) (a A h : ℝ) (j : I → Fin (count a A h)) : Finset (I → ℕ) :=
+  Fintype.piFinset fun i => primeInterval N (left a h (j i).val)
+    (right a A h (j i).val)
+
+def gridPrimes {I : Type*} [Fintype I] [DecidableEq I]
+    (N : ℕ) (a A h : ℝ) (cells : Finset (I → Fin (count a A h))) :
+    Finset (I → ℕ) :=
+  cells.biUnion (boxPrimes N a A h)
+
+def compactPrimes {I : Type*} [Fintype I] [DecidableEq I]
+    (N : ℕ) (a A : ℝ) : Finset (I → ℕ) :=
+  Fintype.piFinset fun _ => primeInterval N a A
 
 theorem boxes_disjoint {I : Type*} [Fintype I] [DecidableEq I]
-    (N : ℕ) (a A h : ℝ) (hN : 1<N) (hh : 0<h) (ha : 0<a)
+    (N : ℕ) (a A h : ℝ) (hN : 1<N) (hh : 0<h)
     {j k : I → Fin (count a A h)} (hne : j≠k) :
     Disjoint (boxPrimes N a A h j) (boxPrimes N a A h k) := by
   classical
   apply Finset.disjoint_left.mpr
   intro p hp hpk
-  have hj := F076V4RectangleMass.prime_coordinates_in_box
-    N (0:ℝ) 1 (fun _ => (⟨0,by omega⟩ : Fin 1)) p hN
-      (by
-        have : p∈boxPrimes N a A h j := hp
-        exact this)
   have hcoords : ∀ i,
-      inCell a A h (j i).val (Real.log (p i:ℝ)/Real.log (N:ℝ)) ∧
-      inCell a A h (k i).val (Real.log (p i:ℝ)/Real.log (N:ℝ)) := by
+      inCell a A h (j i).val (coord N (p i)) ∧
+      inCell a A h (k i).val (coord N (p i)) := by
     intro i
     have h1 := Fintype.mem_piFinset.mp hp i
     have h2 := Fintype.mem_piFinset.mp hpk i
-    have hp1 := Finset.mem_filter.mp h1
-    have hp2 := Finset.mem_filter.mp h2
-    have hcoord := coordinate_power N (p i) hN hp1.2
-    have hNr : (1:ℝ)<(N:ℝ) := by exact_mod_cast hN
-    have hNpos : 0<(N:ℝ) := by linarith
-    have hlog : 0<Real.log (N:ℝ) := Real.log_pos hNr
-    have h1lo := (mem_Ioc_rpowFloor_iff.mp hp1.1).1
-    have h1hi := (mem_Ioc_rpowFloor_iff.mp hp1.1).2
-    have h2lo := (mem_Ioc_rpowFloor_iff.mp hp2.1).1
-    have h2hi := (mem_Ioc_rpowFloor_iff.mp hp2.1).2
-    have hp0 : 0<(p i:ℝ) := by exact_mod_cast hp1.2.pos
-    have hL1 := (Real.log_lt_log_iff (Real.rpow_pos_of_pos hNpos _) hp0).mpr h1lo
-    have hU1 := (Real.log_le_log_iff hp0 (Real.rpow_pos_of_pos hNpos _)).mpr h1hi
-    have hL2 := (Real.log_lt_log_iff (Real.rpow_pos_of_pos hNpos _) hp0).mpr h2lo
-    have hU2 := (Real.log_le_log_iff hp0 (Real.rpow_pos_of_pos hNpos _)).mpr h2hi
-    rw [Real.log_rpow hNpos] at hL1 hU1 hL2 hU2
-    constructor
-    · exact ⟨(lt_div_iff₀ hlog).mpr (by simpa [mul_comm] using hL1),
-        (div_le_iff₀ hlog).mpr (by simpa [mul_comm] using hU1)⟩
-    · exact ⟨(lt_div_iff₀ hlog).mpr (by simpa [mul_comm] using hL2),
-        (div_le_iff₀ hlog).mpr (by simpa [mul_comm] using hU2)⟩
+    have hp1 := (Finset.mem_filter.mp h1).2
+    have hp2 := (Finset.mem_filter.mp h2).2
+    exact ⟨(prime_cell_iff N a A h (j i).val (p i) hN hp1).mp h1 |>.2,
+      (prime_cell_iff N a A h (k i).val (p i) hN hp2).mp h2 |>.2⟩
   apply hne
   funext i
-  exact Fin.ext (by
-    by_contra hij
-    exact (not_lt_of_ge (by
-      by_cases hlt : (j i).val < (k i).val
-      · have hstep : (j i).val+1≤(k i).val := by omega
-        have hm := mul_le_mul_of_nonneg_left (show ((j i).val:ℝ)+1≤(k i).val by exact_mod_cast hstep) hh.le
-        have hbound : right a A h (j i).val≤left a h (k i).val := by
-          unfold right left
-          exact (min_le_right _ _).trans (by nlinarith)
-        exact hbound
-      · have hstep : (k i).val+1≤(j i).val := by omega
-        have hm := mul_le_mul_of_nonneg_left (show ((k i).val:ℝ)+1≤(j i).val by exact_mod_cast hstep) hh.le
-        have hbound : right a A h (k i).val≤left a h (j i).val := by
-          unfold right left
-          exact (min_le_right _ _).trans (by nlinarith)
-        exact hbound)
-      (by
-        by_cases hlt : (j i).val < (k i).val
-        · exact lt_of_lt_of_le (hcoords i).1.2 (hcoords i).2.1
-        · exact lt_of_lt_of_le (hcoords i).2.2 (hcoords i).1.1)))
+  exact Fin.ext (cell_unique hh (hcoords i).1 (hcoords i).2)
 
+theorem gridPrimes_eq_compactPrimes {I : Type*} [Fintype I] [DecidableEq I]
+    (N : ℕ) (a A h : ℝ) (hN : 1<N) (ha : a<A) (hh : 0<h) :
+    gridPrimes N a A h (Finset.univ : Finset (I → Fin (count a A h))) =
+      compactPrimes N a A := by
+  classical
+  ext p
+  constructor
+  · intro hp
+    obtain ⟨j,hj,hpbox⟩ := Finset.mem_biUnion.mp hp
+    apply Fintype.mem_piFinset.mpr
+    intro i
+    have hpi := Fintype.mem_piFinset.mp hpbox i
+    have hpprime := (Finset.mem_filter.mp hpi).2
+    have hc := (prime_cell_iff N a A h (j i).val (p i) hN hpprime).mp hpi
+    have hleft : a≤left a h (j i).val := by
+      unfold left
+      exact le_add_of_nonneg_right (mul_nonneg hh.le (Nat.cast_nonneg _))
+    have hright : right a A h (j i).val≤A := min_le_left _ _
+    exact (compact_prime_iff N a A (p i) hN hpprime).mpr
+      ⟨hpprime,(hleft.trans_lt hc.2.1),hc.2.2.trans hright⟩
+  · intro hp
+    have hcoord : ∀ i, Nat.Prime (p i) ∧ a<coord N (p i) ∧ coord N (p i)≤A := by
+      intro i
+      exact (compact_prime_iff N a A (p i) hN
+        ((Finset.mem_filter.mp (Fintype.mem_piFinset.mp hp i)).2)).mp
+          (Fintype.mem_piFinset.mp hp i)
+    let J : I → Fin (count a A h) := fun i =>
+      Classical.choose (clipped_cover ha hh (hcoord i).2.1 (hcoord i).2.2)
+    have hJ : ∀ i,inCell a A h (J i).val (coord N (p i)) := by
+      intro i
+      exact (Classical.choose_spec
+        (clipped_cover ha hh (hcoord i).2.1 (hcoord i).2.2)).1
+    apply Finset.mem_biUnion.mpr
+    refine ⟨J,Finset.mem_univ J,?_⟩
+    apply Fintype.mem_piFinset.mpr
+    intro i
+    exact (prime_cell_iff N a A h (J i).val (p i) hN (hcoord i).1).mpr
+      ⟨(hcoord i).1,hJ i⟩
+
+/-- The clipped cells partition the entire ordered tuple carrier in
+(a,A]^I, with no padded tuples from outside the original compact box. -/
+theorem grid_sum_eq_compact {I : Type*} [Fintype I] [DecidableEq I]
+    (N : ℕ) (a A h : ℝ) (f : (I → ℕ) → ℝ)
+    (hN : 1<N) (ha : a<A) (hh : 0<h) :
+    (∑ j ∈ (Finset.univ : Finset (I → Fin (count a A h))),
+      ∑ p ∈ boxPrimes N a A h j,f p) =
+      ∑ p ∈ compactPrimes N a A,f p := by
+  classical
+  rw [← gridPrimes_eq_compactPrimes N a A h hN ha hh]
+  unfold gridPrimes
+  symm
+  apply Finset.sum_biUnion
+  intro j _ k _ hne
+  exact boxes_disjoint N a A h hN hh hne
+
+#print axioms cell_unique
+#print axioms clipped_cover
+#print axioms prime_cell_iff
+#print axioms compact_prime_iff
+#print axioms boxes_disjoint
+#print axioms gridPrimes_eq_compactPrimes
+#print axioms grid_sum_eq_compact
 end
 end ImbalancedChen.F076V4ClippedGrid
