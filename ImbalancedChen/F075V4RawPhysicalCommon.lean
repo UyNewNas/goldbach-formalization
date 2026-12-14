@@ -160,6 +160,7 @@ theorem exists_f075_raw_physical_common
   have hraw := hRawN N hNraw' hEven
   have hphys := hPhysicalN N hNphys' hEven
   rcases hphys with ⟨hdivA, hdivH, habsA, habsH, hphysBound, hsupportA, hsupportH⟩
+  dsimp only at hphysBound
   have hrawBound := hraw.2
   dsimp only at hrawBound
   dsimp only
