@@ -133,8 +133,9 @@ theorem prefix_failure_wall {m : ℕ} {a : Grid 4 m} {v : LogFour}
               (adopted_mask_crossing_wall hv hx hout hxIn)))))
         · have horder : ∃ i j : Fin 4, i < j ∧ x i ≤ x j := by
             by_contra h
-            push_neg at h
-            exact hxo (fun i j hij => lt_of_not_ge (h i j hij))
+            apply hxo
+            intro i j hij
+            exact lt_of_not_ge (fun hle => h ⟨i,j,hij,hle⟩)
           obtain ⟨i,j,hij,hijx⟩ := horder
           have hijv := hvOrder hij
           exact Or.inr (Or.inr (Or.inr (Or.inl ⟨i,j,hij,
@@ -174,16 +175,29 @@ theorem owner_failure_wall {n m : ℕ} {c : CoarseGrid n} {a : Grid 4 m}
   change v ∈ logPrimeMeshCell
     (U1011OriginalFifteenNativeGridCells.lower : ℝ)
     (U1011OriginalFifteenNativeGridCells.upper : ℝ) n c at howner
-  rw [mem_logPrimeMeshCell] at hxBad
-  push_neg at hxBad
-  obtain ⟨i,hi⟩ := hxBad
+  have hfail : ∃ i : Fin 4, ¬ (logPrimeMeshLo
+      (U1011OriginalFifteenNativeGridCells.lower : ℝ)
+      (U1011OriginalFifteenNativeGridCells.upper : ℝ) n c i ≤ x i ∧
+      x i < logPrimeMeshHi
+        (U1011OriginalFifteenNativeGridCells.lower : ℝ)
+        (U1011OriginalFifteenNativeGridCells.upper : ℝ) n c i) := by
+    by_contra h
+    apply hxBad
+    apply mem_logPrimeMeshCell.mpr
+    intro i
+    by_contra hi
+    exact h ⟨i,hi⟩
+  obtain ⟨i,hi⟩ := hfail
   have hh := mem_logPrimeMeshCell.mp howner i
   have hd := abs_le.mp (fine_coordinate_distance hv hx i)
   refine ⟨i,?_⟩
   by_cases hlow : logPrimeMeshLo
       (U1011OriginalFifteenNativeGridCells.lower : ℝ)
       (U1011OriginalFifteenNativeGridCells.upper : ℝ) n c i ≤ x i
-  · have hhigh := hi hlow
+  · have hhigh : ¬ x i < logPrimeMeshHi
+        (U1011OriginalFifteenNativeGridCells.lower : ℝ)
+        (U1011OriginalFifteenNativeGridCells.upper : ℝ) n c i :=
+      fun h => hi ⟨hlow,h⟩
     exact Or.inr (abs_le.mpr ⟨by linarith [hh.2],by linarith [hh.2]⟩)
   · exact Or.inl (abs_le.mpr ⟨by linarith [hh.1],by linarith [hh.1]⟩)
 
