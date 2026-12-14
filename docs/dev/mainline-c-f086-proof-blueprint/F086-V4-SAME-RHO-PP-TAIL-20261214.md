@@ -12,7 +12,10 @@ ordered rows. H248, the same parent domain, and the complete original coverage a
 
 The current source chain contains an exact finite U10/U11 joint selector and signed overlap divisor dictionary. The historical Member batch 11 receipt for `CurrentChenUpsilon10OverlapDivisorSplit.lean` is reusable: source blob `2f442d94a019e42e2e29e4f580597bb7b4f1cbc0`, standard build and kernel replay passed, 21 public exports audited. The paired multiplicity module contributed 12 more audited exports (33 total across the batch).
 
-The 2026-12-14 commit `ce6d54643c99ba53ea8e432effbda51eabf706b4` records a local strict build of the joint source dependency chain, including `CurrentChenUpsilon1011JointOverlapFiniteMean`. Its own record still says the branch is not self-contained and explicitly leaves inspection of the `#print axioms` output for `sorryAx` pending. Therefore this record is not promoted to F086 acceptance.
+The 2026-12-14 commit `ce6d54643c99ba53ea8e432effbda51eabf706b4` records a local strict build of the joint source dependency chain, including `CurrentChenUpsilon1011JointOverlapFiniteMean`. Its own record explicitly leaves inspection of the `#print axioms` output for `sorryAx` pending. Therefore this record is not promoted to F086 acceptance.
+
+
+A branch-tree recheck after the dependency-audit commit shows that two items in that audit JSON's historical `missing_from_f086_branch_before_vendoring` list are now present in the current branch: `QuotientChenWeightCases.lean` (blob `87ee7d72`) and `CurrentChenUpsilon10OverlapFiniteMean.lean` (blob `3c6907d9`). The old JSON's three-file missing list is therefore stale for those two files. `F043PrimePowerQuotientCases.lean` is still absent from the current F086 branch tree and was not found in the current compile workspace; its exact source must be recovered before source closure can be claimed. The recorded local strict-build claim in the JSON has not been independently reproduced in the current compile environment because its external import closure is incomplete; this is an environment/provenance gap, not a mathematical counterexample.
 
 ## 2. The actual same-rho terminal
 
