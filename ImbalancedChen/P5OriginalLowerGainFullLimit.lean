@@ -1441,8 +1441,6 @@ theorem f075_six_log_tail_weighted_bound
     (f075LogTailPolynomial_three_le_five hL) hA
   have h4 := mul_le_mul_of_nonneg_left
     (f075LogTailPolynomial_four_le_five hL) hA
-  have h5 : 0 ≤ C * epsilon * f075LogTailPolynomial 5 L :=
-    mul_nonneg hA (f075LogTailPolynomial_nonneg 5 hL)
   calc
     _ = 4 * (C * epsilon * f075LogTailPolynomial 3 L +
         C * epsilon * f075LogTailPolynomial 4 L +
