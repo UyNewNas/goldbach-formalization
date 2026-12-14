@@ -88,15 +88,17 @@ theorem wallVector_prod {n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
 def wallPairOfCarrier {R n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
     (hN : 1<N) (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
     (heBudget : epsilon < epsilonBudget n eta nu)
+    (hR : rankBound nu epsilon ≤ R)
     (z : AdoptedWallCarrier n N m Q eta nu epsilon) : WallPairType R :=
   ⟨⟨wallRank hN heta hnu he heBudget z,
-      Nat.lt_succ_of_le (wallRank_le hN heta hnu he heBudget z)⟩,
+      Nat.lt_succ_of_le ((wallRank_le hN heta hnu he heBudget z).trans hR)⟩,
     (slots z.val.1, wallVector hN heta hnu he heBudget z)⟩
 
 theorem wallPairOfCarrier_injective {R n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
     (hN : 1<N) (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
-    (heBudget : epsilon < epsilonBudget n eta nu) :
-    Function.Injective (wallPairOfCarrier (R := R) hN heta hnu he heBudget) := by
+    (heBudget : epsilon < epsilonBudget n eta nu)
+    (hR : rankBound nu epsilon ≤ R) :
+    Function.Injective (wallPairOfCarrier (R := R) hN heta hnu he heBudget hR) := by
   intro z z' hpair
   apply Subtype.ext
   have hr := congrArg (fun x : WallPairType R => x.1.val) hpair
