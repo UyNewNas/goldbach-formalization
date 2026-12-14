@@ -1556,10 +1556,12 @@ private theorem f075_tail_snoc_membership {k : ℕ} (h epsilon u : ℝ)
 /-- Fubini on the ACTUAL tail domain, splitting off precisely the
 smallest coordinate. The inner slice is ordered, not a Cartesian cube.
 No Jacobian or simplex volume formula is assumed. -/
-theorem f075_orderedTailIntegral_eq_slice (k : ℕ) {h : ℝ} (hh : 0 < h)
+theorem f075_orderedTailIntegral_slice_and_integrable (k : ℕ) {h : ℝ} (hh : 0 < h)
     (epsilon : ℝ) :
-    f075OrderedTailIntegral k h epsilon =
-      ∫ u in Ioo (0 : ℝ) h ∩ Iio epsilon, f075PrefixSliceIntegral k u h := by
+    (f075OrderedTailIntegral k h epsilon =
+      ∫ u in Ioo (0 : ℝ) h ∩ Iio epsilon, f075PrefixSliceIntegral k u h) ∧
+    IntegrableOn (fun u => f075PrefixSliceIntegral k u h)
+      (Ioo (0 : ℝ) h ∩ Iio epsilon) := by
   classical
   let D := f075TailDomain k h epsilon
   let f := D.indicator (f075OrderedPrefixWeight k)
@@ -1598,24 +1600,35 @@ theorem f075_orderedTailIntegral_eq_slice (k : ℕ) {h : ℝ} (hh : 0 < h)
     by_cases hu : u ∈ Ioo (0 : ℝ) h ∩ Iio epsilon <;>
       by_cases hv : v ∈ f075PrefixSliceDomain k u h <;>
       simp [Set.indicator_apply, hu, hv]
-  calc
-    f075OrderedTailIntegral k h epsilon = ∫ t, f t := by
-      exact (integral_indicator hD).symm
-    _ = ∫ z : ℝ × (Fin k → ℝ), f (e.symm z)
-          ∂((volume : Measure ℝ).prod (volume : Measure (Fin k → ℝ))) :=
-      (hp.integral_comp' f).symm
-    _ = ∫ u : ℝ, ∫ v : Fin k → ℝ, f (e.symm (u,v)) :=
-      integral_prod _ hf'
-    _ = ∫ u in Ioo (0 : ℝ) h ∩ Iio epsilon, f075PrefixSliceIntegral k u h := by
-      rw [← integral_indicator (measurableSet_Ioo.inter measurableSet_Iio)]
-      apply integral_congr_ae
-      apply Eventually.of_forall
-      intro u
-      simp_rw [hpoint]
-      by_cases hu : u ∈ Ioo (0 : ℝ) h ∩ Iio epsilon
-      · simp only [hu, if_true, Set.indicator_of_mem]
-        exact integral_indicator (f075_prefixSliceDomain_measurable k u h)
-      · simp [hu, Set.indicator_apply]
+  have hsection (u : ℝ) :
+      (∫ v : Fin k → ℝ, f (e.symm (u,v))) =
+        (Ioo (0 : ℝ) h ∩ Iio epsilon).indicator
+          (fun u => f075PrefixSliceIntegral k u h) u := by
+    simp_rw [hpoint]
+    by_cases hu : u ∈ Ioo (0 : ℝ) h ∩ Iio epsilon
+    · simp only [hu, if_true, Set.indicator_of_mem]
+      exact integral_indicator (f075_prefixSliceDomain_measurable k u h)
+    · simp [hu, Set.indicator_apply]
+  refine ⟨?_, ?_⟩
+  · calc
+      f075OrderedTailIntegral k h epsilon = ∫ t, f t :=
+        (integral_indicator hD).symm
+      _ = ∫ z : ℝ × (Fin k → ℝ), f (e.symm z)
+            ∂((volume : Measure ℝ).prod (volume : Measure (Fin k → ℝ))) :=
+        (hp.integral_comp' f).symm
+      _ = ∫ u : ℝ, ∫ v : Fin k → ℝ, f (e.symm (u,v)) :=
+        integral_prod _ hf'
+      _ = ∫ u in Ioo (0 : ℝ) h ∩ Iio epsilon, f075PrefixSliceIntegral k u h := by
+        rw [← integral_indicator (measurableSet_Ioo.inter measurableSet_Iio)]
+        exact integral_congr_ae (Eventually.of_forall hsection)
+  · have hi := hf'.integral_prod_left.congr (Eventually.of_forall hsection)
+    exact (integrable_indicator_iff (measurableSet_Ioo.inter measurableSet_Iio)).mp hi
+
+theorem f075_orderedTailIntegral_eq_slice (k : ℕ) {h : ℝ} (hh : 0 < h)
+    (epsilon : ℝ) :
+    f075OrderedTailIntegral k h epsilon =
+      ∫ u in Ioo (0 : ℝ) h ∩ Iio epsilon, f075PrefixSliceIntegral k u h :=
+  (f075_orderedTailIntegral_slice_and_integrable k hh epsilon).1
 
 /-- All three actual original kernels are integrated over their literal
 small-last-coordinate sets. These are proved bounds by the SAME
@@ -1969,6 +1982,102 @@ theorem f075_logTailPrimitive_tendsto_zero (k : ℕ) {h : ℝ} (hh : 0 < h) :
   apply Finset.sum_congr rfl
   intro j _
   ring
+
+
+
+/-- Integrability of the one-dimensional logarithmic moment is obtained
+from the actual integrable ordered prefix weight by Fubini, not from an
+identity of integrals that could silently involve a nonintegrable function. -/
+theorem f075_log_moment_integrable (k : ℕ) {h epsilon : ℝ}
+    (hepsilon : 0 < epsilon) (hcut : epsilon ≤ h) :
+    IntegrableOn (fun u : ℝ =>
+      (Real.log h - Real.log u)^k / (Nat.factorial k : ℝ))
+      (Ioo 0 epsilon) := by
+  have hi := (f075_orderedTailIntegral_slice_and_integrable k
+    (hepsilon.trans_le hcut) epsilon).2
+  have hd : Ioo (0 : ℝ) h ∩ Iio epsilon = Ioo 0 epsilon := by
+    ext u
+    exact ⟨fun hu => ⟨hu.1.1, hu.2⟩,
+      fun hu => ⟨⟨hu.1, hu.2.trans_le hcut⟩, hu.2⟩⟩
+  rw [hd] at hi
+  apply hi.congr
+  filter_upwards [ae_restrict_mem measurableSet_Ioo] with u hu
+  rw [f075_prefixSliceIntegral_exact k hu.1 (hu.2.le.trans hcut),
+    Real.log_div (hepsilon.trans_le hcut).ne' hu.1.ne']
+
+/-- Derivative of the next summand in the primitive. The factorial
+cancellation is made at the exact integer rank. -/
+private theorem f075_logTailTerm_hasDerivAt (k : ℕ) (h u : ℝ) (hu : 0 < u) :
+    HasDerivAt
+      (fun x : ℝ => x * (Real.log h - Real.log x)^(k+1) /
+        (Nat.factorial (k+1) : ℝ))
+      ((Real.log h - Real.log u)^(k+1) / (Nat.factorial (k+1) : ℝ) -
+        (Real.log h - Real.log u)^k / (Nat.factorial k : ℝ)) u := by
+  have hp := (Real.hasDerivAt_log hu.ne').const_sub (Real.log h)
+  have hd := ((hasDerivAt_id u).mul (hp.pow (k+1))).div_const
+    (Nat.factorial (k+1) : ℝ)
+  convert hd using 1
+  simp only [id_eq, Pi.pow_apply, Nat.add_sub_cancel, Nat.factorial_succ, Nat.cast_mul]
+  have hk : (Nat.factorial k : ℝ) ≠ 0 := by
+    exact_mod_cast Nat.factorial_ne_zero k
+  have hs : ((k : ℝ) + 1) ≠ 0 := by positivity
+  push_cast
+  field_simp [hu.ne', hk, hs]
+  <;> ring
+
+theorem f075_logTailPrimitive_hasDerivAt (k : ℕ) (h u : ℝ) (hu : 0 < u) :
+    HasDerivAt
+      (fun x : ℝ => x * f075LogTailPolynomial (k+1) (Real.log h - Real.log x))
+      ((Real.log h - Real.log u)^k / (Nat.factorial k : ℝ)) u := by
+  induction k with
+  | zero =>
+      simpa [f075LogTailPolynomial] using (hasDerivAt_id u)
+  | succ k ih =>
+      have hterm := f075_logTailTerm_hasDerivAt k h u hu
+      have hadd := ih.add hterm
+      have heq :
+          (fun x : ℝ => x * f075LogTailPolynomial (k+1+1)
+            (Real.log h - Real.log x)) =
+          (fun x : ℝ => x * f075LogTailPolynomial (k+1)
+            (Real.log h - Real.log x) +
+            x * (Real.log h - Real.log x)^(k+1) /
+              (Nat.factorial (k+1) : ℝ)) := by
+        funext x
+        simp only [f075LogTailPolynomial, Finset.sum_range_succ (n := k+1)]
+        ring
+      rw [heq]
+      convert hadd using 1 <;> ring
+
+/-- Exact improper logarithmic moment, with a genuine zero endpoint
+limit and independently proved integrability. -/
+theorem f075_orderedTailIntegral_exact (k : ℕ) {h epsilon : ℝ}
+    (hepsilon : 0 < epsilon) (hcut : epsilon ≤ h) :
+    f075OrderedTailIntegral k h epsilon = f075LogTailMass (k+1) h epsilon := by
+  let f := fun u : ℝ => (Real.log h - Real.log u)^k / (Nat.factorial k : ℝ)
+  let F := fun u : ℝ => u * f075LogTailPolynomial (k+1) (Real.log h - Real.log u)
+  have hi : IntervalIntegrable f volume 0 epsilon :=
+    (intervalIntegrable_iff_integrableOn_Ioo_of_le hepsilon.le).mpr
+      (f075_log_moment_integrable k hepsilon hcut)
+  have hd (u : ℝ) (hu : u ∈ Ioo (0 : ℝ) epsilon) : HasDerivAt F (f u) u :=
+    f075_logTailPrimitive_hasDerivAt k h u hu.1
+  have h0 : Tendsto F (𝓝[>] 0) (𝓝 0) :=
+    f075_logTailPrimitive_tendsto_zero k (hepsilon.trans_le hcut)
+  have he : Tendsto F (𝓝[<] epsilon) (𝓝 (F epsilon)) :=
+    (f075_logTailPrimitive_hasDerivAt k h epsilon hepsilon).continuousAt.continuousWithinAt
+  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto
+    hepsilon hd hi h0 he
+  rw [intervalIntegral.integral_of_le hepsilon.le, integral_Ioc_eq_integral_Ioo,
+    sub_zero] at hFTC
+  rw [f075_orderedTailIntegral_eq_log_moment k hepsilon hcut]
+  calc
+    _ = ∫ u in Ioo (0 : ℝ) epsilon, f u := by
+      apply setIntegral_congr_fun measurableSet_Ioo
+      intro u hu
+      simp only [f, Real.log_div (hepsilon.trans_le hcut).ne' hu.1.ne']
+    _ = F epsilon := hFTC
+    _ = _ := by
+      simp only [F, f075LogTailMass,
+        Real.log_div (hepsilon.trans_le hcut).ne' hepsilon.ne']
 
 
 end
