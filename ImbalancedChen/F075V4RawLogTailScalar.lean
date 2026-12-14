@@ -21,21 +21,10 @@ theorem f075_raw_rev2_rank_five_scalar_tail_tendsto_zero
     Tendsto (fun epsilon : ℝ => 12 * C * f075LogTailMass 5 h epsilon)
       (𝓝[>] (0 : ℝ)) (𝓝 0) := by
   have hprimitive := f075_logTailPrimitive_tendsto_zero 4 hh
-  have hscaled := tendsto_const_nhds.mul hprimitive
-  refine hscaled.congr' ?_
-  filter_upwards [eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))] with epsilon hepsilon
-  have hepsilon' : epsilon ≠ 0 := ne_of_gt hepsilon
-  rw [f075LogTailMass, Real.log_div hh.ne' hepsilon']
-  ring
-
-theorem f075_raw_rev2_rank_five_scalar_tail_tendsto_zero
-    (C h : ℝ) (hh : 0 < h) :
-    Tendsto (fun epsilon : ℝ => 12 * C * f075LogTailMass 5 h epsilon)
-      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-  have hprimitive := f075_logTailPrimitive_tendsto_zero 4 hh
   have hconst : Tendsto (fun _ : ℝ => 12 * C)
       (𝓝[>] (0 : ℝ)) (𝓝 (12 * C)) := tendsto_const_nhds
   have hscaled := hconst.mul hprimitive
+  simp only [mul_zero] at hscaled
   refine hscaled.congr' ?_
   filter_upwards [eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))] with epsilon hepsilon
   have hepsilon' : epsilon ≠ 0 := ne_of_gt hepsilon
@@ -87,7 +76,7 @@ theorem f075_raw_rev2_six_scalar_tail_tendsto_zero
     have hL : 0 ≤ L := by
       dsimp [L]
       apply Real.log_nonneg
-      exact (le_div_iff₀ hpos).2 hcut
+      exact (le_div_iff₀ hpos).2 (by simpa using hcut)
     have hpoly := f075_six_log_tail_weighted_bound
       (C := C) (epsilon := epsilon) (L := L) hC (le_of_lt hpos) hL
     calc
@@ -125,8 +114,8 @@ theorem f075_raw_rev2_six_ordered_tail_tendsto_zero
              C * f075OrderedTailIntegral 4 h epsilon))
       (𝓝[>] (0 : ℝ)) (𝓝 0) := by
   have hsmall : ∀ᶠ epsilon : ℝ in 𝓝[>] (0 : ℝ), epsilon ≤ h := by
-    have hn : Set.Iio h ∈ 𝓝 (0 : ℝ) := Iio_mem_nhds hh
-    exact Filter.Eventually.filter_mono inf_le_left hn
+    have hn : ∀ᶠ epsilon : ℝ in 𝓝 (0 : ℝ), epsilon < h := Iio_mem_nhds hh
+    exact (hn.filter_mono inf_le_left).mono (fun _ he => he.le)
   have hpos : ∀ᶠ epsilon : ℝ in 𝓝[>] (0 : ℝ), 0 < epsilon :=
     eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))
   have hscalar := f075_raw_rev2_six_scalar_tail_tendsto_zero C h hC hh
