@@ -13,7 +13,7 @@ open MathlibNt.SieveTheory.MertensTheorem
 open scoped BigOperators
 noncomputable section
 
-def count (a A h : ℝ) : ℕ := Nat.ceil ((A-a)/h)+1
+def count (a A h : ℝ) : ℕ := Nat.ceil ((A-a)/h)
 
 def left (a h : ℝ) (j : ℕ) : ℝ := a+h*(j:ℝ)
 
@@ -47,11 +47,12 @@ theorem cell_unique {a A h x : ℝ} (hh : 0<h) {i j : ℕ}
     exact False.elim (lt_irrefl _ (hi.1.trans_le (hj.2.trans hbound)))
 
 /-- Every x in (a,A] belongs to exactly one clipped cell. -/
-theorem clipped_cover {a A h x : ℝ} (_ha : a<A) (hh : 0<h)
+theorem clipped_cover {a A h x : ℝ} (ha : a<A) (hh : 0<h)
     (hax : a<x) (hxA : x≤A) :
     ∃! j : Fin (count a A h), inCell a A h j.val x := by
   let q : ℝ := (x-a)/h
   let Q : ℝ := (A-a)/h
+  have hQ : 0<Q := div_pos (by linarith [ha]) hh
   have hq : 0<q := div_pos (by linarith) hh
   have hqQ : q≤Q :=
     div_le_div_of_nonneg_right (sub_le_sub_right hxA a) hh.le
@@ -60,7 +61,7 @@ theorem clipped_cover {a A h x : ℝ} (_ha : a<A) (hh : 0<h)
   have hkQ : k≤Nat.ceil Q := Nat.ceil_le_ceil hqQ
   let j := k-1
   have hj : j<count a A h := by
-    change k-1 < Nat.ceil Q + 1
+    change k-1 < Nat.ceil Q
     omega
   have hqle : q≤(k:ℝ) := Nat.le_ceil q
   have hklt : (k:ℝ)<q+1 := Nat.ceil_lt_add_one hq.le
