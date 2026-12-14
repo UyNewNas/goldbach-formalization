@@ -1,0 +1,75 @@
+# F075 V4 — terminal dependency audit (2026-12-14)
+
+Status: SOURCE_ONLY / OPEN. No accepted compilation, independent replay,
+or full transitive axiom audit has been added by this round.
+
+## Exact verification root
+
+Source pin: 0773b2c88acc92a02525461762cefda10e8a7a20.
+Root: ImbalancedChen.F075V4Acceptance.
+Root blob: 859cbefc28df08ad585d42ecd52178eec386dc98.
+
+The eight reachable F075-specific modules below were read back from this
+source pin. Their source scan has zero occurrences of the forbidden proof
+keywords. This is a bounded static audit, not a complete transitive
+kernel/declaration audit.
+
+| Module | Git blob | Immediate project imports |
+| --- | --- | --- |
+| F075V4Acceptance | 859cbefc28df08ad585d42ecd52178eec386dc98 | F075V4CertifiedCommonPhysical |
+| F075V4CertifiedCommonPhysical | 80a64088a1862129fdb9876718db4644986c665a | F075V4RawCommonHistory; F075V4CommonPhysicalEach |
+| F075V4RawCommonHistory | 14f8e0722d24056a1736ab688f54548dc462f108 | P5OriginalLowerGainBaseline; F075V4RawRev1; F075V4RawWeightedOddCells; F075V4RawLogTailScalar |
+| F075V4CommonPhysicalEach | 3bae5a72fc1190f9b6cd424c2261f2f9859ea058 | P5OriginalLowerSourceTable; P5OriginalStartsRoundingWalls |
+| F075V4RawWeightedOddCells | 092fa044c6018b9bb64fbdf7db6b2157758fd920 | F075V4RawFiniteArithmeticBridge; P5OriginalLowerGainOddIntegral |
+| F075V4RawFiniteArithmeticBridge | e2176fee064d52453cea4907091ab5320ab17200 | F075V4RawRev1; P5OriginalLowerGainOddResidual |
+| F075V4RawRev1 | e129d9ca3a872066536222a5013920ac5f0666ff | pinned Mathlib Dini and MathlibNt source series |
+| F075V4RawLogTailScalar | 64e1d356fcada93cbde08dc77cbeeb7acd43016e | P5OriginalLowerGainFullLimit |
+
+The normal ImbalancedChen.lean root did not import the F075 terminal
+module; the existing CI's listed explicit additional targets did not
+name it either. Hence ordinary core CI alone is not evidence of this
+terminal module being accepted. No global root or workflow was changed.
+
+## Repairs
+
+- 4bcb8e2aa478f206e162b88052692690814afc2e: remove two overlapping
+  declarations from the early F075V4OriginalSourceRestoreLimit candidate
+  and import P5OriginalLowerSourceRestore instead; the remaining union
+  proof uses the canonical slab argument order. The early union candidate
+  is NOT on the acceptance root's import path.
+- e5c875ba6a99390c51cae3853c4665de05e53cfd: replace the implicit continuity
+  tactic in the Dini finite-sum premise with explicit induction on the
+  actual odd source layers.
+- 0773b2c88acc92a02525461762cefda10e8a7a20: add the dedicated acceptance
+  root with twelve type exports and twelve axiom exports.
+
+## Verification plan and observed state
+
+The targeted task d819821efdd6454e95bb0609374c83b7 was submitted to the
+9400F compile service and was queued at submission. The prior inspection
+task a5db1777e21d4d45beecb7f5308cec83 was cancelled while queued by this
+same session, without modifying other tasks.
+
+The targeted task requires an existing source-matched checkout of the
+pin above, a matching root blob, and a ready Lake dependency frontier.
+It uses a no-build Lake preflight, then strictly elaborates twelve
+project modules in dependency order into a temporary overlay and calls
+leanchecker on F075V4Acceptance. Exit 42 records a cache/checkout
+blocker, not an elaboration failure. No whole-project rebuild is allowed.
+The command's axiom outputs still require inspection against the standard
+allowlist propext, Classical.choice, Quot.sound.
+
+Workspace Compile returned 429. The ordinary workflow at the source pin
+did not provide a successful terminal receipt when inspected.
+
+## Remaining mathematical and verification boundary
+
+The finite continuous-source comparison is on the actual untruncated
+arithmetic residual, not a separate theorem for a finite arithmetic
+rank truncation. The exact manuscript ideal-domain/restore disjointness
+audit, complete transitive source and external-input audit, and any
+unseen downstream consumer compatibility remain open. The frozen V4
+blueprint must be consulted for exact node acceptance criteria.
+F043 same-coefficient signed PP and the downstream endpoint are not
+proved here. Do not mark F075 ACCEPTED from this static audit or from a
+queued task.
