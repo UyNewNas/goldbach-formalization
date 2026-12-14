@@ -264,6 +264,45 @@ theorem exists_f075_common_presieve_ownerWall_budget (epsilon eta : ℝ)
   exact hmass Sa Sh m N (commonCap N) e rho tau hN hrho hrhoMax ht hA hH
 
 
+/-- Conditional scale.rev1 displacement budget for the literal actual
+owner of an active rounded label, including rank zero. The original
+raw support cap fixes J. No complete cover margin is manufactured
+here, and the two local scale conditions remain separate. -/
+theorem f075_active_label_actual_scale_displacement
+    (policy : List ℕ → Bool) (N cap d : ℕ)
+    (m0 epsilon w tau : ℝ) (he : 0 < epsilon)
+    (hN : 1 < (N : ℝ)) (ht : 0 < tau)
+    (hmesh : tau ≤ f075ScaleTauMax m0 epsilon)
+    (hraw : ∀ e ∈ rawSupport policy N cap
+      ((N : ℝ)^(ordinaryNu*epsilon^2)) ((N : ℝ)^w),
+      (e : ℝ) ≤ (N : ℝ)^topCap)
+    (hl : label N tau d ∈ retainedLabels policy N cap
+      ((N : ℝ)^(ordinaryNu*epsilon^2)) ((N : ℝ)^w) tau) :
+    let owner := retainedCellOwner policy N cap
+      ((N : ℝ)^(ordinaryNu*epsilon^2)) ((N : ℝ)^w) tau (label N tau d)
+    let r := roundingDivisorRank d
+    |(∑ i : Fin r, P2LowerCapPlanIntegerRetention.coordinate N
+        (roundingDivisorTuple r d i)) -
+      (∑ i : Fin r, P2LowerCapPlanIntegerRetention.coordinate N
+        (roundingDivisorTuple r owner i))| + 2*tau ≤ m0/256 := by
+  dsimp only
+  let alpha := ordinaryNu*epsilon^2
+  let owner := retainedCellOwner policy N cap
+    ((N : ℝ)^alpha) ((N : ℝ)^w) tau (label N tau d)
+  let r := roundingDivisorRank d
+  have ha : 0 < alpha := mul_pos (by norm_num [ordinaryNu]) (sq_pos_of_pos he)
+  have hr : r ≤ f075ScaleJ epsilon := by
+    rw [f075_scaleJ_eq_actual_rank_ceiling]
+    exact f075_active_label_rank_le policy N cap d alpha w tau hN ha hraw hl
+  have hlabel : label N tau owner = label N tau d :=
+    (retainedCellOwner_raw_and_label policy N cap _ _ tau hl).2
+  have hor : roundingDivisorRank owner = r := rounding_label_rank_eq hlabel
+  exact f075_scale_coordinate_sum_budget m0 epsilon tau r ht.le hmesh hr
+    (fun i => P2LowerCapPlanIntegerRetention.coordinate N (roundingDivisorTuple r d i))
+    (fun i => P2LowerCapPlanIntegerRetention.coordinate N (roundingDivisorTuple r owner i))
+    (fun i => rounding_same_label_close ht rfl hor hlabel.symm i)
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
@@ -275,3 +314,5 @@ end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_scaleJ_eq_actual_rank_ceiling
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_common_presieve_ownerWall_budget
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_active_label_actual_scale_displacement
