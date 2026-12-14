@@ -104,10 +104,15 @@ theorem shapeSum_sum {ι : Type*} (S : Finset ι) :
     simp only [shapeSum]
     simp_rw [ih]
     simp_rw [Finset.mul_sum]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [Finset.sum_comm]
+    calc
+      _ = ∑ j∈Finset.range 3, ∑ i∈S,
+          ∑ bs∈blockWords (hbCap cj) (2*(j+1)),
+            SmoothChartHBDyadicPartition.scalar j *
+              shapeSum js (fun ss => H i ({chart:=cj,order:=j,blocks:=bs}::ss)) := by
+        apply Finset.sum_congr rfl
+        intro j hj
+        exact Finset.sum_comm
+      _ = _ := Finset.sum_comm
 
 theorem rectEval_nil (chi : ℝ → ℝ) (Z : ℝ) (F : List Row → ℂ) :
     rectEval chi Z [] F=F [] := by
