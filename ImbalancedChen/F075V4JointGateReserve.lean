@@ -22,9 +22,7 @@ private theorem f075_checkedCap_of_none (S : CompactStart) {m : ℕ}
     (rank : Fin 6) (parent : ℝ) (code : Code m)
     (h : table.row rank (prefixCode rank.val code) = none) :
     checkedCap S table rank parent code = parent := by
-  unfold checkedCap checkedChoice
-  rw [h]
-  rfl
+  simp [checkedCap, checkedChoice, h, CapChoice.freeze]
 
 /-- A missing third source row preserves the actual seed cap. -/
 theorem f075_third_inherit_eq (S : CompactStart) {m : ℕ}
