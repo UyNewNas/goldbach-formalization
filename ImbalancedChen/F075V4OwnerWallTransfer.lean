@@ -109,8 +109,10 @@ private theorem f075_complete_tuple_data {r N cap d : ℕ} (w z : ℝ)
   apply Fin.ext
   have hi : i.val < (List.ofFn (roundingDivisorTuple r d)).length := by simp
   have hj : j.val < (List.ofFn (roundingDivisorTuple r d)).length := by simp
-  apply (hnd.getElem_inj_iff (i := i.val) (j := j.val)).mp
-  simpa only [List.getElem_ofFn] using hij
+  have he : (List.ofFn (roundingDivisorTuple r d))[i.val]'hi =
+      (List.ofFn (roundingDivisorTuple r d))[j.val]'hj := by
+    simpa only [List.getElem_ofFn] using hij
+  exact hnd.getElem_inj_iff.mp he
 
 /-- Actual member mass, not owner count or three-coordinate prefix
 mass. The entire rank is injected into the actual prime box. -/
@@ -190,6 +192,66 @@ theorem exists_f075_ownerWall_rank_mass_lt (k : ℕ) (alpha w eta : ℝ)
   exact (f075_ownerWall_rank_mass_le policy k N cap alpha w rho meshWidth tau width
     hrho ht hwidth).trans_lt (hmass N hN)
 
+
+/-- Every actual nonzero product with a retained owner in this strip
+is included in the complete member mass. No independent owner choice
+or injectivity of three-prime prefixes is assumed. -/
+theorem f075_active_product_mem_ownerWallMembers
+    (policy : List ℕ → Bool) (k N cap : ℕ)
+    (w z tau L seed meshWidth : ℝ) (s d : ℕ)
+    (hs : s ∈ actualSmallRosserSupport N cap w)
+    (hd : d ∈ «universe» N cap w z)
+    (hr : roundingDivisorRank d = k+3)
+    (hactive : P2LowerFiniteCellBetaCompiler.rho policy N cap w z tau L (s*d) ≠ 0) :
+    let owner := retainedCellOwner policy N cap w z tau (label N tau d)
+    0 < seed -
+      f075OwnerCubeForm k (actualPrimeTupleLog N (roundingDivisorTuple (k+3) owner)) →
+    seed -
+      f075OwnerCubeForm k (actualPrimeTupleLog N (roundingDivisorTuple (k+3) owner))
+      ≤ 4*meshWidth →
+    d ∈ f075OwnerWallMembers policy k N cap w z tau seed meshWidth := by
+  dsimp only
+  intro hmiss hsmall
+  exact Finset.mem_filter.mpr ⟨hd, hr,
+    label_mem_of_nonzero_rounded_product policy N cap w z tau L hs hd hactive,
+    hmiss, hsmall⟩
+
+/-- A compact owner coordinate can leave the half-open compact
+interval only within a tau-strip at one of its two endpoints.
+This also records the exact top endpoint, rather than treating a
+missing compact code as a nonzero fresh row. -/
+theorem f075_same_label_compact_endpoint (k N d owner : ℕ)
+    (a b tau : ℝ) (ht : 0 < tau)
+    (hd : roundingDivisorRank d = k+3)
+    (hl : label N tau d = label N tau owner) (i : Fin (k+3))
+    (hc : coordinate N (roundingDivisorTuple (k+3) owner i) ∈ Set.Ico a b) :
+    coordinate N (roundingDivisorTuple (k+3) d i) ∈ Set.Ico a b ∨
+      |coordinate N (roundingDivisorTuple (k+3) d i)-a| ≤ tau ∨
+      |coordinate N (roundingDivisorTuple (k+3) d i)-b| ≤ tau := by
+  have ho : roundingDivisorRank owner = k+3 :=
+    (rounding_label_rank_eq hl).symm.trans hd
+  obtain ⟨hlow,hhigh⟩ := abs_le.mp (rounding_same_label_close ht hd ho hl i)
+  let x := coordinate N (roundingDivisorTuple (k+3) d i)
+  let y := coordinate N (roundingDivisorTuple (k+3) owner i)
+  have hy0 : a ≤ y := hc.1
+  have hy1 : y < b := hc.2
+  by_cases hxa : a ≤ x
+  · by_cases hxb : x < b
+    · exact Or.inl ⟨hxa,hxb⟩
+    · right; right
+      have hge : b ≤ x := le_of_not_gt hxb
+      change |x-b| ≤ tau
+      rw [abs_of_nonneg (sub_nonneg.mpr hge)]
+      change x-y ≤ tau at hhigh
+      linarith only [hhigh,hy1]
+  · right; left
+    have hlt : x < a := lt_of_not_ge hxa
+    change |x-a| ≤ tau
+    rw [abs_of_nonpos (sub_nonpos.mpr hlt.le)]
+    change -tau ≤ x-y at hlow
+    linarith only [hlow,hy0]
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
@@ -197,3 +259,6 @@ end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_owner_wall_transfers_to_member
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_ownerWall_rank_mass_le
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_ownerWall_rank_mass_lt
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_active_product_mem_ownerWallMembers
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_same_label_compact_endpoint
