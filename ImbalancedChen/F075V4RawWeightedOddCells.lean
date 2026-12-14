@@ -99,7 +99,7 @@ theorem exists_f075_odd_cell_finite_source_threshold
     _ < M * delta := mul_lt_mul_of_pos_right hmass hd
     _ < eta := by
       dsimp [delta]
-      rw [mul_div_assoc]
+      rw [← mul_div_assoc]
       apply (div_lt_iff₀ (by positivity : 0 < M + 1)).mpr
       nlinarith only [heta]
 
@@ -200,7 +200,7 @@ private theorem f075_finite_cell_family_threshold {ι : Type*} [Fintype ι]
     _ = (Fintype.card ι : ℝ) * z := by simp [nsmul_eq_mul]
     _ < eta := by
       dsimp [z]
-      rw [mul_div_assoc]
+      rw [← mul_div_assoc]
       apply (div_lt_iff₀ (by positivity : 0 < (Fintype.card ι : ℝ) + 1)).mpr
       nlinarith only [heta]
 
