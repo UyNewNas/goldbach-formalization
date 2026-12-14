@@ -1540,7 +1540,7 @@ theorem f075_orderedTailIntegral_slice_and_integrable (k : ℕ) {h : ℝ} (hh : 
       · rw [if_pos (hi.mpr ⟨hu,hv⟩), if_pos hu, Set.indicator_of_mem hv]
       · have hn : ¬ (Fin.snoc v u ∈ f075TailDomain k h epsilon ∧ StrictAnti (Fin.snoc v u)) :=
           fun H => hv (hi.mp H).2
-        rw [if_neg hn, if_pos hu, Set.indicator_of_notMem hv]
+        simp only [if_neg hn, if_pos hu, Set.indicator_apply, if_neg hv]
     · have hn : ¬ (Fin.snoc v u ∈ f075TailDomain k h epsilon ∧ StrictAnti (Fin.snoc v u)) :=
         fun H => hu (hi.mp H).1
       rw [if_neg hn, if_neg hu]
@@ -1729,7 +1729,7 @@ theorem f075_prefixSliceIntegral_succ (k : ℕ) {u h : ℝ} (hu : 0 < u) (huh : 
     (hp.integrable_comp_emb e.symm.measurableEmbedding).2 hf
   have he (x : ℝ) (v : Fin k → ℝ) : e.symm (x,v) = Fin.cons x v := by
     change (0 : Fin (k+1)).insertNth (α := fun _ => ℝ) x v = Fin.cons x v
-    rw [Fin.insertNth_zero]
+    exact Fin.insertNth_zero' x v
   have hpoint (x : ℝ) (v : Fin k → ℝ) :
       f (e.symm (x,v)) =
         if x ∈ Ioo u h then
@@ -1964,7 +1964,7 @@ private theorem f075_logTailTerm_hasDerivAt (k : ℕ) (h u : ℝ) (hu : 0 < u) :
       ((Real.log h - Real.log u)^(k+1) / (Nat.factorial (k+1) : ℝ) -
         (Real.log h - Real.log u)^k / (Nat.factorial k : ℝ)) u := by
   have hp := (Real.hasDerivAt_log hu.ne').const_sub (Real.log h)
-  have hd := ((hasDerivAt_id u).mul (hp.pow (k+1))).div_const
+  have hd := ((hasDerivAt_id' u).mul (hp.pow (k+1))).div_const
     (Nat.factorial (k+1) : ℝ)
   have hk : (Nat.factorial k : ℝ) ≠ 0 := by
     exact_mod_cast Nat.factorial_ne_zero k
@@ -1983,7 +1983,7 @@ theorem f075_logTailPrimitive_hasDerivAt (k : ℕ) (h u : ℝ) (hu : 0 < u) :
       ((Real.log h - Real.log u)^k / (Nat.factorial k : ℝ)) u := by
   induction k with
   | zero =>
-      simpa [f075LogTailPolynomial, id] using (hasDerivAt_id u)
+      simpa [f075LogTailPolynomial] using! (hasDerivAt_id' u)
   | succ k ih =>
       have hterm := f075_logTailTerm_hasDerivAt k h u hu
       have hadd := ih.add hterm
