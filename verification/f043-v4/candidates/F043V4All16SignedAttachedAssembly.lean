@@ -11,10 +11,12 @@ noncomputable section
 open Classical Set
 open scoped BigOperators
 open ImbalancedChen ImbalancedChen.F043V4
-open OriginalJointPresievedCompiler
+open U1011OriginalSixteenArithmeticProducts
+open OriginalOrdinaryPresievedSigma OriginalJointPresievedCompiler
 open All16MarkedCommonFineSource All16MarkedFineScalarBudget
 open All16MarkedCommonFineAssembly
 open PresievedRoughGateMeshReserve All16FineMeshGateScalar
+open ActualInnerMeshSeparatedGamma OriginalOrdinaryCommonBetaModel
 
 /-- The original signed source with its unchanged arithmetic remainder,
 and the restoring L1 budget for precisely the same key-dependent tensors. -/
