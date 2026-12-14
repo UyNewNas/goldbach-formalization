@@ -238,7 +238,7 @@ theorem f075_raw_rev1_odd_partial_sums_uniform_on_compact
     apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hmn)
     intro k hk hkn
     exact suzukiLayer_one_two_odd_nonneg (by linarith [hs.1]) k
-  have hlimit := f075_raw_rev1_odd_source_continuous_on
+  have hlimit := f075_raw_rev1_odd_source_continuous_on (S := S)
   have hpoint : ∀ s ∈ Set.Icc (3 : ℝ) S,
       Tendsto (fun m => suzukiOddSourceUpperPartialSum m s)
         atTop (𝓝 (suzukiProposition118SourceTPlus s)) := by
@@ -252,18 +252,19 @@ theorem f075_raw_rev1_odd_partial_sums_uniform_on_compact
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_partial_continuous_on
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_source_continuous_on
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_partial_tendsto
-#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_actual_source_uniform_on_compact
 
 /-- Specialize the compact Dini supplier to the manuscript's actual
 Section-13 source contract. The chosen compact interval [3,4] is a fixed
 nonempty subinterval of the source range, independent of the physical
 small-prime cutoff. -/
-theorem f075_raw_rev1_actual_source_uniform_on_compact :
+theorem f075_raw_rev1_actual_source_uniform_on_compact (S : ℝ) :
     TendstoUniformlyOn
       (fun m s => suzukiOddSourceUpperPartialSum m s)
-      suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) 4) :=
+      suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) (max 3 S)) :=
   f075_raw_rev1_odd_partial_sums_uniform_on_compact
-    jr1965Section13HatSourceContract (by norm_num)
+    jr1965Section13HatSourceContract (le_max_left 3 S)
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_actual_source_uniform_on_compact
 
 /-- The compact-uniform source estimate extends to the full open lower
 endpoint 1<s, using first-cube reindexing, not Dini at a singular boundary.
