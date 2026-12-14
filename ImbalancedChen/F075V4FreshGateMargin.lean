@@ -24,7 +24,7 @@ private theorem f075_strictSquares_mono {a b T : ℝ} (hab : a ≤ b)
   | nil => trivial
   | cons x xs ih =>
     change T + 2 * x < a ∧ strictSquareGates a (T+x) xs at hx
-    exact ⟨hx.1.trans_le hab, ih hx.2⟩
+    exact ⟨hx.1.trans_le hab, ih (T+x) hx.2⟩
 
 /-- Every finite list of actual strict square tests permits a positive
 common inward cap reserve, including the empty continuation. -/
