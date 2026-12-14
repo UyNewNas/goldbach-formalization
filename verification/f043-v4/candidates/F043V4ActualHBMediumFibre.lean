@@ -27,7 +27,7 @@ open P4BOriginalMediumHBHead (alpha alpha_one alpha_rough scalar)
 open P4BOriginalMediumComplementCoefficient (beta otherWords other_mem beta_norm separated)
 open All16MarkedCommonFineSource All16MarkedFineScalarBudget
 open All16ComputedWholeWordAssignment ActualInnerPerLabelGamma SameWholeAssignmentPerLabel
-open F043V4MediumGammaOwners U1011OriginalFifteenMediumNumericGates
+open F043V4MediumGammaOwners F043V4WholeCellBetaCapacity U1011OriginalFifteenMediumNumericGates
 
 /-- All occurrence indices and the three actual modulus owner keys
 are fixed before reading a summand. The selected head interval and the
@@ -149,6 +149,56 @@ theorem actual_HB_coefficient_bounds {t n N m r : ℕ}
         (Finset.mem_Icc.mp hb).1
     exact beta_norm bs i C Z ys rs xi ((lower_pos C).trans_le hb')
 
+/-- All literal numeric and coefficient gates of MediumAdmissible.
+The original chart must still provide the scale window, actual first
+medium U and common rough threshold. This theorem does not supply SW
+or the missing signed estimate. -/
+theorem actual_fibre_mediumAdmissible {t n N m r : ℕ}
+    (hN : 1 < N) {eta : ℚ} {rho B : ℝ} {M : Set (ℝ × ℝ)}
+    {k : Key n m r} (hk : k ∈ certifiedKeys n m r eta rho M)
+    (hB : 0 ≤ B) (A : ℝ)
+    (bs : Fin t → Block) (i : Fin t) (C : Block) (Z : ℝ)
+    (ys : Fin t → ℝ) (rs : Fin t → Role) (xi : Fin t → ℝ)
+    (D E G : Block) (s kappa c0 : ℝ)
+    (hscale : Real.exp (Real.exp 1) < (lower (bs i):ℝ)*(lower C:ℝ))
+    (hreslo : c0*((lower (bs i):ℝ)*(lower C:ℝ)) ≤ N)
+    (hreshi : (N:ℝ) ≤ ((lower (bs i):ℝ)*(lower C:ℝ))^(1+kappa))
+    (hrough : let x := (lower (bs i):ℝ)*(lower C:ℝ)
+      x^(1/(Real.log (Real.log x))^3) ≤ Z)
+    (hgate : let abc := cellFactors n N m r eta A k
+      NumericGates N ((lower (bs i):ℝ)*(lower C:ℝ)) (lower (bs i):ℝ)
+        abc.1 abc.2.1 (B*abc.2.2) s)
+    (hD : ∃ q, (atom (N := N) eta rho B A k bs i C Z ys rs xi D E G).gamma1 q ≠ 0)
+    (hE : ∃ q, (atom (N := N) eta rho B A k bs i C Z ys rs xi D E G).gamma2 q ≠ 0)
+    (hG : ∃ q, (atom (N := N) eta rho B A k bs i C Z ys rs xi D E G).gamma3 q ≠ 0) :
+    MediumAdmissible t s kappa c0
+      (atom (N := N) eta rho B A k bs i C Z ys rs xi D E G) := by
+  obtain ⟨hg,h1,h2,h3⟩ :=
+    computed_owner_triple_numeric hN hk hB A
+      ((lower (bs i):ℝ)*(lower C:ℝ)) (lower (bs i):ℝ) s
+      (Nat.cast_nonneg _) D E G hgate hD hE hG
+  obtain ⟨ha,hr,hb⟩ :=
+    actual_HB_coefficient_bounds (N := N) eta rho B A k bs i C Z ys rs xi D E G hrough
+  have hlen (b : Block) : (1:ℝ) ≤ lower b := by
+    exact_mod_cast lower_pos b
+  rcases hg with ⟨g1,g2,g3,g4⟩
+  refine ⟨hlen _,hlen _,hlen _,hlen _,hlen _,hscale,?_,?_,g1,g2,?_,?_,
+    ha,hr,hb,?_,?_,?_⟩
+  · simpa only [atom,MediumAtom.scale,Int.natAbs_natCast] using hreslo
+  · simpa only [atom,MediumAtom.scale,Int.natAbs_natCast] using hreshi
+  · simpa only [atom,MediumAtom.scale,Int.natAbs_natCast] using g3
+  · simpa only [atom,MediumAtom.scale,
+      show 1+2*(7/32:ℝ)=23/16 by norm_num,
+      show 5-2*(7/32:ℝ)=73/16 by norm_num,
+      show 2+2*(7/32:ℝ)=39/16 by norm_num] using g4
+  · intro q _
+    simpa only [atom,Int.natAbs_natCast] using h1 q
+  · intro q _
+    simpa only [atom,Int.natAbs_natCast] using h2 q
+  · intro q _
+    simpa only [atom,Int.natAbs_natCast] using h3 q
+
+#print axioms actual_fibre_mediumAdmissible
 #print axioms beta_zero_outside_block
 #print axioms block_subset_factorCarrier
 #print axioms head_carrier
