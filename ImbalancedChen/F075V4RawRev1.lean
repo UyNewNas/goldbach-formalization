@@ -222,6 +222,16 @@ theorem f075_raw_rev1_odd_partial_sums_uniform_on_compact
     (s := Set.Icc (3 : ℝ) S) isCompact_Icc
     hpartialIcc hmono hlimit hpoint
 
+
+/-- The compact-uniform limit for the manuscript's fixed Section-13 source
+contract; no caller-supplied hat or additional distribution hypothesis. -/
+theorem f075_raw_rev1_actual_source_uniform_on_compact (S : ℝ) :
+    TendstoUniformlyOn
+      (fun m s => suzukiOddSourceUpperPartialSum m s)
+      suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) S) :=
+  f075_raw_rev1_odd_partial_sums_uniform_on_compact
+    jr1965Section13HatSourceContract S
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
@@ -235,3 +245,4 @@ end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_partial_sum_first_cube
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_finite_odd_source_layer
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_partial_sums_uniform_on_compact
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_actual_source_uniform_on_compact
