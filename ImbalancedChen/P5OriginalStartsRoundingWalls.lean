@@ -1001,6 +1001,19 @@ private theorem policy_retained_rank_bound
   have hR : (r:ℝ)≤topCap/alpha := (le_div_iff₀ ha).mpr (hsum.trans hbound)
   exact_mod_cast hR.trans (Nat.le_ceil _)
 
+/-- Public rank port for a literal retained modulus of a policy whose raw
+support obeys the original cap. This is just the existing private rank
+bound, exposed for the F075 owner (which need not be a mixed cell). -/
+theorem actual_policy_retained_rank_le_topCap
+    (policy : List ℕ → Bool) {N cap d : ℕ} (alpha w : ℝ)
+    (hN : 1 < (N : ℝ)) (ha : 0 < alpha)
+    (hraw : ∀ e : ℕ,
+      e ∈ rawSupport policy N cap ((N : ℝ)^alpha) ((N : ℝ)^w) →
+        (e : ℝ) ≤ (N : ℝ)^topCap)
+    (hd : d ∈ rawSupport policy N cap ((N : ℝ)^alpha) ((N : ℝ)^w)) :
+    roundingDivisorRank d ≤ ⌈topCap/alpha⌉₊ :=
+  policy_retained_rank_bound policy alpha w hN ha hraw hd
+
 private theorem policy_bad_rank_bound
     (policy : List ℕ → Bool) {N cap d : ℕ} (alpha w tau : ℝ)
     (hN : 1 < (N:ℝ)) (ha : 0 < alpha)
