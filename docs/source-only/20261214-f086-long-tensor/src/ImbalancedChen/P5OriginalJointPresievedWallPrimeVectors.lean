@@ -63,11 +63,14 @@ theorem roughWallCarrier_actual_vectors {n N m Q : ℕ}
   obtain ⟨ht,hed⟩ := Finset.mem_sigma.mp haP
   obtain ⟨hes,hd⟩ := Finset.mem_product.mp hed
   have hj := (Finset.mem_filter.mp ht).1
-  obtain ⟨r,hr,u,huWord,hwall⟩ :=
+  obtain ⟨r,hr,u,hslots,hwall⟩ :=
     active_adopted_remainder_on_wall hN heta hnu he heBudget haR hnz
   have hlen : r = a.2.2.primeFactors.card := by
-    rw [← canonicalSlots_length hd]
-    simp [rowSlots, slotVector, huWord]
+    calc
+      r = (List.ofFn u).length := by simp
+      _ = (rowSlots n N eta ((N:ℝ)^(nu*epsilon^2)) a.1 a.2.2).length := by rw [hslots]
+      _ = a.2.2.primeFactors.card := by
+        simpa [rowSlots] using canonicalSlots_length hd
   have hprod : (List.ofFn u).prod = a.2.2 := by
     rw [huWord]
     exact canonicalSlots_prod hd
@@ -77,11 +80,10 @@ theorem roughWallCarrier_actual_vectors {n N m Q : ℕ}
     exact canonicalSlots_descending _ _ _ _ _
   have hn : (1:ℝ)<N := by exact_mod_cast hN
   have hZ := (parameters_on_joint_row hN heta hnu he heBudget ht).2.1
-  have hZN : U1011OriginalSixteenJointNearCapCompiler.Z n N eta a.1 ≤ (N:ℝ) :=
-    hZ.trans (by simpa only [Real.rpow_one] using
-      Real.rpow_le_rpow_of_exponent_le hn.le (by norm_num : (59/250:ℝ) ≤ 1))
+  have hZN : U1011OriginalSixteenJointNearCapCompiler.Z n N eta a.1 ≤
+      (N:ℝ)^(59/250:ℝ) := hZ
   have hmarkedBox : slots a.1 ∈ actualPrimeBoxTuples N
-      (fun _ => wallPrimeFloor (nu*epsilon^2)) (fun _ => 1) := by
+      (fun _ => wallPrimeFloor (nu*epsilon^2)) (fun _ => (59/250:ℝ)) := by
     apply mem_actualPrimeBoxTuples_iff.mpr
     intro i
     have hp := mem_chenAdditivePrimeCarrier.mp (slots_carrier hj i)
@@ -98,7 +100,7 @@ theorem roughWallCarrier_actual_vectors {n N m Q : ℕ}
         (slots a.1 i:ℝ) = (N:ℝ)^coordinates N a.1 i := hpow.symm
         _ < (N:ℝ)^(59/250:ℝ) := Real.rpow_lt_rpow_of_exponent_lt hn hhi
   have hroughBox : u ∈ actualPrimeBoxTuples N
-      (fun _ => wallPrimeFloor (nu*epsilon^2)) (fun _ => 1) := by
+      (fun _ => wallPrimeFloor (nu*epsilon^2)) (fun _ => (59/250:ℝ)) := by
     apply mem_actualPrimeBoxTuples_iff.mpr
     intro i
     have hm : u i ∈ rowSlots n N eta ((N:ℝ)^(nu*epsilon^2)) a.1 a.2.2 := by
