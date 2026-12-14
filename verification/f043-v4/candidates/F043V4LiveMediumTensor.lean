@@ -148,8 +148,7 @@ theorem tensorMode_real (n N m r : ℕ) (eta : ℚ) (rho B A : ℝ)
     tensorMode n N m r eta rho B A key (fun q => (H q:ℂ)) =
       (All16ComputedMarkedTensorBudget.tensor n N m r eta rho B A key H:ℂ) := by
   unfold tensorMode All16ComputedMarkedTensorBudget.tensor
-  push_cast
-  rfl
+  push_cast <;> rfl
 
 /-- For one original ordered HB complementary fibre, the exact
 computed modulus tensor is the signed sum of native MediumAtom errors
@@ -212,6 +211,82 @@ theorem tensorMode_eq_signed_atoms {t n N m r : ℕ}
   rw [heq]
   change d.gamma1 a*d.gamma2 b*d.gamma3 c*(s*d.discrepancy (a*b*c)) = _
   ring
+
+/-- Occupancy refers to the arithmetic coefficient, not to one
+frequency value of the independent geometric test. -/
+def occupied (S : Finset ℕ) (f : ℕ → ℝ) (D : Block) : Prop :=
+  ∃ q, ownerCut S f D q ≠ 0
+
+theorem unoccupied_cut_zero {S : Finset ℕ} {f : ℕ → ℝ} {D : Block}
+    (h : ¬ occupied S f D) (q : ℕ) : ownerCut S f D q = 0 := by
+  by_contra hn
+  exact h ⟨q,hn⟩
+
+theorem signedError_zero_gamma1 (d : MediumAtom) (h : ∀ q,d.gamma1 q=0) :
+    d.signedError = 0 := by simp [MediumAtom.signedError,h]
+
+theorem signedError_zero_gamma2 (d : MediumAtom) (h : ∀ q,d.gamma2 q=0) :
+    d.signedError = 0 := by simp [MediumAtom.signedError,h]
+
+theorem signedError_zero_gamma3 (d : MediumAtom) (h : ∀ q,d.gamma3 q=0) :
+    d.signedError = 0 := by simp [MediumAtom.signedError,h]
+
+/-- The actual triple-owner sum may delete empty arithmetic owners
+only because their entire signed error is exactly zero.  In particular
+this does not permit modewise deletion of geometrically dead fibres. -/
+theorem signed_atoms_occupied_only {t n N m r : ℕ}
+    (eta : ℚ) (rho B A : ℝ) (key : Key n m r)
+    (bs : Fin t → Block) (i : Fin t) (C : Block) (Z : ℝ)
+    (ys : Fin t → ℝ) (rs : Fin t → Role) (xi : Fin t → ℝ) :
+    let out := labelGroups n N m r eta A key
+    let S := support (commonAlphabet N m) out.1
+    let T := support (commonAlphabet N m) out.2.1
+    let W := attachedSupport (commonAlphabet N m) out.2.2 N
+      (cellCap n N eta key.1) ((N:ℝ)^rho)
+    let f := gamma (commonAlphabet N m) out.1
+    let g := gamma (commonAlphabet N m) out.2.1
+    let h := attachedGamma (commonAlphabet N m) out.2.2 N
+      (cellCap n N eta key.1) r ((N:ℝ)^rho) B
+    let d := atom (N := N) eta rho B A key bs i C Z ys rs xi
+    (∑ D∈S.image owner,∑ E∈T.image owner,∑ G∈W.image owner,(d D E G).signedError) =
+    ∑ D∈(S.image owner).filter (occupied S f),
+      ∑ E∈(T.image owner).filter (occupied T g),
+        ∑ G∈(W.image owner).filter (occupied W h),(d D E G).signedError := by
+  dsimp only
+  let out := labelGroups n N m r eta A key
+  let S := support (commonAlphabet N m) out.1
+  let T := support (commonAlphabet N m) out.2.1
+  let W := attachedSupport (commonAlphabet N m) out.2.2 N
+    (cellCap n N eta key.1) ((N:ℝ)^rho)
+  let f := gamma (commonAlphabet N m) out.1
+  let g := gamma (commonAlphabet N m) out.2.1
+  let h := attachedGamma (commonAlphabet N m) out.2.2 N
+    (cellCap n N eta key.1) r ((N:ℝ)^rho) B
+  let d := atom (N := N) eta rho B A key bs i C Z ys rs xi
+  change (∑ D∈S.image owner,∑ E∈T.image owner,∑ G∈W.image owner,(d D E G).signedError) = _
+  symm
+  apply Eq.trans (Finset.sum_congr rfl (fun D _ => ?_))
+  · apply Eq.trans (Finset.sum_congr rfl (fun E _ => ?_))
+    · apply Finset.sum_subset (Finset.filter_subset _ _)
+      intro G hG hnot
+      have hn : ¬ occupied W h G := fun ho => hnot (Finset.mem_filter.mpr ⟨hG,ho⟩)
+      exact signedError_zero_gamma3 (d D E G) (fun q => unoccupied_cut_zero hn q)
+    · apply Finset.sum_subset (Finset.filter_subset _ _)
+      intro E hE hnot
+      have hn : ¬ occupied T g E := fun ho => hnot (Finset.mem_filter.mpr ⟨hE,ho⟩)
+      apply Finset.sum_eq_zero
+      intro G _
+      exact signedError_zero_gamma2 (d D E G) (fun q => unoccupied_cut_zero hn q)
+  · apply Finset.sum_subset (Finset.filter_subset _ _)
+    intro D hD hnot
+    have hn : ¬ occupied S f D := fun ho => hnot (Finset.mem_filter.mpr ⟨hD,ho⟩)
+    apply Finset.sum_eq_zero
+    intro E _
+    apply Finset.sum_eq_zero
+    intro G _
+    exact signedError_zero_gamma1 (d D E G) (fun q => unoccupied_cut_zero hn q)
+
+#print axioms signed_atoms_occupied_only
 
 #print axioms owner_sum
 #print axioms owner_triple_sum
