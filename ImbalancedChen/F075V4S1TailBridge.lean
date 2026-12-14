@@ -111,7 +111,7 @@ theorem exists_f075_v4_S1_count_with_tailPP
       _hOrd, _hApprox, _hRawLimit, hepsilon, hepsilonSmall, hepsilonMax',
       htau, htauMax, _htauLevel, d0, hd0, N0, hN0, hphysical⟩ :=
     exists_f075_certified_common_physical_density Sa Sh rfl rfl margin
-      epsilonMax hm hepsilonMax
+      epsilonMax 1 hm hepsilonMax (by norm_num)
   have hbaseCredit := f075_certified_baseline_ge_s1Base Sa Sh
   refine ⟨B, hB, Ta, Th, m, e, rho, epsilon, tau,
     hTa, hTh, hepsEq, hea, heh, he, hrho, hrhoMax, hma, hmh, hhist, hsep,
@@ -156,7 +156,7 @@ theorem exists_f075_v4_S1_count_with_tailPP
   have hdensity :
       (f075S1Base - margin) * (singularSeries N / Real.log (N : ℝ)) ≤
         3 * compiledDensity N (commonCap N) (commonPresieve epsilon N)
-            (cutoffA N) tau (commonBetaLevel N) ra +
+            (cutoffA N) tau (commonBetaLevel epsilon N) ra +
           compiledDensity N (commonCap N) (commonPresieve epsilon N)
             (cutoffH N) tau (commonBetaLevel N) rh := by
     calc
