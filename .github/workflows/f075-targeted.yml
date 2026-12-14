@@ -62,13 +62,47 @@ jobs:
       - name: Restore pinned Mathlib cache
         run: lake exe cache get
 
+      # This separate cache is only an acceleration input. Neither a restored
+      # object nor a successful cache step is evidence of a proof.
+      - name: Restore F075 branch-local intermediate project build cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .lake/build
+          key: f075-project-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            f075-project-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-
+
       - name: Build analytic and physical F075 core (not full acceptance)
+        id: core-build
         run: lake build ImbalancedChen.F075V4CoreAcceptance
+
+      # Even if an unrelated Core declaration fails, independently verify
+      # the six actual previously built providers. No full-root credit.
+      - name: Build and strictly audit F075 provider subset
+        id: leaf-build
+        if: ${{ !cancelled() && (steps.core-build.outcome == 'success' || steps.core-build.outcome == 'failure') }}
+        run: |
+          set -euo pipefail
+          lake build ImbalancedChen.F075V4LeafAcceptance
+          for m in F075V4HistoricalWallMass F075V4RawRev1 F075V4RestoreGateReserve F075V4ScaleParameters F075V4CommonPhysicalEach F075V4RawFiniteArithmeticBridge; do
+            lake env lean -DwarningAsError=true "ImbalancedChen/$m.lean" 2>&1 | tee "$m.strict.log"
+          done
+          lake env lean -DwarningAsError=true ImbalancedChen/F075V4LeafAcceptance.lean 2>&1 | tee F075V4LeafAcceptance.log
+          python3 docs/f075/check_axiom_reports.py ImbalancedChen/F075V4LeafAcceptance.lean F075V4LeafAcceptance.log
+
+      - name: Independently replay F075 provider subset (not full acceptance)
+        if: ${{ !cancelled() && steps.leaf-build.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          test -x "$(elan which leanchecker)"
+          lake env leanchecker --verbose ImbalancedChen.F075V4LeafAcceptance
+
 
       - name: Strict core root types and transitive axiom reports
         run: |
           set -o pipefail
           lake env lean -DwarningAsError=true ImbalancedChen/F075V4CoreAcceptance.lean 2>&1 | tee F075V4CoreAcceptance.log
+          python3 docs/f075/check_axiom_reports.py ImbalancedChen/F075V4CoreAcceptance.lean F075V4CoreAcceptance.log
 
       - name: Independently replay analytic and physical core
         env:
@@ -90,6 +124,7 @@ jobs:
         run: |
           set -o pipefail
           lake env lean -DwarningAsError=true ImbalancedChen/F075V4Acceptance.lean 2>&1 | tee F075V4Acceptance.log
+          python3 docs/f075/check_axiom_reports.py ImbalancedChen/F075V4Acceptance.lean F075V4Acceptance.log
 
       - name: Independently replay full F075 terminal root
         env:
@@ -99,3 +134,26 @@ jobs:
         run: |
           LEAN_ACTION_DIR="$RUNNER_TEMP/lean-action-f061402b"
           "$LEAN_ACTION_DIR/scripts/run_leanchecker.sh"
+
+      - name: Check space for optional F075 intermediate cache
+        id: f075-cache-space
+        if: ${{ !cancelled() && (steps.core-build.outcome == 'success' || steps.core-build.outcome == 'failure') }}
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          echo "save=false" >> "$GITHUB_OUTPUT"
+          bytes="$(du --apparent-size --block-size=1 --summarize .lake/build | awk '{print $1}')"
+          free="$(df --block-size=1 --output=avail "$RUNNER_TEMP" | awk 'NR == 2 {print $1}')"
+          [[ "$bytes" =~ ^[0-9]{1,18}$ && "$free" =~ ^[0-9]{1,18}$ ]]
+          if (( 10#$free >= 10#$bytes + 2*1024*1024*1024 )); then
+            echo "save=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Save F075 intermediate objects even after proof failure
+        if: ${{ !cancelled() && steps.f075-cache-space.outputs.save == 'true' }}
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        with:
+          path: .lake/build
+          key: f075-project-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('./lean-toolchain') }}-${{ hashFiles('./lake-manifest.json') }}-${{ github.sha }}
