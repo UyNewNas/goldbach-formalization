@@ -326,12 +326,13 @@ theorem exists_f075_grouped_mixed_six_finite_source_threshold
   obtain ⟨h3l, h3u⟩ := abs_lt.mp (hh3 d N dh3' Nh3' hEven)
   obtain ⟨h5l, h5u⟩ := abs_lt.mp (hh5 d N dh5' Nh5' hEven)
   unfold f075FiniteMixedSixGain
-  rw [hSa, hSh] at a3l a3u a5l a5u h3l h3u h5l h5u ⊢
-  norm_num [startCutoff] at a3l a3u a5l a5u h3l h3u h5l h5u ⊢
+  simp only [hSa, hSh, startCutoff] at a3l a3u a5l a5u h3l h3u h5l h5u ⊢
   apply abs_lt.mpr
   constructor
-  · linarith only [a3l, a5l, h3l, h5l]
-  · linarith only [a3u, a5u, h3u, h5u]
+  · simp only [div_eq_mul_inv] at a3l a5l h3l h5l ⊢
+    linarith only [a3l, a5l, h3l, h5l]
+  · simp only [div_eq_mul_inv] at a3u a5u h3u h5u ⊢
+    linarith only [a3u, a5u, h3u, h5u]
 
 
 end
