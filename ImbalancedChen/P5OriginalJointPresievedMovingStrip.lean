@@ -141,8 +141,11 @@ theorem movingStripMass_le {k N : ℕ} {a b v : Fin (k+1) → ℝ}
       rw [abs_mul] at hmul
       have hdiff : actualPrimeTupleLog N z j-actualPrimeTupleLog N x j ≤ 2*delta/|v j| := by
         apply (le_div_iff₀ hvpos).mpr
-        exact (mul_le_mul_of_nonneg_left (le_abs_self _) hvpos.le).trans_eq
-          (mul_comm _ _) |>.trans (by simpa only [mul_comm] using hmul)
+        calc
+          _ ≤ |v j| * |actualPrimeTupleLog N z j-actualPrimeTupleLog N x j| := by
+            rw [mul_comm (actualPrimeTupleLog N z j-actualPrimeTupleLog N x j)]
+            exact mul_le_mul_of_nonneg_left (le_abs_self _) hvpos.le
+          _ ≤ _ := hmul
       have hlogdiff : Real.log (z j : ℝ)-Real.log (x j : ℝ) ≤
           2*delta*Real.log (N : ℝ)/|v j| := by
         unfold actualPrimeTupleLog at hdiff
