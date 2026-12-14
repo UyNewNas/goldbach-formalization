@@ -18,8 +18,8 @@ def v4NormalizedMobius (N : ℕ) (hN : 0 < N) (gamma : SL(2, ℤ)) (z : ℂ) : �
   let A := Matrix.SpecialLinearGroup.mapGL ℝ (normalizedScaling N hN gamma)
   UpperHalfPlane.num A z / UpperHalfPlane.denom A z
 
-/-- The actual normalized matrix acts by this very complex map. -/
 set_option backward.isDefEq.respectTransparency false in
+/-- The actual normalized matrix acts by this very complex map. -/
 theorem v4_normalizedMobius_coe
     (N : ℕ) (hN : 0 < N) (gamma : SL(2, ℤ)) (z : ℍ) :
     v4NormalizedMobius N hN gamma z = ((normalizedScaling N hN gamma • z : ℍ) : ℂ) := by
