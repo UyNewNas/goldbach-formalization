@@ -169,6 +169,60 @@ theorem selected_wholeCell_endpoint_capacities {n N m r : ℕ} (hN : 1 < N)
     (runLevel eta k) (cellEll n eta k.1 + roughWidth r m) A
     hfull hselected hv0 hva hcubes hbudget hA hAlevel
 
+/-- W consumes the same actual paid endpoints, with its own original
+first-overflow completion and moving-alpha monomial. No replacement
+by the ordinary selected-mask allocation. -/
+theorem W_wholeCell_endpoint_monomials {n N m r : ℕ} (hN : 1 < N)
+    {eta : ℚ} (heta : 0 < eta) {rho : ℝ} {M : Set (ℝ × ℝ)}
+    {k : Key n m r} (h : WholeCell eta rho M k.1 k.2.1 k.2.2)
+    (hp : ownerPolicy k = wPolicy) (A : ℝ)
+    (hA : 1 ≤ A) (hAupper : A ≤ (N:ℝ)^(1/3:ℝ))
+    (hpad : fineStep m ≤ endpointPadding (ownerPolicy k) (ownerBox k) eta)
+    (hrw : roughWidth r m ≤ (delta (ownerPolicy k) (ownerBox k) eta : ℝ))
+    {kappa : ℝ} (hk0 : 0 ≤ kappa)
+    (hk : kappa ≤ (delta (ownerPolicy k) (ownerBox k) eta : ℝ)/64) :
+    let u := logPrimeMeshHi 0 1 m k.2.1
+    let v := logPrimeMeshHi 0 1 m k.2.2
+    let g := occurrenceGroups n N m r eta A k
+    let w := SelectedRealWholeAtomGroups.weight N u v
+    let a := (g.1.map w).prod
+    let b := (g.2.1.map w).prod
+    let c := (g.2.2.map w).prod
+    let d := (delta wPolicy (ownerBox k) eta : ℝ)
+    a ≤ A ∧ A^2*b*c^2 ≤ (N:ℝ)^(1-4*d) ∧
+      (N:ℝ)^(7*(1+3*kappa)/32)*A*a*b^5*c^2 ≤ (N:ℝ)^(2-15*d/4) ∧
+      (A*c/b)^(7/16:ℝ)*A*a*b^5*c^2 ≤ (N:ℝ)^(2-39*d/8) := by
+  let B := ownerBox k
+  let u := logPrimeMeshHi 0 1 m k.2.1
+  let v := logPrimeMeshHi 0 1 m k.2.2
+  have hv := U1011OriginalFifteenNativeGridCells.gridBox_valid n k.1
+  have hw := U1011OriginalFifteenNativeGridCells.gridBox_lower_positive n k.1 3
+  have hc : wholeBoxEligibleTest wPolicy B = true := by
+    rw [← hp]
+    exact (U1011OriginalSixteenStaticNativeCompiler.boxPolicy_certificate B h.tag).2
+  obtain ⟨hlo,hhi,ha⟩ := wholeCell_marked_upper_bounds h
+  obtain ⟨hv0,hva,hvlate,hcubes⟩ := wholeCell_residual_upper_data h
+  rw [hp] at hpad hrw hk
+  have hhi' : ∀ i, u i ≤ (B.hi i : ℝ) + endpointPadding wPolicy B eta :=
+    fun i => (hhi i).trans (add_le_add_left hpad _)
+  have hcubes' : ∀ i : Fin r, Even i.val →
+      PresievedRoughSlotAffineGates.cube v i <
+        (physicalResidual wPolicy B eta : ℝ) + roughWidth r m := by
+    intro i hi
+    have hh := hcubes i hi
+    change PresievedRoughSlotAffineGates.cube v i <
+      (physicalResidual (ownerPolicy k) B eta : ℝ) + roughWidth r m at hh
+    rw [hp] at hh
+    exact hh
+  have hm := OriginalWWholeRealAssignment.actual_W_whole_real_monomials
+    hN B eta hv hw hc heta u hlo hhi' (upper_endpoint_nonneg _ 2)
+    (ha (by decide : (0:Fin 4)<1)).le (ha (by decide : (2:Fin 4)<3)).le
+    v hv0 hva hvlate hrw hcubes' A hA hAupper hk0 hk
+  dsimp only
+  rw [occurrenceGroups, if_pos hp]
+  exact hm
+
+#print axioms W_wholeCell_endpoint_monomials
 #print axioms selected_wholeCell_endpoint_capacities
 #print axioms upper_endpoint_nonneg
 #print axioms upper_endpoint_strictAnti
