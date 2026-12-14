@@ -184,14 +184,17 @@
     },
     "round6_diagnostic": {
       "task_id": "c033ac469fcc45588aeb0b98daa4cb04",
-      "state": "queued",
-      "scope": "Read-only check exact parent path separators, directory and real object counts; no source changes."
+      "state": "succeeded",
+      "scope": "Read-only check exact parent path separators, directory and real object counts; no source changes.",
+      "exit_code": 0,
+      "parsed_roots": 34,
+      "findings": "The parent-lean-path receipt contains 33 colon separators and one newline; all 34 parsed roots have no MathlibNt directory, except one existing empty directory."
     },
     "round6_recovery_script": {
       "source_commit": "e812e8e994800792c532e3de25ed428fd6103466",
       "path": "restore-native-consumer-r6.sh",
-      "state": "SOURCE_READY_QUEUE_FULL",
-      "submission": "run_command rejected: compile queue is full; no task ID",
+      "state": "EXECUTED_FAILED_NO_PINNED_MATHLIBNT",
+      "submission": "Executed as task e64f78cd578e4027a9e09976dfeeb40c; exit 1 after zero pinned/relocated MathlibNt objects, before consumer compilation.",
       "policy": "Check pinned receipt; split colon and newline, try exact relocated roots only, record provenance and hashes, fail on conflicting objects; check existing three kernel-accepted objects and historical consumer source/object pins; isolated strict replay of NativeConsumer then ClassicalNativeFourier; no edits to donor libraries.",
       "limitations": "Not executed; relocation objects need further provenance/kernel acceptance. Existing diagnostic task remains queued."
     },
@@ -303,6 +306,6 @@
       "Original reduced-carrier L2"
     ],
     "formal_signature_accepted": false,
-    "blocker": "NativeConsumer import closure (MathlibNt), round6 diagnostic still queued; do not count source candidate as a replay or signature."
+    "blocker": "NativeConsumer import closure remains unavailable because pinned and exact relocated roots contain no MathlibNt objects; source candidate is uncompiled."
   }
 }
