@@ -226,18 +226,17 @@ theorem exists_original_joint_longAP_reduction
   intro N hN hEven E
   have hNb : Nbase ≤ N := (le_max_left _ _).trans hN
   have hNs : Nshort ≤ N := (le_max_right _ _).trans hN
-  have hN4 : 4 ≤ N := by omega
-  have hN1 : 1 < N := by omega
+  have hshortPair := hNshort N hNs
   let w : ℝ := (N : ℝ) ^ (nu * epsilon ^ 2)
   let B : ℝ := (N : ℝ) ^ (nu * epsilon)
   let Q : ℕ := min N (panModulusCutoff N Bcut)
-  have hshort0 := hNshort.1 Q (min_le_right _ _) (min_le_left _ _)
+  have hshort0 := hshortPair.1 Q (min_le_right _ _) (min_le_left _ _)
     n eta heta nu hnu epsilon hepsilon heBudget E
   have hrpow : Real.log (N : ℝ) ^ (4 : ℝ) =
       Real.log (N : ℝ) ^ (4 : ℕ) := Real.rpow_natCast _ 4
   rw [hrpow] at hshort0
   have hshort := hshort0
-  have hpaid := hNshort.2 N
+  have hpaid := hshortPair.2
   have hbaseN := hbase N hNb hEven E
   have hsplit := jointAP_eq_short_add_long n N Q eta w B E
   rw [hsplit] at hbaseN
