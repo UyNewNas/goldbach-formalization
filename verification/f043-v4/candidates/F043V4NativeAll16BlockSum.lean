@@ -188,6 +188,49 @@ theorem joint_linear_eq_sorted_blocks {n N : ℕ} (m : ℕ) {eta : ℚ} {w B : �
     (F043V4PhysicalCutoff.all16_physical_Z_le_N hN heta ht)
     (U1011OriginalSixteenJointNearCapCompiler.compiled_legality hN heta ht).2.1 he _
 
+/-- Read the physical coefficient at each q independently of the later
+signed test. This also covers points outside the displayed support. -/
+def all16BlockSigma (n N m : ℕ) (eta : ℚ) (w B : ℝ)
+    (E : ℕ × ℕ → Prop) (q : ℕ) : ℝ :=
+  all16BlockLinear n N m eta w B E (fun x => if x = q then 1 else 0)
+
+theorem all16_block_sigma_eq_joint {n N : ℕ} (m : ℕ)
+    {eta : ℚ} {w B : ℝ} (hN : 1 < N) (heta : 0 < eta)
+    (E : ℕ × ℕ → Prop) (q : ℕ) :
+    all16BlockSigma n N m eta w B E q =
+      jointPresievedSigma n N eta w B E q := by
+  unfold all16BlockSigma
+  rw [← joint_linear_eq_sorted_blocks m hN heta E]
+  by_cases hq : q ∈ jointSupport n N eta w E
+  · rw [Finset.sum_eq_single q]
+    · simp
+    · intro x hx hne
+      simp [hne]
+    · exact fun h => (h hq).elim
+  · have hz : jointPresievedSigma n N eta w B E q = 0 := by
+      unfold jointPresievedSigma
+      apply Finset.sum_eq_zero
+      intro a ha
+      have hh := Finset.mem_filter.mp ha
+      exact (hq (Finset.mem_image.mpr ⟨a,hh.1,hh.2⟩)).elim
+    rw [hz]
+    apply Finset.sum_eq_zero
+    intro x hx
+    have hne : x ≠ q := fun he => hq (he ▸ hx)
+    simp [hne]
+
+/-- Difference of any two signed arithmetic tests uses exactly the
+same physical coefficient and the same sorted atoms. -/
+theorem joint_difference_eq_sorted_blocks {n N : ℕ} (m : ℕ)
+    {eta : ℚ} {w B : ℝ} (hN : 1 < N) (heta : 0 < eta)
+    (E : ℕ × ℕ → Prop) (C M : ℕ → ℝ) :
+    (∑ q ∈ jointSupport n N eta w E,
+      jointPresievedSigma n N eta w B E q * (C q - M q)) =
+      all16BlockLinear n N m eta w B E (fun q => C q - M q) :=
+  joint_linear_eq_sorted_blocks m hN heta E _
+
+#print axioms all16_block_sigma_eq_joint
+#print axioms joint_difference_eq_sorted_blocks
 #print axioms retained_row_eq_block_scalar
 #print axioms block_atom_eq_active_product_sum
 #print axioms block_atom_eq_retained_fibre
