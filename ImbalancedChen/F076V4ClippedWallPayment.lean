@@ -141,21 +141,17 @@ theorem clipped_actual_grid_bounds
       unfold left
       exact le_add_of_nonneg_right (mul_nonneg hh.le (Nat.cast_nonneg _))
     have hright : right a A h (j i).val≤A := min_le_left _ _
-    exact ⟨hprime,
-      (by simpa [F076V4WallFibre.coord,F076V4ClippedGrid.coord] using
-        hleft.trans_lt hc.2.1).le,
-      by simpa [F076V4WallFibre.coord,F076V4ClippedGrid.coord] using
-        hc.2.2.trans hright⟩
+    have hlo : a<F076V4WallFibre.coord N p i := by
+      simpa [F076V4WallFibre.coord,F076V4ClippedGrid.coord] using
+        hleft.trans_lt hc.2.1
+    have hhi : F076V4WallFibre.coord N p i≤A := by
+      simpa [F076V4WallFibre.coord,F076V4ClippedGrid.coord] using
+        hc.2.2.trans hright
+    exact ⟨hprime,le_of_lt hlo,hhi⟩
   have htotal : (∑ j ∈ cells,rectangleMass N a A h j)≤
       outerCap a A (Fintype.card I) := by
     have hsum := F076V4ClippedGrid.grid_sum_eq_compact N a A h
       tupleWeight hN hA hh
-    have hcompact := hm (compactPrimes N a A) (by
-      intro p hp i
-      have hpi := Fintype.mem_piFinset.mp hp i
-      have hprime := (Finset.mem_filter.mp hpi).2
-      exact (compact_prime_iff N a A (p i) hN hprime).mp hpi |>.imp
-        (fun hp => hp) )
     have hcompact' := hm (compactPrimes N a A) (by
       intro p hp i
       have hpi := Fintype.mem_piFinset.mp hp i
