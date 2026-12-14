@@ -134,8 +134,9 @@ theorem exists_f075_raw_physical_common
   have hRawUniform :
       TendstoUniformlyOn
         (fun m s => suzukiOddSourceUpperPartialSum m s)
-        suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) (19 / 125)) :=
-    f075_raw_rev1_actual_source_uniform_on_compact 4
+        suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) 4) := by
+    simpa only [max_eq_right (by norm_num : (3 : ℝ) ≤ 4)] using
+      f075_raw_rev1_actual_source_uniform_on_compact 4
   let tailC : ℝ := 36 / (1863 / 56000 : ℝ)^2
   have hTailC : 0 ≤ tailC := by positivity
   have hTailH : 0 < (19 / 125 : ℝ) := by norm_num
