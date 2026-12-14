@@ -153,7 +153,7 @@
       "v4_actual_maass_fourier_rows_of_native",
       "v4_descended_native_maass_family_frames"
     ],
-    "classification": "STRICT_PASS_KERNEL_AND_PROVENANCE_PENDING_LOCAL_CONDITIONAL",
+    "classification": "STRICT_AND_KERNEL_PASS_LOCAL_CONDITIONAL",
     "remaining_inputs": [
       "native classical quotient representative C2",
       "native PDE with the same eigenvalue",
@@ -161,7 +161,7 @@
     ],
     "possible_reuse": "P55/P56 with JMaass specialized to original oldspace index and lambda to obEll; not yet formally instantiated",
     "formal_signatures_accepted": 0,
-    "submission": "round19 strict passed on original source; explicit kernel pending",
+    "submission": "round19 original NativeConsumer source strict + verbose kernel passed; actual family pending",
     "classical_descent_binding": {
       "status": "STRICT_PASS_IN_FULL_NATIVE_CONSUMER; independent minimal probe already strict/kernel passed; actual family binding pending",
       "reuses": "V4MaassDescend.v4MaassDescend_projection (previous strict and kernel pass)",
@@ -549,8 +549,14 @@
     },
     "round19_joint_kernel": {
       "task_id": "e6cc29f4c5f842f7bcc56a25a55b9e4b",
-      "state": "queued",
-      "scope": "Verify both strict source and object pins; explicit leanchecker --verbose replay of V4MaassNativeConsumer and V4MaassClassicalNativeFourier, with logs and output object hashes. Local conditional only; no literal signature promotion."
+      "state": "succeeded",
+      "scope": "Both explicit verbose kernel replays passed and strict source/object hashes unchanged. Conditional local proofs; full recovered transitive provenance, actual original family and literal signatures not accepted.",
+      "exit_code": 0,
+      "runtime_seconds": 84.2453642,
+      "consumer_log_sha256": "9ad0acf152e1651508da0495aafb5e88a46f5b85c233630fb3b73fd38ba4fb8d",
+      "fourier_log_sha256": "44505c22945c259dc055cab3ca09aad6974fb2d95cd90ab98a407346a8efc9de",
+      "consumer_olean_sha256": "3adf69eb2ba5d1c00ad44134731128eb770399cc4585a38c9ccc616293e23ac7",
+      "fourier_olean_sha256": "f77c92d342bf52c20e225d2658c32c5abc11c1196a2ea2a95107e8ea8c478f54"
     }
   },
   "recovery": {
@@ -616,7 +622,7 @@
     "source_commit": "f0fc4c997b39ad638a7679b87af44669d9f53294",
     "module": "V4MaassClassicalNativeFourier",
     "declaration": "v4_actual_maass_fourier_rows_of_classical_native",
-    "state": "STRICT_PASS_KERNEL_PENDING_LOCAL_CONDITIONAL",
+    "state": "STRICT_AND_KERNEL_PASS_LOCAL_CONDITIONAL",
     "dependencies": [
       "V4MaassNativeConsumer",
       "V4MaassDescend.v4MaassDescend_memLp",
@@ -629,7 +635,7 @@
       "Original reduced-carrier L2"
     ],
     "formal_signature_accepted": false,
-    "blocker": "Strict passed; explicit kernel, full recovered closure provenance and actual original family binding remain pending.",
+    "blocker": "Full recovered closure provenance and actual source family remain pending; local conditional kernel passed.",
     "strict_task_id": "f783c8c49723449690e1c6cef6f8a69b",
     "strict_exit_code": 0,
     "strict_runtime_seconds": 5.3250918,
@@ -644,7 +650,9 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
-    ]
+    ],
+    "kernel_task_id": "e6cc29f4c5f842f7bcc56a25a55b9e4b",
+    "kernel_log_sha256": "44505c22945c259dc055cab3ca09aad6974fb2d95cd90ab98a407346a8efc9de"
   },
   "root_dependency_audit": {
     "source_path": "docs/source-only/20261129-p3b-pp-hdistribution/ImbalancedChen/P3BM001ActualMediumClassicalSpectralReturn.lean",
@@ -655,7 +663,7 @@
     "historical_crosscheck": "The 2026-12-04 declaration-graph audit also found the earlier opposite-sign Maass trace reconstruction was not consumed by the F041 root; this is a caution, not proof that the new V4 candidate can never be useful."
   },
   "same_family_inputs": {
-    "state": "SOURCE_CANDIDATE_STRICT_QUEUED",
+    "state": "FIRST_STRICT_FAILED_HEARTBEAT_RETRY_QUEUED",
     "source_commit": "868c3bbec23b2203ea2b9e18b6fae3b19c75750d",
     "source_blob": "b2e5fef9c606935ba96d1bdec38b30981f2844b8",
     "module": "V4MaassSameFamilyInputs",
@@ -674,9 +682,25 @@
       "Root application and exact signature acceptance"
     ],
     "strict_task_id": "d0cc9c8abc424ed1a870142b71161965",
-    "strict_state": "queued",
+    "strict_state": "failed",
     "strict_policy": "Restore exact historical olean/ilean pins of Complete, Zero, ZeroModeEquivalence, ZeroHeight, LogTest in isolated overlay, reuse NativeConsumer exact pin; strict compile unchanged committed candidate. No proof acceptance yet.",
-    "formal_signature_accepted": false
+    "formal_signature_accepted": false,
+    "strict_exit_code": 1,
+    "strict_output": "/workspace/f041-v4-M-conformal-20261213.LobDnU/same-family-inputs.eXa1OX",
+    "historical_pins_sha256": "ac4564b210505fc4fa3937b288b0c16d4dc2410d4d96eac1d7da393ef7dca139",
+    "first_source_sha256": "c1918d2480d77a0cc73934ca1bf497144dd9071e4a237c0cef9d3360d473d2ea",
+    "failure": "whnf deterministic timeout at line 35 hL2 binder (200000 heartbeats); missing declaration in axiom audit is downstream consequence. Oldspace frame declaration individually elaborated, axiom audit passed, no accepted module object.",
+    "retry": {
+      "source_commit": "d9cd792a359dd602d1ee037fef47c90cfce23338",
+      "source_blob": "caed31caad414f7cc3d37838102b4080b449c382",
+      "task_id": "48c1fab3956a4986ae08716a7fd11a39",
+      "task_tag": "F041",
+      "state": "queued",
+      "cpus": 2,
+      "memory_mib": 10000,
+      "parallel_safe": false,
+      "change": "Scoped 1600000 heartbeat budget and explicit z : ℕ+, r : JMaass z in hL2 binder. No new premise or altered conclusion."
+    }
   },
   "classical_family_root": {
     "state": "SOURCE_CANDIDATE_UNCOMPILED",
