@@ -57,8 +57,9 @@ theorem f075_scale_epsilonMax_bounds (m0 : ℝ) (hm0 : 0 < m0) :
   have hnu : 0 < f075ScaleNu := by norm_num [f075ScaleNu]
   have hz := (f075_scale_zeta_positive m0 hm0).1
   have hzlt := (f075_scale_zeta_positive m0 hm0).2
+  have hden : 0 < 1000 * f075ScaleNu := mul_pos (by norm_num) hnu
   have hsecond : 0 < f075ScaleZeta m0 / (1000 * f075ScaleNu) :=
-    div_pos hz (by positivity)
+    div_pos hz hden
   unfold f075ScaleEpsilonMax
   exact ⟨lt_min (by norm_num) hsecond, min_le_left _ _, min_le_right _ _⟩
 
