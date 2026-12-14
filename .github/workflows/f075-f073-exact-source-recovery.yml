@@ -1,0 +1,72 @@
+name: F075 exact F073 source recovery
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - codex/f075-v4-each-20261214
+    paths:
+      - '.github/workflows/f075-f073-exact-source-recovery.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Verify the original generator and six provider source fingerprints
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, "docs/f075")
+          from restore_f073_exact_sources import read_evidence
+          project = Path(".").resolve()
+          evidence, closure = read_evidence(project)
+          def sha(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+          generator = project / "docs/dev/f073/gen_f073_full.py"
+          assert sha(generator) == evidence["file_sha256"]["gen_f073_full.py"]
+          for name, expected in evidence["manifest"]["providers"].items():
+              assert sha(project / "ImbalancedChen" / name) == expected, name
+          print("Original generator and six provider hashes verified; closure:", len(closure))
+          PY
+
+      - name: Reconstruct exact existing source bytes (not a new numerical proof)
+        run: |
+          set -euo pipefail
+          python3 docs/dev/f073/gen_f073_full.py --root . --out "$RUNNER_TEMP/f073-exact" --chunk-size 2048 --log-size 2048 --shape-size 256 --shape-proof-leaves 32 --legacy-shape-prefix 5 --row-proof-size 128
+
+      - name: Require all original frozen data and 119 source hashes
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          e = json.loads(Path("docs/dev/f073/checkpoints/20261201-fullbank-final.json").read_text())
+          src = Path(os.environ["RUNNER_TEMP"]) / "f073-exact"
+          for name, expected in e["manifest"]["data"].items():
+              assert hashlib.sha256((src / name).read_bytes()).hexdigest() == expected, name
+          print("All six original frozen data file hashes match")
+          PY
+          python3 docs/f075/restore_f073_exact_sources.py --project . --source-dir "$RUNNER_TEMP/f073-exact/src/ImbalancedChen/F073Auto" --install | tee f073-exact-source-recovery.json
+
+      - name: Archive only verified source closure and provenance (no Lean build)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: f075-f073-exact-source-closure-${{ github.sha }}
+          path: |
+            ImbalancedChen/F073Auto/*.lean
+            f073-exact-source-recovery.json
+          if-no-files-found: error
+          retention-days: 30
