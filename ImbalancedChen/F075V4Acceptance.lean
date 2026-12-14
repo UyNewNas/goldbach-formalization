@@ -21,6 +21,13 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #check exists_f075_actual_fresh_gate_margin
 #check exists_f075_both_actual_fresh_gate_margin
 #check f075_scale_rev1_parameter_package
+#check exists_f075_restore_square_margin
+#check exists_f075_restore_gate_reserve
+#check f075_restore_slab_cube_reserve
+#check f075_third_inherit_eq
+#check f075_fourth_inherit_eq
+#check f075_fifth_inherit_eq
+#check exists_f075_actual_joint_gate_reserve
 #check F075RawHistoryCertificate
 #check exists_f075_raw_physical_common
 #check f075_raw_rev1_actual_source_uniform_Ioc
@@ -51,6 +58,13 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #print axioms exists_f075_actual_fresh_gate_margin
 #print axioms exists_f075_both_actual_fresh_gate_margin
 #print axioms f075_scale_rev1_parameter_package
+#print axioms exists_f075_restore_square_margin
+#print axioms exists_f075_restore_gate_reserve
+#print axioms f075_restore_slab_cube_reserve
+#print axioms f075_third_inherit_eq
+#print axioms f075_fourth_inherit_eq
+#print axioms f075_fifth_inherit_eq
+#print axioms exists_f075_actual_joint_gate_reserve
 #print axioms F075RawHistoryCertificate
 #print axioms exists_f075_raw_physical_common
 #print axioms f075_raw_rev1_actual_source_uniform_Ioc
