@@ -171,6 +171,51 @@ theorem f075_actual_third_cap_covers_native_W (S : CompactStart) {m : ℕ}
   rw [hc] at h
   exact h
 
+
+/-- A fixed original table covers all its checked candidate labels.
+The empty-family condition is explicit, so an inherited cap is not
+certified as a fresh improvement. -/
+def F075CheckedLabelCover (S : CompactStart) (m : ℕ)
+    (e : ℚ) (rho : ℝ) : Prop :=
+  ∀ (rank : Fin 6) (code : Code m), rank = 3 ∨ rank = 4 ∨ rank = 5 →
+    let parent := f075SourceIncomingCap S e rho rank code
+    let c := prefixCode rank.val code
+    (∀ j ∈ lowerSourceCandidates S rank c e parent,
+      (lowerSourceCap S c e j : ℝ) ≤
+        checkedCap S (originalLowerSourceTable S m e rho) rank parent code) ∧
+    (lowerSourceIndex S rank c e parent = none ↔
+      ∀ j : ℕ, j ∉ lowerSourceCandidates S rank c e parent)
+
+theorem f075_actual_checked_label_cover (S : CompactStart) (m : ℕ)
+    (e : ℚ) (rho : ℝ) : F075CheckedLabelCover S m e rho := by
+  intro rank code hrank
+  dsimp only
+  exact ⟨fun j hj => f075_actual_checkedCap_covers_candidate S e rho rank code j hrank hj,
+    f075_sourceIndex_none_iff S rank (prefixCode rank.val code) e
+      (f075SourceIncomingCap S e rho rank code)⟩
+
+/-- W coverage on the actual third prefix, with precisely the native
+geometry conditions. The chosen coarse mesh and buffer are not changed. -/
+def F075NativeWCover (S : CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ) : Prop :=
+  ∀ code : Code m,
+    auxiliary S (prefixCode 3 code) e = physical S (prefixCode 3 code) e + e →
+    baselineCap rho < (physical S (prefixCode 3 code) e : ℝ) →
+    historicalGate S 3 (baselineCap rho) (prefixCode 3 code) →
+    (∀ i : Fin 5, i.val < (3 : Fin 6).val →
+      ((prefixCode 3 code) i).1 ≠ none) →
+    (physical S (prefixCode 3 code) e : ℝ) ≤
+      cap3 S (originalLowerSourceTable S m e rho) rho code
+
+theorem f075_actual_native_W_cover (S : CompactStart) (m : ℕ)
+    (e : ℚ) (rho : ℝ) (he : 0 < e)
+    (hmesh : logPrimeMeshStep (S.epsilon : ℝ) (startCutoff S.start : ℝ) m <
+      (e : ℝ) / 10) :
+    F075NativeWCover S m e rho := by
+  intro code hW hbetter hhist hcompact
+  exact f075_actual_third_cap_covers_native_W S e rho code
+    he hmesh hW hbetter hhist hcompact
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
@@ -179,3 +224,6 @@ end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_actual_checkedCap_covers_candidate
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_W_candidate_of_native_geometry
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_actual_third_cap_covers_native_W
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_actual_checked_label_cover
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_actual_native_W_cover
