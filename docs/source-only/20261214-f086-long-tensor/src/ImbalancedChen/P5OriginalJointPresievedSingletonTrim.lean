@@ -71,7 +71,10 @@ theorem low_singleton_primitive_pointwise (Y N q : ℕ) (hq : 0<q) :
   unfold finitePrimitiveDiscrepancy
   calc
     _ ≤ |finiteCongruenceMass (chenPrimePrefix Y) (fun _=>1) N q| +
-      |finiteCoprimeMass (chenPrimePrefix Y) (fun _=>1) q/(Nat.totient q:ℝ)| := abs_sub _ _
+      |finiteCoprimeMass (chenPrimePrefix Y) (fun _=>1) q/(Nat.totient q:ℝ)| := by
+      simpa only [sub_zero,zero_sub,abs_neg] using
+        (abs_sub_le (finiteCongruenceMass (chenPrimePrefix Y) (fun _=>1) N q) 0
+          (finiteCoprimeMass (chenPrimePrefix Y) (fun _=>1) q/(Nat.totient q:ℝ)))
     _ ≤ ((Y:ℝ)/q+1)+((Y:ℝ)+1)/(Nat.totient q:ℝ) := by
       rw [abs_of_nonneg hA,abs_of_nonneg (div_nonneg hB hphi.le)]
       exact add_le_add hA' (div_le_div_of_nonneg_right hB' hphi.le)
