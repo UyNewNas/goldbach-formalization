@@ -123,6 +123,86 @@ theorem wallPairWeight_nonneg {R N : ℕ} {rho : ℝ} (x : WallPairType R)
   exact mul_nonneg (actualPrimeBoxWeight_nonneg hp)
     (actualPrimeBoxWeight_nonneg hu)
 
+
+def wallPairCarrier {R n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
+    (hN : 1<N) (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
+    (heBudget : epsilon < epsilonBudget n eta nu)
+    (hR : rankBound nu epsilon ≤ R) :
+    Finset (WallPairType R) :=
+  (roughWallCarrier (rankBound nu epsilon) n N m Q eta
+    (nu*epsilon^2) ((N:ℝ)^(nu*epsilon)) FullMask.P1E0E1.pairRegion).attach.image
+      (wallPairOfCarrier hN heta hnu he heBudget hR)
+
+def allWallPairs {R N : ℕ} (rho : ℝ) : Finset (WallPairType R) :=
+  Finset.univ.filter (fun x =>
+    x.2.1 ∈ actualPrimeBoxTuples N
+      (fun _ : Fin 4 => wallPrimeFloor rho) (fun _ => (59/250:ℝ)) ∧
+    x.2.2 ∈ actualPrimeBoxTuples N
+      (fun _ : Fin x.1.val => wallPrimeFloor rho) (fun _ => (59/250:ℝ)))
+
+def wallPairOnWall {R n N m : ℕ} (eta : ℚ) (rho : ℝ)
+    (x : WallPairType R) : Prop :=
+  x.2.1 ∈ primeAffineWallStrip (markWallLinear n) (markWallHeight n eta)
+    (2*logPrimeMeshStep (wallPrimeFloor rho) (59/250) m) ∨
+  x.2.2 ∈ primeAffineWallStrip (roughWallLinear x.1.val n)
+    (roughWallHeight x.1.val n eta rho)
+    (roughWallWidthFactor x.1.val *
+      logPrimeMeshStep (wallPrimeFloor rho) (59/250) m)
+
+theorem wallPairWeight_eq_roughWallWeight {R n N m Q : ℕ}
+    {eta : ℚ} {nu epsilon : ℝ}
+    (hN : 1<N) (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
+    (heBudget : epsilon < epsilonBudget n eta nu)
+    (hR : rankBound nu epsilon ≤ R)
+    (z : AdoptedWallCarrier n N m Q eta nu epsilon) :
+    wallPairWeight (wallPairOfCarrier hN heta hnu he heBudget hR z) =
+      roughWallWeight z.val := by
+  have hs := wallVector_spec hN heta hnu he heBudget z
+  have hw := hs.2.2.2.2.2.1
+  exact hw.symm
+
+theorem wallPairCarrier_subset_allWallPairs {R n N m Q : ℕ}
+    {eta : ℚ} {nu epsilon : ℝ}
+    (hN : 1<N) (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
+    (heBudget : epsilon < epsilonBudget n eta nu)
+    (hR : rankBound nu epsilon ≤ R) :
+    wallPairCarrier hN heta hnu he heBudget hR ⊆
+      allWallPairs (R := R) N (nu*epsilon^2) := by
+  intro x hx
+  obtain ⟨z,hz,rfl⟩ := Finset.mem_image.mp hx
+  have hs := wallVector_spec hN heta hnu he heBudget z
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,⟨hs.2.2.2.1,hs.2.2.2.2.1⟩⟩
+
+theorem wallPairCarrier_on_wall {R n N m Q : ℕ}
+    {eta : ℚ} {nu epsilon : ℝ}
+    (hN : 1<N) (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
+    (heBudget : epsilon < epsilonBudget n eta nu)
+    (hR : rankBound nu epsilon ≤ R) :
+    wallPairCarrier hN heta hnu he heBudget hR ⊆
+      (allWallPairs (R := R) N (nu*epsilon^2)).filter
+        (wallPairOnWall n m eta (nu*epsilon^2)) := by
+  intro x hx
+  obtain ⟨z,hz,rfl⟩ := Finset.mem_image.mp hx
+  have hs := wallVector_spec hN heta hnu he heBudget z
+  exact Finset.mem_filter.mpr ⟨wallPairCarrier_subset_allWallPairs
+    hN heta hnu he heBudget hR (Finset.mem_image.mpr ⟨z,hz,rfl⟩),
+    hs.2.2.2.2.2.2⟩
+
+theorem roughWallMass_eq_wallPairCarrierMass {R n N m Q : ℕ}
+    {eta : ℚ} {nu epsilon : ℝ}
+    (hN : 1<N) (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
+    (heBudget : epsilon < epsilonBudget n eta nu)
+    (hR : rankBound nu epsilon ≤ R) :
+    roughWallMass (rankBound nu epsilon) n N m Q eta
+      (nu*epsilon^2) ((N:ℝ)^(nu*epsilon)) FullMask.P1E0E1.pairRegion =
+    ∑ x ∈ wallPairCarrier hN heta hnu he heBudget hR, wallPairWeight x := by
+  unfold roughWallMass wallPairCarrier
+  rw [Finset.sum_attach]
+  rw [Finset.sum_image (wallPairOfCarrier_injective hN heta hnu he heBudget hR).injOn]
+  apply Finset.sum_congr rfl
+  intro z hz
+  exact wallPairWeight_eq_roughWallWeight hN heta hnu he heBudget hR z
+
 #print axioms wallRank_le
 #print axioms wallVector_spec
 #print axioms wallPairOfCarrier_injective
