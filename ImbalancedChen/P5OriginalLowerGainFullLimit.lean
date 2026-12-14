@@ -1451,5 +1451,235 @@ theorem f075_six_log_tail_weighted_bound
     _ = 12 * C * epsilon * f075LogTailPolynomial 5 L := by ring
 
 
+
+/- F075 raw.rev1: actual tail-domain and last-coordinate Fubini bridge.
+   The ordered prefix integral is deliberately retained until its
+   factorial evaluation has been proved. -/
+
+def f075TailDomain (k : ℕ) (h epsilon : ℝ) : Set (Fin (k+1) → ℝ) :=
+  (univ.pi (fun _ => Ioo (0 : ℝ) h)) ∩ {t | t (Fin.last k) < epsilon}
+
+def f075OrderedPrefixWeight (k : ℕ) (t : Fin (k+1) → ℝ) : ℝ :=
+  if StrictAnti t then ∏ i : Fin k, 1 / t i.castSucc else 0
+
+def f075OrderedTailIntegral (k : ℕ) (h epsilon : ℝ) : ℝ :=
+  ∫ t in f075TailDomain k h epsilon, f075OrderedPrefixWeight k t
+
+def f075PrefixSliceDomain (k : ℕ) (u h : ℝ) : Set (Fin k → ℝ) :=
+  {v | StrictAnti v ∧ ∀ i, u < v i ∧ v i < h}
+
+def f075PrefixSliceIntegral (k : ℕ) (u h : ℝ) : ℝ :=
+  ∫ v in f075PrefixSliceDomain k u h, ∏ i : Fin k, 1 / v i
+
+theorem f075_tailDomain_measurable (k : ℕ) (h epsilon : ℝ) :
+    MeasurableSet (f075TailDomain k h epsilon) := by
+  exact (MeasurableSet.univ_pi (fun _ => measurableSet_Ioo)).inter
+    (measurableSet_lt (measurable_pi_apply (Fin.last k)) measurable_const)
+
+private theorem f075_strictAnti_measurable (k : ℕ) :
+    MeasurableSet {v : Fin k → ℝ | StrictAnti v} := by
+  have heq : {v : Fin k → ℝ | StrictAnti v} =
+      ⋂ i : Fin k, ⋂ j : Fin k, ⋂ (_h : i < j), {v : Fin k → ℝ | v j < v i} := by
+    ext v
+    simp only [mem_ofPred_eq, mem_iInter, StrictAnti]
+  rw [heq]
+  exact MeasurableSet.iInter (fun i => MeasurableSet.iInter (fun j =>
+    MeasurableSet.iInter (fun _ =>
+      measurableSet_lt (measurable_pi_apply j) (measurable_pi_apply i))))
+
+theorem f075_prefixSliceDomain_measurable (k : ℕ) (u h : ℝ) :
+    MeasurableSet (f075PrefixSliceDomain k u h) := by
+  have heq : f075PrefixSliceDomain k u h =
+      {v : Fin k → ℝ | StrictAnti v} ∩
+        (⋂ i : Fin k, {v : Fin k → ℝ | u < v i ∧ v i < h}) := by
+    ext v
+    simp [f075PrefixSliceDomain]
+  rw [heq]
+  exact (f075_strictAnti_measurable k).inter
+    (MeasurableSet.iInter (fun i =>
+      (measurableSet_lt measurable_const (measurable_pi_apply i)).inter
+        (measurableSet_lt (measurable_pi_apply i) measurable_const)))
+
+theorem f075_orderedPrefixWeight_integrableOn_tail (k : ℕ)
+    {h : ℝ} (hh : 0 < h) (epsilon : ℝ) :
+    IntegrableOn (f075OrderedPrefixWeight k) (f075TailDomain k h epsilon) := by
+  exact (f089_integrable_ordered_prefix (k := k) hh).mono_set inter_subset_left
+
+/-- The last coordinate is the minimum of the original ordered tuple.
+The slice keeps the full strict order of every other coordinate. -/
+theorem f075_strictAnti_snoc_iff {k : ℕ} (v : Fin k → ℝ) (u : ℝ) :
+    StrictAnti (Fin.snoc v u) ↔ StrictAnti v ∧ ∀ i, u < v i := by
+  constructor
+  · intro hv
+    refine ⟨?_, ?_⟩
+    · intro i j hij
+      simpa only [Fin.snoc_castSucc] using hv (show i.castSucc < j.castSucc from hij)
+    · intro i
+      simpa only [Fin.snoc_last, Fin.snoc_castSucc] using hv i.castSucc_lt_last
+  · rintro ⟨hv, hu⟩ i j hij
+    cases i using Fin.lastCases with
+    | last => exact (not_lt_of_ge (Fin.le_last j) hij).elim
+    | cast i =>
+      cases j using Fin.lastCases with
+      | last => simpa only [Fin.snoc_castSucc, Fin.snoc_last] using hu i
+      | cast j =>
+        simpa only [Fin.snoc_castSucc] using hv (show i < j from hij)
+
+private theorem f075_tail_snoc_membership {k : ℕ} (h epsilon u : ℝ)
+    (v : Fin k → ℝ) :
+    (Fin.snoc v u ∈ f075TailDomain k h epsilon ∧ StrictAnti (Fin.snoc v u)) ↔
+      (u ∈ Ioo (0 : ℝ) h ∩ Iio epsilon ∧ v ∈ f075PrefixSliceDomain k u h) := by
+  constructor
+  · rintro ⟨hd, ho⟩
+    have hu : u ∈ Ioo (0 : ℝ) h := by
+      simpa only [Fin.snoc_last] using hd.1 (Fin.last k) (mem_univ _)
+    have he : u < epsilon := by
+      simpa only [Fin.snoc_last] using hd.2
+    obtain ⟨hv, hb⟩ := (f075_strictAnti_snoc_iff v u).mp ho
+    refine ⟨⟨hu, he⟩, hv, fun i => ⟨hb i, ?_⟩⟩
+    have hi : v i ∈ Ioo (0 : ℝ) h := by
+      simpa only [Fin.snoc_castSucc] using hd.1 i.castSucc (mem_univ _)
+    exact hi.2
+  · rintro ⟨⟨hu, he⟩, hv⟩
+    change StrictAnti v ∧ ∀ i, u < v i ∧ v i < h at hv
+    refine ⟨⟨?_, ?_⟩, (f075_strictAnti_snoc_iff v u).mpr
+      ⟨hv.1, fun i => (hv.2 i).1⟩⟩
+    · intro i _
+      cases i using Fin.lastCases with
+      | last => simpa only [Fin.snoc_last] using hu
+      | cast i =>
+        have hi : v i ∈ Ioo (0 : ℝ) h :=
+          ⟨hu.1.trans (hv.2 i).1, (hv.2 i).2⟩
+        simpa only [Fin.snoc_castSucc] using hi
+    · simpa only [Fin.snoc_last] using he
+
+/-- Fubini on the ACTUAL tail domain, splitting off precisely the
+smallest coordinate. The inner slice is ordered, not a Cartesian cube.
+No Jacobian or simplex volume formula is assumed. -/
+theorem f075_orderedTailIntegral_eq_slice (k : ℕ) {h : ℝ} (hh : 0 < h)
+    (epsilon : ℝ) :
+    f075OrderedTailIntegral k h epsilon =
+      ∫ u in Ioo (0 : ℝ) h ∩ Iio epsilon, f075PrefixSliceIntegral k u h := by
+  classical
+  let D := f075TailDomain k h epsilon
+  let f := D.indicator (f075OrderedPrefixWeight k)
+  let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin (k+1) => ℝ) (Fin.last k)
+  have hD : MeasurableSet D := f075_tailDomain_measurable k h epsilon
+  have hf : Integrable f :=
+    (f075_orderedPrefixWeight_integrableOn_tail k hh epsilon).integrable_indicator hD
+  have hp : MeasurePreserving e.symm
+      ((volume : Measure ℝ).prod (volume : Measure (Fin k → ℝ)))
+      (volume : Measure (Fin (k+1) → ℝ)) := by
+    exact (measurePreserving_piFinSuccAbove
+      (fun _ : Fin (k+1) => (volume : Measure ℝ)) (Fin.last k)).symm
+  have hf' : Integrable (fun z : ℝ × (Fin k → ℝ) => f (e.symm z))
+      ((volume : Measure ℝ).prod (volume : Measure (Fin k → ℝ))) :=
+    (hp.integrable_comp_emb e.symm.measurableEmbedding).2 hf
+  have he (u : ℝ) (v : Fin k → ℝ) : e.symm (u,v) = Fin.snoc v u := by
+    change Fin.insertNth (Fin.last k) u v = Fin.snoc v u
+    exact Fin.insertNth_last' u v
+  have hpoint (u : ℝ) (v : Fin k → ℝ) :
+      f (e.symm (u,v)) =
+        if u ∈ Ioo (0 : ℝ) h ∩ Iio epsilon then
+          (f075PrefixSliceDomain k u h).indicator (fun v => ∏ i : Fin k, 1 / v i) v
+        else 0 := by
+    rw [he]
+    have hval : f (Fin.snoc v u) =
+        if Fin.snoc v u ∈ D ∧ StrictAnti (Fin.snoc v u) then
+          ∏ i : Fin k, 1 / v i else 0 := by
+      by_cases hd : Fin.snoc v u ∈ D
+      · by_cases ho : StrictAnti (Fin.snoc v u) <;>
+          simp [f, Set.indicator_apply, hd, ho, f075OrderedPrefixWeight]
+      · simp [f, Set.indicator_apply, hd]
+    rw [hval]
+    change (if Fin.snoc v u ∈ f075TailDomain k h epsilon ∧
+      StrictAnti (Fin.snoc v u) then ∏ i : Fin k, 1 / v i else 0) = _
+    rw [propext (f075_tail_snoc_membership h epsilon u v)]
+    by_cases hu : u ∈ Ioo (0 : ℝ) h ∩ Iio epsilon <;>
+      by_cases hv : v ∈ f075PrefixSliceDomain k u h <;>
+      simp [Set.indicator_apply, hu, hv]
+  calc
+    f075OrderedTailIntegral k h epsilon = ∫ t, f t := by
+      exact (integral_indicator hD).symm
+    _ = ∫ z : ℝ × (Fin k → ℝ), f (e.symm z)
+          ∂((volume : Measure ℝ).prod (volume : Measure (Fin k → ℝ))) :=
+      (hp.integral_comp' f).symm
+    _ = ∫ u : ℝ, ∫ v : Fin k → ℝ, f (e.symm (u,v)) :=
+      integral_prod _ hf'
+    _ = ∫ u in Ioo (0 : ℝ) h ∩ Iio epsilon, f075PrefixSliceIntegral k u h := by
+      rw [← integral_indicator (measurableSet_Ioo.inter measurableSet_Iio)]
+      apply integral_congr_ae
+      apply Eventually.of_forall
+      intro u
+      simp_rw [hpoint]
+      by_cases hu : u ∈ Ioo (0 : ℝ) h ∩ Iio epsilon
+      · simp only [hu, if_true, Set.indicator_of_mem]
+        exact integral_indicator (f075_prefixSliceDomain_measurable k u h)
+      · simp [hu, Set.indicator_apply]
+
+/-- All three actual original kernels are integrated over their literal
+small-last-coordinate sets. These are proved bounds by the SAME
+ordered prefix mass, not conditional on a new tail hypothesis. -/
+theorem f075_three_actual_tail_le (S : CompactStart) (epsilon : ℝ) :
+    0 ≤ (∫ t in f075TailDomain 2 (startCutoff S.start : ℝ) epsilon,
+      lowerGainIdealThreeKernel S t) ∧
+    (∫ t in f075TailDomain 2 (startCutoff S.start : ℝ) epsilon,
+      lowerGainIdealThreeKernel S t) ≤
+      (36 / (1863 / 56000 : ℝ)^2) *
+        f075OrderedTailIntegral 2 (startCutoff S.start : ℝ) epsilon := by
+  have hD := f075_tailDomain_measurable 2 (startCutoff S.start : ℝ) epsilon
+  have hK : IntegrableOn (lowerGainIdealThreeKernel S)
+      (f075TailDomain 2 (startCutoff S.start : ℝ) epsilon) :=
+    (integrableOn_lowerGainIdealThreeKernel S).mono_set inter_subset_left
+  have hW := (f075_orderedPrefixWeight_integrableOn_tail 2
+    (f089_start_pos S) epsilon).const_mul (36 / (1863 / 56000 : ℝ)^2)
+  refine ⟨setIntegral_nonneg hD (fun t ht =>
+    (f075_raw_three_kernel_uniform S t ht.1).1), ?_⟩
+  have hb := setIntegral_mono_on hK hW hD
+    (fun t ht => (f075_raw_three_kernel_uniform S t ht.1).2)
+  rw [integral_const_mul] at hb
+  exact hb
+
+theorem f075_four_actual_tail_le (S : CompactStart) (epsilon : ℝ) :
+    0 ≤ (∫ t in f075TailDomain 3 (startCutoff S.start : ℝ) epsilon,
+      lowerGainIdealFourKernel S t) ∧
+    (∫ t in f075TailDomain 3 (startCutoff S.start : ℝ) epsilon,
+      lowerGainIdealFourKernel S t) ≤
+      (36 / (1863 / 56000 : ℝ)^2) *
+        f075OrderedTailIntegral 3 (startCutoff S.start : ℝ) epsilon := by
+  have hD := f075_tailDomain_measurable 3 (startCutoff S.start : ℝ) epsilon
+  have hK : IntegrableOn (lowerGainIdealFourKernel S)
+      (f075TailDomain 3 (startCutoff S.start : ℝ) epsilon) :=
+    (integrableOn_lowerGainIdealFourKernel S).mono_set inter_subset_left
+  have hW := (f075_orderedPrefixWeight_integrableOn_tail 3
+    (f089_start_pos S) epsilon).const_mul (36 / (1863 / 56000 : ℝ)^2)
+  refine ⟨setIntegral_nonneg hD (fun t ht =>
+    (f075_raw_four_kernel_uniform S t ht.1).1), ?_⟩
+  have hb := setIntegral_mono_on hK hW hD
+    (fun t ht => (f075_raw_four_kernel_uniform S t ht.1).2)
+  rw [integral_const_mul] at hb
+  exact hb
+
+theorem f075_five_actual_tail_le (S : CompactStart) (epsilon : ℝ) :
+    0 ≤ (∫ t in f075TailDomain 4 (startCutoff S.start : ℝ) epsilon,
+      lowerGainIdealFiveKernel S t) ∧
+    (∫ t in f075TailDomain 4 (startCutoff S.start : ℝ) epsilon,
+      lowerGainIdealFiveKernel S t) ≤
+      (36 / (1863 / 56000 : ℝ)^2) *
+        f075OrderedTailIntegral 4 (startCutoff S.start : ℝ) epsilon := by
+  have hD := f075_tailDomain_measurable 4 (startCutoff S.start : ℝ) epsilon
+  have hK : IntegrableOn (lowerGainIdealFiveKernel S)
+      (f075TailDomain 4 (startCutoff S.start : ℝ) epsilon) :=
+    (integrableOn_lowerGainIdealFiveKernel S).mono_set inter_subset_left
+  have hW := (f075_orderedPrefixWeight_integrableOn_tail 4
+    (f089_start_pos S) epsilon).const_mul (36 / (1863 / 56000 : ℝ)^2)
+  refine ⟨setIntegral_nonneg hD (fun t ht =>
+    (f075_raw_five_kernel_uniform S t ht.1).1), ?_⟩
+  have hb := setIntegral_mono_on hK hW hD
+    (fun t ht => (f075_raw_five_kernel_uniform S t ht.1).2)
+  rw [integral_const_mul] at hb
+  exact hb
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
