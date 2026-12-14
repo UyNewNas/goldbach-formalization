@@ -151,9 +151,12 @@ theorem native_blocks_gamma_abs_le_one (N cap m : ℕ) (w Z : ℝ)
     exact (Nat.ne_of_gt hbc) he
 
 #print axioms native_owner_exists
+#print axioms native_owner_unique
+#print axioms nativeOwner_eq_of_mem
 #print axioms native_ownerAlphabet_eq
 #print axioms nativeOwner_mono_on_rough
 #print axioms native_word_weak_order
+#print axioms native_blocks_word
 #print axioms native_blocks_factorial
 #print axioms native_blocks_gamma_abs_le_one
 end
