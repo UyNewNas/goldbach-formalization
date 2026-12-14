@@ -68,6 +68,55 @@ theorem f075_fifth_inherit_eq (S : CompactStart) {m : ℕ}
   rw [originalLowerSourceTable_fifth_row]
   simp only [lowerSourceRow, hn, Option.map_none]
 
+/-- The original padded/noncompact slot cannot introduce a fresh row
+at rank three. This consumes the source table's actual missing-slot
+lemma, not a new eligibility test. -/
+theorem f075_third_inherit_of_missing (S : CompactStart) {m : ℕ}
+    (e : ℚ) (rho : ℝ) (code : Code m) (i : Fin 5)
+    (hi : i.val < 3) (hm : (code i).1 = none) :
+    cap3 S (originalLowerSourceTable S m e rho) rho code = baselineCap rho := by
+  change checkedCap S (originalLowerSourceTable S m e rho) 3 (baselineCap rho) code = _
+  exact f075_checkedCap_of_none S _ 3 _ code
+    (originalLowerSourceTable_no_row_of_missing S e rho 3 code i hi hm)
+
+/-- The fourth lookup preserves the actual third cap when a used slot
+is noncompact, including the half-open upper endpoint. -/
+theorem f075_fourth_inherit_of_missing (S : CompactStart) {m : ℕ}
+    (e : ℚ) (rho : ℝ) (code : Code m) (i : Fin 5)
+    (hi : i.val < 4) (hm : (code i).1 = none) :
+    cap4 S (originalLowerSourceTable S m e rho) rho code =
+      cap3 S (originalLowerSourceTable S m e rho) rho code := by
+  change checkedCap S (originalLowerSourceTable S m e rho) 4
+    (cap3 S (originalLowerSourceTable S m e rho) rho code) code = _
+  exact f075_checkedCap_of_none S _ 4 _ code
+    (originalLowerSourceTable_no_row_of_missing S e rho 4 code i hi hm)
+
+/-- The fifth lookup likewise preserves the original fourth cap. No
+new square gate or change of selected marks is introduced. -/
+theorem f075_fifth_inherit_of_missing (S : CompactStart) {m : ℕ}
+    (e : ℚ) (rho : ℝ) (code : Code m) (i : Fin 5)
+    (hm : (code i).1 = none) :
+    cap5 S (originalLowerSourceTable S m e rho) rho code =
+      cap4 S (originalLowerSourceTable S m e rho) rho code := by
+  change checkedCap S (originalLowerSourceTable S m e rho) 5
+    (cap4 S (originalLowerSourceTable S m e rho) rho code) code = _
+  exact f075_checkedCap_of_none S _ 5 _ code
+    (originalLowerSourceTable_no_row_of_missing S e rho 5 code i i.isLt hm)
+
+/-- Once a genuine used prefix is noncompact, all later checked rows
+whose used prefix still contains it inherit. The three equalities keep
+the precise original seed and ancestor levels. -/
+theorem f075_missing_third_prefix_freezes_chain (S : CompactStart) {m : ℕ}
+    (e : ℚ) (rho : ℝ) (code : Code m) (i : Fin 5)
+    (hi : i.val < 3) (hm : (code i).1 = none) :
+    cap3 S (originalLowerSourceTable S m e rho) rho code = baselineCap rho ∧
+    cap4 S (originalLowerSourceTable S m e rho) rho code = baselineCap rho ∧
+    cap5 S (originalLowerSourceTable S m e rho) rho code = baselineCap rho := by
+  have h3 := f075_third_inherit_of_missing S e rho code i hi hm
+  have h4 := f075_fourth_inherit_of_missing S e rho code i (by omega) hm
+  have h5 := f075_fifth_inherit_of_missing S e rho code i hm
+  exact ⟨h3, h4.trans h3, h5.trans (h4.trans h3)⟩
+
 /-- One reserve covers the proved fresh and restored strict gates of the
 fixed pair of source tables. The complete cover0/coverW label obligations
 and the actual local scale conditions are intentionally not part of it. -/
@@ -101,3 +150,8 @@ end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_fourth_inherit_eq
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_fifth_inherit_eq
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_actual_joint_gate_reserve
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_third_inherit_of_missing
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_fourth_inherit_of_missing
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_fifth_inherit_of_missing
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_missing_third_prefix_freezes_chain
