@@ -51,16 +51,32 @@
         "v4_nativeChart_normalized_eqOn",
         "v4_actual_normalized_chart_contDiffOn"
       ],
-      "limitations": "combined task exits 1 due to later Laplacian; no independent kernel or object hash receipt yet"
+      "limitations": "combined task exits 1 due to later Laplacian; no independent kernel or object hash receipt yet",
+      "olean_sha256": "9cb87dd7c3ec641c28e7fc42565832c70529671b054b5d2b7a9942f9354ed254",
+      "ilean_sha256": "2bee9e7eb4f7599a39ffd116608f2b8b182e290e92961b5148241996c97c718c",
+      "log_sha256": "fa0eb6ba4507bf52bf86ed37c5c7bfe575fa0890135759f13a500a25b731ef06"
     }
   },
   "chart_laplacian": {
     "source_commit": "900a1b0910ba398d762401d76c0c07fdb3a04168",
-    "state": "FIXED_NAMESPACE_RETRY_QUEUED",
+    "state": "STRICT_PASS_KERNEL_PENDING",
     "first_attempt": {
       "task_id": "406aa855492942b7a40009ae5773816a",
       "exit_code": 1,
       "reason": "same missing object from wrong search root"
+    },
+    "strict": {
+      "task_id": "787be8eb9cc24d36a0d7ca4d1ef5cfbc",
+      "stage_exit_code": 0,
+      "source_sha256": "6228490ba1f714644a02aeb2bd67af72e8c1a240cd199602af544051d01724f9",
+      "olean_sha256": "fd44b74956836ee708ec32571db49aa60336423e046cc1d15a1cb1996f921ff4",
+      "ilean_sha256": "bebc3adeab688c69b678eefaaff2498ef3444e05076ddf19219a86819302b567",
+      "log_sha256": "3ecbfb06016d3a9c7b3d33ea2b509bb1e1c16a9bda6eadff5cf5f76f58d16a3d",
+      "audited_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
     }
   },
   "open": [
@@ -77,12 +93,25 @@
     "source_commit": "05546dd070e31f03fb6e43ed9a16acab126cb257",
     "classification": "source candidate; exact original normalized chart C2/PDE conclusions conditional on same native quotient representative C2/PDE",
     "strict_task": "406aa855492942b7a40009ae5773816a",
-    "state": "fixed same namespace; awaiting Laplacian",
+    "state": "STRICT_PASS_KERNEL_PENDING",
     "requires": [
       "V4MaassNativeChart.olean",
       "V4MaassChartLaplacian.olean"
     ],
-    "formal_signature_accepted": false
+    "formal_signature_accepted": false,
+    "strict": {
+      "task_id": "787be8eb9cc24d36a0d7ca4d1ef5cfbc",
+      "stage_exit_code": 0,
+      "source_sha256": "b7faf09b316c5d4c472006992d020adf97b93e404ee39c925ffce53d87835982",
+      "olean_sha256": "ab76b992d9efbaf0cc177983e28123909ee3dd6a8137b59d8411a408e3a6e244",
+      "ilean_sha256": "34fec495bfcf1c0f09a04713b017a8318b3e46f4a5cb576dad4829b04545efa1",
+      "log_sha256": "59ee108509e44bce4178032079f8fa68d2c0ae7a353d272dad510507463d0417",
+      "audited_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
   },
   "queue_note": "Cancelled redundant read-only lookup a08cdee904404c7682432e6ce7b72e99; no other task cancelled. Combined command searches dependencies and conditionally compiles PDE after successful chart Laplacian and available native chart object.",
   "retry": {
@@ -108,7 +137,7 @@
     ],
     "possible_reuse": "P55/P56 with JMaass specialized to original oldspace index and lambda to obEll; not yet formally instantiated",
     "formal_signatures_accepted": 0,
-    "submission": "rejected: compile queue is full; no task created",
+    "submission": "attempted in round4; missing MathlibNt prefix",
     "classical_descent_binding": {
       "status": "uncompiled source candidate",
       "reuses": "V4MaassDescend.v4MaassDescend_projection (previous strict and kernel pass)",
@@ -118,7 +147,8 @@
         "native C2 and eigenvalue PDE on that family",
         "actual source-family existence and input contract"
       ]
-    }
+    },
+    "dependency_lookup_task": "627ed20a5f2248e2b2b7e51f7b374824"
   },
   "recovery": {
     "classification": "three historical object bytes physically verified, full import closure not yet verified",
@@ -161,8 +191,10 @@
   },
   "round4": {
     "task_id": "787be8eb9cc24d36a0d7ca4d1ef5cfbc",
-    "state": "queued",
+    "state": "failed",
     "fix": "InnerProductSpace.laplacian_eq_iteratedFDeriv_complexPlane confirmed in pinned Mathlib e4c91783ca8e6a7c693ae624ade32fd22d4e43c1, Mathlib/Analysis/InnerProductSpace/Laplacian.lean",
-    "scope": "Laplacian then PDE then consumer; captures native chart artifact hashes"
+    "scope": "Laplacian then PDE then consumer; captures native chart artifact hashes",
+    "exit_code": 1,
+    "outcome": "Laplacian and native PDE strict pass; NativeConsumer failed before elaboration due to missing MathlibNt prefix"
   }
 }
