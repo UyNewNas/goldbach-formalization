@@ -124,6 +124,84 @@ theorem W_paid_power_dominates_common {N : ℕ} (hN : 1 < N)
     Real.rpow_le_rpow_of_exponent_le hn (by linarith),
     Real.rpow_le_rpow_of_exponent_le hn (by linarith)⟩
 
+open U11Integral U1011OriginalSixteenPolicyBank
+open U1011OriginalSixteenNearCapBoxProfiles OriginalNearCapRealEndpointGeometry
+open All16MarkedCommonFineSource All16MarkedFineScalarBudget
+open All16ComputedWholeWordAssignment F043V4WholeCellEndpointReserve
+open F043V4WholeCellBetaCapacity
+
+/-- Both actual programs meet the SAME three paid powers. The factor
+C=B*c is the envelope for the actual attached third gamma, not a new
+factorization chosen after observing its integer argument. -/
+theorem actual_wholeCell_common_paid_monomials {n N m r : ℕ} (hN : 1 < N)
+    {eta : ℚ} (heta : 0 < eta) {rho : ℝ} {M : Set (ℝ × ℝ)}
+    {k : Key n m r} (h : WholeCell eta rho M k.1 k.2.1 k.2.2)
+    {kappa A epsilon : ℝ} (hk0 : 0 < kappa)
+    (hk : kappa ≤ (delta (ownerPolicy k) (ownerBox k) eta : ℝ)/64)
+    (hAlower : (N:ℝ)^kappa ≤ A) (hAupper : A ≤ (N:ℝ)^(1/3-kappa/2))
+    (he0 : 0 ≤ epsilon) (heps : epsilon ≤ kappa/16)
+    (hpad : fineStep m ≤ endpointPadding (ownerPolicy k) (ownerBox k) eta)
+    (hrw : roughWidth r m ≤ (delta (ownerPolicy k) (ownerBox k) eta : ℝ)) :
+    let abc := cellFactors n N m r eta A k
+    let C := (N:ℝ)^epsilon * abc.2.2
+    abc.1 ≤ A ∧ A^2*abc.2.1*C^2 ≤ (N:ℝ)^(1-3*kappa/2+2*epsilon) ∧
+      (N:ℝ)^(7*(1+3*kappa)/32)*A*abc.1*abc.2.1^5*C^2 ≤
+        (N:ℝ)^(2-3*kappa/2+2*epsilon) ∧
+      (A*C/abc.2.1)^(7/16:ℝ)*A*abc.1*abc.2.1^5*C^2 ≤
+        (N:ℝ)^(2-kappa+(39/16:ℝ)*epsilon) := by
+  have hn : (1:ℝ) < N := by exact_mod_cast hN
+  have hB : 0 < (N:ℝ)^epsilon := Real.rpow_pos_of_pos (zero_lt_one.trans hn) _
+  have hAp : 0 < A :=
+    (Real.rpow_pos_of_pos (zero_lt_one.trans hn) kappa).trans_le hAlower
+  by_cases hp : (ownerPolicy k).val < 15
+  · obtain ⟨ha,hb,hc⟩ := cellFactors_positive hN eta A k
+    obtain ⟨hl,h1,h2,h3⟩ :=
+      selected_wholeCell_endpoint_monomials hN heta h hp hk0 hk hAlower hAupper hpad hrw
+    exact ⟨hl, ActualSmallBetaMonomialCost.third_factor_beta_cost hn
+      hAp ha hb hc hB le_rfl h1 h2 h3⟩
+  · have hW : ownerPolicy k = wPolicy := by
+      apply Fin.ext
+      have hlt := (ownerPolicy k).isLt
+      change (ownerPolicy k).val = 15
+      omega
+    have hkW : kappa ≤ (delta wPolicy (ownerBox k) eta : ℝ)/64 := by
+      simpa only [hW] using hk
+    have heW : epsilon ≤ (delta wPolicy (ownerBox k) eta : ℝ)/4 := by
+      linarith
+    have hA : 1 ≤ A := (Real.one_le_rpow hn.le hk0.le).trans hAlower
+    have hAu : A ≤ (N:ℝ)^(1/3:ℝ) :=
+      hAupper.trans (Real.rpow_le_rpow_of_exponent_le hn.le (by linarith))
+    obtain ⟨hl,h1,h2,h3⟩ :=
+      W_wholeCell_beta_envelope hN heta h hW A hA hAu hk0.le hk heW hpad hrw
+    obtain ⟨j1,j2,j3⟩ := W_paid_power_dominates_common hN hk0 hkW he0
+    exact ⟨hl,h1.trans j1,h2.trans j2,h3.trans j3⟩
+
+/-- Exact local numeric eligibility for the same computed endpoint factors.
+The scale conversion hypotheses are explicit; the PP supplier itself
+and the frozen HB query/window licence are not assumed proved. -/
+theorem actual_wholeCell_local_monomials {n N m r : ℕ} (hN : 1 < N)
+    {eta : ℚ} (heta : 0 < eta) {rho : ℝ} {M : Set (ℝ × ℝ)}
+    {k : Key n m r} (h : WholeCell eta rho M k.1 k.2.1 k.2.2)
+    {kappa A epsilon x : ℝ} (hk0 : 0 < kappa)
+    (hk : kappa ≤ (delta (ownerPolicy k) (ownerBox k) eta : ℝ)/64)
+    (hAlower : (N:ℝ)^kappa ≤ A) (hAupper : A ≤ (N:ℝ)^(1/3-kappa/2))
+    (he0 : 0 ≤ epsilon) (heps : epsilon ≤ kappa/16)
+    (hpad : fineStep m ≤ endpointPadding (ownerPolicy k) (ownerBox k) eta)
+    (hrw : roughWidth r m ≤ (delta (ownerPolicy k) (ownerBox k) eta : ℝ))
+    (hs1 : (N:ℝ)^(1-3*kappa/2+2*epsilon) ≤ x^(1-kappa))
+    (hs2 : (N:ℝ)^(2-3*kappa/2+2*epsilon) ≤ x^(2-kappa))
+    (hs3 : (N:ℝ)^(2-kappa+(39/16:ℝ)*epsilon) ≤ x^(2-kappa/2)) :
+    let abc := cellFactors n N m r eta A k
+    let C := (N:ℝ)^epsilon * abc.2.2
+    abc.1 ≤ A ∧ A^2*abc.2.1*C^2 ≤ x^(1-kappa) ∧
+      (N:ℝ)^(7*(1+3*kappa)/32)*A*abc.1*abc.2.1^5*C^2 ≤ x^(2-kappa) ∧
+      (A*C/abc.2.1)^(7/16:ℝ)*A*abc.1*abc.2.1^5*C^2 ≤ x^(2-kappa/2) := by
+  obtain ⟨hl,h1,h2,h3⟩ :=
+    actual_wholeCell_common_paid_monomials hN heta h hk0 hk hAlower hAupper he0 heps hpad hrw
+  exact ⟨hl,h1.trans hs1,h2.trans hs2,h3.trans hs3⟩
+
+#print axioms actual_wholeCell_common_paid_monomials
+#print axioms actual_wholeCell_local_monomials
 #print axioms beta_scale_gaps_pos
 #print axioms exists_joint_beta_payment
 #print axioms paid_beta_scale_gaps
