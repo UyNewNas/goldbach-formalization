@@ -79,7 +79,7 @@ theorem parentsOver_disjoint {xy xy' : XY} (hne : xy ≠ xy') :
   have h0' := parentsOver_fst hp'
   have h1 := parentsOver_snd hp
   have h1' := parentsOver_snd hp'
-  exact hne (Prod.ext (h0.trans h0'.symm) (h1.trans h1'.symm))
+  exact hne (Prod.ext (h0.symm.trans h0') (h1.symm.trans h1'))
 
 theorem binsLE_card (i : Bin) : (binsLE i).card = i.val + 1 := by
   fin_cases i <;> decide +kernel
@@ -95,8 +95,8 @@ theorem parentsOver_card (xy : XY) :
         exact congrArg (fun p : ParentKey => p.2.2.2) hw)]
       exact binsLE_card z
     simp_rw [he]
-    rcases xy with ⟨x,y⟩
-    change (∑ z ∈ binsLE y, z.val+1) = parentCount y
+    rcases xy with ⟨x0,y⟩
+    simp only [Prod.snd]
     fin_cases y <;> decide +kernel
   · intro z hz z' hz' hne
     apply Finset.disjoint_left.mpr
@@ -116,18 +116,22 @@ theorem parentKeysFrom_card (s : Finset XY) :
     exact parentsOver_disjoint hne
 
 theorem e0_parent_count : e0ParentKeys.card = 34405 := by
+  unfold e0ParentKeys
   rw [parentKeysFrom_card]
   decide +kernel
 
 theorem e1_parent_count : e1ParentKeys.card = 61956 := by
+  unfold e1ParentKeys
   rw [parentKeysFrom_card]
   decide +kernel
 
 theorem shared_parent_count : sharedParentKeys.card = 15724 := by
+  unfold sharedParentKeys
   rw [parentKeysFrom_card]
   decide +kernel
 
 theorem parent_union_count : parentKeys.card = 80637 := by
+  unfold parentKeys
   rw [parentKeysFrom_card]
   decide +kernel
 
