@@ -76,7 +76,7 @@ theorem roughWallCarrier_actual_vectors {n N m Q : ℕ}
     exact canonicalSlots_prod hd
   have huAnti : StrictAnti u := by
     apply List.pairwise_ofFn.mp
-    rw [huWord]
+    rw [hslots]
     exact canonicalSlots_descending _ _ _ _ _
   have hn : (1:ℝ)<N := by exact_mod_cast hN
   have hZ := (parameters_on_joint_row hN heta hnu he heBudget ht).2.1
