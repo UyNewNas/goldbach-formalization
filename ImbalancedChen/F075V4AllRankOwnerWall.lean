@@ -146,9 +146,86 @@ theorem exists_f075_allOwnerWall_mass_lt (alpha w eta : ℝ)
       simp only [Finset.sum_const,Finset.card_range,nsmul_eq_mul,Nat.cast_add,Nat.cast_one]
       field_simp
 
+
+/-- The two literal original lower policies share an all-rank wall
+budget after a fixed positive rough lower exponent has been chosen.
+The reserve is independent of the actual table and covering cap.
+The inequality still requires both coarse widths plus rho and fine
+tau to fit the resulting wall tolerance. -/
+theorem exists_f075_actual_both_allOwnerWall_mass_lt (alpha eta : ℝ)
+    (ha : 0 < alpha) (haw : alpha < 417/5000) (heta : 0 < eta) :
+    ∃ width : ℝ, 0 < width ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧
+      ∀ (Sa Sh : CompactStart) (m N cap : ℕ) (e : ℚ) (rho tau : ℝ),
+        N0 ≤ N → 0 ≤ rho → rho ≤ 1/2500 → 0 < tau →
+        rho + 4*logPrimeMeshStep (Sa.epsilon : ℝ) (startCutoff Sa.start : ℝ) m + 4*tau ≤ width →
+        rho + 4*logPrimeMeshStep (Sh.epsilon : ℝ) (startCutoff Sh.start : ℝ) m + 4*tau ≤ width →
+        let ra := P2LowerCapPlanIntegerRetention.retainEven
+          (compactPlan Sa (originalLowerSourceTable Sa m e rho) rho)
+          (Sa.epsilon : ℝ) (startCutoff Sa.start : ℝ) (baselineCap rho) N
+        let rh := sourceBankRestoredPolicyFromTable Sh (originalLowerSourceTable Sh m e rho) rho N
+        3 * (∑ d ∈ f075AllOwnerWallMembers ra N cap ((N : ℝ)^alpha)
+          (cutoffA N) tau (baselineCap rho)
+          (logPrimeMeshStep (Sa.epsilon : ℝ) (startCutoff Sa.start : ℝ) m),
+          1/(Nat.totient d : ℝ)) +
+        (∑ d ∈ f075AllOwnerWallMembers rh N cap ((N : ℝ)^alpha)
+          (cutoffH N) tau (baselineCap rho)
+          (logPrimeMeshStep (Sh.epsilon : ℝ) (startCutoff Sh.start : ℝ) m),
+          1/(Nat.totient d : ℝ)) < eta := by
+  have hsmall : 0 < eta/4 := by positivity
+  have hawH : alpha < 19/125 := haw.trans (by norm_num)
+  obtain ⟨wa,hwa,Na,hNa,haMass⟩ :=
+    exists_f075_allOwnerWall_mass_lt alpha (417/5000) (eta/4) ha haw hsmall
+  obtain ⟨wh,hwh,Nh,hNh,hhMass⟩ :=
+    exists_f075_allOwnerWall_mass_lt alpha (19/125) (eta/4) ha hawH hsmall
+  refine ⟨min wa wh,lt_min hwa hwh,max Na Nh,hNa.trans (le_max_left _ _),?_⟩
+  intro Sa Sh m N cap e rho tau hN hrho hrhoMax ht hwa' hwh'
+  dsimp only
+  let ra := P2LowerCapPlanIntegerRetention.retainEven
+    (compactPlan Sa (originalLowerSourceTable Sa m e rho) rho)
+    (Sa.epsilon : ℝ) (startCutoff Sa.start : ℝ) (baselineCap rho) N
+  let rh := sourceBankRestoredPolicyFromTable Sh (originalLowerSourceTable Sh m e rho) rho N
+  have hN2 : 2 ≤ N := hNa.trans ((le_max_left _ _).trans hN)
+  have hNr : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
+  have hmargin : 2 * (417/5000 : ℝ) < baselineCap rho := by
+    unfold baselineCap
+    linarith only [hrhoMax]
+  have hbase : baselineCap rho ≤ topCap := by
+    unfold baselineCap topCap
+    linarith only [hrho]
+  have hA := haMass ra N cap rho
+    (logPrimeMeshStep (Sa.epsilon : ℝ) (startCutoff Sa.start : ℝ) m) tau
+    ((le_max_left _ _).trans hN) hrho ht (hwa'.trans (min_le_left _ _))
+    (fun d hd => compact_raw_modulus_le_topCap Sa
+      (originalLowerSourceTable Sa m e rho) rho hNr cap ((N : ℝ)^alpha)
+      (417/5000) hmargin hbase hd)
+  have hH := hhMass rh N cap rho
+    (logPrimeMeshStep (Sh.epsilon : ℝ) (startCutoff Sh.start : ℝ) m) tau
+    ((le_max_right _ _).trans hN) hrho ht (hwh'.trans (min_le_right _ _))
+    (fun d hd => sourceBank_restored_raw_modulus_le_topCap_of_table Sh
+      (originalLowerSourceTable Sh m e rho) rho hrho hrhoMax hNr cap
+      ((N : ℝ)^alpha) hd)
+  change (∑ d ∈ f075AllOwnerWallMembers ra N cap ((N : ℝ)^alpha) (cutoffA N)
+    tau (baselineCap rho) (logPrimeMeshStep (Sa.epsilon : ℝ) (startCutoff Sa.start : ℝ) m),
+    1/(Nat.totient d : ℝ)) < eta/4 at hA
+  change (∑ d ∈ f075AllOwnerWallMembers rh N cap ((N : ℝ)^alpha) (cutoffH N)
+    tau (baselineCap rho) (logPrimeMeshStep (Sh.epsilon : ℝ) (startCutoff Sh.start : ℝ) m),
+    1/(Nat.totient d : ℝ)) < eta/4 at hH
+  linarith only [hA,hH]
+
+/-- The prescribed ceiling J is exactly the retained-rank bound at
+the actual common presieve exponent. This is the arithmetic part of
+the scale interface, not a claim of a positive complete cover margin. -/
+theorem f075_scaleJ_eq_actual_rank_ceiling (epsilon : ℝ) :
+    f075ScaleJ epsilon = ⌈topCap/(ordinaryNu*epsilon^2)⌉₊ := by
+  rfl
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_active_label_rank_le
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_allOwnerWall_mass_eq_rank_sum
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_allOwnerWall_mass_lt
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_actual_both_allOwnerWall_mass_lt
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_scaleJ_eq_actual_rank_ceiling
