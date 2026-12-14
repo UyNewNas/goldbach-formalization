@@ -6,6 +6,8 @@ The actual finite affine partition, ordinary sieve licenses and thin-band
 cost are not supplied by these local inequalities. -/
 namespace ImbalancedChen.F079V4InnerBox
 
+open F076V4UniformMesh
+
 theorem strict_box_midpoint {cHi bLo : ℝ} (h : cHi < bLo) :
     cHi < (cHi+bLo)/2 ∧ (cHi+bLo)/2 < bLo := by
   constructor <;> linarith
