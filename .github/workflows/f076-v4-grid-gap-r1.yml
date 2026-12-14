@@ -2,7 +2,7 @@ name: F076 V4 actual grid gap R1
 on:
   push:
     branches: [codex/f076-f082-v4-20261213]
-    paths: ['.github/workflows/f076-v4-grid-gap-r1.yml', 'ImbalancedChen/F076V4ClippedGrid.lean', 'ImbalancedChen/F079V4ThinBandPrice.lean', 'ImbalancedChen/F076V4GridGap.lean']
+    paths: ['.github/workflows/f076-v4-grid-gap-r1.yml', 'ImbalancedChen/F076V4ClippedGrid.lean', 'ImbalancedChen/F076V4ClippedEnvelope.lean', 'ImbalancedChen/F079V4ThinBandPrice.lean', 'ImbalancedChen/F076V4GridGap.lean']
 permissions:
   contents: read
 concurrency:
@@ -50,7 +50,7 @@ jobs:
           mkdir -p "$R"
           lean --version | tee "$R/lean-version.txt"
           export LEAN_PATH="$PWD:$PWD/.lake/build/lib/lean:$(lake env printenv LEAN_PATH)"
-          modules=(NormalizationGrowth SingularSeries F076V4EulerBinding F076V4Normalization F076V4CommonLevel F076V4MassDomain F076V4UniformMesh F076V4AffineWall F076V4MeshCover F076V4WallMass F076V4OuterMass F076V4MeshSigns F076V4ProductMesh F076V4DomainKernel F076V4BoxEnvelope F076V4RectangleMass F076V4GridUnion F076V4WallFibre F076V4WallOuterBound F076V4AllWallPayment F076V4EnvelopeMass F076V4GridCompact F076V4GridGap F076V4GridGapAudit F076V4ClippedGrid F079V4ThinBandPrice)
+          modules=(NormalizationGrowth SingularSeries F076V4EulerBinding F076V4Normalization F076V4CommonLevel F076V4MassDomain F076V4UniformMesh F076V4AffineWall F076V4MeshCover F076V4WallMass F076V4OuterMass F076V4MeshSigns F076V4ProductMesh F076V4DomainKernel F076V4BoxEnvelope F076V4RectangleMass F076V4GridUnion F076V4WallFibre F076V4WallOuterBound F076V4AllWallPayment F076V4EnvelopeMass F076V4GridCompact F076V4GridGap F076V4GridGapAudit F076V4ClippedGrid F076V4ClippedEnvelope F079V4ThinBandPrice)
           status=0
           for m in "${modules[@]}"; do
             src="ImbalancedChen/$m.lean"
