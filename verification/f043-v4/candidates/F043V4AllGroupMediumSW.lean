@@ -25,7 +25,7 @@ open RoughExactMeanComplexAbel (complex_Abel_auxiliary_error_norm_le)
 open ActualHBDyadicProductWindow (lower)
 open HBRightClosedDyadicRoles (Block)
 open ActualRoughHeathBrownWords (Role)
-open OriginalChartRoughCutoff (argument chartCutoff roughF)
+open OriginalChartRoughCutoff (argument chartCutoff roughF roughF_mono roughF_upper)
 open P4BOriginalMediumHBHead (alpha muRole logRole)
 open All16MarkedCommonFineSource All16MarkedFineScalarBudget
 
@@ -188,7 +188,7 @@ def actualHeadWindow {t n N m r : ℕ} (eta : ℚ) (rho B A theta L : ℝ)
   role := rs i
   cutoff := ys i
   frequency := xi i
-  alpha_eq := by rw [chartCutoff_eq_roughZ]; rfl
+  alpha_eq := by rw [chartCutoff_eq_roughZ] <;> rfl
   U_eq := rfl
   lo_eq := rfl
   hi_eq := rfl
@@ -199,6 +199,16 @@ def actualHeadWindow {t n N m r : ℕ} (eta : ℚ) (rho B A theta L : ℝ)
   U_upper := hhi
   frequency_bound := hxi
 
+/-- The same cutoff simultaneously supplies the lower roughness gate
+of MediumAdmissible and the original upper Brun/SW threshold. -/
+theorem allGroup_rough_cutoff_bounds (K : ℕ) (Rs : List ℝ) {x : ℝ}
+    (hx : 1 < x) (hlog : 3 ≤ Real.log (Real.log x))
+    (hv : x ≤ argument K Rs) (hv' : argument K Rs ≤ x^2) :
+    roughF x ≤ chartCutoff K Rs ∧
+      chartCutoff K Rs ≤ x^(2/(Real.log (Real.log x))^3) := by
+  exact ⟨roughF_mono hx hlog hv,roughF_upper hx hlog hv hv'⟩
+
+#print axioms allGroup_rough_cutoff_bounds
 #print axioms normalized_rough_window
 #print axioms chartCutoff_eq_roughZ
 #print axioms allGroup_chart_argument_bounds
