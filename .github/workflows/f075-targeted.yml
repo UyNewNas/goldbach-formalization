@@ -78,14 +78,14 @@ jobs:
         run: lake build ImbalancedChen.F075V4CoreAcceptance
 
       # Even if an unrelated Core declaration fails, independently verify
-      # the six actual previously built providers. No full-root credit.
+      # the seven actual previously built providers. No full-root credit.
       - name: Build and strictly audit F075 provider subset
         id: leaf-build
         if: ${{ !cancelled() && (steps.core-build.outcome == 'success' || steps.core-build.outcome == 'failure') }}
         run: |
           set -euo pipefail
           lake build ImbalancedChen.F075V4LeafAcceptance
-          for m in F075V4HistoricalWallMass F075V4RawRev1 F075V4RestoreGateReserve F075V4ScaleParameters F075V4CommonPhysicalEach F075V4RawFiniteArithmeticBridge; do
+          for m in F075V4HistoricalWallMass F075V4RawRev1 F075V4RestoreGateReserve F075V4ScaleParameters F075V4CommonPhysicalEach F075V4RawFiniteArithmeticBridge F075V4RawWeightedOddCells; do
             lake env lean -DwarningAsError=true "ImbalancedChen/$m.lean" 2>&1 | tee "$m.strict.log"
           done
           lake env lean -DwarningAsError=true ImbalancedChen/F075V4LeafAcceptance.lean 2>&1 | tee F075V4LeafAcceptance.log
