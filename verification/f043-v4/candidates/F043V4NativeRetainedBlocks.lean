@@ -169,6 +169,68 @@ theorem retained_block_fibre_eq_active_products {N cap m : ℕ} {w Z L : ℝ}
   · intro hd
     exact Finset.mem_filter.mpr (active_product_block_key hN hZN hL hb hd)
 
+/-- On the actual retained divisor, the canonical block fibre has
+exactly the original within-label multiplicity. Cancel only the
+nonzero Mobius factor of the SAME residual d. -/
+theorem canonical_sorted_fibre_normalized_one {N cap m d : ℕ} {w Z L : ℝ}
+    (hN : 1 < N) (hZN : Z ≤ (N : ℝ))
+    (hd : d ∈ fixedRoughSupport (ordinaryRetainOdd L) N cap w Z) :
+    (actualPrimeTupleCoefficient
+      (blockBox N cap m w Z (canonicalNativeBlocks N cap m w Z d)) d : ℝ) /
+      (ownerMres (canonicalNativeWord N cap m w Z d) : ℝ) = 1 := by
+  have himage : d ∈ blockProducts N cap m w Z (canonicalNativeBlocks N cap m w Z d) :=
+    Finset.mem_image.mpr ⟨canonicalSlots N cap w Z d,
+      canonicalSlots_mem_blockBox hd,canonicalSlots_prod hd⟩
+  have hdis : (canonicalNativeBlocks N cap m w Z d).Pairwise
+      (fun b c => Disjoint
+        (ownerAlphabet N cap w Z (nativeOwner N cap m w Z) b.1)
+        (ownerAlphabet N cap w Z (nativeOwner N cap m w Z) c.1)) := by
+    apply (actualPrimeFineLabelBlocksOfWord_order _
+      (native_word_weak_order N cap m w Z hN hZN d)).imp
+    intro b c hbc
+    apply Finset.disjoint_left.mpr
+    intro p hp hq
+    exact (Nat.ne_of_gt hbc)
+      ((Finset.mem_filter.mp hp).2.symm.trans (Finset.mem_filter.mp hq).2)
+  have h := actualPrimeLabelBlocks_moebius_fibre_disjoint
+    (ownerAlphabet N cap w Z (nativeOwner N cap m w Z))
+    (canonicalNativeBlocks N cap m w Z d) 1 d
+    (fun b hb p hp => (mem_roughPrimeFinset.mp (Finset.mem_filter.mp hp).1).2.1) hdis
+  change d ∈ (blockBox N cap m w Z (canonicalNativeBlocks N cap m w Z d)).image List.prod at himage
+  change ((ArithmeticFunction.moebius (1 * d) : ℝ) * actualPrimeTupleCoefficient
+      (blockBox N cap m w Z (canonicalNativeBlocks N cap m w Z d)) d) /
+      (actualPrimeLabelBlocksFactorial (canonicalNativeBlocks N cap m w Z d) : ℝ) =
+    (if d ∈ (blockBox N cap m w Z (canonicalNativeBlocks N cap m w Z d)).image List.prod
+      then (ArithmeticFunction.moebius (1 * d) : ℝ) else 0) at h
+  simp only [one_mul, if_pos himage] at h
+  rw [native_blocks_factorial N cap m w Z hN hZN d] at h
+  have hmu : (ArithmeticFunction.moebius d : ℝ) ≠ 0 := by
+    exact_mod_cast (ArithmeticFunction.moebius_ne_zero_iff_squarefree.mpr
+      (fixedRoughSupport_squarefree _ _ _ _ _ hd))
+  apply mul_left_cancel₀ hmu
+  simpa only [mul_div_assoc, mul_one] using h
+
+/-- The unrestricted owner-order sum and the sorted block normalization
+agree at the actual retained d. This is not a repeated-prime estimate. -/
+theorem raw_owner_interleavings_eq_sorted_fibre {N cap m d : ℕ} {w Z L : ℝ}
+    (hN : 1 < N) (hZN : Z ≤ (N : ℝ))
+    (hd : d ∈ fixedRoughSupport (ordinaryRetainOdd L) N cap w Z) :
+    (∑ J ∈ ownerWords N cap d.primeFactors.card w Z (nativeOwner N cap m w Z),
+      ((ownerMres J : ℝ) / (d.primeFactors.card.factorial : ℝ)) *
+        ownerAtomRawFibre N cap w Z (nativeOwner N cap m w Z) J d) =
+    (actualPrimeTupleCoefficient
+      (blockBox N cap m w Z (canonicalNativeBlocks N cap m w Z d)) d : ℝ) /
+        (ownerMres (canonicalNativeWord N cap m w Z d) : ℝ) := by
+  calc
+    _ = actualNormalizedPrimeTupleCoefficient (rawBox N cap d.primeFactors.card w Z)
+        d.primeFactors.card d :=
+      (raw_normalized_fibre_by_Mres N cap d.primeFactors.card w Z
+        (nativeOwner N cap m w Z) d).symm
+    _ = 1 := actual_rough_original_factorial_normalized hd
+    _ = _ := (canonical_sorted_fibre_normalized_one hN hZN hd).symm
+
+#print axioms canonical_sorted_fibre_normalized_one
+#print axioms raw_owner_interleavings_eq_sorted_fibre
 #print axioms canonicalSlots_mem_rawBox
 #print axioms canonicalSlots_mem_blockBox
 #print axioms native_raw_squarefree_rank_and_divisor
