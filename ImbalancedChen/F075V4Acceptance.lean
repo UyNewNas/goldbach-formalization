@@ -21,6 +21,8 @@ open ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #check eventually_sourceBank_restored_starts_sharpError_sub_tailPP_normalized
 #check eventually_grouped_starts_lower_with_tailPP
 #check exists_S1_grouped_starts_count_with_tailPP
+#check F075RawHistoryCertificate
+#check exists_f075_raw_physical_common
 #check f075_certified_baseline_ge_s1Base
 #check exists_f075_v4_S1_count_with_tailPP
 #check f075_raw_rev1_actual_source_uniform_Ioc
@@ -51,6 +53,8 @@ open ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #print axioms eventually_sourceBank_restored_starts_sharpError_sub_tailPP_normalized
 #print axioms eventually_grouped_starts_lower_with_tailPP
 #print axioms exists_S1_grouped_starts_count_with_tailPP
+#print axioms F075RawHistoryCertificate
+#print axioms exists_f075_raw_physical_common
 #print axioms f075_certified_baseline_ge_s1Base
 #print axioms exists_f075_v4_S1_count_with_tailPP
 #print axioms f075_raw_rev1_actual_source_uniform_Ioc
