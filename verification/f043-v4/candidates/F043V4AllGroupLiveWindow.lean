@@ -198,6 +198,72 @@ theorem eventually_medium_local_window (K : ℕ) {zeta : ℝ}
         (by linarith [Real.one_lt_rpow hx1 (by linarith : 0<2*zeta)]) (Real.rpow_nonneg hx0.le _)
     _ = x := by rw [←Real.rpow_add hx0,show 1-(1/3+zeta/2)+(1/3+zeta/2)=1 by ring,Real.rpow_one]
 
+/-- An original global logarithmic frequency bound transfers to the
+complete local scale with one additional fixed logarithmic power.
+The frequency itself is unchanged. -/
+theorem retained_frequency_local {N : ℕ} {x kappa xi : ℝ} (L : ℕ)
+    (hN : 1 < N) (hx : 1 < x) (hk : kappa ≤ 1)
+    (hres : (N:ℝ) ≤ x^(1+kappa))
+    (hlarge : (2:ℝ)^L ≤ Real.log x)
+    (hxi : |xi| ≤ Real.log (N:ℝ)^L) :
+    |xi| ≤ (Real.log x)^(L+1) := by
+  have hNp : (0:ℝ) < N := by exact_mod_cast (zero_lt_one.trans hN)
+  have hx0 := zero_lt_one.trans hx
+  have hlog := Real.log_pos hx
+  have hNl : Real.log (N:ℝ) ≤ 2*Real.log x := by
+    have hh := Real.log_le_log hNp hres
+    rw [Real.log_rpow hx0] at hh
+    exact hh.trans (mul_le_mul_of_nonneg_right (by linarith) hlog.le)
+  calc
+    _ ≤ Real.log (N:ℝ)^L := hxi
+    _ ≤ (2*Real.log x)^L :=
+      pow_le_pow_left₀ (Real.log_nonneg (by exact_mod_cast hN.le)) hNl L
+    _ = (2:ℝ)^L*(Real.log x)^L := mul_pow _ _ _
+    _ ≤ Real.log x*(Real.log x)^L :=
+      mul_le_mul_of_nonneg_right hlarge (pow_nonneg hlog.le _)
+    _ = _ := by rw [pow_succ,mul_comm]
+
+/-- Use the original full chart list in the SW receiver. The bounds
+on the chart argument are obtained from the live all-group scale,
+not from the product of modulus factors. -/
+theorem live_chart_argument {k K : ℕ} (R : Fin k → ℝ) {x : ℝ}
+    (hk : k ≤ K) (hR : ∀ j, 0 < R j) (hx : 1 < x)
+    (hlo : (∏ j,R j) ≤ (2:ℝ)^(K+2)*x)
+    (hhi : x ≤ (2:ℝ)^K*(∏ j,R j))
+    (hlarge : (2:ℝ)^(14*K+3) ≤ x) :
+    x ≤ argument K (List.ofFn R) ∧ argument K (List.ofFn R) ≤ x^2 := by
+  have hprod : (List.ofFn R).prod = ∏ j,R j := List.prod_ofFn _
+  have hnonneg : 0 ≤ (List.ofFn R).prod := by
+    rw [hprod]
+    exact Finset.prod_nonneg (fun j _ => (hR j).le)
+  have hsmall : (List.ofFn R).prod ≤ (2:ℝ)^(7*K+1)*x := by
+    rw [hprod]
+    by_cases hK : K = 0
+    · subst K
+      have hk0 : k = 0 := by omega
+      subst k
+      simp at hhi ⊢
+      linarith
+    · exact hlo.trans (mul_le_mul_of_nonneg_right
+        (pow_le_pow_right₀ (by norm_num : (1:ℝ)≤2) (by omega)) (by linarith))
+  have hupper : x ≤ argument K (List.ofFn R) := by
+    unfold argument
+    rw [List.length_ofFn,hprod]
+    apply hhi.trans
+    have hh : (2:ℝ)^K ≤ (2:ℝ)^(6*K+2) :=
+      pow_le_pow_right₀ (by norm_num : (1:ℝ)≤2) (by omega)
+    have h2 : (1:ℝ) ≤ (2:ℝ)^k := one_le_pow₀ (by norm_num)
+    have hp : 0 ≤ ∏ j,R j := by rw [←hprod]; exact hnonneg
+    calc
+      _ ≤ (2:ℝ)^(6*K+2)*(∏ j,R j) :=
+        mul_le_mul_of_nonneg_right hh hp
+      _ ≤ _ := mul_le_mul_of_nonneg_left
+        (by simpa only [one_mul] using mul_le_mul_of_nonneg_right h2 hp) (by positivity)
+  exact allGroup_chart_argument_bounds K (List.ofFn R) x
+    (by simpa using hk) hx hnonneg hsmall hupper hlarge
+
+#print axioms retained_frequency_local
+#print axioms live_chart_argument
 #print axioms live_fibre_product_bounds
 #print axioms live_original_group_windows
 #print axioms group_window_complete_bounds
