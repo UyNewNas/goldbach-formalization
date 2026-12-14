@@ -50,10 +50,10 @@ jobs:
           print("PASS: immutable data, interpreter, bridge, 156 trace sources")
           PY
           git rev-parse HEAD
-      - name: Retrieve verified through-090 objects
+      - name: Retrieve verified through-110 objects
         uses: actions/download-artifact@v4
         with:
-          name: f082-v4-trace-batch-through130
+          name: f082-v4-trace-batch-through110
           run-id: 49087821873
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/f082-prior110
@@ -100,8 +100,8 @@ jobs:
           done < "$P/hashes.txt"
           cp -a "$P/." "$R/"
           cmp "$R/lake-manifest.json" lake-manifest.json
-          echo "RESTORED_THROUGH=090"
-      - name: Strict compile original trace 091 through 110
+          echo "RESTORED_THROUGH=110"
+      - name: Strict compile original trace 111 through 130
         shell: bash
         run: |
           set -euo pipefail
@@ -119,7 +119,7 @@ jobs:
             cp "ImbalancedChen/$m.olean" "$R/objects/ImbalancedChen/$m.olean"
             echo "PASS=$m" | tee -a "$R/status.txt"
           done
-          printf '%s\n' 'import ImbalancedChen.F082V4Trace.Trace130' '#print axioms ImbalancedChen.F082V4.Trace.iterate110' > Audit.lean
+          printf '%s\n' 'import ImbalancedChen.F082V4Trace.Trace130' '#print axioms ImbalancedChen.F082V4.Trace.iterate130' > Audit.lean
           lean -DwarningAsError=true -DautoImplicit=false Audit.lean | tee "$R/axioms.log"
           if grep -Eq 'sorryAx|Lean.ofReduceBool|native_decide' "$R/axioms.log"; then exit 1; fi
       - name: Retain logs and compiled objects
