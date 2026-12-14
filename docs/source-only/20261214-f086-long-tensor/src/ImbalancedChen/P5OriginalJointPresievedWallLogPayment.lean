@@ -184,6 +184,45 @@ theorem exists_actual_long_wall_AP_log_three
       mul_le_mul_of_nonneg_left htot (by positivity)
     _ = _ := by field_simp [hL0.ne'] <;> ring
 
+/-- Convert the thin-mesh arithmetic wall estimate to the unchanged
+manuscript normalization. The complementary certified-cell signed
+distribution estimate is deliberately not a premise or a conclusion. -/
+theorem eventually_actual_long_wall_AP_paid
+    (n : ℕ) (eta : ℚ) (nu epsilon reserve : ℝ)
+    (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
+    (hbudget : epsilon < epsilonBudget n eta nu) (hreserve : 0<reserve) :
+    ∀ᶠ N : ℕ in atTop, ∀ m Q : ℕ,
+      wallWidth m ≤ 1/(Real.log (N:ℝ))^4 →
+      |∑ q ∈ remainderSupport (rankBound nu epsilon) n N m eta
+        (nu*epsilon^2) FullMask.P1E0E1.pairRegion,
+        remainderRho (rankBound nu epsilon) n N m eta (nu*epsilon^2)
+          ((N:ℝ)^(nu*epsilon)) FullMask.P1E0E1.pairRegion q * longTest N Q q| ≤
+        reserve*singularNormalization N := by
+  obtain ⟨C,hC,hAP⟩ := exists_actual_long_wall_AP_log_three n eta nu epsilon
+    heta hnu he hbudget
+  have hc : 0<reserve*twinPrimeConstant := mul_pos hreserve twinPrimeConstant_pos
+  have hlog := (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
+    (eventually_ge_atTop (C/(reserve*twinPrimeConstant)))
+  filter_upwards [hAP,hlog,eventually_one_le_nat_log] with N hAP hlog hL
+  intro m Q hm
+  have hL0 : 0<Real.log (N:ℝ) := by linarith
+  have hCbound : C≤reserve*twinPrimeConstant*Real.log (N:ℝ) := by
+    have h := (div_le_iff₀ hc).mp hlog
+    linarith only [h]
+  have hdiv : C/Real.log (N:ℝ) ≤ reserve*twinPrimeConstant :=
+    (div_le_iff₀ hL0).mpr (by linarith only [hCbound])
+  calc
+    _ ≤ C*(N:ℝ)/(Real.log (N:ℝ))^3 := hAP m Q hm
+    _ = (C/Real.log (N:ℝ))*((N:ℝ)/(Real.log (N:ℝ))^2) := by
+      field_simp [hL0.ne'] <;> ring
+    _ ≤ (reserve*twinPrimeConstant)*((N:ℝ)/(Real.log (N:ℝ))^2) :=
+      mul_le_mul_of_nonneg_right hdiv (by positivity)
+    _ = reserve*(twinPrimeConstant*(N:ℝ)/(Real.log (N:ℝ))^2) := by ring
+    _ ≤ reserve*singularNormalization N :=
+      mul_le_mul_of_nonneg_left (singularNormalization_lower N) hreserve.le
+
+#print axioms eventually_actual_long_wall_AP_paid
+
 #print axioms exists_actual_rough_wall_log_three
 #print axioms commonBetaBudget_le_log
 #print axioms exists_actual_long_wall_AP_log_three
