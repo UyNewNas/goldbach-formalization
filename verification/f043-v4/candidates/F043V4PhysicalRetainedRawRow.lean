@@ -43,7 +43,8 @@ theorem retained_commonSmallWeight_eq_rankBeta {N cap e d : ℕ}
   unfold commonSmallWeight rankBeta
   rw [hsign]
   by_cases hk : Even d.primeFactors.card
-  · obtain ⟨j, hj⟩ := hk
+  · have hk' := hk
+    obtain ⟨j, hj⟩ := hk'
     have hcard : d.primeFactors.card = 2 * j := by omega
     have hp : (-1 : ℝ) ^ d.primeFactors.card = 1 := by
       rw [hcard, pow_mul]
