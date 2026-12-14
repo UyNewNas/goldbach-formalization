@@ -141,13 +141,11 @@ theorem actual_projected_remainder_on_paid_strip
   have hRscale := roughWallScale_le_upTo hr
   have hroughMesh : roughWallScale r*wallWidth m < deltaRough :=
     (mul_le_mul_of_nonneg_right hRscale (wallWidth_nonneg m)).trans_lt hmeshRough
-  have howner : CoarseGrid n :=
-    U1011OriginalFifteenNativeGridCells.owner n (coordinates N z.1)
   rcases hwall with hpref | howner | hgate | hlo | hhi | hzeta
   · exact ⟨r,hr,hrank,u,hslots,Or.inl
-      (primeAffineWallStrip_mono (le_of_lt hmeshMark) (prefixWall_mem_affineStrip hpref))⟩
+      (primeAffineWallStrip_mono (le_of_lt hmeshMark) (prefixWall_mem_affineStrip eta hpref))⟩
   · exact ⟨r,hr,hrank,u,hslots,Or.inl
-      (primeAffineWallStrip_mono (le_of_lt hmeshMark) (ownerWall_mem_affineStrip howner))⟩
+      (primeAffineWallStrip_mono (le_of_lt hmeshMark) (ownerWall_mem_affineStrip eta howner))⟩
   · obtain ⟨g,hg,hgdist⟩ := hgate
     exact ⟨r,hr,hrank,u,hslots,Or.inr
       (primeAffineWallStrip_mono (le_of_lt hroughMesh)
