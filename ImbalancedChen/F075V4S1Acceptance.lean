@@ -1,0 +1,22 @@
+import ImbalancedChen.F075V4Acceptance
+import ImbalancedChen.F075V4S1TailBridge
+
+/-! Downstream S1 consumer audit. Deliberately separate from the
+coefficient-level F075 acceptance root: F089 numerical endpoints and
+F043 signed PP payment are not F075 coefficient proofs. -/
+open ImbalancedChen.P5OriginalRestoreThirdEnvelope
+open ImbalancedChen.P5OriginalStartsClassicalTail
+
+#check compiledTailPP
+#check eventually_sourceBank_restored_starts_sharpError_sub_tailPP_normalized
+#check eventually_grouped_starts_lower_with_tailPP
+#check exists_S1_grouped_starts_count_with_tailPP
+#check f075_certified_baseline_ge_s1Base
+#check exists_f075_v4_S1_count_with_tailPP
+
+#print axioms compiledTailPP
+#print axioms eventually_sourceBank_restored_starts_sharpError_sub_tailPP_normalized
+#print axioms eventually_grouped_starts_lower_with_tailPP
+#print axioms exists_S1_grouped_starts_count_with_tailPP
+#print axioms f075_certified_baseline_ge_s1Base
+#print axioms exists_f075_v4_S1_count_with_tailPP
