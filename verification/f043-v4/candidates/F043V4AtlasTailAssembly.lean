@@ -1,0 +1,250 @@
+import ImbalancedChen.F043V4CommonBetaTail
+
+/-!
+F043.11.rev1. SOURCE CANDIDATE.
+Count the ACTUAL chart-dependent skeleton bank from shapeSum, not
+the different historical universal hbBank cap.  The original signed
+order scalar is used.  A full rectangle is kept if its integer
+profile is live; every point of that rectangle has a uniform O(N)
+complete-product cap.  Dead rectangles are omitted before truncation,
+not by claiming their retained frequencies vanish.
+-/
+namespace ImbalancedChen.P5Z.F043V4AtlasTailAssembly
+noncomputable section
+open Classical
+open scoped BigOperators
+open ImbalancedChen
+open F043V4AtlasSkeleton F043V4SkeletonProfile F043V4CommonBetaTail
+open F043V4RectangleTail F043V4ComplementCount
+open ActualHBAtlasScalarInventory (dyadicConstant dyadicConstant_pos log2_count_le)
+open CompleteProductTailDivisorBudgets (logScale logScale_one_le)
+open ActualHBPostModulusLogCutoff (completeProduct massConstant)
+open ActualAllRankOccurrenceFourierBridge
+open AdmissibleAllRankIntegerGeometricFamily
+open ExactOriginalSmoothDyadicPartition (chartBank cutoffIndex words_spec)
+open OriginalDyadicRankUnion (actual_chartBank_card)
+open PerGroupIntegerHBAtlasPushforward (hbCap)
+open ActualHBDyadicOccurrenceFamily (blockWords blockWords_card)
+open HBRightClosedDyadicRoles (Block)
+open OrderedFactorTupleRectangleReindex (rectangle)
+open OriginalJointPresievedCompiler OriginalCommonBetaActualParameters
+open F043V4AtlasRowDictionary (live_ambient_upper)
+
+inductive Valid : List ℕ → List Shape → Prop
+  | nil : Valid [] []
+  | cons {cj : ℕ} {js : List ℕ} {j : ℕ} {bs : List Block} {ss : List Shape}
+      (hj : j∈Finset.range 3) (hb : bs∈blockWords (hbCap cj) (2*(j+1)))
+      (ht : Valid js ss) :
+      Valid (cj::js) ({chart:=cj,order:=j,blocks:=bs}::ss)
+
+theorem valid_length_dim {js : List ℕ} {ss : List Shape} (h : Valid js ss) :
+    ss.length=js.length ∧ dim ss≤6*js.length := by
+  induction h with
+  | nil => simp [dim]
+  | @cons cj js j bs ss hj hb ht ih =>
+    have hj' := Finset.mem_range.mp hj
+    simp only [List.length_cons,dim]
+    exact ⟨by omega,by omega⟩
+
+/-- Actual original chart bank fixes its own hbCap.  A factor four
+allows the two dyadic endpoint paddings. -/
+theorem chart_hbCap_le {cap k : ℕ} (hc : 0<cap)
+    {js : List ℕ} (hjs : js∈chartBank cap k) {cj : ℕ} (hj : cj∈js) :
+    hbCap cj≤4*cap := by
+  have h := (words_spec _ _ js hjs).2 cj hj
+  have hidx := Finset.mem_range.mp h
+  have he : cj+1≤Nat.log2 cap+2 := by unfold cutoffIndex at hidx; omega
+  unfold hbCap
+  calc
+    _ ≤ 2^(Nat.log2 cap+2) := Nat.pow_le_pow_right (by omega : 0<2) he
+    _ = 4*2^Nat.log2 cap := by rw [pow_add]; ring
+    _ ≤ 4*cap := Nat.mul_le_mul_left _ (Nat.log2_self_le hc.ne')
+
+theorem one_shape_mass (cj : ℕ) :
+    (∑ j∈Finset.range 3, ‖SmoothChartHBDyadicPartition.scalar j‖ *
+      ((blockWords (hbCap cj) (2*(j+1))).card:ℝ)) ≤
+      7*((Nat.log2 (hbCap cj-1)+2:ℕ):ℝ)^6 := by
+  let L : ℝ := (Nat.log2 (hbCap cj-1)+2:ℕ)
+  have hL : 1≤L := by dsimp [L]; exact_mod_cast (show 1≤Nat.log2 (hbCap cj-1)+2 by omega)
+  have h2 : L^2≤L^6 := pow_le_pow_right₀ hL (by omega)
+  have h4 : L^4≤L^6 := pow_le_pow_right₀ hL (by omega)
+  simp only [blockWords_card,Nat.cast_pow]
+  change _ ≤ 7*L^6
+  norm_num [Finset.sum_range_succ,SmoothChartHBDyadicPartition.scalar,Complex.norm_real,
+    Real.norm_eq_abs,←show L=((Nat.log2 (hbCap cj-1)+2:ℕ):ℝ) from rfl]
+  linarith
+
+/-- Norm bound for the very recursive shapeSum. The test is bounded
+ONLY on its actual valid skeletons, not all arbitrary lists. -/
+theorem shapeSum_norm_bound (L M : ℝ) (hL : 1≤L) (hM : 0≤M) :
+    ∀ (js : List ℕ) (G : List Shape → ℂ),
+      (∀ cj∈js, ((Nat.log2 (hbCap cj-1)+2:ℕ):ℝ)≤L) →
+      (∀ ss, Valid js ss → ‖G ss‖≤M) →
+      ‖shapeSum js G‖≤(7*L^6)^js.length*M := by
+  intro js
+  induction js with
+  | nil =>
+    intro G hcap hG
+    simpa [shapeSum] using hG [] Valid.nil
+  | cons cj js ih =>
+    intro G hcap hG
+    let A := (7*L^6)^js.length*M
+    have hA : 0≤A := by dsimp [A]; positivity
+    have H (j : ℕ) (hj : j∈Finset.range 3) (bs : List Block)
+        (hb : bs∈blockWords (hbCap cj) (2*(j+1))) :
+        ‖shapeSum js (fun ss => G ({chart:=cj,order:=j,blocks:=bs}::ss))‖≤A :=
+      ih _ (fun c hc => hcap c (List.mem_cons_of_mem cj hc))
+        (fun ss hs => hG _ (Valid.cons hj hb hs))
+    have hlocal := (one_shape_mass cj).trans (mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (by positivity) (hcap cj (by simp)) 6) (by norm_num))
+    calc
+      ‖shapeSum (cj::js) G‖ ≤
+        ∑ j∈Finset.range 3, ‖SmoothChartHBDyadicPartition.scalar j‖ *
+          ∑ bs∈blockWords (hbCap cj) (2*(j+1)),
+            ‖shapeSum js (fun ss => G ({chart:=cj,order:=j,blocks:=bs}::ss))‖ := by
+        unfold shapeSum
+        apply (norm_sum_le _ _).trans
+        apply Finset.sum_le_sum
+        intro j hj
+        rw [norm_mul]
+        exact mul_le_mul_of_nonneg_left (norm_sum_le _ _) (norm_nonneg _)
+      _ ≤ ∑ j∈Finset.range 3, ‖SmoothChartHBDyadicPartition.scalar j‖ *
+          ((blockWords (hbCap cj) (2*(j+1))).card:ℝ)*A := by
+        apply Finset.sum_le_sum
+        intro j hj
+        rw [mul_assoc]
+        apply mul_le_mul_of_nonneg_left _ (norm_nonneg _)
+        exact (Finset.sum_le_sum (H j hj)).trans_eq (by simp)
+      _ ≤ (7*L^6)*A := by
+        rw [←Finset.sum_mul]
+        exact mul_le_mul_of_nonneg_right hlocal hA
+      _ = _ := by simp only [List.length_cons,pow_succ,A]; ring
+
+/-- Take X large enough for both actual chart caps and the full live
+rectangles. This fixed multiplier depends only on F and K. -/
+def sourceCap {K : ℕ} (F : Family K) (N : ℕ) : ℕ :=
+  ⌈F.upper*(N:ℝ)⌉₊
+
+def globalFactor {K : ℕ} (F : Family K) : ℝ :=
+  (2:ℝ)^(6*K+3)*(max 1 F.upper+1)
+
+def globalX {K : ℕ} (F : Family K) (N : ℕ) : ℝ := globalFactor F*N
+
+theorem global_geometry {K : ℕ} (F : Family K) {N : ℕ} (hN : 0<N) :
+    0<sourceCap F N ∧ 1≤globalX F N ∧ (N:ℝ)≤globalX F N ∧
+      4*(sourceCap F N:ℝ)≤6*globalX F N ∧
+      (2:ℝ)^(6*K)*F.upper*N≤6*globalX F N := by
+  have hn : (1:ℝ)≤N := by exact_mod_cast hN
+  have hpos : 0<F.upper*(N:ℝ) := by have := F.upper_pos; positivity
+  have hc : 0<sourceCap F N := by
+    unfold sourceCap
+    by_contra hn'
+    have hz : ⌈F.upper*(N:ℝ)⌉₊=0 := by omega
+    have h := Nat.le_ceil (F.upper*(N:ℝ))
+    rw [hz] at h
+    norm_num at h
+    linarith
+  have hceil : (sourceCap F N:ℝ)≤(max 1 F.upper+1)*N := by
+    unfold sourceCap
+    have h := Nat.ceil_lt_add_one hpos.le
+    have hmax := mul_le_mul_of_nonneg_right (le_max_right 1 F.upper) (Nat.cast_nonneg N)
+    nlinarith
+  have hpow : (1:ℝ)≤2^(6*K) := one_le_pow₀ (by norm_num)
+  have hmax : 1≤max 1 F.upper+1 := by linarith [le_max_left (1:ℝ) F.upper]
+  have hmax' : F.upper≤max 1 F.upper+1 := by linarith [le_max_right (1:ℝ) F.upper]
+  have hbase : (1:ℝ)≤2^(6*K)*(max 1 F.upper+1) := one_le_mul hpow hmax
+  have hA : (max 1 F.upper+1)*N≤globalX F N := by
+    unfold globalX globalFactor
+    rw [pow_add]
+    norm_num
+    nlinarith [mul_nonneg (sub_nonneg.mpr hpow)
+      (show 0≤(max 1 F.upper+1)*(N:ℝ) by positivity)]
+  have hNX : (N:ℝ)≤globalX F N := by
+    exact (le_mul_of_one_le_left (Nat.cast_nonneg N) hmax).trans hA
+  have hprod : (2:ℝ)^(6*K)*F.upper*N≤globalX F N := by
+    unfold globalX globalFactor
+    rw [pow_add]
+    norm_num
+    nlinarith [mul_nonneg (show 0≤(2:ℝ)^(6*K)*(N:ℝ) by positivity)
+      (sub_nonneg.mpr hmax')]
+  exact ⟨hc,hn.trans hNX,hNX,by linarith [hceil.trans hA],by linarith⟩
+
+/-- On a live full rectangle, including its zero-profile points,
+the common X is a complete-product cap. -/
+theorem live_fullRectangle_cap {K t : ℕ} (F : Family K)
+    {N : ℕ} (hN : 0<N) (k : Fin (K+1)) (own : Fin t → Fin k.val)
+    (R : Fin k.val → ℝ) (trim : ℝ) (bs : Fin t → Block) (ht : t≤6*K)
+    (hlive : ∃ y∈rectangle bs,integerChartWeight F N k own R trim y≠0)
+    (z : Fin t → ℕ) (hz : z∈rectangle bs) :
+    (completeProduct z:ℝ)≤6*globalX F N := by
+  obtain ⟨y,hy,hw⟩ := hlive
+  have hcompare : (completeProduct z:ℝ)≤(2:ℝ)^t*(completeProduct y:ℝ) := by
+    exact_mod_cast rectangle_product_compare bs hy hz
+  have hp := live_ambient_upper F N k own R trim y hw
+  have hpow : (2:ℝ)^t≤(2:ℝ)^(6*K) :=
+    pow_le_pow_right₀ (by norm_num) ht
+  exact hcompare.trans ((mul_le_mul hpow hp (Nat.cast_nonneg _) (by positivity)).trans
+    (by simpa only [mul_assoc] using (global_geometry F hN).2.2.2.2))
+
+/-- Exact outer atlas norm assembly with a local bound on the actual
+skeletons.  Its scalar loss is 7K, including the genuine chart bank.
+No hypothetical hbBank equality is needed. -/
+theorem actual_atlas_norm_bound (K cap : ℕ) (X M : ℝ)
+    (hc : 0<cap) (hX : 1≤X) (hcap : 4*(cap:ℝ)≤6*X) (hM : 0≤M)
+    (G : (k : Fin (K+1)) → List ℕ → List Shape → ℂ)
+    (hG : ∀ k js,js∈chartBank cap k.val → ∀ ss,Valid js ss → ‖G k js ss‖≤M) :
+    ‖∑ k : Fin (K+1),∑ js∈chartBank cap k.val,shapeSum js (G k js)‖≤
+      ((K+1:ℕ):ℝ)*7^K*(dyadicConstant*logScale X)^(7*K)*M := by
+  let L := dyadicConstant*logScale X
+  have hC : 1≤dyadicConstant := by
+    have hh := Real.log_pos (by norm_num : (1:ℝ)<2)
+    unfold dyadicConstant
+    linarith [div_nonneg (by norm_num : (0:ℝ)≤1) hh.le]
+  have hL : 1≤L := one_le_mul hC (logScale_one_le hX)
+  have hc' : (cap:ℝ)≤6*X := by linarith [Nat.cast_nonneg cap]
+  have hcount : ((cutoffIndex cap+1:ℕ):ℝ)≤L := by
+    simpa [cutoffIndex,L,Nat.add_assoc] using log2_count_le hX cap hc'
+  have hshape (k : Fin (K+1)) (js : List ℕ) (hjs : js∈chartBank cap k.val) :
+      ‖shapeSum js (G k js)‖≤(7*L^6)^k.val*M := by
+    have hlen := (words_spec _ _ js hjs).1
+    rw [←hlen]
+    apply shapeSum_norm_bound L M hL hM js _ _ (hG k js hjs)
+    intro cj hj
+    have hb := chart_hbCap_le hc hjs hj
+    have hbr : ((hbCap cj-1:ℕ):ℝ)≤6*X :=
+      (show ((hbCap cj-1:ℕ):ℝ)≤(4:ℝ)*cap by exact_mod_cast
+        (Nat.sub_le (hbCap cj) 1).trans hb).trans hcap
+    exact log2_count_le hX _ hbr
+  have hrank (k : Fin (K+1)) :
+      (∑ js∈chartBank cap k.val,‖shapeSum js (G k js)‖)≤7^K*L^(7*K)*M := by
+    have hk : k.val≤K := by omega
+    calc
+      _ ≤ ∑ _js∈chartBank cap k.val,(7*L^6)^k.val*M :=
+        Finset.sum_le_sum (hshape k)
+      _ = ((cutoffIndex cap+1:ℕ):ℝ)^k.val*((7*L^6)^k.val*M) := by
+        rw [Finset.sum_const,nsmul_eq_mul,actual_chartBank_card,Nat.cast_pow]
+      _ ≤ L^k.val*((7*L^6)^k.val*M) :=
+        mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (by positivity) hcount _) (by positivity)
+      _ = 7^k.val*L^(7*k.val)*M := by
+        rw [mul_pow,←pow_mul,show 7*k.val=k.val+6*k.val by omega,pow_add]
+        ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right
+        (mul_le_mul (pow_le_pow_right₀ (by norm_num : (1:ℝ)≤7) hk)
+          (pow_le_pow_right₀ hL (Nat.mul_le_mul_left 7 hk)) (by positivity) (by positivity)) hM
+  calc
+    _ ≤ ∑ k : Fin (K+1),∑ js∈chartBank cap k.val,‖shapeSum js (G k js)‖ := by
+      apply (norm_sum_le _ _).trans
+      exact Finset.sum_le_sum (fun k _ => norm_sum_le _ _)
+    _ ≤ ∑ _k : Fin (K+1),7^K*L^(7*K)*M :=
+      Finset.sum_le_sum (fun k _ => hrank k)
+    _ = _ := by simp [L,nsmul_eq_mul,mul_assoc]
+
+#print axioms valid_length_dim
+#print axioms chart_hbCap_le
+#print axioms one_shape_mass
+#print axioms shapeSum_norm_bound
+#print axioms global_geometry
+#print axioms live_fullRectangle_cap
+#print axioms actual_atlas_norm_bound
+end
+end ImbalancedChen.P5Z.F043V4AtlasTailAssembly
