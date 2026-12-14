@@ -858,6 +858,18 @@ theorem roundingDivisorTuple_word {r d : ℕ}
     List.ofFn (roundingDivisorTuple r d)=d.primeFactorsList.reverse :=
   divisorTuple_word h
 
+/-- The product and injectivity ports are the existing complete-tuple
+lemmas, not an assertion of injectivity of a shorter prefix. -/
+theorem roundingDivisorTuple_product {r d : ℕ}
+    (hr : roundingDivisorRank d = r) (hd : d ≠ 0) :
+    (∏ i, roundingDivisorTuple r d i) = d :=
+  divisorTuple_product hr hd
+
+theorem roundingDivisorTuple_injective {r N cap d : ℕ} (w z : ℝ)
+    (hd : d ∈ «universe» N cap w z) (hr : roundingDivisorRank d = r) :
+    Function.Injective (roundingDivisorTuple r d) :=
+  divisorTuple_injective w z hd hr
+
 theorem roundingDivisorTuple_mem_carrier {r N cap d : ℕ} (w z : ℝ)
     (hd : d∈«universe» N cap w z) (hr : roundingDivisorRank d=r) (i : Fin r) :
     roundingDivisorTuple r d i∈roughPrimeUniverse N cap w z :=
