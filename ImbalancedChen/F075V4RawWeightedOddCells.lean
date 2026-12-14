@@ -267,6 +267,73 @@ theorem exists_f075_five_stage_finite_source_threshold
   exact hb d N hd hN hEven
 
 
+
+/-- Keep the middle, even-rank arithmetic increment literal. Only the
+two odd-stage normalized increments are evaluated at finite continuous
+source depth. This object is not a new physical coefficient. -/
+def f075FiniteMixedSixGain (Sa Sh : CompactStart) (m : ℕ)
+    (e : ℚ) (rho : ℝ) (d N : ℕ) : ℝ :=
+  3 * (f075FiniteThreeSourceSum Sa m e rho d N +
+    actualLowerStageGain Sa m e rho (startCutoff Sa.start : ℝ) 3 N *
+      Real.log (N : ℝ) / singularSeries N +
+    f075FiniteFiveSourceSum Sa m e rho d N) +
+  (f075FiniteThreeSourceSum Sh m e rho d N +
+    actualLowerStageGain Sh m e rho (startCutoff Sh.start : ℝ) 3 N *
+      Real.log (N : ℝ) / singularSeries N +
+    f075FiniteFiveSourceSum Sh m e rho d N)
+
+/-- The four odd increments share one source depth and one N threshold
+on both original starts. The original fourth-rank terms cancel exactly
+in this comparison; restoration and ordinary roots are not changed. -/
+theorem exists_f075_grouped_mixed_six_finite_source_threshold
+    (Sa Sh : CompactStart) (m : ℕ) (e : ℚ) (rho eta : ℝ)
+    (hSa : Sa.start = .first) (hSh : Sh.start = .second)
+    (hrho : rho ≤ 1/2500) (heta : 0 < eta) :
+    ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧
+      ∀ d N : ℕ, d0 ≤ d → N0 ≤ N → Even N →
+        |(3 * (actualLowerStageGain Sa m e rho (417/5000) 2 N +
+                actualLowerStageGain Sa m e rho (417/5000) 3 N +
+                actualLowerStageGain Sa m e rho (417/5000) 4 N) +
+              (actualLowerStageGain Sh m e rho (19/125) 2 N +
+                actualLowerStageGain Sh m e rho (19/125) 3 N +
+                actualLowerStageGain Sh m e rho (19/125) 4 N)) *
+              Real.log (N : ℝ) / singularSeries N -
+          f075FiniteMixedSixGain Sa Sh m e rho d N| < eta := by
+  have hz : 0 < eta / 8 := by positivity
+  obtain ⟨da3, hda3, Na3, hNa3, ha3⟩ :=
+    exists_f075_three_stage_finite_source_threshold Sa m e rho (eta/8) hrho hz
+  obtain ⟨da5, _, Na5, _, ha5⟩ :=
+    exists_f075_five_stage_finite_source_threshold Sa m e rho (eta/8) hrho hz
+  obtain ⟨dh3, _, Nh3, _, hh3⟩ :=
+    exists_f075_three_stage_finite_source_threshold Sh m e rho (eta/8) hrho hz
+  obtain ⟨dh5, _, Nh5, _, hh5⟩ :=
+    exists_f075_five_stage_finite_source_threshold Sh m e rho (eta/8) hrho hz
+  refine ⟨max (max da3 da5) (max dh3 dh5),
+    hda3.trans ((le_max_left _ _).trans (le_max_left _ _)),
+    max (max Na3 Na5) (max Nh3 Nh5),
+    hNa3.trans ((le_max_left _ _).trans (le_max_left _ _)), ?_⟩
+  intro d N hd hN hEven
+  have da3' : da3 ≤ d := (le_max_left _ _).trans ((le_max_left _ _).trans hd)
+  have da5' : da5 ≤ d := (le_max_right _ _).trans ((le_max_left _ _).trans hd)
+  have dh3' : dh3 ≤ d := (le_max_left _ _).trans ((le_max_right _ _).trans hd)
+  have dh5' : dh5 ≤ d := (le_max_right _ _).trans ((le_max_right _ _).trans hd)
+  have Na3' : Na3 ≤ N := (le_max_left _ _).trans ((le_max_left _ _).trans hN)
+  have Na5' : Na5 ≤ N := (le_max_right _ _).trans ((le_max_left _ _).trans hN)
+  have Nh3' : Nh3 ≤ N := (le_max_left _ _).trans ((le_max_right _ _).trans hN)
+  have Nh5' : Nh5 ≤ N := (le_max_right _ _).trans ((le_max_right _ _).trans hN)
+  obtain ⟨a3l, a3u⟩ := abs_lt.mp (ha3 d N da3' Na3' hEven)
+  obtain ⟨a5l, a5u⟩ := abs_lt.mp (ha5 d N da5' Na5' hEven)
+  obtain ⟨h3l, h3u⟩ := abs_lt.mp (hh3 d N dh3' Nh3' hEven)
+  obtain ⟨h5l, h5u⟩ := abs_lt.mp (hh5 d N dh5' Nh5' hEven)
+  unfold f075FiniteMixedSixGain
+  rw [hSa, hSh] at a3l a3u a5l a5u h3l h3u h5l h5u ⊢
+  norm_num [startCutoff] at a3l a3u a5l a5u h3l h3u h5l h5u ⊢
+  apply abs_lt.mpr
+  constructor
+  · linarith only [a3l, a5l, h3l, h5l]
+  · linarith only [a3u, a5u, h3u, h5u]
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
@@ -276,3 +343,5 @@ end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_three_stage_finite_source_threshold
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_five_stage_finite_source_threshold
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_grouped_mixed_six_finite_source_threshold
