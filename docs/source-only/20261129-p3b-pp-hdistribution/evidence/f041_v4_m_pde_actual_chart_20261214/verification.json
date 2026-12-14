@@ -30,8 +30,8 @@
   "native_chart": {
     "source_commit": "3224b8599627d9114635b0908c695b4ac964cf74",
     "strict_task": "c8dadfac21ab4698be7388cafb860f29",
-    "state": "STRICT_PASS_KERNEL_PENDING",
-    "classification": "candidate; requires native object dependencies and strict plus kernel replay",
+    "state": "STRICT_AND_KERNEL_PASS_LOCAL_CONDITIONAL",
+    "classification": "strict and kernel replay pass for same local native chart object, conditional on actual family data",
     "first_attempt": {
       "task_id": "c8dadfac21ab4698be7388cafb860f29",
       "exit_code": 1,
@@ -51,15 +51,23 @@
         "v4_nativeChart_normalized_eqOn",
         "v4_actual_normalized_chart_contDiffOn"
       ],
-      "limitations": "combined task exits 1 due to later Laplacian; no independent kernel or object hash receipt yet",
+      "limitations": "Initial combined task exited 1 at later Laplacian; independent chart chain kernel receipt now available.",
       "olean_sha256": "9cb87dd7c3ec641c28e7fc42565832c70529671b054b5d2b7a9942f9354ed254",
       "ilean_sha256": "2bee9e7eb4f7599a39ffd116608f2b8b182e290e92961b5148241996c97c718c",
       "log_sha256": "fa0eb6ba4507bf52bf86ed37c5c7bfe575fa0890135759f13a500a25b731ef06"
+    },
+    "kernel": {
+      "task_id": "70fc068f8bf2462892bbf001c0c01e20",
+      "state": "succeeded",
+      "exit_code": 0,
+      "module": "V4MaassNativeChart",
+      "log_sha256": "70293fa698f1a230ecf6af04f7a7cf53fa71bc897a571778940394da8196de32",
+      "olean_sha256": "9cb87dd7c3ec641c28e7fc42565832c70529671b054b5d2b7a9942f9354ed254"
     }
   },
   "chart_laplacian": {
     "source_commit": "900a1b0910ba398d762401d76c0c07fdb3a04168",
-    "state": "STRICT_PASS_KERNEL_PENDING",
+    "state": "STRICT_AND_KERNEL_PASS_LOCAL_CONDITIONAL",
     "first_attempt": {
       "task_id": "406aa855492942b7a40009ae5773816a",
       "exit_code": 1,
@@ -77,6 +85,14 @@
         "Classical.choice",
         "Quot.sound"
       ]
+    },
+    "kernel": {
+      "task_id": "70fc068f8bf2462892bbf001c0c01e20",
+      "state": "succeeded",
+      "exit_code": 0,
+      "module": "V4MaassChartLaplacian",
+      "log_sha256": "339b0350133d2f6a20f8fa38985b6e23a98c1a244bf1281da3db0cebb877b01e",
+      "olean_sha256": "fd44b74956836ee708ec32571db49aa60336423e046cc1d15a1cb1996f921ff4"
     }
   },
   "open": [
@@ -91,9 +107,9 @@
   "F041": "OPEN",
   "native_pde": {
     "source_commit": "05546dd070e31f03fb6e43ed9a16acab126cb257",
-    "classification": "source candidate; exact original normalized chart C2/PDE conclusions conditional on same native quotient representative C2/PDE",
+    "classification": "strict and kernel replay pass for exact normalized chart C2/PDE conditional on same native quotient representative C2/PDE",
     "strict_task": "406aa855492942b7a40009ae5773816a",
-    "state": "STRICT_PASS_KERNEL_PENDING",
+    "state": "STRICT_AND_KERNEL_PASS_LOCAL_CONDITIONAL",
     "requires": [
       "V4MaassNativeChart.olean",
       "V4MaassChartLaplacian.olean"
@@ -111,6 +127,14 @@
         "Classical.choice",
         "Quot.sound"
       ]
+    },
+    "kernel": {
+      "task_id": "70fc068f8bf2462892bbf001c0c01e20",
+      "state": "succeeded",
+      "exit_code": 0,
+      "module": "V4MaassNativePDE",
+      "log_sha256": "754faff7d890de62547956a182d124b75d4965169d7979839c20ec093bb5fa05",
+      "olean_sha256": "ab76b992d9efbaf0cc177983e28123909ee3dd6a8137b59d8411a408e3a6e244"
     }
   },
   "queue_note": "Cancelled redundant read-only lookup a08cdee904404c7682432e6ce7b72e99; no other task cancelled. Combined command searches dependencies and conditionally compiles PDE after successful chart Laplacian and available native chart object.",
@@ -149,12 +173,19 @@
       ]
     },
     "dependency_lookup_task": "627ed20a5f2248e2b2b7e51f7b374824",
-    "dependency_lookup_state": "queued",
+    "dependency_lookup_state": "succeeded",
     "round5": {
       "task_id": "0d9a486523f147b481bca58397ea3d33",
-      "state": "queued",
+      "state": "failed",
       "policy": "Verify pinned historical actual-basis parent-path receipt; create separate MathlibNt-only overlay of physically available objects from those exact roots; record hashes, compile original unchanged NativeConsumer. No new theorem or external theorem proof.",
-      "parent_path_sha256": "402c89b218be8d001cafb1a4ac56f0f4d787dbaca9756e13475af3d1a1ecfd47"
+      "parent_path_sha256": "402c89b218be8d001cafb1a4ac56f0f4d787dbaca9756e13475af3d1a1ecfd47",
+      "exit_code": 1,
+      "outcome": "Pinned parent path receipt SHA256 verified; command found zero real MathlibNt objects in parsed accepted parent roots; blocked before consumer elaboration."
+    },
+    "round6_diagnostic": {
+      "task_id": "c033ac469fcc45588aeb0b98daa4cb04",
+      "state": "queued",
+      "scope": "Read-only check exact parent path separators, directory and real object counts; no source changes."
     }
   },
   "recovery": {
@@ -206,12 +237,14 @@
   },
   "chart_chain_kernel": {
     "task_id": "70fc068f8bf2462892bbf001c0c01e20",
-    "state": "queued",
-    "exit_code": null,
+    "state": "succeeded",
+    "exit_code": 0,
     "modules": [
       "V4MaassNativeChart",
       "V4MaassChartLaplacian",
       "V4MaassNativePDE"
-    ]
+    ],
+    "seconds": 74.4130813,
+    "classification": "three module replay logs and matching strict object hashes; local conditional chain, no formal signature closure"
   }
 }
