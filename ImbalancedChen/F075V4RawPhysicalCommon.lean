@@ -19,6 +19,7 @@ open Filter Topology
 open scoped Classical BigOperators
 open P2OriginalLowerCompactStartCapConstructor
 open P2LowerCapPlanIntegerRetention
+open P2LowerFiniteCellBetaCompiler
 open P5OriginalStartsCommonBetaCount
 
 /-- The raw side of the same-history certificate. It retains the ordinary
