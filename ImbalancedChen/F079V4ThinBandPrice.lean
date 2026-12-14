@@ -145,11 +145,40 @@ theorem scaled_thin_band_limit {u delta C : ℝ}
   exact ⟨by simpa using hlim,
     mul_le_mul_of_nonneg_left (log_band_le hu hdelta) hC⟩
 
+
+/-- Uniform eventual price for a finite marked child family, provided
+each prime child is bounded by its literal Chen weight C/(q-2).
+The hypothesis is the exact arithmetic input still to be discharged
+from the W1/W2 labelled family. -/
+theorem marked_child_band_eventual_cost
+    {u delta C eps : ℝ} (hu : 0<u) (hdelta : 0<delta)
+    (hC : 0≤C) (heps : 0<eps)
+    (child : ℕ → ℕ → ℝ)
+    (hchild : ∀ N q, q∈primeInterval N u (u+delta) →
+      child N q≤C/((q:ℝ)-2)) :
+    ∀ᶠ N : ℕ in atTop,
+      (∑ q ∈ primeInterval N u (u+delta),child N q) ≤
+        C*(delta/u)+eps := by
+  have hlim := (scaled_thin_band_limit hu hdelta hC).1
+  have hnear := Metric.tendsto_nhds.1 hlim eps heps
+  filter_upwards [hnear] with N hN
+  rw [Real.dist_eq,abs_lt] at hN
+  have hprice := finite_child_band_bound N u (u+delta) C
+    (child N) (fun q hq => hchild N q hq)
+  have hlog := log_band_le hu hdelta
+  calc
+    _ ≤ C*shiftedMass N u (u+delta) := hprice
+    _ ≤ C*Real.log ((u+delta)/u)+eps := by linarith [hN.2]
+    _ ≤ C*(delta/u)+eps := by
+      exact add_le_add_right
+        (mul_le_mul_of_nonneg_left hlog hC) eps
+
 #print axioms mass_nonneg
 #print axioms shifted_mass_limit
 #print axioms log_band_le
 #print axioms thin_band_limit_bound
 #print axioms finite_child_band_bound
 #print axioms scaled_thin_band_limit
+#print axioms marked_child_band_eventual_cost
 end
 end ImbalancedChen.F079V4ThinBandPrice
