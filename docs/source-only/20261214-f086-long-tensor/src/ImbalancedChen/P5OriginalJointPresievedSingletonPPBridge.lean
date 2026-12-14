@@ -152,7 +152,10 @@ theorem primitive_to_trueLi_error_bound
   rw [heq]
   calc
     _ ≤ |D*(∑ q∈S, f q/(Nat.totient q:ℝ))| +
-        |P5PrimeDivisorMean.correction N S f (fun _=>1)| := abs_sub _ _
+        |P5PrimeDivisorMean.correction N S f (fun _=>1)| := by
+      simpa only [sub_zero,zero_sub,abs_neg] using
+        (abs_sub_le (D*(∑ q∈S, f q/(Nat.totient q:ℝ))) 0
+          (P5PrimeDivisorMean.correction N S f (fun _=>1)))
     _ ≤ |D|*(4*(1+Real.log (N:ℝ)))+4*(1+Real.log (N:ℝ))^2 := by
       rw [abs_mul]
       exact add_le_add (mul_le_mul_of_nonneg_left hmass (abs_nonneg _)) hc
