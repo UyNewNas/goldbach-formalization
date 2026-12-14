@@ -34,4 +34,4 @@ The remaining raw.rev2 gap is no longer this one-coordinate integral identity. I
 The new source is committed. Strict Lean compilation and independent replay remain pending; the available compile task queue has not yet started the queued inspection/build jobs. No formula is marked ACCEPTED by this commit.
 
 
-Latest source commits: `028a89dbfd3dd5f53a71971759b213a1add19a3f` (ordered-tail limit) and `18036a89e88a6382fb63833544c08e1664b802b9` (raw common-history consumer).
+Source files are on the branch `codex/f075-v4-each-20261214`: `ImbalancedChen/F075V4RawLogTailScalar.lean` and `ImbalancedChen/F075V4RawCommonHistory.lean`.
