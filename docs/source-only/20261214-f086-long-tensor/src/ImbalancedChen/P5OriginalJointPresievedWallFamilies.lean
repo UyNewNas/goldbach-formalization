@@ -145,9 +145,8 @@ theorem prefixWall_mem_affineStrip {n m : ℕ} (eta : ℚ) {v : LogFour}
     v ∈ primeAffineWallStrip (markWallLinear n) (markWallHeight n eta)
       (2*wallWidth m) := by
   rcases h with h3 | h1 | h0 | horder | hswitch | hmask
-  · refine ⟨(Fintype.equivFin (MarkWallIndex n)) ?_, ?_⟩
-    · exact MarkWallIndex.prefix 0
-    · simpa [markWallLinear,markWallHeight,markForm,markHeight] using h3
+  · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.prefix 0), ?_⟩
+    simpa [markWallLinear,markWallHeight,markForm,markHeight] using h3
   · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.prefix 1), ?_⟩
     simpa [markWallLinear,markWallHeight,markForm,markHeight] using h1
   · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.prefix 2), ?_⟩
@@ -176,10 +175,10 @@ theorem ownerWall_mem_affineStrip {n m : ℕ} (eta : ℚ) {c : CoarseGrid n} {v 
       (2*wallWidth m) := by
   obtain ⟨i, hwall⟩ := h
   rcases hwall with hlo | hhi
-  · refine ⟨(Fintype.equivFin (MarkWallIndex n)).toFin
+  · refine ⟨(Fintype.equivFin (MarkWallIndex n))
       (MarkWallIndex.owner c i false), ?_⟩
     simpa [markWallLinear,markWallHeight,markForm,markHeight] using hlo
-  · refine ⟨(Fintype.equivFin (MarkWallIndex n)).toFin
+  · refine ⟨(Fintype.equivFin (MarkWallIndex n))
       (MarkWallIndex.owner c i true), ?_⟩
     simpa [markWallLinear,markWallHeight,markForm,markHeight] using hhi
 
@@ -196,7 +195,7 @@ theorem roughGate_mem_affineStrip {r n m : ℕ} {eta : ℚ} {rho : ℝ}
     (h : |row g v-offset (cellEll n eta c) g| ≤ ‖row g‖*wallWidth m) :
     v ∈ primeAffineWallStrip (roughWallLinear r n) (roughWallHeight r n eta rho)
       ((2+∑ g : GateSlot r, ‖row g‖)*wallWidth m) := by
-  refine ⟨(Fintype.equivFin (RoughWallIndex r n)).toFin
+  refine ⟨(Fintype.equivFin (RoughWallIndex r n))
     (RoughWallIndex.gate c ⟨g,hg⟩), ?_⟩
   have hnorm : ‖row g‖ ≤ 2+∑ g : GateSlot r, ‖row g‖ := by
     have hs := Finset.single_le_sum
@@ -218,7 +217,7 @@ theorem roughUpper_mem_affineStrip {r n m : ℕ} {eta : ℚ} {rho : ℝ}
     (h : |v i-cellZeta n eta c| ≤ wallWidth m) :
     v ∈ primeAffineWallStrip (roughWallLinear r n) (roughWallHeight r n eta rho)
       ((2+∑ g : GateSlot r, ‖row g‖)*wallWidth m) := by
-  refine ⟨(Fintype.equivFin (RoughWallIndex r n)).toFin
+  refine ⟨(Fintype.equivFin (RoughWallIndex r n))
     (RoughWallIndex.upper c i), ?_⟩
   exact h.trans (mul_le_mul_of_nonneg_right (by norm_num; positivity)
     (wallWidth_nonneg m))
