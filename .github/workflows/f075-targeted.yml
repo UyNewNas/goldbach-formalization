@@ -62,15 +62,39 @@ jobs:
       - name: Restore pinned Mathlib cache
         run: lake exe cache get
 
-      - name: Strictly build the F075 terminal root and its transitive imports
-        run: lake build ImbalancedChen.F075V4Acceptance
+      - name: Build analytic and physical F075 core (not full acceptance)
+        run: lake build ImbalancedChen.F075V4CoreAcceptance
 
-      - name: Print all F075 terminal types and transitive axiom reports
+      - name: Strict core root types and transitive axiom reports
         run: |
           set -o pipefail
-          lake env lean ImbalancedChen/F075V4Acceptance.lean 2>&1 | tee F075V4Acceptance.log
+          lake env lean -DwarningAsError=true ImbalancedChen/F075V4CoreAcceptance.lean 2>&1 | tee F075V4CoreAcceptance.log
 
-      - name: Independently replay F075 terminal root with leanchecker
+      - name: Independently replay analytic and physical core
+        env:
+          LEANCHECKER_INPUT: 'true'
+          LEAN4CHECKER_INPUT: 'false'
+          LEANCHECKER_ARGS: --verbose ImbalancedChen.F075V4CoreAcceptance
+        run: |
+          LEAN_ACTION_DIR="$RUNNER_TEMP/lean-action-f061402b"
+          "$LEAN_ACTION_DIR/scripts/run_leanchecker.sh"
+
+      - name: Require original F073 certificate source before full acceptance
+        run: |
+          if [ ! -f ImbalancedChen/F073Auto/Final.lean ]; then
+            echo "::error::F075 full numerical acceptance BLOCKED: missing ImbalancedChen/F073Auto/Final.lean. A successful core replay does not discharge this certificate."
+            exit 42
+          fi
+
+      - name: Build the unchanged full F075 terminal root
+        run: lake build ImbalancedChen.F075V4Acceptance
+
+      - name: Strict full F075 terminal types and transitive axiom reports
+        run: |
+          set -o pipefail
+          lake env lean -DwarningAsError=true ImbalancedChen/F075V4Acceptance.lean 2>&1 | tee F075V4Acceptance.log
+
+      - name: Independently replay full F075 terminal root
         env:
           LEANCHECKER_INPUT: 'true'
           LEAN4CHECKER_INPUT: 'false'
