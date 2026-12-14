@@ -26,6 +26,10 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #check f075_third_inherit_eq
 #check f075_fourth_inherit_eq
 #check f075_fifth_inherit_eq
+#check f075_third_inherit_of_missing
+#check f075_fourth_inherit_of_missing
+#check f075_fifth_inherit_of_missing
+#check f075_missing_third_prefix_freezes_chain
 #check exists_f075_actual_joint_gate_reserve
 #check f075_actual_source_row_eq
 #check f075_actual_checkedCap_eq_selected
@@ -99,6 +103,10 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #print axioms f075_third_inherit_eq
 #print axioms f075_fourth_inherit_eq
 #print axioms f075_fifth_inherit_eq
+#print axioms f075_third_inherit_of_missing
+#print axioms f075_fourth_inherit_of_missing
+#print axioms f075_fifth_inherit_of_missing
+#print axioms f075_missing_third_prefix_freezes_chain
 #print axioms exists_f075_actual_joint_gate_reserve
 #print axioms f075_actual_source_row_eq
 #print axioms f075_actual_checkedCap_eq_selected
