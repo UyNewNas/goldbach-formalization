@@ -68,6 +68,7 @@ theorem exists_f075_certified_common_physical_density
       0 < epsilon ∧ epsilon < 1 / 10000 ∧ epsilon < epsilonMax ∧
       0 < tau ∧ tau ≤ tauMax ∧ tau ≤ ordinaryNu * epsilon ^ 2 / 10000 ∧
       ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧ ∀ N : ℕ, N0 ≤ N → Even N →
+        (3 * f075HistoricalMissMass Ta m rho N + f075HistoricalMissMass Th m rho N < delta / 8) ∧
         (∀ d : ℕ, d0 ≤ d →
           |(3 * (actualLowerStageGain Ta m e rho (417 / 5000) 2 N +
                   actualLowerStageGain Ta m e rho (417 / 5000) 3 N +
@@ -138,10 +139,11 @@ theorem exists_f075_certified_common_physical_density
   have hN2 := hNr.trans hNrN
   have hN1 : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
   have hlog := Real.log_pos hN1
-  obtain ⟨hfinite, hr⟩ := hraw N hNrN hEven
+  obtain ⟨hwall, hfinite, hr⟩ := hraw N hNrN hEven
+  rw [show delta / 2 / 4 = delta / 8 by ring] at hwall
   have hfinite' := hfinite
   rw [show delta / 2 / 4 = delta / 8 by ring] at hfinite'
-  refine ⟨hfinite', ?_⟩
+  refine ⟨hwall, hfinite', ?_⟩
   obtain ⟨hminA, hminH, hunitA, hunitH, hdens, hlevelA, hlevelH,
     harithA, harithH⟩ := hphys N hNpN hEven
   dsimp only at hr hdens ⊢
