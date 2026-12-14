@@ -1,6 +1,8 @@
 import V4S07PaidSameFamilyRoot
 import V4MaassSameFamilyInputs
 
+set_option maxHeartbeats 3200000
+
 /-! F041 V4 root application candidate. Preserve the paid S07 consumer,
 the exact Maass/oldspace representatives, the selected R/RD rows and
 all remaining classical inequalities. This is a conditional adapter,
@@ -49,7 +51,6 @@ open private checked_f041_same_family_root_with_S07_paid_energy from V4S07PaidSa
 /-- Feed P19--P25 and P55--P56 into the same existing S07 root.
 The native classical and oldspace inputs remain explicit; the original
 root's R, M, E, t, RM, lambda, RE, RD and δ let block is unchanged. -/
-set_option maxHeartbeats 3200000 in
 theorem v4_checked_f041_root_from_classical_family_inputs
     {ι : Type*} (F : ι → MediumAtom) (B C₀ J₀ : ℕ) {σ κ c₀ : ℝ}
     (hJ : 4 ≤ J₀) (hσ : 0 < σ) (hσmax : σ < 1 / 100) (hκ : 0 ≤ κ)
