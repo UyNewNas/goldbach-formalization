@@ -1,6 +1,6 @@
 import ImbalancedChen.P5OriginalSourceBankPhysicalDensity
 import ImbalancedChen.P2OriginalLowerWCover
-import ImbalancedChen.P2OriginalLowerWOwnerCandidate
+import ImbalancedChen.P2OriginalLowerCompactTraceBinding
 
 /-! F075: the finite lower start table generated from the original endpoint
 list, with causal checked parent caps. This is a geometric realization;
