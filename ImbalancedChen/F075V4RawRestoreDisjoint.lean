@@ -144,9 +144,89 @@ theorem f075_sourceBank_five_gain_disjoint
   intro t hgain ht
   exact hgain (f075_sourceBank_ordinary_five_kernel_zero S box hb t ht)
 
+
+/-- The finite cell's actual incoming third cap lies below the ideal
+third cap on its own projected cell. This needs neither a strict
+second-history margin nor convergence in the mesh. -/
+theorem f075_actual_four_parent_le_ideal
+    (S : CompactStart) (m : ℕ) (e : ℚ) (he : 0 < e)
+    (rho : ℝ) (hrho : 0 ≤ rho)
+    (j : Fin 4 → Fin (m+1)) (t : Fin 4 → ℝ)
+    (ht : t ∈ logPrimeMeshCell (S.epsilon : ℝ)
+      (startCutoff S.start : ℝ) m j)
+    (hmesh : logPrimeMeshStep (S.epsilon : ℝ)
+      (startCutoff S.start : ℝ) m < (e : ℝ)/10) :
+    lowerGainFourOld S m e rho j ≤
+      lowerGainIdealThird S (historicalPrefixProject (by decide : 3 ≤ 4) t) := by
+  change lowerGainThreeNew S m e rho
+      (historicalPrefixProject (by decide : 3 ≤ 4) j) ≤ _
+  exact lowerGainThreeNew_le_ideal S m e he rho hrho
+    (historicalPrefixProject (by decide : 3 ≤ 4) j)
+    (historicalPrefixProject (by decide : 3 ≤ 4) t)
+    (mem_logPrimeMeshCell_historicalPrefixProject (by decide : 3 ≤ 4) ht)
+    hmesh
+
+/-- The ordinary finite fourth cell is disjoint from the actual
+restoration slab, before taking any limit. The finite policy and ideal
+policy are not identified; only the proved comparison is used. -/
+theorem f075_sourceBank_finite_four_disjoint
+    (S : CompactStart) (m : ℕ) (e : ℚ) (he : 0 < e)
+    (rho : ℝ) (hrho : 0 ≤ rho)
+    (hmesh : logPrimeMeshStep (S.epsilon : ℝ)
+      (startCutoff S.start : ℝ) m < (e : ℝ)/10)
+    (j : Fin 4 → Fin (m+1))
+    (box : RestoreBox) (hb : box ∈ sourceBank) :
+    Disjoint
+      (logPrimeMeshCell (S.epsilon : ℝ) (startCutoff S.start : ℝ) m j ∩
+        primeAffineGateRegion lowerGainFourForms
+          (lowerGainFourBounds (baselineCap rho) (lowerGainFourOld S m e rho j)))
+      (m800Region box (qA0 box : ℝ) (qA1 box : ℝ)) := by
+  apply Set.disjoint_left.mpr
+  intro t hcell hr
+  have hc := f075_actual_four_parent_le_ideal S m e he rho hrho j t hcell.1 hmesh
+  have hg := (mem_lowerGainFourRegion (baselineCap rho)
+    (lowerGainFourOld S m e rho j) t).mp hcell.2
+  have hbnd := f075_sourceBank_ideal_four_rejected S box hb t hr
+  have hp : (0 : ℝ) < (13977600 : ℝ)⁻¹ := by norm_num
+  linarith only [hc, hg.2.2, hbnd, hp]
+
+/-- Every actual finite fifth cell carries the same projected incoming
+third cap. The fourth restoration slab excludes that entire descendant
+cell whenever its fourth prefix is in the slab. -/
+theorem f075_sourceBank_finite_five_disjoint
+    (S : CompactStart) (m : ℕ) (e : ℚ) (he : 0 < e)
+    (rho : ℝ) (hrho : 0 ≤ rho)
+    (hmesh : logPrimeMeshStep (S.epsilon : ℝ)
+      (startCutoff S.start : ℝ) m < (e : ℝ)/10)
+    (j : Fin 5 → Fin (m+1))
+    (box : RestoreBox) (hb : box ∈ sourceBank) :
+    Disjoint (lowerGainFiveRegion S m e rho j)
+      ((historicalPrefixProject (by decide : 4 ≤ 5)) ⁻¹'
+        m800Region box (qA0 box : ℝ) (qA1 box : ℝ)) := by
+  apply Set.disjoint_left.mpr
+  intro t hcell hr
+  let j4 := historicalPrefixProject (by decide : 4 ≤ 5) j
+  let t4 := historicalPrefixProject (by decide : 4 ≤ 5) t
+  have ht4 : t4 ∈ logPrimeMeshCell (S.epsilon : ℝ)
+      (startCutoff S.start : ℝ) m j4 :=
+    mem_logPrimeMeshCell_historicalPrefixProject (by decide : 4 ≤ 5) hcell.1
+  have hc := f075_actual_four_parent_le_ideal S m e he rho hrho j4 t4 ht4 hmesh
+  change lowerGainFiveThird S m e rho j ≤
+    lowerGainIdealThird S (historicalPrefixProject (by decide : 3 ≤ 4) t4) at hc
+  have hg := (mem_lowerGainFiveRegion (baselineCap rho)
+    (lowerGainFiveThird S m e rho j) t).mp hcell.2
+  have hbnd := f075_sourceBank_ideal_four_rejected S box hb t4 hr
+  change lowerGainIdealThird S (historicalPrefixProject (by decide : 3 ≤ 4) t4) +
+    (13977600 : ℝ)⁻¹ < t 0 + t 1 + t 2 + 3*t 3 at hbnd
+  have hp : (0 : ℝ) < (13977600 : ℝ)⁻¹ := by norm_num
+  linarith only [hc, hg.2.2, hbnd, hp]
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_sourceBank_ideal_four_rejected
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_sourceBank_four_gain_disjoint
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_sourceBank_five_gain_disjoint
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_sourceBank_finite_four_disjoint
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_sourceBank_finite_five_disjoint
