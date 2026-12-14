@@ -24,7 +24,7 @@ private theorem f075_strictSquares_mono {a b T : ℝ} (hab : a ≤ b)
   | nil => trivial
   | cons x xs ih =>
     change T + 2 * x < a ∧ strictSquareGates a (T+x) xs at hx
-    exact ⟨hx.1.trans_le hab, ih (T+x) hx.2⟩
+    exact ⟨hx.1.trans_le hab, ih hx.2⟩
 
 /-- Every finite list of actual strict square tests permits a positive
 common inward cap reserve, including the empty continuation. -/
@@ -54,7 +54,7 @@ private theorem f075_history_mono (S : CompactStart) {m : ℕ}
   · simp only [historicalGate, h3, if_true] at hg ⊢
     exact hg.trans_le hab
   · by_cases h4 : rank.val = 4
-    · simp only [historicalGate, h3, h4, if_false, if_true] at hg ⊢
+    · simp [historicalGate, h3, h4] at hg ⊢
       exact hg.trans_le hab
     · simp [historicalGate, h3, h4]
 
@@ -67,7 +67,7 @@ private theorem f075_history_positive_margin (S : CompactStart) {m : ℕ}
     exact ⟨(parent - (cellUpper S m (code 0).1 +
       3 * cellUpper S m (code 1).1))/2, by linarith only [hg], by linarith only [hg]⟩
   · by_cases h4 : rank.val = 4
-    · simp only [historicalGate, h3, h4, if_false, if_true] at hg ⊢
+    · simp [historicalGate, h3, h4] at hg ⊢
       exact ⟨(parent - (cellUpper S m (code 0).1 + cellUpper S m (code 1).1 +
         cellUpper S m (code 2).1 + 3 * cellUpper S m (code 3).1))/2,
         by linarith only [hg], by linarith only [hg]⟩
@@ -203,6 +203,7 @@ theorem exists_f075_actual_fresh_gate_margin (S : CompactStart) (m : ℕ)
 reserve. This parameter is deliberately NOT named the final cover m0:
 the inherited, restored and complete valid-label cover obligations
 remain separate. -/
+set_option maxHeartbeats 1000000 in
 theorem exists_f075_both_actual_fresh_gate_margin (Sa Sh : CompactStart)
     (m : ℕ) (e : ℚ) (rho : ℝ) :
     ∃ d : ℝ, 0 < d ∧
@@ -216,11 +217,15 @@ theorem exists_f075_both_actual_fresh_gate_margin (Sa Sh : CompactStart)
   obtain ⟨dh, hdh, hh⟩ := exists_f075_actual_fresh_gate_margin Sh m e rho
   refine ⟨min da dh, lt_min hda hdh, ?_⟩
   intro S hS rank code k hk
-  rcases hS with rfl | rfl
-  · exact f075_freshGateMargin_mono Sa rank _ e _ k
-      (min_le_left _ _) (ha rank code k hk)
-  · exact f075_freshGateMargin_mono Sh rank _ e _ k
-      (min_le_right _ _) (hh rank code k hk)
+  rcases hS with hS | hS
+  · subst S
+    exact f075_freshGateMargin_mono Sa rank (prefixCode rank.val code) e
+      (f075SourceIncomingCap Sa e rho rank code) k
+      (min_le_left da dh) (ha rank code k hk)
+  · subst S
+    exact f075_freshGateMargin_mono Sh rank (prefixCode rank.val code) e
+      (f075SourceIncomingCap Sh e rho rank code) k
+      (min_le_right da dh) (hh rank code k hk)
 
 
 end
