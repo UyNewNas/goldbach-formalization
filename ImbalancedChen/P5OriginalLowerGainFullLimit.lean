@@ -1469,7 +1469,8 @@ private theorem f075_tail_snoc_membership {k : ℕ} (h epsilon u : ℝ)
     have hu : u ∈ Ioo (0 : ℝ) h := by
       simpa only [Fin.snoc_last] using hd.1 (Fin.last k) (mem_univ _)
     have he : u < epsilon := by
-      simpa only [Fin.snoc_last] using hd.2
+      have hh' : (Fin.snoc v u) (Fin.last k) < epsilon := hd.2
+      simpa only [Fin.snoc_last] using hh'
     obtain ⟨hv, hb⟩ := (f075_strictAnti_snoc_iff v u).mp ho
     refine ⟨⟨hu, he⟩, hv, fun i => ⟨hb i, ?_⟩⟩
     have hi : v i ∈ Ioo (0 : ℝ) h := by
@@ -1486,7 +1487,9 @@ private theorem f075_tail_snoc_membership {k : ℕ} (h epsilon u : ℝ)
         have hi : v i ∈ Ioo (0 : ℝ) h :=
           ⟨hu.1.trans (hv.2 i).1, (hv.2 i).2⟩
         simpa only [Fin.snoc_castSucc] using hi
-    · simpa only [Fin.snoc_last] using he
+    · change (Fin.snoc v u) (Fin.last k) < epsilon
+      rw [Fin.snoc_last]
+      exact he
 
 /-- Fubini on the ACTUAL tail domain, splitting off precisely the
 smallest coordinate. The inner slice is ordered, not a Cartesian cube.
@@ -1513,7 +1516,7 @@ theorem f075_orderedTailIntegral_slice_and_integrable (k : ℕ) {h : ℝ} (hh : 
       ((volume : Measure ℝ).prod (volume : Measure (Fin k → ℝ))) :=
     (hp.integrable_comp_emb e.symm.measurableEmbedding).2 hf
   have he (u : ℝ) (v : Fin k → ℝ) : e.symm (u,v) = Fin.snoc v u := by
-    change Fin.insertNth (Fin.last k) u v = Fin.snoc v u
+    change (Fin.last k).insertNth (α := fun _ => ℝ) u v = Fin.snoc v u
     exact Fin.insertNth_last' u v
   have hpoint (u : ℝ) (v : Fin k → ℝ) :
       f (e.symm (u,v)) =
@@ -1531,10 +1534,16 @@ theorem f075_orderedTailIntegral_slice_and_integrable (k : ℕ) {h : ℝ} (hh : 
     rw [hval]
     change (if Fin.snoc v u ∈ f075TailDomain k h epsilon ∧
       StrictAnti (Fin.snoc v u) then ∏ i : Fin k, 1 / v i else 0) = _
-    rw [propext (f075_tail_snoc_membership h epsilon u v)]
-    by_cases hu : u ∈ Ioo (0 : ℝ) h ∩ Iio epsilon <;>
-      by_cases hv : v ∈ f075PrefixSliceDomain k u h <;>
-      simp [Set.indicator_apply, hu, hv]
+    have hi := f075_tail_snoc_membership h epsilon u v
+    by_cases hu : u ∈ Ioo (0 : ℝ) h ∩ Iio epsilon
+    · by_cases hv : v ∈ f075PrefixSliceDomain k u h
+      · rw [if_pos (hi.mpr ⟨hu,hv⟩), if_pos hu, Set.indicator_of_mem hv]
+      · have hn : ¬ (Fin.snoc v u ∈ f075TailDomain k h epsilon ∧ StrictAnti (Fin.snoc v u)) :=
+          fun H => hv (hi.mp H).2
+        rw [if_neg hn, if_pos hu, Set.indicator_of_notMem hv]
+    · have hn : ¬ (Fin.snoc v u ∈ f075TailDomain k h epsilon ∧ StrictAnti (Fin.snoc v u)) :=
+        fun H => hu (hi.mp H).1
+      rw [if_neg hn, if_neg hu]
   have hsection (u : ℝ) :
       (∫ v : Fin k → ℝ, f (e.symm (u,v))) =
         (Ioo (0 : ℝ) h ∩ Iio epsilon).indicator
@@ -1640,7 +1649,7 @@ theorem f075_strictAnti_cons_iff {k : ℕ} (x : ℝ) (v : Fin k → ℝ) :
   · intro hv
     refine ⟨?_, ?_⟩
     · intro i j hij
-      simpa only [Fin.cons_succ] using hv (show i.succ < j.succ from hij)
+      simpa only [Fin.cons_succ] using hv (show i.succ < j.succ from Fin.succ_lt_succ_iff.mpr hij)
     · intro i
       simpa only [Fin.cons_zero, Fin.cons_succ] using hv
         (show (0 : Fin (k+1)) < i.succ from Nat.zero_lt_succ _)
@@ -1654,7 +1663,7 @@ theorem f075_strictAnti_cons_iff {k : ℕ} (x : ℝ) (v : Fin k → ℝ) :
       cases j using Fin.cases with
       | zero => exact (not_lt_of_ge (Fin.zero_le _) hij).elim
       | succ j =>
-        simpa only [Fin.cons_succ] using hv (show i < j from hij)
+        simpa only [Fin.cons_succ] using hv (Fin.succ_lt_succ_iff.mp hij)
 
 theorem f075_prefixSlice_cons_mem {k : ℕ} (u h x : ℝ) (v : Fin k → ℝ) :
     Fin.cons x v ∈ f075PrefixSliceDomain (k+1) u h ↔
@@ -1662,7 +1671,8 @@ theorem f075_prefixSlice_cons_mem {k : ℕ} (u h x : ℝ) (v : Fin k → ℝ) :
   constructor
   · intro hx
     change StrictAnti (Fin.cons x v) ∧
-      ∀ i, u < Fin.cons x v i ∧ Fin.cons x v i < h at hx
+      ∀ i : Fin (k+1), u < (Fin.cons (α := fun _ => ℝ) x v) i ∧
+        (Fin.cons (α := fun _ => ℝ) x v) i < h at hx
     obtain ⟨hv, hlt⟩ := (f075_strictAnti_cons_iff x v).mp hx.1
     have hxh : u < x ∧ x < h := by
       simpa only [Fin.cons_zero] using hx.2 0
@@ -1674,7 +1684,7 @@ theorem f075_prefixSlice_cons_mem {k : ℕ} (u h x : ℝ) (v : Fin k → ℝ) :
     refine ⟨(f075_strictAnti_cons_iff x v).mpr ⟨hv.1, fun i => (hv.2 i).2⟩, ?_⟩
     intro i
     cases i using Fin.cases with
-    | zero => simpa only [Fin.cons_zero] using hx
+    | zero => simpa only [Fin.cons_zero, Set.mem_Ioo] using hx
     | succ i =>
       simpa only [Fin.cons_succ] using
         (show u < v i ∧ v i < h from ⟨(hv.2 i).1, (hv.2 i).2.trans hx.2⟩)
@@ -1718,7 +1728,7 @@ theorem f075_prefixSliceIntegral_succ (k : ℕ) {u h : ℝ} (hu : 0 < u) (huh : 
       ((volume : Measure ℝ).prod (volume : Measure (Fin k → ℝ))) :=
     (hp.integrable_comp_emb e.symm.measurableEmbedding).2 hf
   have he (x : ℝ) (v : Fin k → ℝ) : e.symm (x,v) = Fin.cons x v := by
-    change Fin.insertNth (0 : Fin (k+1)) x v = Fin.cons x v
+    change (0 : Fin (k+1)).insertNth (α := fun _ => ℝ) x v = Fin.cons x v
     rw [Fin.insertNth_zero]
   have hpoint (x : ℝ) (v : Fin k → ℝ) :
       f (e.symm (x,v)) =
@@ -1729,7 +1739,7 @@ theorem f075_prefixSliceIntegral_succ (k : ℕ) {u h : ℝ} (hu : 0 < u) (huh : 
     rw [he]
     by_cases hx : x ∈ Ioo u h <;>
       by_cases hv : v ∈ f075PrefixSliceDomain k u x <;>
-      simp [f, D, Set.indicator_apply, f075_prefixSlice_cons_mem, hx, hv, Fin.prod_univ_succ]
+      simp [f, D, f075_prefixSlice_cons_mem, hx, hv, Fin.prod_univ_succ, mul_comm]
   calc
     f075PrefixSliceIntegral (k+1) u h = ∫ t, f t := by
       exact (integral_indicator hD).symm
@@ -1775,14 +1785,16 @@ private theorem f075_log_difference_power_hasDerivAt
         (Nat.factorial k : ℝ))) x := by
   have hp := (((Real.hasDerivAt_log hx.ne').sub_const (Real.log u)).pow
     (k+1)).div_const (Nat.factorial (k+1) : ℝ)
-  convert hp using 1
-  simp only [Pi.pow_apply, Nat.add_sub_cancel, Nat.factorial_succ, Nat.cast_mul]
   have hk : (Nat.factorial k : ℝ) ≠ 0 := by
     exact_mod_cast Nat.factorial_ne_zero k
   have hsucc : ((k : ℝ) + 1) ≠ 0 := by positivity
-  push_cast
-  field_simp [hx.ne', hk, hsucc]
-  <;> ring
+  convert hp using 1 <;>
+    first
+    | rfl
+    | (simp only [Pi.pow_apply, Nat.add_sub_cancel, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one] <;>
+        field_simp [hx.ne', hk, hsucc] <;> ring)
+    | (field_simp [hx.ne', hk, hsucc] <;> ring)
+
 
 /-- The exact positive-interval logarithmic primitive. The interval
 endpoints are not sent to zero in this step. -/
@@ -1836,6 +1848,7 @@ theorem f075_prefixSliceIntegral_exact (k : ℕ) {u h : ℝ}
           ((Real.log (x / u)) ^ k / (Nat.factorial k : ℝ)) := by
         apply setIntegral_congr_fun measurableSet_Ioo
         intro x hx
+        change (1 / x) * f075PrefixSliceIntegral k u x = _
         rw [ih hx.1.le]
       _ = _ := f075_integral_log_prefix_succ k hu huh
 
@@ -1912,6 +1925,8 @@ theorem f075_logTailPrimitive_tendsto_zero (k : ℕ) {h : ℝ} (hh : 0 < h) :
         (Nat.factorial j : ℝ)
   simp only [Finset.sum_const_zero] at hsum
   refine hsum.congr' (Eventually.of_forall (fun u => ?_))
+  change (∑ j ∈ Finset.range (k+1), (u * (Real.log h - Real.log u)^j) /
+      (Nat.factorial j : ℝ)) = u * f075LogTailPolynomial (k+1) (Real.log h - Real.log u)
   unfold f075LogTailPolynomial
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
@@ -1951,14 +1966,16 @@ private theorem f075_logTailTerm_hasDerivAt (k : ℕ) (h u : ℝ) (hu : 0 < u) :
   have hp := (Real.hasDerivAt_log hu.ne').const_sub (Real.log h)
   have hd := ((hasDerivAt_id u).mul (hp.pow (k+1))).div_const
     (Nat.factorial (k+1) : ℝ)
-  convert hd using 1
-  simp only [id_eq, Pi.pow_apply, Nat.add_sub_cancel, Nat.factorial_succ, Nat.cast_mul]
   have hk : (Nat.factorial k : ℝ) ≠ 0 := by
     exact_mod_cast Nat.factorial_ne_zero k
   have hs : ((k : ℝ) + 1) ≠ 0 := by positivity
-  push_cast
-  field_simp [hu.ne', hk, hs]
-  <;> ring
+  convert hd using 1 <;>
+    first
+    | rfl
+    | (simp only [id_eq, Pi.pow_apply, Nat.add_sub_cancel, Nat.factorial_succ, Nat.cast_mul, Nat.cast_add, Nat.cast_one] <;>
+        field_simp [hu.ne', hk, hs] <;> ring)
+    | (field_simp [hu.ne', hk, hs] <;> ring)
+
 
 theorem f075_logTailPrimitive_hasDerivAt (k : ℕ) (h u : ℝ) (hu : 0 < u) :
     HasDerivAt
@@ -1966,7 +1983,7 @@ theorem f075_logTailPrimitive_hasDerivAt (k : ℕ) (h u : ℝ) (hu : 0 < u) :
       ((Real.log h - Real.log u)^k / (Nat.factorial k : ℝ)) u := by
   induction k with
   | zero =>
-      simpa [f075LogTailPolynomial] using (hasDerivAt_id u)
+      simpa [f075LogTailPolynomial, id] using (hasDerivAt_id u)
   | succ k ih =>
       have hterm := f075_logTailTerm_hasDerivAt k h u hu
       have hadd := ih.add hterm
@@ -1981,7 +1998,7 @@ theorem f075_logTailPrimitive_hasDerivAt (k : ℕ) (h u : ℝ) (hu : 0 < u) :
         simp only [f075LogTailPolynomial, Finset.sum_range_succ (n := k+1)]
         ring
       rw [heq]
-      convert hadd using 1 <;> ring
+      convert hadd using 1 <;> first | rfl | (dsimp only <;> ring) | ring
 
 /-- Exact improper logarithmic moment, with a genuine zero endpoint
 limit and independently proved integrability. -/
@@ -2269,7 +2286,6 @@ theorem exists_f075_explicit_cutoff_index
   let Th := lowerGainCutoffStart Sh.start n
   have hb := hn0 n hn
   obtain ⟨hpos, hbound⟩ := f075_six_actual_cutoff_explicit Sa Sh Ta Th rfl rfl rfl
-  dsimp only at hpos hbound
   change f075SixCutoffBudget (Ta.epsilon : ℝ) < eta at hb
   unfold f075SixCutoffBudget at hb
   dsimp only
