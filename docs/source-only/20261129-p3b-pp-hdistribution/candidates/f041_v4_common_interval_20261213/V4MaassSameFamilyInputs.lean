@@ -25,13 +25,14 @@ open ActualCompactBruhatKernel20261025a (horizontalPoint)
 suppliers to one classical family, keeping the P19--P25 literal binders.
 The classical approximation premise is exactly the premise of M.complete,
 not an assumption of completeness in the Lean annihilator. -/
+set_option maxHeartbeats 1600000 in
 theorem v4_maass_same_classical_family_inputs
     {JMaass : ℕ+ → Type}
     (eigenvalue : ∀ z, JMaass z → ℝ)
     (φ : ∀ z : ℕ+, JMaass z → ℍ → ℂ)
     (hφ : ∀ z r (γ : CongruenceSubgroup.Gamma0 z.val) (w : ℍ),
       φ z r (γ • w) = φ z r w)
-    (hL2 : ∀ z r, MemLp (fun w : reducedCarrier z.val => φ z r w) 2
+    (hL2 : ∀ (z : ℕ+) (r : JMaass z), MemLp (fun w : reducedCarrier z.val => φ z r w) 2
       (reducedCarrierMeasure z.val))
     (hClassicalZero : ∀ z r (g : SL(2, ℤ)), ∀ᵐ y ∂((volume : Measure ℝ).restrict (Ioi (0 : ℝ))),
       (if hy : 0 < y then ∫ x in Ico (0 : ℝ) 1,
