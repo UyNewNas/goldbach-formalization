@@ -1,6 +1,6 @@
 import ImbalancedChen.F075V4CertifiedCommonPhysical
 import ImbalancedChen.F075V4RawPhysicalCommon
-import ImbalancedChen.F075V4NativeLabelCover
+import ImbalancedChen.F075V4RestoredOwnerWall
 
 /-!
 Dedicated F075 verification root. No global root or unrelated build queue
@@ -43,6 +43,12 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #check f075_native_retained_W_cover_or_wall
 #check f075_active_compact_owner_third_retained
 #check f075_active_compact_owner_W_cover_or_wall
+#check f075_restored_owner_original_or_slab
+#check f075_secondCubeWall_apply
+#check f075_secondCubeWall_ne_zero
+#check exists_f075_secondCubeWall_mass_lt
+#check f075_historical_miss_mass_le_wall
+#check exists_f075_historical_miss_mass_lt
 #check F075RawHistoryCertificate
 #check exists_f075_raw_physical_common
 #check f075_raw_rev1_actual_source_uniform_Ioc
@@ -94,6 +100,12 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #print axioms f075_native_retained_W_cover_or_wall
 #print axioms f075_active_compact_owner_third_retained
 #print axioms f075_active_compact_owner_W_cover_or_wall
+#print axioms f075_restored_owner_original_or_slab
+#print axioms f075_secondCubeWall_apply
+#print axioms f075_secondCubeWall_ne_zero
+#print axioms exists_f075_secondCubeWall_mass_lt
+#print axioms f075_historical_miss_mass_le_wall
+#print axioms exists_f075_historical_miss_mass_lt
 #print axioms F075RawHistoryCertificate
 #print axioms exists_f075_raw_physical_common
 #print axioms f075_raw_rev1_actual_source_uniform_Ioc
