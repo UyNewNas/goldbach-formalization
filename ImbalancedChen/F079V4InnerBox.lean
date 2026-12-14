@@ -1,4 +1,5 @@
 import Mathlib.Tactic
+import ImbalancedChen.F079V4ThinBandPrice
 
 /-! F079.box: strict inner box cutoff geometry and count sandwich.
 The actual finite affine partition, ordinary sieve licenses and thin-band
@@ -62,8 +63,40 @@ theorem thin_band_transfer {old trimmed band lower upper cost : ℝ}
     lower-cost ≤ old ∧ old ≤ upper := by
   constructor <;> linarith
 
+
+/-- Actual labelled-count transfer once the band is decomposed into
+prime children and each child has the Chen reciprocal price C/(q-2).
+The analytic thin-band cost is now supplied by F079V4ThinBandPrice;
+only the arithmetic decomposition and per-prime child bound remain. -/
+theorem marked_thin_band_transfer
+    {u delta C eps : ℝ} (hu : 0<u) (hdelta : 0<delta)
+    (hC : 0≤C) (heps : 0<eps)
+    (old trimmed lower upper : ℕ → ℝ)
+    (child : ℕ → ℕ → ℝ)
+    (hdecomp : ∀ N,
+      trimmed N = old N +
+        ∑ q ∈ primeInterval N u (u+delta),child N q)
+    (hchild0 : ∀ N q, q∈primeInterval N u (u+delta) → 0≤child N q)
+    (hchild : ∀ N q, q∈primeInterval N u (u+delta) →
+      child N q≤C/((q:ℝ)-2))
+    (hlower : ∀ N, lower N≤trimmed N)
+    (hupper : ∀ N, trimmed N≤upper N) :
+    ∀ᶠ N : ℕ in atTop,
+      lower N-(C*(delta/u)+eps)≤old N ∧ old N≤upper N := by
+  have hcost := F079V4ThinBandPrice.marked_child_band_eventual_cost
+    hu hdelta hC heps child hchild
+  filter_upwards [hcost] with N hN
+  have hband0 : 0≤
+      ∑ q ∈ primeInterval N u (u+delta),child N q := by
+    apply Finset.sum_nonneg
+    intro q hq
+    exact hchild0 N q hq
+  have hband := hdecomp N
+  constructor <;> nlinarith
+
 #print axioms constant_permission
 #print axioms ratio_variation
 #print axioms cutoff_sandwich
 #print axioms thin_band_transfer
+#print axioms marked_thin_band_transfer
 end ImbalancedChen.F079V4InnerBox
