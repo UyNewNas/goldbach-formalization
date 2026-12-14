@@ -333,7 +333,8 @@
     "round12_pinned_source_extraction": {
       "task_id": "330a93cdd6074263a0188816b9871d8d",
       "state": "queued",
-      "scope": "Check exact pinned upstream git blob in local dependency clones and extract bounded MathlibNt source import closure into new isolated directory, with topological order, source hashes and git blobs. No builds or donor writes; reuse historical objects first."
+      "scope": "Check exact pinned upstream git blob in local dependency clones and extract bounded MathlibNt source import closure into new isolated directory, with topological order, source hashes and git blobs. No builds or donor writes; reuse historical objects first.",
+      "known_defect": "Initial queued command stops at a leading block comment. In pinned Chen1973Lemma6Equation19UniformMoments this omits the actual import of Chen1973Lemma6Equation19MomentTransport. Do not use its output as a complete source closure even if exit code is zero."
     },
     "p24_p25_minimal_import_probe": {
       "task_id": "fea8b829935b4707a360822503599e66",
@@ -345,6 +346,24 @@
       "native_pde_olean_sha256": "ab76b992d9efbaf0cc177983e28123909ee3dd6a8137b59d8411a408e3a6e244",
       "policy": "No new mathematical declaration added to the Git branch; exact existing theorem extracted into isolated scratch module. No alternative originalFrame or eigenvalue. Strict probe only; kernel replay, source/object provenance, actual family and literal signature checks are still required.",
       "formal_signature_accepted": false
+    },
+    "round13_corrected_source_inventory": {
+      "script": "extract-pinned-mathlibnt-closure.py",
+      "script_commit": "ff057aa40e473d71702950260bb974919388c307",
+      "script_blob": "b5ea483bc97e8f360110396c94775eaac1b3c6f3",
+      "state": "SOURCE_READY_NOT_SUBMITTED",
+      "local_parser_tests": "7 Python logic cases passed including nested comments, copyright header of the real pinned module, multiple imports and private theorem boundary; not full script execution on pinned repository or Lean compile",
+      "verified_edge": {
+        "from": "MathlibNt.AnalyticNumberTheory.Chen1973.Chen1973Lemma6Equation19UniformMoments",
+        "from_blob": "677bd947fa3bddc7b64be08eb472379eec962953",
+        "to": "MathlibNt.AnalyticNumberTheory.Chen1973.Chen1973Lemma6Equation19MomentTransport",
+        "to_blob": "cb62caa230fd90adc224b87336588948f1929bd4",
+        "next_imports": [
+          "MathlibNt.AnalyticNumberTheory.Chen1973.Chen1973Lemma6Equation19",
+          "Mathlib.Analysis.Complex.Liouville"
+        ]
+      },
+      "policy": "Use pinned git bytes, skip nested comments and record source blob/hashes; reject unsupported import syntax. Cross-check with Lean module headers. Existing three jobs remain queued; avoid additional queue pressure. Original V4 Maass dependencies unchanged; no V3 promotion."
     }
   },
   "recovery": {
