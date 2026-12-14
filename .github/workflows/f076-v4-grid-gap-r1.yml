@@ -1,0 +1,74 @@
+name: F076 V4 actual grid gap R1
+on:
+  push:
+    branches: [codex/f076-f082-v4-20261213]
+    paths: ['.github/workflows/f076-v4-grid-gap-r1.yml']
+permissions:
+  contents: read
+concurrency:
+  group: f076-v4-grid-gap-r1
+  cancel-in-progress: false
+jobs:
+  strict:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify pinned project and analytic sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.33.0-rc1"
+      - name: Install pinned Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+      - name: Restore exact Lake dependency graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "e4c91783ca8e6a7c693ae624ade32fd22d4e43c1"
+          test "$(git -C .lake/packages/goldbach rev-parse HEAD)" = "09b97db5764ade1246bfb77206baa1b124760958"
+          cd .lake/packages/mathlib
+          lake exe cache get Mathlib.Tactic Mathlib.Data.Nat.Totient Mathlib.Analysis.SpecialFunctions.Log.Summable Mathlib.Analysis.PSeries Mathlib.Data.Nat.PrimeFin Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset Mathlib.Tactic.Linarith Lean.Elab.Tactic.NormCast Lean.Elab.Tactic.Omega Mathlib.Topology.UniformSpace.LocallyUniformConvergence Mathlib.Topology.MetricSpace.Pseudo.Basic
+          cd "$GITHUB_WORKSPACE"
+      - name: Build actual pinned Mertens supplier
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build goldbach:MathlibNt.SieveTheory.Arithmetic.MertensTheorem goldbach:PrimeNumberTheoremAnd.Consequences
+      - name: Strictly compile original singular series and F076 chain
+        shell: bash
+        run: |
+          set -euo pipefail
+          R="$RUNNER_TEMP/f076-grid-gap-r1-receipt"
+          mkdir -p "$R"
+          lean --version | tee "$R/lean-version.txt"
+          export LEAN_PATH="$PWD:$PWD/.lake/build/lib/lean:$(lake env printenv LEAN_PATH)"
+          modules=(NormalizationGrowth SingularSeries F076V4EulerBinding F076V4Normalization F076V4CommonLevel F076V4MassDomain F076V4UniformMesh F076V4AffineWall F076V4MeshCover F076V4WallMass F076V4OuterMass F076V4MeshSigns F076V4ProductMesh F076V4DomainKernel F076V4BoxEnvelope F076V4RectangleMass F076V4GridUnion F076V4WallFibre F076V4WallOuterBound F076V4AllWallPayment F076V4EnvelopeMass F076V4GridCompact F076V4GridGap)
+          status=0
+          for m in "${modules[@]}"; do
+            src="ImbalancedChen/$m.lean"
+            echo "CHECK=$m"
+            if lean -DwarningAsError=true -DautoImplicit=false -o "ImbalancedChen/$m.olean" "$src" 2>&1 | tee "$R/$m.log"; then
+              sha256sum "$src" "ImbalancedChen/$m.olean" | tee -a "$R/hashes.txt"
+              echo "PASS=$m" | tee -a "$R/status.txt"
+            else
+              echo "FAIL=$m" | tee -a "$R/status.txt"
+              status=1
+            fi
+          done
+          exit "$status"
+      - name: Retain compiler evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f076-v4-grid-gap-r1-receipt
+          path: ${{ runner.temp }}/f076-receipt/
+          if-no-files-found: warn
+          retention-days: 7
