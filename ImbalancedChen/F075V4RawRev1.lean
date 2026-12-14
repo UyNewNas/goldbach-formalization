@@ -220,7 +220,7 @@ sums converge uniformly to their genuine positive source series. Dini is
 applied only after the positive truncation has been fixed. -/
 theorem f075_raw_rev1_odd_partial_sums_uniform_on_compact
     {H : Section13HatLayers} (hH : Section13HatSourceContract H)
-    {S : ℝ} (hS : 3 ≤ S) :
+    {S : ℝ} :
     TendstoUniformlyOn
       (fun m s => suzukiOddSourceUpperPartialSum m s)
       suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) S) := by
@@ -257,15 +257,32 @@ theorem f075_raw_rev1_odd_partial_sums_uniform_on_compact
 Section-13 source contract. The chosen compact interval [3,4] is a fixed
 nonempty subinterval of the source range, independent of the physical
 small-prime cutoff. -/
-theorem f075_raw_rev1_actual_source_uniform_on_compact (S : ℝ)
-    (hS : 3 ≤ S) :
+theorem f075_raw_rev1_actual_source_uniform_on_compact (S : ℝ) :
     TendstoUniformlyOn
       (fun m s => suzukiOddSourceUpperPartialSum m s)
       suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) S) :=
   f075_raw_rev1_odd_partial_sums_uniform_on_compact
-    jr1965Section13HatSourceContract hS
+    jr1965Section13HatSourceContract
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_actual_source_uniform_on_compact
+
+/-- Subtract the finite positive odd prefix before estimating. The exact
+first-cube identity gives the same scaled residual at s and at 3. -/
+theorem f075_raw_rev1_first_cube_error_identity
+    (m : ℕ) (hm : 1 ≤ m) {s : ℝ} (hs1 : 1 < s) (hs3 : s ≤ 3) :
+    s * (suzukiProposition118SourceTPlus s -
+          suzukiOddSourceUpperPartialSum m s) =
+      3 * (suzukiProposition118SourceTPlus 3 -
+          suzukiOddSourceUpperPartialSum m 3) := by
+  have hs0 : 0 < s := by linarith
+  have hsource := f075_raw_rev1_source_factor_reassign_to_three
+    jr1965Section13HatSourceContract hs1 hs3
+  have hsource' : s * (1 + suzukiProposition118SourceTPlus s) =
+      3 * (1 + suzukiProposition118SourceTPlus 3) := by
+    rw [hsource]
+    field_simp [hs0.ne']
+  have hpartial := f075_raw_rev1_partial_sum_first_cube m hm hs1 hs3
+  nlinarith only [hsource', hpartial]
 
 /-- The compact-uniform source estimate extends to the full open lower
 endpoint 1<s, using first-cube reindexing, not Dini at a singular boundary.
