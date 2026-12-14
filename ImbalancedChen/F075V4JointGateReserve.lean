@@ -14,15 +14,29 @@ open P2OriginalLowerSelectedCapConstructor (Code prefixCode)
 open P2OriginalLowerCompactStartCapConstructor
 open P2PhysicalIncomingPrefixCells (CapChoice)
 
+/-- A literal missing row freezes at the unchanged incoming cap.
+Keep the parent opaque; in particular, do not unfold the already
+chosen third and fourth caps while rewriting a successor row. -/
+private theorem f075_checkedCap_of_none (S : CompactStart) {m : ℕ}
+    (table : P2OriginalLowerSelectedCapConstructor.BranchTable m)
+    (rank : Fin 6) (parent : ℝ) (code : Code m)
+    (h : table.row rank (prefixCode rank.val code) = none) :
+    checkedCap S table rank parent code = parent := by
+  unfold checkedCap checkedChoice
+  rw [h]
+  rfl
+
 /-- A missing third source row preserves the actual seed cap. -/
 theorem f075_third_inherit_eq (S : CompactStart) {m : ℕ}
     (e : ℚ) (rho : ℝ) (code : Code m)
     (hn : lowerSourceIndex S 3 (prefixCode 3 code) e (baselineCap rho) = none) :
     cap3 S (originalLowerSourceTable S m e rho) rho code = baselineCap rho := by
-  unfold cap3 checkedCap checkedChoice
-  simp only [show (3 : Fin 6).val = 3 from rfl]
+  change checkedCap S (originalLowerSourceTable S m e rho) 3
+    (baselineCap rho) code = baselineCap rho
+  apply f075_checkedCap_of_none
+  change (originalLowerSourceTable S m e rho).row 3 (prefixCode 3 code) = none
   rw [originalLowerSourceTable_third_row]
-  simp [lowerSourceRow, hn, CapChoice.freeze]
+  simp only [lowerSourceRow, hn, Option.map_none]
 
 /-- A missing fourth source row preserves the third cap of the very same
 final table. No independent third-rank selection is introduced. -/
@@ -32,10 +46,12 @@ theorem f075_fourth_inherit_eq (S : CompactStart) {m : ℕ}
       (cap3 S (originalLowerSourceTable S m e rho) rho code) = none) :
     cap4 S (originalLowerSourceTable S m e rho) rho code =
       cap3 S (originalLowerSourceTable S m e rho) rho code := by
-  unfold cap4 checkedCap checkedChoice
-  simp only [show (4 : Fin 6).val = 4 from rfl]
+  change checkedCap S (originalLowerSourceTable S m e rho) 4
+    (cap3 S (originalLowerSourceTable S m e rho) rho code) code = cap3 S (originalLowerSourceTable S m e rho) rho code
+  apply f075_checkedCap_of_none
+  change (originalLowerSourceTable S m e rho).row 4 (prefixCode 4 code) = none
   rw [originalLowerSourceTable_fourth_row]
-  simp [lowerSourceRow, hn, CapChoice.freeze]
+  simp only [lowerSourceRow, hn, Option.map_none]
 
 /-- A missing fifth source row preserves the actual inherited fourth
 cap, with all earlier table decisions retained. -/
@@ -45,10 +61,12 @@ theorem f075_fifth_inherit_eq (S : CompactStart) {m : ℕ}
       (cap4 S (originalLowerSourceTable S m e rho) rho code) = none) :
     cap5 S (originalLowerSourceTable S m e rho) rho code =
       cap4 S (originalLowerSourceTable S m e rho) rho code := by
-  unfold cap5 checkedCap checkedChoice
-  simp only [show (5 : Fin 6).val = 5 from rfl]
+  change checkedCap S (originalLowerSourceTable S m e rho) 5
+    (cap4 S (originalLowerSourceTable S m e rho) rho code) code = cap4 S (originalLowerSourceTable S m e rho) rho code
+  apply f075_checkedCap_of_none
+  change (originalLowerSourceTable S m e rho).row 5 (prefixCode 5 code) = none
   rw [originalLowerSourceTable_fifth_row]
-  simp [lowerSourceRow, hn, CapChoice.freeze]
+  simp only [lowerSourceRow, hn, Option.map_none]
 
 /-- One reserve covers the proved fresh and restored strict gates of the
 fixed pair of source tables. The complete cover0/coverW label obligations
