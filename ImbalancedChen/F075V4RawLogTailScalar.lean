@@ -2,10 +2,11 @@ import ImbalancedChen.P5OriginalLowerGainFullLimit
 
 /-!
 F075.raw.rev2: the explicit scalar logarithmic tail vanishes.
-This consumes the already proved endpoint limit of the actual logarithmic
-primitive. It closes the scalar six-tail budget, but deliberately does not
-identify the ordered-domain integral with that scalar mass; that is the
-remaining measure-theoretic bridge.
+This consumes the already proved exact improper-integral identity
+`f075_orderedTailIntegral_exact` and the endpoint limit of its logarithmic
+primitive. It closes the rank-3/4/5 ordered one-coordinate tail budget. The
+separate comparison of this tail with the six full ideal-domain integrals
+and their disjointness from restoration remains a further raw.rev2 obligation.
 -/
 
 namespace ImbalancedChen.P5OriginalRestoreThirdEnvelope
@@ -107,7 +108,39 @@ theorem f075_raw_rev2_six_scalar_tail_tendsto_zero
     (f075_raw_rev2_rank_five_scalar_tail_tendsto_zero C h hh)
 
 
+
+/-- The genuine ordered one-coordinate tail integral in all six original
+3+1 slots vanishes. Each term is first identified with its exact logarithmic
+mass by the improper-integral theorem, then the common rank-five majorant
+pays the complete weighted sum. -/
+theorem f075_raw_rev2_six_ordered_tail_tendsto_zero
+    (C h : ℝ) (hC : 0 ≤ C) (hh : 0 < h) :
+    Tendsto
+      (fun epsilon : ℝ =>
+        3 * (C * f075OrderedTailIntegral 2 h epsilon +
+             C * f075OrderedTailIntegral 3 h epsilon +
+             C * f075OrderedTailIntegral 4 h epsilon) +
+          (C * f075OrderedTailIntegral 2 h epsilon +
+             C * f075OrderedTailIntegral 3 h epsilon +
+             C * f075OrderedTailIntegral 4 h epsilon))
+      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+  have hsmall : ∀ᶠ epsilon : ℝ in 𝓝[>] (0 : ℝ), epsilon ≤ h := by
+    have hn : Set.Iio h ∈ 𝓝 (0 : ℝ) := Iio_mem_nhds hh
+    exact Filter.Eventually.filter_mono inf_le_left hn
+  have hpos : ∀ᶠ epsilon : ℝ in 𝓝[>] (0 : ℝ), 0 < epsilon :=
+    eventually_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))
+  have hscalar := f075_raw_rev2_six_scalar_tail_tendsto_zero C h hC hh
+  refine hscalar.congr' ?_
+  filter_upwards [hsmall, hpos] with epsilon hcut hepsilon
+  have h2 := f075_orderedTailIntegral_exact 2 hepsilon hcut
+  have h3 := f075_orderedTailIntegral_exact 3 hepsilon hcut
+  have h4 := f075_orderedTailIntegral_exact 4 hepsilon hcut
+  simp [h2, h3, h4]
+
+
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev2_rank_five_scalar_tail_tendsto_zero
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev2_six_scalar_tail_tendsto_zero
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev2_six_ordered_tail_tendsto_zero
