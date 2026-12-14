@@ -1,5 +1,6 @@
 import Mathlib.Tactic
 import Mathlib.Data.Nat.Prime.Basic
+import ImbalancedChen.F079V4ThinBandPrice
 
 /-! F081.5.rev2/.rev3: local critical-strip and unit-fibre obligations.
 Analytic prime-count and harmonic-sum limits on actual marked families
@@ -85,10 +86,31 @@ theorem unit_reciprocal_bound {u phi : ℝ} (hphi : 0<phi)
   have hh := (div_le_iff₀ hphi).1 hu
   exact (div_le_iff₀ hup).2 (by nlinarith only [hh])
 
+
+/-- The exact critical face in the switched W2 variable is a prime
+exponent band of width eta*w. Its shifted reciprocal-prime price is
+bounded by C*eta*w/(alpha-S-w-eta*w). -/
+theorem critical_band_prime_price {alpha S w eta C : ℝ}
+    (hleft : 0<alpha-S-w-eta*w) (heta : 0<eta)
+    (hw : 0<w) (hC : 0≤C) :
+    Tendsto (fun N : ℕ =>
+      C*F079V4ThinBandPrice.shiftedMass N
+        (alpha-S-w-eta*w) (alpha-S-w))
+      atTop (nhds
+        (C*Real.log ((alpha-S-w)/(alpha-S-w-eta*w)))) ∧
+    C*Real.log ((alpha-S-w)/(alpha-S-w-eta*w))≤
+      C*(eta*w/(alpha-S-w-eta*w)) := by
+  have hdelta : 0<eta*w := mul_pos heta hw
+  have heq : (alpha-S-w-eta*w)+eta*w=alpha-S-w := by ring
+  have h := F079V4ThinBandPrice.scaled_thin_band_limit
+    hleft hdelta hC
+  simpa [heq] using h
+
 #print axioms critical_rough_prime
 #print axioms critical_band_iff
 #print axioms short_switch_no_unit
 #print axioms bad_pair_rough_argument
 #print axioms unit_edge_affine
 #print axioms unit_reciprocal_bound
+#print axioms critical_band_prime_price
 end ImbalancedChen.F081V4SwitchBoundary
