@@ -140,9 +140,9 @@ theorem roughWallLinear_ne_zero (r n : ℕ) (eta : ℚ) (rho : ℝ)
     (i : Fin (Fintype.card (RoughWallIndex r n))) : roughWallLinear r n i ≠ 0 :=
   roughForm_ne_zero eta rho _
 
-theorem prefixWall_mem_affineStrip {n m : ℕ} {v : LogFour}
+theorem prefixWall_mem_affineStrip {n m : ℕ} (eta : ℚ) {v : LogFour}
     (h : prefixWall m v) :
-    v ∈ primeAffineWallStrip (markWallLinear n) (markWallHeight n 0)
+    v ∈ primeAffineWallStrip (markWallLinear n) (markWallHeight n eta)
       (2*wallWidth m) := by
   rcases h with h3 | h1 | h0 | horder | hswitch | hmask
   · refine ⟨(Fintype.equivFin (MarkWallIndex n)) ?_, ?_⟩
@@ -170,9 +170,9 @@ theorem prefixWall_mem_affineStrip {n m : ℕ} {v : LogFour}
     · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.mask s 1 true), ?_⟩
       simpa [markWallLinear,markWallHeight,markForm,markHeight] using huhi
 
-theorem ownerWall_mem_affineStrip {n m : ℕ} {c : CoarseGrid n} {v : LogFour}
+theorem ownerWall_mem_affineStrip {n m : ℕ} (eta : ℚ) {c : CoarseGrid n} {v : LogFour}
     (h : ownerWall n m c v) :
-    v ∈ primeAffineWallStrip (markWallLinear n) (markWallHeight n 0)
+    v ∈ primeAffineWallStrip (markWallLinear n) (markWallHeight n eta)
       (2*wallWidth m) := by
   obtain ⟨i, hwall⟩ := h
   rcases hwall with hlo | hhi
