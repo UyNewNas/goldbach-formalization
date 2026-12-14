@@ -142,6 +142,22 @@ theorem f075_raw_rev2_six_scalar_tail_certificate
   f075_raw_rev2_six_scalar_tail_tendsto_zero C h hC hh
 
 end
+
+/-- The raw.rev2 consumer now carries the exact six-slot ordered tail limit,
+not merely the scalar polynomial majorant. -/
+theorem f075_raw_rev2_six_ordered_tail_certificate
+    (C h : ℝ) (hC : 0 ≤ C) (hh : 0 < h) :
+    Tendsto
+      (fun epsilon : ℝ =>
+        3 * (C * f075OrderedTailIntegral 2 h epsilon +
+             C * f075OrderedTailIntegral 3 h epsilon +
+             C * f075OrderedTailIntegral 4 h epsilon) +
+          (C * f075OrderedTailIntegral 2 h epsilon +
+             C * f075OrderedTailIntegral 3 h epsilon +
+             C * f075OrderedTailIntegral 4 h epsilon))
+      (𝓝[>] (0 : ℝ)) (𝓝 0) :=
+  f075_raw_rev2_six_ordered_tail_tendsto_zero C h hC hh
+
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_raw_common_history_witness
@@ -149,3 +165,5 @@ end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_actual_uniform_certificate
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev2_six_scalar_tail_certificate
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev2_six_ordered_tail_certificate
