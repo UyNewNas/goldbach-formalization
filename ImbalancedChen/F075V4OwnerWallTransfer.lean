@@ -14,7 +14,6 @@ namespace ImbalancedChen.P5OriginalRestoreThirdEnvelope
 noncomputable section
 open scoped Classical BigOperators
 open P2LowerFiniteCellRounding (label «universe» universe_squarefree)
-open P2LowerCanonicalRetainedTrace (canonical_subword_of_universe)
 open P2LowerCapPlanIntegerRetention (coordinate)
 open P2OriginalLowerRoundedCellOwnership
 open P5OriginalStartsCommonBetaCount
@@ -73,7 +72,7 @@ theorem f075_owner_wall_transfers_to_member (k N d owner : ℕ)
   unfold baselineCap at hmiss hsmall ⊢
   simp only [sub_zero]
   exact abs_le.mpr ⟨by linarith only [hlo,hsmall],
-    by linarith only [hhi,hmiss,hrho]⟩
+    by linarith only [hhi,hmiss,hsmall,hrho]⟩
 
 /-- The exact set of rough members of active labels whose actual
 retained owner hits the historical-miss strip. This is a superset of
@@ -97,22 +96,8 @@ private theorem f075_complete_tuple_data {r N cap d : ℕ} (w z : ℝ)
     (hd : d ∈ «universe» N cap w z) (hr : roundingDivisorRank d = r) :
     (∏ i, roundingDivisorTuple r d i) = d ∧
     Function.Injective (roundingDivisorTuple r d) := by
-  have hword := roundingDivisorTuple_word hr
-  have hprod : (∏ i, roundingDivisorTuple r d i) = d := by
-    rw [← List.prod_ofFn, hword, List.prod_reverse,
-      Nat.prod_primeFactorsList (universe_squarefree N cap w z hd).ne_zero]
-  have hsub := (canonical_subword_of_universe N cap w z hd).1
-  have hnd := (roughPrimeUniverse_nodup N cap w z).sublist hsub
-  rw [← hword] at hnd
-  refine ⟨hprod, ?_⟩
-  intro i j hij
-  apply Fin.ext
-  have hi : i.val < (List.ofFn (roundingDivisorTuple r d)).length := by simp
-  have hj : j.val < (List.ofFn (roundingDivisorTuple r d)).length := by simp
-  have he : (List.ofFn (roundingDivisorTuple r d))[i.val]'hi =
-      (List.ofFn (roundingDivisorTuple r d))[j.val]'hj := by
-    simpa only [List.getElem_ofFn] using hij
-  exact hnd.getElem_inj_iff.mp he
+  exact ⟨roundingDivisorTuple_product hr (universe_squarefree N cap w z hd).ne_zero,
+    roundingDivisorTuple_injective w z hd hr⟩
 
 /-- Actual member mass, not owner count or three-coordinate prefix
 mass. The entire rank is injected into the actual prime box. -/
