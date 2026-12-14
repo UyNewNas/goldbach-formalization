@@ -16,10 +16,11 @@ namespace ImbalancedChen.P5Z.OriginalJointPresievedLongTensor
 
 noncomputable section
 open Classical Set
-open scoped BigOperators
+open scoped Classical BigOperators
+open ImbalancedChen.Certificates.PairedV2
 open ImbalancedChen.Certificates.PairedV2.FullMask
 open U11Integral
-open All16MarkedCommonFineAssembly
+open All16MarkedCommonFineAssembly All16MarkedCommonFineSource
 open PresievedRoughGateMeshReserve
 
 abbrev CoarseGrid (n : ℕ) := U1011OriginalFifteenNativeGridCells.Grid n
@@ -89,7 +90,7 @@ theorem markDifference_ne_zero {i j : Fin 4} (hij : i < j) :
     (ContinuousLinearMap.proj i - ContinuousLinearMap.proj j : LogFour →L[ℝ] ℝ) ≠ 0 := by
   intro hz
   have he := congrArg (fun L : LogFour →L[ℝ] ℝ => L (U1011OriginalSixteenWalls.basis i)) hz
-  simp [U1011OriginalSixteenWalls.basis, hij.ne, ContinuousLinearMap.sub_apply] at he
+  simp [U1011OriginalSixteenWalls.basis, hij.ne, hij.ne.symm, ContinuousLinearMap.sub_apply] at he
 
 theorem markForm_ne_zero {n : ℕ} (eta : ℚ) (i : MarkWallIndex n) :
     markForm i ≠ 0 := by
@@ -109,12 +110,18 @@ theorem markForm_ne_zero {n : ℕ} (eta : ℚ) (i : MarkWallIndex n) :
   | zeta c j =>
       exact markCoordinate_ne_zero j
 
+theorem roughCoordinate_ne_zero {r : ℕ} (i : Fin r) :
+    (ContinuousLinearMap.proj i : (Fin r → ℝ) →L[ℝ] ℝ) ≠ 0 := by
+  intro hz
+  have h := congrArg (fun L : (Fin r → ℝ) →L[ℝ] ℝ => L (Pi.single i (1:ℝ))) hz
+  simpa using h
+
 theorem roughForm_ne_zero {r n : ℕ} (eta : ℚ) (rho : ℝ)
     (i : RoughWallIndex r n) : roughForm i ≠ 0 := by
   cases i with
   | gate c g => exact g.2
-  | lower j => exact U1011OriginalSixteenWalls.coordinateGate_ne_zero j
-  | upper c j => exact U1011OriginalSixteenWalls.coordinateGate_ne_zero j
+  | lower j => exact roughCoordinate_ne_zero j
+  | upper c j => exact roughCoordinate_ne_zero j
 
 def markWallLinear (n : ℕ) (i : Fin (Fintype.card (MarkWallIndex n))) :
     LogFour →L[ℝ] ℝ :=
@@ -146,28 +153,28 @@ theorem prefixWall_mem_affineStrip {n m : ℕ} (eta : ℚ) {v : LogFour}
       (2*wallWidth m) := by
   rcases h with h3 | h1 | h0 | horder | hswitch | hmask
   · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.prefix 0), ?_⟩
-    simpa [markWallLinear,markWallHeight,markForm,markHeight] using h3
+    simpa [markWallLinear,markWallHeight,markForm,markHeight] using (h3.trans (by linarith [wallWidth_nonneg m]))
   · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.prefix 1), ?_⟩
-    simpa [markWallLinear,markWallHeight,markForm,markHeight] using h1
+    simpa [markWallLinear,markWallHeight,markForm,markHeight] using (h1.trans (by linarith [wallWidth_nonneg m]))
   · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.prefix 2), ?_⟩
-    simpa [markWallLinear,markWallHeight,markForm,markHeight] using h0
+    simpa [markWallLinear,markWallHeight,markForm,markHeight] using (h0.trans (by linarith [wallWidth_nonneg m]))
   · obtain ⟨i,j,hij,hijv⟩ := horder
     refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.order ⟨(i,j),hij⟩), ?_⟩
     simpa [markWallLinear,markWallHeight,markForm,markHeight,affineValue] using
       (show |(ContinuousLinearMap.proj i - ContinuousLinearMap.proj j) v - 0|
           ≤ 2*wallWidth m by simpa using hijv)
   · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.prefix 3), ?_⟩
-    simpa [markWallLinear,markWallHeight,markForm,markHeight] using hswitch
+    simpa [markWallLinear,markWallHeight,markForm,markHeight] using (hswitch.trans (by linarith [wallWidth_nonneg m]))
   · obtain ⟨s,hs⟩ := hmask
     rcases hs with htlo | hthi | hulo | huhi
     · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.mask s 0 false), ?_⟩
-      simpa [markWallLinear,markWallHeight,markForm,markHeight] using htlo
+      simpa [markWallLinear,markWallHeight,markForm,markHeight] using (htlo.trans (by linarith [wallWidth_nonneg m]))
     · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.mask s 0 true), ?_⟩
-      simpa [markWallLinear,markWallHeight,markForm,markHeight] using hthi
+      simpa [markWallLinear,markWallHeight,markForm,markHeight] using (hthi.trans (by linarith [wallWidth_nonneg m]))
     · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.mask s 1 false), ?_⟩
-      simpa [markWallLinear,markWallHeight,markForm,markHeight] using hulo
+      simpa [markWallLinear,markWallHeight,markForm,markHeight] using (hulo.trans (by linarith [wallWidth_nonneg m]))
     · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.mask s 1 true), ?_⟩
-      simpa [markWallLinear,markWallHeight,markForm,markHeight] using huhi
+      simpa [markWallLinear,markWallHeight,markForm,markHeight] using (huhi.trans (by linarith [wallWidth_nonneg m]))
 
 theorem ownerWall_mem_affineStrip {n m : ℕ} (eta : ℚ) {c : CoarseGrid n} {v : LogFour}
     (h : ownerWall n m c v) :
@@ -177,17 +184,17 @@ theorem ownerWall_mem_affineStrip {n m : ℕ} (eta : ℚ) {c : CoarseGrid n} {v 
   rcases hwall with hlo | hhi
   · refine ⟨(Fintype.equivFin (MarkWallIndex n))
       (MarkWallIndex.owner c i false), ?_⟩
-    simpa [markWallLinear,markWallHeight,markForm,markHeight] using hlo
+    simpa [markWallLinear,markWallHeight,markForm,markHeight] using (hlo.trans (by linarith [wallWidth_nonneg m]))
   · refine ⟨(Fintype.equivFin (MarkWallIndex n))
       (MarkWallIndex.owner c i true), ?_⟩
-    simpa [markWallLinear,markWallHeight,markForm,markHeight] using hhi
+    simpa [markWallLinear,markWallHeight,markForm,markHeight] using (hhi.trans (by linarith [wallWidth_nonneg m]))
 
 theorem markedZeta_mem_affineStrip {n m : ℕ} {eta : ℚ} {c : CoarseGrid n}
     {v : LogFour} {i : Fin 4} (h : |v i-cellZeta n eta c| ≤ wallWidth m) :
     v ∈ primeAffineWallStrip (markWallLinear n) (markWallHeight n eta)
       (2*wallWidth m) := by
   refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.zeta c i), ?_⟩
-  simpa [markWallLinear,markWallHeight,markForm,markHeight] using h
+  simpa [markWallLinear,markWallHeight,markForm,markHeight] using (h.trans (by linarith [wallWidth_nonneg m]))
 
 theorem roughGate_mem_affineStrip {r n m : ℕ} {eta : ℚ} {rho : ℝ}
     {c : CoarseGrid n} {v : Fin r → ℝ} {g : GateSlot r}
