@@ -46,6 +46,7 @@ jobs:
           LEAN_ACTION_DIR="$RUNNER_TEMP/lean-action-f061402b"
           mv .ci-lean-action "$LEAN_ACTION_DIR"
           "$LEAN_ACTION_DIR/scripts/install_elan.sh"
+          export PATH="$HOME/.elan/bin:$PATH"
           test "$(cat lean-toolchain)" = leanprover/lean4:v4.33.0-rc1
           lean --version
           lake --version
