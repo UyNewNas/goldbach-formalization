@@ -44,7 +44,7 @@ The new `F075RawHistoryCertificate` retains:
 2. six-integral approximation to the original grouped full history;
 3. normalized six-stage gain limit;
 4. finite mixed-six-source approximation and raw lower-bound threshold;
-5. first-cube odd-source uniform convergence on `[3,19/125]`;
+5. first-cube odd-source uniform convergence on `[3,4]`;
 6. the exact six-slot ordered small-last-coordinate tail limit at `h=19/125`.
 
 The separate restoration-separation certificate is also returned by the main theorem.
