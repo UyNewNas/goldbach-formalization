@@ -239,6 +239,106 @@ theorem actual_atlas_norm_bound (K cap : ℕ) (X M : ℝ)
       Finset.sum_le_sum (fun k _ => hrank k)
     _ = _ := by simp [L,nsmul_eq_mul,mul_assoc]
 
+/-- The actual shape tail, with one literal rank transport.
+The live test is made on the entire integer rectangle BEFORE the
+Fourier truncation. A dead rectangle contributes neither retained
+piece nor tail; this is not a modewise assertion. -/
+def shapeTail {K : ℕ} (F : Family K)
+    (n N : ℕ) (eta : ℚ) (nu0 epsilon trim : ℝ)
+    (mask : ℕ×ℕ → Prop) (accuracy E : ℕ)
+    (k : Fin (K+1)) (js : List ℕ) (ss : List Shape) : ℂ :=
+  if hr : ss.length=k.val then
+    let own := fun a : Fin (dim ss) => Fin.cast hr (shapeOwner ss a)
+    let R := fun j : Fin k.val => shapeScales ss (Fin.cast hr.symm j)
+    let bs := blockVec ss
+    if ∃ y∈rectangle bs,integerChartWeight F N k own R trim y≠0 then
+      let w := (N:ℝ)^(nu0*epsilon^2)
+      let B := (N:ℝ)^(nu0*epsilon)
+      rectTail F N k own R trim bs (rectangle bs)
+        (ExactOriginalSmoothDyadicPartition.beforeHBCutoff K js)
+        (shapeCutoffs ss) (shapeRoles ss)
+        (jointSupport n N eta w mask) (jointRho n N eta w B mask)
+        (commonCutoff K (globalX F N) accuracy E)
+    else 0
+  else 0
+
+def atlasTail {K : ℕ} (F : Family K)
+    (n N : ℕ) (eta : ℚ) (nu0 epsilon trim : ℝ)
+    (mask : ℕ×ℕ → Prop) (accuracy E : ℕ) : ℂ :=
+  ∑ k : Fin (K+1),∑ js∈chartBank (sourceCap F N) k.val,
+    shapeSum js (shapeTail F n N eta nu0 epsilon trim mask accuracy E k js)
+
+/-- Uniform aggregate for the explicit chart-dependent atlasTail.
+This consumes the original common-beta local theorem and the proven
+skeleton inventory, with one common cutoff. The final identification
+with the original prime-source decomposition still keeps its trim,
+proper power, rough-prime, wall and remainder terms separate. -/
+theorem exists_actual_atlas_tail {K : ℕ} (F : Family K) :
+    ∃ C : ℝ,∃ E : ℕ,0≤C ∧
+      ∀ (n N : ℕ) (eta : ℚ) (nu0 epsilon trim : ℝ)
+        (mask : ℕ×ℕ → Prop) (accuracy : ℕ),
+        1<N → 0<eta → 0<nu0 → 0<epsilon → epsilon<epsilonBudget n eta nu0 →
+        ‖atlasTail F n N eta nu0 epsilon trim mask accuracy E‖≤
+          C*(N:ℝ)/logScale (N:ℝ)^(accuracy+3) := by
+  obtain ⟨CD,CC,E,hCD,hCC,H⟩ := exists_commonBeta_rectangle_tail F
+  let C1 : ℝ := (6*K:ℕ)*CD*(massConstant 0+CC)
+  let C2 : ℝ := (K+1:ℕ)*7^K*dyadicConstant^(7*K)*C1
+  have hC1 : 0≤C1 := by unfold C1 massConstant; positivity
+  have hC2 : 0≤C2 := by
+    have := dyadicConstant_pos
+    dsimp [C2]
+    positivity
+  have hGF : 0≤globalFactor F := by unfold globalFactor; positivity
+  refine ⟨C2*globalFactor F,E,mul_nonneg hC2 hGF,?_⟩
+  intro n N eta nu0 epsilon trim mask accuracy hN heta hnu he heb
+  have hNp : 0<N := by omega
+  obtain ⟨hc,hX,hNX,hcap,_⟩ := global_geometry F hNp
+  let X := globalX F N
+  let M := C1*X/logScale X^(accuracy+7*K+3)
+  have hM : 0≤M := by dsimp [M]; positivity
+  have hpiece (k : Fin (K+1)) (js : List ℕ) (hjs : js∈chartBank (sourceCap F N) k.val)
+      (ss : List Shape) (hv : Valid js ss) :
+      ‖shapeTail F n N eta nu0 epsilon trim mask accuracy E k js ss‖≤M := by
+    obtain ⟨hl,hd⟩ := valid_length_dim hv
+    have hjslen := (words_spec _ _ js hjs).1
+    have hr : ss.length=k.val := hl.trans hjslen
+    have ht : dim ss≤6*K := hd.trans (Nat.mul_le_mul_left 6 (by omega))
+    simp only [shapeTail,dif_pos hr]
+    let own := fun a : Fin (dim ss) => Fin.cast hr (shapeOwner ss a)
+    let R := fun j : Fin k.val => shapeScales ss (Fin.cast hr.symm j)
+    let bs := blockVec ss
+    by_cases live : ∃ y∈rectangle bs,integerChartWeight F N k own R trim y≠0
+    · rw [if_pos live]
+      exact H n N eta nu0 epsilon mask k (dim ss) own R trim bs
+        (rectangle bs) (ExactOriginalSmoothDyadicPartition.beforeHBCutoff K js)
+        (shapeCutoffs ss) (shapeRoles ss) X accuracy hN heta hnu he heb ht
+        (fun j => shapeScales_pos ss _) (Finset.Subset.refl _) hX hNX
+        (fun y hy => live_fullRectangle_cap F hNp k own R trim bs ht live y hy)
+    · rw [if_neg live,norm_zero]
+      exact hM
+  have hb := actual_atlas_norm_bound K (sourceCap F N) X M hc hX hcap hM
+    (fun k js => shapeTail F n N eta nu0 epsilon trim mask accuracy E k js) hpiece
+  have hLX : 0<logScale X := zero_lt_one.trans_le (logScale_one_le hX)
+  have hLN : 1≤logScale (N:ℝ) :=
+    logScale_one_le (by exact_mod_cast hNp)
+  have hlog : logScale (N:ℝ)≤logScale X := by
+    unfold logScale
+    exact add_le_add_left (Real.log_le_log (by positivity) (by linarith)) _
+  unfold atlasTail
+  apply hb.trans
+  calc
+    _ = C2*X/logScale X^(accuracy+3) := by
+      dsimp [M,C2]
+      rw [mul_pow,show accuracy+7*K+3=(accuracy+3)+7*K by omega,pow_add]
+      field_simp [hLX.ne']
+      ring
+    _ ≤ C2*X/logScale (N:ℝ)^(accuracy+3) :=
+      div_le_div_of_nonneg_left (by positivity) (by positivity)
+        (pow_le_pow_left₀ (zero_le_one.trans hLN) hlog _)
+    _ = _ := by dsimp [X,globalX]; ring
+
+#print axioms exists_actual_atlas_tail
+
 #print axioms valid_length_dim
 #print axioms chart_hbCap_le
 #print axioms one_shape_mass
