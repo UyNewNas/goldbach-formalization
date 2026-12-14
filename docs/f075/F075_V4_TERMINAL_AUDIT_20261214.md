@@ -155,7 +155,7 @@ retains the two signed `compiledTailPP` terms. It does not prove their
 smallness, sign, or cancellation. Therefore it does not close the F043
 same-rho signed distribution obligation or the final S1 endpoint.
 
-The terminal root inventory is now 29 `#check` declarations and 29
+The terminal root inventory is now 31 `#check` declarations and 31
 `#print axioms` commands. The new module and expanded root remain
 SOURCE_ONLY until strict compilation, leanchecker replay and inspection
 of every transitive axiom output.
