@@ -76,6 +76,13 @@ theorem f075_raw_rev1_empty_continuation
       3 * suzukiLayer 1 2 1 3 + (3 - s) := by
   simpa using (f075_raw_rev1_odd_layer_reindex (k := 0) hs1 hs3)
 
+/-- The odd source residual is nonnegative on its full domain; no
+negative even-source contribution is used in the first-cube argument. -/
+theorem f075_raw_rev1_positive_source_residual
+    {s : ℝ} (hs1 : 1 < s) :
+    0 ≤ suzukiProposition118SourceTPlus s := by
+  exact tsum_nonneg (suzukiLayer_one_two_odd_nonneg hs1)
+
 /-- The positive odd source residual itself has the exact first-cube
 formula throughout 1<s≤3. This is the source-side upper factor identity
 needed as s decreases to 1. -/
@@ -199,6 +206,7 @@ end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_empty_continuation
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_layer_reindex
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_source_factor_first_cube
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_positive_source_residual
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_partial_sum_first_cube
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_finite_odd_source_layer
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_partial_sums_uniform_on_compact
