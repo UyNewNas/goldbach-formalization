@@ -105,12 +105,19 @@ cutoff before the finite mesh, beta parameter, and target \(N\).
 
 ## 4. Formalization boundary
 
-The Lean work still required is the measure-theoretic bridge from the
-ordered lowerGainPositiveBox integral restricted by
-t (Fin.last _) < epsilon to J_r. The already accepted pointwise estimates
-f089_three_bound, f089_four_bound, and f089_five_bound supply the integrand
-domination; the current cutoff exhaustion theorem supplies convergence but
-not this explicit rate.
+The scalar polynomial coefficients, positivity, and the original 3+1
+weighted algebra now have Lean source in
+ImbalancedChen/P5OriginalLowerGainFullLimit.lean
+(f075LogTailPolynomial_three/four/five and
+f075_six_log_tail_weighted_bound). They are source candidates, not yet
+compiled or replay-accepted.
+
+The remaining Lean bridge is measure-theoretic: identify the ordered
+lowerGainPositiveBox integral restricted by t (Fin.last _) < epsilon with
+J_r. The already accepted pointwise estimates f089_three_bound,
+f089_four_bound, and f089_five_bound supply the integrand domination; the
+current cutoff exhaustion theorem supplies convergence but not this explicit
+rate.
 
 Do not mark raw.rev1 complete until the three integral-tail inequalities
 and their common 3+1 consumer compile and replay. This note does not
