@@ -1,0 +1,66 @@
+# F086 V4 — same-rho singleton PP tail audit (2026-12-14)
+
+**Status: AUDIT / PROOF-OBLIGATION REDUCTION ONLY.** No F086 root acceptance, no new analytic estimate, and no change to the frozen manuscript coefficient, mask, numerical budget, or external-input boundary.
+
+## 1. Locked F086 object
+
+F086 remains the joint four-prefix upper envelope for (U_{10}+U_{11}), using one effective switched/ordinary upper envelope on all
+[
+\binom{51}{4}+48\binom{50}{3}=1,190,700
+]
+ordered rows. H248, the same parent domain, and the complete original coverage are retained.
+
+The current source chain contains an exact finite U10/U11 joint selector and signed overlap divisor dictionary. The historical Member batch 11 receipt for `CurrentChenUpsilon10OverlapDivisorSplit.lean` is reusable: source blob `2f442d94a019e42e2e29e4f580597bb7b4f1cbc0`, standard build and kernel replay passed, 21 public exports audited. The paired multiplicity module contributed 12 more audited exports (33 total across the batch).
+
+The 2026-12-14 commit `ce6d54643c99ba53ea8e432effbda51eabf706b4` records a local strict build of the joint source dependency chain, including `CurrentChenUpsilon1011JointOverlapFiniteMean`. Its own record still says the branch is not self-contained and explicitly leaves inspection of the `#print axioms` output for `sorryAx` pending. Therefore this record is not promoted to F086 acceptance.
+
+## 2. The actual same-rho terminal
+
+The most direct current interface is `P5ZU1011SameRhoNativePrimeMeanTransport.lean` (blob `51f67a8dccd2f834beedd85ec42ad39159df5377`). It defines, for the same physical `sigma` and `modulusSupport`:
+
+- `piMain`: the reciprocal-totient physical density main term;
+- `singletonPP`: the rank-one `Part3.primeProductSignedError` for that same `sigma`;
+- `modulusPrimeCorrection` and `centreCorrection`;
+- `primitiveCorrection), combining the two correction payments.
+
+Its theorem `eventually_original_count_upper_primitivePP` leaves `singletonPP` explicitly in the upper bound. The primitive corrections have a separate payment theorem; that payment does **not** bound `singletonPP`.
+
+The density route is represented by `P5ZU1011SameRhoNativePrimeBoxDensity.lean` (blob `ef4fa6c59531cabcb4d489d76f860b2ac1c28dc3`) and `P5ZU1011SameRhoActualMaskDensityIntegral.lean` (blob `a1fe707f1840cbb22a317862f6939254bc6747e8`). Both files are explicitly marked SOURCE ONLY / UNCOMPILED / NOT_ROOT_ACCEPTED. They are candidate suppliers, not accepted evidence.
+
+The alternate exact signed pushforward is `CurrentChenUpsilon1011JointSignedAPPushforward.lean` (blob `b3880508be275205a75ac0cf5c4059201d093f2b`). It groups the original marked tuples by the full physical modulus (q=b d), retaining the original complement mask, overlap multiplicity, and sign inside one coefficient (A(q)). Its bound `abs_fibreCoefficient_le_card` is only a fibre-cardinality bound; the file explicitly asserts no factorized distribution licence.
+
+## 3. What the existing BV supplier pays — and what it does not
+
+`Part3PrimeAPDistribution.lean` (blob `13502fc254e57776f485822a56e529b68e835440`) is explicitly the genuine **below-half physical modulus** prime-AP supplier. It supplies the `panModulusCutoff` range with the genuine logarithmic-integral centre and bounded signed coefficients.
+
+The F086 same-rho native transport separately records a physical support cap (q < N^{153/256}). The exponent (153/256) is greater than (1/2). Consequently the below-half BV supplier cannot, by itself, pay the complete moving support. The remaining obligation is the same-rho signed prime-product error on the part of the actual support beyond `panModulusCutoff`. It must retain the actual `sigma`, residue, owner, mask, and moving support; replacing it by an unrelated divisor weight or a factorized licence would change the target.
+
+A useful *candidate auxiliary lemma*, not yet proved or connected to the native `sigma`, is a uniform fibre bound for the alternate joint pushforward. Under its actual cap hypothesis (q<N^{153/256}), every mark contains four distinct selected primes (p_1<p_2<p_3<p_4), each at least (N^{417/5000}). Since
+[
+8\cdot\frac{417}{5000} > \frac{153}{256},
+]
+(q) can have at most seven distinct prime factors at least (N^{417/5000}). For fixed (q), a mark determines an ordered four-tuple of these factors, and its divisor (d=q/(p_1p_2p_3p_4)) is then unique. Thus a coarse candidate bound is
+[
+|\operatorname{fibre}(q)|\le 7^4=2401.
+]
+This can turn `abs_fibreCoefficient_le_card` into a constant coefficient bound **for that joint pushforward representation**, once the Lean injection and the precise support cap are proved. It does not prove the long-modulus signed cancellation, and it is not yet an identity with the `sigma` in `P5ZU1011SameRhoNativePrimeMeanTransport`.
+
+## 4. F041/F043 boundary
+
+The current F041 supplier is compiled only relative to its explicit classical inputs. Its actual (hAdm), (hSW), and registered trace/gap/ABL/large-sieve/Pascadi fields still have to be instantiated on one common spectrum and scale. F043 remains OPEN: the full same-rho signed smooth PP estimate still requires real family/mask coverage, moving retained crossing-wall payment, uniform rank/mesh control, and the F041 fixed-group tensor. No direct F041-to-F086 high-modulus provider has been verified.
+
+The 2026-12-06 B handoff independently records both the full F043 estimate and the shared F086 moving long-modulus estimate as OPEN. Finite identities, local cell integrals, and primitive-correction payment do not discharge this signed PP tail.
+
+## 5. Next exact work
+
+1. Inspect and archive the actual `#print axioms` output for the 2026-12-14 joint dependency audit; do not infer an axiom audit merely from successful compilation of the audit file.
+2. Make the dependency chain self-contained in the F086 branch and rebuild the downstream chain through `P5ZU1011V4SameRhoReceiver`; preserve exact source/blob identity.
+3. Prove the exact identity (or explicitly reject it) between the `sigma` in the native same-rho transport and the grouped `fibreCoefficient` in the joint signed pushforward.
+4. Pay the low-modulus part with the existing below-half BV supplier, then prove the remaining moving long-modulus signed estimate for the **same actual rho**. This is the principal open analytic obligation.
+5. Only after that bound is available may the already-separated density, H248 mass, and primitive-correction suppliers be assembled into the F086 root.
+
+## 6. Bookkeeping warning
+
+The Library copy of `F_FORMULAS_DAG.md` has an edge-ID collision: the F043 consumer list names F086 as E162, while the F086 input table assigns E162 to F045 (and E163–E165 to F062, F063, F082). Do not use E162 alone as a reliable cross-formula identifier until the DAG is reconciled. This is a bookkeeping defect, not a mathematical change to F086.
+
+**No acceptance promotion:** F086 root remains OPEN. No H248/n48/B48 closure is claimed.
