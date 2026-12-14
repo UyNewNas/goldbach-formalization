@@ -158,6 +158,62 @@ theorem computed_gamma_support_and_bounds {n N m r : ℕ} (hN : 1 < N)
       (fun i hi p hp => (mem_roughPrimeFinset.mp (Finset.mem_filter.mp hp).1).2.1)
       (fun i hi p hp => whole_label_rough_lower hN hgeom.1 hgeom.2 (hsub i hi) hp) hn
 
+/-- Restrict only zero summands of the SAME historical tensor.
+All three finite carriers retain every nonzero value; the third
+cut uses the original attached-beta endpoint. -/
+theorem computed_tensor_eq_endpoint_filtered {n N m r : ℕ}
+    (hN : 1 < N) {eta : ℚ} {rho B : ℝ} {M : Set (ℝ × ℝ)}
+    {k : Key n m r} (hk : k ∈ certifiedKeys n m r eta rho M)
+    (hB : 0 ≤ B) (A : ℝ) (F : ℕ → ℝ) :
+    let out := labelGroups n N m r eta A k
+    let abc := cellFactors n N m r eta A k
+    All16ComputedMarkedTensorBudget.tensor n N m r eta rho B A k F =
+      ∑ x ∈ (support (commonAlphabet N m) out.1).filter (fun x => (x:ℝ) ≤ abc.1),
+        ∑ y ∈ (support (commonAlphabet N m) out.2.1).filter (fun y => (y:ℝ) ≤ abc.2.1),
+          ∑ z ∈ (attachedSupport (commonAlphabet N m) out.2.2 N
+            (cellCap n N eta k.1) ((N:ℝ)^rho)).filter (fun z => (z:ℝ) ≤ B*abc.2.2),
+              gamma (commonAlphabet N m) out.1 x *
+              gamma (commonAlphabet N m) out.2.1 y *
+              attachedGamma (commonAlphabet N m) out.2.2 N
+                (cellCap n N eta k.1) r ((N:ℝ)^rho) B z * F (x*y*z) := by
+  let out := labelGroups n N m r eta A k
+  let abc := cellFactors n N m r eta A k
+  obtain ⟨h1,h2,h3⟩ := computed_gamma_support_and_bounds hN hk hB A
+  have hx : ∀ x : ℕ, ¬ (x:ℝ) ≤ abc.1 → gamma (commonAlphabet N m) out.1 x = 0 := by
+    intro x hx
+    by_contra hn
+    exact hx ((h1 x).2 hn)
+  have hy : ∀ y : ℕ, ¬ (y:ℝ) ≤ abc.2.1 → gamma (commonAlphabet N m) out.2.1 y = 0 := by
+    intro y hy
+    by_contra hn
+    exact hy ((h2 y).2 hn)
+  have hz : ∀ z : ℕ, ¬ (z:ℝ) ≤ B*abc.2.2 →
+      attachedGamma (commonAlphabet N m) out.2.2 N
+        (cellCap n N eta k.1) r ((N:ℝ)^rho) B z = 0 := by
+    intro z hz
+    by_contra hn
+    exact hz ((h3 z).2 hn)
+  dsimp only
+  unfold All16ComputedMarkedTensorBudget.tensor
+  dsimp only
+  simp only [Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro x hxm
+  by_cases hxp : (x:ℝ) ≤ abc.1
+  · simp only [if_pos hxp]
+    apply Finset.sum_congr rfl
+    intro y hym
+    by_cases hyp : (y:ℝ) ≤ abc.2.1
+    · simp only [if_pos hyp]
+      apply Finset.sum_congr rfl
+      intro z hzm
+      by_cases hzp : (z:ℝ) ≤ B*abc.2.2
+      · simp [hzp]
+      · simp [hzp, hz z hzp]
+    · simp [hyp, hy y hyp]
+  · simp [hxp, hx x hxp]
+
+#print axioms computed_tensor_eq_endpoint_filtered
 #print axioms commonAlphabet_le_endpoint
 #print axioms box_product_le_endpoint
 #print axioms support_le_endpoint
