@@ -1,0 +1,172 @@
+import Mathlib.Topology.UniformSpace.Dini
+import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiLowerSieveFactorEvenLimitBridge
+import MathlibNt.SieveTheory.LinearSieve.Suzuki.SuzukiProposition118SourceSeriesPairing
+import MathlibNt.SieveTheory.LiLiuPrereqWFCoarseDensitySource
+
+/-!
+F075.raw.rev1 (V4): the positive odd-source residual at s down to 1.
+
+For 1 < s <= 3, the finite odd source layers have an exact first-cube
+reindexing. Every nonempty continuation layer (k > 0) is unchanged after
+multiplication by s versus 3; the k = 0 empty continuation contributes the
+positive correction 3-s. The finite partial sum identity is retained before
+passing to the genuine source series.
+
+For s >= 3, first fix a compact interval [3,S]. The actual odd source
+partial sums are continuous, monotone increasing, and converge pointwise
+to the continuous JR source F-1. Dini then gives uniform convergence on
+that compact interval. This is the fixed-positive-truncation / compact
+uniform-limit order; no uniformity as s tends to 1 is inferred from a
+pointwise limit.
+
+Only the positive odd-source residual is used. No even lower residual is
+subtracted, and no finite signed sieve difference is declared nonnegative.
+-/
+
+namespace ImbalancedChen.P5OriginalRestoreThirdEnvelope
+
+noncomputable section
+open Filter Topology
+open scoped Classical BigOperators
+open MathlibNt.SieveTheory
+open MathlibNt.SieveTheory.SuzukiFiniteContinuousLayers
+open MathlibNt.SieveTheory.LiLiuPrereqWF.CoarseDensity
+open MathlibNt.SieveTheory.JurkatRichert1965ChenGammaOneQOne
+open SwitchingPrinciple.SuzukiLemma144KappaOne
+
+/-- A nonempty continuation word is exactly preserved by the first-cube
+reassignment from s to 3. -/
+theorem f075_raw_rev1_nonempty_continuation
+    (k : ℕ) (hk : 0 < k) {s : ℝ} (hs1 : 1 < s) (hs3 : s ≤ 3) :
+    s * suzukiLayer 1 2 (2 * k + 1) s =
+      3 * suzukiLayer 1 2 (2 * k + 1) 3 := by
+  have h := f075_raw_rev1_odd_layer_reindex (k := k) hs1 hs3
+  simpa [Nat.ne_of_gt hk] using h
+
+/-- The empty continuation tail is not discarded: it contributes exactly
+the positive first-cube correction 3-s. -/
+theorem f075_raw_rev1_empty_continuation
+    {s : ℝ} (hs1 : 1 < s) (hs3 : s ≤ 3) :
+    s * suzukiLayer 1 2 1 s =
+      3 * suzukiLayer 1 2 1 3 + (3 - s) := by
+  simpa using (f075_raw_rev1_odd_layer_reindex (k := 0) hs1 hs3)
+
+/-- Termwise exact first-cube reindexing of the actual odd Suzuki source
+layer. The base layer is the only term that changes. -/
+theorem f075_raw_rev1_odd_layer_reindex
+    {k : ℕ} {s : ℝ} (hs1 : 1 < s) (hs3 : s ≤ 3) :
+    s * suzukiLayer 1 2 (2 * k + 1) s =
+      3 * suzukiLayer 1 2 (2 * k + 1) 3 +
+        (if k = 0 then 3 - s else 0) := by
+  by_cases hk0 : k = 0
+  · subst k
+    simp only [mul_zero, zero_add]
+    rw [SuzukiFiniteContinuousLayers.suzukiLayer_one_one_two
+      (by linarith) hs3,
+      SuzukiFiniteContinuousLayers.suzukiLayer_one_one_two_eq_zero_of_three_le
+        (by norm_num : (3 : ℝ) ≤ 3)]
+    simp only [mul_zero, zero_add, if_pos]
+    field_simp
+  · rw [if_neg hk0, add_zero]
+    apply mul_suzukiLayer_one_two_odd_eq_three_mul_at_three
+    · omega
+    · omega
+    · exact le_of_lt hs1
+    · exact hs3
+
+/-- The whole finite odd partial sum reindexes exactly to s=3. The
+correction 3-s is the retained empty-continuation term, not an omitted tail. -/
+theorem f075_raw_rev1_partial_sum_first_cube
+    (m : ℕ) (hm : 1 ≤ m) {s : ℝ} (hs1 : 1 < s) (hs3 : s ≤ 3) :
+    s * suzukiOddSourceUpperPartialSum m s =
+      3 * suzukiOddSourceUpperPartialSum m 3 + (3 - s) := by
+  have hs := mul_suzukiOddSourceUpperPartialSum_eq_finiteAmplitude_sub
+    hm (by linarith) hs3
+  have h3 := mul_suzukiOddSourceUpperPartialSum_eq_finiteAmplitude_sub
+    hm (by norm_num : (1 : ℝ) ≤ 3) (by norm_num : (3 : ℝ) ≤ 3)
+  linarith
+
+/-- The empty-tail correction is strictly positive below the first-cube
+endpoint; hence this reassignment is used only in the positive residual
+direction. -/
+theorem f075_raw_rev1_empty_tail_positive
+    {s : ℝ} (hs : s < 3) :
+    0 < 3 - s := by
+  linarith
+
+/-- For every fixed compact interval [3,S], the actual odd-source partial
+sums converge uniformly to their genuine positive source series. The
+continuity of the limit is the JR identity T⁺=F-1 on s>=3; Dini is applied
+only after the positive truncation has been fixed. -/
+theorem f075_raw_rev1_odd_partial_sums_uniform_on_compact
+    {H : Section13HatLayers} (hH : Section13HatSourceContract H)
+    {S : ℝ} (hS : 3 ≤ S) :
+    TendstoUniformlyOn
+      (fun m s => suzukiOddSourceUpperPartialSum m s)
+      suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) S) := by
+  have hlayer : ∀ n : ℕ,
+      ContinuousOn (suzukiLayer 1 2 n) (Set.Ici (2 : ℝ)) := by
+    intro n
+    have hreg := (KappaOneModel.regular (by norm_num : (1 : ℝ) < 2) n).continuous
+    have hsub : Set.Ici (2 : ℝ) ⊆ KappaOneModel.closedDomain 2 n := by
+      intro s hs
+      unfold KappaOneModel.closedDomain KappaOneModel.eps
+      simp only [Set.mem_Ici] at hs ⊢
+      have heps : KappaOneModel.eps n ≤ 1 := by
+        unfold KappaOneModel.eps
+        omega
+      have hle : (2 : ℝ) - KappaOneModel.eps n ≤ 2 :=
+        sub_le_self 2 (Nat.cast_nonneg _)
+      linarith
+    exact (hreg.mono hsub).congr fun s _ =>
+      (KappaOneModel.layer_eq_suzukiLayer 2 n s).symm
+  have hpartial : ∀ m : ℕ,
+      ContinuousOn (suzukiOddSourceUpperPartialSum m) (Set.Ici (2 : ℝ)) := by
+    intro m
+    have hodd : ContinuousOn (suzukiOddSourceUpperPartialSum m) (Set.Ici (2 : ℝ)) := by
+      unfold suzukiOddSourceUpperPartialSum
+      fun_prop
+    exact hodd
+  have hpartialIcc : ∀ m : ℕ,
+      ContinuousOn (fun s => suzukiOddSourceUpperPartialSum m s)
+        (Set.Icc (3 : ℝ) S) := by
+    intro m
+    exact (hpartial m).mono (by
+      intro s hs
+      exact Set.mem_Ici.mpr (by linarith [hs.1]))
+  have hmono : ∀ s ∈ Set.Icc (3 : ℝ) S,
+      Monotone (fun m => suzukiOddSourceUpperPartialSum m s) := by
+    intro s hs m n hmn
+    unfold suzukiOddSourceUpperPartialSum
+    apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hmn)
+    intro k hk hkn
+    exact suzukiLayer_one_two_odd_nonneg (by linarith [hs.1]) k
+  have hlimit : ContinuousOn suzukiProposition118SourceTPlus
+      (Set.Icc (3 : ℝ) S) := by
+    have hJR : ContinuousOn (fun s => jr1965F s - 1)
+        (Set.Icc (3 : ℝ) S) := by
+      apply (continuousOn_jr1965F.sub continuousOn_const).mono
+      intro s hs
+      change 0 < s
+      linarith [hs.1]
+    apply hJR.congr
+    intro s hs
+    exact (sourceParity_eq_jr1965 (by linarith [hs.1])).1
+  have hpoint : ∀ s ∈ Set.Icc (3 : ℝ) S,
+      Tendsto (fun m => suzukiOddSourceUpperPartialSum m s)
+        atTop (𝓝 (suzukiProposition118SourceTPlus s)) := by
+    intro s hs
+    exact (summable_suzukiProposition118SourceTPlus_of_sourceContract
+      hH (by linarith [hs.1])).hasSum.tendsto_sum_nat
+  exact Monotone.tendstoUniformlyOn_of_forall_tendsto
+    (s := Set.Icc (3 : ℝ) S) isCompact_Icc
+    hpartialIcc hmono hlimit hpoint
+
+end
+end ImbalancedChen.P5OriginalRestoreThirdEnvelope
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_nonempty_continuation
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_empty_continuation
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_layer_reindex
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_partial_sum_first_cube
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_partial_sums_uniform_on_compact
