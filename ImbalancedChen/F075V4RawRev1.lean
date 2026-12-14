@@ -189,7 +189,11 @@ theorem f075_raw_rev1_odd_partial_sums_uniform_on_compact
         simp only [Finset.range_zero, Finset.sum_empty]
         exact continuousOn_const
     | succ m ih =>
-        rw [suzukiOddSourceUpperPartialSum_succ]
+        have heq : suzukiOddSourceUpperPartialSum (m + 1) =
+            suzukiOddSourceUpperPartialSum m + suzukiLayer 1 2 (2 * m + 1) := by
+          funext s
+          exact suzukiOddSourceUpperPartialSum_succ m s
+        rw [heq]
         exact ih.add (hlayer (2 * m + 1))
   have hpartialIcc : ∀ m : ℕ,
       ContinuousOn (fun s => suzukiOddSourceUpperPartialSum m s)
