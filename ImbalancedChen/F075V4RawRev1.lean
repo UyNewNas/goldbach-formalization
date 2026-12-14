@@ -90,6 +90,7 @@ theorem f075_raw_rev1_source_factor_first_cube
     1 + suzukiProposition118SourceTPlus s =
         (s + s * suzukiProposition118SourceTPlus s) / s := by
           field_simp [hs0]
+          ring
     _ = suzukiLowerSieveAmplitude / s := by rw [h]; ring
 
 /-- The whole finite odd partial sum reindexes exactly to s=3. The
