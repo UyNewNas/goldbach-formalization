@@ -194,7 +194,11 @@ theorem actual_envelope_gap_small
       2 * (S * ((Fintype.card I : ℝ) * h) / ell^2) * cap +
         C * reserve := by
     simpa [C, cap] using hraw
-  exact hraw'.trans (add_le_add hosc hbad)
+  calc
+    _ ≤ 2 * (S * ((Fintype.card I : ℝ) * h) / ell^2) * cap +
+        C * reserve := hraw'
+    _ ≤ eps/2 + eps/2 := add_le_add hosc hbad
+    _ = eps := by ring
 
 #print axioms rectangle_mass_nonneg
 #print axioms actual_envelope_gap_bound
