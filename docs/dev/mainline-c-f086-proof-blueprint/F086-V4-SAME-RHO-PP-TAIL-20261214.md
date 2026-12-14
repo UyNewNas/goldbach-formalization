@@ -158,3 +158,22 @@ Overlapping wall types are allowed; the bound does not assume disjointness.
 The common-beta mass projection from item 11 remains valid. To finish (M_{\rm rough,wall}), instantiate the product inequality on each exact residual rank using the canonical `rowSlots` vector, prove the ((t,d)\mapsto(\text{slots}(t),\text{rowSlots}(t,d))) injection and exact product weight, and sum the finitely many rank contributions (0\le r\le R_*). Then combine with the small-beta factor budget and the fixed strip reserves. This finite product-mass aggregation has NOT yet been completed.
 
 All new modules remain SOURCE_ONLY / UNCOMPILED. The compiler queue did not start a new diagnostic task during this turn. No new green credit or root acceptance.
+
+
+## 12. Reverted the moving-mesh requirement: one fixed mesh after finite wall reserves
+
+A key quantifier repair was found. The previous proposed m(N)=ceil(log^4 N) was unnecessary for the geometric wall payment and would have imposed an unproved uniform-in-moving-cells F043 estimate. The correct manuscript order is the fixed-width/fixed-mesh order already supported by the existing arithmetic reserve:
+1. Fix the common beta pair and the finite rank cap R.
+2. For the marked four-prime vector, invoke `exists_actualPrimeAffineWallStrip_mass_lt` on the complete finite family `MarkWallIndex n`; all proper forms include the literal adopted E0/E1 rectangles, original prefix/order faces, fixed coarse-owner faces, and marked zeta faces.
+3. For each of the finitely many ranks r<=R, invoke the same supplier on `RoughWallIndex r n`; its rows include the true residual Rosser affine gates and both cutoff faces.
+4. Choose one fine mesh m after all strip widths are fixed, with 2*step <= marked strip width and (2+sum_g ||row_g||)*step <= each rank's rough strip width. Then choose one common N threshold. This is a finite maximum over r<=R.
+5. The F043 geometric/scalar budget now uses a fixed m, so no moving-mesh uniformity is required.
+
+New SOURCE_ONLY candidates:
+- `P5OriginalJointPresievedWallFamilies.lean` (blob `5f1e06e90c020ba482034238f4039d85c52f453a`): finite indexed nonzero forms for the complete marked and residual wall families, and transport of each of the six actual rejection cases into the corresponding prime-affine strip. Marked heights are bound to the same fixed common-beta eta.
+- `P5OriginalJointPresievedWallReserve.lean` (blob `e093faf324e21e6abd755ded6db16f9431f07fc2`): monotonicity of actual prime strip mass, a generic fixed-mesh selector, and `exists_common_fixed_wall_mesh`. It selects a single m,N0 that pays the marked family and every rank-specific residual family with the exact required widths.
+- `P5OriginalJointPresievedWallCarrier.lean` (blob `248c840074f74e14a01724b1309422ded18e91d3`): each actual projected remainder atom has its original marked prime vector and canonical rough prime vector, with exact factorized weight, and lies in one of the fixed finite marked or rank-specific rough wall strips.
+
+This repairs the geometric reserve quantifier and removes the need to alter the frozen mesh or assert moving-cell F043 uniformity. It does NOT yet prove the full projected carrier mass estimate: the remaining step is to sum the product weights over the injective (marked vector, residual vector, rank) image and factor the two wall-union product sums. Only after this product-mass transfer can the common-beta factor and Brun receiver pay the complete remainder.
+
+All new files remain SOURCE ONLY. Compile service was responsive to system_info but new tasks stayed queued and were cancelled before execution; there is no Lean replay or kernel receipt. Root remains OPEN.
