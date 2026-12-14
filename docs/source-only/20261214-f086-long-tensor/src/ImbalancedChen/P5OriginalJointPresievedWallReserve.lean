@@ -118,18 +118,18 @@ theorem exists_common_fixed_wall_mesh
   have heps' : 0<eps/(R+2:ℝ) := div_pos heps (by positivity)
   obtain ⟨mM,NM,hNM,hMM⟩ :=
     exists_marked_wall_mesh_reserve n eta rho (eps/(R+2:ℝ)) hrho heps'
-  choose mR hR2 hR using
+  choose mR NR hR2 hR using
     fun r : Fin (R+1) =>
       exists_rough_wall_mesh_reserve r.val n eta rho (eps/(R+2:ℝ)) hrho heps'
   let mSup := Finset.univ.sup mR
-  let NSup := Finset.univ.sup (fun r : Fin (R+1) => Classical.choose (hR2 r))
+  let NSup := Finset.univ.sup NR
   let m := max mM mSup
   let N₀ := max NM NSup
   have hmR (r : Fin (R+1)) : mR r ≤ m := by
     exact (Finset.le_sup (f := mR) (Finset.mem_univ r)).trans (le_max_right _ _)
   have hNR (r : Fin (R+1)) :
-      Classical.choose (hR2 r) ≤ N₀ := by
-    exact (Finset.le_sup (f := fun r => Classical.choose (hR2 r))
+      NR r ≤ N₀ := by
+    exact (Finset.le_sup (f := NR)
       (Finset.mem_univ r)).trans (le_max_right _ _)
   have hNM' : NM≤N₀ := le_max_left _ _
   refine ⟨m,N₀,le_trans hNM (le_max_left _ _),?_,?_⟩
