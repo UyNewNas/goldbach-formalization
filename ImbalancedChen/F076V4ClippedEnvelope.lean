@@ -19,7 +19,7 @@ def rectangleMass {I : Type*} [Fintype I] [DecidableEq I]
     (N : ℕ) (a A h : ℝ) (j : I → Fin (count a A h)) : ℝ :=
   ∑ p ∈ boxPrimes N a A h j,tupleWeight p
 
-def weightedBox {I : Type*} [Fintype I] [DecidableEq I]
+def weightedBox {I W : Type*} [Fintype I] [DecidableEq I]
     (N : ℕ) (a A h : ℝ) (j : I → Fin (count a A h))
     (c : W → I → ℝ) (b : W → ℝ) (sigma : (W → ℤ) → ℝ)
     (ell lam : ℝ) : ℝ :=
@@ -42,7 +42,8 @@ theorem box_center_distance {I : Type*}
   have hr := (hx i).2
   have hwidth : right a A h (j i).val-left a h (j i).val≤h := by
     unfold right left
-    have hm := min_le_right A (a+h*((j i).val:ℝ)+h)
+    have hm : min A (a+h*((j i).val:ℝ+1))≤a+h*((j i).val:ℝ+1) :=
+      min_le_right _ _
     nlinarith
   have hnonneg : 0≤right a A h (j i).val-x i := sub_nonneg.mpr hr
   rw [abs_of_nonneg hnonneg]
@@ -152,13 +153,14 @@ theorem compact_kernel_sandwich
         weightedBox N a A h j c b sigma ell lam) =
       ∑ p ∈ compactPrimes N a A,
         kernel c b sigma ell lam (fun i => coord N (p i))*tupleWeight p := by
+    unfold weightedBox
     rw [clipped_grid_sum_eq_union N a A h
       (Finset.univ : Finset (I → Fin (count a A h)))
       (fun p => kernel c b sigma ell lam (fun i => coord N (p i))*tupleWeight p)
       hN hh,
       gridPrimes_eq_compactPrimes N a A h hN ha hh]
     rfl
-  exact ⟨hgrid.1.trans_eq hmiddle.symm,
+  exact ⟨hgrid.1.trans_eq hmiddle,
     hmiddle ▸ hgrid.2⟩
 
 #print axioms tupleWeight_nonneg
