@@ -97,7 +97,6 @@ theorem f075_raw_rev1_source_factor_first_cube
     1 + suzukiProposition118SourceTPlus s =
         (s + s * suzukiProposition118SourceTPlus s) / s := by
           field_simp [hs0]
-          ring
     _ = suzukiLowerSieveAmplitude / s := by rw [h]; ring
 
 /-- The exact first-cube formula in the manuscript's Euler-constant
@@ -121,7 +120,6 @@ theorem f075_raw_rev1_source_factor_reassign_to_three
     f075_raw_rev1_source_factor_first_cube hH (by norm_num) (by norm_num)]
   have hs0 : s ≠ 0 := ne_of_gt (by linarith)
   field_simp [hs0]
-  ring
 
 /-- The whole finite odd partial sum reindexes exactly to s=3. The
 correction 3-s is the retained empty-continuation term, not an omitted tail. -/
@@ -184,11 +182,15 @@ theorem f075_raw_rev1_odd_partial_sums_uniform_on_compact
       ContinuousOn (suzukiOddSourceUpperPartialSum m) (Set.Ici (2 : ℝ)) := by
     intro m
     induction m with
-    | zero => simpa [suzukiOddSourceUpperPartialSum] using
-        (continuousOn_const : ContinuousOn (fun _ : ℝ => (0 : ℝ)) (Set.Ici (2 : ℝ)))
+    | zero =>
+        change ContinuousOn
+          (fun s : ℝ => ∑ k ∈ Finset.range 0, suzukiLayer 1 2 (2 * k + 1) s)
+          (Set.Ici (2 : ℝ))
+        simp only [Finset.range_zero, Finset.sum_empty]
+        exact continuousOn_const
     | succ m ih =>
-      simpa only [suzukiOddSourceUpperPartialSum, Finset.sum_range_succ] using
-        ih.add (hlayer (2 * m + 1))
+        rw [suzukiOddSourceUpperPartialSum_succ]
+        exact ih.add (hlayer (2 * m + 1))
   have hpartialIcc : ∀ m : ℕ,
       ContinuousOn (fun s => suzukiOddSourceUpperPartialSum m s)
         (Set.Icc (3 : ℝ) S) := by
@@ -251,7 +253,6 @@ theorem f075_raw_rev1_first_cube_error_identity
       3 * (1 + suzukiProposition118SourceTPlus 3) := by
     rw [hsource]
     field_simp [hs0.ne']
-    <;> ring
   have hpartial := f075_raw_rev1_partial_sum_first_cube m hm hs1 hs3
   nlinarith only [hsource', hpartial]
 
