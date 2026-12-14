@@ -124,9 +124,7 @@ theorem actual_pair_covered_of_certified_key
   apply Finset.mem_image.mpr
   refine ⟨(z.2.1, slots z.1, u), Finset.mem_product.mpr
     ⟨he, Finset.mem_product.mpr ⟨hp,hu⟩⟩, ?_⟩
-  simp only [tuplePair, pack_slots, hprod]
-  cases z
-  rfl
+  simp only [tuplePair, pack_slots, hprod] <;> cases z <;> rfl
 
 /-- At sufficient rank, a nonzero remaining pair with its actual prime
 vectors in a candidate fine key must fail at least one literal WholeCell
