@@ -97,3 +97,11 @@ This route **bypasses** the native-vs-common-beta coefficient-difference estimat
 4. Strict-build the new F086 common-beta chain, inspect all `#print axioms`, then connect the resulting long-tail estimate to the density/H248 receiver.
 
 **Status remains SOURCE ONLY / NOT ROOT ACCEPTED.** The new short-tail receiver is not counted as Lean-compiled evidence. The compile service remained unavailable/queued during this turn. F086 root remains OPEN; no H248, n48, or B48 closure is claimed.
+
+## 8. Active rank stabilization and actual rejected fine key
+
+At the fixed common-beta pair, the earlier existential ALL16 slot-affine supplier is now linked to the unique original PairMark using full-modulus injectivity. New candidates:
+- `docs/source-only/20261214-f086-long-tensor/src/ImbalancedChen/P5OriginalJointPresievedRemainderRank.lean` (blob `0d926e4055663fb127f171d836f975434b338c57`): every active pair has rank at most the existing rankBound; Cartesian membership and the actual remainder coefficient stabilize for R >= rankBound. The proof does not require ordinary15 membership.
+- `docs/source-only/20261214-f086-long-tensor/src/ImbalancedChen/P5OriginalJointPresievedRejectedCell.lean` (blob `c7a7bcfcdc9558fc58bad4c367b8a9be122cd389`): derives actual marked/residual half-open fine cells, common prime-alphabet membership, small-factor support, true owner, nonfallback tag and common cutoff; a nonzero remainder must reject its WholeCell. The six remaining rejection types are prefix geometry, coarse-owner crossing, residual inner-cell failure, residual lower endpoint, residual upper endpoint, and marked lower endpoint.
+
+No arithmetic wall smallness follows from this finite localization. Next prove each actual failure lies in a controlled proper-face reserve, retaining the literal arithmetic mass and the independent prime test; then pay the signed remainder and F043 tensor error. Both files are SOURCE ONLY, blocked by the historical import closure and unavailable cloud compiler (429). No root acceptance or new green count.
