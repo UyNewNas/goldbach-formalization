@@ -1469,7 +1469,8 @@ private theorem f075_tail_snoc_membership {k : ℕ} (h epsilon u : ℝ)
     have hu : u ∈ Ioo (0 : ℝ) h := by
       simpa only [Fin.snoc_last] using hd.1 (Fin.last k) (mem_univ _)
     have he : u < epsilon := by
-      have hh' : (Fin.snoc v u) (Fin.last k) < epsilon := hd.2
+      have hh' := hd.2
+      change (Fin.snoc (α := fun _ : Fin (k+1) => ℝ) v u) (Fin.last k) < epsilon at hh'
       simpa only [Fin.snoc_last] using hh'
     obtain ⟨hv, hb⟩ := (f075_strictAnti_snoc_iff v u).mp ho
     refine ⟨⟨hu, he⟩, hv, fun i => ⟨hb i, ?_⟩⟩
@@ -1487,9 +1488,8 @@ private theorem f075_tail_snoc_membership {k : ℕ} (h epsilon u : ℝ)
         have hi : v i ∈ Ioo (0 : ℝ) h :=
           ⟨hu.1.trans (hv.2 i).1, (hv.2 i).2⟩
         simpa only [Fin.snoc_castSucc] using hi
-    · change (Fin.snoc v u) (Fin.last k) < epsilon
-      rw [Fin.snoc_last]
-      exact he
+    · change (Fin.snoc (α := fun _ : Fin (k+1) => ℝ) v u) (Fin.last k) < epsilon
+      simpa only [Fin.snoc_last] using he
 
 /-- Fubini on the ACTUAL tail domain, splitting off precisely the
 smallest coordinate. The inner slice is ordered, not a Cartesian cube.
