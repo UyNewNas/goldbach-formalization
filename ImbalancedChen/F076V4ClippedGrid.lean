@@ -8,7 +8,7 @@ obligation and is not silently included in the integral. -/
 namespace ImbalancedChen.F076V4ClippedGrid
 
 open Filter Topology
-open F076V4RectangleMass F076V4ProductMesh F076V4WallOuterBound
+open F076V4RectangleMass F076V4ProductMesh F076V4UniformMesh F076V4WallOuterBound
 open MathlibNt.SieveTheory.MertensTheorem
 open scoped BigOperators
 noncomputable section
@@ -38,8 +38,8 @@ theorem cell_unique {a A h x : ℝ} (hh : 0<h) {i j : ℕ}
       exact (min_le_right _ _).trans (by nlinarith)
     exact False.elim (lt_irrefl _ (hj.1.trans_le (hi.2.trans hbound)))
   · exact he
-  · have hstep : j+1≤i := by omega
-    have hstepR : (j:ℝ)+1≤(i:ℝ) := by exact_mod_cast hstep
+  · have hstepR : (j:ℝ)+1≤(i:ℝ) := by
+      exact_mod_cast (Nat.succ_le_iff.mpr hji)
     have hmul := mul_le_mul_of_nonneg_left hstepR hh.le
     have hbound : right a A h j≤left a h i := by
       unfold right left
@@ -60,10 +60,10 @@ theorem clipped_cover {a A h x : ℝ} (ha : a<A) (hh : 0<h)
   have hkQ : k≤Nat.ceil Q := Nat.ceil_le_ceil hqQ
   let j := k-1
   have hj : j<count a A h := by
-    dsimp [j,count]
+    change k-1 < Nat.ceil Q + 1
     omega
   have hqle : q≤(k:ℝ) := Nat.le_ceil q
-  have hklt : (k:ℝ)<q+1 := Nat.ceil_lt_add_one hq
+  have hklt : (k:ℝ)<q+1 := Nat.ceil_lt_add_one hq.le
   have hjcast : (j:ℝ)=(k:ℝ)-1 := by
     dsimp [j]
     rw [Nat.cast_sub (by omega : 1≤k)]
@@ -180,8 +180,9 @@ theorem boxes_disjoint {I : Type*} [Fintype I] [DecidableEq I]
     have h2 := Fintype.mem_piFinset.mp hpk i
     have hp1 := (Finset.mem_filter.mp h1).2
     have hp2 := (Finset.mem_filter.mp h2).2
-    exact ⟨(prime_cell_iff N a A h (j i).val (p i) hN hp1).mp h1 |>.2,
-      (prime_cell_iff N a A h (k i).val (p i) hN hp2).mp h2 |>.2⟩
+    have hc1 := (prime_cell_iff N a A h (j i).val (p i) hN hp1).mp h1
+    have hc2 := (prime_cell_iff N a A h (k i).val (p i) hN hp2).mp h2
+    exact ⟨hc1.2,hc2.2⟩
   apply hne
   funext i
   exact Fin.ext (cell_unique hh (hcoords i).1 (hcoords i).2)
