@@ -84,7 +84,7 @@ theorem exists_f075_odd_cell_finite_source_threshold
     apply Finset.sum_congr rfl
     intro p _
     by_cases hr : actualPrimeTupleLog N p ∈ R <;>
-      simp only [F, G, w, if_pos hr, if_neg hr] <;> ring
+      simp [F, G, w, hr] <;> ring
   rw [hident]
   calc
     _ ≤ ∑ p ∈ T N, |w p * (F p - G p)| :=
@@ -103,5 +103,72 @@ theorem exists_f075_odd_cell_finite_source_threshold
       apply (div_lt_iff₀ (by positivity : 0 < M + 1)).mpr
       nlinarith only [heta]
 
+
+/-- Original rank-three cell, with its inherited root cap and literal
+new cap. The approximation is on exactly the cell in the existing
+finite arithmetic identity. -/
+theorem exists_f075_three_cell_finite_source_threshold
+    (S : CompactStart) (m : ℕ) (e : ℚ) (rho eta : ℝ)
+    (hrho : rho ≤ 1/2500) (heta : 0 < eta)
+    (j : Fin 3 → Fin (m+1)) :
+    ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧
+      ∀ d N : ℕ, d0 ≤ d → N0 ≤ N → Even N →
+        |lowerGainOddCellSum S m e rho 2 j N -
+          f075FiniteOddGainCellSum 2 d N (S.epsilon : ℝ) (startCutoff S.start : ℝ)
+            (baselineCap rho) (lowerGainThreeNew S m e rho j)
+            (lowerGainThreeRegion S m e rho j)| < eta := by
+  have ha : (0 : ℝ) < S.epsilon := by exact_mod_cast S.epsilon_pos
+  have hab : (S.epsilon : ℝ) < (startCutoff S.start : ℝ) := by
+    exact_mod_cast S.epsilon_lt_start
+  obtain ⟨d0, hd0, N0, hN0, hbound⟩ :=
+    exists_f075_odd_cell_finite_source_threshold 2 (S.epsilon : ℝ)
+      (startCutoff S.start : ℝ) (baselineCap rho) (lowerGainThreeNew S m e rho j)
+      eta ha hab heta (lowerGainThreeRegion S m e rho j)
+      (lowerGainThree_region_legal S m e rho j _ le_rfl)
+      (lowerGainThree_region_legal S m e rho j _
+        (lowerGainThreeOld_le_new S m e rho j))
+  refine ⟨d0, hd0, N0, hN0, ?_⟩
+  intro d N hd hN hEven
+  have hN1 : 1 < N := by omega
+  have hcap := lowerGain_commonCap_cover S N hN1
+  rw [lowerGainThree_cell_sum_eq S m e rho j N hN1
+    (lowerGain_start_margin S rho hrho) hcap]
+  exact hbound d N hd hN hEven (commonCap N) hcap
+
+/-- Original rank-five cell, retaining the third-stage history through
+its actual fourth-stage parent cap and its fifth-stage child cap. -/
+theorem exists_f075_five_cell_finite_source_threshold
+    (S : CompactStart) (m : ℕ) (e : ℚ) (rho eta : ℝ)
+    (hrho : rho ≤ 1/2500) (heta : 0 < eta)
+    (j : Fin 5 → Fin (m+1)) :
+    ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧
+      ∀ d N : ℕ, d0 ≤ d → N0 ≤ N → Even N →
+        |lowerGainOddCellSum S m e rho 4 j N -
+          f075FiniteOddGainCellSum 4 d N (S.epsilon : ℝ) (startCutoff S.start : ℝ)
+            (lowerGainFiveOld S m e rho j) (lowerGainFiveNew S m e rho j)
+            (lowerGainFiveRegion S m e rho j)| < eta := by
+  have ha : (0 : ℝ) < S.epsilon := by exact_mod_cast S.epsilon_pos
+  have hab : (S.epsilon : ℝ) < (startCutoff S.start : ℝ) := by
+    exact_mod_cast S.epsilon_lt_start
+  obtain ⟨d0, hd0, N0, hN0, hbound⟩ :=
+    exists_f075_odd_cell_finite_source_threshold 4 (S.epsilon : ℝ)
+      (startCutoff S.start : ℝ) (lowerGainFiveOld S m e rho j)
+      (lowerGainFiveNew S m e rho j) eta ha hab heta (lowerGainFiveRegion S m e rho j)
+      (lowerGainFive_region_legal S m e rho j _ le_rfl)
+      (lowerGainFive_region_legal S m e rho j _
+        (lowerGainFiveOld_le_new S m e rho j))
+  refine ⟨d0, hd0, N0, hN0, ?_⟩
+  intro d N hd hN hEven
+  have hN1 : 1 < N := by omega
+  have hcap := lowerGain_commonCap_cover S N hN1
+  rw [lowerGainFive_cell_sum_eq S m e rho j N hN1
+    (lowerGain_start_margin S rho hrho) hcap]
+  exact hbound d N hd hN hEven (commonCap N) hcap
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_odd_cell_finite_source_threshold
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_three_cell_finite_source_threshold
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_five_cell_finite_source_threshold
