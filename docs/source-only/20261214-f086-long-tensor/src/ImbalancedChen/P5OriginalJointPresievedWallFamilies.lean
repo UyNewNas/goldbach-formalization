@@ -145,29 +145,29 @@ theorem prefixWall_mem_affineStrip {n m : ℕ} {v : LogFour}
     v ∈ primeAffineWallStrip (markWallLinear n) (markWallHeight n 0)
       (2*wallWidth m) := by
   rcases h with h3 | h1 | h0 | horder | hswitch | hmask
-  · refine ⟨(Fintype.equivFin (MarkWallIndex n)).toFin ?_, ?_⟩
+  · refine ⟨(Fintype.equivFin (MarkWallIndex n)) ?_, ?_⟩
     · exact MarkWallIndex.prefix 0
     · simpa [markWallLinear,markWallHeight,markForm,markHeight] using h3
-  · refine ⟨(Fintype.equivFin (MarkWallIndex n)).toFin (MarkWallIndex.prefix 1), ?_⟩
+  · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.prefix 1), ?_⟩
     simpa [markWallLinear,markWallHeight,markForm,markHeight] using h1
-  · refine ⟨(Fintype.equivFin (MarkWallIndex n)).toFin (MarkWallIndex.prefix 2), ?_⟩
+  · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.prefix 2), ?_⟩
     simpa [markWallLinear,markWallHeight,markForm,markHeight] using h0
   · obtain ⟨i,j,hij,hijv⟩ := horder
-    refine ⟨(Fintype.equivFin (MarkWallIndex n)).toFin (MarkWallIndex.order ⟨(i,j),hij⟩), ?_⟩
+    refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.order ⟨(i,j),hij⟩), ?_⟩
     simpa [markWallLinear,markWallHeight,markForm,markHeight,affineValue] using
       (show |(ContinuousLinearMap.proj i - ContinuousLinearMap.proj j) v - 0|
           ≤ 2*wallWidth m by simpa using hijv)
-  · refine ⟨(Fintype.equivFin (MarkWallIndex n)).toFin (MarkWallIndex.prefix 3), ?_⟩
+  · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.prefix 3), ?_⟩
     simpa [markWallLinear,markWallHeight,markForm,markHeight] using hswitch
   · obtain ⟨s,hs⟩ := hmask
     rcases hs with htlo | hthi | hulo | huhi
-    · refine ⟨(Fintype.equivFin (MarkWallIndex n)).toFin (MarkWallIndex.mask s 0 false), ?_⟩
+    · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.mask s 0 false), ?_⟩
       simpa [markWallLinear,markWallHeight,markForm,markHeight] using htlo
-    · refine ⟨(Fintype.equivFin (MarkWallIndex n)).toFin (MarkWallIndex.mask s 0 true), ?_⟩
+    · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.mask s 0 true), ?_⟩
       simpa [markWallLinear,markWallHeight,markForm,markHeight] using hthi
-    · refine ⟨(Fintype.equivFin (MarkWallIndex n)).toFin (MarkWallIndex.mask s 1 false), ?_⟩
+    · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.mask s 1 false), ?_⟩
       simpa [markWallLinear,markWallHeight,markForm,markHeight] using hulo
-    · refine ⟨(Fintype.equivFin (MarkWallIndex n)).toFin (MarkWallIndex.mask s 1 true), ?_⟩
+    · refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.mask s 1 true), ?_⟩
       simpa [markWallLinear,markWallHeight,markForm,markHeight] using huhi
 
 theorem ownerWall_mem_affineStrip {n m : ℕ} {c : CoarseGrid n} {v : LogFour}
@@ -187,7 +187,7 @@ theorem markedZeta_mem_affineStrip {n m : ℕ} {eta : ℚ} {c : CoarseGrid n}
     {v : LogFour} {i : Fin 4} (h : |v i-cellZeta n eta c| ≤ wallWidth m) :
     v ∈ primeAffineWallStrip (markWallLinear n) (markWallHeight n eta)
       (2*wallWidth m) := by
-  refine ⟨(Fintype.equivFin (MarkWallIndex n)).toFin (MarkWallIndex.zeta c i), ?_⟩
+  refine ⟨(Fintype.equivFin (MarkWallIndex n)) (MarkWallIndex.zeta c i), ?_⟩
   simpa [markWallLinear,markWallHeight,markForm,markHeight] using h
 
 theorem roughGate_mem_affineStrip {r n m : ℕ} {eta : ℚ} {rho : ℝ}
@@ -199,7 +199,7 @@ theorem roughGate_mem_affineStrip {r n m : ℕ} {eta : ℚ} {rho : ℝ}
   refine ⟨(Fintype.equivFin (RoughWallIndex r n)).toFin
     (RoughWallIndex.gate c ⟨g,hg⟩), ?_⟩
   have hnorm : ‖row g‖ ≤ 2+∑ g : GateSlot r, ‖row g‖ := by
-    have hs := Finset.single_le_sum (s := Finset.univ)
+    have hs := Finset.single_le_sum
       (f := fun g : GateSlot r => ‖row g‖) (fun _ _ => norm_nonneg _) (Finset.mem_univ g)
     linarith
   exact h.trans (mul_le_mul_of_nonneg_right hnorm (wallWidth_nonneg m))
@@ -209,7 +209,7 @@ theorem roughLower_mem_affineStrip {r n m : ℕ} {eta : ℚ} {rho : ℝ}
     (h : |v i-rho| ≤ wallWidth m) :
     v ∈ primeAffineWallStrip (roughWallLinear r n) (roughWallHeight r n eta rho)
       ((2+∑ g : GateSlot r, ‖row g‖)*wallWidth m) := by
-  refine ⟨(Fintype.equivFin (RoughWallIndex r n)).toFin (RoughWallIndex.lower i), ?_⟩
+  refine ⟨(Fintype.equivFin (RoughWallIndex r n)) (RoughWallIndex.lower i), ?_⟩
   exact h.trans (mul_le_mul_of_nonneg_right (by norm_num; positivity)
     (wallWidth_nonneg m))
 
