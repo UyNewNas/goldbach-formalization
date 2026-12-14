@@ -3,6 +3,7 @@ import ImbalancedChen.F075V4RawRev1
 import ImbalancedChen.F075V4RawWeightedOddCells
 import ImbalancedChen.F075V4RawLogTailScalar
 import ImbalancedChen.F075V4RawRestoreDisjoint
+import ImbalancedChen.F075V4RestoreGateReserve
 
 /-!
 F075.raw / raw.rev2 (V4) source candidate.
@@ -37,6 +38,7 @@ theorem exists_f075_raw_common_history_witness
       (∀ box ∈ sourceBank,
         m800Hi box 0 + 3 * m800Hi box 1 ≤ baselineCap rho) ∧
       F075RestoreSeparation Th m e rho ∧
+      (∃ d : ℝ, 0 < d ∧ F075RestoreGateReserve rho d) ∧
       |lowerGainOrdinaryGrouped rho - lowerGainOrdinaryGrouped 0| < delta / 4 ∧
       |(3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
               lowerGainFiveIntegral Ta m e rho) +
@@ -77,15 +79,17 @@ theorem exists_f075_raw_common_history_witness
   obtain ⟨r, hr, hclose⟩ :=
     Metric.continuousAt_iff.mp continuousAt_lowerGainOrdinaryGrouped_zero (delta / 4) hd4
   obtain ⟨rhoH, hRhoH, _hRhoHMax, hhistH⟩ := sourceBank_common_history
-  have hcap : 0 < min rhoH (r / 2) := lt_min hRhoH (half_pos hr)
+  have hcap : 0 < min (rhoH / 2) (r / 2) := lt_min (half_pos hRhoH) (half_pos hr)
   obtain ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh,
       he, hrho, hrhoMax, hrhoCap, hma, hmh, happrox, hSixN⟩ :=
     exists_originalLowerGain_common_full_limit Sa Sh hSa hSh
-      (min rhoH (r / 2)) hcap (delta / 4) hd4
+      (min (rhoH / 2) (r / 2)) hcap (delta / 4) hd4
   have hTa' := hTa.trans hSa
   have hTh' := hTh.trans hSh
-  have hhist := sourceBank_history_of_le
-    (hrhoCap.trans (min_le_left _ _)) hhistH
+  have hstrict : rho < rhoH :=
+    (hrhoCap.trans (min_le_left _ _)).trans_lt (by linarith only [hRhoH])
+  have hhist := sourceBank_history_of_le hstrict.le hhistH
+  have hreserve := exists_f075_restore_gate_reserve rho rhoH hstrict hhistH
   have hdist : dist rho 0 < r := by
     rw [Real.dist_eq, sub_zero, abs_of_pos hrho]
     have hle := hrhoCap.trans (min_le_right _ _)
@@ -120,7 +124,7 @@ theorem exists_f075_raw_common_history_witness
   refine ⟨Ta, Th, m, e, rho, hTa', hTh', heps, hea, heh,
     he, hrho, hrhoMax, hma, hmh, hhist,
     f075_raw_rev2_restore_separation Th m e he rho hrho.le hmh,
-    hOrd, ?_, hSixN,
+    hreserve, hOrd, ?_, hSixN,
     d0, hd0, max N1 Nd, hNd.trans (le_max_right _ _), ?_⟩
   · change |finiteGain - lowerGainFullGrouped Sa Sh| < delta / 4
     exact happrox
