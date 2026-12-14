@@ -1379,8 +1379,9 @@ theorem f075LogTailPolynomial_nonneg (r : ℕ) {L : ℝ} (hL : 0 ≤ L) :
   intro k hk
   exact div_nonneg (pow_nonneg hL _) (Nat.cast_nonneg _)
 
-/-- Closed form of the exact ordered-simplex tail mass derived in the
-F075 raw.rev1 note. -/
+/-- Scalar closed-form candidate for the ordered-simplex tail mass.
+The integral identity is recorded in the F075 raw.rev1 note; its Lean
+measure-theoretic bridge remains a separate open obligation. -/
 def f075LogTailMass (r : ℕ) (h epsilon : ℝ) : ℝ :=
   epsilon * f075LogTailPolynomial r (Real.log (h / epsilon))
 
