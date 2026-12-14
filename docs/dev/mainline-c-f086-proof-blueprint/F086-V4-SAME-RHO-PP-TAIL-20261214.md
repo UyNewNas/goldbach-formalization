@@ -319,3 +319,5 @@ SOURCE_BLOB=20f301d1421122e5e021c97e82c511b6b7a15302
 Lean (version 4.33.0-rc1, x86_64-unknown-linux-gnu, commit 62eed1db4d67327ec8120be05f1a1b0847d74561, Release)
 ImbalancedChen/P5OriginalJointCommonBetaModelBelow.lean:1:0: error: object file '/job/f086-model-below.n23A7U/ImbalancedChen/P5OriginalJointCommonBetaModel.olean' of module ImbalancedChen.P5OriginalJointCommonBetaModel does not exist
 . No accepted F086 root or new formal credit is inferred; even isolated first-theorem replay does not establish full dependency provenance. No new axiom, no scope expansion.
+
+Tagged replay correction: 196fddbf6e334647af7be333a107bf8f exited 1 at import lookup because /job source namespace shadowed historical ImbalancedChen. Source blob verified; no elaboration in this task. Retry cc5978e40d1d46198ef5745fb6a9ea7b, task_tag=F086, parallel_safe=true, 2 CPU/4096 MiB, uses private directory of file-level links to one historical ImbalancedChen root with new object written separately. State QUEUED at submission. No kernel receipt or source closure yet.
