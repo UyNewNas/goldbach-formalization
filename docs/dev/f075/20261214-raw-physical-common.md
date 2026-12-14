@@ -57,4 +57,4 @@ This closes the same-history raw-to-physical composition at the level of a Lean 
 
 Static scan: no `sorry`, `admit`, `native_decide`, `unsafe`, or new `axiom` declarations.
 
-Strict compilation has not yet started. The 9400F compile service has left the isolated F075.raw.rev1 compile job queued; a separate workspace compiler probe returned 429. Existing missing P5 source oleans mean that a full transitive rebuild is not yet available from the current cache. This source must remain a candidate until strict compilation, independent kernel replay, and axiom output are captured.
+Strict compilation has passed for `F075V4RawRev1.lean` in an isolated Lean 4.33.0-rc1 environment with `-DwarningAsError=true`; its Dini, first-cube, and `1<s` uniform declarations have clean axiom output (only `propext`, `Classical.choice`, `Quot.sound`). The new raw-to-physical consumer and the raw.rev2/restore-separation modules are still source candidates: their transitive P5 source `.olean` dependencies are absent from the available compiler cache, so no full strict compile or independent kernel replay is claimed for them.
