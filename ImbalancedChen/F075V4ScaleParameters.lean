@@ -117,7 +117,53 @@ theorem f075_scale_rev1_parameter_package
   exact ⟨f075_scale_tauMax_positive m0 epsilon hm0, rfl,
     f075_scale_tauMax_exact m0 epsilon⟩
 
+/-- The literal positive presieve tolerance pays the linear scale
+budget. This does not supply the still-required complete cover margin. -/
+theorem f075_scale_presieve_budget (m0 epsilon : ℝ) (hm0 : 0 < m0)
+    (he : epsilon ≤ f075ScaleEpsilonMax m0) :
+    (1000 * f075ScaleNu) * epsilon ≤ f075ScaleZeta m0 := by
+  have hn : 0 < 1000 * f075ScaleNu := by norm_num [f075ScaleNu]
+  have hb := he.trans (f075_scale_epsilonMax_bounds m0 hm0).2.2
+  simpa only [mul_comm] using (le_div_iff₀ hn).mp hb
+
+/-- The prescribed fine mesh pays at most m0/256 for every rank
+bounded by the original ceiling J, including two extra slots. -/
+theorem f075_scale_rank_rounding_budget (m0 epsilon tau : ℝ) (r : ℕ)
+    (ht0 : 0 ≤ tau) (ht : tau ≤ f075ScaleTauMax m0 epsilon)
+    (hr : r ≤ f075ScaleJ epsilon) :
+    ((r : ℝ) + 2) * tau ≤ m0 / 256 := by
+  have hden : 0 < 256 * ((f075ScaleJ epsilon : ℝ) + 2) := by positivity
+  unfold f075ScaleTauMax at ht
+  have hm := (le_div_iff₀ hden).mp ht
+  have hr' : (r : ℝ) ≤ (f075ScaleJ epsilon : ℝ) := by exact_mod_cast hr
+  calc
+    _ ≤ ((f075ScaleJ epsilon : ℝ) + 2) * tau :=
+      mul_le_mul_of_nonneg_right (by linarith only [hr']) ht0
+    _ ≤ _ := by nlinarith only [hm]
+
+/-- Full rank coordinate displacement, with two further slots paid.
+The input is an actual coordinatewise mesh bound, not a claim that
+all valid labels already obey a complete cover. -/
+theorem f075_scale_coordinate_sum_budget (m0 epsilon tau : ℝ) (r : ℕ)
+    (ht0 : 0 ≤ tau) (ht : tau ≤ f075ScaleTauMax m0 epsilon)
+    (hr : r ≤ f075ScaleJ epsilon)
+    (x y : Fin r → ℝ) (hxy : ∀ i, |x i - y i| ≤ tau) :
+    |(∑ i, x i) - (∑ i, y i)| + 2 * tau ≤ m0 / 256 := by
+  rw [← Finset.sum_sub_distrib]
+  have hsum : |∑ i : Fin r, x i - y i| ≤ (r : ℝ) * tau := by
+    calc
+      _ ≤ ∑ i : Fin r, |x i - y i| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _i : Fin r, tau := Finset.sum_le_sum (fun i _ => hxy i)
+      _ = _ := by simp
+  have hb := f075_scale_rank_rounding_budget m0 epsilon tau r ht0 ht hr
+  linarith only [hsum, hb]
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_scale_rev1_parameter_package
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_scale_presieve_budget
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_scale_rank_rounding_budget
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_scale_coordinate_sum_budget
