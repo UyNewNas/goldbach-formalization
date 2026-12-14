@@ -122,7 +122,6 @@ theorem exists_f075_v4_S1_count_with_tailPP
   intro hEven
   obtain ⟨hfinite, hminA, hminH, hunitA, hunitH, hdens, hlevelA, hlevelH,
     harithA, harithH, hcert⟩ := hphysical N hN hEven
-  have hN2 : 2 ≤ N := hN0.trans hN
   have hN1 : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
   have hlog : 0 < Real.log (N : ℝ) := Real.log_pos hN1
   have hNr : (1 : ℝ) ≤ N := by exact_mod_cast (show 1 ≤ N by omega)
@@ -158,20 +157,22 @@ theorem exists_f075_v4_S1_count_with_tailPP
         3 * compiledDensity N (commonCap N) (commonPresieve epsilon N)
             (cutoffA N) tau (commonBetaLevel epsilon N) ra +
           compiledDensity N (commonCap N) (commonPresieve epsilon N)
-            (cutoffH N) tau (commonBetaLevel N) rh := by
+            (cutoffH N) tau (commonBetaLevel epsilon N) rh := by
     calc
       _ ≤ (f075CertifiedFullBaseline Sa Sh - margin) *
             (singularSeries N / Real.log (N : ℝ)) := hbudget
+      _ = (f075CertifiedFullBaseline Sa Sh - margin) *
+            singularSeries N / Real.log (N : ℝ) := by ring
       _ ≤ 3 * physicalDensitySum
             (P2LowerFiniteCellBetaCompiler.support N (commonCap N)
               (commonPresieve epsilon N) (cutoffA N))
             (P2LowerFiniteCellBetaCompiler.rho ra N (commonCap N)
-              (commonPresieve epsilon N) (cutoffA N) tau (commonBetaLevel N)) +
+              (commonPresieve epsilon N) (cutoffA N) tau (commonBetaLevel epsilon N)) +
           physicalDensitySum
             (P2LowerFiniteCellBetaCompiler.support N (commonCap N)
               (commonPresieve epsilon N) (cutoffH N))
             (P2LowerFiniteCellBetaCompiler.rho rh N (commonCap N)
-              (commonPresieve epsilon N) (cutoffH N) tau (commonBetaLevel N)) := hcert
+              (commonPresieve epsilon N) (cutoffH N) tau (commonBetaLevel epsilon N)) := hcert
       _ = _ := by rfl
   have hcountN := hcountN epsilon tau ra rh hEven hepsilon hepsilonSmall
     hscopeA hscopeH hdensity
