@@ -1,6 +1,6 @@
 import ImbalancedChen.F075V4RawCommonHistory
 import ImbalancedChen.F075V4CommonPhysicalEach
-import ImbalancedChen.F075V4JointGateReserve
+import ImbalancedChen.F075V4LabelCover
 
 /-!
 F075 V4: same-history raw-to-physical handoff.
@@ -61,6 +61,8 @@ def F075RawHistoryCertificate
          (36 / (1863 / 56000 : ℝ)^2) * f075OrderedTailIntegral 4 (19 / 125) epsilon))
     (𝓝[>] (0 : ℝ)) (𝓝 0) ∧
   (∃ d : ℝ, 0 < d ∧ F075ActualGateReserve Ta Th m e rho d) ∧
+  F075CheckedLabelCover Ta m e rho ∧ F075CheckedLabelCover Th m e rho ∧
+  F075NativeWCover Ta m e rho ∧ F075NativeWCover Th m e rho ∧
   ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ Nraw : ℕ, 2 ≤ Nraw ∧
     ∀ N : ℕ, Nraw ≤ N → Even N →
       (∀ d : ℕ, d0 ≤ d →
@@ -154,7 +156,12 @@ theorem exists_f075_raw_physical_common
     f075_raw_rev2_six_ordered_tail_certificate tailC (19 / 125) hTailC hTailH
   have hRawCert : F075RawHistoryCertificate Sa Sh Ta Th m e rho (delta / 2) :=
     ⟨hOrd, happrox, hSixN, hRawUniform, by simpa only [tailC] using hRawTail,
-      exists_f075_actual_joint_gate_reserve Ta Th m e rho hreserve, hRawData⟩
+      exists_f075_actual_joint_gate_reserve Ta Th m e rho hreserve,
+      f075_actual_checked_label_cover Ta m e rho,
+      f075_actual_checked_label_cover Th m e rho,
+      f075_actual_native_W_cover Ta m e rho he hma,
+      f075_actual_native_W_cover Th m e rho he hmh,
+      hRawData⟩
   obtain ⟨epsilon, hepsilon, heSmall, heMax, hPhysical⟩ :=
     exists_originalLowerSource_common_physical_density_each (delta / 2) epsilonMax hd2 hE
   refine ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh,
