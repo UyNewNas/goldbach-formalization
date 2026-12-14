@@ -166,9 +166,113 @@ theorem exists_f075_five_cell_finite_source_threshold
   exact hbound d N hd hN hEven (commonCap N) hcap
 
 
+
+/-- A fixed finite family admits one common depth and target threshold.
+The reserve is split before either index is chosen. -/
+private theorem f075_finite_cell_family_threshold {ι : Type*} [Fintype ι]
+    (F G : ι → ℕ → ℕ → ℝ) (eta : ℝ) (heta : 0 < eta)
+    (hcell : ∀ j : ι, ∀ z : ℝ, 0 < z →
+      ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧
+        ∀ d N : ℕ, d0 ≤ d → N0 ≤ N → Even N →
+          |F j d N - G j d N| < z) :
+    ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧
+      ∀ d N : ℕ, d0 ≤ d → N0 ≤ N → Even N →
+        |(∑ j, F j d N) - (∑ j, G j d N)| < eta := by
+  classical
+  let z := eta / ((Fintype.card ι : ℝ) + 1)
+  have hz : 0 < z := by dsimp [z]; positivity
+  choose D hD T hT hb using fun j : ι => hcell j z hz
+  let d0 := max 1 (Finset.univ.sup D)
+  let N0 := max 2 (Finset.univ.sup T)
+  refine ⟨d0, le_max_left _ _, N0, le_max_left _ _, ?_⟩
+  intro d N hd hN hEven
+  have hj (j : ι) : |F j d N - G j d N| ≤ z :=
+    (hb j d N
+      ((Finset.le_sup (f := D) (Finset.mem_univ j)).trans
+        ((le_max_right _ _).trans hd))
+      ((Finset.le_sup (f := T) (Finset.mem_univ j)).trans
+        ((le_max_right _ _).trans hN)) hEven).le
+  rw [← Finset.sum_sub_distrib]
+  calc
+    _ ≤ ∑ j : ι, |F j d N - G j d N| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _j : ι, z := Finset.sum_le_sum (fun j _ => hj j)
+    _ = (Fintype.card ι : ℝ) * z := by simp [nsmul_eq_mul]
+    _ < eta := by
+      dsimp [z]
+      rw [mul_div_assoc]
+      apply (div_lt_iff₀ (by positivity : 0 < (Fintype.card ι : ℝ) + 1)).mpr
+      nlinarith only [heta]
+
+
+/-- The complete actual normalized rank-3 gain on the fixed original
+coarse mesh is compared with the sum of the same cells at a common
+finite continuous source depth. -/
+def f075FiniteThreeSourceSum (S : CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ)
+    (d N : ℕ) : ℝ :=
+  ∑ j : Fin 3 → Fin (m+1),
+    f075FiniteOddGainCellSum 2 d N (S.epsilon : ℝ) (startCutoff S.start : ℝ)
+      (baselineCap rho) (lowerGainThreeNew S m e rho j) (lowerGainThreeRegion S m e rho j)
+
+theorem exists_f075_three_stage_finite_source_threshold
+    (S : CompactStart) (m : ℕ) (e : ℚ) (rho eta : ℝ)
+    (hrho : rho ≤ 1/2500) (heta : 0 < eta) :
+    ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧
+      ∀ d N : ℕ, d0 ≤ d → N0 ≤ N → Even N →
+        |actualLowerStageGain S m e rho (startCutoff S.start : ℝ) 2 N *
+            Real.log (N : ℝ) / singularSeries N -
+          f075FiniteThreeSourceSum S m e rho d N| < eta := by
+  obtain ⟨d0, hd0, N0, hN0, hb⟩ := f075_finite_cell_family_threshold
+    (ι := Fin 3 → Fin (m+1))
+    (fun j _ N => lowerGainOddCellSum S m e rho 2 j N)
+    (fun j d N => f075FiniteOddGainCellSum 2 d N (S.epsilon : ℝ)
+      (startCutoff S.start : ℝ) (baselineCap rho) (lowerGainThreeNew S m e rho j)
+      (lowerGainThreeRegion S m e rho j)) eta heta
+    (fun j z hz => exists_f075_three_cell_finite_source_threshold S m e rho z hrho hz j)
+  refine ⟨d0, hd0, N0, hN0, ?_⟩
+  intro d N hd hN hEven
+  rw [actualLowerStageGain_odd_normalized_eq_cells S m e rho N 2
+    (by decide) (by decide)]
+  exact hb d N hd hN hEven
+
+
+/-- The complete actual normalized rank-5 gain on the fixed original
+coarse mesh is compared with the sum of the same cells at a common
+finite continuous source depth. -/
+def f075FiniteFiveSourceSum (S : CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ)
+    (d N : ℕ) : ℝ :=
+  ∑ j : Fin 5 → Fin (m+1),
+    f075FiniteOddGainCellSum 4 d N (S.epsilon : ℝ) (startCutoff S.start : ℝ)
+      (lowerGainFiveOld S m e rho j) (lowerGainFiveNew S m e rho j) (lowerGainFiveRegion S m e rho j)
+
+theorem exists_f075_five_stage_finite_source_threshold
+    (S : CompactStart) (m : ℕ) (e : ℚ) (rho eta : ℝ)
+    (hrho : rho ≤ 1/2500) (heta : 0 < eta) :
+    ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧
+      ∀ d N : ℕ, d0 ≤ d → N0 ≤ N → Even N →
+        |actualLowerStageGain S m e rho (startCutoff S.start : ℝ) 4 N *
+            Real.log (N : ℝ) / singularSeries N -
+          f075FiniteFiveSourceSum S m e rho d N| < eta := by
+  obtain ⟨d0, hd0, N0, hN0, hb⟩ := f075_finite_cell_family_threshold
+    (ι := Fin 5 → Fin (m+1))
+    (fun j _ N => lowerGainOddCellSum S m e rho 4 j N)
+    (fun j d N => f075FiniteOddGainCellSum 4 d N (S.epsilon : ℝ)
+      (startCutoff S.start : ℝ) (lowerGainFiveOld S m e rho j) (lowerGainFiveNew S m e rho j)
+      (lowerGainFiveRegion S m e rho j)) eta heta
+    (fun j z hz => exists_f075_five_cell_finite_source_threshold S m e rho z hrho hz j)
+  refine ⟨d0, hd0, N0, hN0, ?_⟩
+  intro d N hd hN hEven
+  rw [actualLowerStageGain_odd_normalized_eq_cells S m e rho N 4
+    (by decide) (by decide)]
+  exact hb d N hd hN hEven
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_odd_cell_finite_source_threshold
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_three_cell_finite_source_threshold
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_five_cell_finite_source_threshold
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_three_stage_finite_source_threshold
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_five_stage_finite_source_threshold
