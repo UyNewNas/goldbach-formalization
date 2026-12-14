@@ -46,6 +46,18 @@ def F075RawHistoryCertificate
               lowerGainFiveIntegral Ta m e rho) +
             (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
               lowerGainFiveIntegral Th m e rho))) ∧
+  TendstoUniformlyOn
+    (fun m s => suzukiOddSourceUpperPartialSum m s)
+    suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) (19 / 125)) ∧
+  Tendsto
+    (fun epsilon : ℝ =>
+      3 * ((36 / (1863 / 56000 : ℝ)^2) * f075OrderedTailIntegral 2 (19 / 125) epsilon +
+           (36 / (1863 / 56000 : ℝ)^2) * f075OrderedTailIntegral 3 (19 / 125) epsilon +
+           (36 / (1863 / 56000 : ℝ)^2) * f075OrderedTailIntegral 4 (19 / 125) epsilon) +
+        ((36 / (1863 / 56000 : ℝ)^2) * f075OrderedTailIntegral 2 (19 / 125) epsilon +
+         (36 / (1863 / 56000 : ℝ)^2) * f075OrderedTailIntegral 3 (19 / 125) epsilon +
+         (36 / (1863 / 56000 : ℝ)^2) * f075OrderedTailIntegral 4 (19 / 125) epsilon))
+    (𝓝[>] (0 : ℝ)) (𝓝 0) ∧
   ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ Nraw : ℕ, 2 ≤ Nraw ∧
     ∀ N : ℕ, Nraw ≤ N → Even N →
       (∀ d : ℕ, d0 ≤ d →
@@ -119,8 +131,19 @@ theorem exists_f075_raw_physical_common
       he, hrho, hrhoMax, hma, hmh, hhist, hsep, hOrd, happrox, hSixN,
       hRawData⟩ :=
     exists_f075_raw_common_history_witness Sa Sh hSa hSh (delta / 2) hd2
+  have hRawUniform :
+      TendstoUniformlyOn
+        (fun m s => suzukiOddSourceUpperPartialSum m s)
+        suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) (19 / 125)) :=
+    f075_raw_rev1_actual_source_uniform_on_compact (19 / 125)
+  let tailC : ℝ := 36 / (1863 / 56000 : ℝ)^2
+  have hTailC : 0 ≤ tailC := by positivity
+  have hTailH : 0 < (19 / 125 : ℝ) := by norm_num
+  have hRawTail :=
+    f075_raw_rev2_six_ordered_tail_certificate tailC (19 / 125) hTailC hTailH
   have hRawCert : F075RawHistoryCertificate Sa Sh Ta Th m e rho (delta / 2) :=
-    ⟨hOrd, happrox, hSixN, hRawData⟩
+    ⟨hOrd, happrox, hSixN, hRawUniform, by simpa only [tailC] using hRawTail,
+      hRawData⟩
   refine ⟨epsilon, hepsilon, heSmall, heMax, Ta, Th, m, e, rho,
     hTa, hTh, heps, hea, heh, he, hrho, hrhoMax, hma, hmh, hhist,
     hsep, hRawCert, ?_⟩
