@@ -15,6 +15,7 @@ noncomputable section
 open Set
 open scoped Classical BigOperators
 open P2OriginalLowerCompactStartCapConstructor
+open P5OriginalStartsCommonBetaCount
 
 /-- The diagonal third envelope is dominated by any box enclosing its
 three active coordinates. The unused coordinates need not agree. -/
@@ -34,7 +35,8 @@ theorem f075_ideal_third_envelope_le_box (lo hi x : Fin 5 → ℝ)
   intro I hI
   have hmask : ∀ i ∈ I, i.val < 3 := by
     intro i hi
-    have hsub := Finset.mem_powerset.mp hI
+    have hsub : I ⊆ Finset.univ.filter (fun j : Fin 5 => j.val < 3) :=
+      Finset.mem_powerset.mp hI
     exact (Finset.mem_filter.mp (hsub hi)).2
   rw [lowerGain_tentUpper_diagonal]
   exact third_tent_le_boxUpper lo hi x I hmask hx
@@ -93,7 +95,8 @@ theorem f075_sourceBank_ordinary_four_kernel_zero
         lowerGainIdealThird S (historicalPrefixProject (by decide : 3 ≤ 4) t)) := by
     intro h
     linarith only [hr, hp, h.2.2]
-  simp [lowerGainIdealFourKernel, hnot]
+  unfold lowerGainIdealFourKernel
+  rw [if_neg hnot, zero_mul]
 
 /-- An ordinary rank-five history inherits exactly the same fourth
 prefix. A restoration of that prefix therefore contributes no ordinary
