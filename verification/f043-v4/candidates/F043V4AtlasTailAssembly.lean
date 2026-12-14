@@ -337,6 +337,109 @@ theorem exists_actual_atlas_tail {K : ℕ} (F : Family K) :
         (pow_le_pow_left₀ (zero_le_one.trans hLN) hlog _)
     _ = _ := by dsimp [X,globalX]; ring
 
+/-- The full integer piece, with exactly the same rank transport,
+physical coefficient and original HB test as shapeTail. -/
+def shapeFull {K : ℕ} (F : Family K)
+    (n N : ℕ) (eta : ℚ) (nu0 epsilon trim : ℝ)
+    (mask : ℕ×ℕ → Prop) (k : Fin (K+1)) (js : List ℕ) (ss : List Shape) : ℂ :=
+  if hr : ss.length=k.val then
+    let own := fun a : Fin (dim ss) => Fin.cast hr (shapeOwner ss a)
+    let R := fun j : Fin k.val => shapeScales ss (Fin.cast hr.symm j)
+    let w := (N:ℝ)^(nu0*epsilon^2)
+    let B := (N:ℝ)^(nu0*epsilon)
+    ImbalancedChen.PrimeProducts.MellinInsertion20261028.exactDiscrepancy
+      (rectangle (blockVec ss)) (jointSupport n N eta w mask)
+      (jointRho n N eta w B mask) completeProduct N
+      (fun y => ActualHBPostModulusLogCutoff.hbSlots
+        (ExactOriginalSmoothDyadicPartition.beforeHBCutoff K js)
+        (shapeCutoffs ss) (shapeRoles ss) y *
+          (integerChartWeight F N k own R trim y:ℂ))
+  else 0
+
+/-- The retained piece discards a dead rectangle only at the whole
+integer-rectangle level. On every live rectangle it uses the same
+full rectangular carrier, including its zero-profile points. -/
+def shapeRetained {K : ℕ} (F : Family K)
+    (n N : ℕ) (eta : ℚ) (nu0 epsilon trim : ℝ)
+    (mask : ℕ×ℕ → Prop) (accuracy E : ℕ)
+    (k : Fin (K+1)) (js : List ℕ) (ss : List Shape) : ℂ :=
+  if hr : ss.length=k.val then
+    let own := fun a : Fin (dim ss) => Fin.cast hr (shapeOwner ss a)
+    let R := fun j : Fin k.val => shapeScales ss (Fin.cast hr.symm j)
+    let bs := blockVec ss
+    if ∃ y∈rectangle bs,integerChartWeight F N k own R trim y≠0 then
+      let w := (N:ℝ)^(nu0*epsilon^2)
+      let B := (N:ℝ)^(nu0*epsilon)
+      ImbalancedChen.PrimeProducts.MellinInsertion20261028.exactDiscrepancy
+        (rectangle bs) (jointSupport n N eta w mask)
+        (jointRho n N eta w B mask) completeProduct N
+        (fun y => ActualHBPostModulusLogCutoff.hbSlots
+          (ExactOriginalSmoothDyadicPartition.beforeHBCutoff K js)
+          (shapeCutoffs ss) (shapeRoles ss) y *
+            ActualEuclideanPhysicalFourier.truncatedPhysical (dim ss)
+              (actualEuclideanChart F N k own
+                (P4BUpperPairOrderedRowGeometry.blockScales bs) R trim)
+              (commonCutoff K (globalX F N) accuracy E)
+              (WithLp.toLp 2 (logOccurrence
+                (P4BUpperPairOrderedRowGeometry.blockScales bs) y)))
+    else 0
+  else 0
+
+theorem shapeTail_eq_sub {K : ℕ} (F : Family K)
+    (n N : ℕ) (eta : ℚ) (nu0 epsilon trim : ℝ)
+    (mask : ℕ×ℕ → Prop) (accuracy E : ℕ)
+    (k : Fin (K+1)) (js : List ℕ) (ss : List Shape) :
+    shapeTail F n N eta nu0 epsilon trim mask accuracy E k js ss =
+      shapeFull F n N eta nu0 epsilon trim mask k js ss -
+        shapeRetained F n N eta nu0 epsilon trim mask accuracy E k js ss := by
+  by_cases hr : ss.length=k.val
+  · simp only [shapeTail,shapeFull,shapeRetained,dif_pos hr]
+    let own := fun a : Fin (dim ss) => Fin.cast hr (shapeOwner ss a)
+    let R := fun j : Fin k.val => shapeScales ss (Fin.cast hr.symm j)
+    let bs := blockVec ss
+    by_cases hl : ∃ y∈rectangle bs,integerChartWeight F N k own R trim y≠0
+    · rw [if_pos hl,if_pos hl]
+      rfl
+    · rw [if_neg hl,if_neg hl,sub_zero]
+      symm
+      unfold ImbalancedChen.PrimeProducts.MellinInsertion20261028.exactDiscrepancy
+        ImbalancedChen.PrimeProducts.MellinInsertion20261028.functional
+      apply Finset.sum_eq_zero
+      intro y hy
+      have hz : integerChartWeight F N k own R trim y=0 := by
+        by_contra h
+        exact hl ⟨y,hy,h⟩
+      simp [own,R,bs] at hz
+      simp [hz]
+  · simp [shapeTail,shapeFull,shapeRetained,hr]
+
+theorem shapeSum_sub : ∀ (js : List ℕ) (G H : List Shape → ℂ),
+    shapeSum js (fun ss => G ss-H ss)=shapeSum js G-shapeSum js H := by
+  intro js
+  induction js with
+  | nil => intro G H; rfl
+  | cons cj js ih =>
+    intro G H
+    simp only [shapeSum]
+    simp_rw [ih,Finset.sum_sub_distrib,mul_sub]
+
+/-- Actual aggregate tail is exactly the full integer atlas minus
+the retained atlas with dead rectangles removed before separation. -/
+theorem atlasTail_eq_sub {K : ℕ} (F : Family K)
+    (n N : ℕ) (eta : ℚ) (nu0 epsilon trim : ℝ)
+    (mask : ℕ×ℕ → Prop) (accuracy E : ℕ) :
+    atlasTail F n N eta nu0 epsilon trim mask accuracy E =
+      (∑ k : Fin (K+1),∑ js∈chartBank (sourceCap F N) k.val,
+        shapeSum js (shapeFull F n N eta nu0 epsilon trim mask k js)) -
+      (∑ k : Fin (K+1),∑ js∈chartBank (sourceCap F N) k.val,
+        shapeSum js (shapeRetained F n N eta nu0 epsilon trim mask accuracy E k js)) := by
+  unfold atlasTail
+  simp_rw [shapeTail_eq_sub,shapeSum_sub,Finset.sum_sub_distrib]
+
+#print axioms shapeTail_eq_sub
+#print axioms shapeSum_sub
+#print axioms atlasTail_eq_sub
+
 #print axioms exists_actual_atlas_tail
 
 #print axioms valid_length_dim
