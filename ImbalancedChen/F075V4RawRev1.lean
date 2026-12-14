@@ -232,6 +232,56 @@ theorem f075_raw_rev1_actual_source_uniform_on_compact (S : ℝ) :
   f075_raw_rev1_odd_partial_sums_uniform_on_compact
     jr1965Section13HatSourceContract S
 
+
+/-- In the first-cube regime, the infinite and finite positive odd
+source sums have exactly the same empty-continuation correction.
+Subtract before estimating; there is no loss from that correction. -/
+theorem f075_raw_rev1_first_cube_error_identity
+    (m : ℕ) (hm : 1 ≤ m) {s : ℝ} (hs1 : 1 < s) (hs3 : s ≤ 3) :
+    s * (suzukiProposition118SourceTPlus s -
+          suzukiOddSourceUpperPartialSum m s) =
+      3 * (suzukiProposition118SourceTPlus 3 -
+          suzukiOddSourceUpperPartialSum m 3) := by
+  have hs0 : 0 < s := by linarith
+  have hsource := f075_raw_rev1_source_factor_reassign_to_three
+    jr1965Section13HatSourceContract hs1 hs3
+  have hsource' : s * (1 + suzukiProposition118SourceTPlus s) =
+      3 * (1 + suzukiProposition118SourceTPlus 3) := by
+    rw [hsource]
+    field_simp [hs0.ne']
+    <;> ring
+  have hpartial := f075_raw_rev1_partial_sum_first_cube m hm hs1 hs3
+  nlinarith only [hsource', hpartial]
+
+/-- The compact-uniform source estimate extends to the full open lower
+endpoint 1<s, using first-cube reindexing, not Dini at a singular boundary.
+The uniform truncation depth still precedes any subsequent N-limit. -/
+theorem f075_raw_rev1_actual_source_uniform_Ioc (S : ℝ) :
+    TendstoUniformlyOn
+      (fun m s => suzukiOddSourceUpperPartialSum m s)
+      suzukiProposition118SourceTPlus atTop (Set.Ioc (1 : ℝ) S) := by
+  rw [Metric.tendstoUniformlyOn_iff]
+  intro eta heta
+  have hbig := (Metric.tendstoUniformlyOn_iff.mp
+    (f075_raw_rev1_actual_source_uniform_on_compact (max 3 S)))
+      (eta / 3) (by positivity)
+  filter_upwards [eventually_ge_atTop (1 : ℕ), hbig] with m hm hb
+  intro s hs
+  have hs1 : 1 < s := hs.1
+  by_cases hs3 : s ≤ 3
+  · have hz := hb 3 ⟨le_rfl, le_max_left _ _⟩
+    rw [Real.dist_eq] at hz ⊢
+    have heq := congrArg abs (f075_raw_rev1_first_cube_error_identity m hm hs1 hs3)
+    rw [abs_mul, abs_mul, abs_of_pos (show 0 < s by linarith),
+      abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 3)] at heq
+    have hle := mul_le_mul_of_nonneg_right hs1.le
+      (abs_nonneg (suzukiProposition118SourceTPlus s -
+        suzukiOddSourceUpperPartialSum m s))
+    linarith only [heq, hle, hz]
+  · exact (hb s ⟨le_of_lt (lt_of_not_ge hs3),
+      hs.2.trans (le_max_right _ _)⟩).trans (by linarith)
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
@@ -246,3 +296,5 @@ end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_finite_odd_source_layer
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_partial_sums_uniform_on_compact
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_actual_source_uniform_on_compact
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_actual_source_uniform_Ioc
