@@ -177,3 +177,15 @@ New SOURCE_ONLY candidates:
 This repairs the geometric reserve quantifier and removes the need to alter the frozen mesh or assert moving-cell F043 uniformity. It does NOT yet prove the full projected carrier mass estimate: the remaining step is to sum the product weights over the injective (marked vector, residual vector, rank) image and factor the two wall-union product sums. Only after this product-mass transfer can the common-beta factor and Brun receiver pay the complete remainder.
 
 All new files remain SOURCE ONLY. Compile service was responsive to system_info but new tasks stayed queued and were cancelled before execution; there is no Lean replay or kernel receipt. Root remains OPEN.
+
+
+## 13. Injective projected carrier pairing and product majorant
+
+New SOURCE_ONLY module:
+- `P5OriginalJointPresievedWallPairing.lean` (blob `32e977fd367edb5f75dc9dc7640fa3269930ab16`): chooses the canonical original rough prime word for each projected (t,d) carrier point; packages it with the marked four-prime vector in a dependent sum over ranks r<=R; proves injectivity using the marked slots and the exact residual product d. It identifies the projected coefficient weight exactly with the product of the two reciprocal-prime vector weights.
+- The actual projected carrier is a subset of the product of the marked prime box and all rank-specific residual prime boxes, and its support is contained in the union of the marked and residual fixed affine wall families.
+- New majorant `roughWallMass_le_wallPairMajorants` bounds the complete projected rough wall mass by the sum of two finite product sums: (marked-wall weight) + (residual-wall weight). The proof retains the original vector words and does not multiply by any artificial permutation/factorial count.
+
+The remaining product factorization is now isolated: expand the dependent rank sum and the two finite Cartesian products. The marked-wall term should factor as marked strip mass times the sum of residual box masses for r<=R; the residual-wall term should factor as the full marked box mass times the sum of rank-specific residual strip masses. Existing `actualPrimeBoxMass_eq_prod` and `tendsto_actualPrimeBoxMass` supply the uniform box-mass bounds. Then the fixed-mesh reserve `actual_wall_family_mass_small` pays both terms, after choosing its epsilon relative to these finite product constants.
+
+No compiler replay has yet been obtained. The carrier-pairing and product-majorant files are SOURCE ONLY; F086 root remains OPEN. No new formal acceptance is claimed.
