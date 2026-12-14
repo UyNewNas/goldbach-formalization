@@ -129,7 +129,7 @@ continuity of the limit is the JR identity T⁺=F-1 on s>=3; Dini is applied
 only after the positive truncation has been fixed. -/
 theorem f075_raw_rev1_odd_partial_sums_uniform_on_compact
     {H : Section13HatLayers} (hH : Section13HatSourceContract H)
-    {S : ℝ} (hS : 3 ≤ S) :
+    (S : ℝ) :
     TendstoUniformlyOn
       (fun m s => suzukiOddSourceUpperPartialSum m s)
       suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) S) := by
