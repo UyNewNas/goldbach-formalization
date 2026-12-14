@@ -97,7 +97,7 @@ theorem exists_f075_actual_odd_residual_finite_source_threshold
           suzukiOddSourceUpperPartialSum m s| :=
         mul_le_mul_of_nonneg_right hcC (abs_nonneg _)
       _ < C * (eta / (2 * C)) := mul_lt_mul_of_pos_left hs hC
-      _ = eta / 2 := by field_simp [hC.ne'] <;> ring
+      _ = eta / 2 := by field_simp [hC.ne']
   change |lowerGainPlusResidual N cap lambda p - f075FiniteOddSourceProfile m lambda t| < eta
   exact (abs_sub_le _ (lowerGainPlusProfile lambda t) _).trans_lt (by linarith)
 
