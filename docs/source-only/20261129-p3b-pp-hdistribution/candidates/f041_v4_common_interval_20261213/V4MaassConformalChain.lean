@@ -19,9 +19,13 @@ private theorem v4_hessian_trace_complex_mul
     H a a + H (a * I) (a * I) =
       ‖a‖^2 • (H 1 1 + H I I) := by
   have ha : a = a.re • (1 : ℂ) + a.im • I := by
-    apply Complex.ext <;> simp [Complex.real_smul, Complex.mul_re, Complex.mul_im]
+    apply Complex.ext
+    · simp [Complex.real_smul]
+    · simp [Complex.real_smul]
   have hai : a * I = (-a.im) • (1 : ℂ) + a.re • I := by
-    apply Complex.ext <;> simp [Complex.real_smul, Complex.mul_re, Complex.mul_im]
+    apply Complex.ext
+    · simp [Complex.real_smul]
+    · simp [Complex.real_smul]
   conv_lhs =>
     rw [hai]
     lhs
@@ -44,10 +48,10 @@ private theorem v4_second_direction_comp
   have hf1 : DifferentiableOn ℝ f T := hf.differentiableOn (by norm_num)
   have hg1 : DifferentiableOn ℝ g S := hg.differentiableOn (by norm_num)
   have hf2 : DifferentiableAt ℝ (fderiv ℝ f) (g z) :=
-    ((hf.fderiv_of_isOpen hT (k := 1) (by norm_num)).differentiableOn
+    ((hf.fderiv_of_isOpen hT (m := 1) (by norm_num)).differentiableOn
       (by norm_num)).differentiableAt (hT.mem_nhds (hgT hz))
   have hg2 : DifferentiableAt ℝ (fderiv ℝ g) z :=
-    ((hg.fderiv_of_isOpen hS (k := 1) (by norm_num)).differentiableOn
+    ((hg.fderiv_of_isOpen hS (m := 1) (by norm_num)).differentiableOn
       (by norm_num)).differentiableAt (hS.mem_nhds hz)
   have hgz := hg1.differentiableAt (hS.mem_nhds hz)
   have hnear : (fun w => fderiv ℝ (f ∘ g) w v) =ᶠ[𝓝 z]
@@ -64,12 +68,12 @@ private theorem v4_second_direction_comp
   have hleft : fderiv ℝ (fun w => fderiv ℝ (f ∘ g) w v) z v =
       bilinearIteratedFDerivTwo ℝ (f ∘ g) z v v := by
     have hD : DifferentiableAt ℝ (fderiv ℝ (f ∘ g)) z :=
-      (((hf.comp hg hgT).fderiv_of_isOpen hS (k := 1) (by norm_num)).differentiableOn
+      (((hf.comp hg hgT).fderiv_of_isOpen hS (m := 1) (by norm_num)).differentiableOn
         (by norm_num)).differentiableAt (hS.mem_nhds hz)
     rw [fderiv_clm_apply hD (differentiableAt_const v)]
     simp [bilinearIteratedFDerivTwo]
   rw [hleft] at D
-  simpa [bilinearIteratedFDerivTwo] using D
+  simpa [bilinearIteratedFDerivTwo, add_comm] using D
 
 /-- Conformal Laplacian identity for the actual analytic coordinate change,
 with no holomorphicity requirement on the Maass eigenfunction. -/
@@ -79,11 +83,11 @@ theorem v4_real_laplacian_comp_analytic
     (hf : ContDiffOn ℝ 2 f T) (hg : ContDiffOn ℂ 2 g S) :
     Δ (f ∘ g) z = ‖deriv g z‖^2 • Δ f (g z) := by
   have hgR : ContDiffOn ℝ 2 g S := hg.restrict_scalars ℝ
-  have hd := (hg.differentiableOn (by norm_num : (2 : ℕ∞ω) ≠ 0)).differentiableAt
+  have hd := (hg.differentiableOn (by norm_num)).differentiableAt
     (hS.mem_nhds hz)
   have hderiv (v : ℂ) : fderiv ℝ g z v = deriv g z * v := by
     rw [hd.hasDerivAt.hasFDerivAt.restrictScalars (𝕜 := ℝ) |>.fderiv]
-    rfl
+    simp [ContinuousLinearMap.toSpanSingleton_apply, smul_eq_mul, mul_comm]
   have hh := ((hg z hz).contDiffAt (hS.mem_nhds hz)).harmonicAt
   have hzero : Δ g z = 0 := hh.2.self_of_nhds
   simp only [laplacian_eq_iteratedFDeriv_complexPlane,
