@@ -179,3 +179,40 @@ set for its exported Dini/first-cube/`1<s` uniform declarations is exactly
 raw.rev1 module. The raw-to-physical provider, restore-separation module,
 new S1 tail bridge, and full terminal root still require strict compilation
 and independent replay.
+
+
+## Scope correction and same-witness field audit
+
+Source pin: aa3fc706759ee45b80c527d69ae2abdbcc423bd4.
+
+The manuscript sv:physical-lower is a coefficient-level minorant and
+independent reciprocal-totient density theorem. The downstream S1 count
+and F043 signed PP payment are not replacements for this statement.
+
+- 32ef440487f2f086e52f38946aa5482a793b8c21: the S1 numerical comparison
+  requires the explicit second-start hypothesis; fix the order of
+  fields returned by the raw/physical witness.
+- 1a09be452f1c9ccbfb8712934981b47ed4d71d60: the canonical raw/physical
+  witness now consumes the per-start physical supplier and returns
+  both individual density reserves and actual carrier squarefree/
+  target-coprime conditions along with the previous grouped conclusion.
+  There is no new existential selection of the physical coefficients.
+- cf7e03c8eeab50cb9b6d8f31d2d43c69d98dfb40: adjust the S1 consumer
+  to the expanded witness.
+- f4f9e5b0052641902d851171b59977af9a90f1d8 and
+  4291c92d04d4bd0f10ac8ae030729eddde18184d: split the verification roots.
+  F075V4Acceptance checks 25 coefficient-level exports and prints their
+  axioms; F075V4S1Acceptance checks the 6 downstream exports separately.
+  The latter imports the former, not vice versa. Qualify the original
+  restoration supplier namespace at the coefficient-level root.
+- aa3fc706759ee45b80c527d69ae2abdbcc423bd4: reuse the existing exact
+  rough-product coprimality proof rather than reconstructing the
+  prime-factor enumeration.
+
+The previous run 49204980273 is still building its older source pin.
+The updated coefficient-level root run 49207044521 is pending.
+Neither run has supplied a successful F075 root elaboration or replay.
+The above changes are SOURCE_ONLY. F043's signed remainder remains
+an explicitly separate dependency of the downstream count; no
+new PP estimate is asserted. No complete V4 blueprint archive was
+available for a fresh exact node-by-node comparison.
