@@ -227,11 +227,8 @@ fourth and fifth finite cells, and both ideal kernels, are separated from
 every selected restoration slab. The same S,m,e,rho appears throughout.
 This can be consumed after choosing the common history witness, without
 introducing a second existential choice of caps or policies. -/
-theorem f075_raw_rev2_restore_separation
-    (S : CompactStart) (m : ℕ) (e : ℚ) (he : 0 < e)
-    (rho : ℝ) (hrho : 0 ≤ rho)
-    (hmesh : logPrimeMeshStep (S.epsilon : ℝ)
-      (startCutoff S.start : ℝ) m < (e : ℝ)/10) :
+/-- The literal separation certificate on a selected fixed history. -/
+def F075RestoreSeparation (S : CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ) : Prop :=
     ∀ box ∈ sourceBank,
       (Disjoint {t : Fin 4 → ℝ | lowerGainIdealFourKernel S t ≠ 0}
         (m800Region box (qA0 box : ℝ) (qA1 box : ℝ))) ∧
@@ -247,7 +244,16 @@ theorem f075_raw_rev2_restore_separation
       (∀ j : Fin 5 → Fin (m+1),
         Disjoint (lowerGainFiveRegion S m e rho j)
           ((historicalPrefixProject (by decide : 4 ≤ 5)) ⁻¹'
-            m800Region box (qA0 box : ℝ) (qA1 box : ℝ))) := by
+            m800Region box (qA0 box : ℝ) (qA1 box : ℝ)))
+
+/-- Produce the certificate without a second choice of policy or cap. -/
+theorem f075_raw_rev2_restore_separation
+    (S : CompactStart) (m : ℕ) (e : ℚ) (he : 0 < e)
+    (rho : ℝ) (hrho : 0 ≤ rho)
+    (hmesh : logPrimeMeshStep (S.epsilon : ℝ)
+      (startCutoff S.start : ℝ) m < (e : ℝ)/10) :
+    F075RestoreSeparation S m e rho := by
+  unfold F075RestoreSeparation
   intro box hb
   exact ⟨f075_sourceBank_four_gain_disjoint S box hb,
     f075_sourceBank_five_gain_disjoint S box hb,
