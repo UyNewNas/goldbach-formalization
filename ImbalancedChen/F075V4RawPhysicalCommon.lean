@@ -60,6 +60,7 @@ def F075RawHistoryCertificate
          (36 / (1863 / 56000 : ℝ)^2) * f075OrderedTailIntegral 3 (19 / 125) epsilon +
          (36 / (1863 / 56000 : ℝ)^2) * f075OrderedTailIntegral 4 (19 / 125) epsilon))
     (𝓝[>] (0 : ℝ)) (𝓝 0) ∧
+  (∃ d : ℝ, 0 < d ∧ F075RestoreGateReserve rho d) ∧
   (∃ d : ℝ, 0 < d ∧
     ∀ S : CompactStart, (S = Ta ∨ S = Th) →
       ∀ (rank : Fin 6) (code : P2OriginalLowerSelectedCapConstructor.Code m) (k : ℕ),
@@ -147,7 +148,7 @@ theorem exists_f075_raw_physical_common
             q ∈ carrierH ∧ Squarefree q ∧ q.Coprime N) := by
   have hd2 : 0 < delta / 2 := by linarith
   obtain ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh,
-      he, hrho, hrhoMax, hma, hmh, hhist, hsep, hOrd, happrox, hSixN,
+      he, hrho, hrhoMax, hma, hmh, hhist, hsep, hreserve, hOrd, happrox, hSixN,
       hRawData⟩ :=
     exists_f075_raw_common_history_witness Sa Sh hSa hSh (delta / 2) hd2
   have hRawUniform :
@@ -162,7 +163,7 @@ theorem exists_f075_raw_physical_common
     f075_raw_rev2_six_ordered_tail_certificate tailC (19 / 125) hTailC hTailH
   have hRawCert : F075RawHistoryCertificate Sa Sh Ta Th m e rho (delta / 2) :=
     ⟨hOrd, happrox, hSixN, hRawUniform, by simpa only [tailC] using hRawTail,
-      exists_f075_both_actual_fresh_gate_margin Ta Th m e rho, hRawData⟩
+      hreserve, exists_f075_both_actual_fresh_gate_margin Ta Th m e rho, hRawData⟩
   obtain ⟨epsilon, hepsilon, heSmall, heMax, hPhysical⟩ :=
     exists_originalLowerSource_common_physical_density_each (delta / 2) epsilonMax hd2 hE
   refine ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh,
