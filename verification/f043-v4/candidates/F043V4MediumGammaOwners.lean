@@ -30,12 +30,15 @@ theorem common_product_coprime (N m : ℕ) (J : List (Fin (m+1)))
         have hh := mem_roughPrimeFinset.mp (Finset.mem_filter.mp hp).1
         exact ⟨hh.2.1,hh.2.2.1⟩) ps hps
   refine ⟨List.prod_pos (fun p hp => (hdata p hp).1.pos), ?_⟩
-  induction ps with
-  | nil => simp
-  | cons p ps ih =>
-    rw [List.prod_cons,Nat.coprime_mul_iff_left]
-    exact ⟨(hdata p (by simp)).1.coprime_iff_not_dvd.mpr (hdata p (by simp)).2,
-      ih (fun a ha => hdata a (List.mem_cons_of_mem p ha))⟩
+  have hc (l : List ℕ) (h : ∀ p ∈ l, Nat.Prime p ∧ ¬ p ∣ N) :
+      Nat.Coprime l.prod N := by
+    induction l with
+    | nil => simp
+    | cons p l ih =>
+      rw [List.prod_cons,Nat.coprime_mul_iff_left]
+      exact ⟨(h p (by simp)).1.coprime_iff_not_dvd.mpr (h p (by simp)).2,
+        ih (fun a ha => h a (List.mem_cons_of_mem p ha))⟩
+  exact hc ps hdata
 
 theorem common_attached_product_coprime (N cap m : ℕ)
     (J : List (Fin (m+1))) (w : ℝ) {q : ℕ}
@@ -119,6 +122,53 @@ theorem numericGates_downward {N : ℕ} {x U a b c Q1 Q2 Q3 s : ℝ}
   · exact lt_of_le_of_lt (show U^(23/16:ℝ)*Q1*Q2^(73/16:ℝ)*Q3^(39/16:ℝ) ≤
       U^(23/16:ℝ)*a*b^(73/16:ℝ)*c^(39/16:ℝ) by gcongr <;> norm_num) j4
 
+/-- Each occupied triple is a restriction of the EXACT tensor used in
+All16ComputedMarkedTensorBudget, and satisfies all four numeric gates
+and the three one-bound/coprime conditions. No HB coefficient is changed. -/
+theorem computed_owner_triple_numeric {n N m r : ℕ} (hN : 1 < N)
+    {eta : ℚ} {rho B : ℝ} {M : Set (ℝ × ℝ)} {k : Key n m r}
+    (hk : k ∈ certifiedKeys n m r eta rho M) (hB : 0 ≤ B)
+    (A x U s : ℝ) (hU : 0 ≤ U) (D E G : Block)
+    (hgate : let abc := cellFactors n N m r eta A k
+      NumericGates N x U abc.1 abc.2.1 (B*abc.2.2) s)
+    (hD : ∃ q, ownerCut (support (commonAlphabet N m) (labelGroups n N m r eta A k).1)
+      (gamma (commonAlphabet N m) (labelGroups n N m r eta A k).1) D q ≠ 0)
+    (hE : ∃ q, ownerCut (support (commonAlphabet N m) (labelGroups n N m r eta A k).2.1)
+      (gamma (commonAlphabet N m) (labelGroups n N m r eta A k).2.1) E q ≠ 0)
+    (hG : ∃ q, ownerCut
+      (attachedSupport (commonAlphabet N m) (labelGroups n N m r eta A k).2.2 N
+        (cellCap n N eta k.1) ((N:ℝ)^rho))
+      (attachedGamma (commonAlphabet N m) (labelGroups n N m r eta A k).2.2 N
+        (cellCap n N eta k.1) r ((N:ℝ)^rho) B) G q ≠ 0) :
+    let out := labelGroups n N m r eta A k
+    let f1 := ownerCut (support (commonAlphabet N m) out.1)
+      (gamma (commonAlphabet N m) out.1) D
+    let f2 := ownerCut (support (commonAlphabet N m) out.2.1)
+      (gamma (commonAlphabet N m) out.2.1) E
+    let f3 := ownerCut (attachedSupport (commonAlphabet N m) out.2.2 N
+      (cellCap n N eta k.1) ((N:ℝ)^rho))
+      (attachedGamma (commonAlphabet N m) out.2.2 N
+        (cellCap n N eta k.1) r ((N:ℝ)^rho) B) G
+    NumericGates N x U (lower D:ℝ) (lower E:ℝ) (lower G:ℝ) s ∧
+      (∀ q, ‖f1 q‖ ≤ 1 ∧ (f1 q ≠ 0 → Nat.Coprime q N)) ∧
+      (∀ q, ‖f2 q‖ ≤ 1 ∧ (f2 q ≠ 0 → Nat.Coprime q N)) ∧
+      (∀ q, ‖f3 q‖ ≤ 1 ∧ (f3 q ≠ 0 → Nat.Coprime q N)) := by
+  let out := labelGroups n N m r eta A k
+  obtain ⟨h1,h2,h3⟩ := computed_gamma_support_and_bounds hN hk hB A
+  have ha := occupied_owner_le_endpoint hD (fun q => (h1 q).2)
+  have hb := occupied_owner_le_endpoint hE (fun q => (h2 q).2)
+  have hc := occupied_owner_le_endpoint hG (fun q => (h3 q).2)
+  refine ⟨numericGates_downward hU (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+    (Nat.cast_nonneg _) ha hb hc hgate, ?_, ?_, ?_⟩
+  · exact ownerCut_bound_and_coprime N _ _ D (fun q => (h1 q).1)
+      (fun q hq => (common_product_coprime N m out.1 hq).2)
+  · exact ownerCut_bound_and_coprime N _ _ E (fun q => (h2 q).1)
+      (fun q hq => (common_product_coprime N m out.2.1 hq).2)
+  · exact ownerCut_bound_and_coprime N _ _ G (fun q => (h3 q).1)
+      (fun q hq => (common_attached_product_coprime N (cellCap n N eta k.1)
+        m out.2.2 ((N:ℝ)^rho) hq).2)
+
+#print axioms computed_owner_triple_numeric
 #print axioms common_product_coprime
 #print axioms common_attached_product_coprime
 #print axioms ownerCut_nonzero
