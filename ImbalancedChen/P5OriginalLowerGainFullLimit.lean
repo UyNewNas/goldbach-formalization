@@ -1215,84 +1215,6 @@ theorem exists_f075_uniform_six_cutoff
   exact abs_lt.mpr ⟨by linarith only [a3l,a4l,a5l,h3l,h4l,h5l],
     by linarith only [a3u,a4u,a5u,h3u,h4u,h5u]⟩
 
-/-- Approximate the six full original-history integrals by one common
-finite policy.  Choose the common positive cutoff first, then use the
-accepted grouped compact limit with a prescribed rho ceiling. Its arithmetic N limit is
-returned unchanged.  No original numerical certificate is assumed or
-manufactured by this finite-approximation statement. -/
-theorem exists_originalLowerGain_common_full_limit
-    (Sa Sh : CompactStart) (hSa : Sa.start = .first) (hSh : Sh.start = .second)
-    (rhoMax : ℝ) (hRhoMax : 0 < rhoMax)
-    (eta : ℝ) (heta : 0 < eta) :
-    ∃ (Ta Th : CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ),
-      Ta.start = Sa.start ∧ Th.start = Sh.start ∧ Ta.epsilon = Th.epsilon ∧
-      (Ta.epsilon : ℝ) ≤ 1 / 100 ∧ (Th.epsilon : ℝ) ≤ 1 / 100 ∧
-      0 < e ∧ 0 < rho ∧ rho ≤ 1 / 2500 ∧ rho ≤ rhoMax ∧
-      logPrimeMeshStep (Ta.epsilon : ℝ) (startCutoff Ta.start : ℝ) m < (e : ℝ) / 10 ∧
-      logPrimeMeshStep (Th.epsilon : ℝ) (startCutoff Th.start : ℝ) m < (e : ℝ) / 10 ∧
-      |(3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
-              lowerGainFiveIntegral Ta m e rho) +
-            (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
-              lowerGainFiveIntegral Th m e rho)) -
-        (3 * (lowerGainFullThreeIntegral Sa + lowerGainFullFourIntegral Sa +
-              lowerGainFullFiveIntegral Sa) +
-            (lowerGainFullThreeIntegral Sh + lowerGainFullFourIntegral Sh +
-              lowerGainFullFiveIntegral Sh))| < eta ∧
-      Tendsto (fun N : ℕ =>
-        (3 * (actualLowerStageGain Ta m e rho (417 / 5000) 2 N +
-              actualLowerStageGain Ta m e rho (417 / 5000) 3 N +
-              actualLowerStageGain Ta m e rho (417 / 5000) 4 N) +
-            (actualLowerStageGain Th m e rho (19 / 125) 2 N +
-              actualLowerStageGain Th m e rho (19 / 125) 3 N +
-              actualLowerStageGain Th m e rho (19 / 125) 4 N)) *
-          Real.log (N : ℝ) / singularSeries N)
-        (atTop ⊓ Filter.principal {N : ℕ | 0 < N ∧ Even N})
-        (𝓝 (3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
-                  lowerGainFiveIntegral Ta m e rho) +
-                (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
-                  lowerGainFiveIntegral Th m e rho))) := by
-  let Ta : ℕ → CompactStart := fun n => lowerGainCutoffStart Sa.start n
-  let Th : ℕ → CompactStart := fun n => lowerGainCutoffStart Sh.start n
-  let fullValue : ℝ :=
-    3 * (lowerGainFullThreeIntegral Sa + lowerGainFullFourIntegral Sa +
-          lowerGainFullFiveIntegral Sa) +
-        (lowerGainFullThreeIntegral Sh + lowerGainFullFourIntegral Sh +
-          lowerGainFullFiveIntegral Sh)
-  obtain ⟨n, hnAll⟩ := exists_f075_uniform_six_cutoff Sa Sh (eta / 2) (by positivity)
-  obtain ⟨_, _, _, _, _, _, _, hn⟩ := hnAll n le_rfl
-  have hTa : (Ta n).start = .first := hSa
-  have hTh : (Th n).start = .second := hSh
-  have hepsSmall (s : LowerStart) :
-      ((lowerGainCutoffStart s n).epsilon : ℝ) ≤ 1 / 100 := by
-    rw [lowerGainCutoffStart_epsilon_real s n]
-    apply div_le_div_of_nonneg_left (by norm_num) (by norm_num)
-    have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
-    nlinarith
-  obtain ⟨m, e, rho, he, hrho, hrhoMax, hrhoCeiling, hma, hmh, hcompact, hN⟩ :=
-    exists_originalLowerGain_common_compact_limit_below
-      (Ta n) (Th n) hTa hTh rhoMax hRhoMax (eta / 2) (by positivity)
-  refine ⟨Ta n, Th n, m, e, rho, rfl, rfl, rfl,
-    hepsSmall Sa.start, hepsSmall Sh.start,
-    he, hrho, hrhoMax, hrhoCeiling, hma, hmh, ?_, hN⟩
-  let finiteValue : ℝ :=
-    3 * (lowerGainThreeIntegral (Ta n) m e rho + lowerGainFourIntegral (Ta n) m e rho +
-          lowerGainFiveIntegral (Ta n) m e rho) +
-        (lowerGainThreeIntegral (Th n) m e rho + lowerGainFourIntegral (Th n) m e rho +
-          lowerGainFiveIntegral (Th n) m e rho)
-  let compactValue : ℝ :=
-    3 * (lowerGainIdealThreeIntegral (Ta n) + lowerGainIdealFourIntegral (Ta n) +
-          lowerGainIdealFiveIntegral (Ta n)) +
-        (lowerGainIdealThreeIntegral (Th n) + lowerGainIdealFourIntegral (Th n) +
-          lowerGainIdealFiveIntegral (Th n))
-  change |finiteValue - fullValue| < eta
-  change |finiteValue - compactValue| < eta / 2 at hcompact
-  change |compactValue - fullValue| < eta / 2 at hn
-  calc
-    |finiteValue - fullValue| ≤
-        |finiteValue - compactValue| + |compactValue - fullValue| :=
-      abs_sub_le _ _ _
-    _ < eta / 2 + eta / 2 := add_lt_add hcompact hn
-    _ = eta := by ring
 
 
 /- F075 V4 raw.rev1: expose only the existing manuscript difference bounds
@@ -2271,6 +2193,156 @@ theorem f075_six_actual_cutoff_explicit (Sa Sh Ta Th : CompactStart)
   refine ⟨by linarith only [a3l,a4l,a5l,h3l,h4l,h5l], ?_⟩
   apply le_trans _ hw
   nlinarith only [a3u,a4u,a5u,h3u,h4u,h5u]
+
+
+
+/-- The explicit six-gain upper bound in the common-cutoff parameter.
+Its argument is the original rational cutoff, not a new mesh size. -/
+def f075SixCutoffBudget (epsilon : ℝ) : ℝ :=
+  12 * (36 / (1863 / 56000 : ℝ)^2) * epsilon *
+    f075LogTailPolynomial 5 (Real.log ((19/125 : ℝ) / epsilon))
+
+theorem f075_sixCutoffBudget_tendsto_zero :
+    Tendsto f075SixCutoffBudget (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+  have h := (f075_logTailPrimitive_tendsto_zero 4
+    (h := (19/125 : ℝ)) (by norm_num)).const_mul
+      (12 * (36 / (1863 / 56000 : ℝ)^2))
+  simp only [mul_zero] at h
+  refine h.congr' ?_
+  filter_upwards [eventually_mem_nhdsWithin (s := Ioi (0 : ℝ))] with u hu
+  have hu' : 0 < u := hu
+  unfold f075SixCutoffBudget
+  rw [Real.log_div (by norm_num : (19/125 : ℝ) ≠ 0) hu'.ne']
+  ring
+
+/-- The exact pre-existing rational cutoff sequence tends to zero from
+above. Positivity is retained in the filter, rather than extending the
+tail estimate to nonpositive cutoffs. -/
+theorem f075_cutoffStart_tendsto_zero_right (s : LowerStart) :
+    Tendsto (fun n : ℕ => ((lowerGainCutoffStart s n).epsilon : ℝ))
+      atTop (𝓝[>] (0 : ℝ)) := by
+  change Tendsto _ _ (𝓝 (0 : ℝ) ⊓ Filter.principal (Ioi 0))
+  apply tendsto_inf.2
+  refine ⟨tendsto_lowerGainCutoffStart_epsilon s, ?_⟩
+  exact tendsto_principal.2 (Eventually.of_forall
+    (fun n => lowerGainCutoffStart_epsilon_pos s n))
+
+/-- One quantitative budget index is chosen before either coarse table.
+Every later common cutoff satisfies both the explicit budget and the
+actual six-gain approximation on the original ideal domains. -/
+theorem exists_f075_explicit_cutoff_index
+    (Sa Sh : CompactStart) (eta : ℝ) (heta : 0 < eta) :
+    ∃ n0 : ℕ, ∀ n : ℕ, n0 ≤ n →
+      let Ta := lowerGainCutoffStart Sa.start n
+      let Th := lowerGainCutoffStart Sh.start n
+      f075SixCutoffBudget (Ta.epsilon : ℝ) < eta ∧
+      |(3 * (lowerGainIdealThreeIntegral Ta + lowerGainIdealFourIntegral Ta +
+               lowerGainIdealFiveIntegral Ta) +
+             (lowerGainIdealThreeIntegral Th + lowerGainIdealFourIntegral Th +
+               lowerGainIdealFiveIntegral Th)) -
+        (3 * (lowerGainFullThreeIntegral Sa + lowerGainFullFourIntegral Sa +
+               lowerGainFullFiveIntegral Sa) +
+             (lowerGainFullThreeIntegral Sh + lowerGainFullFourIntegral Sh +
+               lowerGainFullFiveIntegral Sh))| < eta := by
+  have ht := f075_sixCutoffBudget_tendsto_zero.comp
+    (f075_cutoffStart_tendsto_zero_right Sa.start)
+  have hsmall : ∀ᶠ n : ℕ in atTop,
+      f075SixCutoffBudget ((lowerGainCutoffStart Sa.start n).epsilon : ℝ) < eta :=
+    ht.eventually (gt_mem_nhds heta)
+  obtain ⟨n0, hn0⟩ := eventually_atTop.mp hsmall
+  refine ⟨n0, ?_⟩
+  intro n hn
+  let Ta := lowerGainCutoffStart Sa.start n
+  let Th := lowerGainCutoffStart Sh.start n
+  have hb := hn0 n hn
+  obtain ⟨hpos, hbound⟩ := f075_six_actual_cutoff_explicit Sa Sh Ta Th rfl rfl rfl
+  dsimp only at hpos hbound
+  change f075SixCutoffBudget (Ta.epsilon : ℝ) < eta at hb
+  unfold f075SixCutoffBudget at hb
+  dsimp only
+  refine ⟨hn0 n hn, abs_lt.mpr ⟨?_, ?_⟩⟩
+  · linarith only [hbound, hb]
+  · linarith only [hpos, heta]
+
+
+/-- Approximate the six full original-history integrals by one common
+finite policy.  Choose the common positive cutoff first, then use the
+accepted grouped compact limit with a prescribed rho ceiling. Its arithmetic N limit is
+returned unchanged.  No original numerical certificate is assumed or
+manufactured by this finite-approximation statement. -/
+theorem exists_originalLowerGain_common_full_limit
+    (Sa Sh : CompactStart) (hSa : Sa.start = .first) (hSh : Sh.start = .second)
+    (rhoMax : ℝ) (hRhoMax : 0 < rhoMax)
+    (eta : ℝ) (heta : 0 < eta) :
+    ∃ (Ta Th : CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ),
+      Ta.start = Sa.start ∧ Th.start = Sh.start ∧ Ta.epsilon = Th.epsilon ∧
+      (Ta.epsilon : ℝ) ≤ 1 / 100 ∧ (Th.epsilon : ℝ) ≤ 1 / 100 ∧
+      0 < e ∧ 0 < rho ∧ rho ≤ 1 / 2500 ∧ rho ≤ rhoMax ∧
+      logPrimeMeshStep (Ta.epsilon : ℝ) (startCutoff Ta.start : ℝ) m < (e : ℝ) / 10 ∧
+      logPrimeMeshStep (Th.epsilon : ℝ) (startCutoff Th.start : ℝ) m < (e : ℝ) / 10 ∧
+      |(3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
+              lowerGainFiveIntegral Ta m e rho) +
+            (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
+              lowerGainFiveIntegral Th m e rho)) -
+        (3 * (lowerGainFullThreeIntegral Sa + lowerGainFullFourIntegral Sa +
+              lowerGainFullFiveIntegral Sa) +
+            (lowerGainFullThreeIntegral Sh + lowerGainFullFourIntegral Sh +
+              lowerGainFullFiveIntegral Sh))| < eta ∧
+      Tendsto (fun N : ℕ =>
+        (3 * (actualLowerStageGain Ta m e rho (417 / 5000) 2 N +
+              actualLowerStageGain Ta m e rho (417 / 5000) 3 N +
+              actualLowerStageGain Ta m e rho (417 / 5000) 4 N) +
+            (actualLowerStageGain Th m e rho (19 / 125) 2 N +
+              actualLowerStageGain Th m e rho (19 / 125) 3 N +
+              actualLowerStageGain Th m e rho (19 / 125) 4 N)) *
+          Real.log (N : ℝ) / singularSeries N)
+        (atTop ⊓ Filter.principal {N : ℕ | 0 < N ∧ Even N})
+        (𝓝 (3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
+                  lowerGainFiveIntegral Ta m e rho) +
+                (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
+                  lowerGainFiveIntegral Th m e rho))) := by
+  let Ta : ℕ → CompactStart := fun n => lowerGainCutoffStart Sa.start n
+  let Th : ℕ → CompactStart := fun n => lowerGainCutoffStart Sh.start n
+  let fullValue : ℝ :=
+    3 * (lowerGainFullThreeIntegral Sa + lowerGainFullFourIntegral Sa +
+          lowerGainFullFiveIntegral Sa) +
+        (lowerGainFullThreeIntegral Sh + lowerGainFullFourIntegral Sh +
+          lowerGainFullFiveIntegral Sh)
+  obtain ⟨n, hnAll⟩ := exists_f075_explicit_cutoff_index Sa Sh (eta / 2) (by positivity)
+  obtain ⟨_, hn⟩ := hnAll n le_rfl
+  have hTa : (Ta n).start = .first := hSa
+  have hTh : (Th n).start = .second := hSh
+  have hepsSmall (s : LowerStart) :
+      ((lowerGainCutoffStart s n).epsilon : ℝ) ≤ 1 / 100 := by
+    rw [lowerGainCutoffStart_epsilon_real s n]
+    apply div_le_div_of_nonneg_left (by norm_num) (by norm_num)
+    have hn0 : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
+    nlinarith
+  obtain ⟨m, e, rho, he, hrho, hrhoMax, hrhoCeiling, hma, hmh, hcompact, hN⟩ :=
+    exists_originalLowerGain_common_compact_limit_below
+      (Ta n) (Th n) hTa hTh rhoMax hRhoMax (eta / 2) (by positivity)
+  refine ⟨Ta n, Th n, m, e, rho, rfl, rfl, rfl,
+    hepsSmall Sa.start, hepsSmall Sh.start,
+    he, hrho, hrhoMax, hrhoCeiling, hma, hmh, ?_, hN⟩
+  let finiteValue : ℝ :=
+    3 * (lowerGainThreeIntegral (Ta n) m e rho + lowerGainFourIntegral (Ta n) m e rho +
+          lowerGainFiveIntegral (Ta n) m e rho) +
+        (lowerGainThreeIntegral (Th n) m e rho + lowerGainFourIntegral (Th n) m e rho +
+          lowerGainFiveIntegral (Th n) m e rho)
+  let compactValue : ℝ :=
+    3 * (lowerGainIdealThreeIntegral (Ta n) + lowerGainIdealFourIntegral (Ta n) +
+          lowerGainIdealFiveIntegral (Ta n)) +
+        (lowerGainIdealThreeIntegral (Th n) + lowerGainIdealFourIntegral (Th n) +
+          lowerGainIdealFiveIntegral (Th n))
+  change |finiteValue - fullValue| < eta
+  change |finiteValue - compactValue| < eta / 2 at hcompact
+  change |compactValue - fullValue| < eta / 2 at hn
+  calc
+    |finiteValue - fullValue| ≤
+        |finiteValue - compactValue| + |compactValue - fullValue| :=
+      abs_sub_le _ _ _
+    _ < eta / 2 + eta / 2 := add_lt_add hcompact hn
+    _ = eta := by ring
 
 
 end
