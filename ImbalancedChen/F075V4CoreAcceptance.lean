@@ -90,6 +90,11 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #check exists_f075_raw_common_history_witness
 #check exists_originalLowerSource_common_physical_density_each
 
+#check f075_scale_presieve_budget
+#check f075_scale_rank_rounding_budget
+#check f075_scale_coordinate_sum_budget
+#check f075_active_label_actual_scale_displacement
+
 #print axioms rawFullStart_restoration_eq
 #print axioms rawFullStart_restoration_finset
 #print axioms tendsto_originalLowerSource_restore
@@ -166,3 +171,8 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #print axioms f075_raw_rev2_restore_separation
 #print axioms exists_f075_raw_common_history_witness
 #print axioms exists_originalLowerSource_common_physical_density_each
+
+#print axioms f075_scale_presieve_budget
+#print axioms f075_scale_rank_rounding_budget
+#print axioms f075_scale_coordinate_sum_budget
+#print axioms f075_active_label_actual_scale_displacement
