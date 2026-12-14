@@ -5,6 +5,7 @@ the same fixed compact mass cap and the same true-wall bad-cell payment.
 No limiting integral or manuscript label identification is smuggled in. -/
 namespace ImbalancedChen.F076V4GridGap
 
+open Filter Topology
 open scoped BigOperators
 noncomputable section
 
@@ -104,4 +105,5 @@ theorem actual_envelope_gap_bound
 
 #print axioms rectangle_mass_nonneg
 #print axioms actual_envelope_gap_bound
+end
 end ImbalancedChen.F076V4GridGap
