@@ -1,6 +1,6 @@
 import ImbalancedChen.F075V4CertifiedCommonPhysical
 import ImbalancedChen.F075V4RawPhysicalCommon
-import ImbalancedChen.F075V4RestoredOwnerWall
+import ImbalancedChen.F075V4OwnerWallTransfer
 
 /-!
 Dedicated F075 verification root. No global root or unrelated build queue
@@ -53,6 +53,14 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #check exists_f075_buffered_historical_miss_mass_lt
 #check exists_f075_common_buffered_wall_budget
 #check exists_f075_common_full_limit_with_wall
+#check f075_ownerCubeForm_apply
+#check f075_ownerCubeForm_ne_zero
+#check f075_same_label_cube_close
+#check f075_owner_wall_transfers_to_member
+#check f075_ownerWall_rank_mass_le
+#check exists_f075_ownerWall_rank_mass_lt
+#check f075_active_product_mem_ownerWallMembers
+#check f075_same_label_compact_endpoint
 #check F075RawHistoryCertificate
 #check exists_f075_raw_physical_common
 #check f075_raw_rev1_actual_source_uniform_Ioc
@@ -114,6 +122,14 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #print axioms exists_f075_buffered_historical_miss_mass_lt
 #print axioms exists_f075_common_buffered_wall_budget
 #print axioms exists_f075_common_full_limit_with_wall
+#print axioms f075_ownerCubeForm_apply
+#print axioms f075_ownerCubeForm_ne_zero
+#print axioms f075_same_label_cube_close
+#print axioms f075_owner_wall_transfers_to_member
+#print axioms f075_ownerWall_rank_mass_le
+#print axioms exists_f075_ownerWall_rank_mass_lt
+#print axioms f075_active_product_mem_ownerWallMembers
+#print axioms f075_same_label_compact_endpoint
 #print axioms F075RawHistoryCertificate
 #print axioms exists_f075_raw_physical_common
 #print axioms f075_raw_rev1_actual_source_uniform_Ioc
