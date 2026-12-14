@@ -24,6 +24,7 @@ open P5OriginalStartsCommonBetaCount
 open P5OriginalCoefficientArithmetic
 open P5OriginalStartsOneSidedCentre
 open P5OriginalStartsClassicalTail (compiledTailPP eventually_grouped_starts_lower_with_tailPP)
+open MathlibNt.SieveTheory
 
 def f075S1Base : ℝ :=
   3 * savedL1 + savedL2 + ordinaryStartChange - removedH248 +
