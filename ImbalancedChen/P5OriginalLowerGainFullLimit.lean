@@ -1253,5 +1253,113 @@ theorem exists_originalLowerGain_common_full_limit
     _ < eta / 2 + eta / 2 := add_lt_add hcompact hn
     _ = eta := by ring
 
+
+/- F075 V4 raw.rev1: expose only the existing manuscript difference bounds
+   and make the common positive-cutoff reserve uniform beyond one index.
+   This does not claim the sharper logarithmic big-O rate. -/
+
+/-- The actual upper-parent minus upper-child difference, including
+cancellation of the last-coordinate inverse square. No assumption of
+nonnegativity of an individual rounded beta weight is involved. -/
+theorem f075_raw_plus_difference_uniform {k : ℕ} (t : Fin (k+1) → ℝ)
+    {old new : ℝ} (hu : 0 < t (Fin.last k))
+    (hcap : old ≤ new)
+    (hgap : (1863 / 56000 : ℝ) ≤ old - ∑ i, t i)
+    (hlegal : (∑ i, t i) + t (Fin.last k) < old) :
+    0 ≤ (lowerGainPlusProfile old t - lowerGainPlusProfile new t) / t (Fin.last k) ∧
+      (lowerGainPlusProfile old t - lowerGainPlusProfile new t) / t (Fin.last k) ≤
+        36 / (1863 / 56000 : ℝ)^2 := by
+  exact f089_plus_weight_bound t hu (by norm_num : (0 : ℝ) < 1863 / 56000)
+    hcap hgap hlegal
+
+/-- The actual lower-child minus lower-parent difference with its own
+cube gate. The same uniform gap constant applies. -/
+theorem f075_raw_minus_difference_uniform {k : ℕ} (t : Fin (k+1) → ℝ)
+    {old new : ℝ} (hu : 0 < t (Fin.last k))
+    (hcap : old ≤ new)
+    (hgap : (1863 / 56000 : ℝ) ≤ old - ∑ i, t i)
+    (hlegal : (∑ i, t i) + 2 * t (Fin.last k) < old) :
+    0 ≤ (primeOwnCubeGatedProfile new t - primeOwnCubeGatedProfile old t) / t (Fin.last k) ∧
+      (primeOwnCubeGatedProfile new t - primeOwnCubeGatedProfile old t) / t (Fin.last k) ≤
+        36 / (1863 / 56000 : ℝ)^2 := by
+  exact f089_minus_weight_bound t hu (by norm_num : (0 : ℝ) < 1863 / 56000)
+    hcap hgap hlegal
+
+/-- All three literal ideal kernels on their original domains are
+dominated by the reciprocal prefix, without the inverse square of the
+last coordinate. The same constant works for either start. -/
+theorem f075_raw_three_kernel_uniform (S : CompactStart) (t : Fin 3 → ℝ)
+    (ht : t ∈ lowerGainPositiveBox S 3) :
+    0 ≤ lowerGainIdealThreeKernel S t ∧
+      lowerGainIdealThreeKernel S t ≤ (36 / (1863 / 56000 : ℝ)^2) *
+        (if StrictAnti t then ∏ i : Fin 2, 1 / t i.castSucc else 0) := by
+  simpa only [f089FullGap] using f089_three_bound S t ht
+
+theorem f075_raw_four_kernel_uniform (S : CompactStart) (t : Fin 4 → ℝ)
+    (ht : t ∈ lowerGainPositiveBox S 4) :
+    0 ≤ lowerGainIdealFourKernel S t ∧
+      lowerGainIdealFourKernel S t ≤ (36 / (1863 / 56000 : ℝ)^2) *
+        (if StrictAnti t then ∏ i : Fin 3, 1 / t i.castSucc else 0) := by
+  simpa only [f089FullGap] using f089_four_bound S t ht
+
+theorem f075_raw_five_kernel_uniform (S : CompactStart) (t : Fin 5 → ℝ)
+    (ht : t ∈ lowerGainPositiveBox S 5) :
+    0 ≤ lowerGainIdealFiveKernel S t ∧
+      lowerGainIdealFiveKernel S t ≤ (36 / (1863 / 56000 : ℝ)^2) *
+        (if StrictAnti t then ∏ i : Fin 4, 1 / t i.castSucc else 0) := by
+  simpa only [f089FullGap] using f089_five_bound S t ht
+
+/-- One common cutoff index works for all six actual ideal integrals,
+for EVERY later index, and for the original 3+1 grouped reserve.
+Cutoffs are selected before compact refinement, beta and N. -/
+theorem exists_f075_uniform_six_cutoff
+    (Sa Sh : CompactStart) (eta : ℝ) (heta : 0 < eta) :
+    ∃ n0 : ℕ, ∀ n : ℕ, n0 ≤ n →
+      let Ta := lowerGainCutoffStart Sa.start n
+      let Th := lowerGainCutoffStart Sh.start n
+      Ta.epsilon = Th.epsilon ∧
+      |lowerGainIdealThreeIntegral Ta - lowerGainFullThreeIntegral Sa| < eta / 12 ∧
+      |lowerGainIdealFourIntegral Ta - lowerGainFullFourIntegral Sa| < eta / 12 ∧
+      |lowerGainIdealFiveIntegral Ta - lowerGainFullFiveIntegral Sa| < eta / 12 ∧
+      |lowerGainIdealThreeIntegral Th - lowerGainFullThreeIntegral Sh| < eta / 12 ∧
+      |lowerGainIdealFourIntegral Th - lowerGainFullFourIntegral Sh| < eta / 12 ∧
+      |lowerGainIdealFiveIntegral Th - lowerGainFullFiveIntegral Sh| < eta / 12 ∧
+      |(3 * (lowerGainIdealThreeIntegral Ta + lowerGainIdealFourIntegral Ta +
+               lowerGainIdealFiveIntegral Ta) +
+             (lowerGainIdealThreeIntegral Th + lowerGainIdealFourIntegral Th +
+               lowerGainIdealFiveIntegral Th)) -
+        (3 * (lowerGainFullThreeIntegral Sa + lowerGainFullFourIntegral Sa +
+               lowerGainFullFiveIntegral Sa) +
+             (lowerGainFullThreeIntegral Sh + lowerGainFullFourIntegral Sh +
+               lowerGainFullFiveIntegral Sh))| < eta := by
+  have he : 0 < eta / 12 := by positivity
+  have ha3 := (Metric.tendsto_nhds.mp (tendsto_lowerGainIdealThreeIntegral_cutoff Sa))
+    (eta / 12) he
+  have ha4 := (Metric.tendsto_nhds.mp (tendsto_lowerGainIdealFourIntegral_cutoff Sa))
+    (eta / 12) he
+  have ha5 := (Metric.tendsto_nhds.mp (tendsto_lowerGainIdealFiveIntegral_cutoff Sa))
+    (eta / 12) he
+  have hh3 := (Metric.tendsto_nhds.mp (tendsto_lowerGainIdealThreeIntegral_cutoff Sh))
+    (eta / 12) he
+  have hh4 := (Metric.tendsto_nhds.mp (tendsto_lowerGainIdealFourIntegral_cutoff Sh))
+    (eta / 12) he
+  obtain ⟨n0, hn0⟩ := eventually_atTop.mp
+    (ha3.and (ha4.and (ha5.and (hh3.and (hh4.and hh5)))))
+  refine ⟨n0, ?_⟩
+  intro n hn
+  obtain ⟨a3, a4, a5, h3, h4, h5⟩ := hn0 n hn
+  simp only [Real.dist_eq] at a3 a4 a5 h3 h4 h5
+  dsimp only
+  refine ⟨rfl, a3, a4, a5, h3, h4, h5, ?_⟩
+  obtain ⟨a3l, a3u⟩ := abs_lt.mp a3
+  obtain ⟨a4l, a4u⟩ := abs_lt.mp a4
+  obtain ⟨a5l, a5u⟩ := abs_lt.mp a5
+  obtain ⟨h3l, h3u⟩ := abs_lt.mp h3
+  obtain ⟨h4l, h4u⟩ := abs_lt.mp h4
+  obtain ⟨h5l, h5u⟩ := abs_lt.mp h5
+  exact abs_lt.mpr ⟨by linarith only [a3l,a4l,a5l,h3l,h4l,h5l],
+    by linarith only [a3u,a4u,a5u,h3u,h4u,h5u]⟩
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
