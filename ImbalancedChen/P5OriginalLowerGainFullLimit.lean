@@ -1913,5 +1913,63 @@ theorem f075_orderedTailIntegral_eq_log_moment (k : ℕ) {h epsilon : ℝ}
   exact f075_prefixSliceIntegral_exact k hu.1 (hu.2.le.trans hcut)
 
 
+
+/- F075 raw.rev1: the endpoint of the logarithmic primitive at zero.
+   This is a limit of the actual primitive, not a formal substitution
+   of Real.log 0 into an improper integral. -/
+
+/-- Every fixed power of the original logarithmic ratio is dominated by
+the small last coordinate. The exponential comparison uses the pinned
+Mathlib real-power asymptotic, with the exact ratio h/u. -/
+theorem f075_mul_log_difference_pow_tendsto_zero (k : ℕ) {h : ℝ}
+    (hh : 0 < h) :
+    Tendsto (fun u : ℝ => u * (Real.log h - Real.log u) ^ k)
+      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+  have hg : Tendsto (fun u : ℝ => Real.log h - Real.log u)
+      (𝓝[>] (0 : ℝ)) atTop := by
+    apply tendsto_atTop.2
+    intro b
+    filter_upwards [Real.tendsto_log_nhdsGT_zero.eventually
+      (eventually_le_atBot (Real.log h - b))] with u hu
+    linarith
+  have ht := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero
+    (k : ℝ) 1 zero_lt_one).comp hg
+  have ht' := ht.const_mul h
+  simp only [mul_zero] at ht'
+  refine ht'.congr' ?_
+  filter_upwards [eventually_mem_nhdsWithin (s := Ioi (0 : ℝ))] with u hu
+  have hu' : 0 < u := hu
+  change h * ((Real.log h - Real.log u) ^ (k : ℝ) *
+    Real.exp (-1 * (Real.log h - Real.log u))) =
+      u * (Real.log h - Real.log u) ^ k
+  rw [Real.rpow_natCast, neg_one_mul, neg_sub, Real.exp_sub,
+    Real.exp_log hu', Real.exp_log hh]
+  field_simp [hh.ne']
+  <;> ring
+
+/-- The entire finite logarithmic primitive tends to zero at the
+improper endpoint. No bound on an individual un-subtracted sieve
+profile is used. -/
+theorem f075_logTailPrimitive_tendsto_zero (k : ℕ) {h : ℝ} (hh : 0 < h) :
+    Tendsto (fun u : ℝ =>
+      u * f075LogTailPolynomial (k+1) (Real.log h - Real.log u))
+      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+  have hsum : Tendsto (fun u : ℝ => ∑ j ∈ Finset.range (k+1),
+      (u * (Real.log h - Real.log u) ^ j) / (Nat.factorial j : ℝ))
+      (𝓝[>] (0 : ℝ)) (𝓝 (∑ j ∈ Finset.range (k+1), (0 : ℝ))) := by
+    apply tendsto_finsetSum
+    intro j _
+    simpa only [zero_div] using
+      (f075_mul_log_difference_pow_tendsto_zero j hh).div_const
+        (Nat.factorial j : ℝ)
+  simp only [Finset.sum_const_zero] at hsum
+  refine hsum.congr' (Eventually.of_forall (fun u => ?_))
+  unfold f075LogTailPolynomial
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  ring
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
