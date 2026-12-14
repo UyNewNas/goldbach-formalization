@@ -30,17 +30,33 @@
   "native_chart": {
     "source_commit": "3224b8599627d9114635b0908c695b4ac964cf74",
     "strict_task": "c8dadfac21ab4698be7388cafb860f29",
-    "state": "awaiting overlay retry",
+    "state": "STRICT_PASS_KERNEL_PENDING",
     "classification": "candidate; requires native object dependencies and strict plus kernel replay",
     "first_attempt": {
       "task_id": "c8dadfac21ab4698be7388cafb860f29",
       "exit_code": 1,
       "reason": "F030 path shadows native module object; no proof elaboration"
+    },
+    "strict": {
+      "task_id": "cfba2d21de3e44e291bbc480cfdf00eb",
+      "stage_exit_code": 0,
+      "source_sha256": "003d7178c01ddabbbb7eff99775444b2f8fed4d7b277984e0eed81f4f8a9321b",
+      "audited_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "declarations": [
+        "v4_nativeComplexChart_at",
+        "v4_nativeChart_normalized_eqOn",
+        "v4_actual_normalized_chart_contDiffOn"
+      ],
+      "limitations": "combined task exits 1 due to later Laplacian; no independent kernel or object hash receipt yet"
     }
   },
   "chart_laplacian": {
-    "source_commit": "ab02329b13b0d577b1392a9fb6b1e4040e160f9c",
-    "state": "awaiting overlay retry",
+    "source_commit": "900a1b0910ba398d762401d76c0c07fdb3a04168",
+    "state": "FIXED_NAMESPACE_RETRY_QUEUED",
     "first_attempt": {
       "task_id": "406aa855492942b7a40009ae5773816a",
       "exit_code": 1,
@@ -58,10 +74,10 @@
   "formal_signatures_total": 81,
   "F041": "OPEN",
   "native_pde": {
-    "source_commit": "617a8e6c08d7af8bfbe0e0ecd452edb8c255d1a4",
+    "source_commit": "05546dd070e31f03fb6e43ed9a16acab126cb257",
     "classification": "source candidate; exact original normalized chart C2/PDE conclusions conditional on same native quotient representative C2/PDE",
     "strict_task": "406aa855492942b7a40009ae5773816a",
-    "state": "awaiting prerequisites",
+    "state": "fixed same namespace; awaiting Laplacian",
     "requires": [
       "V4MaassNativeChart.olean",
       "V4MaassChartLaplacian.olean"
@@ -130,13 +146,23 @@
   "secondary_compiler": "unavailable: HTTP 429",
   "overlay_retry": {
     "task_id": "cfba2d21de3e44e291bbc480cfdf00eb",
-    "state": "queued",
+    "state": "failed",
     "policy": "new isolated alias overlay: valid original F041 objects first, fill absent objects from actual F030 historical cache; record provenance and check three explicit object pins; no modification to donor workspaces; other fallback objects require successful import and kernel replay",
     "modules": [
       "V4MaassNativeChart",
       "V4MaassChartLaplacian",
       "V4MaassNativePDE",
       "V4MaassNativeConsumer"
-    ]
+    ],
+    "exit_code": 1,
+    "actual_overlay": "/workspace/f041-v4-M-conformal-20261213.LobDnU/native-overlay-r3.rQkOzV",
+    "real_olean_aliases": 3096,
+    "outcome": "native chart strict PASS; Laplacian failed on unknown unqualified Mathlib identifier; PDE and consumer not attempted"
+  },
+  "round4": {
+    "task_id": "787be8eb9cc24d36a0d7ca4d1ef5cfbc",
+    "state": "queued",
+    "fix": "InnerProductSpace.laplacian_eq_iteratedFDeriv_complexPlane confirmed in pinned Mathlib e4c91783ca8e6a7c693ae624ade32fd22d4e43c1, Mathlib/Analysis/InnerProductSpace/Laplacian.lean",
+    "scope": "Laplacian then PDE then consumer; captures native chart artifact hashes"
   }
 }
