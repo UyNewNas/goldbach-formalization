@@ -220,6 +220,51 @@ theorem rectEval_eq_complement_fibres (chi : ℝ → ℝ) (Z : ℝ)
         ∑ y∈fibre (blockVec ss) i C,weight chi Z ss y*F (rows ss y) :=
   (rectangle_complement_partition (blockVec ss) i _).symm
 
+/-- The branch decision uses only the original block word, and
+therefore is independent of every factor integer and every mode. -/
+theorem rows_flatBlocks : ∀ (ss : List Shape) (y : Fin (dim ss) → ℕ),
+    (rows ss y).flatMap Row.blocks = ss.flatMap Shape.blocks := by
+  intro ss
+  induction ss with
+  | nil => intro y; rfl
+  | cons s ss ih =>
+    intro y
+    simp only [rows,List.flatMap_cons]
+    rw [ih]
+
+theorem rectEval_medium (chi : ℝ → ℝ) (Z lo hi : ℝ)
+    (ss : List Shape) (F : List Row → ℂ) :
+    rectEval chi Z ss (PerGroupIntegerHBAtlasPushforward.mediumValue lo hi F) =
+      if ActualHBMediumBranchPartition.firstMedium lo hi
+          (ss.flatMap Shape.blocks)=none then 0 else rectEval chi Z ss F := by
+  unfold rectEval
+  by_cases hm : ActualHBMediumBranchPartition.firstMedium lo hi
+      (ss.flatMap Shape.blocks)=none
+  · rw [if_pos hm]
+    apply Finset.sum_eq_zero
+    intro y hy
+    simp [PerGroupIntegerHBAtlasPushforward.mediumValue,rows_flatBlocks,hm]
+  · rw [if_neg hm]
+    apply Finset.sum_congr rfl
+    intro y hy
+    simp [PerGroupIntegerHBAtlasPushforward.mediumValue,rows_flatBlocks,hm]
+
+/-- The exact original medium branch is selected before the entire
+full rectangle is summed, not by a reselected numerical factor. -/
+theorem fullEval_medium_eq_shapeSum (chi : ℝ → ℝ) (Z lo hi : ℝ)
+    (js : List ℕ) (F : List Row → ℂ) :
+    fullEval chi Z js (PerGroupIntegerHBAtlasPushforward.mediumValue lo hi F) =
+      shapeSum js (fun ss => if ActualHBMediumBranchPartition.firstMedium lo hi
+        (ss.flatMap Shape.blocks)=none then 0 else rectEval chi Z ss F) := by
+  rw [fullEval_eq_shapeSum]
+  apply shapeSum_congr
+  intro ss
+  exact rectEval_medium chi Z lo hi ss F
+
+#print axioms rows_flatBlocks
+#print axioms rectEval_medium
+#print axioms fullEval_medium_eq_shapeSum
+
 #print axioms fullEval_eq_shapeSum
 #print axioms rectEval_cons
 #print axioms shapeSum_mul
