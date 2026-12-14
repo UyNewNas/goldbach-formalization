@@ -128,7 +128,9 @@ theorem finite_child_band_bound (N : ℕ) (u v C : ℝ)
       exact hchild q hq
     _ = C*(∑ q ∈ primeInterval N u v,1/((q:ℝ)-2)) := by
       rw [Finset.mul_sum]
-      rfl
+      apply Finset.sum_congr rfl
+      intro q hq
+      ring
 
 /-- The same O(delta) band price after multiplication by a fixed
 nonnegative parent coefficient. -/
