@@ -86,7 +86,6 @@ delta-loss physical density lower bound. -/
 theorem exists_f075_raw_physical_common
     (Sa Sh : CompactStart) (hSa : Sa.start = .first) (hSh : Sh.start = .second)
     (delta epsilonMax : ℝ) (hd : 0 < delta) (hE : 0 < epsilonMax) :
-    ∃ epsilon : ℝ, 0 < epsilon ∧ epsilon < 1 / 10000 ∧ epsilon < epsilonMax ∧
     ∃ (Ta Th : CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ),
       Ta.start = .first ∧ Th.start = .second ∧ Ta.epsilon = Th.epsilon ∧
       (Ta.epsilon : ℝ) ≤ 1 / 100 ∧ (Th.epsilon : ℝ) ≤ 1 / 100 ∧
@@ -97,6 +96,7 @@ theorem exists_f075_raw_physical_common
         m800Hi box 0 + 3 * m800Hi box 1 ≤ baselineCap rho) ∧
       F075RestoreSeparation Th m e rho ∧
       F075RawHistoryCertificate Sa Sh Ta Th m e rho (delta / 2) ∧
+      ∃ epsilon : ℝ, 0 < epsilon ∧ epsilon < 1 / 10000 ∧ epsilon < epsilonMax ∧
       (∀ tauMax : ℝ, 0 < tauMax →
         ∃ tau : ℝ, 0 < tau ∧ tau ≤ tauMax ∧
           tau ≤ ordinaryNu * epsilon ^ 2 / 10000 ∧
@@ -126,8 +126,6 @@ theorem exists_f075_raw_physical_common
               3 * physicalDensitySum carrierA physicalA +
                 physicalDensitySum carrierH physicalH) := by
   have hd2 : 0 < delta / 2 := by linarith
-  obtain ⟨epsilon, hepsilon, heSmall, heMax, hPhysical⟩ :=
-    exists_originalLowerSource_common_physical_density (delta / 2) epsilonMax hd2 hE
   obtain ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh,
       he, hrho, hrhoMax, hma, hmh, hhist, hsep, hOrd, happrox, hSixN,
       hRawData⟩ :=
@@ -145,9 +143,11 @@ theorem exists_f075_raw_physical_common
   have hRawCert : F075RawHistoryCertificate Sa Sh Ta Th m e rho (delta / 2) :=
     ⟨hOrd, happrox, hSixN, hRawUniform, by simpa only [tailC] using hRawTail,
       hRawData⟩
-  refine ⟨epsilon, hepsilon, heSmall, heMax, Ta, Th, m, e, rho,
-    hTa, hTh, heps, hea, heh, he, hrho, hrhoMax, hma, hmh, hhist,
-    hsep, hRawCert, ?_⟩
+  obtain ⟨epsilon, hepsilon, heSmall, heMax, hPhysical⟩ :=
+    exists_originalLowerSource_common_physical_density (delta / 2) epsilonMax hd2 hE
+  refine ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh,
+    he, hrho, hrhoMax, hma, hmh, hhist, hsep, hRawCert,
+    epsilon, hepsilon, heSmall, heMax, ?_⟩
   intro tauMax htauMax
   obtain ⟨tau, htau, htauM, htauP, Nphys, hNphys, hPhysicalN⟩ :=
     hPhysical m Ta Th e rho tauMax hTa hTh hrho.le hrhoMax htauMax
