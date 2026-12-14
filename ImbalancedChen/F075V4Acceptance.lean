@@ -17,6 +17,10 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #check tendsto_originalLowerSource_restore
 #check exists_originalLowerSource_certified_raw_gain
 #check exists_originalLowerSource_certified_physical_density
+#check f075_sourceCandidate_positive_margin
+#check exists_f075_actual_fresh_gate_margin
+#check exists_f075_both_actual_fresh_gate_margin
+#check f075_scale_rev1_parameter_package
 #check F075RawHistoryCertificate
 #check exists_f075_raw_physical_common
 #check f075_raw_rev1_actual_source_uniform_Ioc
@@ -43,6 +47,10 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #print axioms tendsto_originalLowerSource_restore
 #print axioms exists_originalLowerSource_certified_raw_gain
 #print axioms exists_originalLowerSource_certified_physical_density
+#print axioms f075_sourceCandidate_positive_margin
+#print axioms exists_f075_actual_fresh_gate_margin
+#print axioms exists_f075_both_actual_fresh_gate_margin
+#print axioms f075_scale_rev1_parameter_package
 #print axioms F075RawHistoryCertificate
 #print axioms exists_f075_raw_physical_common
 #print axioms f075_raw_rev1_actual_source_uniform_Ioc
