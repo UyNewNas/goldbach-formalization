@@ -110,9 +110,44 @@ theorem thin_band_limit_bound {u delta : ℝ}
     Real.log ((u+delta)/u)≤delta/u := by
   exact ⟨shifted_mass_limit hu (by linarith),log_band_le hu hdelta⟩
 
+
+/-- Any marked child contribution bounded termwise by C/(q-2) is
+paid by C times the shifted reciprocal-prime band mass. This isolates
+the exact arithmetic license needed to turn the analytic band price
+into an O(delta) bound for the marked count. -/
+theorem finite_child_band_bound (N : ℕ) (u v C : ℝ)
+    (child : ℕ → ℝ)
+    (hchild : ∀ q ∈ primeInterval N u v,
+      child q ≤ C/((q:ℝ)-2)) :
+    (∑ q ∈ primeInterval N u v,child q)≤C*shiftedMass N u v := by
+  unfold shiftedMass
+  calc
+    _ ≤ ∑ q ∈ primeInterval N u v,C/((q:ℝ)-2) := by
+      apply Finset.sum_le_sum
+      intro q hq
+      exact hchild q hq
+    _ = C*(∑ q ∈ primeInterval N u v,1/((q:ℝ)-2)) := by
+      rw [Finset.mul_sum]
+      rfl
+
+/-- The same O(delta) band price after multiplication by a fixed
+nonnegative parent coefficient. -/
+theorem scaled_thin_band_limit {u delta C : ℝ}
+    (hu : 0<u) (hdelta : 0<delta) (hC : 0≤C) :
+    Tendsto (fun N : ℕ => C*shiftedMass N u (u+delta)) atTop
+      (nhds (C*Real.log ((u+delta)/u))) ∧
+    C*Real.log ((u+delta)/u)≤C*(delta/u) := by
+  have hconst : Tendsto (fun _ : ℕ => C) atTop (nhds C) :=
+    tendsto_const_nhds
+  have hlim := hconst.mul (shifted_mass_limit hu (by linarith))
+  exact ⟨by simpa using hlim,
+    mul_le_mul_of_nonneg_left (log_band_le hu hdelta) hC⟩
+
 #print axioms mass_nonneg
 #print axioms shifted_mass_limit
 #print axioms log_band_le
 #print axioms thin_band_limit_bound
+#print axioms finite_child_band_bound
+#print axioms scaled_thin_band_limit
 end
 end ImbalancedChen.F079V4ThinBandPrice
