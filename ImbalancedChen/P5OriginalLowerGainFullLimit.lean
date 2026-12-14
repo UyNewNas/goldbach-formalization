@@ -1196,6 +1196,8 @@ theorem exists_f075_uniform_six_cutoff
     (eta / 12) he
   have hh4 := (Metric.tendsto_nhds.mp (tendsto_lowerGainIdealFourIntegral_cutoff Sh))
     (eta / 12) he
+  have hh5 := (Metric.tendsto_nhds.mp (tendsto_lowerGainIdealFiveIntegral_cutoff Sh))
+    (eta / 12) he
   obtain ⟨n0, hn0⟩ := eventually_atTop.mp
     (ha3.and (ha4.and (ha5.and (hh3.and (hh4.and hh5)))))
   refine ⟨n0, ?_⟩
