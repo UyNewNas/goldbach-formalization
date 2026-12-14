@@ -137,7 +137,7 @@ theorem nativeBetaDefect_on_ordinary_product {n N e d : ℕ} {eta : ℚ} {w B : 
     apply Finset.mem_sigma.mpr
     refine ⟨ht, ?_⟩
     exact Finset.mem_image.mpr ⟨(e,d), Finset.mem_product.mpr ⟨he,hd⟩, rfl⟩
-  have hpr := OriginalOrdinaryPresievedSigma.presievedSigma_eq_row hN heta hw hm
+  have hpr := OriginalOrdinaryPresievedSigma.presievedSigma_eq_row (B := B) hN heta hw hm
   change OriginalOrdinaryPresievedSigma.presievedSigma n N eta w B E
       (U1011OriginalSixteenArithmeticProducts.fullPrefix t*(e*d)) =
       presievedCoefficient N (Nat.ceil (U1011OriginalSixteenJointNearCapCompiler.Z n N eta t))
