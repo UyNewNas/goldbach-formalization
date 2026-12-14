@@ -24,7 +24,7 @@ private theorem v4_native_laplacian_congr
       exact h ht
     exact hnear.fderiv_eq
   have hDD := hD.fderiv_eq (𝕜 := ℝ)
-  simp only [laplacian_eq_iteratedFDeriv_complexPlane,
+  simp only [InnerProductSpace.laplacian_eq_iteratedFDeriv_complexPlane,
     ← bilinearIteratedFDerivTwo_eq_iteratedFDeriv, bilinearIteratedFDerivTwo, hDD]
 
 /-- Same native quotient function, same eigenvalue, every actual frame.
