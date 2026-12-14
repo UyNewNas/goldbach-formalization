@@ -1,0 +1,84 @@
+name: F078-F081 V4 strict proof modules
+on:
+  push:
+    branches: [codex/f076-f082-v4-20261213]
+    paths:
+      - '.github/workflows/f078-f081-strict-r1.yml'
+      - 'ImbalancedChen/P2SeedFeedbackOriginalNumerical.lean'
+      - 'ImbalancedChen/P2EnhancedSeedActualFeedbackAssembly.lean'
+      - 'ImbalancedChen/F078V4WeakSeed.lean'
+      - 'ImbalancedChen/F079V4WeakCutoff.lean'
+      - 'ImbalancedChen/F079V4BuchstabTransfer.lean'
+      - 'ImbalancedChen/F079V4InnerBox.lean'
+      - 'ImbalancedChen/F079V4ThinBandPrice.lean'
+      - 'ImbalancedChen/F080V4OneStep.lean'
+      - 'ImbalancedChen/F081V4BandWeight.lean'
+      - 'ImbalancedChen/F081V4RoughInterior.lean'
+      - 'ImbalancedChen/F081V4SwitchBoundary.lean'
+      - 'ImbalancedChen/F081V4MassAssembly.lean'
+permissions:
+  contents: read
+concurrency:
+  group: f078-f081-v4-strict
+  cancel-in-progress: false
+jobs:
+  strict:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify pinned project
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.33.0-rc1"
+      - name: Install pinned Lean
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+      - name: Restore exact Lake graph and Mathlib cache
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake update
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = "e4c91783ca8e6a7c693ae624ade32fd22d4e43c1"
+          test "$(git -C .lake/packages/goldbach rev-parse HEAD)" = "09b97db5764ade1246bfb77206baa1b124760958"
+          cd .lake/packages/mathlib
+          lake exe cache get Mathlib.Tactic Mathlib.Data.Nat.Prime.Basic Mathlib.Algebra.BigOperators.Group.Finset.Basic Mathlib.Data.Real.Basic Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics Mathlib.Data.Nat.Totient Mathlib.Analysis.PSeries Mathlib.Tactic.Linarith
+          cd "$GITHUB_WORKSPACE"
+      - name: Build P2 seed suppliers and V4 proof dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build ImbalancedChen.P2SeedFeedbackOriginalNumerical ImbalancedChen.P2EnhancedSeedActualFeedbackAssembly ImbalancedChen.F078V4WeakSeed ImbalancedChen.F079V4WeakCutoff ImbalancedChen.F079V4BuchstabTransfer ImbalancedChen.F079V4InnerBox ImbalancedChen.F079V4ThinBandPrice ImbalancedChen.F080V4OneStep ImbalancedChen.F081V4BandWeight ImbalancedChen.F081V4RoughInterior ImbalancedChen.F081V4SwitchBoundary ImbalancedChen.F081V4MassAssembly
+      - name: Strict compile and audit selected original sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          R="$RUNNER_TEMP/f078-f081-receipt"
+          mkdir -p "$R"
+          export LEAN_PATH="$PWD:$PWD/.lake/build/lib/lean:$(lake env printenv LEAN_PATH)"
+          lean --version | tee "$R/lean-version.txt"
+          modules=(P2EnhancedSeedActualFeedbackAssembly P2SeedFeedbackOriginalNumerical F078V4WeakSeed F079V4WeakCutoff F079V4BuchstabTransfer F079V4InnerBox F079V4ThinBandPrice F080V4OneStep F081V4BandWeight F081V4RoughInterior F081V4SwitchBoundary F081V4MassAssembly)
+          for m in "${modules[@]}"; do
+            echo "CHECK=$m"
+            lean -DwarningAsError=true -DautoImplicit=false -o "ImbalancedChen/$m.olean" "ImbalancedChen/$m.lean" 2>&1 | tee "$R/$m.log"
+            sha256sum "ImbalancedChen/$m.lean" "ImbalancedChen/$m.olean" | tee -a "$R/hashes.txt"
+            echo "PASS=$m" | tee -a "$R/status.txt"
+          done
+          if grep -E 'sorryAx|Lean.ofReduceBool|native_decide' "$R"/*.log; then
+            echo "Forbidden axiom or computation axiom found"
+            exit 1
+          fi
+      - name: Retain strict compiler evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f078-f081-v4-strict-receipt
+          path: ${{ runner.temp }}/f078-f081-receipt/
+          if-no-files-found: warn
+          retention-days: 7
