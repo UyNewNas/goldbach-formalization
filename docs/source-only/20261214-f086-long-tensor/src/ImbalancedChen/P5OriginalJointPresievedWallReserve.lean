@@ -137,7 +137,7 @@ theorem exists_common_fixed_wall_mesh
     have hwidth : 2*logPrimeMeshStep (wallPrimeFloor rho) (59/250) m ≤
         2*logPrimeMeshStep (wallPrimeFloor rho) (59/250) mM :=
       mul_le_mul_of_nonneg_left
-        (wallWidth_antitone (by linarith [wallPrimeFloor_pos hrho]) (le_max_left _ _))
+        (wallWidth_antitone (wallPrimeFloor_lt_upper (rho := rho)).le (le_max_left _ _))
         (by norm_num)
     exact (actualPrimeAffineWallStripMass_mono N _ _ _ _ hwidth).trans_lt
       (hMM N ((le_trans hNM' hN)))
