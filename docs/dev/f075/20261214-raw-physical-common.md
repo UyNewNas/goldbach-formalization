@@ -51,7 +51,7 @@ The separate restoration-separation certificate is also returned by the main the
 
 ## Scope boundary
 
-This closes the same-history raw-to-physical composition at the level of a Lean source candidate. It does not claim the entire locked F075 formula is ACCEPTED, nor any F043 signed prime-progression estimate or final Chen count. The physical density conclusion is exactly the coefficient-level output; no prime-sequence mean is inferred from it.
+This closes the same-history raw-to-physical composition as a Lean source candidate, conditional on the caller supplying `epsilonMax` and `tauMax`. It does **not** close F075.scale.rev1: the required `m0` must still be derived from all valid cover0 labels and the W initialization margins, then used to set `zeta < m0/256`, `sigma=zeta/2000`, `epsilonMax=min(10^-4,zeta/(1000*ordinaryNu))`, `J=ceil(Lambda/(ordinaryNu*epsilon^2))`, and `tauMax=m0/(256*(J+2))`. The link proving `q0` and `alpha0` are within `m0/256` of 1 must also be bound to the actual local scale. The whole locked F075 formula is not ACCEPTED, nor is any F043 signed prime-progression estimate or final Chen count. The physical density conclusion is exactly the coefficient-level output; no prime-sequence mean is inferred from it.
 
 ## Validation
 
