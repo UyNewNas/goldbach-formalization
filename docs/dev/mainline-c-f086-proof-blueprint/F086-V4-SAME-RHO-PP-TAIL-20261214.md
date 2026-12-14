@@ -67,3 +67,33 @@ The 2026-12-06 B handoff independently records both the full F043 estimate and t
 The Library copy of `F_FORMULAS_DAG.md` has an edge-ID collision: the F043 consumer list names F086 as E162, while the F086 input table assigns E162 to F045 (and E163–E165 to F062, F063, F082). Do not use E162 alone as a reliable cross-formula identifier until the DAG is reconciled. This is a bookkeeping defect, not a mathematical change to F086.
 
 **No acceptance promotion:** F086 root remains OPEN. No H248/n48/B48 closure is claimed.
+
+
+## 7. Direct ALL16 common-beta count-majorant route (2026-12-14)
+
+A second route has now been constructed which avoids proving an identity between the all-prime native Rosser coefficient and the common-beta coefficient. This is not a coefficient identification: it uses the independently derived ALL16 common-beta **count majorant** and its own exact physical coefficient.
+
+The source chain is:
+- `P5OriginalJointPresievedCompiler.original_joint_source_upper`: direct count upper for the complete U10+U11 source, including the unchanged fallback and distinct W row, in terms of one `jointPresievedSigma`, its density, signed AP error and centre.
+- `P5OriginalJointCommonBetaModel.exists_original_joint_common_beta_model`: chooses one common beta pair before N, E and the tuple; supplies the same-coefficient count upper and the density comparison.
+- `P5OriginalJointPresievedCentrePayment.eventually_original_joint_upper_centre_paid` and `P5OriginalJointPresievedNativeReduction.exists_original_joint_presieved_reduction`: pay the centre and density-attachment reserves, reducing the original count to `fallback + li(N) * nativeMean + jointAP + error * H_N`.
+- New `P5OriginalJointPresievedLongAP.lean` (source blob `826fa664c48bace015fe04e2a5ff28b1cd878e1f`, commit `f7ab863b879f8ba5012d40f3706f4bc262ccb819`) proves the exact finite split `jointAP = shortAP + longAP`. Its short support is the actual nonzero common-beta physical support; it has the genuine q-coprimality and unit-amplitude bounds, and remains below the original (N^{153/256}) cap. Ordinary BV pays the short part by (C N/(log N)^4), which is absorbed by the unchanged (H_N). The resulting receiver is `exists_original_joint_longAP_reduction`.
+
+Thus the current direct route has reduced F086 to the one exact remaining term:
+[
+\left|\sum_{q\in S_{\mathrm{joint}},\ q>Q_{\mathrm{BV}}}
+  \widetilde\sigma(q)\,\Delta_{\mathrm{AP}}(N,q)\right|
+\le \varepsilon H_N,
+]
+where `\widetilde\sigma` is the actual ALL16 common-beta `jointPresievedSigma`, not the old all-prime native `sigma`. The coefficient, original mask E, full physical modulus, and W/ordinary source partition are retained.
+
+This route **bypasses** the native-vs-common-beta coefficient-difference estimate for the count upper; it does not prove that difference small or identify the two coefficients. The previous native same-rho audit remains valid as a separate route.
+
+### Remaining bridge and acceptance conditions
+
+1. Connect the global `longAP` sum to the exact F043 WholeCell / three-gamma computed tensor, including both ordinary and W source bands, without dropping the original residual sign or source mask.
+2. Prove the actual uniform long-modulus signed prime-AP/PP estimate for that tensor. The existing F043 `RestrictedMediumTarget` remains an open analytic obligation; local tensor identities and finite cap payments do not imply it.
+3. Restore the exact historical source-only F043 import closure, replay the blocked WholeOrderCore / All16 roles, and compile the WholeCell computed-tensor candidate.
+4. Strict-build the new F086 common-beta chain, inspect all `#print axioms`, then connect the resulting long-tail estimate to the density/H248 receiver.
+
+**Status remains SOURCE ONLY / NOT ROOT ACCEPTED.** The new short-tail receiver is not counted as Lean-compiled evidence. The compile service remained unavailable/queued during this turn. F086 root remains OPEN; no H248, n48, or B48 closure is claimed.
