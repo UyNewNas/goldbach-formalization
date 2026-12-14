@@ -15,11 +15,14 @@ open MathlibNt.SieveTheory.BombieriVinogradov (trueLogarithmicIntegral)
 
 theorem chenPrimeAPCount_eq_primitiveAPPrimes (N q a : ℕ) :
     chenPrimeAPCount N a q = (primitiveAPPrimes 0 (N+1) q a).card := by
-  unfold chenPrimeAPCount chenPrimePrefix primitiveAPPrimes primitiveAPInterval
-  congr 2
-  ext p
-  simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico, zero_le, true_and]
-  tauto
+  have hs : (chenPrimePrefix N).filter (fun p => Nat.ModEq q p a) =
+      primitiveAPPrimes 0 (N+1) q a := by
+    ext p
+    simp only [chenPrimePrefix, primitiveAPPrimes, primitiveAPInterval,
+      Finset.mem_filter, Finset.mem_range, Finset.mem_Ico, zero_le, true_and]
+    tauto
+  unfold chenPrimeAPCount
+  rw [hs]
 
 /-- Explicit pointwise bound for the exact inclusive AP count at every
 nonzero modulus below the physical 153/256 ceiling. No beta or mask
