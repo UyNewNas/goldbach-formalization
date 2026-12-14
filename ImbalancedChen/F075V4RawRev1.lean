@@ -100,6 +100,29 @@ theorem f075_raw_rev1_source_factor_first_cube
           ring
     _ = suzukiLowerSieveAmplitude / s := by rw [h]; ring
 
+/-- The exact first-cube formula in the manuscript's Euler-constant
+normalization. -/
+theorem f075_raw_rev1_source_factor_euler
+    {H : Section13HatLayers} (hH : Section13HatSourceContract H)
+    {s : ℝ} (hs1 : 1 < s) (hs3 : s ≤ 3) :
+    1 + suzukiProposition118SourceTPlus s =
+      2 * Real.exp Real.eulerMascheroniConstant / s := by
+  rw [f075_raw_rev1_source_factor_first_cube hH hs1 hs3,
+    suzukiLowerSieveAmplitude_eq_two_mul_exp_eulerMascheroni_of_sourceContract hH]
+
+/-- Reassigning the positive ordinary upper residual to s=3 changes only
+the empty-tail correction already exposed at finite depth. -/
+theorem f075_raw_rev1_source_factor_reassign_to_three
+    {H : Section13HatLayers} (hH : Section13HatSourceContract H)
+    {s : ℝ} (hs1 : 1 < s) (hs3 : s ≤ 3) :
+    1 + suzukiProposition118SourceTPlus s =
+      (3 / s) * (1 + suzukiProposition118SourceTPlus 3) := by
+  rw [f075_raw_rev1_source_factor_first_cube hH hs1 hs3,
+    f075_raw_rev1_source_factor_first_cube hH (by norm_num) (by norm_num)]
+  have hs0 : s ≠ 0 := ne_of_gt (by linarith)
+  field_simp [hs0]
+  ring
+
 /-- The whole finite odd partial sum reindexes exactly to s=3. The
 correction 3-s is the retained empty-continuation term, not an omitted tail. -/
 theorem f075_raw_rev1_partial_sum_first_cube
@@ -206,6 +229,8 @@ end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_empty_continuation
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_odd_layer_reindex
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_source_factor_first_cube
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_source_factor_euler
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_source_factor_reassign_to_three
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_positive_source_residual
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_partial_sum_first_cube
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_finite_odd_source_layer
