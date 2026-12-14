@@ -49,6 +49,10 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #check exists_f075_secondCubeWall_mass_lt
 #check f075_historical_miss_mass_le_wall
 #check exists_f075_historical_miss_mass_lt
+#check f075_buffered_historical_miss_mass_le_wall
+#check exists_f075_buffered_historical_miss_mass_lt
+#check exists_f075_common_buffered_wall_budget
+#check exists_f075_common_full_limit_with_wall
 #check F075RawHistoryCertificate
 #check exists_f075_raw_physical_common
 #check f075_raw_rev1_actual_source_uniform_Ioc
@@ -106,6 +110,10 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #print axioms exists_f075_secondCubeWall_mass_lt
 #print axioms f075_historical_miss_mass_le_wall
 #print axioms exists_f075_historical_miss_mass_lt
+#print axioms f075_buffered_historical_miss_mass_le_wall
+#print axioms exists_f075_buffered_historical_miss_mass_lt
+#print axioms exists_f075_common_buffered_wall_budget
+#print axioms exists_f075_common_full_limit_with_wall
 #print axioms F075RawHistoryCertificate
 #print axioms exists_f075_raw_physical_common
 #print axioms f075_raw_rev1_actual_source_uniform_Ioc
