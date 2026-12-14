@@ -21,6 +21,9 @@ open PresievedRoughGateMeshReserve
 def roughWallScale (r : ℕ) : ℝ :=
   2 + ∑ g : GateSlot r, ‖row g‖
 
+def roughWallScaleUpTo (R : ℕ) : ℝ :=
+  2 + ∑ r ∈ Finset.range (R+1), roughWallScale r
+
 theorem roughWallScale_pos (r : ℕ) : 0 < roughWallScale r := by
   unfold roughWallScale
   have hsum : 0 ≤ ∑ g : GateSlot r, ‖row g‖ := Finset.sum_nonneg fun _ _ => norm_nonneg _
@@ -29,6 +32,21 @@ theorem roughWallScale_pos (r : ℕ) : 0 < roughWallScale r := by
 theorem roughWallScale_ge_two (r : ℕ) : 2 ≤ roughWallScale r := by
   unfold roughWallScale
   exact le_add_of_nonneg_right (Finset.sum_nonneg fun _ _ => norm_nonneg _)
+
+theorem roughWallScaleUpTo_pos (R : ℕ) : 0 < roughWallScaleUpTo R := by
+  unfold roughWallScaleUpTo
+  have hs : 0 ≤ ∑ r ∈ Finset.range (R+1), roughWallScale r :=
+    Finset.sum_nonneg fun r hr => (roughWallScale_pos r).le
+  linarith
+
+theorem roughWallScale_le_upTo {r R : ℕ} (hr : r ≤ R) :
+    roughWallScale r ≤ roughWallScaleUpTo R := by
+  have hmem : r ∈ Finset.range (R+1) := Finset.mem_range.mpr (by omega)
+  have hsingle := Finset.single_le_sum
+    (f := fun j : ℕ => roughWallScale j)
+    (fun j hj => (roughWallScale_pos j).le) hmem
+  unfold roughWallScaleUpTo
+  linarith
 
 /-- Both actual prime words use the same positive box
 [min(rho,417/5000),59/250). All mark, mask, owner and residual forms
@@ -58,29 +76,30 @@ theorem exists_actual_projected_wall_strip_reserves
       (a := wallPrimeFloor rho) (b := (59/250:ℝ)) ha hab
       (roughWallLinear r n) (roughWallHeight r n eta rho)
       (roughWallLinear_ne_zero r n eta rho) reserve hreserve
-  exact ⟨deltaMark,deltaRough,hdeltaMark,hdeltaRough,
+  refine ⟨deltaMark,deltaRough,hdeltaMark,hdeltaRough,
     max Nmark Nrough, le_max_left _ _, ?_⟩
-where
-  proof := by
-    intro N hN
-    exact ⟨hmark N ((le_max_left _ _).trans hN),
-      hrough N ((le_max_right _ _).trans hN)⟩
+  intro N hN
+  exact ⟨hmark N ((le_max_left _ _).trans hN),
+    hrough N ((le_max_right _ _).trans hN)⟩
 
 theorem exists_mesh_inside_projected_wall_reserves
-    (r : ℕ) (deltaMark deltaRough : ℝ)
+    (R : ℕ) (deltaMark deltaRough : ℝ)
     (hdeltaMark : 0 < deltaMark) (hdeltaRough : 0 < deltaRough) :
     ∃ m : ℕ, 2*wallWidth m < deltaMark ∧
       roughWallScale r*wallWidth m < deltaRough := by
-  let C : ℝ := 2 + roughWallScale r
-  have hC : 0 < C := by positivity
+  let C : ℝ := roughWallScaleUpTo R
+  have hC : 0 < C := roughWallScaleUpTo_pos R
   have htarget : 0 < min deltaMark deltaRough :=
     lt_min hdeltaMark hdeltaRough
   have ht := (tendsto_logPrimeMeshStep (0:ℝ) 1).const_mul C
   have hwidth : Tendsto (fun m : ℕ => C*wallWidth m) atTop (𝓝 0) := by
     simpa [wallWidth, C, mul_comm] using ht
   obtain ⟨m,hm⟩ := hwidth.eventually (gt_mem_nhds htarget) |>.exists
-  have hmarkC : 2 ≤ C := by dsimp [C]; linarith [roughWallScale_ge_two r]
-  have hroughC : roughWallScale r ≤ C := by dsimp [C]; linarith
+  have hmarkC : 2 ≤ C := by dsimp [C,roughWallScaleUpTo]; positivity
+  have hroughC : ∀ r ≤ R, roughWallScale r ≤ C := by
+    intro r hr
+    dsimp [C]
+    exact roughWallScale_le_upTo hr
   have hnonneg : 0 ≤ wallWidth m := wallWidth_nonneg m
   refine ⟨m, ?_, ?_⟩
   · exact (mul_le_mul_of_nonneg_right hmarkC hnonneg).trans_lt
@@ -108,7 +127,7 @@ theorem actual_projected_remainder_on_paid_strip
     (heBudget : epsilon < epsilonBudget n eta nu)
     (hdeltaMark : 0 < deltaMark) (hdeltaRough : 0 < deltaRough)
     (hmeshMark : 2*wallWidth m < deltaMark)
-    (hmeshRough : roughWallScale R*wallWidth m < deltaRough)
+    (hmeshRough : roughWallScaleUpTo R*wallWidth m < deltaRough)
     (hz : z ∈ roughWallCarrier R n N m Q eta (nu*epsilon^2)
       ((N:ℝ)^(nu*epsilon)) FullMask.P1E0E1.pairRegion) :
     ∃ r : ℕ, r ≤ R ∧ r = z.2.primeFactors.card ∧
@@ -122,35 +141,13 @@ theorem actual_projected_remainder_on_paid_strip
     roughWallCarrier_actual_vectors hN heta hnu he heBudget hz
   have hC : 0 ≤ roughWallScale r*wallWidth m :=
     mul_nonneg (roughWallScale_pos r).le (wallWidth_nonneg m)
-  have hRscale : roughWallScale r ≤ roughWallScale R := by
-    unfold roughWallScale
-    have hcard : Fintype.card (GateSlot r) ≤ Fintype.card (GateSlot R) := by
-      simp [GateSlot]
-      omega
-    have hsum : (∑ g : GateSlot r, ‖row g‖) ≤
-        ∑ g : GateSlot R, ‖row g‖ := by
-      -- The rank-gate family is monotone under the natural embedding of
-      -- prefix and pair indices; the finite sum is padded by nonnegative rows.
-      exact gateRowNormSum_mono r R hr
-    linarith
+  have hRscale := roughWallScale_le_upTo hr
   have hroughMesh : roughWallScale r*wallWidth m < deltaRough :=
     (mul_le_mul_of_nonneg_right hRscale (wallWidth_nonneg m)).trans_lt hmeshRough
   have howner : CoarseGrid n :=
     U1011OriginalFifteenNativeGridCells.owner n (coordinates N z.1)
   have hv : LogFour := coordinates N z.1
   have hx : Fin r → ℝ := actualPrimeTupleLog N u
-  have hmarkStrip : ∀ h : prefixWall m hv ∨ ownerWall n m howner hv ∨
-      (∃ i, |hv i-cellZeta n eta howner|≤wallWidth m),
-      hv ∈ primeAffineWallStrip (markWallLinear n) (markWallHeight n eta) deltaMark := by
-    intro h
-    rcases h with h | h | h
-    · exact primeAffineWallStrip_mono (le_of_lt hmeshMark)
-        (prefixWall_mem_affineStrip h)
-    · exact primeAffineWallStrip_mono (le_of_lt hmeshMark)
-        (ownerWall_mem_affineStrip h)
-    · obtain ⟨i,hi⟩ := h
-      exact primeAffineWallStrip_mono (le_of_lt hmeshMark)
-        (markedZeta_mem_affineStrip hi)
   rcases hwall with hpref | howner | hgate | hlo | hhi | hzeta
   · exact ⟨r,hr,hrank,u,hslots,Or.inl
       (primeAffineWallStrip_mono (le_of_lt hmeshMark) (prefixWall_mem_affineStrip hpref))⟩
