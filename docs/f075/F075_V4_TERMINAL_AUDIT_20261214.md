@@ -120,3 +120,42 @@ raises the static root inventory to 27 checks and 27 axiom print commands.
 It remains a source-level audit until the root is strictly compiled and
 independently replayed. The S1 theorem is an existing supplier and its
 signed tail is still unpaid; therefore this update does not close F075.
+
+
+## V4 same-witness S1 terminal bridge (source candidate)
+
+Added `F075V4S1TailBridge.lean` and included it in
+`F075V4Acceptance.lean`. The new theorem
+`exists_f075_v4_S1_count_with_tailPP` composes, on one selected
+`Ta,Th,m,e,rho,epsilon,tau` and the same rounded policies:
+
+1. the V4 raw.rev1/raw.rev2 common-history witness, including the explicit
+   six-gain finite-source comparison and `F075RestoreSeparation`;
+2. the exact F073 rational restoration floor and the common physical
+   coefficient minorants, unit bounds and strict 299/500 support;
+3. the existing generic `eventually_grouped_starts_lower_with_tailPP`
+   count supplier, instantiated with those same two physical policies.
+
+The lower baseline is
+`3*savedL1 + savedL2 + ordinaryStartChange - removedH248 +
+3/32 + slantedRestoration`. Its lower bound by
+`f075CertifiedFullBaseline` uses the original ordinary endpoint, the
+second-start third-integral certificate, the other five nonnegative gain
+integrals, and the exact F073 floor. The S1 count then gives
+
+[
+(B_{S1}-\delta)\,\mathrm{singularNormalization}(N)
++3\,\mathrm{compiledTailPP}(B,\epsilon,N,\mathrm{cutoffA},\tau,r_a)
++\mathrm{compiledTailPP}(B,\epsilon,N,\mathrm{cutoffH},\tau,r_h)
+\le 3\Upsilon_1(N)+\Upsilon_2(N).
+]
+
+This is a genuine V4-to-S1 bridge on the same witness. It deliberately
+retains the two signed `compiledTailPP` terms. It does not prove their
+smallness, sign, or cancellation. Therefore it does not close the F043
+same-rho signed distribution obligation or the final S1 endpoint.
+
+The terminal root inventory is now 29 `#check` declarations and 29
+`#print axioms` commands. The new module and expanded root remain
+SOURCE_ONLY until strict compilation, leanchecker replay and inspection
+of every transitive axiom output.
