@@ -147,8 +147,6 @@ theorem eventually_jointShortAP_log_saving (A : ℝ) (hA : 0 < A) :
   have hBVsum := hN_BV Q hQ (shortSupport n N Q eta w B E) hS
     N le_rfl (fun _ => N) hcop
     (jointPresievedSigma n N eta w B E) hweight
-  have hrpow : Real.log (N : ℝ) ^ (A) =
-      Real.log (N : ℝ) ^ (A) := rfl
   simpa only [shortAP, w, B] using hBVsum
 
 /-- The BV saving N/log^4 is negligible in the unchanged manuscript
@@ -233,8 +231,12 @@ theorem exists_original_joint_longAP_reduction
   let w : ℝ := (N : ℝ) ^ (nu * epsilon ^ 2)
   let B : ℝ := (N : ℝ) ^ (nu * epsilon)
   let Q : ℕ := min N (panModulusCutoff N Bcut)
-  have hshort := hNshort.1 Q (min_le_right _ _) (min_le_left _ _)
+  have hshort0 := hNshort.1 Q (min_le_right _ _) (min_le_left _ _)
     n eta heta nu hnu epsilon hepsilon heBudget E
+  have hrpow : Real.log (N : ℝ) ^ (4 : ℝ) =
+      Real.log (N : ℝ) ^ (4 : ℕ) := Real.rpow_natCast _ 4
+  rw [hrpow] at hshort0
+  have hshort := hshort0
   have hpaid := hNshort.2 N
   have hbaseN := hbase N hNb hEven E
   have hsplit := jointAP_eq_short_add_long n N Q eta w B E
