@@ -1,0 +1,37 @@
+import ImbalancedChen.F075V4CertifiedCommonPhysical
+
+/-!
+Dedicated F075 verification root. No global root or unrelated build queue
+is changed. This root exports the actual transitive proof obligations for
+the fixed original-source policy, not a replacement coefficient.
+A successful build alone is not an acceptance receipt: replay and the
+axiom output must be checked against the pinned source and toolchain.
+-/
+
+open ImbalancedChen.P5OriginalRestoreThirdEnvelope
+
+#check f075_raw_rev1_actual_source_uniform_Ioc
+#check exists_f075_actual_odd_gain_finite_source_threshold
+#check exists_f075_grouped_mixed_six_finite_source_threshold
+#check f075_orderedTailIntegral_exact
+#check f075_six_actual_cutoff_explicit
+#check exists_f075_explicit_cutoff_index
+#check exists_originalLowerGain_common_full_limit
+#check tendsto_originalLowerSource_grouped_raw_normalized
+#check exists_f075_raw_common_history_witness
+#check exists_originalLowerSource_common_physical_density_each
+#check f075_certifiedFullBaseline_le
+#check exists_f075_certified_common_physical_density
+
+#print axioms f075_raw_rev1_actual_source_uniform_Ioc
+#print axioms exists_f075_actual_odd_gain_finite_source_threshold
+#print axioms exists_f075_grouped_mixed_six_finite_source_threshold
+#print axioms f075_orderedTailIntegral_exact
+#print axioms f075_six_actual_cutoff_explicit
+#print axioms exists_f075_explicit_cutoff_index
+#print axioms exists_originalLowerGain_common_full_limit
+#print axioms tendsto_originalLowerSource_grouped_raw_normalized
+#print axioms exists_f075_raw_common_history_witness
+#print axioms exists_originalLowerSource_common_physical_density_each
+#print axioms f075_certifiedFullBaseline_le
+#print axioms exists_f075_certified_common_physical_density
