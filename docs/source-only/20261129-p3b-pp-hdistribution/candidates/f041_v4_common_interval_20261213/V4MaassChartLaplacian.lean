@@ -54,7 +54,7 @@ theorem v4_complex_chart_laplacian
     (z : ℂ) (hz : z ∈ v4UpperDomainC) :
     Δ (F ∘ Complex.equivRealProdCLM) z =
       partialX (partialX F) (z.re,z.im) + partialY (partialY F) (z.re,z.im) := by
-  rw [laplacian_eq_iteratedFDeriv_complexPlane]
+  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_complexPlane]
   simp only [← bilinearIteratedFDerivTwo_eq_iteratedFDeriv]
   rw [v4_chart_second_direction hF z hz 1, v4_chart_second_direction hF z hz I]
   rfl
