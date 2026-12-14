@@ -27,6 +27,7 @@ open OriginalJointPresievedCentrePayment
 open OriginalJointPresievedArithmeticSupport
 open OriginalJointPresievedNativeReduction
 open OriginalJointCommonBetaModel
+open OriginalCommonBetaActualParameters
 
 /-- Only nonzero coefficients are retained in the analytic AP support. -/
 def shortSupport (n N Q : ℕ) (eta : ℚ) (w B : ℝ)
