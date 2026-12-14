@@ -1,0 +1,118 @@
+import ImbalancedChen.P5OriginalLowerGainBaseline
+
+/-!
+F075.raw / raw.rev2 (V4) source candidate.
+Retain the ordinary-root reserve, grouped six-integral approximation,
+and normalized six-gain limit on the SAME original coarse tables and
+restoration buffer before selecting any physical beta or rounding mesh.
+This reuses the existing raw limit; it does not discharge the separate
+V4 raw.rev1 uniform small-residual cutoff or audit the ideal domains.
+-/
+
+namespace ImbalancedChen.P5OriginalRestoreThirdEnvelope
+
+noncomputable section
+open Filter Topology MeasureTheory Set
+open scoped Classical BigOperators Topology
+open P2OriginalLowerCompactStartCapConstructor
+open P2LowerCapPlanIntegerRetention
+open P5OriginalStartsCommonBetaCount
+open MathlibNt.SieveTheory
+
+theorem exists_f075_raw_common_history_witness
+    (Sa Sh : CompactStart) (hSa : Sa.start = .first) (hSh : Sh.start = .second)
+    (delta : ℝ) (hd : 0 < delta) :
+    ∃ (Ta Th : CompactStart) (m : ℕ) (e : ℚ) (rho : ℝ),
+      Ta.start = .first ∧ Th.start = .second ∧ Ta.epsilon = Th.epsilon ∧
+      (Ta.epsilon : ℝ) ≤ 1 / 100 ∧ (Th.epsilon : ℝ) ≤ 1 / 100 ∧
+      0 < e ∧ 0 < rho ∧ rho ≤ 1 / 2500 ∧
+      logPrimeMeshStep (Ta.epsilon : ℝ) (startCutoff Ta.start : ℝ) m < (e : ℝ) / 10 ∧
+      logPrimeMeshStep (Th.epsilon : ℝ) (startCutoff Th.start : ℝ) m < (e : ℝ) / 10 ∧
+      (∀ box ∈ sourceBank,
+        m800Hi box 0 + 3 * m800Hi box 1 ≤ baselineCap rho) ∧
+      |lowerGainOrdinaryGrouped rho - lowerGainOrdinaryGrouped 0| < delta / 4 ∧
+      |(3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
+              lowerGainFiveIntegral Ta m e rho) +
+            (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
+              lowerGainFiveIntegral Th m e rho)) -
+        lowerGainFullGrouped Sa Sh| < delta / 4 ∧
+      Tendsto (fun N : ℕ =>
+        (3 * (actualLowerStageGain Ta m e rho (417 / 5000) 2 N +
+              actualLowerStageGain Ta m e rho (417 / 5000) 3 N +
+              actualLowerStageGain Ta m e rho (417 / 5000) 4 N) +
+            (actualLowerStageGain Th m e rho (19 / 125) 2 N +
+              actualLowerStageGain Th m e rho (19 / 125) 3 N +
+              actualLowerStageGain Th m e rho (19 / 125) 4 N)) *
+          Real.log (N : ℝ) / singularSeries N)
+        (atTop ⊓ Filter.principal {N : ℕ | 0 < N ∧ Even N})
+        (𝓝 (3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
+                  lowerGainFiveIntegral Ta m e rho) +
+                (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
+                  lowerGainFiveIntegral Th m e rho))) ∧
+      ∃ N0 : ℕ, 2 ≤ N0 ∧ ∀ N : ℕ, N0 ≤ N → Even N →
+        let ra := retainEven (compactPlan Ta (originalLowerSourceTable Ta m e rho) rho)
+          (Ta.epsilon : ℝ) (startCutoff Ta.start : ℝ) (baselineCap rho) N
+        let rh := sourceBankRestoredPolicyFromTable Th
+          (originalLowerSourceTable Th m e rho) rho N
+        (lowerGainFullRestoredBaseline Sa Sh - delta) *
+          singularSeries N / Real.log (N : ℝ) ≤
+            3 * rawFullStart N (cutoffA N) ra + rawFullStart N (cutoffH N) rh := by
+  have hd4 : 0 < delta / 4 := by linarith
+  obtain ⟨r, hr, hclose⟩ :=
+    Metric.continuousAt_iff.mp continuousAt_lowerGainOrdinaryGrouped_zero (delta / 4) hd4
+  obtain ⟨rhoH, hRhoH, _hRhoHMax, hhistH⟩ := sourceBank_common_history
+  have hcap : 0 < min rhoH (r / 2) := lt_min hRhoH (half_pos hr)
+  obtain ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh,
+      he, hrho, hrhoMax, hrhoCap, hma, hmh, happrox, hSixN⟩ :=
+    exists_originalLowerGain_common_full_limit Sa Sh hSa hSh
+      (min rhoH (r / 2)) hcap (delta / 4) hd4
+  have hTa' := hTa.trans hSa
+  have hTh' := hTh.trans hSh
+  have hhist := sourceBank_history_of_le
+    (hrhoCap.trans (min_le_left _ _)) hhistH
+  have hdist : dist rho 0 < r := by
+    rw [Real.dist_eq, sub_zero, abs_of_pos hrho]
+    have hle := hrhoCap.trans (min_le_right _ _)
+    linarith
+  have hOrd : |lowerGainOrdinaryGrouped rho - lowerGainOrdinaryGrouped 0| < delta / 4 := by
+    simpa only [Real.dist_eq] using hclose hdist
+  have hlim := tendsto_originalLowerSource_grouped_raw_normalized
+    Ta Th m e rho hTa' hTh' he hmh (heh.trans (by norm_num)) hrho hrhoMax hhist
+  let finiteGain :=
+    3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
+      lowerGainFiveIntegral Ta m e rho) +
+      (lowerGainThreeIntegral Th m e rho + lowerGainFourIntegral Th m e rho +
+        lowerGainFiveIntegral Th m e rho)
+  let restore := ∑ box ∈ sourceBank,
+    ∫ t in m800Region box (qA0 box : ℝ) (qA1 box : ℝ), restoreKernel (restoreCap box) t
+  have hvalue : lowerGainFullRestoredBaseline Sa Sh - delta <
+      lowerGainOrdinaryGrouped rho + finiteGain + restore := by
+    change |finiteGain - lowerGainFullGrouped Sa Sh| < delta / 4 at happrox
+    have h1 := (abs_lt.mp hOrd).1
+    have h2 := (abs_lt.mp happrox).1
+    unfold lowerGainFullRestoredBaseline
+    change lowerGainOrdinaryGrouped 0 + lowerGainFullGrouped Sa Sh + restore - delta < _
+    linarith
+  dsimp only at hlim
+  have hnear := (tendsto_order.mp hlim).1
+    (lowerGainFullRestoredBaseline Sa Sh - delta) hvalue
+  rw [Filter.eventually_inf_principal] at hnear
+  obtain ⟨N1, hN1⟩ := eventually_atTop.mp hnear
+  refine ⟨Ta, Th, m, e, rho, hTa', hTh', heps, hea, heh,
+    he, hrho, hrhoMax, hma, hmh, hhist, hOrd, ?_, hSixN,
+    max N1 2, le_max_right _ _, ?_⟩
+  · change |finiteGain - lowerGainFullGrouped Sa Sh| < delta / 4
+    exact happrox
+  ·
+    intro N hN hEven
+    have hN2 : 2 ≤ N := (le_max_right _ _).trans hN
+    have hNreal : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
+    have hlog := Real.log_pos hNreal
+    have hb := (hN1 N ((le_max_left _ _).trans hN) ⟨by omega, hEven⟩).le
+    have hs := (le_div_iff₀ (singularSeries_pos N)).mp hb
+    exact (div_le_iff₀ hlog).mpr hs
+
+end
+end ImbalancedChen.P5OriginalRestoreThirdEnvelope
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_raw_common_history_witness
