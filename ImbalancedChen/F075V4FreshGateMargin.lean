@@ -35,12 +35,14 @@ theorem f075_strictSquares_positive_margin (cap T : ℝ) (xs : List ℝ)
   | nil => exact ⟨1, zero_lt_one, trivial⟩
   | cons x xs ih =>
     change T+2*x < cap ∧ strictSquareGates cap (T+x) xs at hg
-    obtain ⟨d, hd, hrest⟩ := ih hg.2
+    obtain ⟨d, hd, hrest⟩ := ih (T+x) hg.2
     let r := min ((cap-(T+2*x))/2) d
     have hr : 0 < r := lt_min (by linarith only [hg.1]) hd
     have hr1 : r ≤ (cap-(T+2*x))/2 := min_le_left _ _
     have hr2 : r ≤ d := min_le_right _ _
-    refine ⟨r, hr, ?_, ?_⟩
+    refine ⟨r, hr, ?_⟩
+    change T+2*x < cap-r ∧ strictSquareGates (cap-r) (T+x) xs
+    constructor
     · linarith only [hg.1, hr1]
     · exact f075_strictSquares_mono (by linarith only [hr2]) xs hrest
 
@@ -196,7 +198,34 @@ theorem exists_f075_actual_fresh_gate_margin (S : CompactStart) (m : ℕ)
   have hlt : k < 33 := Finset.mem_range.mp (Finset.mem_filter.mp hmem).1
   exact h (rank, code, ⟨k, hlt⟩) hk
 
+
+/-- Both actual starting tables have one common strict fresh-gate
+reserve. This parameter is deliberately NOT named the final cover m0:
+the inherited, restored and complete valid-label cover obligations
+remain separate. -/
+theorem exists_f075_both_actual_fresh_gate_margin (Sa Sh : CompactStart)
+    (m : ℕ) (e : ℚ) (rho : ℝ) :
+    ∃ d : ℝ, 0 < d ∧
+      ∀ S : CompactStart, (S = Sa ∨ S = Sh) →
+        ∀ (rank : Fin 6) (code : Code m) (k : ℕ),
+          lowerSourceIndex S rank (prefixCode rank.val code) e
+            (f075SourceIncomingCap S e rho rank code) = some k →
+          F075FreshGateMargin S rank (prefixCode rank.val code) e
+            (f075SourceIncomingCap S e rho rank code) k d := by
+  obtain ⟨da, hda, ha⟩ := exists_f075_actual_fresh_gate_margin Sa m e rho
+  obtain ⟨dh, hdh, hh⟩ := exists_f075_actual_fresh_gate_margin Sh m e rho
+  refine ⟨min da dh, lt_min hda hdh, ?_⟩
+  intro S hS rank code k hk
+  rcases hS with rfl | rfl
+  · exact f075_freshGateMargin_mono Sa rank _ e _ k
+      (min_le_left _ _) (ha rank code k hk)
+  · exact f075_freshGateMargin_mono Sh rank _ e _ k
+      (min_le_right _ _) (hh rank code k hk)
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_actual_fresh_gate_margin
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_both_actual_fresh_gate_margin
