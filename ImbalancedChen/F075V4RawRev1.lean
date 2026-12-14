@@ -257,12 +257,13 @@ theorem f075_raw_rev1_odd_partial_sums_uniform_on_compact
 Section-13 source contract. The chosen compact interval [3,4] is a fixed
 nonempty subinterval of the source range, independent of the physical
 small-prime cutoff. -/
-theorem f075_raw_rev1_actual_source_uniform_on_compact (S : ℝ) :
+theorem f075_raw_rev1_actual_source_uniform_on_compact (S : ℝ)
+    (hS : 3 ≤ S) :
     TendstoUniformlyOn
       (fun m s => suzukiOddSourceUpperPartialSum m s)
-      suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) (max 3 S)) :=
+      suzukiProposition118SourceTPlus atTop (Set.Icc (3 : ℝ) S) :=
   f075_raw_rev1_odd_partial_sums_uniform_on_compact
-    jr1965Section13HatSourceContract (le_max_left 3 S)
+    jr1965Section13HatSourceContract hS
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev1_actual_source_uniform_on_compact
 
@@ -276,7 +277,7 @@ theorem f075_raw_rev1_actual_source_uniform_Ioc (S : ℝ) :
   rw [Metric.tendstoUniformlyOn_iff]
   intro eta heta
   have hbig := (Metric.tendstoUniformlyOn_iff.mp
-    (f075_raw_rev1_actual_source_uniform_on_compact (max 3 S)))
+    (f075_raw_rev1_actual_source_uniform_on_compact (max 3 S) (le_max_left 3 S)))
       (eta / 3) (by positivity)
   filter_upwards [eventually_ge_atTop (1 : ℕ), hbig] with m hm hb
   intro s hs
