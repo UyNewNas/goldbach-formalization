@@ -203,6 +203,64 @@ theorem roughWallMass_eq_wallPairCarrierMass {R n N m Q : ℕ}
   intro z hz
   exact wallPairWeight_eq_roughWallWeight hN heta hnu he heBudget hR z
 
+
+theorem wallPairWeight_nonneg_of_mem_allWallPairs {R N : ℕ} {rho : ℝ}
+    {x : WallPairType R} (hx : x ∈ allWallPairs (R := R) N rho) :
+    0 ≤ wallPairWeight x := by
+  obtain ⟨_,hp,hu⟩ := Finset.mem_filter.mp hx
+  exact wallPairWeight_nonneg x hp hu
+
+theorem roughWallMass_le_wallPairMajorants
+    {R n N m Q : ℕ} {eta : ℚ} {nu epsilon : ℝ}
+    (hN : 1<N) (heta : 0<eta) (hnu : 0<nu) (he : 0<epsilon)
+    (heBudget : epsilon < epsilonBudget n eta nu)
+    (hR : rankBound nu epsilon ≤ R) :
+    roughWallMass (rankBound nu epsilon) n N m Q eta
+      (nu*epsilon^2) ((N:ℝ)^(nu*epsilon)) FullMask.P1E0E1.pairRegion ≤
+      (∑ x ∈ allWallPairs (R := R) N (nu*epsilon^2),
+        if x.2.1 ∈ primeAffineWallStrip (markWallLinear n)
+          (markWallHeight n eta)
+          (2*logPrimeMeshStep (wallPrimeFloor (nu*epsilon^2)) (59/250) m)
+        then wallPairWeight x else 0) +
+      (∑ x ∈ allWallPairs (R := R) N (nu*epsilon^2),
+        if x.2.2 ∈ primeAffineWallStrip (roughWallLinear x.1.val n)
+          (roughWallHeight x.1.val n eta (nu*epsilon^2))
+          (roughWallWidthFactor x.1.val *
+            logPrimeMeshStep (wallPrimeFloor (nu*epsilon^2)) (59/250) m)
+        then wallPairWeight x else 0) := by
+  rw [roughWallMass_eq_wallPairCarrierMass hN heta hnu he heBudget hR]
+  let A := allWallPairs (R := R) N (nu*epsilon^2)
+  let C := wallPairCarrier hN heta hnu he heBudget hR
+  let P := fun x : WallPairType R =>
+    x.2.1 ∈ primeAffineWallStrip (markWallLinear n) (markWallHeight n eta)
+      (2*logPrimeMeshStep (wallPrimeFloor (nu*epsilon^2)) (59/250) m)
+  let Qw := fun x : WallPairType R =>
+    x.2.2 ∈ primeAffineWallStrip (roughWallLinear x.1.val n)
+      (roughWallHeight x.1.val n eta (nu*epsilon^2))
+      (roughWallWidthFactor x.1.val *
+        logPrimeMeshStep (wallPrimeFloor (nu*epsilon^2)) (59/250) m)
+  have hsub : C ⊆ A.filter (fun x => P x ∨ Qw x) := by
+    simpa only [A,P,Qw,wallPairOnWall] using
+      wallPairCarrier_on_wall hN heta hnu he heBudget hR
+  have hnonneg : ∀ x ∈ A, 0 ≤ wallPairWeight x :=
+    fun x hx => wallPairWeight_nonneg_of_mem_allWallPairs hx
+  calc
+    _ ≤ ∑ x ∈ A.filter (fun x => P x ∨ Qw x), wallPairWeight x := by
+      apply Finset.sum_le_sum_of_subset_of_nonneg hsub
+      intro x hx hnot
+      exact hnonneg x hx
+    _ = ∑ x ∈ A, if P x ∨ Qw x then wallPairWeight x else 0 := by
+      simp [Finset.sum_filter]
+    _ ≤ ∑ x ∈ A, (if P x then wallPairWeight x else 0) +
+          (if Qw x then wallPairWeight x else 0) := by
+      apply Finset.sum_le_sum
+      intro x hx
+      by_cases hp : P x <;> by_cases hq : Qw x <;>
+        simp [hp,hq,hnonneg x hx]
+    _ = _ := by
+      rw [Finset.sum_add_distrib]
+      rfl
+
 #print axioms wallRank_le
 #print axioms wallVector_spec
 #print axioms wallPairOfCarrier_injective
