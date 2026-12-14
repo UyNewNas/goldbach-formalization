@@ -1,5 +1,6 @@
 import ImbalancedChen.F075V4CertifiedCommonPhysical
 import ImbalancedChen.F075V4RawPhysicalCommon
+import ImbalancedChen.F075V4NativeLabelCover
 
 /-!
 Dedicated F075 verification root. No global root or unrelated build queue
@@ -37,6 +38,11 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #check f075_actual_third_cap_covers_native_W
 #check f075_actual_checked_label_cover
 #check f075_actual_native_W_cover
+#check f075_actual_native_third_trace_cap
+#check f075_native_third_compact_slots
+#check f075_native_retained_W_cover_or_wall
+#check f075_active_compact_owner_third_retained
+#check f075_active_compact_owner_W_cover_or_wall
 #check F075RawHistoryCertificate
 #check exists_f075_raw_physical_common
 #check f075_raw_rev1_actual_source_uniform_Ioc
@@ -83,6 +89,11 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #print axioms f075_actual_third_cap_covers_native_W
 #print axioms f075_actual_checked_label_cover
 #print axioms f075_actual_native_W_cover
+#print axioms f075_actual_native_third_trace_cap
+#print axioms f075_native_third_compact_slots
+#print axioms f075_native_retained_W_cover_or_wall
+#print axioms f075_active_compact_owner_third_retained
+#print axioms f075_active_compact_owner_W_cover_or_wall
 #print axioms F075RawHistoryCertificate
 #print axioms exists_f075_raw_physical_common
 #print axioms f075_raw_rev1_actual_source_uniform_Ioc
