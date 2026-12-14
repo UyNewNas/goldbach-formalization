@@ -1813,5 +1813,105 @@ theorem f075_prefixSliceIntegral_zero (u h : ℝ) :
       (fun (_ : Fin 0) (x : ℝ) => 1 / x))
 
 
+
+/- F075 raw.rev1: evaluate the ordered reciprocal-prefix slice by the
+one-dimensional fundamental theorem of calculus. The factorial is
+obtained from the existing exact ordered-domain recursion. -/
+
+private theorem f075_log_difference_power_hasDerivAt
+    (k : ℕ) (u x : ℝ) (hx : 0 < x) :
+    HasDerivAt
+      (fun y : ℝ => (Real.log y - Real.log u) ^ (k+1) /
+        (Nat.factorial (k+1) : ℝ))
+      ((1 / x) * ((Real.log x - Real.log u) ^ k /
+        (Nat.factorial k : ℝ))) x := by
+  have hp := (((Real.hasDerivAt_log hx.ne').sub_const (Real.log u)).pow
+    (k+1)).div_const (Nat.factorial (k+1) : ℝ)
+  convert hp using 1
+  simp only [Pi.pow_apply, Nat.add_sub_cancel, Nat.factorial_succ, Nat.cast_mul]
+  have hk : (Nat.factorial k : ℝ) ≠ 0 := by
+    exact_mod_cast Nat.factorial_ne_zero k
+  have hsucc : ((k : ℝ) + 1) ≠ 0 := by positivity
+  push_cast
+  field_simp [hx.ne', hk, hsucc]
+  <;> ring
+
+/-- The exact positive-interval logarithmic primitive. The interval
+endpoints are not sent to zero in this step. -/
+theorem f075_integral_log_prefix_succ (k : ℕ) {u h : ℝ}
+    (hu : 0 < u) (huh : u ≤ h) :
+    (∫ x in Ioo u h, (1 / x) *
+      ((Real.log (x / u)) ^ k / (Nat.factorial k : ℝ))) =
+      (Real.log (h / u)) ^ (k+1) / (Nat.factorial (k+1) : ℝ) := by
+  let f : ℝ → ℝ := fun x =>
+    (1 / x) * ((Real.log x - Real.log u) ^ k / (Nat.factorial k : ℝ))
+  let F : ℝ → ℝ := fun x =>
+    (Real.log x - Real.log u) ^ (k+1) / (Nat.factorial (k+1) : ℝ)
+  have hderiv (x : ℝ) (hx : x ∈ uIcc u h) : HasDerivAt F (f x) x := by
+    rw [uIcc_of_le huh] at hx
+    exact f075_log_difference_power_hasDerivAt k u x (hu.trans_le hx.1)
+  have hcont : ContinuousOn f (uIcc u h) := by
+    rw [uIcc_of_le huh]
+    have hlog : ContinuousOn Real.log (Icc u h) :=
+      fun x hx => (Real.continuousAt_log (hu.trans_le hx.1).ne').continuousWithinAt
+    have hinv : ContinuousOn (fun x : ℝ => 1 / x) (Icc u h) :=
+      continuousOn_const.div continuousOn_id (fun x hx => (hu.trans_le hx.1).ne')
+    exact hinv.mul (((hlog.sub continuousOn_const).pow k).div_const _)
+  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
+    hcont.intervalIntegrable
+  have hset : (∫ x in Ioo u h, f x) = F h - F u := by
+    rw [intervalIntegral.integral_of_le huh, integral_Ioc_eq_integral_Ioo] at hFTC
+    exact hFTC
+  calc
+    _ = ∫ x in Ioo u h, f x := by
+      apply setIntegral_congr_fun measurableSet_Ioo
+      intro x hx
+      have hx' : 0 < x := hu.trans hx.1
+      simp only [f, Real.log_div hx'.ne' hu.ne']
+    _ = F h - F u := hset
+    _ = _ := by
+      have hh : 0 < h := hu.trans_le huh
+      simp [F, Real.log_div hh.ne' hu.ne']
+
+/-- The actual strictly ordered prefix has precisely the factorial
+denominator; no rearrangement or unordered-cube estimate replaces it. -/
+theorem f075_prefixSliceIntegral_exact (k : ℕ) {u h : ℝ}
+    (hu : 0 < u) (huh : u ≤ h) :
+    f075PrefixSliceIntegral k u h =
+      (Real.log (h / u)) ^ k / (Nat.factorial k : ℝ) := by
+  induction k generalizing h with
+  | zero => simp [f075_prefixSliceIntegral_zero]
+  | succ k ih =>
+    rw [f075_prefixSliceIntegral_succ k hu huh]
+    calc
+      _ = ∫ x in Ioo u h, (1 / x) *
+          ((Real.log (x / u)) ^ k / (Nat.factorial k : ℝ)) := by
+        apply setIntegral_congr_fun measurableSet_Ioo
+        intro x hx
+        rw [ih hx.1.le]
+      _ = _ := f075_integral_log_prefix_succ k hu huh
+
+/-- Apply the exact prefix evaluation to the real small-last-coordinate
+tail. The only remaining evaluation is the displayed one-dimensional
+improper logarithmic moment. -/
+theorem f075_orderedTailIntegral_eq_log_moment (k : ℕ) {h epsilon : ℝ}
+    (hepsilon : 0 < epsilon) (hcut : epsilon ≤ h) :
+    f075OrderedTailIntegral k h epsilon =
+      ∫ u in Ioo (0 : ℝ) epsilon,
+        (Real.log (h / u)) ^ k / (Nat.factorial k : ℝ) := by
+  rw [f075_orderedTailIntegral_eq_slice k (hepsilon.trans_le hcut)]
+  have hdom : Ioo (0 : ℝ) h ∩ Iio epsilon = Ioo 0 epsilon := by
+    ext u
+    constructor
+    · intro hu
+      exact ⟨hu.1.1, hu.2⟩
+    · intro hu
+      exact ⟨⟨hu.1, hu.2.trans_le hcut⟩, hu.2⟩
+  rw [hdom]
+  apply setIntegral_congr_fun measurableSet_Ioo
+  intro u hu
+  exact f075_prefixSliceIntegral_exact k hu.1 (hu.2.le.trans hcut)
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
