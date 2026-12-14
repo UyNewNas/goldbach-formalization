@@ -64,14 +64,15 @@ theorem f075_restored_owner_original_or_slab (S : CompactStart)
   · exact Or.inl ho
   · right
     obtain ⟨hlen, hflag, hadm⟩ := hr
-    have hflag' : restoreFlag old (restoreFamilyPick sourceBank pick) pre = true := hflag
-    have hp : restoreFamilyPick sourceBank pick pre = true := by
-      have h := Bool.and_eq_true.mp hflag'
-      exact h.1
+    have hflag' : (restoreFamilyPick sourceBank pick pre && !(old pre)) = true := hflag
+    have hp : restoreFamilyPick sourceBank pick pre = true :=
+      (Bool.and_eq_true.mp hflag').1
     have hn : old pre = false := by
-      have h := Bool.and_eq_true.mp hflag'
+      have h := (Bool.and_eq_true.mp hflag').2
       cases he : old pre <;> simp [he] at h ⊢
-    obtain ⟨box,hbox,hpick⟩ := of_decide_eq_true hp
+    have hex : ∃ box ∈ sourceBank, pick box pre = true := by
+      simpa only [restoreFamilyPick, decide_eq_true_eq] using hp
+    obtain ⟨box,hbox,hpick⟩ := hex
     refine ⟨hlen, hn, box, hbox, hpick, ?_, ?_⟩
     · intro other ho hother
       by_contra hne
@@ -136,9 +137,33 @@ theorem f075_historical_miss_mass_le_wall (N : ℕ) (a b seed meshWidth width : 
   · intro p hp _
     exact actualPrimeBoxWeight_nonneg (Finset.mem_filter.mp hp).1
 
+
+/-- The strip supplier yields one tolerance and one target threshold
+for every later mesh fine enough relative to that tolerance. The
+positive compact endpoints and historical seed are fixed in advance.
+No uniformity in a changing seed is claimed. -/
+theorem exists_f075_historical_miss_mass_lt {a b : ℝ}
+    (ha : 0 < a) (hab : a < b) (seed eta : ℝ) (heta : 0 < eta) :
+    ∃ width : ℝ, 0 < width ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧
+      ∀ (N : ℕ) (meshWidth : ℝ), N0 ≤ N → 4*meshWidth ≤ width →
+        (∑ p ∈ (actualPrimeBoxTuples N (fun _ : Fin 3 => a) (fun _ => b)).filter
+          (fun p => 0 < seed -
+            (actualPrimeTupleLog N p 0 + 3*actualPrimeTupleLog N p 1) ∧
+            seed - (actualPrimeTupleLog N p 0 + 3*actualPrimeTupleLog N p 1) ≤
+              4*meshWidth), ∏ i, 1 / ((p i : ℝ)-1)) < eta := by
+  obtain ⟨width, hw, N0, hN0, hmass⟩ :=
+    exists_f075_secondCubeWall_mass_lt ha hab seed eta heta
+  refine ⟨width, hw, N0, hN0, ?_⟩
+  intro N meshWidth hN hm
+  exact (f075_historical_miss_mass_le_wall N a b seed meshWidth width hm).trans_lt
+    (hmass N hN)
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_restored_owner_original_or_slab
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_secondCubeWall_mass_lt
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_historical_miss_mass_le_wall
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_historical_miss_mass_lt
