@@ -7,7 +7,7 @@ precisely the original compact tuple set; no padded-cell tuples occur. -/
 namespace ImbalancedChen.F076V4ClippedEnvelope
 
 open Filter Topology
-open F076V4ClippedGrid F076V4RectangleMass F076V4BoxEnvelope
+open F076V4ClippedGrid F076V4RectangleMass F076V4UniformMesh F076V4BoxEnvelope
 open scoped BigOperators
 noncomputable section
 
@@ -19,12 +19,82 @@ def rectangleMass {I : Type*} [Fintype I] [DecidableEq I]
     (N : ℕ) (a A h : ℝ) (j : I → Fin (count a A h)) : ℝ :=
   ∑ p ∈ boxPrimes N a A h j,tupleWeight p
 
+def rectangleLimit {I : Type*} [Fintype I] [DecidableEq I]
+    (a A h : ℝ) (j : I → Fin (count a A h)) : ℝ :=
+  ∏ i,Real.log (right a A h (j i).val/left a h (j i).val)
+
 def weightedBox {I W : Type*} [Fintype I] [DecidableEq I]
     (N : ℕ) (a A h : ℝ) (j : I → Fin (count a A h))
     (c : W → I → ℝ) (b : W → ℝ) (sigma : (W → ℤ) → ℝ)
     (ell lam : ℝ) : ℝ :=
   ∑ p ∈ boxPrimes N a A h j,
     kernel c b sigma ell lam (fun i => coord N (p i))*tupleWeight p
+
+
+/-- The clipped rectangle mass factors exactly into one-dimensional
+reciprocal-prime masses. -/
+theorem clipped_rectangle_mass_product
+    {I : Type*} [Fintype I] [DecidableEq I]
+    (N : ℕ) (a A h : ℝ) (j : I → Fin (count a A h)) :
+    rectangleMass N a A h j =
+      ∏ i,F076V4UniformMesh.mass N
+        (left a h (j i).val) (right a A h (j i).val) := by
+  unfold rectangleMass boxPrimes tupleWeight
+  change (∑ p ∈ Fintype.piFinset
+      (fun i => primeInterval N (left a h (j i).val)
+        (right a A h (j i).val)),
+      ∏ i,1/(p i:ℝ)) = _
+  unfold F076V4UniformMesh.mass
+  exact (Finset.prod_univ_sum
+    (fun i : I => primeInterval N (left a h (j i).val)
+      (right a A h (j i).val))
+    (fun (_ : I) (p : ℕ) => 1/(p:ℝ))).symm
+
+/-- Fixed clipped rectangle masses converge to the product logarithmic
+measure. Every cell has strictly positive lower and upper endpoints. -/
+theorem clipped_rectangle_mass_limit
+    {I : Type*} [Fintype I] [DecidableEq I]
+    (a A h : ℝ) (j : I → Fin (count a A h))
+    (ha : 0<a) (hA : a<A) (hh : 0<h) :
+    Tendsto (fun N => rectangleMass N a A h j) atTop
+      (nhds (rectangleLimit a A h j)) := by
+  have ht : ∀ i : I, Tendsto
+      (fun N => F076V4UniformMesh.mass N
+        (left a h (j i).val) (right a A h (j i).val))
+      atTop (nhds (Real.log
+        (right a A h (j i).val/left a h (j i).val))) := by
+    intro i
+    have he := cell_edges ha hA hh (j i)
+    exact F076V4UniformMesh.mass_limit he.1 he.2.1
+  simpa only [clipped_rectangle_mass_product,rectangleLimit] using
+    (tendsto_finsetProd Finset.univ fun i _ => ht i)
+
+/-- The product logarithmic mass is exactly the product of the
+one-dimensional integrals over the clipped cell. -/
+theorem clipped_rectangle_limit_integrals
+    {I : Type*} [Fintype I] [DecidableEq I]
+    (a A h : ℝ) (j : I → Fin (count a A h))
+    (ha : 0<a) (hA : a<A) (hh : 0<h) :
+    rectangleLimit a A h j =
+      ∏ i,(∫ t : ℝ in left a h (j i).val..right a A h (j i).val,1/t) := by
+  unfold rectangleLimit
+  apply Finset.prod_congr rfl
+  intro i _
+  have he := cell_edges ha hA hh (j i)
+  rw [integral_one_div_of_pos he.1 (he.1.trans he.2.1)]
+
+/-- Any fixed finite collection of clipped cells has the expected
+weighted logarithmic-integral limit. -/
+theorem clipped_weighted_rectangles_limit
+    {I : Type*} [Fintype I] [DecidableEq I]
+    (a A h : ℝ) (cells : Finset (I → Fin (count a A h)))
+    (w : (I → Fin (count a A h)) → ℝ)
+    (ha : 0<a) (hA : a<A) (hh : 0<h) :
+    Tendsto (fun N => ∑ j ∈ cells,w j*rectangleMass N a A h j)
+      atTop (nhds (∑ j ∈ cells,w j*rectangleLimit a A h j)) := by
+  apply tendsto_finsetSum
+  intro j hj
+  exact (clipped_rectangle_mass_limit a A h j ha hA hh).const_mul (w j)
 
 theorem tupleWeight_nonneg {I : Type*} [Fintype I] (p : I → ℕ) :
     0≤tupleWeight p := by
@@ -163,6 +233,10 @@ theorem compact_kernel_sandwich
   exact ⟨hgrid.1.trans_eq hmiddle,
     hmiddle ▸ hgrid.2⟩
 
+#print axioms clipped_rectangle_mass_product
+#print axioms clipped_rectangle_mass_limit
+#print axioms clipped_rectangle_limit_integrals
+#print axioms clipped_weighted_rectangles_limit
 #print axioms tupleWeight_nonneg
 #print axioms clipped_weighted_box_sandwich
 #print axioms clipped_grid_sandwich
