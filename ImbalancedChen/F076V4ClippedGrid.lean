@@ -152,6 +152,40 @@ theorem compact_prime_iff (N : ℕ) (a A : ℝ) (p : ℕ)
     exact Finset.mem_filter.mpr
       ⟨mem_Ioc_rpowFloor_iff.mpr ⟨hpowlo,hpowhi⟩,hp'⟩
 
+
+/-- Every indexed clipped cell has positive width and stays inside
+the exact compact interval [a,A]. The final indexed cell is nonempty. -/
+theorem cell_edges {a A h : ℝ} (ha : 0<a) (hA : a<A) (hh : 0<h)
+    (j : Fin (count a A h)) :
+    0<left a h j.val ∧
+    left a h j.val<right a A h j.val ∧
+    right a A h j.val≤A := by
+  let Q : ℝ := (A-a)/h
+  have hQ : 0<Q := div_pos (by linarith) hh
+  have hceil : (Nat.ceil Q:ℝ)<Q+1 := Nat.ceil_lt_add_one hQ.le
+  have hstep : (j.val:ℝ)+1≤(Nat.ceil Q:ℝ) := by
+    exact_mod_cast (Nat.succ_le_iff.mpr j.isLt)
+  have hjQ : (j.val:ℝ)<Q := by linarith
+  have hQh : h*Q=A-a := by
+    dsimp [Q]
+    field_simp [hh.ne']
+  have hmul : h*(j.val:ℝ)<A-a := by
+    calc
+      h*(j.val:ℝ)<h*Q := mul_lt_mul_of_pos_left hjQ hh
+      _ = A-a := hQh
+  have hnext : left a h j.val<a+h*((j.val:ℝ)+1) := by
+    unfold left
+    nlinarith
+  have hleftA : left a h j.val<A := by
+    unfold left
+    nlinarith [hmul]
+  have hleftpos : 0<left a h j.val := by
+    unfold left
+    nlinarith [mul_nonneg hh.le (Nat.cast_nonneg j.val)]
+  have hmin : left a h j.val<min A (a+h*((j.val:ℝ)+1)) :=
+    lt_min hleftA hnext
+  exact ⟨hleftpos,hmin,min_le_left _ _⟩
+
 def boxPrimes {I : Type*} [Fintype I] [DecidableEq I]
     (N : ℕ) (a A h : ℝ) (j : I → Fin (count a A h)) : Finset (I → ℕ) :=
   Fintype.piFinset fun i => primeInterval N (left a h (j i).val)
