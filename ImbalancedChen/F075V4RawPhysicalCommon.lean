@@ -65,6 +65,7 @@ def F075RawHistoryCertificate
   F075NativeWCover Ta m e rho ∧ F075NativeWCover Th m e rho ∧
   ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ Nraw : ℕ, 2 ≤ Nraw ∧
     ∀ N : ℕ, Nraw ≤ N → Even N →
+      (3 * f075HistoricalMissMass Ta m rho N + f075HistoricalMissMass Th m rho N < delta / 4) ∧
       (∀ d : ℕ, d0 ≤ d →
         |(3 * (actualLowerStageGain Ta m e rho (417 / 5000) 2 N +
                 actualLowerStageGain Ta m e rho (417 / 5000) 3 N +
@@ -117,6 +118,7 @@ theorem exists_f075_raw_physical_common
             (commonPresieve epsilon N) (cutoffA N) tau (commonBetaLevel epsilon N)
           let physicalH := P2LowerFiniteCellBetaCompiler.rho rh N (commonCap N)
             (commonPresieve epsilon N) (cutoffH N) tau (commonBetaLevel epsilon N)
+          (3 * f075HistoricalMissMass Ta m rho N + f075HistoricalMissMass Th m rho N < delta / 8) ∧
           (∀ n : ℤ, physicalDivisorSum carrierA physicalA n.natAbs ≤
             actualSmallRoughIndicator N (cutoffA N) n) ∧
           (∀ n : ℤ, physicalDivisorSum carrierH physicalH n.natAbs ≤
@@ -181,10 +183,12 @@ theorem exists_f075_raw_physical_common
   rcases hphys with ⟨hdivA, hdivH, habsA, habsH,
     ⟨hEachA, hEachH, hphysBound⟩, hsupportA, hsupportH, harithA, harithH⟩
   dsimp only at hphysBound
-  have hrawBound := hraw.2
+  have hwall := hraw.1
+  rw [show delta / 2 / 4 = delta / 8 by ring] at hwall
+  have hrawBound := hraw.2.2
   dsimp only at hrawBound
   dsimp only
-  refine ⟨hdivA, hdivH, habsA, habsH, hsupportA, hsupportH, ?_,
+  refine ⟨hwall, hdivA, hdivH, habsA, habsH, hsupportA, hsupportH, ?_,
     hEachA, hEachH, harithA, harithH⟩
   calc
     (lowerGainFullRestoredBaseline Sa Sh - delta) *
