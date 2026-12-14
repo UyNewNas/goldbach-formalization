@@ -84,7 +84,7 @@ theorem exists_f075_odd_cell_finite_source_threshold
     apply Finset.sum_congr rfl
     intro p _
     by_cases hr : actualPrimeTupleLog N p ∈ R <;>
-      simp [F, G, w, hr] <;> ring
+      (simp [F, G, w, hr]; ring)
   rw [hident]
   calc
     _ ≤ ∑ p ∈ T N, |w p * (F p - G p)| :=
