@@ -233,8 +233,10 @@
     },
     "round9_object_path_scan": {
       "task_id": "62e0f3e4192c4adcb40ab6b3b0615112",
-      "state": "queued",
-      "scope": "Read object-paths.json for exact MathlibNt transitive object names; locate actual basis binding source/object and any MathlibNt source modules."
+      "state": "succeeded",
+      "scope": "Read object-paths.json for exact MathlibNt transitive object names; locate actual basis binding source/object and any MathlibNt source modules.",
+      "exit_code": 0,
+      "findings": "object-paths.json contains ImbalancedChen aliases, no MathlibNt entries; historical basis binding source and object exist in both original and restore trees; exact byte pins not checked by this scan."
     },
     "round9_source_import_audit": {
       "ref": "8ad18832fbde52c1ff28ad4cd1d4ebc7ece046e2",
@@ -281,10 +283,22 @@
     },
     "round10_isolated_import_probe": {
       "task_id": "d27b248e3fe54d5e8b53390ea23d7ec6",
-      "state": "queued",
+      "state": "timed_out",
       "scope": "Probe exact period and descent imports separately; expose only the MathlibNt namespace from one alternative cache in a fresh directory as an untrusted diagnostic, never promote it into the accepted closure. Also inspect Lean module-header API availability.",
       "donor": "/workspace/f031-affine-20261207/lib/MathlibNt",
-      "limits": "SieveTheory names alone do not show whether the transitive import needs them; the experiment is diagnostic only. Any recovered dependencies require exact provenance and replay. No mathematical source edits."
+      "limits": "SieveTheory names alone do not show whether the transitive import needs them; the experiment is diagnostic only. Any recovered dependencies require exact provenance and replay. No mathematical source edits.",
+      "exit_code": 137,
+      "period_probe_exit_code": 1,
+      "period_probe_missing_module": "MathlibNt.AnalyticNumberTheory.LargeSieve.ChenLiuCoprimeProducerShort",
+      "period_probe_missing_path": "/workspace/f041-v4-M-conformal-20261213.LobDnU/native-import-probe.xItavh/MathlibNt/AnalyticNumberTheory/LargeSieve/ChenLiuCoprimeProducerShort.olean",
+      "descend_probe": "started; no completed outcome before timeout",
+      "header_api": "Lean.readModuleData, Lean.ModuleData.imports, Lean.Import.module, Lean.findOLean signatures confirmed",
+      "classification": "Diagnostic only: exact first absent module found. No alternative donor accepted; no consumer elaboration."
+    },
+    "round11_exact_module_lookup": {
+      "task_id": "f1dfafc8d6754360abec3d36de3fd9e8",
+      "state": "queued",
+      "scope": "Locate exact missing .lean/.olean, record hashes, verify historical basis source/object bytes and inspect object headers for direct importer. No donor or accepted object modifications."
     }
   },
   "recovery": {
