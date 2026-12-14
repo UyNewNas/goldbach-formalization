@@ -139,3 +139,22 @@ Three new SOURCE_ONLY modules in docs/source-only/20261214-f086-long-tensor/src/
 - P5OriginalJointPresievedMovingMeshBudget.lean (blob 98017de5dd1e466ae15278abc60bc47c2edc75db). For proposed m(N)=ceil(log(N)^4), h<=log(N)^(-4), m+1<=3 log(N)^4 for log(N)>=1. The original scalarBudget <= (R+1)(n+1)^4(m+1)^(4+R), hence <= (R+1)(n+1)^4 3^(4+R) log(N)^(4(4+R)). Uniform per-atom saving N/log(N)^(4(4+R)+4) would absorb this scalar cost alone and leave N/log(N)^4; this is an algebraic conditional consumer, not a proof of the required uniform F043 estimate. Other chart/smoothing costs must still be counted.
 
 Next actual wall payment: sum the projected prime-vector masses over the fixed finite ranks, original coarse owners and proper affine row family, with the exact coordinate embeddings and finite covering inequality. Apply movingStripMass_le and the positive floor. Only then derive the O(log^-3) rough wall mass and O(log^-2) absolute physical wall mass. The moving mesh route remains a proposed refinement, not a replacement of the frozen original proof; F043 uniformity and signed distribution are open. No root acceptance, no Lean replay of these three modules. Workspace Compile returned 429; backup system_info and historical read-only task succeeded, but no new compile receipt.
+
+
+## 12. Fixed-mesh proper-affine wall families (2026-12-14)
+
+The previous proposed moving mesh (m(N)=\lceil\log^4 N\rceil) is NOT needed for the geometric wall-mass step. The existing `exists_actualPrimeAffineWallStrip_mass_lt` theorem is stronger for this purpose: choose a fixed positive strip width first, obtain one uniform threshold for every later N, then choose a fixed sufficiently fine mesh. This order avoids assuming F043 is uniform in a moving mesh. The moving-mesh scalar budget remains an alternative audit, not the current wall-payment route.
+
+New candidates:
+- `P5OriginalJointPresievedWallFamilies.lean` (blob `a59281c4bde4fb1763ce7e72407b752531fd6f46`): finite index types enumerate every marked prefix face, every pair-order face, every one of the 17,572 adopted E0/E1 rectangle faces, every coarse-owner endpoint, every marked zeta face, every nonzero residual Rosser gate for every coarse owner, and both residual cutoff faces. All listed linear forms are proper/nonzero. The actual inequalities map into the corresponding `primeAffineWallStrip` families with widths 2h on marked coordinates and ((2+\sum_g\|row_g\|)h) on residual coordinates.
+- `P5OriginalJointPresievedWallStripReserves.lean` (blob `afb8aed28441a69c60b3286f3346b2f98f37cc4d`, amended through commit `874e1845a4c044b50e2c8ef1aed75f6bd11d3d34`): independently chooses fixed mark and residual strip widths on the common actual prime box ([\min(\rho,417/5000),59/250)), then chooses a fixed mesh after both widths. A finite sum of row norms gives one scale for every rank (r\le R_*). Every actual nonzero adopted-mask remainder pair is pointwise in either the marked-vector paid strip or the canonical rough-vector paid strip.
+- `P5OriginalJointPresievedProductWallMass.lean` (blob `84cd1b8e72ee511740f5ced239e8afe70c287f01`): generic exact finite product inequality. For an injective source mapped into (A\times B), if each source pair lies in a marked wall strip or a rough wall strip, its product weight is bounded by
+[
+(\text{mark strip mass})(\text{rough box mass})+
+(\text{mark box mass})(\text{rough strip mass}).
+]
+Overlapping wall types are allowed; the bound does not assume disjointness.
+
+The common-beta mass projection from item 11 remains valid. To finish (M_{\rm rough,wall}), instantiate the product inequality on each exact residual rank using the canonical `rowSlots` vector, prove the ((t,d)\mapsto(\text{slots}(t),\text{rowSlots}(t,d))) injection and exact product weight, and sum the finitely many rank contributions (0\le r\le R_*). Then combine with the small-beta factor budget and the fixed strip reserves. This finite product-mass aggregation has NOT yet been completed.
+
+All new modules remain SOURCE_ONLY / UNCOMPILED. The compiler queue did not start a new diagnostic task during this turn. No new green credit or root acceptance.
