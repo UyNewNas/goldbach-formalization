@@ -106,9 +106,9 @@ theorem exists_f075_v4_S1_count_with_tailPP
   obtain ⟨B, hB, hcount⟩ :=
     eventually_grouped_starts_lower_with_tailPP
       (f075S1Base - margin) (delta / 2) hc (half_pos hdelta)
-  obtain ⟨epsilon, hepsilon, hepsilonSmall, hepsilonMax',
-    Ta, Th, m, e, rho, hTa, hTh, hepsEq, hea, heh, he, hrho, hrhoMax,
-    hma, hmh, hhist, hsep, hRawCert, hPhysical⟩ :=
+  obtain ⟨Ta, Th, m, e, rho, hTa, hTh, hepsEq, hea, heh, he, hrho, hrhoMax,
+    hma, hmh, hhist, hsep, hRawCert,
+    epsilon, hepsilon, hepsilonSmall, hepsilonMax', hPhysical⟩ :=
     exists_f075_raw_physical_common f075S1StartA f075S1StartH rfl rfl margin epsilonMax hm hepsilonMax
   obtain ⟨tau, htau, htauMax, htauLevel, N0, hN0, hPhysicalN⟩ :=
     hPhysical 1 (by norm_num)
