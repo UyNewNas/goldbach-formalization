@@ -65,7 +65,16 @@ theorem exists_f075_certified_common_physical_density
                   lowerGainFiveIntegral Th m e rho))) ∧
       0 < epsilon ∧ epsilon < 1 / 10000 ∧ epsilon < epsilonMax ∧
       0 < tau ∧ tau ≤ tauMax ∧ tau ≤ ordinaryNu * epsilon ^ 2 / 10000 ∧
-      ∃ N0 : ℕ, 2 ≤ N0 ∧ ∀ N : ℕ, N0 ≤ N → Even N →
+      ∃ d0 : ℕ, 1 ≤ d0 ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧ ∀ N : ℕ, N0 ≤ N → Even N →
+        (∀ d : ℕ, d0 ≤ d →
+          |(3 * (actualLowerStageGain Ta m e rho (417 / 5000) 2 N +
+                  actualLowerStageGain Ta m e rho (417 / 5000) 3 N +
+                  actualLowerStageGain Ta m e rho (417 / 5000) 4 N) +
+                (actualLowerStageGain Th m e rho (19 / 125) 2 N +
+                  actualLowerStageGain Th m e rho (19 / 125) 3 N +
+                  actualLowerStageGain Th m e rho (19 / 125) 4 N)) *
+              Real.log (N : ℝ) / singularSeries N -
+            f075FiniteMixedSixGain Ta Th m e rho d N| < delta / 8) ∧
         let ra := retainEven (compactPlan Ta (originalLowerSourceTable Ta m e rho) rho)
           (Ta.epsilon : ℝ) (startCutoff Ta.start : ℝ) (baselineCap rho) N
         let rh := sourceBankRestoredPolicyFromTable Th
@@ -108,7 +117,7 @@ theorem exists_f075_certified_common_physical_density
             physicalDensitySum carrierH physicalH) := by
   obtain ⟨Ta, Th, m, e, rho, hTa, hTh, heps, hea, heh,
     he, hrho, hrhoMax, hma, hmh, hhist, hOrd, happrox, hSix,
-    Nr, hNr, hraw⟩ :=
+    d0, hd0, Nr, hNr, hraw⟩ :=
     exists_f075_raw_common_history_witness Sa Sh hSa hSh (delta / 2) (half_pos hd)
   obtain ⟨epsilon, hepsilon, hepsilonSmall, hepsilonM, hphysical⟩ :=
     exists_originalLowerSource_common_physical_density_each
@@ -120,14 +129,17 @@ theorem exists_f075_certified_common_physical_density
   rw [show delta / 2 / 4 = delta / 8 by ring] at hOrd' happrox'
   refine ⟨Ta, Th, m, e, rho, epsilon, tau, hTa, hTh, heps, hea, heh,
     he, hrho, hrhoMax, hma, hmh, hhist, hOrd', happrox', hSix, hepsilon, hepsilonSmall, hepsilonM,
-    htau, htauM, htauPhysical, max Nr Np, hNr.trans (le_max_left _ _), ?_⟩
+    htau, htauM, htauPhysical, d0, hd0, max Nr Np, hNr.trans (le_max_left _ _), ?_⟩
   intro N hN hEven
   have hNrN := (le_max_left Nr Np).trans hN
   have hNpN := (le_max_right Nr Np).trans hN
   have hN2 := hNr.trans hNrN
   have hN1 : 1 < (N : ℝ) := by exact_mod_cast (show 1 < N by omega)
   have hlog := Real.log_pos hN1
-  have hr := hraw N hNrN hEven
+  obtain ⟨hfinite, hr⟩ := hraw N hNrN hEven
+  have hfinite' := hfinite
+  rw [show delta / 2 / 4 = delta / 8 by ring] at hfinite'
+  refine ⟨hfinite', ?_⟩
   obtain ⟨hminA, hminH, hunitA, hunitH, hdens, hlevelA, hlevelH,
     harithA, harithH⟩ := hphys N hNpN hEven
   dsimp only at hr hdens ⊢
