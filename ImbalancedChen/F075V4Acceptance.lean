@@ -18,6 +18,12 @@ open ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #check exists_f075_explicit_cutoff_index
 #check exists_originalLowerGain_common_full_limit
 #check tendsto_originalLowerSource_grouped_raw_normalized
+#check f075_sourceBank_ideal_four_rejected
+#check f075_sourceBank_four_gain_disjoint
+#check f075_sourceBank_five_gain_disjoint
+#check f075_sourceBank_finite_four_disjoint
+#check f075_sourceBank_finite_five_disjoint
+#check f075_raw_rev2_restore_separation
 #check exists_f075_raw_common_history_witness
 #check exists_originalLowerSource_common_physical_density_each
 #check f075_certifiedFullBaseline_le
@@ -31,6 +37,12 @@ open ImbalancedChen.P5OriginalRestoreThirdEnvelope
 #print axioms exists_f075_explicit_cutoff_index
 #print axioms exists_originalLowerGain_common_full_limit
 #print axioms tendsto_originalLowerSource_grouped_raw_normalized
+#print axioms f075_sourceBank_ideal_four_rejected
+#print axioms f075_sourceBank_four_gain_disjoint
+#print axioms f075_sourceBank_five_gain_disjoint
+#print axioms f075_sourceBank_finite_four_disjoint
+#print axioms f075_sourceBank_finite_five_disjoint
+#print axioms f075_raw_rev2_restore_separation
 #print axioms exists_f075_raw_common_history_witness
 #print axioms exists_originalLowerSource_common_physical_density_each
 #print axioms f075_certifiedFullBaseline_le
