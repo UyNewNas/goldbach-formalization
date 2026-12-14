@@ -69,7 +69,8 @@ theorem active_remainder_actual_rejected_key
         nu * epsilon ^ 2 ≤ cellZeta n eta k.1 ∧
         U1011OriginalSixteenStaticCellWinner.chosenTag
           (U1011OriginalFifteenNativeGridCells.gridBox n k.1) ≠ 0 ∧
-        ¬ WholeCell eta (nu * epsilon ^ 2) M k.1 k.2.1 k.2.2 := by
+        (¬ WholeCell eta (nu * epsilon ^ 2) M k.1 k.2.1 k.2.2) ∧
+        List.ofFn u = rowSlots n N eta ((N : ℝ) ^ (nu * epsilon ^ 2)) z.1 z.2.2 := by
   let w : ℝ := (N : ℝ) ^ (nu * epsilon ^ 2)
   let E := U1011OriginalPairedRowPrimeTests.nativeMask M N
   have hpair : z ∈ pairMarks n N eta w E := (Finset.mem_filter.mp hz).1
@@ -129,8 +130,9 @@ theorem active_remainder_actual_rejected_key
     simpa only [hZ,cellCap] using hes
   have hreject := active_remainder_rejects_wholeCell (k := k) hN heta hnu he heBudget
     (le_refl (rankBound nu epsilon)) hz hnz hlen.symm hcut hes' hp hu hprod
-  refine ⟨r, by omega, k, u, rfl, hlen, hprod, hp, hu, hes', hcut, ?_, hreject⟩
-  exact htag
+  refine ⟨r, by omega, k, u, rfl, hlen, hprod, hp, hu, hes', hcut, ?_, hreject, ?_⟩
+  · exact htag
+  · exact ofFn_slotVector ps
 
 /-- These are the six remaining certificate failures. The actual tag
 has already been supplied by the original selected source. This list
