@@ -2,6 +2,7 @@ import ImbalancedChen.P5OriginalLowerGainBaseline
 import ImbalancedChen.F075V4RawRev1
 import ImbalancedChen.F075V4RawWeightedOddCells
 import ImbalancedChen.F075V4RawLogTailScalar
+import ImbalancedChen.F075V4RawRestoreDisjoint
 
 /-!
 F075.raw / raw.rev2 (V4) source candidate.
@@ -35,6 +36,7 @@ theorem exists_f075_raw_common_history_witness
       logPrimeMeshStep (Th.epsilon : ℝ) (startCutoff Th.start : ℝ) m < (e : ℝ) / 10 ∧
       (∀ box ∈ sourceBank,
         m800Hi box 0 + 3 * m800Hi box 1 ≤ baselineCap rho) ∧
+      F075RestoreSeparation Th m e rho ∧
       |lowerGainOrdinaryGrouped rho - lowerGainOrdinaryGrouped 0| < delta / 4 ∧
       |(3 * (lowerGainThreeIntegral Ta m e rho + lowerGainFourIntegral Ta m e rho +
               lowerGainFiveIntegral Ta m e rho) +
@@ -116,7 +118,9 @@ theorem exists_f075_raw_common_history_witness
     exists_f075_grouped_mixed_six_finite_source_threshold Ta Th m e rho
       (delta / 4) hTa' hTh' hrhoMax hd4
   refine ⟨Ta, Th, m, e, rho, hTa', hTh', heps, hea, heh,
-    he, hrho, hrhoMax, hma, hmh, hhist, hOrd, ?_, hSixN,
+    he, hrho, hrhoMax, hma, hmh, hhist,
+    f075_raw_rev2_restore_separation Th m e he rho hrho.le hmh,
+    hOrd, ?_, hSixN,
     d0, hd0, max N1 Nd, hNd.trans (le_max_right _ _), ?_⟩
   · change |finiteGain - lowerGainFullGrouped Sa Sh| < delta / 4
     exact happrox
