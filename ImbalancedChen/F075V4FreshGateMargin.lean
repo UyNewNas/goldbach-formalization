@@ -199,11 +199,11 @@ theorem exists_f075_actual_fresh_gate_margin (S : CompactStart) (m : ℕ)
   exact h (rank, code, ⟨k, hlt⟩) hk
 
 
+set_option maxHeartbeats 1000000 in
 /-- Both actual starting tables have one common strict fresh-gate
 reserve. This parameter is deliberately NOT named the final cover m0:
 the inherited, restored and complete valid-label cover obligations
 remain separate. -/
-set_option maxHeartbeats 1000000 in
 theorem exists_f075_both_actual_fresh_gate_margin (Sa Sh : CompactStart)
     (m : ℕ) (e : ℚ) (rho : ℝ) :
     ∃ d : ℝ, 0 < d ∧
