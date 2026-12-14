@@ -106,8 +106,9 @@ theorem actual_third_effective_support {n N m r : ℕ}
         (ActualInnerMeshSeparatedGamma.mesh_prime_rough hp)).2.1) hw hq
   have hepos := (ActualSmallBetaMonomialCost.actual_raw_beta_endpoint hbeta).1
   have hdpos := actual_prime_group_support_pos N m _ hd
-  exact ⟨heq ▸ (show 0<e*d from Nat.mul_pos hepos hdpos),
-    effective_attached_support_upper hN hk hq⟩
+  refine ⟨?_,effective_attached_support_upper hN hk hq⟩
+  rw [heq]
+  exact Nat.mul_pos hepos hdpos
 
 /-- The actual log-four mesh eventually meets the uniform positive
 geometry threshold for ALL certified keys at every allowed fixed rank. -/
