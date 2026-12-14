@@ -72,7 +72,7 @@ theorem roughWallCarrier_actual_vectors {n N m Q : ℕ}
       _ = a.2.2.primeFactors.card := by
         simpa [rowSlots] using canonicalSlots_length hd
   have hprod : (List.ofFn u).prod = a.2.2 := by
-    rw [huWord]
+    rw [hslots]
     exact canonicalSlots_prod hd
   have huAnti : StrictAnti u := by
     apply List.pairwise_ofFn.mp
