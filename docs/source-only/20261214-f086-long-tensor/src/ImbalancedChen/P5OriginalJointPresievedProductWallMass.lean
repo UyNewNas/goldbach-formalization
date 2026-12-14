@@ -41,12 +41,12 @@ theorem sum_product_wall_cover_le
     intro x hx
     have hxA : x.1 ∈ A := by
       rcases Finset.mem_union.mp hx with h | h
-      · exact (Finset.mem_product.mp h).1.1
+      · exact (Finset.mem_filter.mp (Finset.mem_product.mp h).1).1
       · exact (Finset.mem_product.mp h).1
     have hxB : x.2 ∈ B := by
       rcases Finset.mem_union.mp hx with h | h
       · exact (Finset.mem_product.mp h).2
-      · exact (Finset.mem_product.mp h).2.1
+      · exact (Finset.mem_filter.mp (Finset.mem_product.mp h).2).1
     exact mul_nonneg (hwa x.1 hxA) (hwb x.2 hxB)
   have hTnonneg : ∀ x ∈ T, 0 ≤ wa x.1 * wb x.2 := by
     intro x hx
@@ -55,7 +55,7 @@ theorem sum_product_wall_cover_le
       (∑ z ∈ S, wa (f z) * wb (g z)) =
         ∑ x ∈ T, wa x.1 * wb x.2 := by
     unfold T pairMap
-    rw [Finset.sum_image hinj]
+    exact (Finset.sum_image hinj).symm
   have hsumSubset :
       (∑ x ∈ T, wa x.1 * wb x.2) ≤
         ∑ x ∈ U ∪ V, wa x.1 * wb x.2 :=
@@ -69,8 +69,9 @@ theorem sum_product_wall_cover_le
           (if x ∈ U then wa x.1 * wb x.2 else 0) +
           (if x ∈ V then wa x.1 * wb x.2 else 0) := by
       intro x hx
+      have hw := hpairNonneg x hx
       by_cases hU : x ∈ U <;> by_cases hV : x ∈ V <;>
-        simp [hU,hV] <;> positivity
+        simp [hU,hV] <;> linarith [hw]
     calc
       _ ≤ ∑ x ∈ U ∪ V,
           ((if x ∈ U then wa x.1 * wb x.2 else 0) +
@@ -90,7 +91,7 @@ theorem sum_product_wall_cover_le
         (∑ a ∈ A.filter P, wa a) * (∑ b ∈ B, wb b) := by
     unfold U
     rw [Finset.sum_product]
-    simp_rw [Finset.mul_sum]
+    simp_rw [← Finset.mul_sum]
     rw [Finset.sum_mul]
   have hfactorV :
       (∑ x ∈ V, wa x.1 * wb x.2) =
