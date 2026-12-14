@@ -220,6 +220,50 @@ theorem f075_scaleJ_eq_actual_rank_ceiling (epsilon : ℝ) :
   rfl
 
 
+
+/-- At the actual common presieve of the original two-start compiler,
+the two wall sums have one fixed-epsilon tolerance. In particular this
+is NOT a selection of epsilon after the width. -/
+theorem exists_f075_common_presieve_ownerWall_budget (epsilon eta : ℝ)
+    (he : 0 < epsilon) (heSmall : epsilon < 1/10000) (heta : 0 < eta) :
+    ∃ width : ℝ, 0 < width ∧ ∃ N0 : ℕ, 2 ≤ N0 ∧
+      ∀ (Sa Sh : CompactStart) (m N : ℕ) (e : ℚ) (rho tau : ℝ),
+        N0 ≤ N → 0 ≤ rho → rho ≤ 1/2500 → 0 < tau →
+        rho + 4*logPrimeMeshStep (Sa.epsilon : ℝ) (startCutoff Sa.start : ℝ) m + 4*tau ≤ width →
+        rho + 4*logPrimeMeshStep (Sh.epsilon : ℝ) (startCutoff Sh.start : ℝ) m + 4*tau ≤ width →
+        let ra := P2LowerCapPlanIntegerRetention.retainEven
+          (compactPlan Sa (originalLowerSourceTable Sa m e rho) rho)
+          (Sa.epsilon : ℝ) (startCutoff Sa.start : ℝ) (baselineCap rho) N
+        let rh := sourceBankRestoredPolicyFromTable Sh (originalLowerSourceTable Sh m e rho) rho N
+        3 * (∑ d ∈ f075AllOwnerWallMembers ra N (commonCap N) (commonPresieve epsilon N)
+          (cutoffA N) tau (baselineCap rho)
+          (logPrimeMeshStep (Sa.epsilon : ℝ) (startCutoff Sa.start : ℝ) m),
+          1/(Nat.totient d : ℝ)) +
+        (∑ d ∈ f075AllOwnerWallMembers rh N (commonCap N) (commonPresieve epsilon N)
+          (cutoffH N) tau (baselineCap rho)
+          (logPrimeMeshStep (Sh.epsilon : ℝ) (startCutoff Sh.start : ℝ) m),
+          1/(Nat.totient d : ℝ)) < eta := by
+  let alpha := ordinaryNu * epsilon^2
+  have ha : 0 < alpha := mul_pos (by norm_num [ordinaryNu]) (sq_pos_of_pos he)
+  have hs : epsilon^2 ≤ (1/10000 : ℝ)^2 := by nlinarith
+  have haw : alpha < 417/5000 := by
+    dsimp [alpha]
+    norm_num [ordinaryNu]
+    linarith only [hs]
+  obtain ⟨width, hw, N0, hN0, hmass⟩ :=
+    exists_f075_actual_both_allOwnerWall_mass_lt alpha eta ha haw heta
+  refine ⟨width,hw,N0,hN0,?_⟩
+  intro Sa Sh m N e rho tau hN hrho hrhoMax ht hA hH
+  have hN2 : 2 ≤ N := hN0.trans hN
+  have hNpos : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+  have hpre : commonPresieve epsilon N = (N : ℝ)^alpha := by
+    unfold commonPresieve rootLevel alpha
+    rw [Real.rpow_mul hNpos]
+  dsimp only
+  rw [hpre]
+  exact hmass Sa Sh m N (commonCap N) e rho tau hN hrho hrhoMax ht hA hH
+
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
@@ -229,3 +273,5 @@ end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_actual_both_allOwnerWall_mass_lt
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_scaleJ_eq_actual_rank_ceiling
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.exists_f075_common_presieve_ownerWall_budget
