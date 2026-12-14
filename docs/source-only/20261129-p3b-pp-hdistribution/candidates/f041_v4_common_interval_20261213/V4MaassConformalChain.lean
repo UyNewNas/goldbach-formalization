@@ -1,4 +1,3 @@
-import V4MaassMobiusFactor
 import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.Calculus.ContDiff.Comp
@@ -98,6 +97,41 @@ theorem v4_real_laplacian_comp_analytic
   rw [add_add_add_comm, ← map_add, hzero, map_zero, add_zero]
   exact v4_hessian_trace_complex_mul (bilinearIteratedFDerivTwo ℝ f (g z)) (deriv g z)
 
+/-- The hyperbolic Maass operator is preserved by a holomorphic chart change
+whose imaginary height scales by the modulus of its complex derivative. -/
+theorem v4_hyperbolic_laplacian_comp_analytic
+    {f g : ℂ → ℂ} {S T : Set ℂ} {z : ℂ} {lambda : ℂ}
+    (hS : IsOpen S) (hT : IsOpen T) (hz : z ∈ S)
+    (hgT : MapsTo g S T)
+    (hf : ContDiffOn ℝ 2 f T) (hg : ContDiffOn ℂ 2 g S)
+    (hheight : (g z).im = z.im * ‖deriv g z‖)
+    (hPDE : ∀ w ∈ T, -((w.im : ℂ)^2) * Δ f w = lambda * f w) :
+    -((z.im : ℂ)^2) * Δ (f ∘ g) z = lambda * (f ∘ g) z := by
+  have hlap := v4_real_laplacian_comp_analytic hS hT hz hgT hf hg
+  have hPDE' := hPDE (g z) (hgT hz)
+  have hscale :
+      (z.im : ℂ)^2 * (‖deriv g z‖^2 • Δ f (g z)) =
+        ((g z).im : ℂ)^2 * Δ f (g z) := by
+    rw [Complex.real_smul]
+    simp only [← Complex.ofReal_pow]
+    calc
+      _ = ((z.im^2 : ℝ) : ℂ) * ((‖deriv g z‖^2 : ℝ) : ℂ) * Δ f (g z) := by ring
+      _ = ((z.im^2 * ‖deriv g z‖^2 : ℝ) : ℂ) * Δ f (g z) := by
+        rw [← Complex.ofReal_mul]
+      _ = ((g z).im^2 : ℝ) * Δ f (g z) := by
+        have hreal : z.im^2 * ‖deriv g z‖^2 = (g z).im^2 := by
+          rw [hheight]
+          ring
+        exact congrArg (fun r : ℝ => (r : ℂ) * Δ f (g z)) hreal
+  calc
+    -((z.im : ℂ)^2) * Δ (f ∘ g) z =
+        -((z.im : ℂ)^2) * (‖deriv g z‖^2 • Δ f (g z)) := by rw [hlap]
+    _ = -((z.im : ℂ)^2 * (‖deriv g z‖^2 • Δ f (g z))) := by ring
+    _ = -(((g z).im : ℂ)^2 * Δ f (g z)) := by rw [hscale]
+    _ = lambda * f (g z) := by simpa only [neg_mul] using hPDE'
+    _ = lambda * (f ∘ g) z := by rfl
+
 #print axioms v4_real_laplacian_comp_analytic
+#print axioms v4_hyperbolic_laplacian_comp_analytic
 end
 end ImbalancedChen.Part3.M001
