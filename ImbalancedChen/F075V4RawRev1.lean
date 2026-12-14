@@ -183,10 +183,12 @@ theorem f075_raw_rev1_odd_partial_sums_uniform_on_compact
   have hpartial : ∀ m : ℕ,
       ContinuousOn (suzukiOddSourceUpperPartialSum m) (Set.Ici (2 : ℝ)) := by
     intro m
-    have hodd : ContinuousOn (suzukiOddSourceUpperPartialSum m) (Set.Ici (2 : ℝ)) := by
-      unfold suzukiOddSourceUpperPartialSum
-      fun_prop
-    exact hodd
+    induction m with
+    | zero => simpa [suzukiOddSourceUpperPartialSum] using
+        (continuousOn_const : ContinuousOn (fun _ : ℝ => (0 : ℝ)) (Set.Ici (2 : ℝ)))
+    | succ m ih =>
+      simpa only [suzukiOddSourceUpperPartialSum, Finset.sum_range_succ] using
+        ih.add (hlayer (2 * m + 1))
   have hpartialIcc : ∀ m : ℕ,
       ContinuousOn (fun s => suzukiOddSourceUpperPartialSum m s)
         (Set.Icc (3 : ℝ) S) := by
