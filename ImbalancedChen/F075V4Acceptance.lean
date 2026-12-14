@@ -1,6 +1,6 @@
 import ImbalancedChen.F075V4CertifiedCommonPhysical
 import ImbalancedChen.F075V4RawPhysicalCommon
-import ImbalancedChen.F075V4OwnerWallTransfer
+import ImbalancedChen.F075V4AllRankOwnerWall
 
 /-!
 Dedicated F075 verification root. No global root or unrelated build queue
@@ -61,6 +61,14 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #check exists_f075_ownerWall_rank_mass_lt
 #check f075_active_product_mem_ownerWallMembers
 #check f075_same_label_compact_endpoint
+#check actual_policy_retained_rank_le_topCap
+#check f075_active_label_rank_le
+#check f075_allOwnerWallMembers_rank_le
+#check f075_allOwnerWall_mass_eq_rank_sum
+#check exists_f075_allOwnerWall_mass_lt
+#check exists_f075_actual_both_allOwnerWall_mass_lt
+#check f075_scaleJ_eq_actual_rank_ceiling
+#check exists_f075_common_presieve_ownerWall_budget
 #check F075RawHistoryCertificate
 #check exists_f075_raw_physical_common
 #check f075_raw_rev1_actual_source_uniform_Ioc
@@ -130,6 +138,14 @@ open ImbalancedChen.P5OriginalStartsCommonBetaCount
 #print axioms exists_f075_ownerWall_rank_mass_lt
 #print axioms f075_active_product_mem_ownerWallMembers
 #print axioms f075_same_label_compact_endpoint
+#print axioms actual_policy_retained_rank_le_topCap
+#print axioms f075_active_label_rank_le
+#print axioms f075_allOwnerWallMembers_rank_le
+#print axioms f075_allOwnerWall_mass_eq_rank_sum
+#print axioms exists_f075_allOwnerWall_mass_lt
+#print axioms exists_f075_actual_both_allOwnerWall_mass_lt
+#print axioms f075_scaleJ_eq_actual_rank_ceiling
+#print axioms exists_f075_common_presieve_ownerWall_budget
 #print axioms F075RawHistoryCertificate
 #print axioms exists_f075_raw_physical_common
 #print axioms f075_raw_rev1_actual_source_uniform_Ioc
