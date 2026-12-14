@@ -1,0 +1,160 @@
+import ImbalancedChen.F075V4RawPhysicalCommon
+import ImbalancedChen.F075V4AllRankOwnerWall
+
+/-!
+F075 analytic/physical verification root, excluding the missing numerical F073 certificate.
+This is not the full F075 acceptance root. The original full root remains unchanged. No global root or unrelated build queue
+is changed. This root exports the actual transitive proof obligations for
+the fixed original-source policy, not a replacement coefficient.
+A successful build alone is not an acceptance receipt: replay and the
+axiom output must be checked against the pinned source and toolchain.
+-/
+
+open ImbalancedChen.P5OriginalRestoreThirdEnvelope
+open ImbalancedChen.P5OriginalStartsCommonBetaCount
+
+#check rawFullStart_restoration_eq
+#check rawFullStart_restoration_finset
+#check tendsto_originalLowerSource_restore
+#check f075_sourceCandidate_positive_margin
+#check exists_f075_actual_fresh_gate_margin
+#check exists_f075_both_actual_fresh_gate_margin
+#check f075_scale_rev1_parameter_package
+#check exists_f075_restore_square_margin
+#check exists_f075_restore_gate_reserve
+#check f075_restore_slab_cube_reserve
+#check f075_third_inherit_eq
+#check f075_fourth_inherit_eq
+#check f075_fifth_inherit_eq
+#check exists_f075_actual_joint_gate_reserve
+#check f075_actual_source_row_eq
+#check f075_actual_checkedCap_eq_selected
+#check f075_sourceIndex_none_iff
+#check f075_actual_checkedCap_covers_candidate
+#check f075_tent_candidate_of_checked_gates
+#check f075_W_candidate_of_native_geometry
+#check f075_actual_third_cap_covers_native_W
+#check f075_actual_checked_label_cover
+#check f075_actual_native_W_cover
+#check f075_actual_native_third_trace_cap
+#check f075_native_third_compact_slots
+#check f075_native_retained_W_cover_or_wall
+#check f075_active_compact_owner_third_retained
+#check f075_active_compact_owner_W_cover_or_wall
+#check f075_restored_owner_original_or_slab
+#check f075_secondCubeWall_apply
+#check f075_secondCubeWall_ne_zero
+#check exists_f075_secondCubeWall_mass_lt
+#check f075_historical_miss_mass_le_wall
+#check exists_f075_historical_miss_mass_lt
+#check f075_buffered_historical_miss_mass_le_wall
+#check exists_f075_buffered_historical_miss_mass_lt
+#check exists_f075_common_buffered_wall_budget
+#check exists_f075_common_full_limit_with_wall
+#check f075_ownerCubeForm_apply
+#check f075_ownerCubeForm_ne_zero
+#check f075_same_label_cube_close
+#check f075_owner_wall_transfers_to_member
+#check f075_ownerWall_rank_mass_le
+#check exists_f075_ownerWall_rank_mass_lt
+#check f075_active_product_mem_ownerWallMembers
+#check f075_same_label_compact_endpoint
+#check actual_policy_retained_rank_le_topCap
+#check f075_active_label_rank_le
+#check f075_allOwnerWallMembers_rank_le
+#check f075_allOwnerWall_mass_eq_rank_sum
+#check exists_f075_allOwnerWall_mass_lt
+#check exists_f075_actual_both_allOwnerWall_mass_lt
+#check f075_scaleJ_eq_actual_rank_ceiling
+#check exists_f075_common_presieve_ownerWall_budget
+#check F075RawHistoryCertificate
+#check exists_f075_raw_physical_common
+#check f075_raw_rev1_actual_source_uniform_Ioc
+#check exists_f075_actual_odd_gain_finite_source_threshold
+#check exists_f075_grouped_mixed_six_finite_source_threshold
+#check f075_orderedTailIntegral_exact
+#check f075_six_actual_cutoff_explicit
+#check exists_f075_explicit_cutoff_index
+#check exists_originalLowerGain_common_full_limit
+#check tendsto_originalLowerSource_grouped_raw_normalized
+#check f075_sourceBank_ideal_four_rejected
+#check f075_sourceBank_four_gain_disjoint
+#check f075_sourceBank_five_gain_disjoint
+#check f075_sourceBank_finite_four_disjoint
+#check f075_sourceBank_finite_five_disjoint
+#check f075_raw_rev2_restore_separation
+#check exists_f075_raw_common_history_witness
+#check exists_originalLowerSource_common_physical_density_each
+
+#print axioms rawFullStart_restoration_eq
+#print axioms rawFullStart_restoration_finset
+#print axioms tendsto_originalLowerSource_restore
+#print axioms f075_sourceCandidate_positive_margin
+#print axioms exists_f075_actual_fresh_gate_margin
+#print axioms exists_f075_both_actual_fresh_gate_margin
+#print axioms f075_scale_rev1_parameter_package
+#print axioms exists_f075_restore_square_margin
+#print axioms exists_f075_restore_gate_reserve
+#print axioms f075_restore_slab_cube_reserve
+#print axioms f075_third_inherit_eq
+#print axioms f075_fourth_inherit_eq
+#print axioms f075_fifth_inherit_eq
+#print axioms exists_f075_actual_joint_gate_reserve
+#print axioms f075_actual_source_row_eq
+#print axioms f075_actual_checkedCap_eq_selected
+#print axioms f075_sourceIndex_none_iff
+#print axioms f075_actual_checkedCap_covers_candidate
+#print axioms f075_tent_candidate_of_checked_gates
+#print axioms f075_W_candidate_of_native_geometry
+#print axioms f075_actual_third_cap_covers_native_W
+#print axioms f075_actual_checked_label_cover
+#print axioms f075_actual_native_W_cover
+#print axioms f075_actual_native_third_trace_cap
+#print axioms f075_native_third_compact_slots
+#print axioms f075_native_retained_W_cover_or_wall
+#print axioms f075_active_compact_owner_third_retained
+#print axioms f075_active_compact_owner_W_cover_or_wall
+#print axioms f075_restored_owner_original_or_slab
+#print axioms f075_secondCubeWall_apply
+#print axioms f075_secondCubeWall_ne_zero
+#print axioms exists_f075_secondCubeWall_mass_lt
+#print axioms f075_historical_miss_mass_le_wall
+#print axioms exists_f075_historical_miss_mass_lt
+#print axioms f075_buffered_historical_miss_mass_le_wall
+#print axioms exists_f075_buffered_historical_miss_mass_lt
+#print axioms exists_f075_common_buffered_wall_budget
+#print axioms exists_f075_common_full_limit_with_wall
+#print axioms f075_ownerCubeForm_apply
+#print axioms f075_ownerCubeForm_ne_zero
+#print axioms f075_same_label_cube_close
+#print axioms f075_owner_wall_transfers_to_member
+#print axioms f075_ownerWall_rank_mass_le
+#print axioms exists_f075_ownerWall_rank_mass_lt
+#print axioms f075_active_product_mem_ownerWallMembers
+#print axioms f075_same_label_compact_endpoint
+#print axioms actual_policy_retained_rank_le_topCap
+#print axioms f075_active_label_rank_le
+#print axioms f075_allOwnerWallMembers_rank_le
+#print axioms f075_allOwnerWall_mass_eq_rank_sum
+#print axioms exists_f075_allOwnerWall_mass_lt
+#print axioms exists_f075_actual_both_allOwnerWall_mass_lt
+#print axioms f075_scaleJ_eq_actual_rank_ceiling
+#print axioms exists_f075_common_presieve_ownerWall_budget
+#print axioms F075RawHistoryCertificate
+#print axioms exists_f075_raw_physical_common
+#print axioms f075_raw_rev1_actual_source_uniform_Ioc
+#print axioms exists_f075_actual_odd_gain_finite_source_threshold
+#print axioms exists_f075_grouped_mixed_six_finite_source_threshold
+#print axioms f075_orderedTailIntegral_exact
+#print axioms f075_six_actual_cutoff_explicit
+#print axioms exists_f075_explicit_cutoff_index
+#print axioms exists_originalLowerGain_common_full_limit
+#print axioms tendsto_originalLowerSource_grouped_raw_normalized
+#print axioms f075_sourceBank_ideal_four_rejected
+#print axioms f075_sourceBank_four_gain_disjoint
+#print axioms f075_sourceBank_five_gain_disjoint
+#print axioms f075_sourceBank_finite_four_disjoint
+#print axioms f075_sourceBank_finite_five_disjoint
+#print axioms f075_raw_rev2_restore_separation
+#print axioms exists_f075_raw_common_history_witness
+#print axioms exists_originalLowerSource_common_physical_density_each
