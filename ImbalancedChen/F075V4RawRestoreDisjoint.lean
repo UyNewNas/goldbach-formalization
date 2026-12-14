@@ -221,6 +221,39 @@ theorem f075_sourceBank_finite_five_disjoint
   have hp : (0 : ℝ) < (13977600 : ℝ)⁻¹ := by norm_num
   linarith only [hc, hg.2.2, hbnd, hp]
 
+
+/-- A single certificate for a chosen original coarse table: all ordinary
+fourth and fifth finite cells, and both ideal kernels, are separated from
+every selected restoration slab. The same S,m,e,rho appears throughout.
+This can be consumed after choosing the common history witness, without
+introducing a second existential choice of caps or policies. -/
+theorem f075_raw_rev2_restore_separation
+    (S : CompactStart) (m : ℕ) (e : ℚ) (he : 0 < e)
+    (rho : ℝ) (hrho : 0 ≤ rho)
+    (hmesh : logPrimeMeshStep (S.epsilon : ℝ)
+      (startCutoff S.start : ℝ) m < (e : ℝ)/10) :
+    ∀ box ∈ sourceBank,
+      (Disjoint {t : Fin 4 → ℝ | lowerGainIdealFourKernel S t ≠ 0}
+        (m800Region box (qA0 box : ℝ) (qA1 box : ℝ))) ∧
+      (Disjoint {t : Fin 5 → ℝ | lowerGainIdealFiveKernel S t ≠ 0}
+        ((historicalPrefixProject (by decide : 4 ≤ 5)) ⁻¹'
+          m800Region box (qA0 box : ℝ) (qA1 box : ℝ))) ∧
+      (∀ j : Fin 4 → Fin (m+1),
+        Disjoint
+          (logPrimeMeshCell (S.epsilon : ℝ) (startCutoff S.start : ℝ) m j ∩
+            primeAffineGateRegion lowerGainFourForms
+              (lowerGainFourBounds (baselineCap rho) (lowerGainFourOld S m e rho j)))
+          (m800Region box (qA0 box : ℝ) (qA1 box : ℝ))) ∧
+      (∀ j : Fin 5 → Fin (m+1),
+        Disjoint (lowerGainFiveRegion S m e rho j)
+          ((historicalPrefixProject (by decide : 4 ≤ 5)) ⁻¹'
+            m800Region box (qA0 box : ℝ) (qA1 box : ℝ))) := by
+  intro box hb
+  exact ⟨f075_sourceBank_four_gain_disjoint S box hb,
+    f075_sourceBank_five_gain_disjoint S box hb,
+    fun j => f075_sourceBank_finite_four_disjoint S m e he rho hrho hmesh j box hb,
+    fun j => f075_sourceBank_finite_five_disjoint S m e he rho hrho hmesh j box hb⟩
+
 end
 end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
@@ -230,3 +263,5 @@ end ImbalancedChen.P5OriginalRestoreThirdEnvelope
 
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_sourceBank_finite_four_disjoint
 #print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_sourceBank_finite_five_disjoint
+
+#print axioms ImbalancedChen.P5OriginalRestoreThirdEnvelope.f075_raw_rev2_restore_separation
