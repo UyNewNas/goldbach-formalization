@@ -86,7 +86,7 @@ theorem exists_mesh_inside_projected_wall_reserves
     (R : ℕ) (deltaMark deltaRough : ℝ)
     (hdeltaMark : 0 < deltaMark) (hdeltaRough : 0 < deltaRough) :
     ∃ m : ℕ, 2*wallWidth m < deltaMark ∧
-      roughWallScale r*wallWidth m < deltaRough := by
+      roughWallScaleUpTo R*wallWidth m < deltaRough := by
   let C : ℝ := roughWallScaleUpTo R
   have hC : 0 < C := roughWallScaleUpTo_pos R
   have htarget : 0 < min deltaMark deltaRough :=
@@ -95,17 +95,16 @@ theorem exists_mesh_inside_projected_wall_reserves
   have hwidth : Tendsto (fun m : ℕ => C*wallWidth m) atTop (𝓝 0) := by
     simpa [wallWidth, C, mul_comm] using ht
   obtain ⟨m,hm⟩ := hwidth.eventually (gt_mem_nhds htarget) |>.exists
-  have hmarkC : 2 ≤ C := by dsimp [C,roughWallScaleUpTo]; positivity
-  have hroughC : ∀ r ≤ R, roughWallScale r ≤ C := by
-    intro r hr
-    dsimp [C]
-    exact roughWallScale_le_upTo hr
+  have hmarkC : 2 ≤ C := by
+    dsimp [C,roughWallScaleUpTo]
+    have hs : 0 ≤ ∑ r ∈ Finset.range (R+1), roughWallScale r :=
+      Finset.sum_nonneg fun r hr => (roughWallScale_pos r).le
+    linarith
   have hnonneg : 0 ≤ wallWidth m := wallWidth_nonneg m
   refine ⟨m, ?_, ?_⟩
   · exact (mul_le_mul_of_nonneg_right hmarkC hnonneg).trans_lt
       (by simpa [C] using hm)
-  · exact (mul_le_mul_of_nonneg_right hroughC hnonneg).trans_lt
-      (by simpa [C] using hm)
+  · simpa [C] using hm
 
 /-- Narrow strips are contained in wider strips for the same actual
 finite affine family and the same moving heights. -/
@@ -139,15 +138,11 @@ theorem actual_projected_remainder_on_paid_strip
           (roughWallHeight r n eta (nu*epsilon^2)) deltaRough) := by
   obtain ⟨r,hr,hrank,u,hslots,hprod,hanti,hmarked,hrough,hweight,hwall⟩ :=
     roughWallCarrier_actual_vectors hN heta hnu he heBudget hz
-  have hC : 0 ≤ roughWallScale r*wallWidth m :=
-    mul_nonneg (roughWallScale_pos r).le (wallWidth_nonneg m)
   have hRscale := roughWallScale_le_upTo hr
   have hroughMesh : roughWallScale r*wallWidth m < deltaRough :=
     (mul_le_mul_of_nonneg_right hRscale (wallWidth_nonneg m)).trans_lt hmeshRough
   have howner : CoarseGrid n :=
     U1011OriginalFifteenNativeGridCells.owner n (coordinates N z.1)
-  have hv : LogFour := coordinates N z.1
-  have hx : Fin r → ℝ := actualPrimeTupleLog N u
   rcases hwall with hpref | howner | hgate | hlo | hhi | hzeta
   · exact ⟨r,hr,hrank,u,hslots,Or.inl
       (primeAffineWallStrip_mono (le_of_lt hmeshMark) (prefixWall_mem_affineStrip hpref))⟩
