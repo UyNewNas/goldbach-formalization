@@ -159,9 +159,9 @@ theorem exists_f075_v4_S1_count_with_tailPP
           compiledDensity N (commonCap N) (commonPresieve epsilon N)
             (cutoffH N) tau (commonBetaLevel epsilon N) rh := by
     calc
-      _ ≤ (lowerGainFullRestoredBaseline Sa Sh - margin) *
+      _ ≤ (lowerGainFullRestoredBaseline f075S1StartA f075S1StartH - margin) *
             (singularSeries N / Real.log (N : ℝ)) := hbudget
-      _ = (lowerGainFullRestoredBaseline Sa Sh - margin) *
+      _ = (lowerGainFullRestoredBaseline f075S1StartA f075S1StartH - margin) *
             singularSeries N / Real.log (N : ℝ) := by ring
       _ ≤ 3 * physicalDensitySum
             (P2LowerFiniteCellBetaCompiler.support N (commonCap N)
