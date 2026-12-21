@@ -1,0 +1,72 @@
+# F032-S1: actual high-half G5/G6 on the same V4 tree (2026-12-21 20:30 Beijing)
+
+**Result.** Original G5/G6 numerical floors transfer to the real fixed-grid V4 high sector with exact signed raw signs, on the same tree as the G1–3, single-max rank-six and retained eighth estimates. This is a mathematical transfer of the ordinary raw difference, not a new kernel build, a new numerical replay, a physical presieve payment, or closure of the revised F032/F037 root.
+
+## 1. Actual high policy and its original evidence
+
+Use frozen V4 JSON SHA-256 `ba8d53af1655a7066f77f851622c52b3fefacfd76800371057104ea30fc8003f` and the [actual coarse front and its reference](https://github.com/UyNewNas/goldbach-formalization/commit/afcb988c3b8dafc96955dd170da12319a687b00b), exact reference Python SHA-256 `2ad755079b5cc7e4770cb719cce29f0a581b713f2f1df3b130d9456523ae9152`. Write $\rho=19/96$, $\mu=25/128$, $a(x)=25/32-3x$, $h=2^{-m}$, $\delta=256h$, $0<e\le h^4$, and common anchored width $\chi\le e/20$. On high $x>\mu$ the strict first stop is $x<\rho-\delta$, rank two passes, and the unchanged physical high cap is $L_x=\inf_{B_x}v-2e$. It remains so at every later odd history, including $z<h$, unless an actual G5/G6 action installs. In particular this is not the historical arbitrary coarse high cap when a third-slot small cutoff disables the cap.
+
+**G5** acts after admitting the pair and before admitting the third prime. It uses $c_2=\inf_{B_y}v-2e$ on the reference's whole-box inner test for $R_2=\{\mu<x<\rho,\ a(x)<y<x\}$, and only on a strict improvement over $L_x$. **G6** is the fallback selected pair at a third prefix with $b=y+z$, $a(x)<b<x$, $13z\ge5y$, $z<y$, using $c_3=\inf_{B_y+B_z}v-2e$ with the corresponding whole-box inner tests and strict improvement. Every mask gate remains the original full and selected-complement square. Unresolved cells inherit; no later return to a rejected odd ancestor. G5/G6 price domains are disjoint: $a(x)>3/16$ for $x<\rho$ and G5 has $y>a(x)$; G6 has $y\le13b/18<13\rho/18<3/16$. The original other convenient two G6 cutoffs follow: $z\ge5b/18>5/96$ and $y<3/16$. The original G5 source explicitly uses the witness-restricted higher strategy below $\mu$ and warns against doubling credits for hypothetical high actions. Whole-policy sector dispatch switches only the first-prime high sector; low owner and price actions are fixed.
+
+### Why G6 is already admitted with the *actual old cap*
+
+On any actual G6 cell, $H_3=x+b+2z<x+2b<3x$. Since the first-stop boundary is an anchor, its first-slot upper bound $X\le\rho-\delta$. Throughout the cell
+$$
+L_x\ge v(x)-2e-3\chi/2
+\ge3x+9\delta/2-2e-3\chi/2>3x .
+$$
+At the closed corner $L_x=v(X)-2e>3X$ directly. All initial full squares and the selected-complement square are $\le3X$ (use $Y+Z<x_-$ and $Z<y_-$ on G6; $Y<x_-$ on G5). The half threshold is smaller as well. Thus the real old G6 third decision passes, the new one also passes, the original below-cap legality is fixed, and the current before-own-test implementation has **exactly** the same rank-three retained frontier as its post-admission splice for G6. This conclusion uses strict physical bounds and is not a fallback-history equality. G5 is different: its rank-three test may genuinely change, so pricing it on the already retained old triple frontier would be invalid.
+
+## 2. Actual raw and limiting price
+
+On the same fixed actual even-retaining ordinary carrier, G5 is the **rank-two complete PLUS** old-minus-new subtree residual, not a sum restricted to old rank-three admissions. Apply the generic `firstExitRetainedPolynomial_frozenParity_splice_sub_eq_density_sum false 2` (source [L148–178](https://github.com/UyNewNas/goldbach-formalization/blob/9239115d44d4034d5d95ad2101dd9ffba7069631/ImbalancedChen/ActualFrozenFrontierDensity.lean#L148-L178), blob `16f2ae2d86b97004af734261eec644ba269a8702`, use the order of caps giving old-minus-new and sign $+$). Restrict to the high first-prime sector, so on every retained pair the first cube passes at the old $L_x$ and at the new (no smaller) cap. Fix both caps at exact pair ancestors, so the splice includes every changed rank-three decision. Rank-two targets and sign are further checked in [original pair decomposition L343–395](https://github.com/UyNewNas/goldbach-formalization/blob/9239115d44d4034d5d95ad2101dd9ffba7069631/ImbalancedChen/P4ACatalogFiveActualPairDecomposition.lean#L343-L395), blob `68e7abb22e5987ffe478b854948f0dbde52e47dd`; don't copy that specialized historical policy.
+
+With $S_2=x+y$, $s_j=(\lambda_j-S_2)/y$, the admitted actual G5 arguments satisfy $1<s_j\le55/48<3$: $\lambda_{old}>3x>x+2y$, and $\lambda_{new}\le153/256$, $x\ge\mu$, $y\ge3/16$. Thus $\bar F=1/s$ and $|\bar F'|\le1$. The price on a selected cell dominates the original exact kernel
+$$
+k_2(x,y)=\frac4{xy}\left(\frac1{v(x)-x-y}-\frac1{v(y)-x-y}\right)
+$$
+minus $4(2e+3\chi/2)/(d_2^4)$ with $d_2=3/16$. Indeed $L_x\le v(x)$ improves the old PLUS term and $c_2\ge v(y)-(2e+3\chi/2)$ costs only a one-sided Lipschitz debit on the subtracted new term. All coordinates are genuine ordered exponents; the normalization contributes 4 and no ordered-slot factorial.
+
+G6 is the actual **rank-three MINUS** new-minus-old residual by the same generic splice, at rank 3 with the sign of the odd frontier (key old admission just proved). The normalized difference on its active boxes is
+$$
+\frac{4\bigl[\bar f((c_3-x-b)/z)-\bar f((L_x-x-b)/z)\bigr]}{xyz^2},
+$$
+and outside them the raw difference is exactly zero, not assigned an uncertain negative error. On G6, $v(b)\le(1+b)/2$, $b>a(x)$, and $z>5/96$ give $v(b)-x-b<7/64+x/2\le5/24\le4z$. The actual old cube supplies $s>2$, strict across the reached compact cells; actual new cap stays at most ideal $v(b)$. The ideal endpoints have the same $[2,4]$ range. On this range $\bar f(s)=\log(s-1)/s$, nondecreasing and $1/2$-Lipschitz from $0\le[s/(s-1)-\log(s-1)]/s^2\le1/2$; the strict upper sign follows already from $\log3\le7/6$. Hence replacing $L_x$ by ideal $v(x)$ can only **decrease** the lower-gain comparison, and replacing $c_3$ by ideal $v(b)$ costs at most $2(2e+3\chi)/d_3^5$, $d_3=5/96$. The original G6 kernel is exactly the one in [chart source and Jacobian L99–112](https://github.com/UyNewNas/goldbach-formalization/blob/9239115d44d4034d5d95ad2101dd9ffba7069631/ImbalancedChen/P4AOriginalThirdFallbackJacobian.lean#L99-L112), blob `26c576173abb33242d31124d0d01f18d7af5fdec`; its pairwise disjoint chart images cover the certified price domains. Bounding loss on the full $R_3$ is safe even if only a subfamily was priced.
+
+Ordinary signed transfer uses F024/F025 on the true quotients and F027.measure on fixed disjoint half-open cells. Each changed rank-two pair stays at $y\ge d_2$ and each changed rank-three triple at $z\ge d_3$. No tail with moving small **last coordinate of these actual priced frontiers** occurs. Finite signed errors are not declared nonnegative: combine uniform errors at old/new residuals over each complete changed fixed compact mass, $O(1)$; off each actual change raw cancellation is exact. This direct rank-two route does not pay the historical decomposition's small-third debit, but neither does it erase any tail required to bind the root/physical coefficient. The historical [small-third uniform kernel receipt](https://github.com/UyNewNas/goldbach-formalization/blob/9239115d44d4034d5d95ad2101dd9ffba7069631/verification/p1a-line-a-20261130/evidence/P4AOriginalFiniteFallbackSmallThird/VALIDATION_RESULTS.json), blob `37998fc3df51688e075e837a1597925fc25b8bf7`, certifies `P4AOriginalFiniteFallbackSmallThird.uniform` for any two above-floor actual levels, arbitrary subset of that **historical** box, and $D h$ absolute debit. Its `P4ACatalogFiveSmallThirdMass.tailBox` has both first coordinates $t_1,t_2\ge3/16$; this receipt is not a V4-global third-tail estimate, and does not cover histories with small $t_2$. Its harmonic moment has independent receipt blob `62ee30638562504748d9807e35956e4644751bdc`. A root comparison to a coarse tree which disables the cap at $z<\omega$ still needs actual scope/level binding or the manuscript's $O(\omega\log^2(1/\omega))$ tail; F027.rev1 owns this, not G5/G6. No accepted old `JointGain` terminal receipt was found in the pinned evidence, and its old bank could not prove the new coefficient equality anyway.
+
+## 3. Explicit uniform cofinal cost, no refinement enumeration
+
+On ideal high source, $v(t)-v(x)=\min\{(t-a(x))/2,3(x-t)/2\}$. Because old and new constant caps subtract the **same** $2e$, the candidate wins once the ideal gap exceeds the oscillation $3\chi/2$ (G5) or $3\chi$ (G6). Therefore the missed ideal G5 cells are contained in the top strip $\rho-x\le\delta$ plus
+$$
+x-\mu\le\chi,\quad y-a(x)\le4\chi,\quad x-y\le2\chi.
+$$
+For G6, the top strip plus
+$$
+x-\mu\le\chi,\quad b-a(x)\le6\chi,\quad x-b\le3\chi,
+\quad 13z-5y\le18\chi,\quad y-z\le2\chi
+$$
+suffice. Past these walls the reference inner tests hold from their exact endpoint definitions, and the improvement is strict. The weak ratio boundary and tent kink carry no mass and need no new pricing case. Every displayed wall has a coordinate with slope at least one; unit-cube slicing bounds missed volumes by $\delta+7\chi$ and $\delta+30\chi$. The ideal kernels are bounded in magnitude by $4d_2^{-3}$ and $4d_3^{-4}$ respectively. This proves the ordinary limiting high-sector loss bound
+$$
+E_{hi}\le4d_2^{-3}(\delta+7\chi)+4d_3^{-4}(\delta+30\chi)
+  +4(2e+3\chi/2)d_2^{-4}+2(2e+3\chi)d_3^{-5}.
+$$
+Using $d_2>2^{-3},d_3>2^{-5}$ gives $E_{hi}<2^{31-m}+2^{31}e<2^{-32}$ at $m\ge64$, $e\le2^{-4m}$; more generally choose one sufficiently large common $m$, then $e,\chi$ with all exact anchors/other-stage trims, then the allowed physical cutoff and finally $N_0$. This exact elementary dyadic upper uses no numerical grid sampling. For any requested tolerance fixed finite-$N$ residual/prime test errors can be paid after these choices. There is no dependence on grid cardinality in the cap or boundary debit.
+
+Source floors reused, not recomputed:
+- G5 $g_5=640339/15210735000$. The [frozen manuscript](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/proof-library/source/second-prefix-upper-fallback-20261009.tex) gives a direct two-chart rational proof and explicitly distinguishes price tree and arbitrary finite old realization. [Independent original review](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/verification/data/second-prefix-upper-fallback-independent-review-20261009.json), blob `fb6b243c0d795b0973d7c3e97a95f5f89d2c4252`, confirms it and 2048 alternative finer floors. Do not add or require the finer endpoint.
+- G6 $g_6=3097012678584315027795429/2^{96}$ bound to `P4AOriginalThirdFallbackArchive` blob `08f3e30610fb4a96fa7ed2e474f2b30c0609e417` L168–173 and true physical image lower. [Independent original report](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/verification/data/third-prefix-upper-fallback-independent-review-20261009.json), blob `40c4fb3b4502f78d34670ca664b7ee6d1356a0fc`: all 4096 rows, 32768 corner checks, no independent floor below the selected archived floor, original witness SHA `0401062c690c7993fd34722dca97d3c504f3e72f83d87659f597d135490d50a5`. Its ratio window and disjoint charts are the same ones used here. Historical calculations are external exact evidence, not a claim of a new Lean-numeric run.
+
+## 4. The actual same-policy sum and still-unaccepted terminal
+
+Let $H_0,H_{2},H_{23}$ be actual no-high-action, second-only and both-action sectors above. Let $L_3,L_5,L_6,L_8$ be the **actual lower sector** before early changes, after G1/2/3, after the single rank-six max and after actual retained rank-eight actions. Set $T_j=\mathrm{dispatch}(H_0,L_j)$ and $T=\mathrm{dispatch}(H_{23},L_8)$. Because the first prime is permanently fixed once selected, high-only differences are independent of the common low fallback, and vice versa. This is an exact raw equality, not conditional statistical independence. Source `P4AOriginalFiniteFallbackSignedSectors.signed_split` blob `e14031d47d677cdd79a38e2267935b89a6c95cba` L26–35 and generic `P4AOriginalFiniteFallbackSectorTransport.rectangle` blob `f4f9ac604b3e3b2a9f647325ef35e9903cde0181` L14–27 implement this with arbitrary true even-retaining rules. No use of old `before_eq_lowEighth` as equality to today’s states.
+
+For the normalized raw density $D_N$,
+$$
+D_N(T_3)-D_N(T)
+=[D_N(T_3)-D_N(T_5)] + [D_N(T_5)-D_N(T_6)]
++[D_N(T_6)-D_N(T_8)] + [D_N(T_8)-D_N(T)] .
+$$
+These terms pay G1+G2+G3 (bfff0515…), G4+G7+G9+G11+G12 (one-max proof and real six-prefix, retain unpriced physical actions), G15+G16 (verified exact external floor $1297555928017000219960802/2^{96}$ and F030 reciprocal bridge on actual eligible rank-eight domain), and now G5+G6. The fourth term is **after low eighth**, not an input to the real low sixth cap, and the G5 and G6 integrals never overlap. This composition only needs the four paid bounds on one cofinal schedule; each construction/refinement must preserve its actual ancestors and caps. The original retained budget has exact slack $88192878338596009027743974842241866356483470623/57652873084460985466671117933568484966400000000000000$ after **both** old independent $u$ allowances. The uniform high cost can be made smaller than any share of that slack.
+
+Remaining precise S1 signoff obligations: bind the actual revised source through the one-max rank-six splice and actual $L_8$ (real seventh cube, original retained eighth coordinate/owner, and F030 $\lambda_6\le R_6$ on the paid G15/G16 charts) to the same terminal as the above ordinary estimates; and bind the starting $D_N(T_3)$ to the F031 $U_0^+$ upper via the real revised-third raw/base/rough-tail transport (F027.rev1; do not assume it from F031 finite certificate alone). For the subsequent physical bound, both original presieve/projection/attachment allowances must still be paid on this very policy and coefficient; no role here for F043. No new necessary numerical slot or wider eighth archive has appeared. For Lean, the smallest real work is exact source-bound use of the existing generic rank-2/rank-3 splices and sector rectangle plus ordinary fixed-support limits, not compiling historical fallback bank, changing V4 inputs, or rebuilding a tail in this price module.
