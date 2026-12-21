@@ -34,10 +34,10 @@ $
 | --- | --- |
 | F031 冻结单式混合验收 | 完成。[F031 独立签收](https://github.com/UyNewNas/goldbach-formalization/blob/6fb67d90cbbd7bc9d2b43f0d5be479c23633658f/verification/p1a-line-a-20261130/evidence/F031S1HybridAcceptance20261221/SIGNOFF.md)：原 11,308 行精确 Python 复核，复用已核验的 Lean 数学消费者；四项外部有限证书前提在 Lean 声明中仍显式保留。 |
 | S1 源数学证明链 | 完成此次内部独立核查，限 $b=3/4$、上述表示数下界及登记的解析输入、数值证书边界。不是外部同行评审，也不是完整 Lean 内核认证。 |
-| S1 最小必要混合形式化 | 进行中。有限数值证书以精确、可复现 Python 校验为准；Lean 优先核验最能提高可信度的关键非数值推导、实际对象/假设的绑定、误差方向和终端组合。已有核心数学证明优先复用，不重复纯 Lean 数值重放。 |
+| S1 最小必要混合形式化 | **内部签收完成（S1_HYBRID_ACCEPTED，限 $b=3/4$）。** [混合签收报告](https://github.com/UyNewNas/goldbach-formalization/blob/eaeb5af2166b84d116e5a3625eb383d0c8d05ed6/verification/p1a-line-a-20261130/evidence/S1MinimumNecessaryLeanCandidates20261222/S1-HYBRID-SIGNOFF-20261222.md)。复用历史核心定理，新增七个关键 Lean 逻辑模块与字面终端均通过 M4 严格编译、独立内核重放和标准公理审计。有限数值由精确 Python 证书承担；终端仍明确接受四项数值前提和九项具有独立源证明的实际计数/解析供应命题，后者未全部在 Lean 内核中实例化。这不是无条件完整 Lean 定理。 |
 | 1106 原稿更紧指数 | $b=0.74816865$ 及原全精度定量结论仍须另行验收；本次 S1 结果不替代原稿。 |
 
-上述签收证据保存在独立归档分支，未将相应源码自动合入 `master`。下面的模块 PR、默认分支构建和 Lean 验收状态仍按其真实回执记录，不因本次源数学核查而自动升级。
+上述签收证据保存在独立归档分支，未将相应源码自动合入 `master`。下面的模块 PR、默认分支构建和 Lean 验收状态仍按其真实回执记录，不因本次 S1 源数学与分段混合验收而自动升级。
 
 ## 形式化工程概览
 
