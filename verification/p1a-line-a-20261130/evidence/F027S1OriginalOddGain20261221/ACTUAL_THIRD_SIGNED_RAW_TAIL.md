@@ -1,0 +1,81 @@
+# F027.rev1: exact rank-three signed raw difference and unrestricted tail on the actual V4 front
+
+**Outcome.** A complete mathematical reduction for the frozen rank-three signed density and its independent small-third tail, for every fixed concrete V4 front from X37a/X37c. It uses a second analysis cutoff distinct from the already fixed physical-policy cutoff, so gives the full-domain limit of one unchanged physical policy, not a comparison between moving policies. No new estimate of G5/G6 prices; no new finite numbers, Lean build, kernel acceptance, remote compiler task, or native import hash verification.
+
+## 1. Exact source and scopes
+
+The V4 ZIP SHA-256 is ca1f5bb0a6d0a08cad628eb6f9412048c9af8a740957db5f88ba97b4b5040f46; blueprint.json ba8d53af1655a7066f77f851622c52b3fefacfd76800371057104ea30fc8003f. F027.rev1 requires the same odd formula at rank three on an unrestricted lower endpoint with separate tail. Its only direct nodes are F027.measure, F027.splice, F033.delay, F033.delay.from3. Actual source: verified V3 ReviewEarly.md §2 lines 58–62 (inherited by V4), X37a §§1–2 lines 14–52 and X37c §§1–3 lines 22–94, and frozen [1106 sieve appendix](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/sieve-appendix.tex#L91-L290), blob bf8bae30ff18f21d716138af0cc6d9fbb4a80747. The actual front sourcing used in rank-five is [exact V4 front reference](https://github.com/UyNewNas/goldbach-formalization/blob/195738db834dfd28a2ae1406b061de8cab1075e8/verification/p1a-line-a-20261130/evidence/F037S1FrozenCut20261221/F037-X37c-V4-exact-front-reference-20261221.py), blob a33d37c3839bd33f4e778facfa6119397bc06b4a. This round independently reads the exact source, not a new replay of numeric rows.
+
+Fix a legal constructor parameter m≥48, physical cutoff h_m=2^−m, δ=256h_m, a=19/96, a'=a−δ, μ=25/128, 0<e≤h_m^4, common half-open mesh width χ≤e/20. Write θ=299/500, Λ=153/256, A(b)=(1+b)/2, v(b)=min(A(b),57/64−3b/2), W(b)=Λ−3b/8, L_x=inf on x's actual coarse cell of v−2e. For even integer N>1, all raw trees use the same strictly descending **distinct odd primes p∤N**, the same first stop x=t1<a', and no rank-two admission gate. The cap on input to G1 or later is not substituted here.
+
+Use O (called O_m in X37c) for the frozen-at-θ ordinary upper continuation behind that first stop. P3^0 is the actual new rank-three *base* before G5/G6:
+- if x<h_m, its third cap T_m is W(h_m)−2e;
+- if x≥h_m and z=t3<h_m, or x>μ, T_m=L_x;
+- otherwise (h_m≤z≤y≤x≤μ), T_m=max{A(X),v(X+Y),v(X+Z),v(Y+Z),v(X+Y+Z),W(Z)}−2e with the actual three right endpoints. X37a's W-versus-leading-slot permission tie leaves the physical cap unchanged.
+First and second decisions are shared with O; if the third cube fails there are no descendants from that candidate in its tree. A passing third cap is frozen for all descendants for this comparison.
+
+This is literally executable before N, ranking closure is by actual prefix, not by whole-word lookahead. Both cap families exceed 1/2 and the inherited first cube 3x. For θ, 3a=19/32<θ. For W(h_m)−2e, 3x≤3h_m<1/2. For L_x, on the actual first cell v(s)>1/2 + min(h_m/2,3/32) up to possible endpoint equality, and v(s)−3s≥τ:=min(3/256,9δ/2); hence L_x−3x≥τ−3χ−2e>0 and L_x>1/2. In the compact low region the leading A(X) alone gives T_m≥(1+X)/2−2e and T_m−3x≥3/256−2e>0. Also T_m≤Λ<θ because the tent's maximum is Λ. This proves old and new inherited rank-one admissibility separately; lifting from θ to T_m by cap monotonicity would be invalid (the cap is lowered in this baseline comparison).
+
+## 2. Pointwise finite signed identity without an old-admission filter
+
+Let g(P)=∏_{p∈P}1/(p−1), S_k=Σ_{i≤k} t_i, Q_r=N^{cap_r}, and V_N^± be the literal actual ordinary residual, strict next-prime cutoff, **including the empty successor**. Let R_N(P) be the raw signed density and D_N(P)=(log N/C_N)R_N(P). At common retained rank two, enumerate *every* possible third selection (p1,p2,p3), regardless of either third gate. With T∈{θ,T_m} set
+
+ E_T(P)=1_{S_3+2z<T} V_N^−(N^{T−S_3},p3).
+
+The raw subtree is −g(P)E_T(P). In proof, concatenate the suffix p<p3. For appended slot j>3, factoring the fixed selected product out of the cubic inequality gives exactly ordinary lower parity on the suffix; even absolute slots impose no new cube. The inherited rank-one cube has already passed at each cap; on the chosen side the third strict cube pays the total product of the prefix. For longer retained words the last passed odd cube pays the total product (also if the final slot is even, smaller than the preceding odd prime). The suffix's empty selection d=1 therefore contributes to *each passing side*, not to the failing side. This also preserves failure at the common first stop as well as failure at the current third decision; a future prime cannot reinstate a discarded prefix. Words of length at most two are identical and cancel, but empty successors do not cancel when just one third gate passes. Thus, **for each N**, exactly:
+
+ R_N(O)−R_N(P3^0)=Σ_{p1>p2>p3, x<a', p_i∤N} g(P) [E_{T_m}(P)−E_θ(P)].
+
+This is the frozen **old minus new** sign. In the baseline accounting X37c wants the positive increment D_N(P3^0)−D_N(O), so its integrand reverses the brackets. No nonnegativity has been asserted for either finite signed difference; the limiting signs come only from monotonicity of the classical ordinates. The sole first-layer truncation in both trees is a'; any cost of a' instead of a is a separate root comparison, never part of this third difference.
+
+## 3. Fixed positive compact mean and complete carrier
+
+Pick rational 0<η<h_m, then keep η, m, all source parameters and grids fixed before N. On z≥η, all three t_i≥η. On a common finite rational refinement of [η,a) with the physical constructor walls included, θ and T_m are constants per cell. The rank-three arithmetic carrier is exactly the true three-prime box intersected with **three** strict affine gates y−x<0, z−y<0, x<a'. Strict log monotonicity transfers prime order, and the common rank-one decision plus automatic rank two establishes the converse. Here neither side's third cube forms part of the carrier. For x=μ, actual p∤N excludes the exact rational wall by taking v_p of p^128=N^25; the limiting measure gives the wall zero. All other endpoints retain the original half-open choices, and η itself belongs to the large/compact part. No removal of an identity wall.
+
+Use [ActualPrimeOwnCubeIcoIntegral](https://github.com/UyNewNas/goldbach-formalization/blob/cdc81d65ea82bd35ccc2ea19f916f65d84b7a3a1/ImbalancedChen/ActualPrimeOwnCubeIcoIntegral.lean#L152-L191), immutable blob 5f6ab15f1bed37d89caff82c9647a7225c731d6e, theorem tendsto_actualPrimeBoxOwnCubeMinus_weighted_difference_IcoCell_affineGates with k=2, r=3, cap N=N. Its two sides are independently gated and already normalized. Source parameters are fixed, close compact sums by finite additivity, and use the zero-extension of fbar at s≤2 (equality is rejected; fbar(2)=0). The normalized compact limit is the restriction z≥η of
+
+ I_m=4∫_{0<z<y<x<a'} [fbar((T_m−S_3)/z)−fbar((θ−S_3)/z)] /(x y z²) dx dy dz.
+
+No factorial in this ordered integral. Normalization 4 is the manuscript's product of Mertens and fbar factors, not probability of permutations.
+
+## 4. Actual arithmetic small tail without any moving-scale input
+
+Take additionally η<b0/3, b0=a/2. A word falls in the small-third tail precisely when it has at most two labels t≥η, apart from lengths <3 which cancel. Partition **complete retained words** separately in each tree, including the empty word and all lengths <3 until equality. In each part the large labels are the first k=0,1,2, and the suffix primes are strictly <N^η. Every large prefix is shared and retained: for k=1,2 the first lies below a', the first cube is automatic, and rank two is unconditional. Having a potential third with z<η<h_m means the actual new cap for all these descendants is:
+- k=0: T(P)=W(h_m)−2e, because the first selected prime, if any, lies below η<h_m. The ordinary upper tail's first cube is automatic at both cap levels because 3η<min(θ,W(h_m)−2e).
+- k=1 or 2: T(P)=W(h_m)−2e if the known x<h_m, and L_x otherwise. In particular no choice varies with the remaining small primes. The first cube at T(P) is already paid, and parity of k is the only parity change in the suffix.
+Choosing cap T(P) also for words that stop before select three does not change their coefficient; both insert the identical empty-suffix term. These words cancel only after the exact residuals are assembled. A possible equality p=N^η is counted large. The shared carrier and actual strict bound N^η are unchanged by the split.
+
+Write ℒ_k for the allowed strictly decreasing big prefixes, S_0=0. Exact unnormalized tail of R_N(O)−R_N(P3^0) is then
+
+ Σ_{k=0}² (−1)^k Σ_{P∈ℒ_k} g(P) [V_N^{σ_k}(N^{θ−S_k},N^η)−V_N^{σ_k}(N^{T(P)−S_k},N^η)],
+ (σ_0,σ_1,σ_2)=(+,−,+).
+
+This is a **second exact regrouping of the same signed raw tail**, not an absolute bound on arbitrary per-triple signed errors. Proof: whole-word sorting is a bijection to one large prefix and one small suffix, and the residue of each parity-constrained cubic gate is the same after dividing by the fixed large-prefix product. The outgoing sign is (−1)^k times the suffix Möbius sign. Independent own cubes reappear as corresponding small residual tests, including a possible small-third stop, not an added condition. No G5/G6 policy is used in the regrouping.
+
+Both cap exponents exceed 1/2, and S_k<2a for k≤2, so both residual exponents exceed 1/2−2a=5/48>b0=19/192. They are ≤θ, hence all ratios on the **fixed** η lie in [b0/η,θ/η]⊂(3,∞), a compact interval. Apply the genuine F024/F025 uniform actual residual estimate to each sign with cutoff η; it works uniformly over these varying prefix exponents. Difference of same-sign ordinates is ≤9(η/b0)^2: each ordinate lies on its own side of the common limit, distance to it ≤Fbar(s)−fbar(s)≤9/s² by F033.delay.from3. The factor 4/η gives 36η/b0²; there is no factor of 2 because the ordinates are on the same side. For fixed η the prefix mass is ≤(Σ_{N^η≤p<N^{a'}} g(p))^k/k! ≤log^k(a/η)/k!+o(1); deletion of p|N only improves its upper bound. Therefore along even N,
+
+ limsup_N |D_N(O)−D_N(P3^0)−(compact signed arithmetic difference at η)|
+ ≤ (36η/b0²)(1+log(a/η)+(1/2)log²(a/η)).
+
+No moving η(N), no uniform-in-m prime error, and no appeal to F037's terminal or F032's net 22 prices. This calculation independently pays the complete raw tail required by F027.rev1.
+
+**Scope trap avoided.** Accepted P4AOriginalFiniteFallbackSmallThird.uniform (exact blob dbc9e52dd73face723d2baeac13bfb5aa6868f9f, original receipt 37998fc3df51688e075e837a1597925fc25b8bf7) does give O(η) for arbitrary two actual pointwise caps above its floor on a subfamily of its tailBox. But P4ACatalogFiveSmallThirdMass.lower (blob 519cac0dbea2f9a82f6a8de1418aebfd8e23729d L25–28) is ![3/16,3/16,0]. It cannot cover the whole new V4 base tail, which permits x or y well below 3/16. Extending that accepted uniform theorem by changing the box is not the smallest bridge and is not needed.
+
+## 5. Continuum tail and order of limits
+
+With 0<z<η<b0/3, both residuals obey cap−S_3>b0−z>2z; in fact 1/2−2a≥b0 plus strict slack, and choose η≤b0/4 for ratios >3. Thus both ordinates approach the *same lower-side limit* and their absolute difference is ≤9z²/(b0−z)². At fixed z integrate 1/(xy) over z<y<x<a giving ½log²(a/z), an upper bound on the actual a' domain. The resulting continuum omitted absolute integral is ≤
+
+ (18η/(b0−η)²)[log²(a/η)+2log(a/η)+2].
+
+Both tails tend to zero. For each fixed m, first choose η to make both stated bounds small, then let even N tend to infinity using the fixed cell theorem. Thus D_N(O)−D_N(P3^0)→I_m with no lower cutoff. In particular retaining η=h_m instead gives X37c's bound B_h for its compact contribution, but **h_m does not have to change to prove the full limit for one fixed physical tree**. If the ideal cofinal cap is needed, now let m→∞ on the continuum side only: for each fixed strictly positive coordinate point off μ and the outer boundary, the actual coarse T_m converges to the true X37a pointwise cap, by the common mesh error, and 1_{x<a'}→1. For z≥η the kernel has a bounded integrable dominator, and the preceding continuum tail is uniform in m. No physical policy or prime limit switched in taking this additional limit.
+
+## 6. Where G5 and G6 enter, and one narrow typed task
+
+Define P3^5 by the actual high-x licensed rank-two G5 update on the **whole** corresponding subtree; elsewhere P3^0. Define P3^56 by adding the actual rank-three G6 strict update before its own cube, without later updates. In the common high band both old and new raw G5 continuations are ordinary +, at their independent cap levels and with inherited first/prefix unchanged; compare V_N^+ old−new **once** as a whole rank-two change. For G6, writing t=y+z, the real geometry has t>a(x)≥3/16, z≥5t/18>5/96 and y≤13t/18<3/16; G5 has y>3/16. Thus on G6 activation the same actual rank-two parent is unmodified, H3=x+t+2z<x+2t<3x<L_x and the new strictly larger cap also passes there. Still use the two individually gated lower residuals, preserving failure anywhere outside this licensed branch; the odd gain has the sign new minus old. Its small tail for η<5/96 is exactly zero by support, whereas the baseline small tail is merely bounded. The exact telescope is [D_N(O)−D_N(P3^0)]+[D_N(P3^0)−D_N(P3^5)]+[D_N(P3^5)−D_N(P3^56)]; the last two are not additional terms in the base tail. No new estimate or recount of G5/G6 pricing is involved.
+
+Minimal real formal interface, if matching imports are resident: instantiate the raw rank-two parent and the two rooted third continuations from the true selector; specialize firstExitRetainedPolynomial_ownCubeSplice_root_sub_eq at r=2 (new/old parameters ordered to match the desired subtraction); literal candidate geometry + independently paid inherited p1 cube and own third cube allow firstExitRetainedPolynomial_frozenParityRosser_actualDensity (lower=false, k=3) to return the literal negative lower block. Reindex via actualPrimeFrontier_candidates_weighted_sum_eq_tuple_sum; use the same three-gate affine cell and the existing compact mean. For tail proof, split retained-moduli via the big/small word concatenation, plus ordinary root for k=0 and ordinary parity continuation for k=1,2, then apply F024/F025/F033; no k=4/5 history or numerical row import. Evidence/source pointers:
+- FirstExitOwnCubeSplice.lean L170–190, blob 4456702ee84c2a30ea076c8112d16fc262f2b86a.
+- FrozenRosserPolicy.lean L223–247, blob 5543882ed9471af3c484327c53951edfcf598eb6; OrdinaryRosserContinuation.lean L297–324, blob 85d81f7a15b9fbd885e14b129a96b4cb81445e79; FirstExitFrontierTupleReindex.lean L298–330 blob 58c764bf739aea3e971c765af43ba6490a1a8c8d.
+- ActualPrimeOwnCubeIcoIntegral.lean L152–191 as above; existing kernel-accepted ActualExtendedThirdOrderedIntegral and ActualExtendedThirdFunctionalConvergence remain continuum/approximation evidence, not an arithmetic policy proof. No need to replay them.
+
+Read-only recorded x86 checkpoint 42753193835 at cdc81d65ea82bd35ccc2ea19f916f65d84b7a3a1 classifies those four generic relevant modules COMPILED_CHECKPOINT_ONLY_NOT_KERNEL_ACCEPTANCE. For FirstExitOwnCubeSplice, FrozenRosserPolicy, OrdinaryRosserContinuation and ActualPrimeOwnCubeIcoIntegral the recorded object SHA-256s are respectively 352d56d4999ad4d50affed78fc1446e16a6913b46de9d265969f7917950a3d04, d6605b7b1421b6f525f505283197ec0f631892905c641f002d1052398ba02480, 13cc0c68f2d1b21cebd7448925fa71eedb3fc8b99b588434cec338059fb0d746 and 3178afea22c98c02c5928a11c35fef0fd5f5548040d6628affba67ecd7625b4d; object payloads are absent from the checked Dot Cloud subset and not evidence of matched ARM64 imports. No remote M4 read/load/compile was necessary. The independently checked arithmetic result is mathematical evidence; a Lean binding for exact V4 P3^0 and the split remains unverified. F027.bind has its separate fifth source-only candidate; whole F027 not signed off.
