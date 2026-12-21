@@ -1,0 +1,52 @@
+# S1 three-quarters minimum mixed Lean target and actual dependency cut
+
+Policy [a253a49a](https://github.com/UyNewNas/goldbach-formalization/commit/a253a49adf6e23e131573ee7cb2df5594edfb67d). Declaration/dependency audit, not a repeat of the source proof. Stage status: **source-only/uncompiled**; no dispatch, no new accepted Lean theorem.
+
+## Exact existing terminal, signed identity and exceptional count
+
+* [CurrentMainTheorem.lean L191–241](https://github.com/UyNewNas/goldbach-formalization/blob/7cba376cb38d0b6c82dc7b43cd2be61d88fbd0f5/ImbalancedChen/CurrentMainTheorem.lean#L191-L241), blob feb9f65c5e0268b93eec458cd0faa5151181aa2d, has ImbalancedChen.D12_eq_RealDb_add_RealB (b : ℝ) (N : ℕ) : D12 N = RealDb b N + RealB b N. The exact ordered strict bad receiver theorem at b<1 retains repeated factors. Reuse ImbalancedChen.eventually_real_transfer_of_bounds with these existing declarations. Its type is:
+
+$
+\begin{split}
+&(\forall^\infty N,\ Even(N)\to 0<H(N))\to\\
+&(\forall \epsilon>0,\ \forall^\infty N,\ Even(N)\to(c-\epsilon)H(N)\le D12(N))\to\\
+&(\forall \epsilon>0,\ \forall^\infty N,\ Even(N)\to RealB(b,N)\le(k+\epsilon)H(N))\to
+ \delta<c-k \to\\
+&\forall^\infty N,\ Even(N)\to\delta H(N)\le RealDb(b,N).
+\end{split}
+$
+
+These are Nat Filter.atTop with literal Even implications and coercions to ℝ. Instantiate b=3/4, H=singularNormalization, c=Ccheap, k=q4, δ=1/1000. Positivity input is exactly (eventually_singularNormalization_pos.mono (fun _ hN _ => hN)), as used at L296–298. The directed terminal numeric margin is an explicit audited input, not a new computation in Lean. The finite-cardinality receiver definitions then convert a positive count into actual primes; no new analytic result is involved.
+* [CurrentChenMeanLedger.lean L369–435, L580–590](https://github.com/UyNewNas/goldbach-formalization/blob/7cba376cb38d0b6c82dc7b43cd2be61d88fbd0f5/ImbalancedChen/CurrentChenMeanLedger.lean#L580-L590), blob 59e259fd376660af2a6209b00a68ed83794a3b87: currentChenPairedPrimeSum_eq_upsilon (N : ℕ) (E : ℕ × ℕ → Prop) binds the physical weighted sum to $3U_1+U_2-U_3-U_4+U_5+U_6(E)-2U_7-U_8-U_9-U_{10}-U_{11}(E)$. Both selected-count definitions use $\neg E$, so E=(fun _ => False) keeps every row.
+* [CurrentChenSummedBridge.lean L297–312](https://github.com/UyNewNas/goldbach-formalization/blob/7cba376cb38d0b6c82dc7b43cd2be61d88fbd0f5/ImbalancedChen/CurrentChenSummedBridge.lean#L297-L312), blob 856c2ea470b4f76a230edc2168f4c4dbe6fcb1fb: eventually_currentChenPairedPrimeSum_sub_normalized_error_le_four_D12 (epsilon : ℝ) (hepsilon : 0 < epsilon) already concludes $\forall^\infty N,\forall E,\ \text{currentChenPairedPrimeSum}(N,E)-\epsilon H(N)\le4D12(N)$. Apply once at the empty deletion selector. It retains the one-sided squareful and unit error.
+* P5OriginalElevenEventualAssembly.eventual_D12_of_joint_suppliers splits the genuinely coupled 3:1 start, assumes the higher 4*currentC and concludes that fixed coefficient. P5OriginalCoefficientArithmetic.eventual_D12_of_fixed_original_grouped_suppliers couples starts but hard-codes retained L6, H430 adjustments, paired/priority structure and that higher coefficient. Neither is the cheap S1 adapter.
+
+## Necessary inexpensive missing binder
+
+The only drafted code is ImbalancedChen/P5S1UnpairedEventualAssembly.lean (note path /agent_notes/P5S1UnpairedEventualAssembly-20261222.lean, 4,166 bytes, SHA256 8ab7caf8c4746c82dbf4f58aedc0eebe0b2ccf9df3dc2f0a70a4d4432b914537). Export ImbalancedChen.S1Unpaired.eventually_D12_lower_from_actual_unpaired_groups; it does not re-prove the real subtraction. Its eight actual directional group inputs are $3U_1+U_2$ lower, $U_3+U_4$ upper, $U_5,U_6(\varnothing)$ lower, $U_7,U_8,U_9$ upper, $U_{10}+U_{11}(\varnothing)$ jointly upper. For actual f, each lower supplier is $\forall\epsilon>0,\forall^\infty N,\ Even(N)\to (r-\epsilon)H(N)\le f(N)$; its upper counterpart has $f(N)\le(r+\epsilon)H(N)$. Numeric input is $4(c+r_{\rm density}+r_{\rm realization})\le start+L_5+L_6-U_{34}-2U_7-U_8-U_9-U_{1011}$ with both independently nonnegative reserves. The binder proves the actual lower conclusion from the source signed identity, nine tolerance units at epsilon/3 (U7 counted twice) and the existing count toll epsilon, giving the quarter once. No assumed lower bound for whole D12, whole signed mean or final positivity. No H430 table/priority/paired credit. No new axioms, sorry or numerical proof generation.
+
+### Actual supplier cut before project acceptance
+
+The group conclusions in the binder are internal interfaces to the following typed bridges, not permission to assume them as the final theorem's missing derivations:
+
+1. **F031 positive costs:** existing P4AOriginalCertificateBaseCost.original_four_costs_lt_readable_bound (blob 8a239efbdf394cdb68ae67b669082dab664d0213) and P4AOriginalCertificateFiniteEndpoint.exists_original_certificate_finite_positive_endpoint (blob c224ca78168b434cddca7010d78f86c6d3a98b0d). Both consume (rows : List Row), hSource : rows.map Row.rect = (fixedRows.drop 18).map toRect, hGeometry : ∀ row ∈ rows, GeometryOK row, hNumeric : ∀ row ∈ rows, NumericOK row, hSum : (rows.map Row.upper).sum = originalRemainderUpper. This is the exact already-certified Python interface (11,308 rows original, do not re-evaluate); mathematical interpretation/tail consumer exists. It alone is not S1 same-physical upper density or AP.
+2. **Two grouped starts:** P5OriginalRestoreThirdEnvelope.exists_originalLowerSource_full_baseline_physical (blob e65b570a8d264a7cf3b7be730f97c00e735960ff L31–77) already yields the two actual minorants, supports and grouped density (L69–73). The typed counts still need the same-sieve sharp singleton return and mean correction, as specified by source proof 1a896e23. No unsupported individual start endpoints or double I3/T_h.
+3. **Actual U34 / L5 / L6:** source receipts 144a37ee / 2a2aca19 / cb364a7d. Keep CurrentChenMeanLedger's real identities, physical same-Q signed ordinary marked leaf, one weak-cutoff orienting comparison, and previous-generation Buchstab/W1/W2 mathematical inference. d0951dd2/bb1f98 are source proof receipts, not axioms that the Lean module may introduce. Pure finite 248/430 arrays, harmonic sums and directed pair endpoints cannot supply a physical count.
+4. **Actual U7–9 and full joint U10/U11:** d0e426dd and 309a59db show the source-level outputs. The essential typed supplier is the real positive product return, actual cutoffs and exact coprime mean; only the joint unpaired B48 goes in the eighth group. The actual same upper $\rho$ is used in the positive pointwise majorant, signed mean correction and density. Do not alter the selected mask to use an adopted retained lane.
+5. **F041 typed classical interface:** P3BActualCompactWordMediumReturn.eventually_actual_squarefree_tensor_saving, source-only layout at e26103cd…, blob 242f818c3b961cfc0ac320c7d15e534fbe8d7ffb L235–265 exposes ClassicalInputs of the registered theorems, actual Row, exact NumericGates, one-bounded separate coprime arrays and actual discrepancy. Its exact Row carrier and historical tagging fallback are not generic marked singleton S1. The true source-to-typed return must show applicability on the actual tested carrier and common-frequency theorem inputs, not assume the manuscript-specific signed AP estimate itself.
+6. **Actual upper at 3/4:** the typed end for existing RealB should be the normalized eventually-epsilon upper at q4, *derived* by true positive outer majorization → same-physical signed PP and exact coprime mean → true density K1 → original geometric and log compare. This comes from source receipts 43cef36 / 21bdf105 / cd144c78; real bad-count identities are already typed. Do not put a whole unproved hUpper in an external input bundle.
+
+Actual final wiring is the existing call ImbalancedChen.eventually_real_transfer_of_bounds (b := (3 / 4 : ℝ)) (H := singularNormalization) (c := cCheap) (k := q4) (delta := (1 / 1000 : ℝ)) plus the existing positivity, the new lower-adapter application to proved group suppliers, the actual typed upper output, and the certified strict numeric gap. No extra duplicative terminal lemma or heavy numerical certificate. Conditional Lean bridge success is not mixed final acceptance while missing mathematical inference lies upstream.
+
+## Exact build lock — candidate ticket only, no remote submission
+
+Use immutable 7cba376cb38d0b6c82dc7b43cd2be61d88fbd0f5 or an isolated derived commit retaining the locked sources. Master 4c0aa576 lacks the mean-ledger source while retaining the same CurrentMainTheorem; do not graft this directly onto master. 477b2a32 and 558c9559 have the same three direct source blobs. Configuration locks: Lean 4.33.0-rc1 and toolchain file blob fd85b262bf1c734663aa8292b0101f672168788f, lakefile c7b839a2240d9960fb1f01f0e8808a9459935e0e, manifest 86cb11a7a4b1c8ee3cd1d583985b4c7877933a4f, Mathlib e4c91783ca8e6a7c693ae624ade32fd22d4e43c1. Offline historical build receipts 47695487645 at 7cba376c and 47676243620 at 558c9559 corroborate prior builds of CurrentMainTheorem, CurrentChenMeanLedger and CurrentChenSummedBridge. These are real historical compiles, **not** proof that the matching native M4 transitive cached .oleans reside there today; no live host/cache inspection or dispatch was made. Do not substitute x86 CI objects for M4 build evidence.
+
+After confirming the native already-built pinned closure and the exact candidate file, one direct target only:
+
+    lake env lean -DwarningAsError=true \
+      -o .lake/build/lib/lean/ImbalancedChen/P5S1UnpairedEventualAssembly.olean \
+      ImbalancedChen/P5S1UnpairedEventualAssembly.lean
+    lake env leanchecker --verbose ImbalancedChen.P5S1UnpairedEventualAssembly
+
+Follow with a one-file import and #print axioms ImbalancedChen.S1Unpaired.eventually_D12_lower_from_actual_unpaired_groups. Final integration needs its own actual target type, conditional-premise disclosure, and replay/axiom receipt after upstream math wiring. Verify cache compatibility, input bytes and outputs rather than rebuilding the workspace. Stop for missing trusted dependencies; do not launch a bulk rebuild, numerical Lean, CI, user computer/Codex/APIs, or additional approvals.
