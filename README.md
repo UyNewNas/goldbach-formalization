@@ -23,10 +23,10 @@ $D_b(N)$ 按满足 $r\le q^b$ 的表示中不同的加法素数 $p$ 计数，每
 
 **源数学层面：内部独立核证通过（SOURCE_CLOSED，限 S1 的 $b=3/4$）。** 在原稿已登记的无条件解析定理及已审计的精确数值证书的输入边界下，未配对的 S1 证明链在原真实整数支撑与计数函数上接通，得到
 
-$
+$$
 \liminf_{\substack{N\to\infty\\2\mid N}}\frac{D_{3/4}(N)}{H_N}
 \ge 0.00110208339122363\ldots > \frac{1}{1000}.
-$
+$$
 
 因此，每个充分大的偶数 $N$ 满足 $D_{3/4}(N)\ge H_N/1000>0$。上述小数为严格正的精确有理余量的近似显示；证明及精确分数见[独立源数学签收报告](https://github.com/UyNewNas/goldbach-formalization/blob/3d1938e414147b863caf7714ab068d3505cbf064/verification/p1a-line-a-20261130/evidence/S1TerminalUnpairedThreeQuarters20261222/INDEPENDENT_SIGNOFF.md)。本阶段未使用 GRH、配对删除收益、优先细分收益或更高代缺陷表收益。
 
