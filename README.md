@@ -37,47 +37,17 @@ $$
 | S1 最小必要混合形式化 | **内部签收完成（S1_HYBRID_ACCEPTED，限 $b=3/4$）。** [混合签收报告](https://github.com/UyNewNas/goldbach-formalization/blob/eaeb5af2166b84d116e5a3625eb383d0c8d05ed6/verification/p1a-line-a-20261130/evidence/S1MinimumNecessaryLeanCandidates20261222/S1-HYBRID-SIGNOFF-20261222.md)。复用历史核心定理，新增七个关键 Lean 逻辑模块与字面终端均通过 M4 严格编译、独立内核重放和标准公理审计。有限数值由精确 Python 证书承担；终端仍明确接受四项数值前提和九项具有独立源证明的实际计数/解析供应命题，后者未全部在 Lean 内核中实例化。这不是无条件完整 Lean 定理。 |
 | 1106 原稿的两个更紧指数 | $b=0.74816964$ 和 $b=0.74816865$ 保留为原稿结论，**不纳入本项目的形式化范围，不再安排后续施工或验收**。本次 S1 验收不为这两档或原稿更强的计数下界背书。 |
 
-S1 装配代码已收录至独立构建入口 [`ImbalancedChen.S1`](ImbalancedChen/S1.lean)；原始签收证据保留在独立归档分支。字面终端仍保留已登记的外部输入。下方模块表保留各模块的实际回执，作为历史施工记录；未闭合项不代表 S1 尚待验收，也不再作为后续施工清单。
+## 构建与复核
 
-复查入口与依赖边界见 [S1 装配指引](docs/S1-HYBRID.md)。
+统一入口为 [`ImbalancedChen.S1`](ImbalancedChen/S1.lean)：
 
-## 形式化工程概览
-
-下图表示稿内证明义务如何汇入总装，不是 Lean 文件的导入图。
-
-```mermaid
-flowchart TD
-    A["A · 精确计数与归一化<br/>D₁₂ = Dᵦ + Bᵦ；源质量、奇异级数、阈值转移"]
-    P1["P1 · 原始筛系数与历史树<br/>构造实际父节点、first-exit 权重、历史与覆盖"]
-    P2["P2 · 有限数值证书与积分界<br/>核验有理区间、积分下界、证书与误差预算"]
-    P3["P3 · 实际筛系数的分布估计<br/>控制同一组实际系数的分布余项及 Fourier–Poisson 误差"]
-    P4["P4 · 坏半素数上界筛<br/>衔接正上界筛、实际密度与系数，给出 hUpper"]
-    P5["P5 · 陈氏计数下界筛<br/>配对删除、双筛及误差预算，给出 hLower"]
-    MAIN["MAIN · 主定理总装<br/>用精确分解以下界减上界，得 Dᵦ 的结论"]
-    P1 --> P4
-    P1 --> P5
-    P2 --> P4
-    P2 --> P5
-    P3 --> P4
-    P3 --> P5
-    A --> MAIN
-    P4 --> MAIN
-    P5 --> MAIN
+```sh
+lake build ImbalancedChen.S1
 ```
 
-## 模块状态
+[Lean 字面终端](ImbalancedChen/S1LiteralThreeQuartersTerminal.lean)保留已登记的外部输入。精确 Python 证书与源证明见上面的签收报告。原有默认构建入口不变。
 
-| 模块编号 | 模块名称 | 状态 | 模块 PR | 最新提交 |
-| --- | --- | --- | --- | --- |
-| A | 精确计数与归一化 | 组合验收通过，已合入 `master`；[验收回执](https://github.com/UyNewNas/goldbach-formalization/blob/780fe82a232f228e43f353cdf196bf520a847193/verification/part-a/current/RECEIPT.json) | [#9](https://github.com/UyNewNas/goldbach-formalization/pull/9)（已合并） | [`980068c7`](https://github.com/UyNewNas/goldbach-formalization/commit/980068c76fef46adf5974552e51f95625af7e4c0) |
-| P1 | 原始筛系数与历史树 | 草稿已收录 4 个验收子节点，整模块未闭合 | [#10](https://github.com/UyNewNas/goldbach-formalization/pull/10)（草稿） | [`1eb38a70`](https://github.com/UyNewNas/goldbach-formalization/commit/1eb38a70d5cd494c3b1d577c8d01659effcdc573) |
-| P2 | 有限数值证书与积分界 | 草稿已收录 6 个验收子节点，整模块未闭合 | [#11](https://github.com/UyNewNas/goldbach-formalization/pull/11)（草稿） | [`6f5ce7fd`](https://github.com/UyNewNas/goldbach-formalization/commit/6f5ce7fd0aa2931f3f38553567b7d45cb661cd65) |
-| P3 | 实际筛系数的分布估计 | 草稿已收录 3 个验收子节点，整模块未闭合 | [#12](https://github.com/UyNewNas/goldbach-formalization/pull/12)（草稿） | [`e3007ef6`](https://github.com/UyNewNas/goldbach-formalization/commit/e3007ef6bf537e51b0c109bf24264a3d5ea3a955) |
-| P4 | 坏半素数的上界筛 | 草稿已收录 2 个验收子节点，完整 `hUpper` 待闭合 | [#13](https://github.com/UyNewNas/goldbach-formalization/pull/13)（草稿） | [`ad78feec`](https://github.com/UyNewNas/goldbach-formalization/commit/ad78feecbe963b34143e16dd0cce999976eef321) |
-| P5 | 陈氏计数的下界筛 | 草稿已收录 2 个验收子节点，完整 `hLower` 待闭合 | [#14](https://github.com/UyNewNas/goldbach-formalization/pull/14)（草稿） | [`781f405b`](https://github.com/UyNewNas/goldbach-formalization/commit/781f405b4d6393c17691afe4f98310111d2dc5d6) |
-| MAIN | 主定理总装 | [条件式入口已有](ImbalancedChen/CurrentMainTheorem.lean)，无条件验收未完成 | 暂无独立 PR | [`00964560`](https://github.com/UyNewNas/goldbach-formalization/commit/00964560d324de25e602d51ed29f0734e5fc2c4c) |
-
-最新提交按公开入口记录：A 为合并提交，P1–P5 为对应草稿 PR 的分支头，MAIN 为主分支最近一次修改总装源码的提交。分支头不等于验收版本；草稿 PR 收录的局部回执不代表其组合已通过编译、内核重放与公理审计。
+[历史工程与回执归档](https://github.com/UyNewNas/goldbach-formalization/blob/7e86b1128ae80f33ad9facceef0635c1aab91289/README.md#形式化工程概览) · [旧文档备份](https://github.com/UyNewNas/goldbach-formalization/tree/archive/pre-s1-review-cleanup-20261222/docs)
 
 ## Lean 工具链与依赖
 
