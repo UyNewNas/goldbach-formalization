@@ -7,6 +7,8 @@
 | 代号 | 含义 | 验收边界 |
 | --- | --- | --- |
 | S1 | 原始未配对的 $b=3/4$ 核验范围；证明目标是充分大偶数上 $D_{3/4}(N)\ge H_N/1000$ | 关键 Lean 推导、源数学独立核查及精确 Python 证书的混合验收。不覆盖更紧指数或原稿更强的计数下界。 |
+| S2 | 冻结稿附录 E 的有限筛法反馈算子混合验收：单步、双步有号权、正标记族同一总水平、Buchstab 传递、有限种子与递推。 | 核心整数恒等式 Lean 核验；源数学接口及数值证书按混合标准审查。不是全部解析筛法的内核证明。 |
+| S3 | 冻结稿定理 1.2 的一般计数下界，固定 $1/2<b<1$；原始 $c,K$、两条实际计数界与最终相减。 | 两条解析计数界仍为 Lean 显式输入，混合验收已核查源数学与精确数值证据；历史档案未全量重放。 |
 | SOURCE_CLOSED | 上述范围内，内部独立核查确认源数学证明链闭合 | 不表示外部同行评审，也不表示所有解析输入均已在 Lean 内核中实例化。 |
 | S1_HYBRID_ACCEPTED | 上述范围的混合交付签收 | 不是独立的全 Lean 无条件定理。 |
 | F031 | 冻结蓝图中坏半素数上界的基础成本模块：$4/\Theta$、第一积分、第三积分紧区与尾部 | 独立完成精确 Python 证书与必要 Lean 连接；不等于完整坏层上界或全部节省项验收。 |
@@ -37,3 +39,9 @@
 - 四项数值输入：`hReserveNonneg`、`hSignedLedger`、`hDirectedLog`、`hStrictMargin`。九项源数学输入：八组真实计数估计加 `hActualSameRhoBad`。终端没有把整个 `D12` 下界或最终结论直接列作假设。
 
 [原始混合验收报告](https://github.com/UyNewNas/goldbach-formalization/blob/eaeb5af2166b84d116e5a3625eb383d0c8d05ed6/verification/p1a-line-a-20261130/evidence/S1MinimumNecessaryLeanCandidates20261222/S1-HYBRID-SIGNOFF-20261222.md)
+
+## 2026-12-23 混合验收公开装配
+
+- S2 → [FeedbackOneStep.lean](https://github.com/UyNewNas/goldbach-formalization/blob/67eac00694fe9041501411f4c51c0021f1ef58dd/ImbalancedChen/FeedbackOneStep.lean) 与 [FeedbackSignedBands.lean](https://github.com/UyNewNas/goldbach-formalization/blob/67eac00694fe9041501411f4c51c0021f1ef58dd/ImbalancedChen/FeedbackSignedBands.lean)。
+- S3 → [CurrentMainTheorem.lean](https://github.com/UyNewNas/goldbach-formalization/blob/67eac00694fe9041501411f4c51c0021f1ef58dd/ImbalancedChen/CurrentMainTheorem.lean)；三个验收对象统一由 [HybridReview.lean](https://github.com/UyNewNas/goldbach-formalization/blob/67eac00694fe9041501411f4c51c0021f1ef58dd/ImbalancedChen/HybridReview.lean) 导入。
+- [外部验收范围及依赖说明](https://github.com/UyNewNas/goldbach-formalization/blob/67eac00694fe9041501411f4c51c0021f1ef58dd/docs/hybrid-review.md)。公开文件继续采用手稿数学对象的自然语言描述；本表只保留于归档分支。
