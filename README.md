@@ -69,7 +69,7 @@ flowchart TD
 
 | 模块编号 | 模块名称 | 状态 | 模块 PR | 最新提交 |
 | --- | --- | --- | --- | --- |
-| A | 精确计数与归一化 | 组合验收通过，已合入 `master`；[验收回执](verification/part-a/current/RECEIPT.json) | [#9](https://github.com/UyNewNas/goldbach-formalization/pull/9)（已合并） | [`980068c7`](https://github.com/UyNewNas/goldbach-formalization/commit/980068c76fef46adf5974552e51f95625af7e4c0) |
+| A | 精确计数与归一化 | 组合验收通过，已合入 `master`；[验收回执](https://github.com/UyNewNas/goldbach-formalization/blob/780fe82a232f228e43f353cdf196bf520a847193/verification/part-a/current/RECEIPT.json) | [#9](https://github.com/UyNewNas/goldbach-formalization/pull/9)（已合并） | [`980068c7`](https://github.com/UyNewNas/goldbach-formalization/commit/980068c76fef46adf5974552e51f95625af7e4c0) |
 | P1 | 原始筛系数与历史树 | 草稿已收录 4 个验收子节点，整模块未闭合 | [#10](https://github.com/UyNewNas/goldbach-formalization/pull/10)（草稿） | [`1eb38a70`](https://github.com/UyNewNas/goldbach-formalization/commit/1eb38a70d5cd494c3b1d577c8d01659effcdc573) |
 | P2 | 有限数值证书与积分界 | 草稿已收录 6 个验收子节点，整模块未闭合 | [#11](https://github.com/UyNewNas/goldbach-formalization/pull/11)（草稿） | [`6f5ce7fd`](https://github.com/UyNewNas/goldbach-formalization/commit/6f5ce7fd0aa2931f3f38553567b7d45cb661cd65) |
 | P3 | 实际筛系数的分布估计 | 草稿已收录 3 个验收子节点，整模块未闭合 | [#12](https://github.com/UyNewNas/goldbach-formalization/pull/12)（草稿） | [`e3007ef6`](https://github.com/UyNewNas/goldbach-formalization/commit/e3007ef6bf537e51b0c109bf24264a3d5ea3a955) |
@@ -97,7 +97,7 @@ flowchart TD
 | `batteries` | [leanprover-community/batteries](https://github.com/leanprover-community/batteries) | [`41bd267b`](https://github.com/leanprover-community/batteries/commit/41bd267b3f6b7252f6676af46d4ffc6783b64de9) | 间接 |
 | `Cli` | [leanprover/lean4-cli](https://github.com/leanprover/lean4-cli) | [`da07ca80`](https://github.com/leanprover/lean4-cli/commit/da07ca808b6718cb2aed14dba154e5a08b8f8ecf) | 间接 |
 
-稿内使用的 PNT（素数定理）与加权 Mertens 输入经 [RealHalfProductMassSuppliers.lean](ImbalancedChen/RealHalfProductMassSuppliers.lean) 从 `goldbach-lean` 复用：[PrimeNumberTheorem.lean](https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/AnalyticNumberTheory/PrimeDistribution/PrimeNumberTheorem.lean) · [MertensTheorem.lean](https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/Arithmetic/MertensTheorem.lean)。这两个输入用于未筛源质量，不替代实际坏半素数上界。默认分支构建使用 `lake build ImbalancedChen`；证据复验见 [Part A 复验说明](verification/part-a/current/README.md)。
+稿内使用的 PNT（素数定理）与加权 Mertens 输入经 [RealHalfProductMassSuppliers.lean](ImbalancedChen/RealHalfProductMassSuppliers.lean) 从 `goldbach-lean` 复用：[PrimeNumberTheorem.lean](https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/AnalyticNumberTheory/PrimeDistribution/PrimeNumberTheorem.lean) · [MertensTheorem.lean](https://github.com/subfish-zhou/goldbach-lean/blob/09b97db5764ade1246bfb77206baa1b124760958/MathlibNt/SieveTheory/Arithmetic/MertensTheorem.lean)。这两个输入用于未筛源质量，不替代实际坏半素数上界。默认分支构建使用 `lake build ImbalancedChen`；证据复验见 [Part A 复验说明](https://github.com/UyNewNas/goldbach-formalization/blob/780fe82a232f228e43f353cdf196bf520a847193/verification/part-a/current/README.md)。
 
 ## 许可证
 
