@@ -23,9 +23,9 @@ $$
 
 [手稿的推论](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/introduction.tex#L89-L118)在 $b=3/4$ 时给出 $D_{3/4}(N)\ge 0.0165H_N$，并在 $b=0.74816964$ 与 $b=0.74816865$ 时分别给出 $10^{-5}H_N$ 与 $10^{-6}H_N$ 的下界。本仓库的混合验收只覆盖 $b=3/4$ 时的下界 $D_{3/4}(N)\ge H_N/1000$，足以推出定理 1.1 的存在性结论，但不认证定理 1.2 的一般计数下界或上述更强计数推论。手稿与本次验收均不提供有效的起始阈值。
 
-## 论文核心：定理 1.2 的反馈公式
+## 论文核心：定理 1.2 的计数转移公式
 
-论文的反馈公式是一般计数下界中的
+一般计数下界的核心是
 
 $$
 c-K\log(1/b).
@@ -37,7 +37,9 @@ $$
 D_b(N)=D_{1,2}(N)-B_b(N)
 $$
 
-得到定理 1.2：总量下界减去坏层上界。因子阈值 $b$ 越小，被剔除的坏层越大；改进任一估计都能通过同一公式传递到新的可达指数。手稿证明中的正反馈与 Buchstab 递推用于改进筛界，是另一层的证明工具，不是这里的定理 1.2 反馈公式。
+得到定理 1.2：总量下界减去坏层上界。因子阈值 $b$ 越小，被剔除的坏层越大；改进任一估计都能通过同一公式传递到新的可达指数。
+
+计数转移与证明中的筛界反馈是两层不同的公式。Guo 等人的 [1+1.70 预印本第 2.1 节](https://arxiv.org/html/2612.04463v1#S2.SS1)把 Chan 的 *feedback formulas* 明确指向手稿附录 E 的正权标记族有限反馈，用于改进筛界；再用他们自己的上下界和误差预算相减得到结果。
 
 [冻结稿的定理 1.2](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/introduction.tex#L70-L87) · [坏层估计与最终相减](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/argument.tex#L1117-L1185)
 
