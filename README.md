@@ -23,32 +23,23 @@ $$
 
 [手稿的推论](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/introduction.tex#L89-L118)在 $b=3/4$ 时给出 $D_{3/4}(N)\ge 0.0165H_N$，并在 $b=0.74816964$ 与 $b=0.74816865$ 时分别给出 $10^{-5}H_N$ 与 $10^{-6}H_N$ 的下界。本仓库的混合验收只覆盖 $b=3/4$ 时的下界 $D_{3/4}(N)\ge H_N/1000$，足以推出定理 1.1 的存在性结论，但不认证定理 1.2 的一般计数下界或上述更强计数推论。手稿与本次验收均不提供有效的起始阈值。
 
-## 论文核心：筛界的正反馈公式
+## 论文核心：定理 1.2 的反馈公式
 
-论文的核心机制是让筛法上、下界的改进互相反馈。对同一正权标记族，$H(s)$ 是从传统上界扣掉的改进量，$h(s)$ 是在传统下界上加的改进量。Buchstab 分解将上一轮已经验证的改进传到下一轮：
-
-$$
-H_{\mathrm{new}}(s)=\int_{\max(2,s-1)}^{5}\frac{h(w)}{w}\,dw .
-$$
+论文的反馈公式是一般计数下界中的
 
 $$
-h_{\mathrm{new}}(s)=\int_{s-1}^{5}\frac{H(w)}{w}\,dw,\qquad s\ge 2 .
+c-K\log(1/b).
 $$
 
-双步筛还有一项正反馈：把父区间上的点值，以及单素因子、双素因子子区间的改进，加回已有下界。其形式为
+它把两条估计连在一起：$c$ 来自陈氏型总计数 $D_{1,2}(N)$ 的下界，$K\log(1/b)$ 来自超出因子比例限制的坏半素数计数 $B_b(N)$ 的上界。由精确分解
 
 $$
-\begin{aligned}
-\Delta_{\mathrm{fb}}
-=\frac15\Bigg[
-&4H(s_0)+H(\phi_1)\\
-&+\sum_{\mathcal D_1}\int\frac{h(\rho)}{u(1-u)}\,du\\
-&+\sum_{\mathcal D_2}\iint\frac{H(\rho)}{uv(1-u-v)}\,du\,dv
-\Bigg].
-\end{aligned}
+D_b(N)=D_{1,2}(N)-B_b(N)
 $$
 
-这里 $\mathcal D_1,\mathcal D_2$ 是稿件规定的单素因子和双素因子区域，$\rho$ 是相应子问题的筛参数。只在稿件给出的可用区域内计入反馈。每代统一读取上一代，并取保留旧界和各适用新界的最大改进；证明只需有限次迭代，不假定收敛到不动点。参见[冻结稿的反馈公式与递推](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/argument.tex#L645-L722)及[双步筛的具体区域](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/sieve-appendix.tex#L584-L630)。
+得到定理 1.2：总量下界减去坏层上界。因子阈值 $b$ 越小，被剔除的坏层越大；改进任一估计都能通过同一公式传递到新的可达指数。手稿证明中的正反馈与 Buchstab 递推用于改进筛界，是另一层的证明工具，不是这里的定理 1.2 反馈公式。
+
+[冻结稿的定理 1.2](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/introduction.tex#L70-L87) · [坏层估计与最终相减](https://github.com/UyNewNas/chen-imbalanced-semiprimes/blob/b09e5791235ea2249ebc100db9d728251b276efa/paper/release-20261106/en/argument.tex#L1117-L1185)
 
 ## 核验方式与复查入口
 
